@@ -97,7 +97,7 @@ const toMessage = (r: Row): RoomMessage => ({
 let hasPolls: boolean | null = null;
 
 /** The latest messages, oldest first (null: not set up yet, or no access). */
-export const fetchRoom = async (room: Room, limit = 200): Promise<RoomMessage[] | null> => {
+export const fetchRoom = async (room: Room, limit = 80): Promise<RoomMessage[] | null> => {
     const run = (polls: boolean) => selectWithEdits(edits => selectWithReactions(withEmoji => supabase.from('jamaat_messages')
         .select(`id, room, user_id, author_role, member_id, author_name, house_name, body, created_at${edits ? ', edited_at, reply_to' : ''}${polls ? ', poll' : ''}, jamaat_message_amins(user_id${withEmoji ? ', emoji' : ''})`)
         .eq('room', room).order('created_at', { ascending: false }).limit(limit)));
@@ -105,7 +105,7 @@ export const fetchRoom = async (room: Room, limit = 200): Promise<RoomMessage[] 
     if (res.error && hasPolls !== false && (res.error.code === '42703' || /poll/i.test(res.error.message ?? ''))) { hasPolls = false; res = await run(false); }
     else if (!res.error && hasPolls === null) hasPolls = true;
     const { data, error } = res;
-    if (error) { if (!isMissingSchema(error)) console.warn('[tdJamaat] room:', error.message); return null; }
+    if (error) { if (isMissingSchema(error) || /permission denied|row-level/i.test(error.message ?? '')) return null; throw error; }
     const list = ((data ?? []) as unknown as Row[]).map(toMessage).reverse();
     const polls = list.filter(m => m.poll);
     if (polls.length) {
@@ -157,7 +157,7 @@ export const reactRoom = (messageId: number, userId: string, emoji: string | nul
 export const watchRoom = (room: Room, onChange: () => void): (() => void) => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
     try {
-        channel = supabase.channel(`room-${room}`)
+        channel = supabase.channel(`room-${room}-${Math.random().toString(36).slice(2, 8)}`)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_messages', filter: `room=eq.${room}` }, onChange)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_message_amins' }, onChange)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_poll_votes' }, onChange)

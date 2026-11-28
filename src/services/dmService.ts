@@ -16,7 +16,7 @@ const DM_COLS = (edits: boolean) => `id, sender, recipient, body, created_at, re
 /** Whom this account may write to (null: not set up yet). */
 export const fetchDmPeople = async (): Promise<DmPerson[] | null> => {
     const { data, error } = await supabase.rpc('dm_people');
-    if (error) { if (!isMissingSchema(error) && !/dm_people|function/i.test(error.message)) console.warn('[tdJamaat] dm people:', error.message); return null; }
+    if (error) { if (isMissingSchema(error) || /dm_people|function/i.test(error.message)) return null; throw error; }
     const seen = new Set<string>();
     return ((data ?? []) as Array<{ user_id: string; name: string; house_name: string | null; role: DmPerson['role'] }>)
         .filter(r => !seen.has(r.user_id) && seen.add(r.user_id))
@@ -24,18 +24,18 @@ export const fetchDmPeople = async (): Promise<DmPerson[] | null> => {
 };
 
 /** The latest messages of every conversation of this account, newest first. */
-export const fetchDms = async (limit = 400): Promise<Dm[] | null> => {
+export const fetchDms = async (limit = 300): Promise<Dm[] | null> => {
     const { data, error } = await selectWithEdits(e => supabase.from('direct_messages').select(DM_COLS(e)).order('created_at', { ascending: false }).limit(limit));
-    if (error) return null;
+    if (error) { if (isMissingSchema(error)) return null; throw error; }
     return ((data ?? []) as unknown as DmRow[]).map(toDm);
 };
 
 /** One conversation, oldest first. */
-export const fetchThread = async (me: string, peer: string, limit = 300): Promise<Dm[] | null> => {
+export const fetchThread = async (me: string, peer: string, limit = 100): Promise<Dm[] | null> => {
     const { data, error } = await selectWithEdits(e => supabase.from('direct_messages').select(DM_COLS(e))
         .or(`and(sender.eq.${me},recipient.eq.${peer}),and(sender.eq.${peer},recipient.eq.${me})`)
         .order('created_at', { ascending: false }).limit(limit));
-    if (error) return null;
+    if (error) { if (isMissingSchema(error)) return null; throw error; }
     return ((data ?? []) as unknown as DmRow[]).map(toDm).reverse();
 };
 
@@ -57,7 +57,7 @@ export const countDmUnread = async (me: string): Promise<number> => {
 /** Calls `onChange` when a message comes or goes. Returns the way to stop. */
 export const watchDms = (onChange: () => void): (() => void) => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
-    try { channel = supabase.channel('dm').on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages' }, onChange).subscribe(); } catch { channel = null; }
+    try { channel = supabase.channel(`dm-${Math.random().toString(36).slice(2, 8)}`).on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages' }, onChange).subscribe(); } catch { channel = null; }
     const timer = window.setInterval(() => { if (document.visibilityState === 'visible') onChange(); }, 10000);
     return () => { window.clearInterval(timer); if (channel) supabase.removeChannel(channel).catch(() => undefined); };
 };

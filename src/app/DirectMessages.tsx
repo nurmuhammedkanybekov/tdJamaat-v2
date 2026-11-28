@@ -36,10 +36,13 @@ export const DmSection: React.FC = () => {
     const [me, setMe] = useState<string | null>(null);
     const [picking, setPicking] = useState(false);
     const [q, setQ] = useState('');
-    const load = useCallback(() => { fetchDms().then(setDms).catch(() => setDms(null)); }, []);
+    // A refresh that fails keeps what is on screen; the next one tries again.
+    const load = useCallback(() => { fetchDms().then(d => setDms(prev => (d === null && prev ? prev : d))).catch(() => undefined); }, []);
     useEffect(() => {
         myUserId().then(setMe).catch(() => undefined);
-        fetchDmPeople().then(setPeople).catch(() => setPeople(null));
+        let tries = 0;
+        const people = () => fetchDmPeople().then(setPeople).catch(() => { if (++tries < 4) window.setTimeout(people, 1500 * tries); });
+        people();
         load();
         return watchDms(load);
     }, [load]);
@@ -73,6 +76,7 @@ export const DmSection: React.FC = () => {
                         <Search className="w-4 h-4 absolute left-0 top-3.5" style={{ color: 'var(--text-muted)' }} />
                         <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Кимге жазасыз?')} aria-label={t('Кимге жазасыз?')} className="z-input pl-6" autoFocus />
                     </div>
+                    <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Бул жерде аккаунту бар адамдар гана: капитан Gmail дарегин жазып, адам Google менен бир жолу киргенден кийин тизмеге кошулат.')}</p>
                     <ul className="mt-1 max-h-[22rem] overflow-y-auto">
                         {shown.map(p => (
                             <li key={p.userId}>
@@ -128,14 +132,21 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
     const input = useRef<HTMLTextAreaElement>(null);
     useEffect(() => {
         myUserId().then(setMe).catch(() => undefined);
-        fetchDmPeople().then(ps => setPerson(ps?.find(p => p.userId === peer) ?? null)).catch(() => setPerson(null));
+        // Who this is: asked again if the network failed (never "you can't write" for a hiccup).
+        let tries = 0;
+        const ask = () => fetchDmPeople().then(ps => setPerson(ps === null ? null : ps.find(p => p.userId === peer) ?? null)).catch(() => { if (++tries < 4) window.setTimeout(ask, 1500 * tries); });
+        ask();
     }, [peer]);
+    // A refresh that fails keeps what is on screen; the next one tries again.
+    const [limit, setLimit] = useState(100);
     const load = useCallback(() => {
         if (!me) return;
-        fetchThread(me, peer).then(l => { setList(l); if (l?.some(m => m.recipient === me && !m.readAt)) markDmRead(peer).catch(() => undefined); }).catch(() => setList(null));
-    }, [me, peer]);
+        fetchThread(me, peer, limit).then(l => { setList(prev => (l === null && prev ? prev : l)); if (l?.some(m => m.recipient === me && !m.readAt)) markDmRead(peer).catch(() => undefined); }).catch(() => undefined);
+    }, [me, peer, limit]);
     useEffect(() => { load(); return watchDms(load); }, [load]);
-    useLayoutEffect(() => { window.scrollTo(0, document.documentElement.scrollHeight); }, [list]);
+    // Down to the newest message when one comes (not when earlier ones are added above).
+    const lastId = list?.[list.length - 1]?.id;
+    useLayoutEffect(() => { window.scrollTo(0, document.documentElement.scrollHeight); }, [lastId]);
     useLayoutEffect(() => { const el = input.current; if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 160)}px`; } }, [text]);
 
     const name = person ? (person.role === 'member' ? person.name : personLine(person, labels())) : t('Жеке кат');
@@ -173,6 +184,7 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
                 {list === undefined && <Waiting />}
                 {list === null && <p className="mt-6 text-[0.9rem]" style={{ color: 'var(--text-muted)' }}>{t('Жеке каттар азырынча ачыла элек.')}</p>}
                 {list && list.length === 0 && <p className="text-center font-display text-[1.3rem] pt-8" style={{ color: 'var(--text-primary)' }}>{t('Биринчи кат сизден болсун')}</p>}
+                {list && list.length >= limit && <div className="text-center"><button className="chat-earlier" onClick={() => setLimit(l => l + 100)}>{t('Мурунку билдирүүлөр')}</button></div>}
                 {list && list.map((m, i) => {
                     const mine = m.sender === me;
                     const prev = list[i - 1];
@@ -193,7 +205,7 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
                     );
                 })}
             </div>
-            {list !== null && person !== null && (
+            {list !== null && (person !== null || !!list?.some(m => m.sender === peer)) && (
                 <div className="fixed left-0 right-0 bottom-0 z-30 page-gutter" style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))', paddingTop: '0.6rem', backgroundColor: 'color-mix(in oklab, var(--page-plane) 94%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)' }}>
                     {error && <p className="max-w-[42rem] mx-auto text-[0.82rem] mb-2" style={{ color: 'var(--danger)' }}>{error}</p>}
                     <ComposerBar editing={editing} replying={replying} onCancel={stopEdit} />
@@ -208,7 +220,7 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
                     </form>
                 </div>
             )}
-            {person === null && list !== undefined && <p className="max-w-[42rem] mx-auto text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Бул адамга жеке кат жазууга болбойт.')}</p>}
+            {person === null && list !== undefined && !list?.some(m => m.sender === peer) && <p className="max-w-[42rem] mx-auto text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Бул адамга жеке кат жазууга болбойт.')}</p>}
         </AppFrame>
     );
 };

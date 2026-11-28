@@ -155,6 +155,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     pick its people from everyone in the jamaat with an account. Only those
     people see it. Its maker (or the admin) renames it, changes who is in it
     or closes it; anyone in it can leave. Needs 27 first. Safe to re-run.
+30. `supabase/update-2026-12.sql` — the December 2026 update: any emoji as
+    a chat reaction, faster chats, and the rest of that month's changes
+    (each part is described in the file). Safe to re-run.
 
 Notifications: in Үйдүн чаты or Жамааттан кабар, "Билдирмелерди
 күйгүзүү". They arrive while the app is open or in the background (not

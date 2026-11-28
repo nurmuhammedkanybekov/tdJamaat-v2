@@ -3,7 +3,9 @@
 // file has run, everything still works with one reaction, 🤲.
 import { supabase } from '../lib/supabase';
 
-export const REACTIONS = ['❤️', '🤲', '🤝', '👍', '🙏', '😊', '🔥', '😁', '😂'] as const;
+export const REACTIONS = ['❤️', '🤲', '🤝', '👍', '🙏', '😊', '🔥', '😁', '😂', '👏', '🎉', '💯', '✅', '🌙', '🤍', '💚', '🤔', '😢', '😮', '🌹', '⭐', '💪', '📿', '🕌'] as const;
+/** Until supabase/update-2026-12.sql has run, the database takes these nine only. */
+export const FIRST_NINE = new Set(['❤️', '🤲', '🤝', '👍', '🙏', '😊', '🔥', '😁', '😂']);
 export const DEFAULT_REACTION = '❤️';
 export interface Reaction { who: string; emoji: string }
 

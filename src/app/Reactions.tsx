@@ -22,7 +22,8 @@ export const Reactions: React.FC<{
         return () => { document.removeEventListener('mousedown', off); document.removeEventListener('touchstart', off); };
     }, [open]);
     const mine = me ? list.find(r => r.who === me)?.emoji ?? null : null;
-    const groups = REACTIONS.map(e => ({ e, n: list.filter(r => r.emoji === e).length })).filter(g => g.n > 0);
+    const order = (e: string) => { const i = (REACTIONS as readonly string[]).indexOf(e); return i < 0 ? 99 : i; };
+    const groups = [...new Set(list.map(r => r.emoji))].sort((a, b) => order(a) - order(b)).map(e => ({ e, n: list.filter(r => r.emoji === e).length }));
     const pick = (e: string) => { setOpen(false); onPick(mine === e ? null : e); };
     return (
         <div ref={ref} className={`reacts ${align === 'end' ? 'is-end' : ''}`}>

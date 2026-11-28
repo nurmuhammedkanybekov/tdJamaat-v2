@@ -219,9 +219,11 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
     const stick = useRef(true);
     useEffect(() => { myUserId().then(setMe).catch(() => undefined); }, []);
 
+    // A refresh that fails keeps what is on screen; the next one tries again.
+    const [limit, setLimit] = useState(80);
     const load = useCallback(() => {
-        fetchRoom(room).then(m => { setMessages(m); markRoomSeen(room); }).catch(() => setMessages(null));
-    }, [room]);
+        fetchRoom(room, limit).then(m => { setMessages(prev => (m === null && prev ? prev : m)); markRoomSeen(room); }).catch(() => undefined);
+    }, [room, limit]);
     const pending = useRef(0);
     useEffect(() => { load(); return watchRoom(room, () => { if (!pending.current) load(); }); }, [load, room]);
 
@@ -327,6 +329,7 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                     <p className="text-center font-display text-[1.4rem] pt-10" style={{ color: 'var(--text-primary)' }}>{t('Биринчи билдирүү сизден болсун')}</p>
                 )}
 
+                {messages && messages.length >= limit && <div className="text-center"><button className="chat-earlier" onClick={() => { stick.current = false; setLimit(l => l + 100); }}>{t('Мурунку билдирүүлөр')}</button></div>}
                 {messages && messages.map((m, i) => {
                     const at = new Date(m.createdAt);
                     const prev = messages[i - 1];

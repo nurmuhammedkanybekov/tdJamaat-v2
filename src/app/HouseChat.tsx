@@ -75,9 +75,11 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
         return map;
     }, [data, peopleKey]);
 
+    // A refresh that fails keeps what is on screen; the next one tries again.
+    const [limit, setLimit] = useState(80);
     const load = useCallback(() => {
-        fetchMessages(self.houseId).then(m => { setMessages(m); markSeen(self.houseId); }).catch(() => setMessages(null));
-    }, [self.houseId]);
+        fetchMessages(self.houseId, limit).then(m => { setMessages(prev => (m === null && prev ? prev : m)); markSeen(self.houseId); }).catch(() => undefined);
+    }, [self.houseId, limit]);
     const pending = useRef(0);
     useEffect(() => { load(); return watchHouse(self.houseId, () => { if (!pending.current) load(); }); }, [load, self.houseId]);
 
@@ -174,6 +176,7 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
                     </div>
                 )}
 
+                {messages && messages.length >= limit && <div className="text-center"><button className="chat-earlier" onClick={() => { stick.current = false; setLimit(l => l + 100); }}>{t('Мурунку билдирүүлөр')}</button></div>}
                 {messages && messages.map((m, i) => {
                     const at = new Date(m.createdAt);
                     const prev = messages[i - 1];

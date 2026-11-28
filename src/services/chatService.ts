@@ -13,11 +13,11 @@ type Row = { id: number; house_id: string; member_id: string | null; body: strin
 const toMessage = (r: Row): ChatMessage => ({ id: r.id, houseId: r.house_id, memberId: r.member_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? null, replyTo: r.reply_to ?? null, authorRole: r.author_role, reactions: toReactions(r.house_message_amins, 'member_id') });
 
 /** The latest `limit` messages, oldest first (null: the chat is not set up yet). */
-export const fetchMessages = async (houseId: string, limit = 150): Promise<ChatMessage[] | null> => {
+export const fetchMessages = async (houseId: string, limit = 80): Promise<ChatMessage[] | null> => {
     const { data, error } = await selectWithEdits(edits => selectWithReactions(withEmoji => supabase.from('house_messages')
         .select(`id, house_id, member_id, body, created_at${edits ? ', edited_at, reply_to' : ''}, author_role, house_message_amins(member_id${withEmoji ? ', emoji' : ''})`)
         .eq('house_id', houseId).order('created_at', { ascending: false }).limit(limit)));
-    if (error) { if (!isMissingSchema(error)) console.warn('[tdJamaat] chat:', error.message); return null; }
+    if (error) { if (isMissingSchema(error)) return null; throw error; }
     return ((data ?? []) as unknown as Row[]).map(toMessage).reverse();
 };
 
@@ -37,7 +37,7 @@ export const reactHouse = (messageId: number, memberId: string, emoji: string | 
 export const watchHouse = (houseId: string, onChange: () => void): (() => void) => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
     try {
-        channel = supabase.channel(`house-${houseId}`)
+        channel = supabase.channel(`house-${houseId}-${Math.random().toString(36).slice(2, 8)}`)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'house_messages', filter: `house_id=eq.${houseId}` }, onChange)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'house_message_amins' }, onChange)
             .subscribe();

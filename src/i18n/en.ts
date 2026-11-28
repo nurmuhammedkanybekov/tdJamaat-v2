@@ -1691,4 +1691,6 @@ export const EN: Record<string, string> = {
     "Меню → Колдонмону орнотуу": "Menu → Install the app",
     "Апталык сан коюңуз, сайт аны күндөргө бөлүп берет.": "Set a number for the week; the site spreads it over the days.",
     "жөнөтүлдү": "sent",
+    "Мурунку билдирүүлөр": "Earlier messages",
+    "Бул жерде аккаунту бар адамдар гана: капитан Gmail дарегин жазып, адам Google менен бир жолу киргенден кийин тизмеге кошулат.": "Only people with an account are listed: someone appears once their captain has added their Gmail address and they have signed in with Google.",
 };
