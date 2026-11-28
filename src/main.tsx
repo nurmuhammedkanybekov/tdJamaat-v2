@@ -11,9 +11,12 @@ import App from './App.tsx'
 import { initScreen, initTheme } from './theme'
 import { registerServiceWorker } from './pwa'
 import { finishGoogleReturn } from './lib/authReturn'
+import { watchDeviceOwner } from './services/deviceOwner'
 
 initTheme();
 initScreen();
+// Whose personal data this device holds (before anything reads it).
+watchDeviceOwner();
 
 // Back from a Google sign-in that failed (?error=…): keep the reason to show
 // it, and clean the address.
