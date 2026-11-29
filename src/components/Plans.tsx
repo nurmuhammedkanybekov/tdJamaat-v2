@@ -2,7 +2,8 @@
 // The same list serves the member (their own plans) and the captain or the
 // admin (anyone's), who also confirm recitations they have listened to.
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, Ear, MessageCircleWarning, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Avatar } from './Avatar';
 import type { DataFile } from '../types';
 import { t } from '../i18n';
 import type { JattooCategory, JattooRecord, PlanTrack } from '../utils/jattoo';
@@ -339,52 +340,128 @@ export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: bool
 };
 
 // ---------------------------------------------------------------- the captain's and admin's overview
-/** Everyone's plans at a glance, those who need attention first; a tap opens
- *  that person's plans. The admin switches houses; a captain sees their own. */
+/** The house's plans as a desk: what to do now (recitations to hear, plans
+ *  that need a word), then everyone as a card with their plans as bars. A
+ *  tap opens that person's plans. The admin switches houses; a captain sees
+ *  their own. */
+type Lens = 'all' | 'attention' | 'waiting' | 'none';
 export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onChanged: () => void; onRecord: () => void; onClose: () => void }> = ({ data, houseId, onChanged, onRecord, onClose }) => {
     const latest = data.weeks[data.weeks.length - 1];
-    const houses = latest ? latest.teams.filter(tm => !houseId || tm.id === houseId) : [];
+    const houses = useMemo(() => (latest ? latest.teams.filter(tm => !houseId || tm.id === houseId) : []), [latest, houseId]);
     const [house, setHouse] = useState(houses[0]?.id ?? '');
     const [openId, setOpenId] = useState<string | null>(null);
-    const people = (houses.find(h => h.id === house)?.members ?? [])
-        .map(m => ({ m, s: planSummary(data.jattoo, m.id, today()) }))
-        .sort((a, b) => b.s.score - a.s.score || b.s.active - a.s.active || a.m.name.localeCompare(b.m.name));
+    const [lens, setLens] = useState<Lens>('all');
+    const [busy, setBusy] = useState<number | null>(null);
+    const j = data.jattoo;
+    const day = today();
+    const members = useMemo(() => houses.find(h => h.id === house)?.members ?? [], [houses, house]);
+    const people = useMemo(() => members.map(m => {
+        const views = (j?.goals ?? []).filter(g => g.memberId === m.id).map(g => planView(g, j?.records ?? [], j?.log ?? [], day));
+        return { m, s: planSummary(j, m.id, day), open: views.filter(v => v.state !== 'done' && v.state !== 'dropped').sort((a, b) => attention(b) - attention(a)) };
+    }).sort((a, b) => b.s.score - a.s.score || b.s.active - a.s.active || a.m.name.localeCompare(b.m.name)), [members, j, day]);
     const totals = people.reduce((acc, p) => ({ active: acc.active + p.s.active, late: acc.late + p.s.late, waiting: acc.waiting + p.s.waiting, done: acc.done + p.s.done }), { active: 0, late: 0, waiting: 0, done: 0 });
+    const ids = new Set(members.map(m => m.id));
+    const nameOf = (id: string) => members.find(m => m.id === id)?.name ?? '';
+    const toHear = (j?.records ?? []).filter(r => ids.has(r.memberId) && r.verified === false).sort((a, b) => a.recitedOn.localeCompare(b.recitedOn));
+    const needWord = people.flatMap(p => p.open.filter(v => v.state === 'overdue' || v.state === 'behind' || v.state === 'stalled').map(v => ({ m: p.m, v }))).slice(0, 6);
+    const shown = people.filter(p => lens === 'all' || (lens === 'attention' ? p.s.late > 0 : lens === 'waiting' ? p.s.waiting > 0 : p.s.active === 0));
+    const without = people.filter(p => p.s.active === 0).length;
+    const hear = async (id: number) => { setBusy(id); await verifyRecitation(id).catch(() => undefined); setBusy(null); onChanged(); };
+    const open = (id: string) => { setOpenId(openId === id ? null : id); };
+
     return (
-        <Sheet title={t('Пландар')} onClose={onClose} width="50rem">
-            <div className="px-5 sm:px-7 py-5">
+        <Sheet title={t('Пландар')} onClose={onClose} width="54rem">
+            <div className="pb px-4 sm:px-7 py-5">
                 {houses.length > 1 && (
-                    <div className="jattoo-kinds mb-5" role="tablist">
-                        {houses.map(h => <button key={h.id} role="tab" aria-selected={house === h.id} data-on={house === h.id || undefined} onClick={() => { setHouse(h.id); setOpenId(null); }}>{h.name}</button>)}
+                    <div className="pb-houses" role="tablist">
+                        {houses.map(h => <button key={h.id} role="tab" aria-selected={house === h.id} data-on={house === h.id || undefined} onClick={() => { setHouse(h.id); setOpenId(null); setLens('all'); }}>{h.name}</button>)}
                     </div>
                 )}
-                {/* The house in four numbers. */}
-                <div className="figs" style={{ paddingTop: '.4rem' }}>
-                    {([[totals.active, t('иштеп жаткан')], [totals.late, t('көңүл керек')], [totals.waiting, t('угула элек')], [totals.done, t('бүткөн')]] as const).map(([n, l], i) => (
-                        <div key={l} className="fig" data-first={i === 0 || undefined}>
-                            <div className="font-display tabular leading-none text-[2.2rem]" style={{ color: i === 1 && n ? 'var(--danger)' : i === 2 && n ? 'var(--gold)' : 'var(--text-primary)' }}>{n}</div>
-                            <div className="text-[0.62rem] tracking-[0.14em] uppercase mt-2" style={{ color: 'var(--text-muted)' }}>{l}</div>
-                        </div>
+
+                {/* The house in four numbers, each one a filter. */}
+                <div className="pb-figs">
+                    {([['all', totals.active, t('иштеп жаткан план')], ['attention', totals.late, t('көңүл керек')], ['waiting', totals.waiting, t('угула элек')], ['none', without, t('планы жок адам')]] as Array<[Lens, number, string]>).map(([k, n, l]) => (
+                        <button key={k} type="button" data-lens={k} data-on={lens === k || undefined} data-zero={!n || undefined} onClick={() => setLens(lens === k && k !== 'all' ? 'all' : k)}>
+                            <b className="font-display tabular">{n}</b><span>{l}</span>
+                        </button>
                     ))}
                 </div>
-                <ul className="board">
-                    {people.map(({ m, s }) => {
+
+                {/* What to do now. */}
+                {(toHear.length > 0 || needWord.length > 0) && (
+                    <div className="pb-now">
+                        {toHear.length > 0 && (
+                            <section className="pb-lane is-hear">
+                                <div className="pb-lane-h"><Ear className="w-4 h-4" />{t('Угуп бериңиз')}<span className="tabular">{toHear.length}</span></div>
+                                <ul>
+                                    {toHear.slice(0, 6).map(r => (
+                                        <li key={r.id}>
+                                            <KindIcon kind={r.category} size="sm" />
+                                            <span className="min-w-0 flex-1"><b>{nameOf(r.memberId)}</b><small>{r.category === 'quran' ? `${r.title} ${r.ayahFrom}–${r.ayahTo}` : r.title} · {dateLabel(r.recitedOn)}</small></span>
+                                            <button type="button" className="pb-heard" disabled={busy === r.id} onClick={() => hear(r.id)}><Check className="w-4 h-4" />{t('Угулду')}</button>
+                                        </li>
+                                    ))}
+                                </ul>
+                                {toHear.length > 6 && <p className="pb-lane-more">{t('Дагы {0}', toHear.length - 6)}</p>}
+                            </section>
+                        )}
+                        {needWord.length > 0 && (
+                            <section className="pb-lane is-word">
+                                <div className="pb-lane-h"><MessageCircleWarning className="w-4 h-4" />{t('Бир ооз сөз керек')}<span className="tabular">{needWord.length}</span></div>
+                                <ul>
+                                    {needWord.map(({ m, v }) => (
+                                        <li key={v.plan.id}>
+                                            <KindIcon kind={kindOfGoal(v.plan)} size="sm" />
+                                            <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open(m.id)}><b>{m.name}</b><small>{v.plan.title || subtitle(v)} · <em style={{ color: PLAN_STATE[v.state].tone }}>{PLAN_STATE[v.state].label()}</em></small></button>
+                                            <span className="pb-pct tabular">{Math.round(v.pct)}%</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
+                    </div>
+                )}
+
+                {/* Everyone. */}
+                <div className="pb-people-h eyebrow">{lens === 'all' ? t('Үйдүн адамдары') : lens === 'attention' ? t('Көңүл керек') : lens === 'waiting' ? t('Угула элек') : t('Планы жок')}<span className="tabular">{shown.length}</span></div>
+                {shown.length === 0 && <p className="plans-empty">{t('Бул тандоо боюнча эч ким жок.')}</p>}
+                <ul className="pb-people">
+                    {shown.map(({ m, s, open: views }) => {
                         const isOpen = openId === m.id;
                         return (
-                            <li key={m.id}>
-                                <button className="board-row" onClick={() => setOpenId(isOpen ? null : m.id)} aria-expanded={isOpen}>
-                                    <span className="font-display text-[1.3rem] flex-1 min-w-0 truncate text-left" style={{ color: 'var(--text-primary)' }}>{m.name}</span>
-                                    {s.waiting > 0 && <span className="board-tag" style={{ color: 'var(--gold)', borderColor: 'var(--gold)' }}>{t('{0} угула элек', s.waiting)}</span>}
-                                    {s.late > 0 && <span className="board-tag" style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}>{t('{0} артта', s.late)}</span>}
-                                    <span className="tabular text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{s.active ? t('{0} план', s.active) : t('план жок')}</span>
+                            <li key={m.id} className="pb-person" data-open={isOpen || undefined} data-late={s.late > 0 || undefined}>
+                                <button type="button" className="pb-person-top" onClick={() => open(m.id)} aria-expanded={isOpen}>
+                                    <Avatar name={m.name} role={m.role} photoUrl={m.photoUrl} size="md" />
+                                    <span className="min-w-0 flex-1 text-left">
+                                        <span className="pb-name font-display">{m.name}</span>
+                                        <span className="pb-tags">
+                                            {s.waiting > 0 && <i className="is-wait">{t('{0} угула элек', s.waiting)}</i>}
+                                            {s.late > 0 && <i className="is-late">{t('{0} артта', s.late)}</i>}
+                                            {s.done > 0 && <i className="is-done">{t('{0} бүттү', s.done)}</i>}
+                                            {s.active === 0 && <i>{t('план жок')}</i>}
+                                        </span>
+                                    </span>
                                     <ChevronDown className="w-4 h-4 flex-shrink-0 transition-transform" style={{ transform: isOpen ? 'rotate(180deg)' : undefined, color: 'var(--gold)' }} />
                                 </button>
+                                {!isOpen && views.length > 0 && (
+                                    <ul className="pb-bars">
+                                        {views.slice(0, 3).map(v => (
+                                            <li key={v.plan.id} data-state={v.state}>
+                                                <KindIcon kind={kindOfGoal(v.plan)} size="sm" />
+                                                <span className="pb-bar-t">{v.plan.title || subtitle(v)}</span>
+                                                <span className="pb-bar"><i style={{ width: `${Math.min(100, v.pct)}%`, background: PLAN_STATE[v.state].tone }} /></span>
+                                                <span className="pb-pct tabular">{Math.round(v.pct)}%</span>
+                                            </li>
+                                        ))}
+                                        {views.length > 3 && <li className="pb-bars-more">{t('+{0} план', views.length - 3)}</li>}
+                                    </ul>
+                                )}
                                 {isOpen && <div className="board-open"><PlanList data={data} memberId={m.id} staff onChanged={onChanged} /></div>}
                             </li>
                         );
                     })}
                 </ul>
-                <button className="mt-6 text-[0.8rem] underline underline-offset-4" style={{ color: 'var(--text-muted)' }} onClick={onRecord}>{t('Пландан тышкары жатка айтып бергенин жазуу')}</button>
+                <button className="pb-record" onClick={onRecord}><Plus className="w-4 h-4" />{t('Пландан тышкары жатка айтып бергенин жазуу')}</button>
             </div>
         </Sheet>
     );
