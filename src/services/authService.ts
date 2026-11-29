@@ -48,6 +48,40 @@ export const signInAsAdmin = async (password: string) => {
     return second.data;
 };
 
+/** A staff sign-in by email or by a short login: an email as typed; else
+ *  "admin" (either admin account, by the password), "icl", "sheikh", or a
+ *  house's name or slug (its captain). `houses` maps names to slugs. */
+export const signInStaff = async (login: string, password: string, houses: Array<{ slug: string; name: string }>) => {
+    const raw = login.trim();
+    if (raw.includes('@')) {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: raw.toLowerCase(), password });
+        if (error) throw error;
+        return data;
+    }
+    const k = raw.toLowerCase().replace(/\s+/g, '');
+    if (['admin', 'админ'].includes(k)) return signInAsAdmin(password);
+    if (['icl', 'cl', 'inspector', 'тазалык'].includes(k)) return signInAsInspector(password);
+    if (['sheikh', 'шейх', 'admin2'].includes(k)) {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: `admin2@${EMAIL_DOMAIN}`, password });
+        if (error) throw error;
+        return data;
+    }
+    const house = houses.find(h => h.slug.toLowerCase() === k || h.name.toLowerCase().replace(/\s+/g, '') === k);
+    return signInAsHouse(house ? house.slug : k, password);
+};
+
+/** Whether the signed-in account still uses the site's own address (not a real inbox). */
+export const usesInternalEmail = (email: string | null | undefined) => !!email && email.endsWith(`@${EMAIL_DOMAIN}`);
+
+/** Links a real email (and optionally a new password) to the signed-in account.
+ *  Supabase mails a link to the new address; once opened, that address signs in. */
+export const linkOwnEmail = async (email: string, password?: string) => {
+    const clean = email.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) throw new Error('email');
+    const { error } = await supabase.auth.updateUser({ email: clean, ...(password ? { password } : {}) }, { emailRedirectTo: `${window.location.origin}/` });
+    if (error) throw error;
+};
+
 // Call right before any write. getSession() refreshes an expired access
 // token when it can; if the session is gone entirely (logged out in
 // another tab, refresh token revoked), fail with a clear message instead of

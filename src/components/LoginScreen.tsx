@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, ChevronDown, CircleDot, Eye, EyeOff, Loader2, LogIn, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
+import { ArrowLeft, BookOpen, CircleDot, Eye, EyeOff, Loader2, LogIn, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
 import { fetchHouses } from '../services/dataService';
-import { signInAsHouse, signInAsAdmin, signInAsInspector } from '../services/authService';
+import { signInStaff } from '../services/authService';
 import type { House } from '../types';
 import type { Theme } from '../theme';
 import { Corners, Crown, Mark, Medallion } from './Ornament';
@@ -15,21 +15,21 @@ import { LangSwitch } from './LangSwitch';
 // The site is private: nothing is shown until a captain or the admin logs in.
 // The database enforces it too (supabase/private-site-2026-11.sql) — before
 // logging in, only the house names can be read, for the picker below.
-type Mode = 'member' | 'captain' | 'admin' | 'inspector';
+type Mode = 'member' | 'staff';
 const MODE_KEY = 'tdjamaat-login-mode';
-const LAST_HOUSE = 'tdjamaat-login-house';
+const LAST_LOGIN = 'tdjamaat-login-name';
 
-const readLastHouse = () => { try { return localStorage.getItem(LAST_HOUSE) ?? ''; } catch { return ''; } };
+const readLastLogin = () => { try { return localStorage.getItem(LAST_LOGIN) ?? localStorage.getItem('tdjamaat-login-house') ?? ''; } catch { return ''; } };
 
 export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const [mode, setMode] = useState<Mode>(() => {
         // The tab chosen last time on this phone; a new visitor is most likely a member.
-        try { const m = localStorage.getItem(MODE_KEY); if (m === 'member' || m === 'captain' || m === 'admin' || m === 'inspector') return m; } catch { /* not critical */ }
+        try { const m = localStorage.getItem(MODE_KEY); if (m === 'member') return m; if (m) return 'staff'; } catch { /* not critical */ }
         return 'member';
     });
     const sky = skyAt(loadCity(), new Date());
     const [houses, setHouses] = useState<House[]>([]);
-    const [houseSlug, setHouseSlug] = useState(readLastHouse);
+    const [login, setLogin] = useState(readLastLogin);
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
@@ -38,7 +38,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     useEffect(() => {
         fetchHouses().then(list => {
             setHouses(list);
-            setHouseSlug(prev => (list.some(h => h.slug === prev) ? prev : list[0]?.slug ?? ''));
         }).catch(() => {
             // Non-fatal: the house list stays empty, the admin tab still works.
         });
@@ -50,16 +49,12 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         e.preventDefault();
         if (loading) return;
         setError('');
-        if (mode === 'captain' && !houseSlug) { setError(t('Үйдү тандаңыз')); return; }
+        if (!login.trim()) { setError(t('Email же логинди жазыңыз')); return; }
         if (!password) { setError(t('Сыр сөздү жазыңыз')); return; }
         setLoading(true);
         try {
-            if (mode === 'admin') await signInAsAdmin(password);
-            else if (mode === 'inspector') await signInAsInspector(password);
-            else {
-                await signInAsHouse(houseSlug, password);
-                try { localStorage.setItem(LAST_HOUSE, houseSlug); } catch { /* not critical */ }
-            }
+            await signInStaff(login, password, houses);
+            try { localStorage.setItem(LAST_LOGIN, login.trim()); } catch { /* not critical */ }
             // The auth listener in the app shell takes it from here.
         } catch (err) {
             // Only a credentials rejection means "wrong password" — a network
@@ -67,7 +62,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
             const message = err instanceof Error ? err.message : '';
             const status = (err as { status?: number })?.status;
             setError(/invalid login credentials/i.test(message)
-                ? t('Туура эмес сыр сөз')
+                ? t('Email, логин же сыр сөз туура эмес')
                 : status === 429 || /too many|rate limit/i.test(message)
                     ? t('Аракет өтө көп болду. Бир мүнөттөн кийин кайра аракет кылыңыз.')
                     : t('Кирүү мүмкүн болгон жок: {0}', message || t('интернетти текшериңиз')));
@@ -111,24 +106,10 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
 
                     <form onSubmit={handleSubmit} noValidate className="relative mt-auto sm:mt-8 mb-0 card card-pad pb-10! space-y-5 login-card" style={{ boxShadow: 'var(--shadow-lift)' }}>
                         <Corners inset={6} size={22} />
-                        <div className="flex justify-center" role="tablist" aria-label={t('Ким катары кирүү')}>
-                            <button type="button" role="tab" aria-selected={mode === 'member'} className={`chip ${mode === 'member' ? 'is-active' : ''}`} onClick={() => switchMode('member')}>Google</button>
-                            <button type="button" role="tab" aria-selected={mode === 'captain'} className={`chip ${mode === 'captain' ? 'is-active' : ''}`} onClick={() => switchMode('captain')}>{t('Капитан')}</button>
-                            <button type="button" role="tab" aria-selected={mode === 'inspector'} className={`chip ${mode === 'inspector' ? 'is-active' : ''}`} onClick={() => switchMode('inspector')} title={t('Тазалык текшерүүчү')}>icl</button>
-                            <button type="button" role="tab" aria-selected={mode === 'admin'} className={`chip ${mode === 'admin' ? 'is-active' : ''}`} onClick={() => switchMode('admin')} style={{ marginRight: 0 }}>{t('Админ')}</button>
+                        <div className="login-tabs" role="tablist" aria-label={t('Ким катары кирүү')}>
+                            <button type="button" role="tab" aria-selected={mode === 'member'} data-on={mode === 'member' || undefined} onClick={() => switchMode('member')}><span>{t('Мүчө')}</span><small>Google</small></button>
+                            <button type="button" role="tab" aria-selected={mode === 'staff'} data-on={mode === 'staff' || undefined} onClick={() => switchMode('staff')}><span>{t('Жетекчилер')}</span><small>{t('капитан · icl · админ')}</small></button>
                         </div>
-
-                        {mode === 'captain' && (
-                            <label className="block">
-                                <span className="eyebrow block mb-2">{t('Үй')}</span>
-                                <span className="relative block">
-                                    <select value={houseSlug} onChange={e => { setHouseSlug(e.target.value); setError(''); }} className="login-field w-full appearance-none pl-3.5 pr-12 py-3 text-base" style={field}>
-                                        {houses.map(house => <option key={house.id} value={house.slug}>{house.name}</option>)}
-                                    </select>
-                                    <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--gold-dim)' }} />
-                                </span>
-                            </label>
-                        )}
 
                         {mode === 'member' ? (
                             <div className="text-center pt-1">
@@ -139,6 +120,17 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                 {error && <p id="login-error" role="alert" className="text-[0.88rem] px-3 py-2 mt-3 text-left" style={{ borderLeft: '2px solid var(--danger)', color: 'var(--danger)' }}>{error}</p>}
                             </div>
                         ) : (<>
+                        <label className="block">
+                            <span className="eyebrow block mb-2">{t('Email же логин')}</span>
+                            <input type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} list="login-names"
+                                value={login} onChange={e => { setLogin(e.target.value); setError(''); }} placeholder={t('мис. siz@gmail.com же mester')}
+                                className="login-field w-full px-3.5 py-3 text-base" style={field} />
+                            <datalist id="login-names">
+                                {houses.map(h => <option key={h.id} value={h.slug}>{h.name}</option>)}
+                                <option value="icl">icl</option>
+                                <option value="admin">{t('Админ')}</option>
+                            </datalist>
+                        </label>
                         <label className="block">
                             <span className="eyebrow block mb-2">{t('Сыр сөз')}</span>
                             <span className="relative block">
@@ -180,9 +172,10 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                     </form>
 
                     {mode !== 'member' && (
-                        <p className="text-center text-[0.82rem] mt-6" style={{ color: 'var(--text-muted)' }}>
-                            {t('Сыр сөздү билбесеңиз, админге кайрылыңыз.')}
-                        </p>
+                        <div className="login-help">
+                            <p><b>{t('Биринчи жолу?')}</b> {t('Логин катары үйүңүздүн атын (мис. mester), icl же admin деп жазыңыз. Киргенден кийин менюдан өз email\'иңизди байлап, кийинки жолу ошол email менен кирсеңиз болот.')}</p>
+                            <p>{t('Сыр сөздү билбесеңиз, админге кайрылыңыз.')}</p>
+                        </div>
                     )}
 
                     {/* The everyday pages need no account. */}

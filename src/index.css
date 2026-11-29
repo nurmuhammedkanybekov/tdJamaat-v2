@@ -2778,3 +2778,23 @@ img, svg { -webkit-user-drag: none; }
 .chat-find-who { display: flex; justify-content: space-between; gap: .5rem; font-size: .74rem; color: var(--gold); }
 .chat-find-who em { font-style: normal; color: var(--text-muted); }
 .chat-find-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .9rem; color: var(--text-primary); }
+
+/* Login: two doors, the person's or the staff's */
+.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding: .3rem; border-radius: 16px; background: color-mix(in oklab, var(--gold) 6%, var(--page-plane)); box-shadow: inset 0 0 0 1px var(--border); }
+.login-tabs button { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .6rem .4rem; border-radius: 12px; color: var(--text-secondary); transition: background .2s, color .2s, box-shadow .2s; }
+.login-tabs button span { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.15; }
+.login-tabs button small { font-size: .68rem; letter-spacing: .04em; color: var(--text-muted); }
+.login-tabs button[data-on] { background: var(--surface); color: var(--gold); box-shadow: 0 6px 16px -10px rgba(0,0,0,.35), inset 0 0 0 1px var(--gold-dim); }
+.login-help { margin-top: 1.4rem; display: grid; gap: .5rem; text-align: center; font-size: .8rem; line-height: 1.5; color: var(--text-muted); }
+.login-help b { color: var(--text-secondary); font-weight: 600; }
+.email-link { margin: .3rem 0 .2rem; border-radius: 14px; background: color-mix(in oklab, var(--gold) 8%, var(--surface)); box-shadow: inset 0 0 0 1px var(--gold-dim); }
+.email-link > button { width: 100%; display: flex; align-items: center; gap: .7rem; padding: .7rem .85rem; text-align: left; color: var(--gold); }
+.email-link b { display: block; font-weight: 600; font-size: .88rem; color: var(--text-primary); }
+.email-link small { display: block; font-size: .74rem; color: var(--text-muted); }
+.email-link form { display: grid; gap: .6rem; padding: .85rem; }
+.email-link label { display: grid; gap: .25rem; font-size: .7rem; letter-spacing: .08em; color: var(--text-muted); }
+.email-link input { height: 2.6rem; padding: 0 .75rem; border-radius: 10px; font-size: .95rem; color: var(--text-primary); background: var(--surface); border: 1px solid var(--border-strong); outline: none; }
+.email-link input:focus { border-color: var(--gold); }
+.email-link-err { font-size: .78rem; color: var(--danger); }
+.email-link.is-sent { display: flex; gap: .6rem; padding: .75rem .85rem; font-size: .82rem; line-height: 1.45; color: var(--text-secondary); }
+.email-link.is-sent svg { color: var(--gold); margin-top: .15rem; }

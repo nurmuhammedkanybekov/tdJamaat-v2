@@ -20,6 +20,7 @@ import { go } from './route';
 import { signOutMember } from '../services/memberService';
 import { signOut, isAdminRole } from '../services/authService';
 import { saveDisplayName, useDisplayName } from '../services/displayName';
+import { EmailLink } from './EmailLink';
 import { uploadOwnStaffPhoto, useOwnUserId, useStaffPhotos } from './staffPhotos';
 
 const ROLE_NAME: Record<string, () => string> = {
@@ -211,6 +212,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                     <button onClick={onClose} aria-label={t('Жабуу')} className="nav-x self-start mt-1"><X className="w-5 h-5" strokeWidth={1.4} /></button>
                 </header>
 
+                {staffAcct && <div className="px-4 pt-1"><EmailLink /></div>}
                 <nav className="nav-body">
                     {groups.map(g => (
                         <section key={g.title}>

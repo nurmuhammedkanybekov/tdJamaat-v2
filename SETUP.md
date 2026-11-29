@@ -190,6 +190,16 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     its own name, and the old password account of the icl or the sheikh no
     longer shows twice once they sign in with Google. Safe to re-run.
 
+**Staff sign in with their own email.** On the login page the staff tab
+takes an email or a short login: a house's name (its captain), `icl`,
+`admin` or `sheikh`. Once in, the menu offers "Өз email'иңизди байлаңыз":
+Supabase mails a link to that address, and after it is opened the person
+signs in with it (and the password they chose). For this to work, in
+Supabase → Authentication → Providers → Email turn **off** "Secure email
+change" (the old address is internal and gets no mail). The admin can also
+set an address directly in the SQL Editor (not in any file):
+`update auth.users set email = 'their@address' where email = 'mester@tdjamaat.internal';`
+
 Notifications: in Үйдүн чаты or Жамааттан кабар, "Билдирмелерди
 күйгүзүү". They arrive while the app is open or in the background (not
 when it is fully closed — that would need a push server). On an iPhone
