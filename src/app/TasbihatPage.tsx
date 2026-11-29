@@ -281,9 +281,10 @@ const OpenCounter: React.FC = () => {
                 <span key={count} className="zikr-number font-display text-[3.4rem] leading-none tabular" style={{ color: 'var(--text-primary)' }}>{count}</span>
                 <span className="eyebrow mt-2">{t('Басыңыз')}</span>
             </button>
-            <div className="mt-5 flex justify-center gap-3">
-                <button type="button" className="btn btn-ghost disabled:opacity-30" disabled={count === 0} onClick={() => set(Math.max(0, count - 1))} aria-label={t('Бирди артка')}><Minus className="w-4 h-4" />1</button>
-                <button type="button" className="btn btn-ghost disabled:opacity-30" disabled={count === 0} onClick={() => { if (window.confirm(t('Эсепти нөлдөн баштайбы?'))) set(0); }}><RotateCcw className="w-4 h-4" />{t('Кайра')}</button>
+            <div className="ctools mt-5 max-w-[20rem] mx-auto">
+                <button type="button" disabled={count === 0} onClick={() => set(Math.max(0, count - 1))} aria-label={t('Бирди артка')}><Minus className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.4} /><span>{t('Бирди артка')}</span></button>
+                <span />
+                <button type="button" disabled={count === 0} onClick={() => { if (window.confirm(t('Эсепти нөлдөн баштайбы?'))) set(0); }}><RotateCcw className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.4} /><span>{t('Кайра')}</span></button>
             </div>
         </div>
     );

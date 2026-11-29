@@ -1712,4 +1712,10 @@ export const EN: Record<string, string> = {
     "Белгиленген": "Already marked",
     "Өлчөм": "Size",
     "Дубалардын мааниси булактын кыргызча маанисинен которулду; Куран аяттарынын мааниси — сайттагы Куран котормосунан.": "The meanings of the duas are translated from the source's Kyrgyz; the meanings of the Quran's ayahs are from the site's Quran translation.",
+    "Пайгамбарыбызга (с.а.в.) салават": "Salawat upon the Prophet (peace be upon him)",
+    "ушул аптада, пландан": "this week, of the plan",
+    "ушул аптада": "this week",
+    "тасбихаттан, санагычы менен": "from the tasbihat, with its counter",
+    "«Ахзаб» сүрөсү, 56-аят": "Surah al-Ahzab, ayah 56",
+    "салават айтууга буйрук": "the command to send salawat",
 };

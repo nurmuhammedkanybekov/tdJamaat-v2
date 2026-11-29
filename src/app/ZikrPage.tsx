@@ -8,7 +8,7 @@ import { useMemberData } from './memberData';
 import { Check, ChevronDown, ChevronRight, Minus, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import type { Zikr, ZikrStore } from '../utils/zikr';
-import { AFTER_PRAYER, ZIKRS, addCount, addCustom, allTime, allZikrs, dayKey, isFav, lastDays, loadZikr, planRows, removeCustom, resetCurrent, saveZikr, setPlan, setTarget, streak, targetOf, todayOf, todayTotal, toggleFav } from '../utils/zikr';
+import { AFTER_PRAYER, ZIKRS, addCount, addCustom, allTime, allZikrs, dayKey, isFav, lastDays, loadZikr, planRows, removeCustom, resetCurrent, saveZikr, setPlan, setTarget, streak, targetOf, todayOf, todayTotal, toggleFav, weekCount } from '../utils/zikr';
 import { t, isEnglish } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { go } from './route';
@@ -147,17 +147,18 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
                     <div><div className="eyebrow">{t('Бүгүн')}</div><div className="font-display text-[1.4rem] tabular" style={{ color: 'var(--gold)' }}>{todayOf(store, zikr.id)}</div></div>
                     <div><div className="eyebrow">{t('Жалпы')}</div><div className="font-display text-[1.4rem] tabular" style={{ color: 'var(--text-primary)' }}>{allTime(store, zikr.id)}</div></div>
                 </div>
-                <div className="flex items-center justify-between gap-2 pt-3">
-                    <button onClick={() => { if (finished.current) return; setDone(false); update(s => addCount(s, zikr.id, -1, new Date(), slot)); buzz(8); }} disabled={count === 0} className="btn btn-ghost disabled:opacity-30" aria-label={t('Бирди артка')}><Minus className="w-4 h-4" />1</button>
-                    {!sequence && (
-                        <label className="flex items-center gap-2 text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>
-                            {t('Максат')}
-                            <select value={target} onChange={e => update(s => setTarget(s, zikr.id, Number(e.target.value)))} className="px-2 py-2 text-[0.95rem] tabular" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)' }}>
+                {/* The counter's tools: three equal places, no boxes. */}
+                <div className="ctools">
+                    <button onClick={() => { if (finished.current) return; setDone(false); update(s => addCount(s, zikr.id, -1, new Date(), slot)); buzz(8); }} disabled={count === 0} aria-label={t('Бирди артка')}><Minus className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.4} /><span>{t('Бирди артка')}</span></button>
+                    {!sequence ? (
+                        <label className="ctools-target">
+                            <select value={target} onChange={e => update(s => setTarget(s, zikr.id, Number(e.target.value)))} className="font-display tabular" aria-label={t('Максат')}>
                                 {[...new Set([...TARGETS, zikr.target, target])].sort((a, b) => (a || 1e9) - (b || 1e9)).map(n => <option key={n} value={n}>{n === 0 ? '∞' : n}</option>)}
                             </select>
+                            <span>{t('Максат')}</span>
                         </label>
-                    )}
-                    <button onClick={() => { if (count === 0 || window.confirm(t('Эсепти нөлдөн баштайбы? Бүгүнкү жалпы сан сакталат.'))) { setDone(false); update(s => resetCurrent(s, slot)); } }} className="btn btn-ghost" aria-label={t('Кайра баштоо')}><RotateCcw className="w-4 h-4" /><span className="hidden min-[380px]:inline">{t('Кайра')}</span></button>
+                    ) : <span />}
+                    <button onClick={() => { if (count === 0 || window.confirm(t('Эсепти нөлдөн баштайбы? Бүгүнкү жалпы сан сакталат.'))) { setDone(false); update(s => resetCurrent(s, slot)); } }} disabled={count === 0} aria-label={t('Кайра баштоо')}><RotateCcw className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.4} /><span>{t('Кайра')}</span></button>
                 </div>
             </div>
         </div>
@@ -374,6 +375,28 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
     }
 
     const zikr = allZikrs(store, isEnglish()).find(z => z.id === arg);
+    if (zikr?.id === 'salawat') {
+        // Salawat has a page of its own: the week's salawat against the plan
+        // (the jamaat's СВТ), the counter, and the other salawat of the site.
+        const week = weekCount(store, 'salawat'), plan = store.weekPlan?.salawat ?? jamaatPlan?.salawat ?? 0;
+        return (
+            <AppFrame page="zikr" title={t('Салават')} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
+                <section className="salawat-head">
+                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Пайгамбарыбызга (с.а.в.) салават')}</div>
+                    <div className="salawat-figs">
+                        <div><b className="tabular">{todayOf(store, 'salawat')}</b><span>{t('бүгүн')}</span></div>
+                        <div><b className="tabular">{week}{plan > 0 && <small> / {plan}</small>}</b><span>{plan > 0 ? t('ушул аптада, пландан') : t('ушул аптада')}</span></div>
+                    </div>
+                    {plan > 0 && <div className="salawat-line" aria-hidden="true"><i style={{ width: `${Math.min(100, (week / plan) * 100)}%` }} /></div>}
+                </section>
+                <Counter key={zikr.id} zikr={zikr} store={store} update={update} />
+                <nav className="salawat-more">
+                    <button onClick={() => go(`#/tasbihat/${'naaria'}`)}><span>{t('Ан-Наария салаваты')}</span><small>{t('тасбихаттан, санагычы менен')}</small><ChevronRight className="w-4 h-4" /></button>
+                    <button onClick={() => go('#/quran/33:56')}><span>{t('«Ахзаб» сүрөсү, 56-аят')}</span><small>{t('салават айтууга буйрук')}</small><ChevronRight className="w-4 h-4" /></button>
+                </nav>
+            </AppFrame>
+        );
+    }
     if (zikr) {
         return (
             <AppFrame page="zikr" title={zikr.reading} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
@@ -403,6 +426,13 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
                             })}
                         </span>
                         <span className="z-after-go">{t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></span>
+                    </button>
+                    {/* Salawat: a page of its own. */}
+                    <button onClick={() => go('#/zikr/salawat')} className="salawat-leaf">
+                        <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Салават')}</span>
+                        <span className="salawat-leaf-n font-display tabular">{weekCount(store, 'salawat')}{(store.weekPlan?.salawat ?? jamaatPlan?.salawat ?? 0) > 0 && <small> / {store.weekPlan?.salawat ?? jamaatPlan?.salawat}</small>}</span>
+                        <span className="salawat-leaf-l">{t('ушул аптада')}</span>
+                        <ChevronRight className="w-4 h-4 salawat-leaf-go" />
                     </button>
                     {favs.length > 0 && (
                         <Section eyebrow={t('Тандалгандар')}>

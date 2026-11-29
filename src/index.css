@@ -2349,3 +2349,35 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .tasbihat-repeat-tap:active { background: color-mix(in oklab, var(--gold) 14%, transparent) !important; }
 .tasbihat-reset { position: absolute; right: 0; bottom: -.4rem; width: auto !important; height: auto !important; border: 0 !important; padding: .2rem .1rem; font-size: .6rem; gap: .25rem; color: var(--text-muted); background: var(--page-plane); }
 .tasbihat-meaning-src { font-size: .8em; color: var(--text-muted); white-space: nowrap; }
+
+/* Salawat: its leaf on the dhikr page, and its own page */
+.salawat-leaf { width: 100%; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "e go" "n go" "l go"; align-items: center; text-align: left; padding: 1.1rem .2rem; border-bottom: 1px solid var(--border); transition: color .2s; }
+.salawat-leaf .eyebrow { grid-area: e; }
+.salawat-leaf-n { grid-area: n; font-size: 2.2rem; line-height: 1.1; color: var(--text-primary); }
+.salawat-leaf-n small, .salawat-figs small { font-size: .5em; color: var(--text-muted); }
+.salawat-leaf-l { grid-area: l; font-size: .78rem; color: var(--text-muted); }
+.salawat-leaf-go { grid-area: go; color: var(--gold); }
+.salawat-leaf:hover .salawat-leaf-n { color: var(--gold); }
+.salawat-head { max-width: 30rem; margin: 1.2rem auto 0; text-align: center; }
+.salawat-figs { display: grid; grid-template-columns: 1fr 1fr; margin-top: .9rem; }
+.salawat-figs > div { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.salawat-figs > div + div { border-left: 1px solid var(--border); }
+.salawat-figs b { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1; color: var(--text-primary); }
+.salawat-figs span { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+.salawat-line { height: 2px; margin-top: 1rem; background: var(--border); }
+.salawat-line i { display: block; height: 100%; background: var(--gold); transition: width .4s; }
+.salawat-more { max-width: 30rem; margin: 1.5rem auto 6rem; border-top: 1px solid var(--gold-dim); }
+.salawat-more button { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; padding: .9rem .2rem; border-bottom: 1px solid var(--border); }
+.salawat-more span { font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); }
+.salawat-more small { grid-row: 2; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.salawat-more svg { grid-row: 1 / 3; grid-column: 2; color: var(--gold); }
+
+/* Every counter's tools: back one, the target, start again */
+.ctools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: .3rem; }
+.ctools > button, .ctools-target { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; min-height: 3.6rem; color: var(--gold); transition: color .2s, opacity .2s; }
+.ctools > button:disabled { color: var(--text-muted); opacity: .45; cursor: default; }
+.ctools > button:not(:disabled):hover { color: var(--text-primary); }
+.ctools span { font-size: .58rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); line-height: 1; }
+.ctools-target select { appearance: none; -webkit-appearance: none; background: transparent; border: 0; border-bottom: 1px dotted var(--gold-dim); color: var(--text-primary); font-size: 1.25rem; line-height: 1.2; text-align: center; text-align-last: center; padding: 0 .4rem; cursor: pointer; outline: none; }
+.ctools-target select:focus-visible { border-bottom-color: var(--gold); }
+.ctools-target select option { font-family: var(--font-sans, inherit); background: var(--page-plane); color: var(--text-primary); }
