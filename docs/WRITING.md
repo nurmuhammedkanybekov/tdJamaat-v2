@@ -20,7 +20,7 @@ Kyrgyz is written first; English follows the meaning, not the words.
 | капитан | captain | Never "leader" or "manager" in the interface. |
 | орун басар | deputy | |
 | мүчө | member | |
-| CL | CL | The cleanliness inspector. Not translated. |
+| ICL | ICL | The cleanliness inspector. Not translated. |
 | апта | week | Weeks are numbered inside a season: «5-апта», "Week 5". |
 | сезон | season | |
 | упай | points | |
