@@ -14,6 +14,7 @@ import { formatHijri, isRamadan } from '../utils/hijri';
 import { hijriOf, holyDaysOf, sunnahFast } from '../utils/islamicCalendar';
 import { loadCalendar } from './fasting';
 import { TodayPlans } from './TodayPlans';
+import { FirstSteps } from './FirstSteps';
 import { loadZikr, todayTotal } from '../utils/zikr';
 import { calculateHouseRating } from '../utils/scoring';
 import { weekComplete } from '../utils/insights';
@@ -304,6 +305,9 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         </button>
                     </div>
                 </Section>
+
+                {/* A newcomer's first steps (not for the staff logins). */}
+                {!signedIn && <FirstSteps onCity={() => setSheet(true)} />}
 
                 {/* Today's fast and tasks, from the calendar. */}
                 <Section eyebrow={t('Бүгүнкү пландар')}>

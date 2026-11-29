@@ -2470,3 +2470,23 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .qibla-steps { counter-reset: q; margin: 2.2rem auto 0; max-width: 24rem; text-align: left; border-top: 1px solid var(--gold-dim); }
 .qibla-steps li { counter-increment: q; display: flex; gap: .9rem; padding: .7rem 0; border-bottom: 1px solid var(--border); font-size: .88rem; color: var(--text-secondary); }
 .qibla-steps li::before { content: counter(q); flex-shrink: 0; width: 1.5rem; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; color: var(--gold); }
+
+/* My Day: a newcomer's first steps */
+.first-steps { margin-top: 2.2rem; padding: 1.1rem 0 .4rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold-dim); }
+.first-steps header { display: flex; align-items: flex-end; gap: .8rem; }
+.first-steps header > div { flex: 1; min-width: 0; }
+.first-steps h2 { font-size: 1.7rem; line-height: 1.1; margin-top: .2rem; color: var(--text-primary); }
+.first-steps-n { font-family: var(--font-display); font-size: 1.3rem; color: var(--gold); }
+.first-steps-x { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); align-self: flex-start; }
+.first-steps-line { height: 2px; margin-top: .8rem; background: var(--border); }
+.first-steps-line i { display: block; height: 100%; background: var(--gold); transition: width .4s; }
+.first-steps ol li + li { border-top: 1px solid var(--border); }
+.first-steps ol button { width: 100%; display: flex; align-items: center; gap: .9rem; padding: .7rem 0; text-align: left; }
+.first-steps-gem { flex-shrink: 0; width: 1.7rem; height: 1.7rem; display: inline-flex; align-items: center; justify-content: center; position: relative; color: var(--gold); }
+.first-steps-gem::before { content: ""; position: absolute; inset: .2rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
+.first-steps-gem > svg { position: relative; }
+.first-steps li[data-done] .first-steps-gem { color: var(--page-plane); }
+.first-steps li[data-done] .first-steps-gem::before { background: var(--gold); border-color: var(--gold); }
+.first-steps-l { display: block; font-family: var(--font-display); font-size: 1.12rem; color: var(--text-primary); }
+.first-steps li[data-done] .first-steps-l { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--gold-dim); }
+.first-steps-s { display: block; font-size: .78rem; font-style: italic; color: var(--text-muted); }
