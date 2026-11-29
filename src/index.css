@@ -3174,3 +3174,50 @@ img, svg { -webkit-user-drag: none; }
 .pb-bars-more { font-size: .74rem; color: var(--text-muted); padding-left: 2rem; }
 .pb-person .board-open { padding: 0 1rem 1rem; }
 .pb-record { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.4rem; height: 2.5rem; padding: 0 1rem; border-radius: 999px; font-size: .85rem; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold-dim); }
+
+/* Kind signs sit in an eight-pointed star (two squares), not a stock tile. */
+.kind-icon { position: relative; isolation: isolate; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+.kind-icon::before, .kind-icon::after { content: ''; position: absolute; inset: 13%; z-index: -1; border-radius: 3px; background: color-mix(in oklab, var(--k) 11%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--k) 38%, transparent); }
+.kind-icon::after { transform: rotate(45deg); }
+.plan.is-done .kind-icon::before, .plan.is-done .kind-icon::after { background: var(--k); box-shadow: none; }
+.plan.is-done .kind-icon { color: var(--page-plane); }
+
+/* ── The plans as a journey ────────────────────────────────────────────── */
+.pj { margin: 1.4rem 0 1.6rem; padding: 1.3rem 1.2rem 1.1rem; border-radius: 22px; background: radial-gradient(130% 120% at 0% 0%, color-mix(in oklab, var(--gold) 12%, var(--surface)) 0%, var(--surface) 55%); box-shadow: inset 0 0 0 1px var(--gold-dim); }
+.pj-top { display: flex; align-items: center; gap: 1.1rem; }
+.pj-medal { --p: 0deg; position: relative; flex-shrink: 0; width: 5rem; height: 5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--gold) var(--p), var(--border) 0); }
+.pj-medal::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--surface); }
+.pj-star { position: absolute; inset: 15px; }
+.pj-star::before, .pj-star::after { content: ''; position: absolute; inset: 0; border-radius: 3px; background: var(--gold-soft); box-shadow: inset 0 0 0 1px var(--gold); }
+.pj-star::after { transform: rotate(45deg); }
+.pj-medal b { position: relative; font-size: 1.7rem; font-weight: 400; color: var(--gold); }
+.pj-title { font-size: 1.55rem; line-height: 1.1; color: var(--text-primary); margin-top: .15rem; }
+.pj-bar { height: 7px; margin-top: .6rem; border-radius: 4px; background: var(--border); overflow: hidden; }
+.pj-bar > i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright)); }
+.pj-xp { margin-top: .35rem; font-size: .76rem; color: var(--text-muted); }
+.pj-next { display: flex; align-items: center; gap: .8rem; margin-top: 1.1rem; padding: .75rem .9rem; border-radius: 14px; background: var(--page-plane); box-shadow: inset 0 0 0 1px var(--border); }
+.pj-next small { display: block; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.pj-next b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; color: var(--text-primary); }
+.pj-next em { display: block; font-style: normal; font-size: .78rem; color: var(--text-muted); }
+.pj-next-n { font-family: var(--font-display); font-size: 1.15rem; color: var(--gold); }
+.pj-seal { position: relative; isolation: isolate; flex-shrink: 0; width: 2.6rem; height: 2.6rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.pj-seal::before, .pj-seal::after { content: ''; position: absolute; inset: 14%; z-index: -1; border-radius: 3px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.pj-seal::after { transform: rotate(45deg); }
+.pj-seal > b { font-family: var(--font-display); font-weight: 400; font-size: .85rem; letter-spacing: -.02em; }
+.pj-seal.is-next { color: var(--gold); }
+.pj-seal.is-next::before, .pj-seal.is-next::after { background: var(--gold-soft); box-shadow: inset 0 0 0 1px var(--gold); border-style: dashed; }
+.pj-seals-h { display: flex; justify-content: space-between; align-items: baseline; margin-top: 1.2rem; }
+.pj-seals-h > span:last-child { font-size: .8rem; color: var(--text-muted); }
+.pj-seals { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .5rem; margin-top: .6rem; }
+.pj-seals > li { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .7rem .4rem .6rem; border-radius: 14px; text-align: center; background: var(--page-plane); box-shadow: inset 0 0 0 1px var(--border); }
+.pj-seals > li > b { font-weight: 500; font-size: .8rem; line-height: 1.2; color: var(--text-muted); }
+.pj-seals > li > small { font-size: .68rem; color: var(--text-muted); }
+.pj-seals > li[data-open] { background: color-mix(in oklab, var(--gold) 8%, var(--page-plane)); box-shadow: inset 0 0 0 1px var(--gold-dim); }
+.pj-seals > li[data-open] > b { color: var(--text-primary); }
+.pj-seals > li[data-open] > small { color: var(--gold); }
+.pj-seals > li[data-open] .pj-seal { color: var(--gold-ink); }
+.pj-seals > li[data-open] .pj-seal::before, .pj-seals > li[data-open] .pj-seal::after { background: var(--gold); box-shadow: 0 0 12px var(--gold-soft); }
+.pj-mini { width: 70%; height: 3px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.pj-mini > i { display: block; height: 100%; background: var(--gold-dim); }
+.pj-all { display: inline-flex; align-items: center; gap: .3rem; margin-top: .8rem; font-size: .85rem; color: var(--gold); }
+.pj-how { margin-top: .8rem; font-size: .72rem; font-style: italic; color: var(--text-muted); }

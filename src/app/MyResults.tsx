@@ -16,6 +16,7 @@ import { useMemberData } from './memberData';
 import { SELF_CONTAINED, houseOnly, myAwards, nextGoals, STRONG_METRICS } from './myResults';
 import { JattooProfile } from '../components/Jattoo';
 import { PlanList } from '../components/Plans';
+import { PlanJourney } from '../components/PlanJourney';
 import { Avatar } from '../components/Avatar';
 import { BadgeMedal } from '../components/BadgeMedal';
 import { PlanRows } from '../components/PlanRows';
@@ -363,6 +364,7 @@ const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; me
         <div id="jattoo" className="pt-10 mt-8" style={{ borderTop: '1px solid var(--gold-dim)' }}>
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Жаттоо, Куран, китептер')}</div>
             <h2 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Пландарым')}</h2>
+            <PlanJourney data={data} memberId={memberId} />
             <PlanList data={data} memberId={memberId} onChanged={onChanged} />
             {/* What has been heard and confirmed so far, with its badges. */}
             {has && <div className="mt-12"><JattooProfile data={data} memberId={memberId} hideGoals manage={{ staff, onChanged }} /></div>}
