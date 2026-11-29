@@ -129,6 +129,45 @@ create policy "admin writes announcements" on announcements for all to authentic
 
 notify pgrst, 'reload schema';
 
--- Check: the second admin's account (one row with role admin2 once it is created).
+-- The second admin can also be a Google account. Its address goes in this
+-- list (in the SQL Editor, never in this file: the repository is public):
+--   insert into second_admins (email) values ('his.address@gmail.com');
+-- Whoever signs in with Google using an address on the list gets the role
+-- 'admin2' at once (and keeps it while the address stays listed). To hand
+-- it to someone else: delete the old address, insert the new one.
+create table if not exists second_admins (email text primary key check (email = lower(btrim(email))));
+alter table second_admins enable row level security;
+revoke all on second_admins from anon, authenticated;
+
+create or replace function give_second_admin() returns trigger
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if exists (select 1 from public.second_admins a where a.email = lower(btrim(new.email))) then
+    new.raw_app_meta_data := coalesce(new.raw_app_meta_data, '{}'::jsonb) || '{"role": "admin2"}'::jsonb;
+  elsif new.raw_app_meta_data ->> 'role' = 'admin2' and coalesce(new.email, '') not like '%@tdjamaat.internal' then
+    -- taken off the list: back to an ordinary personal account
+    new.raw_app_meta_data := new.raw_app_meta_data - 'role';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists give_second_admin on auth.users;
+create trigger give_second_admin before insert or update on auth.users
+  for each row execute function give_second_admin();
+
+-- Accounts already signed in with a listed address get the role now
+-- (run this file again after changing the list, or just sign in again).
+update auth.users u set raw_app_meta_data = coalesce(u.raw_app_meta_data, '{}'::jsonb) || '{"role": "admin2"}'::jsonb
+ where lower(u.email) in (select email from second_admins);
+
+-- A Google account's name comes with it; its own name (set on the site) wins.
+create or replace function own_display_name(u uuid) returns text
+language sql stable security definer set search_path = public, auth as $$
+  select nullif(left(btrim(coalesce(nullif(btrim(raw_user_meta_data ->> 'display_name'), ''), raw_user_meta_data ->> 'full_name', raw_user_meta_data ->> 'name', '')), 40), '')
+    from auth.users where id = u;
+$$;
+revoke all on function own_display_name(uuid) from public, anon, authenticated;
+
+-- Check: the second admin's accounts (the password one and/or the Google one).
 select email, raw_app_meta_data ->> 'role' as role, email_confirmed_at is not null as confirmed
-from auth.users where email = 'admin2@tdjamaat.internal';
+from auth.users where raw_app_meta_data ->> 'role' = 'admin2' or email = 'admin2@tdjamaat.internal';

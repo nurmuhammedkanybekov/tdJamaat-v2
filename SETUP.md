@@ -156,13 +156,17 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     people see it. Its maker (or the admin) renames it, changes who is in it
     or closes it; anyone in it can leave. Needs 27 first. Safe to re-run.
 30. `supabase/update-2026-12.sql` — the December 2026 update: any emoji as
-    a chat reaction, faster chats, and a **second admin** login. First create
-    the account (Authentication → Users → Add user: `admin2@tdjamaat.internal`,
-    its own password, Auto Confirm), then run the file. It signs in on the
-    same Кирүү → "Админ" tab with its own password and is shown as "Админ"
-    everywhere, under its own name, which only it can change (menu → tap
-    the name). It sees every house's results, Тазалык and plans, writes in
-    the jamaat's and the captains' chats and posts Жамааттан кабар, and
+    a chat reaction, faster chats, and a **second admin**. The simplest way:
+    his Google account. After running the file, add his address in the SQL
+    Editor (not in any file, the repository is public):
+    `insert into second_admins (email) values ('his.address@gmail.com');`
+    then he signs in with Google as usual. To hand it to someone else
+    later, delete the old address and insert the new one. (Or, without
+    Google: create `admin2@tdjamaat.internal` with its own password under
+    Authentication → Users; it signs in on the "Админ" tab.) It is shown as
+    "Админ" everywhere, under its own name, which only it can change (menu →
+    tap the name). It sees every house's results, Тазалык and plans, writes
+    in the jamaat's and the captains' chats and posts Жамааттан кабар, and
     changes nothing else (no results, accounts, seasons or settings; house
     chats stay the houses' own). Safe to re-run.
 

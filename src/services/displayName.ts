@@ -4,9 +4,14 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
+// Its own name first; a Google account's name until it sets one.
 const read = (meta: unknown) => {
-    const v = (meta as { display_name?: unknown } | null | undefined)?.display_name;
-    return typeof v === 'string' ? v.trim().slice(0, 40) : '';
+    const m = (meta ?? {}) as Record<string, unknown>;
+    for (const k of ['display_name', 'full_name', 'name']) {
+        const v = m[k];
+        if (typeof v === 'string' && v.trim()) return v.trim().slice(0, 40);
+    }
+    return '';
 };
 
 export const useDisplayName = (): string => {
