@@ -9,7 +9,7 @@ import { ArrowLeft, BookText, Check, ChevronDown, ChevronRight, Minus, Plus, Rot
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
-import { PRAYER_NAMES, clock, prayerTimes } from '../utils/prayer';
+import { PRAYER_NAMES, clock, prayerTimes, untilText } from '../utils/prayer';
 import { getLang, isEnglish, t } from '../i18n';
 import { local, toLatin } from './tasbihat/lang';
 import MEANINGS from './tasbihat/meanings.json';
@@ -46,30 +46,32 @@ const PASSAGES: Record<string, { surah: number; from: number; to: number }> = {
 };
 
 /** The week (Thursday → Wednesday) as five rows of seven: what was read. */
+/** The week (Thursday to Wednesday): each day a column of five, filled
+ *  when read, with the day's count under it. */
 const WeekGrid: React.FC<{ now: Date }> = ({ now }) => {
     const practice = loadPractice();
     const back = (now.getDay() - 4 + 7) % 7;
     const days = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + i));
     const DAY = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
-    let total = 0;
+    const total = days.reduce((sum, d) => sum + (practice.tasbihat[dayKey(d)] ?? []).filter(x => (TASBIHAT_ORDER as string[]).includes(x)).length, 0);
     return (
         <div className="pt-4">
-            <div className="grid gap-y-2.5 items-center" style={{ gridTemplateColumns: '5.5rem repeat(7, minmax(0, 1fr))' }}>
-                <span />
-                {days.map(d => <span key={d.toISOString()} className="text-center text-[0.66rem] tracking-[0.08em] uppercase" style={{ color: d.toDateString() === now.toDateString() ? 'var(--gold)' : 'var(--text-muted)' }}>{DAY[d.getDay()]}</span>)}
-                {TASBIHAT_ORDER.map(id => (
-                    <React.Fragment key={id}>
-                        <span className="text-[0.85rem] truncate" style={{ color: 'var(--text-secondary)' }}>{PRAYER_NAMES[id]}</span>
-                        {days.map(d => {
-                            const done = (practice.tasbihat[dayKey(d)] ?? []).includes(id);
-                            if (done) total++;
-                            const future = d.getTime() > now.getTime();
-                            return <span key={d.toISOString()} className="flex justify-center"><span className="w-3 h-3 rotate-45" style={{ backgroundColor: done ? 'var(--gold)' : 'transparent', border: `1px solid ${future ? 'var(--border)' : done ? 'var(--gold)' : 'var(--border-strong)'}` }} /></span>;
-                        })}
-                    </React.Fragment>
-                ))}
+            <div className="tw-week">
+                <span className="tw-names" aria-hidden="true"><i />{TASBIHAT_ORDER.map(id => <small key={id}>{PRAYER_NAMES[id]}</small>)}<i /></span>
+                {days.map(d => {
+                    const have = practice.tasbihat[dayKey(d)] ?? [];
+                    const n = TASBIHAT_ORDER.filter(id => have.includes(id)).length;
+                    const future = d.getTime() > now.getTime() && d.toDateString() !== now.toDateString();
+                    return (
+                        <span key={d.toISOString()} className="tw-day" data-today={d.toDateString() === now.toDateString() || undefined} data-full={n === 5 || undefined} data-future={future || undefined}>
+                            <b>{DAY[d.getDay()]}</b>
+                            {TASBIHAT_ORDER.map(id => <i key={id} data-on={have.includes(id) || undefined} title={`${PRAYER_NAMES[id]}`} />)}
+                            <em className="tabular">{future ? '' : n}</em>
+                        </span>
+                    );
+                })}
             </div>
-            <p className="text-[0.8rem] mt-3" style={{ color: 'var(--text-muted)' }}>{t('Ушул апта: {0} / 35 · аптанын эсебине кошулат (ТСП)', total)}</p>
+            <div className="tw-total"><span className="tw-total-bar"><i style={{ width: `${(total / 35) * 100}%` }} /></span><span className="tabular">{t('Ушул апта: {0} / 35 · аптанын эсебине кошулат (ТСП)', total)}</span></div>
         </div>
     );
 };
@@ -88,6 +90,13 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
         if (TASBIHAT_ORDER.every(id => (practice.tasbihat[dayKey(d)] ?? []).includes(id))) full++; else break;
     }
+    const [, bump] = useState(0);
+    // The longest run of full days on record, and this week's count (Thursday to Wednesday).
+    const fullDays = Object.entries(practice.tasbihat).filter(([, v]) => TASBIHAT_ORDER.every(id => v.includes(id))).map(([k]) => k).sort();
+    let best = 0, run = 0, prevDay = '';
+    for (const k of fullDays) { const d = new Date(`${k}T12:00:00`); const p = new Date(d); p.setDate(p.getDate() - 1); run = prevDay === dayKey(p) ? run + 1 : 1; best = Math.max(best, run); prevDay = k; }
+    const back = (now.getDay() - 4 + 7) % 7;
+    const weekCount = Array.from({ length: back + 1 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)).reduce((sum, d) => sum + TASBIHAT_ORDER.filter(id => (practice.tasbihat[dayKey(d)] ?? []).includes(id)).length, 0);
     return (
         <AppFrame page="tasbihat" title={t('Тасбихат')} kicker={t('Намаздан кийин')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto">
@@ -114,31 +123,42 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                     </span>
                     <span className="t-now-go">{doneNow ? t('Кайра окуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></span>
                 </button>
+                {/* Today, the week, the run of full days. */}
+                <div className="t-stats">
+                    <div><b className="font-display tabular">{readToday}<small>/5</small></b><span>{t('бүгүн')}</span></div>
+                    <div><b className="font-display tabular">{weekCount}<small>/35</small></b><span>{t('ушул апта')}</span></div>
+                    <div><b className="font-display tabular">{full}</b><span>{t('толук күн катары менен')}</span></div>
+                    <div><b className="font-display tabular">{best}</b><span>{t('эң узун катар')}</span></div>
+                </div>
                 <Section eyebrow={t('Беш убак')}>
-                    <ol>
+                    <ol className="t-rows">
                         {TASBIHAT_ORDER.map(id => {
                             const done = tasbihatDone(practice, id, now);
+                            const past = times[id].getTime() < now.getTime();
+                            const state = done ? 'done' : id === current ? 'now' : past ? 'missed' : 'ahead';
                             return (
-                                <li key={id} style={{ borderBottom: '1px solid var(--border)' }}>
-                                    <button onClick={() => go(`#/tasbihat/${id}`)} className="row-link w-full text-left py-4 px-1 flex items-center gap-4" aria-current={id === current ? 'true' : undefined}>
-                                        <span className="w-7 h-7 rotate-45 inline-flex items-center justify-center flex-shrink-0 mx-1" style={{ border: '1px solid var(--gold)', backgroundColor: done ? 'var(--gold)' : 'transparent' }} aria-label={done ? t('бүгүн окулду') : undefined}>
-                                            {done ? <Check className="w-3.5 h-3.5 -rotate-45" style={{ color: 'var(--page-plane)' }} /> : null}
+                                <li key={id} className="t-row" data-state={state}>
+                                    {/* Read from memory or a paper book: mark it here without opening. */}
+                                    <button type="button" className="t-tick" onClick={() => { savePractice(markTasbihat(loadPractice(), id, !done, now)); bump(n => n + 1); }} aria-pressed={done} aria-label={done ? t('Белгини алуу') : t('Окулду деп белгилөө')}>
+                                        <i aria-hidden="true">{done && <Check className="w-3.5 h-3.5" strokeWidth={2.6} />}</i>
+                                    </button>
+                                    <button type="button" onClick={() => go(`#/tasbihat/${id}`)} className="t-row-open" aria-current={id === current ? 'true' : undefined}>
+                                        <span className="flex-1 min-w-0">
+                                            <span className="t-row-name font-display">{PRAYER_NAMES[id]}</span>
+                                            <span className="t-row-state">{state === 'done' ? t('окулду') : state === 'now' ? t('азыр окуу убактысы') : state === 'missed' ? t('окула элек') : untilText(times[id].getTime() - now.getTime())}</span>
                                         </span>
-                                        <span className="flex-1 min-w-0 font-display text-[1.4rem] leading-tight" style={{ color: id === current ? 'var(--gold)' : 'var(--text-primary)' }}>{PRAYER_NAMES[id]}</span>
-                                        {!done && times[id].getTime() < now.getTime() && id !== current && <span className="t-missed">{t('окула элек')}</span>}
                                         <span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-muted)' }}>{clock(times[id], city.tz)}</span>
+                                        <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--text-muted)' }} />
                                     </button>
                                 </li>
                             );
                         })}
-                        <li style={{ borderBottom: '1px solid var(--border)' }}>
-                            <button onClick={() => go(`#/tasbihat/${NAARIA}`)} className="row-link w-full text-left py-4 px-1 flex items-center gap-4">
-                                <span className="w-9 text-center text-[1.1rem]" style={{ color: 'var(--gold)' }} aria-hidden="true">❃</span>
-                                <span className="flex-1 min-w-0 font-display text-[1.4rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Ан-Наария салаваты')}</span>
-                                <ChevronRight className="w-4 h-4" style={{ color: 'var(--text-muted)' }} />
-                            </button>
-                        </li>
                     </ol>
+                    <button onClick={() => go(`#/tasbihat/${NAARIA}`)} className="t-naaria">
+                        <span className="t-naaria-mark" aria-hidden="true">❃</span>
+                        <span className="flex-1 min-w-0"><b className="font-display">{t('Ан-Наария салаваты')}</b><small>{t('Пайгамбарыбызга ﷺ салават, каалаган убакта')}</small></span>
+                        <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
+                    </button>
                 </Section>
                 <Section eyebrow={t('Бул апта')}>
                     <WeekGrid now={now} />

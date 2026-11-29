@@ -5,7 +5,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppContext } from './context';
 import { useMemberData } from './memberData';
-import { Check, ChevronDown, ChevronRight, Minus, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Flame, Minus, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import type { Zikr, ZikrStore } from '../utils/zikr';
 import { AFTER_PRAYER, ZIKRS, addCount, addCustom, allTime, allZikrs, dayKey, isFav, lastDays, loadZikr, planRows, removeCustom, resetCurrent, saveZikr, setPlan, setTarget, streak, targetOf, todayOf, todayTotal, toggleFav, weekCount } from '../utils/zikr';
@@ -312,6 +312,36 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
     );
 };
 
+/** Today at the top: the day's count around a ring (a full ring at 500,
+ *  the after-prayer hundred five times), the run of days, one tap back to the
+ *  zikr I was saying, and what I have said today. */
+const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every }) => {
+    const total = todayTotal(store);
+    const goal = 500;
+    const said = every.map(z => ({ z, n: todayOf(store, z.id) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+    const run = streak(store);
+    const last = said[0]?.z;
+    return (
+        <section className="zt">
+            <div className="zt-ring" style={{ ['--p' as string]: `${Math.min(1, total / goal) * 360}deg` }}>
+                <b className="font-display tabular">{total}</b>
+                <small>{t('бүгүн')}</small>
+            </div>
+            <div className="min-w-0 flex-1">
+                <div className="zt-line">
+                    <span><Flame className="w-3.5 h-3.5" />{run > 0 ? t('{0} күн катары менен', run) : t('Бүгүн баштаңыз')}</span>
+                </div>
+                {said.length > 0 ? (
+                    <ul className="zt-said">
+                        {said.slice(0, 4).map(x => <li key={x.z.id}><button type="button" onClick={() => go(`#/zikr/${x.z.id}`)}>{x.z.reading}<b className="tabular">{x.n}</b></button></li>)}
+                    </ul>
+                ) : <p className="zt-empty">{t('Ар бир айтылган зикир бул жерде саналат. Намаздан кийинки 33-33-34 менен баштасаңыз болот.')}</p>}
+                {last && <button type="button" className="zt-go" onClick={() => go(`#/zikr/${last.id}`)}>{t('Уланта берүү: {0}', last.reading)}<ChevronRight className="w-3.5 h-3.5" /></button>}
+            </div>
+        </section>
+    );
+};
+
 export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg, theme, onToggleTheme }) => {
     const [store, setStore] = useState<ZikrStore>(loadZikr);
     const ref = useRef(store);
@@ -328,6 +358,8 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
     const { self } = useSelf();
     const synced = !!self;
     const weekMax = Math.max(1, ...week.map(d => d.total));
+    const month = useMemo(() => lastDays(store, 30), [store]);
+    const monthMax = Math.max(1, ...month.map(d => d.total));
     const todayKey = dayKey(new Date());
     const every = allZikrs(store, isEnglish());
     const favs = every.filter(z => isFav(store, z.id));
@@ -413,6 +445,7 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
         <AppFrame page="zikr" title={t('Зикир')} kicker={t('Аллахты эскерүү')} sub={streak(store) > 1 ? t('Катары менен {0} күн', streak(store)) : t('Бүгүн: {0}', todayTotal(store))} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:items-start max-w-[64rem] mx-auto">
                 <div>
+                    <ZikrToday store={store} every={every} />
                     <ZikrPlan store={store} update={update} every={every} jamaat={jamaatPlan} />
                     {/* After every prayer: the three phrases and their counts, side by side. */}
                     <button onClick={() => go('#/zikr/namaz')} className="z-after">
@@ -454,20 +487,23 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
                 </div>
                 <div className="lg:sticky lg:top-20">
                     <Section eyebrow={t('Бул апта')}>
-                        <div className="flex items-end justify-between gap-4 pt-4">
-                            <div>
-                                <div className="font-display text-[3rem] leading-none tabular" style={{ color: 'var(--gold)' }}>{todayTotal(store)}</div>
-                                <div className="text-[0.8rem] mt-1" style={{ color: 'var(--text-muted)' }}>{t('бүгүн')}</div>
-                            </div>
-                            <div className="text-right text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{t('Жалпы: {0}', allTime(store))}</div>
+                        <div className="zw-head">
+                            <div><b className="font-display tabular">{week.reduce((n, d) => n + d.total, 0)}</b><span>{t('ушул аптада')}</span></div>
+                            <div><b className="font-display tabular">{allTime(store)}</b><span>{t('баары болуп')}</span></div>
                         </div>
-                        <div className="grid grid-cols-7 gap-2 mt-5 items-end h-16" aria-label={t('Бул апта')}>
+                        <div className="zw-bars" aria-label={t('Бул апта')}>
                             {week.map(d => (
-                                <div key={d.key} className="flex flex-col items-center justify-end h-full gap-1" title={`${d.total}`}>
-                                    <span className="w-full" style={{ height: `${Math.max(d.total > 0 ? 8 : 2, (d.total / weekMax) * 100)}%`, backgroundColor: d.key === todayKey ? 'var(--gold)' : d.total > 0 ? 'var(--gold-dim)' : 'var(--border-strong)', opacity: d.key === todayKey || d.total === 0 ? 1 : 0.6 }} />
-                                    <span className="text-[0.62rem]" style={{ color: d.key === todayKey ? 'var(--gold)' : 'var(--text-muted)' }}>{WEEKDAY[d.date.getDay()]}</span>
+                                <div key={d.key} className="zw-col" data-today={d.key === todayKey || undefined} data-on={d.total > 0 || undefined} title={`${d.total}`}>
+                                    <small className="tabular">{d.total > 0 ? d.total : ''}</small>
+                                    <span style={{ height: `${Math.max(d.total > 0 ? 8 : 3, (d.total / weekMax) * 100)}%` }} />
+                                    <em>{WEEKDAY[d.date.getDay()]}</em>
                                 </div>
                             ))}
+                        </div>
+                        {/* The last thirty days, as a strip of squares: darker for more. */}
+                        <div className="zw-month-h"><span className="eyebrow">{t('Акыркы 30 күн')}</span><span className="tabular">{t('{0} күн зикир менен', month.filter(d => d.total > 0).length)}</span></div>
+                        <div className="zw-month">
+                            {month.map(d => <i key={d.key} title={`${d.date.getDate()}: ${d.total}`} data-l={d.total === 0 ? 0 : d.total < monthMax * 0.25 ? 1 : d.total < monthMax * 0.5 ? 2 : d.total < monthMax * 0.8 ? 3 : 4} data-today={d.key === todayKey || undefined} />)}
                         </div>
                         <button type="button" className="fix-open" onClick={() => setFixing(true)}>{t('Санактарды оңдоо')}</button>
                         {fixing && <CountFixer store={store} update={update} onClose={() => setFixing(false)} />}
