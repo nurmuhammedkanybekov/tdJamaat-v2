@@ -16,7 +16,7 @@ export const InspectorScreen: React.FC<{ theme: Theme; onToggleTheme: () => void
     const quiet = 'w-10 h-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]';
     return (
         <div className="min-h-[100dvh] page-gutter" style={{ backgroundColor: 'var(--page-plane)', paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
-            <div className="mx-auto max-w-[40rem]">
+            <div className="mx-auto max-w-[40rem] lg:max-w-[68rem]">
                 <header className="flex items-center gap-2 h-16">
                     <span className="flex items-center gap-2.5 flex-1 min-w-0" style={{ color: 'var(--gold)' }}><Mark size={38} solid /><span className="font-display text-[1.35rem] leading-none max-[420px]:hidden">tdJamaat</span></span>
                     <LangSwitch className={`${quiet} text-[0.72rem] font-semibold tracking-[0.16em]`} style={{ color: 'var(--text-secondary)' }} />
@@ -36,7 +36,7 @@ export const InspectorScreen: React.FC<{ theme: Theme; onToggleTheme: () => void
                     <p className="text-[0.92rem] mt-2 max-w-[28rem] mx-auto" style={{ color: 'var(--text-muted)' }}>{t('Ар бир пунктту 0дөн 5ке чейин баалаңыз. Үй эң көп 25 упай алат.')}</p>
                 </div>
                 <HornBand className="my-4 sm:my-6" />
-                <TazalykPanel canEdit isAdmin={false} />
+                <TazalykPanel canEdit isAdmin={false} wide />
             </div>
         </div>
     );

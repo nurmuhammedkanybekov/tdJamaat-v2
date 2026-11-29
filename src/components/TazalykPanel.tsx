@@ -118,7 +118,9 @@ export const TazalykPanel: React.FC<{
     isAdmin: boolean;
     /** Called after a save (e.g. to refresh the results). */
     onSaved?: () => void;
-}> = ({ houseIds, canEdit, isAdmin, onSaved }) => {
+    /** A whole screen of its own (the icl's): houses beside the open one on a wide screen. */
+    wide?: boolean;
+}> = ({ houseIds, canEdit, isAdmin, onSaved, wide }) => {
     const [board, setBoard] = useState<TazalykBoard | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [week, setWeek] = useState<number | null>(null);
@@ -138,57 +140,59 @@ export const TazalykPanel: React.FC<{
     const current = board.weeks.find(w => w.weekNumber === week);
     const houses = board.houses.filter(h => !houseIds || houseIds.includes(h.id));
 
+    // Every house at a glance: its saved score this week. One house is open
+    // at a time; a tap opens another.
+    const saved = houses.map(h => ({ h, row: board.rows.find(r => r.house_id === h.id && r.week_number === week) }));
+    const done = saved.filter(x => x.row).length;
+    const open = houses.find(h => h.id === pick) ?? saved.find(x => !x.row)?.h ?? houses[0];
+    const at = open ? houses.indexOf(open) : -1;
+    const after = open ? [...saved.slice(at + 1), ...saved.slice(0, at)].find(x => !x.row && x.h.id !== open.id)?.h : undefined;
+    const choose = (id: string) => {
+        setPick(id);
+        // On a phone the house is below the list: bring it up. On a wide screen it is already beside it.
+        if (!window.matchMedia('(min-width: 1024px)').matches || !wide) requestAnimationFrame(() => document.getElementById('taz-open')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    };
+
     return (
-        <div>
-            <div className="flex gap-1 overflow-x-auto scroll-row pb-1" role="tablist" aria-label={t('Апта')}>
-                {weeks.map(w => (
-                    <button key={w.weekNumber} role="tab" aria-selected={w.weekNumber === week} onClick={() => setWeek(w.weekNumber)} className={`chip flex-shrink-0 ${w.weekNumber === week ? 'is-active' : ''}`}>
-                        {t('{0}-апта', seasonWeekOf(board, w.weekNumber))}{w.tazalyk && <Sparkles className="w-3 h-3 inline ml-1 -mt-0.5" aria-label={t('Тазалык эсептелет')} />}
-                    </button>
-                ))}
-            </div>
-            {current && (
-                <p className="text-[0.85rem] mt-3 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                    {formatWeekRange(current.startDate, current.endDate) && <span className="tabular">{formatWeekRange(current.startDate, current.endDate)}. </span>}
-                    {current.tazalyk
-                        ? <span style={{ color: 'var(--gold)' }}>{t('Бул аптада Тазалык үй рейтингине кошулат (эң көп {0} упай).', TAZALYK_MAX)}</span>
-                        : t('Бул аптада Тазалык азырынча рейтингге кошулбайт, админ күйгүзгөндө кошулат. Баалай берсеңиз болот.')}
-                    {current.locked && <span className="inline-flex items-center gap-1 ml-1"><Lock className="w-3.5 h-3.5" />{isAdmin ? t('Апта кулпуланган (админ өзгөртө алат).') : t('Апта кулпуланган.')}</span>}
-                </p>
-            )}
-            {/* Every house at a glance: its saved score this week. One house is
-                open at a time; a tap opens another. */}
-            {(() => {
-                const saved = houses.map(h => ({ h, row: board.rows.find(r => r.house_id === h.id && r.week_number === week) }));
-                const done = saved.filter(x => x.row).length;
-                const open = houses.find(h => h.id === pick) ?? saved.find(x => !x.row)?.h ?? houses[0];
-                if (!open) return null;
-                const at = houses.indexOf(open);
-                const after = [...saved.slice(at + 1), ...saved.slice(0, at)].find(x => !x.row && x.h.id !== open.id)?.h;
-                const choose = (id: string) => { setPick(id); requestAnimationFrame(() => document.getElementById('taz-open')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
-                return (
-                    <>
-                        {houses.length > 1 && (
-                            <nav className="taz-index" aria-label={t('Үйлөр')}>
-                                <div className="taz-index-head"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Үйлөр')}</span><span className="tabular">{t('Бааланды: {0} / {1}', done, houses.length)}</span></div>
-                                <div className="taz-index-row">
-                                    {saved.map(({ h, row }) => (
-                                        <button key={h.id} data-done={row ? '' : undefined} aria-pressed={h.id === open.id} onClick={() => choose(h.id)}>
-                                            <span>{h.name}</span>
-                                            {row && <b className="tabular">{tazalykPoints(normalizeScores(row.scores, board.items), board.items)}</b>}
-                                        </button>
-                                    ))}
-                                </div>
-                            </nav>
-                        )}
-                        <div id="taz-open" className="mt-5" style={{ scrollMarginTop: '1rem' }}>
-                            <HouseRow key={`${open.id}-${week}`} board={board} houseId={open.id} week={week} locked={!!current?.locked && !isAdmin} canEdit={canEdit}
-                                onSaved={() => { load(); onSaved?.(); }}
-                                next={after ? { name: after.name, go: () => choose(after.id) } : undefined} />
+        <div className={wide ? 'taz-board' : undefined}>
+            <aside className="taz-side">
+                <div className="taz-weeks flex gap-1 overflow-x-auto scroll-row pb-1" role="tablist" aria-label={t('Апта')}>
+                    {weeks.map(w => (
+                        <button key={w.weekNumber} role="tab" aria-selected={w.weekNumber === week} onClick={() => setWeek(w.weekNumber)} className={`chip flex-shrink-0 ${w.weekNumber === week ? 'is-active' : ''}`}>
+                            {t('{0}-апта', seasonWeekOf(board, w.weekNumber))}{w.tazalyk && <Sparkles className="w-3 h-3 inline ml-1 -mt-0.5" aria-label={t('Тазалык эсептелет')} />}
+                        </button>
+                    ))}
+                </div>
+                {current && (
+                    <p className="text-[0.85rem] mt-3 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                        {formatWeekRange(current.startDate, current.endDate) && <span className="tabular">{formatWeekRange(current.startDate, current.endDate)}. </span>}
+                        {current.tazalyk
+                            ? <span style={{ color: 'var(--gold)' }}>{t('Бул аптада Тазалык үй рейтингине кошулат (эң көп {0} упай).', TAZALYK_MAX)}</span>
+                            : t('Бул аптада Тазалык азырынча рейтингге кошулбайт, админ күйгүзгөндө кошулат. Баалай берсеңиз болот.')}
+                        {current.locked && <span className="inline-flex items-center gap-1 ml-1"><Lock className="w-3.5 h-3.5" />{isAdmin ? t('Апта кулпуланган (админ өзгөртө алат).') : t('Апта кулпуланган.')}</span>}
+                    </p>
+                )}
+                {houses.length > 1 && open && (
+                    <nav className="taz-index" aria-label={t('Үйлөр')}>
+                        <div className="taz-index-head"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Үйлөр')}</span><span className="tabular">{t('Бааланды: {0} / {1}', done, houses.length)}</span></div>
+                        <div className="taz-index-row">
+                            {saved.map(({ h, row }) => (
+                                <button key={h.id} data-done={row ? '' : undefined} aria-pressed={h.id === open.id} onClick={() => choose(h.id)}>
+                                    <span>{h.name}</span>
+                                    {row && <b className="tabular">{tazalykPoints(normalizeScores(row.scores, board.items), board.items)}</b>}
+                                </button>
+                            ))}
                         </div>
-                    </>
-                );
-            })()}
+                    </nav>
+                )}
+            </aside>
+            {open && (
+                <div id="taz-open" className="taz-main" style={{ scrollMarginTop: '1rem' }}>
+                    <HouseRow key={`${open.id}-${week}`} board={board} houseId={open.id} week={week} locked={!!current?.locked && !isAdmin} canEdit={canEdit}
+                        onSaved={() => { load(); onSaved?.(); }}
+                        next={after ? { name: after.name, go: () => choose(after.id) } : undefined} />
+                </div>
+            )}
         </div>
     );
 };

@@ -2571,7 +2571,7 @@ main:has(.chat-row) > .app-container { position: relative; z-index: 1; }
 .taz-word { width: 3.6rem; text-align: right; margin-left: .2rem; font-size: .64rem; }
 .taz-foot { display: block; }
 .taz-save { position: sticky; bottom: 0; z-index: 5; margin: .5rem calc(-1 * 1.1rem) 0; padding: .75rem 1.1rem max(.75rem, env(safe-area-inset-bottom)); background: color-mix(in oklab, var(--page-plane) 94%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--border); }
-.taz-note { min-width: 0; flex-basis: 100%; }
+.taz-note { min-width: 0; flex-basis: 100%; width: 100%; }
 .taz-save .btn { width: 100%; justify-content: center; }
 
 /* An app, not a document: nothing is selected by a stray long-press or drag.
@@ -2607,3 +2607,21 @@ img, svg { -webkit-user-drag: none; }
 .plan-delete { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: var(--danger); }
 .jattoo-edit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem .8rem; margin-top: .7rem; padding: .8rem; border-radius: 12px; background: color-mix(in oklab, var(--gold) 6%, transparent); }
 .jattoo-edit label { display: flex; flex-direction: column; gap: .25rem; font-size: .72rem; letter-spacing: .08em; color: var(--text-muted); }
+
+/* The icl's screen on a wide screen: weeks and houses on the left, kept in
+   view; the open house as a card on the right. */
+@media (min-width: 1024px) {
+  .taz-board { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 2.75rem; align-items: start; margin-top: .5rem; }
+  .taz-board .taz-side { position: sticky; top: 1.25rem; padding: 1.25rem 1.25rem 1.4rem; border-radius: 20px; background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--border); }
+  .taz-board .taz-weeks { flex-wrap: wrap; overflow: visible; }
+  .taz-board .taz-index { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--border); }
+  .taz-board .taz-index-row { flex-direction: column; gap: .35rem; margin: .8rem 0 0; padding: 0; overflow: visible; }
+  .taz-board .taz-index-row button { width: 100%; height: 2.9rem; justify-content: space-between; border-radius: 12px; padding: 0 1rem; }
+  .taz-board .taz-index-row span { font-size: .95rem; }
+  .taz-board .taz-main { padding: 1.6rem 2rem 0; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 30px 60px -45px rgba(0,0,0,.6); overflow: clip; }
+  .taz-board .taz-house { padding-top: 0; }
+  .taz-board .taz-save { margin: .5rem -2rem 0; padding: 1rem 2rem 1.2rem; border-radius: 0 0 22px 22px; background: color-mix(in oklab, var(--surface) 92%, transparent); }
+  .taz-board .taz-next { margin-bottom: 1.4rem; }
+  .taz-board .taz-item { flex-direction: row; align-items: center; justify-content: space-between; gap: 1.5rem; padding: .7rem 0; }
+  .taz-board .taz-rate { width: auto; max-width: none; flex: 0 1 25rem; }
+}
