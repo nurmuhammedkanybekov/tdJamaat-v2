@@ -743,6 +743,20 @@ export const addJattooRecord = async (r: JattooInput) => {
     if (error) fail(error);
 };
 
+/** A memorization note corrected (a mistake fixed). */
+export const updateJattooRecord = async (id: number, patch: { title?: string; surah?: number | null; ayahFrom?: number | null; ayahTo?: number | null; amount?: number; recitedOn?: string; note?: string | null }) => {
+    const row: Record<string, unknown> = {};
+    if (patch.title !== undefined) row.title = patch.title.trim();
+    if (patch.surah !== undefined) row.surah = patch.surah;
+    if (patch.ayahFrom !== undefined) row.ayah_from = patch.ayahFrom;
+    if (patch.ayahTo !== undefined) row.ayah_to = patch.ayahTo;
+    if (patch.amount !== undefined) row.amount = Math.max(1, Math.round(patch.amount));
+    if (patch.recitedOn !== undefined) row.recited_on = patch.recitedOn;
+    if (patch.note !== undefined) row.note = patch.note?.trim() || null;
+    const { error } = await supabase.from('memorization').update(row).eq('id', id);
+    if (error) fail(error);
+};
+
 export const deleteJattooRecord = async (id: number) => {
     const { error } = await supabase.from('memorization').delete().eq('id', id);
     if (error) fail(error);

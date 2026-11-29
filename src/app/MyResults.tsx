@@ -354,15 +354,18 @@ const Awards: React.FC<{ memberId: string; awards: ReturnType<typeof computeAwar
 /* ── Жаттоо: what I have memorized, and my plans ─────────────────────────── */
 
 const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; memberId: string; onChanged: () => void }> = ({ data, memberId, onChanged }) => {
+    const ctx = useContext(AppContext);
+    // The captain and the admin correct any note; a member, theirs until it is heard.
+    const staff = !!ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'leader');
     if (!data.jattoo) return null;
-    const has = data.jattoo.records.some(r => r.memberId === memberId && r.verified !== false);
+    const has = data.jattoo.records.some(r => r.memberId === memberId);
     return (
         <div id="jattoo" className="pt-10 mt-8" style={{ borderTop: '1px solid var(--gold-dim)' }}>
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Жаттоо, Куран, китептер')}</div>
             <h2 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Пландарым')}</h2>
             <PlanList data={data} memberId={memberId} onChanged={onChanged} />
             {/* What has been heard and confirmed so far, with its badges. */}
-            {has && <div className="mt-12"><JattooProfile data={data} memberId={memberId} hideGoals /></div>}
+            {has && <div className="mt-12"><JattooProfile data={data} memberId={memberId} hideGoals manage={{ staff, onChanged }} /></div>}
         </div>
     );
 };

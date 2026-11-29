@@ -2605,3 +2605,5 @@ img, svg { -webkit-user-drag: none; }
 .plan-entry-x { width: 2.2rem; height: 2.2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-muted); }
 .plan-entry-x:hover { color: var(--danger); }
 .plan-delete { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: var(--danger); }
+.jattoo-edit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem .8rem; margin-top: .7rem; padding: .8rem; border-radius: 12px; background: color-mix(in oklab, var(--gold) 6%, transparent); }
+.jattoo-edit label { display: flex; flex-direction: column; gap: .25rem; font-size: .72rem; letter-spacing: .08em; color: var(--text-muted); }

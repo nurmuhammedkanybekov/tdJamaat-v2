@@ -1765,4 +1765,7 @@ export const EN: Record<string, string> = {
     "Жазылгандар": "Entries",
     "План өзгөртүлдү": "Plan changed",
     "Планды өчүрүү": "Delete plan",
+    "Бул үчүн админ supabase/edits-2026-12.sql файлын иштетиши керек.": "The admin needs to run supabase/edits-2026-12.sql for this.",
+    "Капитан уккан жазууну капитан же админ гана оңдойт.": "Once the captain has heard a note, only the captain or the admin can change it.",
+    "Эмне": "What",
 };

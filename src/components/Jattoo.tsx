@@ -2,10 +2,10 @@
 // recited, and the sections that show it — on a profile, a house page, the
 // community page and the awards. No points; badges only.
 import React, { useMemo, useState } from 'react';
-import { Check, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { DataFile } from '../types';
 import { Sheet, SectionHeader } from './ui';
-import { addJattooGoal, addJattooRecord, deleteJattooGoal, deleteJattooRecord } from '../services/dataService';
+import { addJattooGoal, addJattooRecord, deleteJattooGoal, deleteJattooRecord, updateJattooRecord } from '../services/dataService';
 import type { JattooCategory, JattooGoal, JattooRecord } from '../utils/jattoo';
 import { CATEGORIES, CATEGORY_LABEL, goalProgress, jattooBadges, summarize, unitLabel } from '../utils/jattoo';
 import { SURAHS, surah as surahOf } from '../utils/quranMeta';
@@ -145,22 +145,72 @@ export const GoalList: React.FC<{ goals: JattooGoal[]; records: JattooRecord[]; 
     </ul>
 );
 
-const RecordList: React.FC<{ records: JattooRecord[]; onDelete?: (id: number) => void; limit?: number }> = ({ records, onDelete, limit }) => {
+/** A note corrected in place: the ayahs (or what and how much) and the day. */
+const RecordEdit: React.FC<{ r: JattooRecord; onSave: (patch: Parameters<typeof updateJattooRecord>[1]) => Promise<void>; onCancel: () => void }> = ({ r, onSave, onCancel }) => {
+    const quran = r.category === 'quran';
+    const [surahN, setSurahN] = useState(r.surah ?? 1);
+    const s = surahOf(surahN)!;
+    const [from, setFrom] = useState(r.ayahFrom ?? 1);
+    const [to, setTo] = useState(r.ayahTo ?? 1);
+    const [title, setTitle] = useState(r.title);
+    const [amount, setAmount] = useState(r.amount);
+    const [day, setDay] = useState(r.recitedOn.slice(0, 10));
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    const ok = quran ? from >= 1 && to >= from && to <= s.ayahs : title.trim().length > 0 && amount > 0;
+    const save = async () => {
+        setBusy(true); setErr('');
+        try { await onSave(quran ? { title: s.name, surah: surahN, ayahFrom: from, ayahTo: to, recitedOn: day } : { title, amount, recitedOn: day }); }
+        catch (e) { setErr(e instanceof Error ? e.message : String(e)); setBusy(false); }
+    };
+    const num = (v: number, set: (n: number) => void, max?: number) => <input type="number" inputMode="numeric" min={1} max={max} value={v} onChange={e => set(Number(e.target.value))} className="w-[4.8rem] px-2.5 py-2 tabular" style={field} />;
+    return (
+        <div className="jattoo-edit">
+            {quran ? <>
+                <label className="flex-1 min-w-[11rem]">{t('Сүрө')}<select value={surahN} onChange={e => { const n = Number(e.target.value); setSurahN(n); setFrom(1); setTo(Math.min(to, surahOf(n)!.ayahs)); }} className="w-full px-2.5 py-2" style={field}>{SURAHS.map(([name, , ayahs], i) => <option key={i} value={i + 1}>{`${i + 1}. ${name} (${ayahs})`}</option>)}</select></label>
+                <label>{t('Аяттан')}{num(from, setFrom, s.ayahs)}</label>
+                <label>{t('Аятка')}{num(to, setTo, s.ayahs)}</label>
+            </> : <>
+                <label className="flex-1 min-w-[11rem]">{t('Эмне')}<input value={title} onChange={e => setTitle(e.target.value)} maxLength={160} className="w-full px-3 py-2" style={field} /></label>
+                <label>{t('Канча')}{num(amount, setAmount)}</label>
+            </>}
+            <label>{t('Качан')}<input type="date" value={day} max={today()} onChange={e => setDay(e.target.value)} className="px-2.5 py-2" style={{ ...field, colorScheme: 'light dark' }} /></label>
+            <span className="flex items-center gap-2">
+                <button type="button" className="btn btn-primary" disabled={busy || !ok} onClick={save}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('Сактоо')}</button>
+                <button type="button" className="btn btn-ghost btn-icon" onClick={onCancel} aria-label={t('Жабуу')}><X className="w-4 h-4" /></button>
+            </span>
+            {err && <p role="alert" className="basis-full text-[0.82rem]" style={{ color: 'var(--danger)' }}>{/policy|permission/i.test(err) ? t('Бул үчүн админ supabase/edits-2026-12.sql файлын иштетиши керек.') : err}</p>}
+        </div>
+    );
+};
+
+/** Who may change a note: anyone given `canEdit` for it (the captain and the
+ *  admin: any note; a member: their own, until a captain has heard it). */
+const RecordList: React.FC<{ records: JattooRecord[]; onDelete?: (id: number) => void; onSave?: (id: number, patch: Parameters<typeof updateJattooRecord>[1]) => Promise<void>; canEdit?: (r: JattooRecord) => boolean; limit?: number }> = ({ records, onDelete, onSave, canEdit = () => true, limit }) => {
+    const [editing, setEditing] = useState<number | null>(null);
     const list = [...records].sort((a, b) => (b.recitedOn > a.recitedOn ? 1 : b.recitedOn < a.recitedOn ? -1 : b.id - a.id)).slice(0, limit);
     return (
         <ol>
-            {list.map((r, i) => (
-                <li key={r.id} className="flex items-baseline justify-between gap-3 py-2.5" style={{ borderTop: i ? '1px solid var(--border)' : undefined }}>
-                    <span className="min-w-0">
-                        <span className="text-[0.95rem]" style={{ color: 'var(--text-primary)' }}>{r.category === 'quran' ? `${r.title} ${r.ayahFrom}–${r.ayahTo}` : r.title}</span>
-                        <span className="text-[0.78rem] ml-2" style={{ color: 'var(--text-muted)' }}>{unitLabel(r.category, r.amount)}{r.note ? ` · ${r.note}` : ''}</span>
-                    </span>
-                    <span className="flex items-center gap-3 flex-shrink-0">
-                        <span className="text-[0.78rem] tabular" style={{ color: 'var(--text-muted)' }}>{dateLabel(r.recitedOn)}</span>
-                        {onDelete && <button type="button" onClick={() => { if (window.confirm(t('Бул жазууну өчүрөсүзбү?'))) onDelete(r.id); }} aria-label={t('Өчүрүү')} className="transition-colors hover:text-[var(--danger)]" style={{ color: 'var(--text-muted)' }}><Trash2 className="w-3.5 h-3.5" /></button>}
-                    </span>
-                </li>
-            ))}
+            {list.map((r, i) => {
+                const mine = canEdit(r);
+                return (
+                    <li key={r.id} className="py-2.5" style={{ borderTop: i ? '1px solid var(--border)' : undefined }}>
+                        <div className="flex items-baseline justify-between gap-3">
+                            <span className="min-w-0">
+                                <span className="text-[0.95rem]" style={{ color: 'var(--text-primary)' }}>{r.category === 'quran' ? `${r.title} ${r.ayahFrom}–${r.ayahTo}` : r.title}</span>
+                                <span className="text-[0.78rem] ml-2" style={{ color: 'var(--text-muted)' }}>{unitLabel(r.category, r.amount)}{r.note ? ` · ${r.note}` : ''}</span>
+                                {r.verified === false && <span className="text-[0.74rem] ml-2" style={{ color: 'var(--gold)' }}>{t('угула элек')}</span>}
+                            </span>
+                            <span className="flex items-center gap-3 flex-shrink-0">
+                                <span className="text-[0.78rem] tabular" style={{ color: 'var(--text-muted)' }}>{dateLabel(r.recitedOn)}</span>
+                                {onSave && mine && <button type="button" onClick={() => setEditing(editing === r.id ? null : r.id)} aria-label={t('Өзгөртүү')} className="transition-colors hover:text-[var(--gold)]" style={{ color: editing === r.id ? 'var(--gold)' : 'var(--text-muted)' }}><Pencil className="w-3.5 h-3.5" /></button>}
+                                {onDelete && mine && <button type="button" onClick={() => { if (window.confirm(t('Бул жазууну өчүрөсүзбү?'))) onDelete(r.id); }} aria-label={t('Өчүрүү')} className="transition-colors hover:text-[var(--danger)]" style={{ color: 'var(--text-muted)' }}><Trash2 className="w-3.5 h-3.5" /></button>}
+                            </span>
+                        </div>
+                        {editing === r.id && onSave && <RecordEdit r={r} onCancel={() => setEditing(null)} onSave={async p => { await onSave(r.id, p); setEditing(null); }} />}
+                    </li>
+                );
+            })}
         </ol>
     );
 };
@@ -229,7 +279,7 @@ export const JattooSheet: React.FC<{
                 {records.length > 0 && (
                     <section>
                         <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Жазуулар')}</div>
-                        <RecordList records={records} onDelete={id => remove(() => deleteJattooRecord(id))} />
+                        <RecordList records={records} onDelete={id => remove(() => deleteJattooRecord(id))} onSave={async (id, p) => { await updateJattooRecord(id, p); await onChanged(); }} />
                     </section>
                 )}
             </div>
@@ -251,11 +301,18 @@ const BadgeRow: React.FC<{ records: JattooRecord[] }> = ({ records }) => {
 };
 
 /** Profile: what this person has memorized. */
-export const JattooProfile: React.FC<{ data: DataFile; memberId: string; hideGoals?: boolean }> = ({ data, memberId, hideGoals }) => {
+export const JattooProfile: React.FC<{
+    data: DataFile; memberId: string; hideGoals?: boolean;
+    /** One's own page: every note (heard or not), each to be corrected or taken back. */
+    manage?: { staff: boolean; onChanged: () => void };
+}> = ({ data, memberId, hideGoals, manage }) => {
     // Only what a captain has heard counts as memorized.
     const records = (data.jattoo?.records ?? []).filter(r => r.memberId === memberId && r.verified !== false);
+    const notes = (data.jattoo?.records ?? []).filter(r => r.memberId === memberId);
+    const [err, setErr] = useState('');
+    const act = async (fn: () => Promise<void>) => { setErr(''); try { await fn(); manage?.onChanged(); } catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/policy|permission/i.test(m) ? t('Бул үчүн админ supabase/edits-2026-12.sql файлын иштетиши керек.') : m); throw e; } };
     const goals = hideGoals ? [] : (data.jattoo?.goals ?? []).filter(g => g.memberId === memberId);
-    if (!data.jattoo || (!records.length && !goals.length)) return null;
+    if (!data.jattoo || (!records.length && !goals.length && !(manage && notes.length))) return null;
     const s = summarize(records);
     return (
         <section>
@@ -272,7 +329,17 @@ export const JattooProfile: React.FC<{ data: DataFile; memberId: string; hideGoa
             {s.surahsComplete.length > 0 && <p className="text-[0.88rem] mt-2" style={{ color: 'var(--text-secondary)' }}>{t('Толук жатталган сүрөлөр: {0}', s.surahsComplete.map(n => surahOf(n)!.name).join(', '))}</p>}
             <BadgeRow records={records} />
             {goals.length > 0 && <div className="mt-5"><div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Пландар')}</div><GoalList goals={goals} records={records} /></div>}
-            {records.length > 0 && <div className="mt-5"><div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Акыркы жазуулар')}</div><RecordList records={records} limit={5} /></div>}
+            {!manage && records.length > 0 && <div className="mt-5"><div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Акыркы жазуулар')}</div><RecordList records={records} limit={5} /></div>}
+            {manage && notes.length > 0 && (
+                <div className="mt-5">
+                    <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Жазуулар')}</div>
+                    <RecordList records={notes} canEdit={r => manage.staff || r.verified === false}
+                        onSave={(id, p) => act(() => updateJattooRecord(id, p))}
+                        onDelete={id => { act(() => deleteJattooRecord(id)).catch(() => undefined); }} />
+                    {!manage.staff && notes.some(r => r.verified !== false) && <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Капитан уккан жазууну капитан же админ гана оңдойт.')}</p>}
+                    {err && <p role="alert" className="text-[0.82rem] mt-2" style={{ color: 'var(--danger)' }}>{err}</p>}
+                </div>
+            )}
         </section>
     );
 };
