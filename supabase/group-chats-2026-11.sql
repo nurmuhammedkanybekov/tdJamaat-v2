@@ -7,7 +7,7 @@
 --
 -- The admin and the captains can open a conversation for the people they
 -- choose (anyone in the jamaat with an account: members tied to a person,
--- captains, CL, the admin). Only those people see it and write in it. Its
+-- captains, ICL, the admin). Only those people see it and write in it. Its
 -- maker (or the admin) renames it, adds or removes people, or closes it.
 -- Anyone in it can leave it. Messages, reactions, polls and editing work as
 -- in every other jamaat chat.

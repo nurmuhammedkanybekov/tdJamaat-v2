@@ -65,4 +65,4 @@ export const watchDms = (onChange: () => void): (() => void) => {
 
 /** How a person is named in a list. */
 export const personLine = (p: DmPerson | undefined, labels: { captain: string; admin: string }) =>
-    !p ? '' : p.role === 'admin2' && p.name && p.name !== 'Админ' ? `${p.name} · ${labels.admin}` : p.role === 'admin' || p.role === 'admin2' ? labels.admin : p.role === 'inspector' ? 'CL' : p.role === 'leader' ? `${labels.captain}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '';
+    !p ? '' : p.role === 'admin2' && p.name && p.name !== 'Админ' ? `${p.name} · ${labels.admin}` : p.role === 'admin' || p.role === 'admin2' ? labels.admin : p.role === 'inspector' ? 'ICL' : p.role === 'leader' ? `${labels.captain}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '';

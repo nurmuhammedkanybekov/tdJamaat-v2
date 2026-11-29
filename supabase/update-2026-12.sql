@@ -109,7 +109,7 @@ language sql stable security definer set search_path = public, auth as $$
      where a.user_id is not null and coalesce(m.active, true)
     union all
     select u.id,
-           case u.raw_app_meta_data ->> 'role' when 'admin' then 'Админ' when 'inspector' then 'CL' when 'admin2' then coalesce(own_display_name(u.id), 'Админ') else 'Капитан' end,
+           case u.raw_app_meta_data ->> 'role' when 'admin' then 'Админ' when 'inspector' then 'ICL' when 'admin2' then coalesce(own_display_name(u.id), 'Админ') else 'Капитан' end,
            hs.name, u.raw_app_meta_data ->> 'role', hs.id
       from auth.users u left join houses hs on hs.id = nullif(u.raw_app_meta_data ->> 'house_id', '')::uuid
      where u.raw_app_meta_data ->> 'role' in ('admin', 'leader', 'inspector', 'admin2')

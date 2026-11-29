@@ -26,7 +26,7 @@ const labels = () => ({ captain: t('Капитан'), admin: t('Жамаатты
 
 const Face: React.FC<{ p?: DmPerson; name: string }> = ({ p, name }) =>
     p?.role === 'admin' || p?.role === 'admin2' ? <span className="chat-admin-seal" aria-hidden="true"><Mark size={20} /></span>
-        : p?.role === 'inspector' ? <span className="chat-cl-seal" aria-hidden="true">CL</span>
+        : p?.role === 'inspector' ? <span className="chat-cl-seal" aria-hidden="true">ICL</span>
             : <span className={`room-seal ${p?.role === 'leader' ? 'is-captain' : ''}`} aria-hidden="true"><span>{name.slice(0, 1)}</span></span>;
 
 /** The conversations on #/chat, and the way to start one. Hidden until the SQL has run. */
@@ -59,7 +59,7 @@ export const DmSection: React.FC = () => {
     }, [dms, me]);
     if (!people) return null;
     const find = (id: string) => people.find(p => p.userId === id);
-    // The admin, CL and the captains first, then everyone by house; all matches while searching.
+    // The admin, ICL and the captains first, then everyone by house; all matches while searching.
     const ORDER: Record<DmPerson['role'], number> = { admin: 0, admin2: 0, inspector: 1, leader: 2, member: 3 };
     const sorted = [...people].sort((a, b) => ORDER[a.role] - ORDER[b.role] || (a.houseName ?? '').localeCompare(b.houseName ?? '') || a.name.localeCompare(b.name));
     const needle = q.trim().toLowerCase();

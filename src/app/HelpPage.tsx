@@ -16,7 +16,7 @@ type Step = { title: string; body: string; where?: string; to?: string };
 
 const steps = (who: Who): Step[] => {
     if (who === 'leader') return [
-        { title: t('Кирүү'), body: t('«Капитан, CL же админ» бөлүмүндө үйүңүздү тандап, сыр сөздү жазасыз. Сыр сөз админде. Телефон кийин эстеп калат.'), where: t('Кирүү → Капитан'), to: '#/overview' },
+        { title: t('Кирүү'), body: t('«Капитан, ICL же админ» бөлүмүндө үйүңүздү тандап, сыр сөздү жазасыз. Сыр сөз админде. Телефон кийин эстеп калат.'), where: t('Кирүү → Капитан'), to: '#/overview' },
         { title: t('Аптанын сандарын киргизүү'), body: t('Жыйынтыктар → «Маалымат кошуу». Ар бир адамдын сандары, андан кийин «Сактоо». Кийин оңдоого болот.'), where: t('Жыйынтыктар → Маалымат кошуу'), to: '#/overview' },
         { title: t('Мүчөлөрдү киргизүү'), body: t('«Мүчөлөрдүн кирүүсү» бөлүмүнө үйдөгүлөрдүн Gmail даректерин жазасыз. Алар Google менен кирип, өз жыйынтыгын көрөт. Колдонмодо санаганы формага өзү түшөт.'), where: t('Меню → Мүчөлөрдүн кирүүсү'), to: '#/overview' },
         { title: t('Жаттоону белгилөө'), body: t('Жатка айтып берилгенин ушул жерге жазасыз: ким, кайсы сүрө, кайсы аяттар. Упай бербейт, профилде көрүнөт.'), where: t('Меню → Жаттоо'), to: '#/overview' },
@@ -27,9 +27,9 @@ const steps = (who: Who): Step[] => {
         { title: t('Топтор'), body: t('«Жаңы топ»: атын жазып, адамдарын тандайсыз. Аны ошол адамдар гана көрөт. Кийин атын, адамдарын өзгөртүп же жаап коёсуз.'), where: t('Меню → Чаттар → Жаңы топ'), to: '#/chat' }
     ];
     if (who === 'inspector') return [
-        { title: t('Кирүү'), body: t('«Капитан, CL же админ» бөлүмүндө CL жана сыр сөз.'), where: t('Кирүү → CL'), to: '#/overview' },
+        { title: t('Кирүү'), body: t('«Капитан, ICL же админ» бөлүмүндө ICL жана сыр сөз.'), where: t('Кирүү → ICL'), to: '#/overview' },
         { title: t('Баалоо'), body: t('Ар бир бөлүккө 0дөн 5ке чейин. Админ тазалыкты күйгүзгөн аптада үйгө 25 упайга чейин кошулат.'), where: t('Жыйынтыктар → Тазалык'), to: '#/overview' },
-        { title: t('Капитандар менен сүйлөшүү'), body: t('«Капитандар» чатын капитандар, CL жана админ гана көрөт.'), where: t('Меню → Чаттар'), to: '#/chat' }
+        { title: t('Капитандар менен сүйлөшүү'), body: t('«Капитандар» чатын капитандар, ICL жана админ гана көрөт.'), where: t('Меню → Чаттар'), to: '#/chat' }
     ];
     return [
         { title: t('Google менен кирүү'), body: t('Google аркылуу. Gmail дарегиңиз капитанда жазылган болушу керек.'), where: t('Кирүү → Мүчө'), to: '#/overview' },
@@ -46,13 +46,13 @@ const steps = (who: Who): Step[] => {
 };
 
 const WHO: Array<{ key: Who; label: () => string }> = [
-    { key: 'member', label: () => t('Мүчө') }, { key: 'leader', label: () => t('Капитан') }, { key: 'inspector', label: () => 'CL' }
+    { key: 'member', label: () => t('Мүчө') }, { key: 'leader', label: () => t('Капитан') }, { key: 'inspector', label: () => 'ICL' }
 ];
 
 export const HelpPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const { signedIn, role, member } = useContext(AppContext);
     const mine: Who = signedIn && (role === 'leader' || role === 'inspector') ? role : signedIn && (role === 'admin' || role === 'admin2') ? 'leader' : 'member';
-    // Each guide only for those it is for: the captains' and CL's ways of
+    // Each guide only for those it is for: the captains' and ICL's ways of
     // working are not for visitors. The admins see all three.
     const allowed: Who[] = signedIn && (role === 'admin' || role === 'admin2') ? ['member', 'leader', 'inspector']
         : signedIn && role === 'leader' ? ['member', 'leader']
