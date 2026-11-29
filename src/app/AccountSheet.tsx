@@ -1,17 +1,15 @@
 // The menu of the everyday pages: three lines and the person's own face in
-// the top bar. It opens a drawer that names every place in the app in plain
-// words (what it is, not just its title), grouped the way people think about
-// them: my day, my results, the jamaat, and the account itself.
+// the top bar. It opens a quiet drawer: who is here, then every place in the
+// app as a plain row (its name and one line on what it is), then the rest.
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, BookOpenCheck, CalendarDays, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Pencil, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
-import { Mark, Medallion } from '../components/Ornament';
+import { Mark } from '../components/Ornament';
 import { LangSwitch } from '../components/LangSwitch';
 import { loadCity } from '../utils/city';
 import { PRAYER_NAMES, clock, nextPrayer } from '../utils/prayer';
-import { skyAt } from '../utils/sky';
 import { useModal } from '../hooks/useModal';
 import { useBackCloses } from '../hooks/useBackCloses';
 import { AppContext } from './context';
@@ -150,83 +148,74 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
 
     const ownName = useDisplayName();
     const name = role === 'admin2' && ownName ? ownName : role === 'admin' || role === 'admin2' ? t('Админ') : role === 'inspector' && !person ? 'CL' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
-    const sky = skyAt(city, now).phase;
+    const seal = (size: number) => (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: size, height: size }}><Mark size={size * 0.52} /></span>
+        : role === 'inspector' && !person ? <span className="chat-cl-seal" style={{ width: size, height: size, fontSize: size * 0.3 }}>CL</span>
+            : <Face name={name} url={photo} size={size} />;
+    const roleLine = role ? `${ROLE_NAME[role]?.() ?? ''}${person && role !== 'admin' ? ` · ${person.houseName}` : ''}` : '';
+    const row = (it: Item & { badge?: number }, small = false) => (
+        <li key={it.key}>
+            <button onClick={() => act(it)} className={`nav-row ${small ? 'is-small' : ''}`} aria-current={it.to && it.to === here ? 'page' : undefined}>
+                <it.icon className={small ? 'w-4 h-4' : 'w-[1.15rem] h-[1.15rem]'} strokeWidth={1.5} />
+                <span className="min-w-0 flex-1">
+                    <span className="nav-row-l">{it.label}</span>
+                    {!small && it.sub && <span className="nav-row-s">{it.sub}</span>}
+                </span>
+                {it.badge ? <b className="nav-badge tabular">{it.badge}</b> : null}
+            </button>
+        </li>
+    );
     // Drawn at the top of the page, above every layer of whatever page opened it.
     return createPortal(
         <div className="fixed inset-0 z-[70] animate-fade-in" role="dialog" aria-modal="true" aria-label={t('Меню')}
-            style={{ backgroundColor: 'color-mix(in oklab, #000 55%, transparent)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}
+            style={{ backgroundColor: 'color-mix(in oklab, #000 45%, transparent)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)' }}
             onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
             <aside className="nav-drawer">
-                {/* Who is here: a card under the hour's sky; a tap opens one's own page. */}
-                <header className={`nav-card sky-${sky}`} style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
-                    <span className="nav-card-medallion" aria-hidden="true"><Medallion size={300} /></span>
-                    <div className="nav-card-top">
-                        <span className="inline-flex items-center gap-2" style={{ color: 'var(--gold)' }}><Mark size={24} solid /><span className="font-display text-[1.1rem]">tdJamaat</span></span>
-                        <button onClick={onClose} aria-label={t('Жабуу')} className="nav-card-x"><X className="w-5 h-5" strokeWidth={1.3} /></button>
-                    </div>
+                {/* Who is here, in one line; a tap opens one's own page. */}
+                <header className="nav-head" style={{ paddingTop: 'max(.75rem, env(safe-area-inset-top))' }}>
                     {role ? (
-                        <div className="nav-card-who">
-                            {(role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 60, height: 60 }}><Mark size={32} /></span>
-                                : role === 'inspector' && !person ? <span className="chat-cl-seal" style={{ width: 60, height: 60, fontSize: '1.15rem' }}>CL</span>
-                                    : <Face name={name} url={photo} size={60} />}
-                            <div className="min-w-0 flex-1">
-                                {role === 'admin2' ? <OwnName name={ownName} shown={name} /> : <div className="font-display text-[1.6rem] leading-[1.05] truncate" style={{ color: 'var(--text-primary)' }}>{name}</div>}
-                                <div className="nav-card-role">{ROLE_NAME[role]?.()}{person && role !== 'admin' ? ` · ${person.houseName}` : ''}</div>
-                                {guest && <div className="nav-card-role truncate">{guest.email}</div>}
+                        role === 'admin2' ? (
+                            <div className="nav-me">
+                                {seal(42)}
+                                <div className="min-w-0 flex-1"><OwnName name={ownName} shown={name} /><span className="nav-me-role">{roleLine}</span></div>
                             </div>
-                        </div>
+                        ) : (
+                            <button className="nav-me" onClick={() => myPage && open(myPage)} disabled={!myPage}>
+                                {seal(42)}
+                                <span className="min-w-0 flex-1">
+                                    <span className="nav-me-name">{name}</span>
+                                    <span className="nav-me-role">{guest ? guest.email : roleLine}</span>
+                                </span>
+                                {myPage && <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--text-muted)' }} />}
+                            </button>
+                        )
                     ) : (
-                        <div className="nav-card-who is-guest">
+                        <div className="nav-me" style={{ alignItems: 'flex-start' }}>
                             <div className="min-w-0">
-                                <div className="font-display text-[1.45rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Сиз кире элексиз')}</div>
-                                <div className="text-[0.84rem] mt-1" style={{ color: 'var(--text-secondary)' }}>{t('Баары кирбей эле иштейт. Google менен кирсеңиз, санагандарыңыз ар бир түзмөгүңүздө сакталат.')}</div>
+                                <span className="nav-me-name">{t('Сиз кире элексиз')}</span>
+                                <span className="nav-me-role" style={{ whiteSpace: 'normal' }}>{t('Баары кирбей эле иштейт. Google менен кирсеңиз, санагандарыңыз ар бир түзмөгүңүздө сакталат.')}</span>
+                                <button onClick={() => open('#/overview')} className="nav-in"><LogIn className="w-3.5 h-3.5" />{t('Кирүү')}</button>
                             </div>
                         </div>
                     )}
-                    {myPage && <button onClick={() => open(myPage)} className="nav-card-go">{t('Менин барагым')}<ChevronRight className="w-3.5 h-3.5" /></button>}
-                    {!role && <button onClick={() => open('#/overview')} className="nav-card-go is-in"><LogIn className="w-3.5 h-3.5" />{t('Кирүү')}</button>}
+                    <button onClick={onClose} aria-label={t('Жабуу')} className="nav-x self-start mt-1"><X className="w-5 h-5" strokeWidth={1.4} /></button>
                 </header>
 
-                <nav className="flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
+                <nav className="nav-body">
                     {groups.map(g => (
-                        <section key={g.title} className="pt-5">
+                        <section key={g.title}>
                             <h3 className="nav-group">{g.title}</h3>
-                            <ul>
-                                {g.items.map(it => (
-                                    <li key={it.key}>
-                                        <button onClick={() => act(it)} className="nav-row" aria-current={it.to === here ? 'page' : undefined}>
-                                            <span className="nav-row-sign" aria-hidden="true"><it.icon className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /></span>
-                                            <span className="min-w-0 flex-1">
-                                                <span className="nav-row-l">{it.label}</span>
-                                                <span className="nav-row-s">{it.sub}</span>
-                                            </span>
-                                            {it.badge ? <b className="nav-tile2-badge tabular">{it.badge}</b> : null}
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
+                            <ul>{g.items.map(it => row(it))}</ul>
                         </section>
                     ))}
-                    {more.length > 0 && <h3 className="nav-group pt-6">{t('Дагы')}</h3>}
-                    <ul className="nav-list is-after">
-                        {more.map(it => (
-                            <li key={it.key}>
-                                <button onClick={() => act(it)} className="nav-list-row" aria-current={it.to && it.to === here ? 'page' : undefined}>
-                                    <it.icon className="w-[1.05rem] h-[1.05rem] flex-shrink-0" strokeWidth={1.4} />
-                                    <span className="flex-1 min-w-0 truncate">{it.label}</span>
-                                    <ChevronRight className="w-4 h-4 flex-shrink-0 nav-list-go" />
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
+                    {more.length > 0 && <>
+                        <h3 className="nav-group">{t('Дагы')}</h3>
+                        <ul>{more.map(it => row(it, true))}</ul>
+                    </>}
                 </nav>
 
-                {/* The quiet foot: the language, and signing out. */}
-                <footer className="nav-foot" style={{ paddingBottom: 'max(.8rem, env(safe-area-inset-bottom))' }}>
+                <footer className="nav-foot" style={{ paddingBottom: 'max(.6rem, env(safe-area-inset-bottom))' }}>
                     <LangSwitch className="nav-foot-lang" />
-                    {role && (
-                        <button onClick={leave} disabled={busy} className="nav-foot-out"><LogOut className="w-4 h-4" />{t('Чыгуу')}</button>
-                    )}
+                    {role && <button onClick={leave} disabled={busy} className="nav-foot-out"><LogOut className="w-4 h-4" strokeWidth={1.5} />{t('Чыгуу')}</button>}
                 </footer>
             </aside>
         </div>,
@@ -246,7 +235,7 @@ const OwnName: React.FC<{ name: string; shown: string }> = ({ name, shown }) => 
     };
     if (!edit) return (
         <button type="button" className="own-name" onClick={() => { setV(name); setEdit(true); }} title={t('Атымды өзгөртүү')}>
-            <span className="font-display text-[1.75rem] leading-[1.05] truncate">{shown}</span>
+            <span className="nav-me-name">{shown}</span>
             <Pencil className="w-3.5 h-3.5 flex-shrink-0" />
         </button>
     );
