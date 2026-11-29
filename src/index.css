@@ -2625,3 +2625,58 @@ img, svg { -webkit-user-drag: none; }
   .taz-board .taz-item { flex-direction: row; align-items: center; justify-content: space-between; gap: 1.5rem; padding: .7rem 0; }
   .taz-board .taz-rate { width: auto; max-width: none; flex: 0 1 25rem; }
 }
+
+/* Тазалык: last week's score beside each item, the house's last weeks. */
+.taz-item-l { display: flex; flex-direction: column; }
+.taz-prev { font-family: var(--font-body, inherit); font-size: .72rem; letter-spacing: .04em; color: var(--text-muted); margin-top: .1rem; }
+.taz-hist { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.taz-hist-bars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .5rem; height: 6.5rem; margin-top: .7rem; }
+.taz-hist-bars > div { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: end; gap: .3rem; min-width: 0; }
+.taz-hist-bars b { font-weight: 500; font-size: .72rem; color: var(--text-muted); }
+.taz-hist-bars i { width: 100%; max-width: 2.2rem; border-radius: 6px 6px 2px 2px; background: color-mix(in oklab, var(--gold) 35%, transparent); align-self: end; }
+.taz-hist-bars span { font-size: .68rem; color: var(--text-muted); }
+.taz-hist-bars > div[data-now] i { background: var(--gold); }
+.taz-hist-bars > div[data-now] b, .taz-hist-bars > div[data-now] span { color: var(--gold); }
+.taz-index-row button { position: relative; overflow: hidden; }
+.taz-index-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--gold); opacity: .7; }
+.taz-index-row button[aria-pressed="true"] .taz-index-bar { background: var(--page-plane); opacity: .5; }
+@media (min-width: 1024px) {
+  .taz-board .taz-weeks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+  .taz-board .taz-weeks .chip { justify-content: center; margin: 0; padding: .5rem .2rem; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border); }
+  .taz-board .taz-weeks .chip.is-active { box-shadow: inset 0 0 0 1px var(--gold); background: color-mix(in oklab, var(--gold) 10%, transparent); }
+  .taz-board .taz-weeks .chip::after { display: none; }
+}
+.taz-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border); text-align: center; }
+.taz-sum dt { font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.taz-sum dd { margin-top: .3rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.taz-sum > div + div { border-left: 1px solid var(--border); }
+@media (min-width: 1024px) {
+  .taz-board .taz-word { width: 5.6rem; }
+  .taz-board .taz-weeks .chip { font-size: .64rem; letter-spacing: .1em; }
+}
+
+/* ── The icl's screen: scenery around the work ── */
+.ins-page { position: relative; isolation: isolate; overflow-x: clip; }
+.ins-page::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(45deg, var(--gold-dim) 1px, transparent 1px), linear-gradient(-45deg, var(--gold-dim) 1px, transparent 1px);
+  background-size: 46px 46px; background-position: center;
+  -webkit-mask-image: radial-gradient(70% 80% at 50% 45%, transparent 38%, #000 100%); mask-image: radial-gradient(70% 80% at 50% 45%, transparent 38%, #000 100%); }
+.dark .ins-page::before, :root[data-theme="dark"] .ins-page::before { opacity: .22; }
+.ins-sky { position: absolute; left: 0; right: 0; top: 0; height: 24rem; z-index: -1; pointer-events: none; }
+.ins-sky .starfield { position: absolute; inset: 0; }
+.ins-orn { position: fixed; z-index: -1; color: var(--gold); opacity: .09; pointer-events: none; display: none; }
+.ins-orn svg { animation: ins-turn 180s linear infinite; }
+.ins-orn.is-left { left: -280px; top: 18vh; }
+.ins-orn.is-right { right: -280px; bottom: -140px; }
+.ins-orn.is-right svg { animation-direction: reverse; }
+@media (min-width: 1100px) { .ins-orn { display: block; } }
+@keyframes ins-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ins-orn svg { animation: none; } }
+.ins-hero { position: relative; isolation: isolate; }
+.ins-hero-orn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; color: var(--gold); opacity: .1; pointer-events: none; }
+.ins-hero h1 { text-shadow: 0 2px 30px color-mix(in oklab, var(--page-plane) 80%, transparent); }
+/* the panels float on the scenery */
+@media (min-width: 1024px) {
+  .taz-board .taz-side { background: color-mix(in oklab, var(--surface) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 30px 60px -45px rgba(0,0,0,.55); }
+  .taz-board .taz-main { background: color-mix(in oklab, var(--surface) 94%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+}

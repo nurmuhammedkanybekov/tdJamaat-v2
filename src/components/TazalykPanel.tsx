@@ -58,6 +58,14 @@ const HouseRow: React.FC<{
     const total = tazalykPoints(scores, board.items);
     const rated = board.items.filter(i => scores[i] !== undefined).length;
     const editable = canEdit && !locked;
+    // The house's last rating before this week: each item's earlier score, for comparison.
+    const prev = useMemo(() => board.rows.filter(x => x.house_id === houseId && x.week_number < week).sort((a, b) => b.week_number - a.week_number)[0], [board.rows, houseId, week]);
+    const prevScores = useMemo(() => (prev ? normalizeScores(prev.scores, board.items) : null), [prev, board.items]);
+    // Its last weeks, to the one open now: the score of each (or none).
+    const history = useMemo(() => board.weeks.filter(w => w.weekNumber <= week).slice(-8).map(w => {
+        const row = board.rows.find(x => x.house_id === houseId && x.week_number === w.weekNumber);
+        return { w: w.weekNumber, pts: row ? tazalykPoints(normalizeScores(row.scores, board.items), board.items) : null };
+    }), [board, houseId, week]);
 
     const save = async () => {
         setBusy(true); setError(null);
@@ -85,11 +93,26 @@ const HouseRow: React.FC<{
             <ul className="mt-2">
                 {board.items.map(item => (
                     <li key={item} className="taz-item">
-                        <span className="min-w-0">{item}</span>
+                        <span className="min-w-0 taz-item-l">{item}{prevScores && prevScores[item] !== undefined && <small className="taz-prev">{t('өткөндө {0}', prevScores[item])}</small>}</span>
                         <Rating value={scores[item]} disabled={!editable || busy} label={item} onChange={v => { setScores(s => ({ ...s, [item]: v })); setDone(false); }} />
                     </li>
                 ))}
             </ul>
+            {/* The house over its last weeks. */}
+            {history.some(h => h.pts !== null) && (
+                <div className="taz-hist" aria-label={t('Акыркы апталар')}>
+                    <span className="eyebrow">{t('Акыркы апталар')}</span>
+                    <div className="taz-hist-bars">
+                        {history.map(h => (
+                            <div key={h.w} data-now={h.w === week || undefined} title={h.pts === null ? t('бааланган жок') : `${h.pts} / ${TAZALYK_MAX}`}>
+                                <b className="tabular">{h.pts ?? '·'}</b>
+                                <i style={{ height: `${h.pts === null ? 0 : Math.max(6, (h.pts / TAZALYK_MAX) * 100)}%` }} />
+                                <span className="tabular">{seasonWeekOf(board, h.w)}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
             {editable && (
                 <div className="taz-foot">
                     <input value={note} onChange={e => { setNote(e.target.value); setDone(false); }} maxLength={200} placeholder={t('Эскертүү (милдеттүү эмес)')} className="taz-note" />
@@ -180,11 +203,25 @@ export const TazalykPanel: React.FC<{
                                 <button key={h.id} data-done={row ? '' : undefined} aria-pressed={h.id === open.id} onClick={() => choose(h.id)}>
                                     <span>{h.name}</span>
                                     {row && <b className="tabular">{tazalykPoints(normalizeScores(row.scores, board.items), board.items)}</b>}
+                                    {wide && <i className="taz-index-bar" aria-hidden="true" style={{ width: `${row ? (tazalykPoints(normalizeScores(row.scores, board.items), board.items) / TAZALYK_MAX) * 100 : 0}%` }} />}
                                 </button>
                             ))}
                         </div>
                     </nav>
                 )}
+                {/* The week in three numbers, once something is rated. */}
+                {wide && houses.length > 1 && done > 0 && (() => {
+                    const pts = saved.filter(x => x.row).map(x => ({ h: x.h, p: tazalykPoints(normalizeScores(x.row!.scores, board.items), board.items) }));
+                    const avg = pts.reduce((a, x) => a + x.p, 0) / pts.length;
+                    const best = [...pts].sort((a, b) => b.p - a.p)[0];
+                    return (
+                        <dl className="taz-sum">
+                            <div><dt>{t('Орточо')}</dt><dd className="tabular">{avg.toFixed(1)}</dd></div>
+                            <div><dt>{t('Эң таза')}</dt><dd>{best.h.name}</dd></div>
+                            <div><dt>{t('Калды')}</dt><dd className="tabular">{houses.length - done}</dd></div>
+                        </dl>
+                    );
+                })()}
             </aside>
             {open && (
                 <div id="taz-open" className="taz-main" style={{ scrollMarginTop: '1rem' }}>
