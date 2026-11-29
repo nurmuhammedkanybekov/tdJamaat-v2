@@ -186,6 +186,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
 34. `supabase/staff-photos-2026-12.sql` — the admins, the icl and the
     captains' accounts can put their own photo and name (menu → tap the
     picture or the name), shown in the chats. Safe to re-run.
+35. `supabase/chat-2026-12.sql` — private messages list each account under
+    its own name, and the old password account of the icl or the sheikh no
+    longer shows twice once they sign in with Google. Safe to re-run.
 
 Notifications: in Үйдүн чаты or Жамааттан кабар, "Билдирмелерди
 күйгүзүү". They arrive while the app is open or in the background (not

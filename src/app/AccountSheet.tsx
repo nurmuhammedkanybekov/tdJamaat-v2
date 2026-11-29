@@ -23,7 +23,7 @@ import { saveDisplayName, useDisplayName } from '../services/displayName';
 import { uploadOwnStaffPhoto, useOwnUserId, useStaffPhotos } from './staffPhotos';
 
 const ROLE_NAME: Record<string, () => string> = {
-    admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('icl · Тазалык'), admin2: () => t('Жамааттын админи'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
+    admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('icl · Тазалык'), admin2: () => t('Шейх'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
 };
 
 // ---------------------------------------------------------------- my photo

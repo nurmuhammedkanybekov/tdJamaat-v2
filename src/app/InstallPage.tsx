@@ -1,7 +1,8 @@
 // #/install — the app on one's own device: one tap where the browser can
 // install it (Chrome, Edge, Android), and the steps where it can't be asked
 // (iPhone and iPad, Safari on a Mac). The device in hand first; the others below.
-import React from 'react';
+import React, { useEffect } from 'react';
+import { markInstallSeen } from './installSeen';
 import { Check, Download, Laptop, Monitor, Smartphone, Tablet } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
@@ -42,6 +43,8 @@ const Guide: React.FC<{ d: Device; first?: boolean }> = ({ d, first }) => {
 };
 
 export const InstallPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
+    // Whoever comes here to install counts as having done that step.
+    useEffect(() => { markInstallSeen(); }, []);
     const { mode, install } = useInstallPrompt();
     const installed = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
     const here = detect();

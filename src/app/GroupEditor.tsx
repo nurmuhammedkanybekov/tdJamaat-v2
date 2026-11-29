@@ -10,7 +10,7 @@ import type { DmPerson } from '../services/dmService';
 import { fetchDmPeople } from '../services/dmService';
 
 const ORDER: Record<DmPerson['role'], number> = { admin: 0, admin2: 0, inspector: 1, leader: 2, member: 3 };
-const line = (p: DmPerson) => (p.role === 'admin2' && p.name && p.name !== 'Админ' ? `${p.name} · ${t('Жамааттын админи')}` : p.role === 'admin' || p.role === 'admin2' ? t('Жамааттын админи') : p.role === 'inspector' ? 'icl' : p.role === 'leader' ? `${t('Капитан')}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '');
+const line = (p: DmPerson) => (p.role === 'admin2' ? (p.name && p.name !== 'Админ' ? `${p.name} · ${t('Шейх')}` : t('Шейх')) : p.role === 'admin' ? t('Жамааттын админи') : p.role === 'inspector' ? 'icl' : p.role === 'leader' ? `${t('Капитан')}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '');
 
 export const GroupEditor: React.FC<{ room?: ChatRoom; me: string | null; onDone: (opened?: string) => void }> = ({ room, me, onDone }) => {
     const [name, setName] = useState(room?.name ?? '');

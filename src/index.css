@@ -2747,3 +2747,22 @@ img, svg { -webkit-user-drag: none; }
 .nav-photo-err { position: absolute; left: 0; top: calc(100% + .4rem); width: 15rem; z-index: 2; padding: .45rem .6rem; border-radius: 8px; font-size: .72rem; line-height: 1.35; color: var(--danger); background: var(--surface); box-shadow: 0 8px 24px -10px rgba(0,0,0,.4); }
 /* The house page: the ornament band above is divider enough. */
 .house-hero.is-open::before, .house-hero.is-open::after { display: none; }
+
+/* Finding a person to write to */
+.dm-pick { margin-top: 1rem; padding: 1rem; border-left: 0; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border), 0 20px 40px -32px rgba(0,0,0,.45); }
+.dm-search { display: flex; align-items: center; gap: .6rem; height: 3rem; padding: 0 .9rem; border-radius: 14px; color: var(--text-muted); background: var(--page-plane); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.dm-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--gold); color: var(--gold); }
+.dm-search input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; font-size: 1rem; color: var(--text-primary); }
+.dm-search button { color: var(--text-muted); }
+.dm-houses { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; margin: .8rem -1rem 0; padding: 0 1rem .2rem; }
+.dm-houses::-webkit-scrollbar { display: none; }
+.dm-houses button { flex-shrink: 0; height: 2.1rem; padding: 0 .85rem; border-radius: 999px; font-size: .82rem; color: var(--text-secondary); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.dm-houses button[data-on] { color: var(--page-plane); background: var(--gold); box-shadow: none; }
+.dm-results { max-height: 24rem; overflow-y: auto; margin: .6rem -.4rem 0; padding: 0 .4rem; overscroll-behavior: contain; }
+.dm-group { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: .7rem .2rem .35rem; font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); background: var(--surface); }
+.dm-group span { color: var(--text-muted); letter-spacing: 0; font-size: .75rem; }
+.dm-person { width: 100%; display: flex; align-items: center; gap: .8rem; padding: .55rem .4rem; border-radius: 12px; text-align: left; transition: background .15s; }
+@media (hover: hover) { .dm-person:hover { background: color-mix(in oklab, var(--gold) 7%, transparent); } }
+.dm-person-n { display: block; font-family: var(--font-display); font-size: 1.12rem; line-height: 1.2; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-person-r { display: block; font-size: .74rem; color: var(--gold); }
+.dm-person-was { flex-shrink: 0; font-size: .68rem; color: var(--text-muted); }

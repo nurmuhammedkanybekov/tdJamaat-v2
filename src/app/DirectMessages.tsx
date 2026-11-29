@@ -3,7 +3,8 @@
 // it (supabase/polls-dm-2026-11.sql).
 import { useStaffPhotos } from './staffPhotos';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, Check, ChevronRight, Loader2, PenLine, Search, X } from 'lucide-react';
+import { ArrowUp, Check, ChevronRight, Loader2, Search, X } from 'lucide-react';
+import { latinName } from '../utils/personName';
 import { Acts, ComposerBar, EditedMark, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
@@ -23,7 +24,7 @@ const when = (iso: string) => {
     if (d.toDateString() === now.toDateString()) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'short' }) : `${d.getDate()} ${KY_MONTHS[d.getMonth()]}`;
 };
-const labels = () => ({ captain: t('Капитан'), admin: t('Жамааттын админи') });
+const labels = () => ({ captain: t('Капитан'), admin: t('Жамааттын админи'), sheikh: t('Шейх') });
 
 const Face: React.FC<{ p?: DmPerson; name: string }> = ({ p, name }) => {
     const photos = useStaffPhotos(!!p && p.role !== 'member');
@@ -42,6 +43,7 @@ export const DmSection: React.FC = () => {
     const [me, setMe] = useState<string | null>(null);
     const [picking, setPicking] = useState(false);
     const [q, setQ] = useState('');
+    const [house, setHouse] = useState('');
     // A refresh that fails keeps what is on screen; the next one tries again.
     const load = useCallback(() => { fetchDms().then(d => setDms(prev => (d === null && prev ? prev : d))).catch(() => undefined); }, []);
     useEffect(() => {
@@ -65,40 +67,70 @@ export const DmSection: React.FC = () => {
     }, [dms, me]);
     if (!people) return null;
     const find = (id: string) => people.find(p => p.userId === id);
-    // The admin, icl and the captains first, then everyone by house; all matches while searching.
-    const ORDER: Record<DmPerson['role'], number> = { admin: 0, admin2: 0, inspector: 1, leader: 2, member: 3 };
-    const sorted = [...people].sort((a, b) => ORDER[a.role] - ORDER[b.role] || (a.houseName ?? '').localeCompare(b.houseName ?? '') || a.name.localeCompare(b.name));
-    const needle = q.trim().toLowerCase();
-    const shown = needle ? sorted.filter(p => `${p.name} ${p.houseName ?? ''} ${p.role === 'leader' ? t('Капитан') : ''}`.toLowerCase().includes(needle)) : sorted.slice(0, 60);
+    // One entry per leader: the old password account of the icl or the
+    // sheikh is left out when the same role also signs in with Google
+    // (they would both read "icl"); a conversation already open stays.
+    const talked = new Set(threads.map(th => th.peer));
+    const seen = new Set<string>();
+    const everyone = [...people].sort((a, b) => Number(talked.has(b.userId)) - Number(talked.has(a.userId))).filter(p => {
+        if (p.role !== 'inspector' && p.role !== 'admin2') return true;
+        const k = `${p.role}|${p.name}`;
+        if (seen.has(k) && !talked.has(p.userId)) return false;
+        seen.add(k);
+        return true;
+    });
+    const ORDER: Record<DmPerson['role'], number> = { admin2: 0, admin: 1, inspector: 2, leader: 3, member: 4 };
+    const sorted = [...everyone].sort((a, b) => ORDER[a.role] - ORDER[b.role] || (a.houseName ?? '').localeCompare(b.houseName ?? '') || a.name.localeCompare(b.name));
+    const houses = [...new Set(everyone.filter(p => p.houseName).map(p => p.houseName!))].sort();
+    // Search in any alphabet: "uluk" finds Улук, "мес" finds Mester.
+    const norm = (x: string) => latinName(x).toLowerCase();
+    const needle = norm(q.trim());
+    const hit = (p: DmPerson) => !needle || norm(`${p.name} ${p.houseName ?? ''} ${p.role === 'leader' ? t('Капитан') : ''} ${p.role === 'admin2' ? t('Шейх') : ''} ${p.role === 'inspector' ? 'icl' : ''}`).includes(needle);
+    const shown = sorted.filter(p => hit(p) && (!house || p.houseName === house));
+    const leaders = shown.filter(p => p.role !== 'member' && p.role !== 'leader');
+    const groups = houses.map(h => ({ h, list: shown.filter(p => (p.role === 'member' || p.role === 'leader') && p.houseName === h) })).filter(g => g.list.length);
+    const personRow = (p: DmPerson) => (
+        <li key={p.userId}>
+            <button onClick={() => go(`#/chat/dm/${p.userId}`)} className="dm-person">
+                <Face p={p} name={p.name} />
+                <span className="flex-1 min-w-0">
+                    <span className="dm-person-n">{p.role === 'member' ? p.name : p.role === 'leader' ? (p.name && p.name !== 'Капитан' ? p.name : t('Капитан')) : personLine(p, labels())}</span>
+                    {p.role === 'leader' && p.name && p.name !== 'Капитан' && <span className="dm-person-r">{t('Капитан')}</span>}
+                </span>
+                {talked.has(p.userId) && <span className="dm-person-was">{t('маек бар')}</span>}
+                <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--gold)' }} />
+            </button>
+        </li>
+    );
     return (
         <section className="mt-10">
             <div className="flex items-center justify-between gap-3 pb-3" style={{ borderBottom: '1px solid var(--gold-dim)' }}>
                 <h2 className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Жеке каттар')}</h2>
-                {people.length > 0 && <button onClick={() => setPicking(v => !v)} className="dm-new" aria-expanded={picking}>{picking ? <X className="w-4 h-4" /> : <PenLine className="w-4 h-4" />}{t('Жаңы кат')}</button>}
+                {everyone.length > 0 && <button onClick={() => { setPicking(v => !v); setQ(''); setHouse(''); }} className="dm-new" aria-expanded={picking}>{picking ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}{picking ? t('Жабуу') : t('Адам издөө')}</button>}
             </div>
             {picking && (
                 <div className="dm-pick pop-in">
-                    <div className="relative">
-                        <Search className="w-4 h-4 absolute left-0 top-3.5" style={{ color: 'var(--text-muted)' }} />
-                        <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Кимге жазасыз?')} aria-label={t('Кимге жазасыз?')} className="z-input pl-6" autoFocus />
+                    <label className="dm-search">
+                        <Search className="w-[1.1rem] h-[1.1rem] flex-shrink-0" />
+                        <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Аты же үйү')} aria-label={t('Адам издөө')} autoFocus />
+                        {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-4 h-4" /></button>}
+                    </label>
+                    {houses.length > 1 && (
+                        <div className="dm-houses" role="radiogroup" aria-label={t('Үй')}>
+                            <button role="radio" aria-checked={!house} data-on={!house || undefined} onClick={() => setHouse('')}>{t('Баары')}</button>
+                            {houses.map(h => <button key={h} role="radio" aria-checked={house === h} data-on={house === h || undefined} onClick={() => setHouse(house === h ? '' : h)}>{h}</button>)}
+                        </div>
+                    )}
+                    <div className="dm-results">
+                        {leaders.length > 0 && <><div className="dm-group">{t('Жамааттын жетекчилери')}</div><ul>{leaders.map(personRow)}</ul></>}
+                        {groups.map(g => <React.Fragment key={g.h}><div className="dm-group">{g.h}<span>{g.list.length}</span></div><ul>{g.list.map(personRow)}</ul></React.Fragment>)}
+                        {shown.length === 0 && <p className="py-6 text-center text-[0.9rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Эч ким табылган жок.')}</p>}
                     </div>
-                    <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Бул жерде аккаунту бар адамдар гана: капитан Gmail дарегин жазып, адам Google менен бир жолу киргенден кийин тизмеге кошулат.')}</p>
-                    <ul className="mt-1 max-h-[22rem] overflow-y-auto">
-                        {shown.map(p => (
-                            <li key={p.userId}>
-                                <button onClick={() => go(`#/chat/dm/${p.userId}`)} className="row-link w-full text-left py-2.5 flex items-center gap-3">
-                                    <Face p={p} name={p.name} />
-                                    <span className="flex-1 min-w-0"><span className="block font-display text-[1.15rem] truncate" style={{ color: 'var(--text-primary)' }}>{p.role === 'member' ? p.name : personLine(p, labels())}</span>{p.role === 'member' && <span className="block text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{p.houseName}</span>}</span>
-                                    <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
-                                </button>
-                            </li>
-                        ))}
-                        {shown.length === 0 && <li className="py-3 text-[0.9rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Эч ким табылган жок.')}</li>}
-                    </ul>
+                    <p className="text-[0.76rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Бул жерде аккаунту бар адамдар гана: капитан Gmail дарегин жазып, адам Google менен бир жолу киргенден кийин тизмеге кошулат.')}</p>
                 </div>
             )}
             {threads.length === 0 && !picking && (
-                <p className="py-5 text-[0.92rem] italic" style={{ color: 'var(--text-muted)' }}>{people.length ? t('Азырынча жеке кат жок. Жамааттагы каалаган адамга жаза аласыз: «Жаңы кат» басып, атын издеңиз.') : t('Жеке кат жазууга азырынча эч ким жок.')}</p>
+                <p className="py-5 text-[0.92rem] italic" style={{ color: 'var(--text-muted)' }}>{people.length ? t('Азырынча жеке кат жок. Жамааттагы каалаган адамга жаза аласыз: «Адам издөө» басып, атын жазыңыз.') : t('Жеке кат жазууга азырынча эч ким жок.')}</p>
             )}
             <ul>
                 {threads.map(th => {
