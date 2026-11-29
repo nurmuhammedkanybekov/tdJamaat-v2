@@ -644,7 +644,7 @@ html.screen .nav-short { display: inline !important; }
 
 /* Quran reader: the reading bar under the top, how far into the surah or the
    mushaf, a surah's framed head, the pages of the mushaf, the voice. */
-.quran-modebar { background: color-mix(in oklab, var(--page-plane) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.quran-modebar { background: color-mix(in oklab, var(--page-plane) 98%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
 .quran-progress { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 40; background: var(--gold); transform-origin: left; transition: transform 300ms ease; }
 .surah-head-frame { position: relative; padding: 0.9rem 1rem 0.8rem; border: 1px solid var(--gold-dim); outline: 1px solid color-mix(in oklab, var(--gold) 35%, transparent); outline-offset: 3px; background: radial-gradient(ellipse at center, color-mix(in oklab, var(--gold) 9%, transparent), transparent 70%); }
 .surah-head-frame::before, .surah-head-frame::after { content: '◆'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.6rem; color: var(--gold); }
@@ -2314,3 +2314,37 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .q-flow-pic[data-kind="page"] i { top: 0; bottom: 0; width: 1.1rem; }
 .q-flow-pic[data-kind="page"] i:first-child { left: .1rem; } .q-flow-pic[data-kind="page"] i:last-child { right: .1rem; }
 .read-go .btn:disabled { opacity: .38; filter: grayscale(.4); cursor: default; }
+
+/* Tasbihat reader: the parts as equal numbered diamonds, the current name under them */
+.t-parts { display: grid; height: 2.6rem; align-items: center; }
+.t-parts button { height: 100%; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+.t-parts button::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--border); z-index: 0; }
+.t-parts button:first-child::before { left: 50%; } .t-parts button:last-child::before { right: 50%; }
+.t-parts button[data-past]::before, .t-parts button[data-on]::before { background: var(--gold-dim); }
+.t-parts i { position: relative; z-index: 1; width: 1.55rem; height: 1.55rem; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg) scale(.82); border: 1px solid var(--border-strong); background: var(--page-plane); color: var(--text-muted); font-style: normal; transition: all .25s; }
+.t-parts i > span { transform: rotate(-45deg); font-family: var(--font-display); font-size: .86rem; }
+.t-parts button[data-past] i { border-color: var(--gold-dim); color: var(--gold); }
+.t-parts button[data-on] i { transform: rotate(45deg) scale(1); background: var(--gold); border-color: var(--gold); color: var(--page-plane); }
+.t-parts-name { text-align: center; font-family: var(--font-display); font-size: .95rem; color: var(--gold); padding: 0 0 .45rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Tasbihat reader: its bar, four equal places like the app's own */
+.t-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom, 0px); background: color-mix(in oklab, var(--page-plane) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--border); }
+.t-bar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; min-height: 3.6rem; padding: .55rem 0 .5rem; color: var(--text-muted); transition: color .2s; }
+.t-bar button > span { font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; line-height: 1; }
+.t-bar button[data-on], .t-bar button:hover { color: var(--gold); }
+.t-bar-glyph { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; line-height: 1.1rem; color: var(--gold); }
+@media (min-width: 768px) { .t-bar { left: 50%; right: auto; transform: translateX(-50%); width: 30rem; border: 1px solid var(--border); border-bottom: 0; } }
+.t-size { position: fixed; z-index: 31; right: max(1rem, calc(50% - 15rem)); bottom: calc(4.2rem + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: .4rem; padding: .35rem; background: var(--surface); border: 1px solid var(--gold-dim); box-shadow: var(--shadow-lift); }
+.t-size button { width: 2.6rem; height: 2.6rem; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); }
+.t-size span { min-width: 3.2rem; text-align: center; color: var(--text-primary); }
+
+/* Tasbihat list: the five, in five equal columns */
+.t-five { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 !important; width: 100%; max-width: 24rem; margin-inline: auto; }
+.t-five-d > small { white-space: nowrap; }
+
+/* Counted lines: a quiet gold rule, the count as a ring, the reset under it */
+.tasbihat-repeat { position: relative; margin: .5em 0; }
+.tasbihat-repeat-tap { border: 0 !important; border-left: 2px solid var(--gold-dim) !important; border-radius: 0 !important; background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 7%, transparent), transparent 70%) !important; padding: .55em .2em .55em .9em !important; }
+.tasbihat-repeat.is-done .tasbihat-repeat-tap { border-left-color: var(--gold) !important; }
+.tasbihat-repeat-tap:active { background: color-mix(in oklab, var(--gold) 14%, transparent) !important; }
+.tasbihat-reset { position: absolute; right: 0; bottom: -.4rem; width: auto !important; height: auto !important; border: 0 !important; padding: .2rem .1rem; font-size: .6rem; gap: .25rem; color: var(--text-muted); background: var(--page-plane); }

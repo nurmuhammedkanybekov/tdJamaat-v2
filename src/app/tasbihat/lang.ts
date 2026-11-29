@@ -1,8 +1,7 @@
 // The tasbihat in Russian and English: the source («Санарип таспихат») is in
-// Kyrgyz. What is read aloud stays exactly as the source writes it (in its
-// Cyrillic letters, or spelled in Latin letters letter by letter, or the
-// verified Arabic); the directions, headings and titles around it are
-// translated here. The meanings of the duas are the source's own Kyrgyz and
+// Kyrgyz. What is read aloud stays as the source writes it (in its Cyrillic
+// letters, or in Latin letters); the directions, headings and titles around
+// it are translated here. The meanings of the duas are the source's own Kyrgyz and
 // are shown as they are.
 import { getLang } from '../../i18n';
 
@@ -78,15 +77,27 @@ export const local = (text: string): string => {
     return lead + hit[lang] + tail;
 };
 
-// Kyrgyz Cyrillic → Latin letters, one letter at a time (for readers who do
-// not read Cyrillic). Nothing is added or changed but the letters.
+// Kyrgyz Cyrillic → Latin letters, for readers who do not read Cyrillic.
+// The Kyrgyz letters write long vowels twice and Allah as «Аллоох»; in Latin
+// letters the words are written the way they are usually spelled (Allah,
+// Subhanallah, la ilaha), as on the dhikr page. The Cyrillic stays as the
+// source has it.
 const LAT: Record<string, string> = {
     а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', ң: 'ng',
-    о: 'o', ө: 'ö', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ү: 'ü', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: "'", ы: 'ı',
+    о: 'o', ө: 'ö', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ү: 'ü', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: "'", ы: 'i',
     ь: '', э: 'e', ю: 'yu', я: 'ya'
 };
-export const toLatin = (text: string) => text.replace(/[а-яёңөүА-ЯЁҢӨҮ]/g, ch => {
+const letters = (text: string) => text.replace(/[а-яёңөүА-ЯЁҢӨҮ]/g, ch => {
     const low = ch.toLowerCase();
     const lat = LAT[low] ?? ch;
     return ch === low ? lat : lat.charAt(0).toUpperCase() + lat.slice(1);
 });
+export const toLatin = (text: string) => letters(
+    // «Аллоох», «иллаллооху», «Аллоохумма» → Allah, illallahu, Allahumma
+    text.replace(/(лл)оо?(х)/giu, (_m, ll: string, h: string) => `${ll}а${h}`)
+)
+    // long vowels written twice → once: «Лаа илааха» → La ilaha
+    .replace(/([aeiou])\1+/gi, (_m, v: string) => v)
+    // «-ийр», «-ийка» → -ir, -ika
+    .replace(/iy(?=[^aeiouy\s'’-]|$)/gi, m => m[0]);
+

@@ -954,9 +954,7 @@ export const EN: Record<string, string> = {
     "Азыр · окулду": "Now · read",
     "Баштоо": "Begin",
     "Бул апта": "This week",
-    "Арабча текст текшерилген булагы бар жерде гана берилет: Куран аяттары жана «Хисн аль-Муслимдеги» дуба. Калганы кыргыз тамгалары менен.": "Arabic appears only where there's a checked source: the Quran ayahs and the dua from Hisn al-Muslim. The rest is in Kyrgyz letters.",
     "Кирилл": "Cyrillic",
-    "Арабча": "Arabic",
     "{0} жаңы билдирүү": "{0} new messages",
     "Кечээ": "Yesterday",
     "Ассалому алейкум!": "Assalamu alaikum!",
@@ -1713,4 +1711,5 @@ export const EN: Record<string, string> = {
     "Барак оодаруу: солдон оңго сүрүңүз же жебелерди басыңыз": "To turn the page, swipe from left to right or use the arrows",
     "+{0} бет": "+{0} pages",
     "Белгиленген": "Already marked",
+    "Өлчөм": "Size",
 };

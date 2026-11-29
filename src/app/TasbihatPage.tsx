@@ -5,7 +5,7 @@
 // Quran passage that closes each tasbihat — the ayahs themselves from the
 // mushaf. At the end, "read": it counts towards the week (ТСП).
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Minus, Plus, RotateCcw } from 'lucide-react';
+import { ArrowLeft, BookText, Check, ChevronDown, ChevronRight, Minus, Plus, RotateCcw, Type } from 'lucide-react';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
@@ -21,23 +21,15 @@ import type { Ayah } from './quranData';
 import { loadSurah, loadTranslation, translationLang } from './quranData';
 import { loadPractice, markTasbihat, savePractice, tasbihatDone } from './practice';
 import { dayKey } from '../utils/zikr';
-import ARABIC from './tasbihat/arabic.json';
 import { localChanged } from '../utils/localEvent';
-
-/** The verified Arabic for a paragraph (README in ./tasbihat), if there is one. */
-const arabicFor = (block: Block): { ar: string; src: string } | null => {
-    const text = (block.parts ?? []).map(p => p[1]).join('').trim();
-    const hit = (ARABIC as Array<{ prefix: string; ar: string; src: string }>).find(e => text.startsWith(e.prefix));
-    return hit ? { ar: hit.ar, src: hit.src } : null;
-};
 
 /** «ХАШР» СҮРӨСҮ → «Хашр» сүрөсү: the source's capitals, as a title. */
 const titleCase = (v: string) => v.toLocaleLowerCase('ky').replace(/(^|«|")(\p{L})/u, (_m, a: string, b: string) => a + b.toLocaleUpperCase('ky'));
 
 const KEY = 'tdjamaat-tasbihat-v1';
 interface Store { size?: number; naaria?: number; meanings?: boolean; script?: Script }
-type Script = 'cyr' | 'lat' | 'ar';
-/** How the words read aloud are written: the source's Cyrillic, the same in Latin letters, or Arabic. */
+type Script = 'cyr' | 'lat';
+/** How the words read aloud are written: the source's Cyrillic, or the same in Latin letters. */
 const ScriptCtx = createContext<Script>('cyr');
 const read = (): Store => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Store; } catch { return {}; } };
 const write = (patch: Store) => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch })); } catch { /* not critical */ } localChanged(); };
@@ -236,22 +228,9 @@ const Passage: React.FC<{ surah: number; from: number; to: number }> = ({ surah,
     );
 };
 
-const Paragraph: React.FC<{ block: Block; all: boolean; script: Script }> = ({ block, all, script }) => {
+const Paragraph: React.FC<{ block: Block; all: boolean }> = ({ block, all }) => {
     const lines = useMemo(() => linesOf(block.parts ?? []), [block.parts]);
     const centred = !!block.c;
-    const arabic = script === 'ar' ? arabicFor(block) : null;
-    if (arabic) {
-        // The verified Arabic in place of the Kyrgyz letters; the directions stay.
-        const notes = (block.parts ?? []).filter(([k]) => k === 1 || k === 3);
-        return (
-            <div className="tasbihat-p">
-                <p dir="rtl" lang="ar" className="quran-text tasbihat-ar">{arabic.ar}</p>
-                <div className="text-center text-[0.72em] mt-1" style={{ color: 'var(--text-muted)' }}>{arabic.src}</div>
-                {notes.length > 0 && <div className="text-center mt-1"><Words parts={notes} /></div>}
-                {(block.m?.length) ? <Meaning block={{ ...block, ar: undefined }} all={all} /> : null}
-            </div>
-        );
-    }
     // A lead-in line is a direction, not words to read: translated, never respelled.
     if (block.b) return (
         <div className={`tasbihat-p is-lead ${centred ? 'text-center' : ''}`}>
@@ -292,8 +271,9 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
     const [failed, setFailed] = useState(false);
     const [size, setSize] = useState(() => read().size ?? 1.2);
     const [all, setAll] = useState(() => !!read().meanings);
-    const [script, setScript] = useState<Script>(() => read().script ?? (isEnglish() ? 'lat' : 'cyr'));
+    const [script, setScript] = useState<Script>(() => { const v = read().script as string | undefined; return v === 'cyr' || v === 'lat' ? v : isEnglish() ? 'lat' : 'cyr'; });
     const [attempt, setAttempt] = useState(0);
+    const [sizing, setSizing] = useState(false);
     const [done, setDone] = useState(() => tasbihatDone(loadPractice(), id));
     useWakeLock();
     useEffect(() => {
@@ -328,8 +308,6 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
         return () => window.removeEventListener('scroll', onScroll);
     }, [data]);
     // Keep the chip of the part on screen visible in the strip.
-    const strip = useRef<HTMLDivElement>(null);
-    useEffect(() => { strip.current?.querySelector<HTMLElement>(`[data-chip="${part}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [part]);
 
     const order = TASBIHAT_ORDER as string[];
     const at = order.indexOf(id);
@@ -337,7 +315,6 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
     const next = isPrayer && at < order.length - 1 ? (order[at + 1] as TasbihatId) : null;
     const title = isPrayer ? t('{0} намазы', PRAYER_NAMES[id as TasbihatId]) : t('Ан-Наария салаваты');
     const heads = (data?.blocks ?? []).map((b, i) => ({ b, i })).filter(x => x.b.t === 'h');
-    const hasArabic = (data?.blocks ?? []).some(b => b.t === 'p' && arabicFor(b));
     const chooseScript = (v: Script) => { setScript(v); write({ script: v }); };
 
     return (
@@ -351,14 +328,15 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                     {/* The parts of the text, always at hand: where you are, and a tap to go. */}
                     {heads.length > 0 && (
                         <div className="sticky top-0 z-30 quran-modebar">
-                            <div ref={strip} className="mx-auto max-w-[46rem] flex items-center gap-1 overflow-x-auto h-12" style={{ scrollbarWidth: 'none' }} role="tablist" aria-label={t('Бөлүмдөр')}>
+                            <div className="mx-auto max-w-[46rem] t-parts" role="tablist" aria-label={t('Бөлүмдөр')} style={{ gridTemplateColumns: `repeat(${heads.length}, minmax(0, 1fr))` }}>
                                 {heads.map(({ b, i }, k) => (
-                                    <button key={i} data-chip={k + 1} role="tab" aria-selected={part === k + 1} onClick={() => document.getElementById(`s${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                                        className="flex-shrink-0 px-3 h-8 text-[0.82rem] whitespace-nowrap transition-colors" style={{ color: part === k + 1 ? 'var(--gold)' : 'var(--text-muted)', borderBottom: `1px solid ${part === k + 1 ? 'var(--gold)' : 'transparent'}` }}>
-                                        <span className="font-display tabular mr-1.5">{k + 1}</span>{titleCase(local(b.v ?? ''))}
+                                    <button key={i} data-chip={k + 1} role="tab" aria-selected={part === k + 1} data-on={part === k + 1 || undefined} data-past={part > k + 1 || undefined}
+                                        onClick={() => document.getElementById(`s${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} title={titleCase(local(b.v ?? ''))} aria-label={`${k + 1}. ${titleCase(local(b.v ?? ''))}`}>
+                                        <i aria-hidden="true"><span className="tabular">{k + 1}</span></i>
                                     </button>
                                 ))}
                             </div>
+                            <div className="t-parts-name" aria-hidden="true">{part > 0 ? titleCase(local(heads[part - 1]?.b.v ?? '')) : title}</div>
                         </div>
                     )}
                     <article className="tasbihat pt-6 pb-10 max-w-[42rem] mx-auto w-full" style={{ fontSize: `${size}rem` }} lang="ky">
@@ -367,11 +345,8 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                             <h1 className="font-display text-[2.3rem] sm:text-[2.8rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{title}</h1>
                             {heads.length > 0 && <div className="text-[0.8rem] mt-1" style={{ color: 'var(--text-muted)' }}>{t('{0} бөлүм', heads.length)}</div>}
                         </header>
-                        {script === 'ar' && hasArabic && (
-                            <p className="text-[0.75em] italic text-center mt-3 px-4" style={{ color: 'var(--text-muted)' }}>{t('Арабча текст текшерилген булагы бар жерде гана берилет: Куран аяттары жана «Хисн аль-Муслимдеги» дуба. Калганы кыргыз тамгалары менен.')}</p>
-                        )}
                         {data.blocks.map((b, i) => {
-                            if (b.t !== 'h') return <Paragraph key={i} block={b} all={all} script={script} />;
+                            if (b.t !== 'h') return <Paragraph key={i} block={b} all={all} />;
                             const k = heads.findIndex(x => x.i === i) + 1;
                             const passage = PASSAGES[b.v ?? ''];
                             return (
@@ -380,7 +355,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                                         <span className="tasbihat-head-num"><span>{k}</span></span>
                                         <span className="tasbihat-head-title">{titleCase(local(b.v ?? ''))}</span>
                                     </h2>
-                                    {passage && script !== 'ar' && <Passage {...passage} />}
+                                    {passage && <Passage {...passage} />}
                                 </React.Fragment>
                             );
                         })}
@@ -402,20 +377,20 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                     </article>
                 </>
             )}
-            <div className="fixed left-0 right-0 bottom-0 z-30 page-gutter" style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))', paddingTop: '0.6rem', backgroundColor: 'color-mix(in oklab, var(--page-plane) 94%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)' }}>
-                <div className="mx-auto max-w-[42rem] flex items-center justify-between gap-1">
-                    <div className="flex items-center" role="group" aria-label={t('Жазуу')}>
-                        <button className={`chip ${script === 'cyr' ? 'is-active' : ''}`} aria-pressed={script === 'cyr'} onClick={() => chooseScript('cyr')}>{t('Кирилл')}</button>
-                        <button className={`chip ${script === 'lat' ? 'is-active' : ''}`} aria-pressed={script === 'lat'} onClick={() => chooseScript('lat')}>{t('Латын')}</button>
-                        <button className={`chip ${script === 'ar' ? 'is-active' : ''}`} aria-pressed={script === 'ar'} onClick={() => chooseScript('ar')} style={{ fontFamily: 'var(--font-serif)' }}>{t('Арабча')}</button>
-                    </div>
-                    <button className={`chip ${all ? 'is-active' : ''}`} aria-pressed={all} onClick={toggleAll}>{t('Мааниси')}</button>
-                    <div className="flex items-center">
-                        <button className="btn btn-ghost btn-icon" onClick={() => resize(-0.1)} aria-label={t('Тамганы кичирейтүү')}><Minus className="w-4 h-4" /></button>
-                        <button className="btn btn-ghost btn-icon" onClick={() => resize(0.1)} aria-label={t('Тамганы чоңойтуу')}><Plus className="w-4 h-4" /></button>
-                    </div>
+            {sizing && (
+                <div className="t-size animate-fade-up" role="dialog" aria-label={t('Тамганын өлчөмү')}>
+                    <button onClick={() => resize(-0.1)} aria-label={t('Тамганы кичирейтүү')}><Minus className="w-4 h-4" /></button>
+                    <span className="font-display tabular">{Math.round(size * 100 / 1.2)}%</span>
+                    <button onClick={() => resize(0.1)} aria-label={t('Тамганы чоңойтуу')}><Plus className="w-4 h-4" /></button>
                 </div>
-            </div>
+            )}
+            {/* The reader's own bar: back to the list, the letters, the meanings, the size. */}
+            <nav className="t-bar" aria-label={t('Окуу')}>
+                <button onClick={() => (window.history.length > 1 ? window.history.back() : go('#/tasbihat'))}><ArrowLeft className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} /><span>{t('Артка')}</span></button>
+                <button onClick={() => chooseScript(script === 'cyr' ? 'lat' : 'cyr')} aria-label={t('Жазуу')}><b className="t-bar-glyph">{script === 'cyr' ? 'Кк' : 'Aa'}</b><span>{script === 'cyr' ? t('Кирилл') : t('Латын')}</span></button>
+                <button onClick={toggleAll} aria-pressed={all} data-on={all || undefined}><BookText className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} /><span>{t('Мааниси')}</span></button>
+                <button onClick={() => setSizing(v => !v)} aria-expanded={sizing} data-on={sizing || undefined}><Type className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} /><span>{t('Өлчөм')}</span></button>
+            </nav>
         </AppFrame>
         </ScriptCtx.Provider>
     );

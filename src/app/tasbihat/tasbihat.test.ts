@@ -46,3 +46,14 @@ describe('tasbihat', () => {
         expect(['dhuhr', 'asr']).toContain(noon);
     });
 });
+
+describe('Latin letters', () => {
+    it('spells the common words as they are usually written', async () => {
+        const { toLatin } = await import('./lang');
+        expect(toLatin('Аллоохумма антас-саламу')).toBe('Allahumma antas-salamu');
+        expect(toLatin('Лаа илааха иллаллооху')).toBe('La ilaha illallahu');
+        expect(toLatin('Субхааналлоох')).toBe('Subhanallah');
+        expect(toLatin('Аллоохуу акбар')).toBe('Allahu akbar');
+        expect(toLatin('ва илайхил-масыйр')).toBe('va ilayhil-masir');
+    });
+});
