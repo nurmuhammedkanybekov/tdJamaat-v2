@@ -4,7 +4,7 @@
 // The Arabic is the King Fahd Complex's text in its own typeface; the meaning
 // is a published translation (quranData.ts). Nothing is typed in by hand.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronDown, ChevronRight, Copy, Hash, Loader2, Minus, Pause, Play, Plus, Search, X } from 'lucide-react';
+import { BookOpen, Bookmark, GalleryVertical, BookmarkCheck, Check, ChevronLeft, ChevronDown, ChevronRight, Copy, Hash, Loader2, Minus, Pause, Play, Plus, Search, X } from 'lucide-react';
 import { RECITERS, loadReciter, recite, saveReciter, stopRecitation, useRecitation } from './recitation';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
@@ -284,6 +284,13 @@ const ReaderBar: React.FC<{ prev?: () => void; next?: () => void; prevLabel: str
                     {/* In a mushaf the next page is to the left. */}
                     <button className="btn btn-ghost btn-icon disabled:opacity-25" disabled={!next} onClick={next} aria-label={nextLabel}><ChevronLeft className="w-4 h-4" /></button>
                     <button className="btn btn-ghost btn-icon" onClick={() => setSettings(v => !v)} aria-label={t('Окуу жөндөөлөрү')} aria-expanded={settings}><span className="font-display text-[1.05rem] normal-case tracking-normal">Aa</span></button>
+                    {/* Page by page, or one long scroll: one tap, always in sight. */}
+                    {flow && onFlow && (
+                        <button className="btn btn-ghost btn-icon" onClick={() => onFlow(flow === 'page' ? 'scroll' : 'page')}
+                            aria-label={flow === 'page' ? t('Үзгүлтүксүз окуу') : t('Барактап окуу')} title={flow === 'page' ? t('Үзгүлтүксүз окуу') : t('Барактап окуу')}>
+                            {flow === 'page' ? <GalleryVertical className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
+                        </button>
+                    )}
                     <button onClick={() => { if (rec.playing) stopRecitation(); else { const at = listenFrom(); recite(at.surah, at.ayah); } }} aria-label={rec.playing ? t('Токтотуу') : t('Угуу')} className="w-12 h-12 rounded-full inline-flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'var(--gold)', color: 'var(--page-plane)' }}>
                         {rec.loading ? <Loader2 className="w-5 h-5 animate-spin" /> : rec.playing ? <Pause className="w-5 h-5" fill="currentColor" /> : <Play className="w-5 h-5 ml-0.5" fill="currentColor" />}
                     </button>

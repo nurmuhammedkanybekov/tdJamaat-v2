@@ -16,7 +16,7 @@ export const saveSize = (size: number) => write({ ...read(), size });
 export const loadMode = (): ReadMode => read().mode ?? 'translation';
 export const saveMode = (mode: ReadMode) => write({ ...read(), mode });
 /** The mushaf's pages: one continuous scroll, or one page at a time like a book. */
-export const loadFlow = (): PageFlow => read().flow ?? 'scroll';
+export const loadFlow = (): PageFlow => read().flow ?? 'page';  // like a book, unless one chose to scroll
 export const saveFlow = (flow: PageFlow) => write({ ...read(), flow });
 export const loadMarks = (): Bookmark[] => read().marks ?? [];
 export const isMarked = (surah: number, ayah: number) => loadMarks().some(m => m.surah === surah && m.ayah === ayah);

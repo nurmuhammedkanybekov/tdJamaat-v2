@@ -1749,4 +1749,6 @@ export const EN: Record<string, string> = {
     "Ар бир үй жана анын чаты": "Every house and its chat",
     "Жамааттын, капитандардын жана үйдүн чаты": "The jamaat's, the captains' and your house's chats",
     "Дагы": "More",
+    "Үзгүлтүксүз окуу": "Read as one long scroll",
+    "Барактап окуу": "Read page by page",
 };
