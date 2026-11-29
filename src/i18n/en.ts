@@ -1487,7 +1487,6 @@ export const EN: Record<string, string> = {
     "Жамааттагы каалаган адамга жеке жаза аласыз. Аны экөөңүз гана көрөсүз.": "Write privately to anyone in the jamaat. Only the two of you see it.",
     "Чаттар → Жеке каттар": "Chats → Private messages",
     "{0} жаңы жеке кат": "{0} new private messages",
-    "Дубанын мааниси булакта кыргызча гана берилген.": "The source gives the meaning of the duas in Kyrgyz only.",
     "Латын": "Latin",
     "Тандалгандардан алып салуу": "Remove from favourites",
     "Бул аптанын планы": "This week's plan",
@@ -1712,4 +1711,5 @@ export const EN: Record<string, string> = {
     "+{0} бет": "+{0} pages",
     "Белгиленген": "Already marked",
     "Өлчөм": "Size",
+    "Дубалардын мааниси булактын кыргызча маанисинен которулду; Куран аяттарынын мааниси — сайттагы Куран котормосунан.": "The meanings of the duas are translated from the source's Kyrgyz; the meanings of the Quran's ayahs are from the site's Quran translation.",
 };

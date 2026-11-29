@@ -12,6 +12,7 @@ import { loadCity } from '../utils/city';
 import { PRAYER_NAMES, clock, prayerTimes } from '../utils/prayer';
 import { getLang, isEnglish, t } from '../i18n';
 import { local, toLatin } from './tasbihat/lang';
+import MEANINGS from './tasbihat/meanings.json';
 import { AppFrame, Problem, Section, Waiting } from './AppFrame';
 import { go } from './route';
 import { useWakeLock } from './useWakeLock';
@@ -139,7 +140,7 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                 <Section eyebrow={t('Бул апта')}>
                     <WeekGrid now={now} />
                 </Section>
-                <p className="text-[0.78rem] italic mt-8" style={{ color: 'var(--text-muted)' }}>{t('Текст «Санарип таспихаттан» (addua.vercel.app) өзгөртүүсүз алынды. Куран аяттары — Мадина мусхафынан.')}</p>
+                <p className="text-[0.78rem] italic mt-8" style={{ color: 'var(--text-muted)' }}>{t('Текст «Санарип таспихаттан» (addua.vercel.app) өзгөртүүсүз алынды. Куран аяттары — Мадина мусхафынан.')}{getLang() !== 'ky' ? ` ${t('Дубалардын мааниси булактын кыргызча маанисинен которулду; Куран аяттарынын мааниси — сайттагы Куран котормосунан.')}` : ''}</p>
             </div>
         </AppFrame>
     );
@@ -184,9 +185,32 @@ const Repeated: React.FC<{ line: Line; centred: boolean }> = ({ line, centred })
     );
 };
 
+type MeaningTr = { en?: string; ru?: string; q?: [number, number, number] };
+const TR_MEANING = MEANINGS as unknown as Record<string, MeaningTr>;
+/** A Quran passage's meaning, from the site's own translation of the Quran. */
+const QuranMeaning: React.FC<{ q: [number, number, number] }> = ({ q: [surah, from, to] }) => {
+    const [text, setText] = useState<string | null>(null);
+    useEffect(() => { loadTranslation(surah).then(r => setText(r.slice(from - 1, to).map(x => x[0].replace(/\[\d+\]/g, '')).join(' '))).catch(() => undefined); }, [surah, from, to]);
+    return <p lang={translationLang()}>{text ?? '…'} <span className="tasbihat-meaning-src">({surah}:{from}{to > from ? `–${to}` : ''})</span></p>;
+};
+
+/** The meaning: the source's Kyrgyz, or its English or Russian translation;
+ *  where the meaning is a Quran passage, the site's translation of the Quran. */
+const MeaningText: React.FC<{ m: string }> = ({ m }) => {
+    const lang = getLang();
+    if (lang === 'ky') return <p>{m}</p>;
+    const tr = TR_MEANING[m];
+    if (tr?.q) return <QuranMeaning q={tr.q} />;
+    const v = tr?.[lang];
+    if (v === '') return null;
+    return <p lang={v ? lang : 'ky'}>{v ?? m}</p>;
+};
+
 const Meaning: React.FC<{ block: Block; all: boolean }> = ({ block, all }) => {
     const [open, setOpen] = useState(all);
     useEffect(() => setOpen(all), [all]);
+    const shown = (block.m ?? []).filter(m => getLang() === 'ky' || TR_MEANING[m]?.[getLang() as 'en' | 'ru'] !== '');
+    if (!shown.length && !block.ar?.length) return null;
     return (
         <div className="mt-2">
             <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} className="inline-flex items-center gap-1.5 py-2.5 text-[0.68rem] tracking-[0.18em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: open ? 'var(--gold)' : 'var(--text-muted)' }}>
@@ -194,9 +218,8 @@ const Meaning: React.FC<{ block: Block; all: boolean }> = ({ block, all }) => {
             </button>
             {open && (
                 <div className="tasbihat-meaning animate-fade-up">
-                    {getLang() !== 'ky' && <p className="text-[0.78em] italic mb-2" style={{ color: 'var(--text-muted)' }}>{t('Дубанын мааниси булакта кыргызча гана берилген.')}</p>}
                     {block.ar?.map((a, i) => <p key={`a${i}`} dir="rtl" lang="ar" className="quran-text text-[1.5rem] leading-[2.1] mb-3" style={{ color: 'var(--text-primary)' }}>{a}</p>)}
-                    {block.m?.map((m, i) => <p key={i} className={i > 0 ? 'mt-2' : ''}>{m}</p>)}
+                    {shown.map((m, i) => <div key={i} className={i > 0 ? 'mt-2' : ''}><MeaningText m={m} /></div>)}
                 </div>
             )}
         </div>

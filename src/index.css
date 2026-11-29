@@ -2348,3 +2348,4 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .tasbihat-repeat.is-done .tasbihat-repeat-tap { border-left-color: var(--gold) !important; }
 .tasbihat-repeat-tap:active { background: color-mix(in oklab, var(--gold) 14%, transparent) !important; }
 .tasbihat-reset { position: absolute; right: 0; bottom: -.4rem; width: auto !important; height: auto !important; border: 0 !important; padding: .2rem .1rem; font-size: .6rem; gap: .25rem; color: var(--text-muted); background: var(--page-plane); }
+.tasbihat-meaning-src { font-size: .8em; color: var(--text-muted); white-space: nowrap; }
