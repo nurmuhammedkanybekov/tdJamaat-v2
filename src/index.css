@@ -2428,3 +2428,11 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .taz-index-row b { font-weight: 400; font-size: 1.6rem; line-height: 1; color: var(--text-muted); }
 .taz-index-row button[data-done] b { color: var(--gold); }
 .taz-index-row span { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Login: the four open doors */
+.login-open { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .8rem; }
+.login-open a { display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: .5rem .1rem; color: var(--gold); transition: color .2s, transform .2s; }
+.login-open a + a { border-left: 1px solid var(--border); }
+.login-open a span { font-family: var(--font-display); font-size: 1rem; color: var(--text-secondary); white-space: nowrap; }
+.login-open a:hover span { color: var(--gold); }
+.login-open a:active { transform: scale(.96); }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ChevronDown, Eye, EyeOff, Loader2, LogIn, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronDown, CircleDot, Eye, EyeOff, Loader2, LogIn, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
 import { fetchHouses } from '../services/dataService';
 import { signInAsHouse, signInAsAdmin, signInAsImam, signInAsInspector } from '../services/authService';
 import type { House } from '../types';
@@ -190,9 +190,10 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                     {/* The everyday pages need no account. */}
                     <nav className="mt-auto sm:mt-6 pt-5 text-center" style={{ borderTop: '1px solid var(--border)' }} aria-label={t('Баарына ачык')}>
                         <div className="eyebrow">{t('Баарына ачык')}</div>
-                        <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[0.95rem]">
-                            {([['#/today', t('Күнүм')], ['#/quran', t('Куран')], ['#/tasbihat', t('Тасбихат')], ['#/zikr', t('Зикир')]] as const).map(([href, label]) => (
-                                <a key={href} href={href} className="font-display text-[1.15rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>{label}</a>
+                        {/* Four doors, each with its sign: open to anyone, no account needed. */}
+                        <div className="login-open">
+                            {([['#/today', t('Күнүм'), SunMedium], ['#/quran', t('Куран'), BookOpen], ['#/tasbihat', t('Тасбихат'), ScrollText], ['#/zikr', t('Зикир'), CircleDot]] as const).map(([href, label, Icon]) => (
+                                <a key={href} href={href}><Icon className="w-5 h-5" strokeWidth={1.3} aria-hidden="true" /><span>{label}</span></a>
                             ))}
                         </div>
                     </nav>
