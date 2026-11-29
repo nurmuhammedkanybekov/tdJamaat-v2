@@ -5,7 +5,7 @@
 import React, { useContext, useState } from 'react';
 import { ArrowLeft, BookOpen, CircleDot, Moon, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays } from 'lucide-react';
 import { Crown, Mark, Medallion } from '../components/Ornament';
-import { HornBand, SkyLayer, StarField } from '../components/motion';
+import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
 import { skyAt } from '../utils/sky';
@@ -74,6 +74,7 @@ export const AppFrame: React.FC<{
                 {/* The same sky as the results: tinted by the hour, stars at night. */}
                 <SkyLayer phase={sky.phase} body={hero ? sky.body : undefined} progress={sky.progress} />
                 {hero ? (sky.phase === 'night' || sky.phase === 'sunset' || sky.phase === 'dawn') && <StarField /> : <StarField count={60} />}
+                {hero && sky.phase !== 'night' && <DayField />}
                 <div className="app-container">
                     <div className="flex items-center gap-2 h-16">
                         {back === undefined && !TAB_PAGES.has(page) && (
@@ -141,7 +142,7 @@ export const AppFrame: React.FC<{
                 </div>
             </nav>
 
-            <main className="page-gutter flex-1 w-full" style={{ paddingBottom: ownBar ? '9rem' : 'calc(5.5rem + env(safe-area-inset-bottom))' }}>
+            <main className="page-gutter flex-1 w-full" style={{ paddingBottom: ownBar ? '9rem' : 'calc(4.6rem + env(safe-area-inset-bottom))' }}>
                 <div className="app-container">{children}</div>
             </main>
 

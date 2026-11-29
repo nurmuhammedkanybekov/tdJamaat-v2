@@ -3,13 +3,13 @@
 // where you stopped in the Quran, today's zikr, your jamaat week — and, for
 // a captain or the admin, how the houses stand.
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, Clock3, Compass, MapPin } from 'lucide-react';
+import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar } from 'lucide-react';
 import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
 import type { City, PrayerKey } from '../utils/prayer';
-import { PRAYER_NAMES, PRAYER_ORDER, clock, nextPrayer, prayerNow, prayerTimes } from '../utils/prayer';
+import { PRAYER_NAMES, PRAYER_ORDER, clock, nextPrayer, prayerNow, prayerTimes, tahajjudFor } from '../utils/prayer';
 import { formatHijri, isRamadan } from '../utils/hijri';
 import { hijriOf, holyDaysOf, sunnahFast } from '../utils/islamicCalendar';
 import { loadCalendar } from './fasting';
@@ -186,6 +186,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const [sheet, setSheet] = useState(false);
     const [authError] = useState(takeAuthError);
     const times = useMemo(() => prayerTimes(city, now), [city, now]);
+    const tahajjud = useMemo(() => tahajjudFor(city, now), [city, now]);
     const next = nextPrayer(city, now);
     // While a prayer's time is running, the page shows that prayer and when
     // its time ends; between sunrise and Dhuhr, the next one and how long.
@@ -247,7 +248,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         the next one), its time, and the minutes left only
                         when they are few enough to matter. */}
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{shown ? t('Азыр') : t('Кийинки намаз')}</div>
-                    <h1 className="font-display leading-[0.95] mt-2 text-[3.4rem] sm:text-[4.6rem] gold-sheen animate-view-in">{PRAYER_NAMES[focus.key]}</h1>
+                    <h1 className="font-display leading-[1] mt-2 text-[3.2rem] sm:text-[4.6rem] dial-name animate-view-in">{PRAYER_NAMES[focus.key]}</h1>
                     <div className="font-display tabular mt-2 text-[1.3rem] sm:text-[1.55rem]" style={{ color: 'var(--text-primary)' }}>
                         {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
                     </div>
@@ -255,6 +256,12 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 </div>
             </div>
             <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />
+            <button className="night-line mt-5" onClick={() => go('#/namaz?nafil')} data-running={tahajjud.running || undefined}>
+                <MoonStar className="w-4 h-4" strokeWidth={1.4} aria-hidden="true" />
+                <span className="night-line-name">{t('Тахажжуд')}</span>
+                <span className="night-line-time tabular">{clock(tahajjud.from, city.tz)} – {clock(tahajjud.to, city.tz)}</span>
+                <span className="night-line-note">{tahajjud.running ? t('азыр, түндүн акыркы үчтөн бири') : t('болжолдуу')}</span>
+            </button>
             {/* The almanac line: the day's times, the Qibla, the city, as one
                 engraved row rather than a pair of generic buttons. */}
             <nav className="almanac mt-7" aria-label={t('Намаз')}>
@@ -339,7 +346,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </div>
                 </Section>
 
-                <Section eyebrow={t('Тартип · акыркы 4 апта')}>
+                <Section eyebrow={t('Менин тартибим · 4 апта')}>
                     <DayCalendar now={now} />
                 </Section>
 

@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronRight, Plus } from 'lucide-react';
 import { t } from '../i18n';
 import { go } from './route';
-import { addTask, fastOn, isDone, leftOver, loadCalendar, saveCalendar, tasksOn, toggleTask } from './fasting';
+import { addTask, fastOn, isDone, leftOver, loadCalendar, saveCalendar, setFast, tasksOn, toggleTask } from './fasting';
 import type { CalendarStore } from './fasting';
 import { hijriOf, sunnahFast } from '../utils/islamicCalendar';
 
@@ -26,16 +26,30 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
     const [text, setText] = useState('');
     const done = tasks.filter(x => isDone(x, day)).length;
 
+    // The fast is the first line of the day's list, made like a task: its
+    // diamond keeps or plans it, its words open the calendar.
+    const fastTick = () => save(st => {
+        const f = fastOn(st, day);
+        if (!f) return setFast(st, day, 'sunnah', 'plan');
+        return setFast(st, day, f.k, f.s === 'kept' ? 'plan' : 'kept');
+    });
+    const fastState = fast ? (fast.s === 'kept' ? t('кармалды') : fast.s === 'missed' ? t('кармалган жок') : t('ниет')) : t('сүннөт');
+    const canAdd = text.trim().length > 0;
+    const add = () => { if (canAdd) { save(s => addTask(s, day, text)); setText(''); } };
+
     return (
         <div className="today-plans">
-            {(fast || sunnah) && (
-                <button className="today-fast" onClick={() => go('#/calendar')}>
-                    <i data-state={fast?.s} aria-hidden="true" />
-                    <span>{fast ? `${KIND[fast.k]()} · ${fast.s === 'kept' ? t('кармалды') : fast.s === 'missed' ? t('кармалган жок') : t('ниет')}` : t('Бүгүн орозо кармоо сүннөт: {0}', sunnah)}</span>
-                </button>
-            )}
-            {tasks.length > 0 && (
+            {(fast || sunnah || tasks.length > 0) && (
                 <ul className="cal-tasks">
+                    {(fast || sunnah) && (
+                        <li className="cal-task-row is-fast" data-done={fast?.s === 'kept' || undefined}>
+                            <button className="cal-check" onClick={fastTick} aria-pressed={fast?.s === 'kept'} aria-label={fast?.s === 'kept' ? t('Аткарылды; кайра ачуу') : t('Аткарылды деп белгилөө')}>
+                                <i aria-hidden="true">{fast?.s === 'kept' && <Check className="w-3 h-3" strokeWidth={3} />}</i>
+                            </button>
+                            <button className="cal-task-text" onClick={() => go('#/calendar')}>{fast ? KIND[fast.k]() : t('Бүгүн орозо кармоо сүннөт: {0}', sunnah)}</button>
+                            <span className="cal-task-meta">{fastState}</span>
+                        </li>
+                    )}
                     {tasks.map(x => {
                         const d = isDone(x, day);
                         return (
@@ -49,9 +63,10 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                     })}
                 </ul>
             )}
-            <form className="cal-add" onSubmit={e => { e.preventDefault(); if (text.trim()) { save(s => addTask(s, day, text)); setText(''); } }}>
+            <form className="cal-add today-add" onSubmit={e => { e.preventDefault(); add(); }}>
                 <span className="cal-add-mark" aria-hidden="true"><Plus className="w-4 h-4" /></span>
-                <input value={text} onChange={e => setText(e.target.value)} maxLength={300} placeholder={tasks.length ? t('Дагы бир иш…') : t('Бүгүн эмне кыласыз? Мис. 1 пара Куран')} aria-label={t('Жаңы иш')} />
+                <input value={text} onChange={e => setText(e.target.value)} maxLength={300} enterKeyHint="done" placeholder={tasks.length ? t('Дагы бир иш…') : t('Бүгүн эмне кыласыз?')} aria-label={t('Жаңы иш')} />
+                <button type="submit" className="today-add-go" disabled={!canAdd}>{t('Кошуу')}</button>
             </form>
             <button className="today-plans-more" onClick={() => go('#/calendar')}>
                 <span>{tasks.length ? t('Бүгүн {0} / {1} аткарылды', done, tasks.length) : t('Календарь: орозо, пландар, майрамдар')}{left > 0 ? ` · ${t('мурунку күндөрдөн {0}', left)}` : ''}</span>

@@ -23,31 +23,26 @@ export const DayCalendar: React.FC<{ now: Date }> = ({ now }) => {
     const kept = marks.filter(m => m.level > 0).length;
     const names = isEnglish() ? WEEKDAYS_EN : isRussian() ? WEEKDAYS_RU : WEEKDAYS_KY;
     const todayKey = marks[marks.length - 1]?.key;
+    const today = marks[marks.length - 1];
     return (
-        <div className="daycal">
-            <div className="daycal-figures">
-                <div>
-                    <div className="font-display tabular leading-none daycal-run" style={{ color: run > 0 ? 'var(--gold)' : 'var(--text-muted)' }}>{run}</div>
-                    <div className="eyebrow mt-2">{t('күн катары менен')}</div>
-                </div>
-                <div className="daycal-side">
-                    <span><b className="font-display tabular">{best}</b> {t('эң узун катар')}</span>
-                    <span><b className="font-display tabular">{kept}</b> / {marks.length} {t('күн')}</span>
-                </div>
-            </div>
-            <div className="daycal-grid" role="img" aria-label={t('Акыркы {0} күндүн {1} күнүндө практика болду', marks.length, kept)}>
-                {names.map(d => <span key={d} className="daycal-head">{d}</span>)}
+        <div className="daycal2">
+            <dl className="acct-held daycal2-figs">
+                <div><dt>{t('күн катары менен')}</dt><dd className="tabular" style={{ color: run > 0 ? 'var(--gold)' : 'var(--text-muted)' }}>{run}</dd></div>
+                <div><dt>{t('эң узун катар')}</dt><dd className="tabular">{best}</dd></div>
+                <div><dt>{t('{0} күндөн', marks.length)}</dt><dd className="tabular">{kept}</dd></div>
+            </dl>
+            <div className="daycal2-grid" role="img" aria-label={t('Акыркы {0} күндүн {1} күнүндө практика болду', marks.length, kept)}>
+                {names.map(d => <span key={d} className="daycal2-head">{d}</span>)}
                 {marks.map(m => (
-                    <span key={m.key} className={`daycal-day lv-${m.level} ${m.key === todayKey ? 'is-today' : ''}`}
+                    <span key={m.key} className={`daycal2-day lv-${m.level} ${m.key === todayKey ? 'is-today' : ''}`}
                         title={`${m.date.toLocaleDateString(dateLocale() ?? 'ru-RU', { day: 'numeric', month: 'short' })} · ${t('зикир {0} · тасбихат {1} · бет {2}', m.zikr, m.tasbihat, m.pages)}`}>
-                        <i />
+                        <i aria-hidden="true" /><b className="tabular">{m.date.getDate()}</b>
                     </span>
                 ))}
             </div>
-            <div className="daycal-legend">
-                <span><i className="lv-1" />{t('бир түрү')}</span>
-                <span><i className="lv-2" />{t('эки түрү')}</span>
-                <span><i className="lv-3" />{t('зикир, тасбихат жана Куран')}</span>
+            <div className="daycal2-foot">
+                <span className="daycal2-legend"><i className="lv-1" />{t('бир түрү')}<i className="lv-2" />{t('эки түрү')}<i className="lv-3" />{t('баары')}</span>
+                <span className="daycal2-today">{today && today.level > 0 ? t('Бүгүн эсептелди') : t('Бүгүн али эч нерсе жок: зикир, тасбихат же Куран')}</span>
             </div>
         </div>
     );

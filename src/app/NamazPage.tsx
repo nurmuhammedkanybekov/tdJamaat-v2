@@ -12,6 +12,7 @@ import type { City } from '../utils/prayer';
 import { clock, voluntaryTimes } from '../utils/prayer';
 import { loadCity } from '../utils/city';
 import { useNow } from '../hooks/useNow';
+import { useHashAnchor } from '../hooks/useHashAnchor';
 
 /** Тахажжуд, Ишрак, Духа: when, from the day's times. */
 const Voluntary: React.FC = () => {
@@ -27,7 +28,7 @@ const Voluntary: React.FC = () => {
         { name: t('Духа'), time: `${c(v.duha.from)} – ${c(v.duha.to)}`, about: t('Ишрактан тартып бешимге аз калганга чейин; күндүн төрттөн бири өткөндө окуу артыкча.') }
     ];
     return (
-        <section className="mt-12">
+        <section id="nafil" className="mt-12" style={{ scrollMarginTop: '5rem' }}>
             <OrnamentDivider />
             <div className="text-center mt-8">
                 <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Нафил намаздар')}</div>
@@ -50,7 +51,9 @@ const Voluntary: React.FC = () => {
     );
 };
 
-export const NamazPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => (
+export const NamazPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
+    useHashAnchor(['nafil']);
+    return (
     <AppFrame page="namaz" title={t('Намаз убактылары')} kicker={t('Бүгүн жана жуманын калганы')} theme={theme} onToggleTheme={onToggleTheme}>
         <div className="max-w-[38rem] mx-auto pt-6">
             <PrayerTimetable arc />
@@ -65,3 +68,4 @@ export const NamazPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
         </div>
     </AppFrame>
 );
+};

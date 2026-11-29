@@ -2022,12 +2022,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 
 /* My Day: today's plans */
 .today-plans { text-align: left; }
-.today-fast { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .55rem 0 .75rem; font-family: var(--font-display); font-size: 1.1rem; color: var(--text-primary); border-bottom: 1px solid var(--border); }
-.today-fast > i { width: 11px; height: 11px; flex-shrink: 0; transform: rotate(45deg); border: 1px solid var(--gold); }
-.today-fast > i[data-state="kept"] { background: var(--success); border-color: var(--success); }
-.today-fast > i[data-state="plan"] { background: var(--gold-soft); }
-.today-fast > i[data-state="missed"] { border-color: var(--danger); }
-.today-fast:hover { color: var(--gold); }
 .today-plans-more { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: .8rem 0 .2rem; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); text-align: left; }
 .today-plans-more:hover { color: var(--text-primary); }
 @media (max-width: 639px) { .signin-pill { display: none; } }
@@ -2216,3 +2210,74 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 /* the reaction picker: eight to a row (six on a phone) */
 .react-pick { grid-template-columns: repeat(8, 2.2rem); border-radius: 16px; }
 @media (max-width: 420px) { .react-pick { grid-template-columns: repeat(6, 2.3rem); border-radius: 16px; } }
+
+/* ================================================================ My Day: the day's own sky
+   The night has its stars; the day has the sun's slow rays, clouds that cross
+   the header and fine gold motes rising in the light. Quiet in the dark theme. */
+.sky-sun { overflow: visible; }
+.sun-rays { position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 226, 150, .34) 0deg 4deg, transparent 4deg 18deg);
+    -webkit-mask: radial-gradient(circle, #000 8%, rgba(0,0,0,.55) 30%, transparent 68%); mask: radial-gradient(circle, #000 8%, rgba(0,0,0,.55) 30%, transparent 68%);
+    animation: rays-turn 90s linear infinite; }
+.dark .sun-rays { opacity: .45; }
+@keyframes rays-turn { to { transform: rotate(360deg); } }
+@media (max-width: 639px) { .sun-rays { width: 190px; height: 190px; margin: -95px 0 0 -95px; } }
+.dayfield { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.dayfield .cloud { position: absolute; display: block; height: 70px; border-radius: 999px; filter: blur(14px); opacity: .55;
+    background: radial-gradient(60% 70% at 30% 55%, rgba(255,255,255,.95), transparent 70%), radial-gradient(55% 75% at 62% 45%, rgba(255,255,255,.9), transparent 72%), radial-gradient(45% 60% at 85% 60%, rgba(255,255,255,.85), transparent 72%);
+    animation: cloud-cross var(--t, 140s) linear infinite; }
+.dayfield .c1 { top: 4%; width: 280px; --t: 150s; animation-delay: -30s; }
+.dayfield .c2 { top: 17%; width: 200px; height: 52px; --t: 115s; animation-delay: -85s; opacity: .42; }
+.dayfield .c3 { top: 30%; width: 340px; height: 80px; --t: 190s; animation-delay: -140s; opacity: .35; }
+.dark .dayfield .cloud { opacity: .07; }
+@keyframes cloud-cross { from { transform: translateX(-120%); } to { transform: translateX(calc(100vw + 120%)); } }
+.dayfield i { position: absolute; width: calc(3px * var(--s, 1)); height: calc(3px * var(--s, 1)); border-radius: 50%; background: radial-gradient(circle, #fff6d6, var(--gold) 70%); opacity: 0; box-shadow: 0 0 6px rgba(240, 200, 110, .6);
+    animation: mote-rise var(--d, 12s) ease-in-out var(--delay, 0s) infinite; }
+.dark .dayfield i { box-shadow: 0 0 8px var(--gold); }
+@keyframes mote-rise { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 25% { opacity: .75; } 75% { opacity: .55; } 100% { opacity: 0; transform: translate3d(14px, -70px, 0); } }
+@media (prefers-reduced-motion: reduce) { .sun-rays, .dayfield .cloud, .dayfield i { animation: none; } .dayfield i { opacity: .4; } }
+/* the prayer's name: solid gold with a soft halo, always readable over the dial's pattern */
+.dial-name { color: var(--gold); text-shadow: 0 0 18px var(--page-plane), 0 0 36px var(--page-plane), 0 1px 0 color-mix(in oklab, var(--gold) 40%, transparent); }
+.dial-medallion { opacity: .06; }
+.dark .dial-medallion { opacity: .1; }
+.dial-in { position: relative; z-index: 1; }
+
+/* My Day: the four weeks of practice */
+.daycal2-figs { margin-top: .2rem; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.daycal2-figs > div:nth-child(3)::before { display: block !important; }
+.daycal2-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .55rem .3rem; justify-items: center; margin-top: 1.4rem; }
+.daycal2-head { font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); padding-bottom: .2rem; }
+.daycal2-day { position: relative; width: 2.3rem; height: 2.3rem; display: inline-flex; align-items: center; justify-content: center; }
+.daycal2-day > i { position: absolute; inset: .35rem; transform: rotate(45deg); border: 1px solid var(--border-strong); border-radius: 3px; transition: background .3s, border-color .3s; }
+.daycal2-day > b { position: relative; font-weight: 400; font-size: .72rem; color: var(--text-muted); }
+.daycal2-day.lv-1 > i { border-color: var(--gold-dim); background: color-mix(in oklab, var(--gold) 22%, transparent); }
+.daycal2-day.lv-2 > i { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 55%, transparent); }
+.daycal2-day.lv-3 > i { border-color: var(--gold); background: var(--gold); }
+.daycal2-day.lv-2 > b, .daycal2-day.lv-3 > b { color: var(--page-plane); }
+.daycal2-day.is-today > i { box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px var(--gold); }
+.daycal2-day.is-today > b { font-weight: 600; }
+.daycal2-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-top: 1.1rem; padding-top: .7rem; border-top: 1px solid var(--border); font-size: .74rem; color: var(--text-muted); }
+.daycal2-legend { display: inline-flex; align-items: center; gap: .4rem; }
+.daycal2-legend i { width: .55rem; height: .55rem; transform: rotate(45deg); margin-left: .45rem; border: 1px solid var(--gold-dim); }
+.daycal2-legend i:first-child { margin-left: 0; }
+.daycal2-legend i.lv-1 { background: color-mix(in oklab, var(--gold) 22%, transparent); }
+.daycal2-legend i.lv-2 { background: color-mix(in oklab, var(--gold) 55%, transparent); border-color: var(--gold); }
+.daycal2-legend i.lv-3 { background: var(--gold); border-color: var(--gold); }
+.daycal2-today { font-style: italic; color: var(--gold); }
+
+/* My Day: the night prayer under the day's path */
+.night-line { display: inline-flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: .3rem .65rem; padding: .35rem .2rem; color: var(--text-muted); transition: color .2s; }
+.night-line > svg { color: var(--gold); align-self: center; }
+.night-line-name { font-family: var(--font-display); font-size: 1rem; color: var(--text-secondary); }
+.night-line-time { font-family: var(--font-display); font-size: 1.05rem; color: var(--text-primary); }
+.night-line-note { font-size: .72rem; font-style: italic; }
+.night-line:hover .night-line-name, .night-line[data-running] .night-line-name, .night-line[data-running] .night-line-time { color: var(--gold); }
+.tahajjud-row { display: flex; align-items: baseline; gap: .6rem; padding: .7rem 0; border-bottom: 1px dashed var(--border-strong); }
+.cal-task-row.is-fast .cal-task-text { font-family: inherit; }
+.cal-task-row.is-fast .cal-task-text:hover { color: var(--gold); }
+.cal-task-meta { flex-shrink: 0; align-self: center; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.cal-task-row[data-done] .cal-task-meta { color: var(--success); }
+.today-add { padding-right: 0; }
+.today-add-go { flex-shrink: 0; align-self: center; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; padding: .5rem .95rem; color: var(--page-plane); background: var(--gold); border-radius: 999px; transition: opacity .2s, background .2s, color .2s; }
+.today-add-go:disabled { background: transparent; color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--border-strong); cursor: default; }
+.today-add-go:not(:disabled):hover { filter: brightness(1.08); }

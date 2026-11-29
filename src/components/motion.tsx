@@ -94,11 +94,30 @@ export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress
     <div className={`sky sky-${phase}`} aria-hidden="true">
         {body && (
             <span className={`sky-body sky-${body}`} style={{ left: `calc(var(--sky-l0) + var(--sky-lw) * ${progress.toFixed(3)})`, top: `calc(2.7rem - ${(Math.sin(progress * Math.PI) * 0.9).toFixed(2)}rem)` }}>
+                {/* By day the sun turns its rays, slowly. */}
+                {body === 'sun' && <i className="sun-rays" />}
                 {body === 'moon' && (
                     <svg viewBox="0 0 40 40" width="100%" height="100%"><defs><mask id="sky-moon"><rect width="40" height="40" fill="#fff" /><circle cx="26" cy="15" r="13" fill="#000" /></mask></defs><circle cx="20" cy="20" r="15" fill="currentColor" mask="url(#sky-moon)" /></svg>
                 )}
             </span>
         )}
+    </div>
+);
+
+/** The day's own life over the header, as the stars are the night's: soft
+ *  clouds crossing slowly and fine gold motes rising in the light. */
+export const DayField: React.FC<{ count?: number }> = ({ count = 22 }) => (
+    <div className="dayfield" aria-hidden="true">
+        <span className="cloud c1" /><span className="cloud c2" /><span className="cloud c3" />
+        {Array.from({ length: count }, (_, i) => (
+            <i key={i} style={{
+                left: `${(rand(i + 3) * 100).toFixed(2)}%`,
+                top: `${(30 + rand(i + 211) * 65).toFixed(2)}%`,
+                ['--d' as string]: `${(9 + rand(i + 43) * 9).toFixed(2)}s`,
+                ['--delay' as string]: `${(rand(i + 65) * 9).toFixed(2)}s`,
+                ['--s' as string]: (0.6 + rand(i + 87) * 1.1).toFixed(2)
+            }} />
+        ))}
     </div>
 );
 

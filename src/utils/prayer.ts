@@ -118,3 +118,12 @@ export const voluntaryTimes = (city: City, date: Date) => {
         duha: { from: new Date(today.sunrise.getTime() + 20 * min), to: new Date(today.dhuhr.getTime() - 10 * min) }
     };
 };
+
+/** Tonight's Тахажжуд: the last third of the night that is running or coming.
+ *  Before today's Fajr that is the night now ending; after it, tonight. */
+export const tahajjudFor = (city: City, now: Date) => {
+    const fajrToday = prayerTimes(city, now).fajr;
+    const base = now.getTime() < fajrToday.getTime() ? new Date(now.getTime() - 24 * 3600e3) : now;
+    const v = voluntaryTimes(city, base).tahajjud;
+    return { ...v, running: now.getTime() >= v.from.getTime() && now.getTime() < v.to.getTime() };
+};

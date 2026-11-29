@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import type { City } from '../utils/prayer';
 import { SunArc } from '../app/SunArc';
-import { PRAYER_NAMES, PRAYER_ORDER, clock, nextPrayer, prayerNow, prayerTimes, untilText } from '../utils/prayer';
+import { PRAYER_NAMES, PRAYER_ORDER, clock, nextPrayer, prayerNow, prayerTimes, tahajjudFor, untilText } from '../utils/prayer';
 import { formatHijri, isRamadan, toHijri } from '../utils/hijri';
 import { Sheet } from './ui';
 import { loadCity, saveCity } from '../utils/city';
@@ -27,6 +27,7 @@ export const PrayerTimetable: React.FC<{ onCityChange?: (c: City) => void; arc?:
     const [city, setCity] = useState<City>(loadCity);
     const now = useNow();
     const times = useMemo(() => prayerTimes(city, now), [city, now]);
+    const tahajjud = useMemo(() => tahajjudFor(city, now), [city, now]);
     const next = nextPrayer(city, now);
     const active = prayerNow(city, now).active;
     const hijri = toHijri(now);
@@ -83,6 +84,13 @@ export const PrayerTimetable: React.FC<{ onCityChange?: (c: City) => void; arc?:
                         })}
                     </ol>
                 )}
+                {/* Тахажжуд beside the obligatory times, the way Sunrise is: muted, approximate. */}
+                <div className="tahajjud-row">
+                    <span className="font-display text-[1.35rem]" style={{ color: tahajjud.running ? 'var(--gold)' : 'var(--text-muted)' }}>{t('Тахажжуд')}</span>
+                    <span className="text-[0.75rem] italic" style={{ color: 'var(--text-muted)' }}>{t('болжолдуу')}</span>
+                    <span className="leader" />
+                    <span className="font-display text-[1.35rem] tabular whitespace-nowrap" style={{ color: tahajjud.running ? 'var(--gold)' : 'var(--text-secondary)' }}>{clock(tahajjud.from, city.tz)} – {clock(tahajjud.to, city.tz)}</span>
+                </div>
 
                 <div className="overflow-x-auto -mx-1">
                     <table className="data-table w-full" style={{ minWidth: 330 }}>
