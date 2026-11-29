@@ -4,7 +4,7 @@
 // and each house's own conversation (Үйдүн сөзү, under Үйүм).
 // The database says who wrote what (supabase/jamaat-chat-2026-11.sql).
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, MessageCircle, MessagesSquare, Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, MessageCircle, MessagesSquare, MoonStar, Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
 import { AppFrame, Waiting } from './AppFrame';
@@ -53,22 +53,24 @@ const AUDIENCE: Record<Audience, () => string> = {
 /** Who may be here: everyone signed in and linked may read 'all'; the staff also 'staff'. */
 const useAccess = () => {
     const ctx = useContext(AppContext);
-    const staff = ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'leader' || ctx.role === 'inspector');
+    const staff = ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'leader' || ctx.role === 'inspector' || ctx.role === 'imam');
     const member = !ctx.signedIn && ctx.member?.status === 'linked';
     return { staff, member, all: staff || member, role: ctx.signedIn ? ctx.role : 'member', isAdmin: ctx.signedIn && ctx.role === 'admin' };
 };
 
 /** How an author is shown: the admin and CL have their own seals. */
-const authorOf = (m: RoomMessage): { name: string; tag: string; seal: 'admin' | 'cl' | null } => {
+const authorOf = (m: RoomMessage): { name: string; tag: string; seal: 'admin' | 'cl' | 'imam' | null } => {
     if (m.authorRole === 'admin') return { name: t('Админ'), tag: t('жамааттын админи'), seal: 'admin' };
+    if (m.authorRole === 'imam') return { name: t('Имам'), tag: t('жамааттын имамы'), seal: 'imam' };
     if (m.authorRole === 'inspector') return { name: 'CL', tag: t('Тазалык'), seal: 'cl' };
     if (m.authorRole === 'leader') return { name: m.authorName ?? t('{0} капитаны', m.houseName ?? ''), tag: `${t('капитан')}${m.houseName ? ` · ${m.houseName}` : ''}`, seal: null };
     return { name: m.authorName ?? t('Мүчө'), tag: m.houseName ?? '', seal: null };
 };
 
-const Seal: React.FC<{ kind: 'admin' | 'cl' }> = ({ kind }) => (
+const Seal: React.FC<{ kind: 'admin' | 'cl' | 'imam' }> = ({ kind }) => (
     kind === 'admin'
         ? <span className="chat-admin-seal" aria-hidden="true"><Mark size={20} /></span>
+        : kind === 'imam' ? <span className="chat-imam-seal" aria-hidden="true"><MoonStar className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.5} /></span>
         : <span className="chat-cl-seal" aria-hidden="true">CL</span>
 );
 

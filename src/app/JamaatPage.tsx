@@ -19,7 +19,7 @@ import { defaultSeasonId, seasonView } from '../utils/seasons';
 export const JamaatPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const ctx = useContext(AppContext);
     const { self } = useSelf();
-    const staff = ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'leader');
+    const staff = ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'leader' || ctx.role === 'imam');
     const member = !ctx.signedIn && ctx.member?.status === 'linked';
     const full = useMemberData();
     const [mine, setMine] = useState<DataFile | null | undefined>(undefined);

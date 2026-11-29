@@ -1256,7 +1256,6 @@ export const EN: Record<string, string> = {
     "мыкты": "excellent",
     "Жамааттын апталык жыйынтыктары": "The jamaat's weekly results",
     "Сыр сөздү билбесеңиз, админге кайрылыңыз.": "If you don't know the password, ask the admin.",
-    "Капитан, CL же админ": "Captain, CL or admin",
     "{0}-бет, 604 беттен": "Page {0} of 604",
     "Окулду · {0} / 5": "Read · {0} of 5",
     "Бүгүн {0} / 5": "{0} of 5 today",
@@ -1731,4 +1730,10 @@ export const EN: Record<string, string> = {
     "Кармалды": "Fasted",
     "Каза калды": "Make-up left",
     "Кармалбаган, себептүү же бузулган Рамазан күндөрү каза орозо болуп эсептелет («Орозо» бөлүмүндө).": "Ramadan days not fasted, excused or broken are counted as make-up fasts (in the Fasting section).",
+    "Жамааттын имамы": "The jamaat's Imam",
+    "Бардык үйлөрдүн апталары жана сезону": "Every house's weeks and the season",
+    "Имам": "Imam",
+    "жамааттын имамы": "the jamaat's Imam",
+    "Имам бардык үйлөрдүн жыйынтыгын көрөт, жамааттын жана капитандардын чатында жазат, кабар жарыялайт.": "The Imam sees every house's results, writes in the jamaat's and the captains' chats, and posts news.",
+    "Капитан, имам, CL же админ": "Captain, Imam, CL or admin",
 };

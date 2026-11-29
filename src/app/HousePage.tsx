@@ -185,6 +185,22 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
         );
     }
 
+    // The Imam has no house of their own: every house's results, the jamaat, the chats.
+    if (ctx.signedIn && ctx.role === 'imam') {
+        return (
+            <AppFrame page="house" title={t('Үйлөр')} kicker={t('Имам')} theme={theme} onToggleTheme={onToggleTheme}>
+                <div className="max-w-[34rem] mx-auto text-center pt-8">
+                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Имам бардык үйлөрдүн жыйынтыгын көрөт, жамааттын жана капитандардын чатында жазат, кабар жарыялайт.')}</p>
+                    <div className="flex flex-wrap justify-center gap-3 mt-6">
+                        <button className="btn btn-primary" onClick={() => go('#/overview')}>{t('Жыйынтыктар')}</button>
+                        <button className="btn btn-ghost" onClick={() => go('#/jamaat')}>{t('Жамаат')}</button>
+                        <button className="btn btn-ghost" onClick={() => go('#/chat')}>{t('Чаттар')}</button>
+                    </div>
+                </div>
+            </AppFrame>
+        );
+    }
+
     const isAdmin = ctx.signedIn && ctx.role === 'admin';
     if (isAdmin) {
         // The admin: #/house — every house; #/house/h/<id> — one house;

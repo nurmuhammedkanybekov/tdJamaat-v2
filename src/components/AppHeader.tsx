@@ -69,6 +69,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     installMode, onInstall, week, monument, onStory, seasonLabel, kicker, seasonName, season
 }) => {
     const isAdmin = authUser?.role === 'admin';
+    // The Imam sees everything and enters nothing: no forms, no account tools.
+    const canWrite = !!authUser && authUser.role !== 'imam';
     const who = isAdmin ? t('Админ') : houseName ? t('{0} үйүнүн капитаны', houseName) : t('Капитан');
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
     const now = useNow();
@@ -84,7 +86,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     const tools: MenuTools = {
         title: t('Жыйынтыктар'),
         items: [
-            ...(authUser ? [
+            ...(canWrite ? [
                 { key: 'entry', icon: PenLine, label: t('Маалымат кошуу'), sub: t('Аптанын сандарын киргизүү'), onClick: onDataEntry },
                 { key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдүн тазалык баасы'), onClick: onTazalyk },
                 ...(onJattoo ? [{ key: 'jattoo', icon: BookOpenCheck, label: t('Пландар'), sub: t('Жаттоо, Куран, китеп пландары'), onClick: onJattoo }] : []),
@@ -96,7 +98,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             { key: 'share', icon: Share2, label: t('Жыйынтыкты бөлүшүү'), sub: t('WhatsApp, Telegram үчүн сүрөт'), onClick: onShare },
             { key: 'formula', icon: Info, label: t('Упай формуласы'), sub: t('Упай кантип эсептелет'), onClick: onFormula },
             { key: 'screen', icon: Monitor, label: screen ? t('Чоң экран: өчүрүү') : t('Чоң экран (жыйын үчүн)'), sub: t('Проектор жана телевизор үчүн'), onClick: onToggleScreen },
-            ...(!authUser ? [{ key: 'login', icon: LogIn, label: t('Кирүү'), sub: t('Капитан, CL же админ'), onClick: onLogin }] : [])
+            ...(!authUser ? [{ key: 'login', icon: LogIn, label: t('Кирүү'), sub: t('Капитан, имам, CL же админ'), onClick: onLogin }] : [])
         ]
     };
     void onLogout; void onInstall; void installMode; void onPrayer; void who;

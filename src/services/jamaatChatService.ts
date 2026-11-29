@@ -194,6 +194,6 @@ export const fetchRoomLast = async (room: Room): Promise<{ body: string; created
     const { data, error } = await supabase.from('jamaat_messages').select('body, created_at, author_role, author_name, house_name').eq('room', room).order('created_at', { ascending: false }).limit(1);
     const r = (data ?? [])[0] as { body: string; created_at: string; author_role: string; author_name: string | null; house_name: string | null } | undefined;
     if (error || !r) return null;
-    const who = r.author_role === 'admin' ? 'Админ' : r.author_role === 'inspector' ? 'CL' : r.author_name ?? r.house_name ?? '';
+    const who = r.author_role === 'admin' ? 'Админ' : r.author_role === 'imam' ? 'Имам' : r.author_role === 'inspector' ? 'CL' : r.author_name ?? r.house_name ?? '';
     return { body: r.body, createdAt: r.created_at, who };
 };

@@ -5,7 +5,7 @@ import type { MemberState } from './useMember';
 /** What the everyday pages know about who is using them. */
 export interface AppCtx {
     signedIn: boolean;
-    role?: 'admin' | 'leader' | 'inspector' | 'member';
+    role?: 'admin' | 'leader' | 'inspector' | 'imam' | 'member';
     houseId?: string | null;
     houseName?: string | null;
     /** The results, when signed in and loaded (for the jamaat lines on Today). */

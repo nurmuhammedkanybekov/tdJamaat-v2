@@ -94,7 +94,7 @@ const Composer: React.FC<{ onPosted: () => void }> = ({ onPosted }) => {
 
 export const NewsPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const { role, signedIn, member } = useContext(AppContext);
-    const isAdmin = role === 'admin';
+    const isAdmin = role === 'admin' || role === 'imam';
     const { list, load } = useAnnouncements();
     useEffect(() => { if (list) markNewsSeen(); }, [list]);
     const someone = signedIn || member?.status === 'linked';

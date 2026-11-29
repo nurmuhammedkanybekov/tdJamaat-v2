@@ -317,7 +317,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         <h2 className="font-display">{t('Санагандарыңыз сакталып турсун')}</h2>
                         <p className="welcome-p">{t('Google менен кирсеңиз, зикир, тасбихат жана Куран ар бир түзмөгүңүздө бирдей болот. Жамааттын мүчөлөрү ушул эле жол менен үйүнүн жыйынтыктарын көрүшөт.')}</p>
                         <button onClick={() => { signInWithGoogle().catch(() => undefined); }} className="btn btn-primary"><span className="font-semibold text-[1.05rem]" aria-hidden="true">G</span>{t('Google менен кирүү')}</button>
-                        <button onClick={() => go('#/overview')} className="welcome-staff">{t('Капитан, CL же админ')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => go('#/overview')} className="welcome-staff">{t('Капитан, имам, CL же админ')}<ChevronRight className="w-3.5 h-3.5" /></button>
                     </section>
                 )}
 

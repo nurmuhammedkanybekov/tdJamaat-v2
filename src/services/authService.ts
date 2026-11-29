@@ -10,7 +10,7 @@ import { t } from '../i18n';
 // themselves, so it is never trusted for access).
 const EMAIL_DOMAIN = 'tdjamaat.internal';
 
-export type SessionRole = 'admin' | 'leader' | 'inspector';
+export type SessionRole = 'admin' | 'leader' | 'inspector' | 'imam';
 
 export interface AuthUser {
     role: SessionRole;
@@ -29,6 +29,13 @@ export const signInAsHouse = async (houseSlug: string, password: string) => {
 // The Тазалык inspector: one account whose only job is rating the houses.
 export const signInAsInspector = async (password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email: `inspector@${EMAIL_DOMAIN}`, password });
+    if (error) throw error;
+    return data;
+};
+
+// The jamaat's Imam: sees everything, writes in the jamaat's chats and news, changes nothing else.
+export const signInAsImam = async (password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email: `imam@${EMAIL_DOMAIN}`, password });
     if (error) throw error;
     return data;
 };
@@ -60,7 +67,7 @@ export const signOut = async () => {
 };
 
 type RoleMeta = { role?: SessionRole; house_id?: string };
-const hasRole = (m: RoleMeta | undefined) => m?.role === 'admin' || m?.role === 'leader' || m?.role === 'inspector';
+const hasRole = (m: RoleMeta | undefined) => m?.role === 'admin' || m?.role === 'leader' || m?.role === 'inspector' || m?.role === 'imam';
 
 // app_metadata is what the database trusts. Accounts created before it was
 // filled in only have user_metadata; the database then lets them see nothing
