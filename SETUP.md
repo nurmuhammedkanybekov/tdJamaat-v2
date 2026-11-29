@@ -169,6 +169,14 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     in the jamaat's and the captains' chats and posts Жамааттан кабар, and
     changes nothing else (no results, accounts, seasons or settings; house
     chats stay the houses' own). Safe to re-run.
+31. `supabase/inspector-google-2026-12.sql` — the **CL (Тазалык
+    inspector) with Google**. After running the file, add his address in
+    the SQL Editor (not in any file, the repository is public):
+    `insert into inspector_emails (email) values ('his.address@gmail.com');`
+    then he signs in with Google and lands straight on the CL screen. To
+    hand it to someone else, delete the old address and insert the new one.
+    The `inspector@tdjamaat.internal` password account keeps working. Needs
+    the Тазалык file first. Safe to re-run.
 
 Notifications: in Үйдүн чаты or Жамааттан кабар, "Билдирмелерди
 күйгүзүү". They arrive while the app is open or in the background (not
