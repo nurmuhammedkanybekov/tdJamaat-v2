@@ -63,6 +63,8 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     // the Qibla bearing on it. Without a compass the dial stays north-up.
     const dial = heading === null ? 0 : -heading;
     const facing = heading !== null && Math.abs(((bearing - heading + 540) % 360) - 180) < 4;
+    // A short buzz the moment the phone comes round to the Qibla.
+    useEffect(() => { if (facing) { try { navigator.vibrate?.([30, 60, 30]); } catch { /* no vibration */ } } }, [facing]);
 
     return (
         <AppFrame page="qibla" title={t('Кыбла')} kicker={place.label} theme={theme} onToggleTheme={onToggleTheme}>
@@ -99,20 +101,29 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     {heading !== null && <span className="qibla-top" aria-hidden="true" />}
                 </div>
 
-                <div className="font-display tabular text-[3.4rem] leading-none mt-8" style={{ color: 'var(--gold)' }}>{Math.round(bearing)}°</div>
-                <div className="eyebrow mt-2">{t('түндүктөн саат жебеси боюнча')}</div>
-                <p className="text-[0.92rem] mt-4" style={{ color: 'var(--text-secondary)' }}>
-                    {facing ? t('Сиз Кыблага карап турасыз.') : heading !== null ? t('Телефонду Кааба белгиси жогору келгенче буруңуз.') : t('Меккеге чейин {0} км.', KM_TO_MECCA(place.lat, place.lng).toLocaleString())}
+                <p className="qibla-say">
+                    {facing ? t('Сиз Кыблага карап турасыз.') : heading !== null ? t('Телефонду Кааба белгиси жогору келгенче буруңуз.') : t('Кааба белгиси Кыбланы көрсөтөт.')}
                 </p>
 
-                <nav className="almanac mt-8" aria-label={t('Кыбла')} style={{ ['--n' as string]: compass !== 'on' ? 2 : 1 }}>
-                    {compass !== 'on' && <button onClick={startCompass}><Compass className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Компасты күйгүзүү')}</span></button>}
-                    <button onClick={locate} disabled={locating}><LocateFixed className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{locating ? t('Изделүүдө…') : t('Менин жайгашкан жерим')}</span></button>
-                </nav>
+                {/* The figures, as a ledger: the angle and the distance (the place is in the title). */}
+                <dl className="acct-held qibla-figs">
+                    <div><dt>{t('түндүктөн')}</dt><dd className="tabular" style={{ color: 'var(--gold)' }}>{Math.round(bearing)}°</dd></div>
+                    <div><dt>{t('Меккеге чейин')}</dt><dd className="tabular">{KM_TO_MECCA(place.lat, place.lng).toLocaleString()}<small> {t('км')}</small></dd></div>
+                </dl>
+
+                {compass !== 'on' ? (
+                    <button onClick={startCompass} className="qibla-start"><Compass className="w-5 h-5" strokeWidth={1.4} />{t('Компасты күйгүзүү')}</button>
+                ) : null}
+                <button onClick={locate} disabled={locating} className="qibla-locate"><LocateFixed className="w-4 h-4" strokeWidth={1.4} />{locating ? t('Изделүүдө…') : t('Менин жайгашкан жерим')}</button>
                 {compass === 'denied' && <p className="text-[0.82rem] italic mt-3" style={{ color: 'var(--danger)' }}>{t('Компаска уруксат берилген жок. Браузердин жөндөөлөрүнөн уруксат бериңиз.')}</p>}
                 {compass === 'none' && <p className="text-[0.82rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Бул түзмөктө компас жок. Даражаны колдонуңуз.')}</p>}
                 {compass === 'on' && heading === null && <p className="text-[0.82rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Компас күтүлүүдө… Телефонду сегиз сымал кыймылдатып көрүңүз.')}</p>}
-                <p className="text-[0.75rem] italic mt-6" style={{ color: 'var(--text-muted)' }}>{t('Телефондун компасы темирден жана магниттен алыс так иштейт.')}</p>
+
+                <ol className="qibla-steps">
+                    <li>{t('Телефонду алаканга жалпак кармаңыз.')}</li>
+                    <li>{t('Кааба белгиси жогору келгенче айланыңыз; келгенде телефон дирилдейт.')}</li>
+                    <li>{t('Темирден, магниттен жана унаадан алысыраак туруңуз.')}</li>
+                </ol>
             </div>
         </AppFrame>
     );
