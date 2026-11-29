@@ -2417,7 +2417,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .cal-states > button { align-items: center; }
 .cal-states > button > small { margin-left: 1.45rem; }
 @media (max-width: 360px) { .cal-states { grid-template-columns: 1fr; } }
-.chat-imam-seal { width: 2.25rem; height: 2.25rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); border: 1px solid var(--gold); background: radial-gradient(circle at 50% 35%, color-mix(in oklab, var(--gold) 18%, var(--surface)), var(--surface) 75%); box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 14%, transparent); }
 
 /* Тазалык: every house at a glance */
 .taz-index { margin-top: 1.4rem; padding: .9rem 0 1rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }

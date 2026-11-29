@@ -2,7 +2,7 @@
 // conversation at #/chat/dm/<account>. Text only; only the two people see
 // it (supabase/polls-dm-2026-11.sql).
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, Check, ChevronRight, Loader2, MoonStar, PenLine, Search, X } from 'lucide-react';
+import { ArrowUp, Check, ChevronRight, Loader2, PenLine, Search, X } from 'lucide-react';
 import { Acts, ComposerBar, EditedMark, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
@@ -22,11 +22,10 @@ const when = (iso: string) => {
     if (d.toDateString() === now.toDateString()) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'short' }) : `${d.getDate()} ${KY_MONTHS[d.getMonth()]}`;
 };
-const labels = () => ({ captain: t('Капитан'), admin: t('Жамааттын админи'), imam: t('Жамааттын имамы') });
+const labels = () => ({ captain: t('Капитан'), admin: t('Жамааттын админи') });
 
 const Face: React.FC<{ p?: DmPerson; name: string }> = ({ p, name }) =>
-    p?.role === 'admin' ? <span className="chat-admin-seal" aria-hidden="true"><Mark size={20} /></span>
-        : p?.role === 'imam' ? <span className="chat-imam-seal" aria-hidden="true"><MoonStar className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.5} /></span>
+    p?.role === 'admin' || p?.role === 'admin2' ? <span className="chat-admin-seal" aria-hidden="true"><Mark size={20} /></span>
         : p?.role === 'inspector' ? <span className="chat-cl-seal" aria-hidden="true">CL</span>
             : <span className={`room-seal ${p?.role === 'leader' ? 'is-captain' : ''}`} aria-hidden="true"><span>{name.slice(0, 1)}</span></span>;
 
@@ -61,7 +60,7 @@ export const DmSection: React.FC = () => {
     if (!people) return null;
     const find = (id: string) => people.find(p => p.userId === id);
     // The admin, CL and the captains first, then everyone by house; all matches while searching.
-    const ORDER: Record<DmPerson['role'], number> = { admin: 0, imam: 1, inspector: 1, leader: 2, member: 3 };
+    const ORDER: Record<DmPerson['role'], number> = { admin: 0, admin2: 0, inspector: 1, leader: 2, member: 3 };
     const sorted = [...people].sort((a, b) => ORDER[a.role] - ORDER[b.role] || (a.houseName ?? '').localeCompare(b.houseName ?? '') || a.name.localeCompare(b.name));
     const needle = q.trim().toLowerCase();
     const shown = needle ? sorted.filter(p => `${p.name} ${p.houseName ?? ''} ${p.role === 'leader' ? t('Капитан') : ''}`.toLowerCase().includes(needle)) : sorted.slice(0, 60);

@@ -4,7 +4,7 @@
 // them: my day, my results, the jamaat, and the account itself.
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, BookOpen, BookOpenCheck, ChartNoAxesColumn, CircleDot, CircleHelp, Clock3, Compass, Home, LogIn, LogOut, MessageCircle, MoonStar, ScrollText, Settings2, Sparkles, CalendarDays, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
+import { Download, BookOpen, BookOpenCheck, ChartNoAxesColumn, CircleDot, CircleHelp, Clock3, Compass, Home, LogIn, LogOut, MessageCircle, ScrollText, Settings2, Sparkles, CalendarDays, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
 import { useModal } from '../hooks/useModal';
@@ -18,7 +18,7 @@ import { signOutMember } from '../services/memberService';
 import { signOut } from '../services/authService';
 
 const ROLE_NAME: Record<string, () => string> = {
-    admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('CL · Тазалык'), imam: () => t('Жамааттын имамы'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
+    admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('CL · Тазалык'), admin2: () => t('Жамааттын админи'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
 };
 
 // ---------------------------------------------------------------- my photo
@@ -49,8 +49,7 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
         <button onClick={onClick} aria-label={unread ? `${t('Меню')} · ${t('{0} жаңы жеке кат', unread)}` : t('Меню')} title={t('Меню')} className="menu-pill mr-1 relative">
             {unread > 0 && <i className="menu-dot" aria-hidden="true" />}
             <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
-            {role === 'admin' ? <span className="chat-admin-seal" style={{ width: 30, height: 30 }}><Mark size={16} /></span>
-                : role === 'imam' ? <span className="chat-imam-seal" style={{ width: 30, height: 30 }}><MoonStar className="w-3.5 h-3.5" strokeWidth={1.6} /></span>
+            {(role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 30, height: 30 }}><Mark size={16} /></span>
                 : role === 'inspector' && !self ? <span className="chat-cl-seal" style={{ width: 30, height: 30, fontSize: '0.62rem' }}>CL</span>
                     : role ? <Face name={name} url={photo} size={30} />
                         : null}
@@ -111,7 +110,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         ...(tools ? [tools] : []),
         ...(ctx.signedIn || linked ? [{
             title: t('Жамаат'), items: [
-                ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: ctx.role === 'admin' ? t('Апта, үйлөр, сезон, админ куралдары') : ctx.role === 'imam' ? t('Бардык үйлөрдүн апталары жана сезону') : t('Апта, үйлөр, сезон; сандарды ушул жерден киргизесиз'), to: '#/overview' }] : []),
+                ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: ctx.role === 'admin' ? t('Апта, үйлөр, сезон, админ куралдары') : ctx.role === 'admin2' ? t('Бардык үйлөрдүн апталары жана сезону') : t('Апта, үйлөр, сезон; сандарды ушул жерден киргизесиз'), to: '#/overview' }] : []),
                 ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдү баалоо'), to: '#/overview' }] : []),
                 ...(role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамааттын жыйынтыгы'), sub: t('Үйлөрдүн жарышы жана бирге окулган Куран'), to: '#/jamaat' }] : []),
                 ...(role === 'admin' ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үй жана анын чаты'), to: '#/house' }] : []),
@@ -135,7 +134,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         window.location.reload();
     };
 
-    const name = role === 'admin' ? t('Админ') : role === 'imam' ? t('Имам') : role === 'inspector' && !person ? 'CL' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
+    const name = role === 'admin' || role === 'admin2' ? t('Админ') : role === 'inspector' && !person ? 'CL' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
     // Drawn at the top of the page, above every layer of whatever page opened it.
     return createPortal(
         <div className="fixed inset-0 z-[70] animate-fade-in" role="dialog" aria-modal="true" aria-label={t('Меню')}
@@ -150,8 +149,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 {/* Who is here */}
                 {role ? (
                     <div className="nav-who">
-                        {role === 'admin' ? <span className="chat-admin-seal" style={{ width: 64, height: 64 }}><Mark size={34} /></span>
-                            : role === 'imam' ? <span className="chat-imam-seal" style={{ width: 64, height: 64 }}><MoonStar className="w-7 h-7" strokeWidth={1.3} /></span>
+                        {(role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 64, height: 64 }}><Mark size={34} /></span>
                             : role === 'inspector' && !person ? <span className="chat-cl-seal" style={{ width: 64, height: 64, fontSize: '1.2rem' }}>CL</span>
                                 : <Face name={name} url={photo} size={64} />}
                         <div className="min-w-0">

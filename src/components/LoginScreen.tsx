@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, BookOpen, ChevronDown, CircleDot, Eye, EyeOff, Loader2, LogIn, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
 import { fetchHouses } from '../services/dataService';
-import { signInAsHouse, signInAsAdmin, signInAsImam, signInAsInspector } from '../services/authService';
+import { signInAsHouse, signInAsAdmin, signInAsInspector } from '../services/authService';
 import type { House } from '../types';
 import type { Theme } from '../theme';
 import { Corners, Crown, Mark, Medallion } from './Ornament';
@@ -15,7 +15,7 @@ import { LangSwitch } from './LangSwitch';
 // The site is private: nothing is shown until a captain or the admin logs in.
 // The database enforces it too (supabase/private-site-2026-11.sql) — before
 // logging in, only the house names can be read, for the picker below.
-type Mode = 'member' | 'captain' | 'admin' | 'inspector' | 'imam';
+type Mode = 'member' | 'captain' | 'admin' | 'inspector';
 const MODE_KEY = 'tdjamaat-login-mode';
 const LAST_HOUSE = 'tdjamaat-login-house';
 
@@ -24,7 +24,7 @@ const readLastHouse = () => { try { return localStorage.getItem(LAST_HOUSE) ?? '
 export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const [mode, setMode] = useState<Mode>(() => {
         // The tab chosen last time on this phone; a new visitor is most likely a member.
-        try { const m = localStorage.getItem(MODE_KEY); if (m === 'member' || m === 'captain' || m === 'admin' || m === 'inspector' || m === 'imam') return m; } catch { /* not critical */ }
+        try { const m = localStorage.getItem(MODE_KEY); if (m === 'member' || m === 'captain' || m === 'admin' || m === 'inspector') return m; } catch { /* not critical */ }
         return 'member';
     });
     const sky = skyAt(loadCity(), new Date());
@@ -56,7 +56,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         try {
             if (mode === 'admin') await signInAsAdmin(password);
             else if (mode === 'inspector') await signInAsInspector(password);
-            else if (mode === 'imam') await signInAsImam(password);
             else {
                 await signInAsHouse(houseSlug, password);
                 try { localStorage.setItem(LAST_HOUSE, houseSlug); } catch { /* not critical */ }
@@ -115,7 +114,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         <div className="flex justify-center" role="tablist" aria-label={t('Ким катары кирүү')}>
                             <button type="button" role="tab" aria-selected={mode === 'member'} className={`chip ${mode === 'member' ? 'is-active' : ''}`} onClick={() => switchMode('member')}>Google</button>
                             <button type="button" role="tab" aria-selected={mode === 'captain'} className={`chip ${mode === 'captain' ? 'is-active' : ''}`} onClick={() => switchMode('captain')}>{t('Капитан')}</button>
-                            <button type="button" role="tab" aria-selected={mode === 'imam'} className={`chip ${mode === 'imam' ? 'is-active' : ''}`} onClick={() => switchMode('imam')}>{t('Имам')}</button>
                             <button type="button" role="tab" aria-selected={mode === 'inspector'} className={`chip ${mode === 'inspector' ? 'is-active' : ''}`} onClick={() => switchMode('inspector')} title={t('Тазалык текшерүүчү')}>CL</button>
                             <button type="button" role="tab" aria-selected={mode === 'admin'} className={`chip ${mode === 'admin' ? 'is-active' : ''}`} onClick={() => switchMode('admin')} style={{ marginRight: 0 }}>{t('Админ')}</button>
                         </div>

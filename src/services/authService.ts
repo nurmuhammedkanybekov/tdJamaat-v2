@@ -10,7 +10,7 @@ import { t } from '../i18n';
 // themselves, so it is never trusted for access).
 const EMAIL_DOMAIN = 'tdjamaat.internal';
 
-export type SessionRole = 'admin' | 'leader' | 'inspector' | 'imam';
+export type SessionRole = 'admin' | 'leader' | 'inspector' | 'admin2';
 
 export interface AuthUser {
     role: SessionRole;
@@ -33,20 +33,16 @@ export const signInAsInspector = async (password: string) => {
     return data;
 };
 
-// The jamaat's Imam: sees everything, writes in the jamaat's chats and news, changes nothing else.
-export const signInAsImam = async (password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: `imam@${EMAIL_DOMAIN}`, password });
-    if (error) throw error;
-    return data;
-};
-
+// The admin tab opens either admin account; the password decides which.
+// The second one (admin2) is shown as "Админ" too, sees everything and
+// writes in the chats and news, but changes no results or settings.
 export const signInAsAdmin = async (password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email: `admin@${EMAIL_DOMAIN}`,
-        password
-    });
-    if (error) throw error;
-    return data;
+    const first = await supabase.auth.signInWithPassword({ email: `admin@${EMAIL_DOMAIN}`, password });
+    if (!first.error) return first.data;
+    if (!/invalid login credentials/i.test(first.error.message)) throw first.error;
+    const second = await supabase.auth.signInWithPassword({ email: `admin2@${EMAIL_DOMAIN}`, password });
+    if (second.error) throw first.error;
+    return second.data;
 };
 
 // Call right before any write. getSession() refreshes an expired access
@@ -67,7 +63,7 @@ export const signOut = async () => {
 };
 
 type RoleMeta = { role?: SessionRole; house_id?: string };
-const hasRole = (m: RoleMeta | undefined) => m?.role === 'admin' || m?.role === 'leader' || m?.role === 'inspector' || m?.role === 'imam';
+const hasRole = (m: RoleMeta | undefined) => m?.role === 'admin' || m?.role === 'leader' || m?.role === 'inspector' || m?.role === 'admin2';
 
 // app_metadata is what the database trusts. Accounts created before it was
 // filled in only have user_metadata; the database then lets them see nothing

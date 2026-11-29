@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { isMissingSchema } from './dataService';
 import { selectWithEdits } from './editMessage';
 
-export interface DmPerson { userId: string; name: string; houseName: string | null; role: 'member' | 'leader' | 'inspector' | 'imam' | 'admin' }
+export interface DmPerson { userId: string; name: string; houseName: string | null; role: 'member' | 'leader' | 'inspector' | 'admin2' | 'admin' }
 export interface Dm { id: number; sender: string; recipient: string; body: string; createdAt: string; readAt: string | null; editedAt: string | null; replyTo: number | null }
 
 type DmRow = { id: number; sender: string; recipient: string; body: string; created_at: string; read_at: string | null; edited_at?: string | null; reply_to?: number | null };
@@ -63,5 +63,5 @@ export const watchDms = (onChange: () => void): (() => void) => {
 };
 
 /** How a person is named in a list. */
-export const personLine = (p: DmPerson | undefined, labels: { captain: string; admin: string; imam?: string }) =>
-    !p ? '' : p.role === 'admin' ? labels.admin : p.role === 'imam' ? (labels.imam ?? 'Имам') : p.role === 'inspector' ? 'CL' : p.role === 'leader' ? `${labels.captain}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '';
+export const personLine = (p: DmPerson | undefined, labels: { captain: string; admin: string }) =>
+    !p ? '' : p.role === 'admin' || p.role === 'admin2' ? labels.admin : p.role === 'inspector' ? 'CL' : p.role === 'leader' ? `${labels.captain}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '';

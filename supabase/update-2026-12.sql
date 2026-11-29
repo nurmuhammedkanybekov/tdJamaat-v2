@@ -17,40 +17,41 @@ alter table jamaat_message_amins add constraint jamaat_reaction_emoji check (cha
 create index if not exists idx_jamaat_messages_room on jamaat_messages (room, created_at desc);
 create index if not exists idx_house_messages_house_time on house_messages (house_id, created_at desc);
 
--- ---------------------------------------------------------------- the Imam
--- A login for the jamaat's main Imam: imam@tdjamaat.internal, role 'imam'.
--- The Imam sees everything the admin sees (every house's results, Тазалык,
--- plans, photos, the jamaat's chats including the captains' room), writes
--- in those chats and posts Жамааттан кабар, and changes nothing else: no
--- results, accounts, seasons or settings. House chats stay the houses' own.
+-- ---------------------------------------------------------------- a second admin
+-- A second admin login: admin2@tdjamaat.internal, role 'admin2'. It signs in
+-- on the same "Админ" tab with its own password and is shown as "Админ"
+-- everywhere. It sees everything the admin sees (every house's results,
+-- Тазалык, plans, photos, the jamaat's chats including the captains' room),
+-- writes in those chats and posts Жамааттан кабар, and changes nothing else:
+-- no results, accounts, seasons or settings. House chats stay the houses' own.
 --
 -- First create the account (no password ever goes into this file):
 --   Supabase → Authentication → Users → Add user → Create new user
---     Email: imam@tdjamaat.internal · Password: the Imam's password · [x] Auto Confirm User
+--     Email: admin2@tdjamaat.internal · Password: its own password (not the admin's) · [x] Auto Confirm User
 -- then run this file (it gives that account the role).
 
 update auth.users
-set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "imam"}'::jsonb
-where email = 'imam@tdjamaat.internal';
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "admin2"}'::jsonb
+where email = 'admin2@tdjamaat.internal';
 
-create or replace function is_imam() returns boolean
+create or replace function is_admin2() returns boolean
 language sql stable as $$
-  select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'imam', false);
+  select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin2', false);
 $$;
 
--- Seeing results (and everything read the same way): now also the Imam.
+-- Seeing results (and everything read the same way): now also the second admin.
 create or replace function can_view_results() returns boolean
 language sql stable as $$
-  select is_admin() or is_imam() or current_house_id() is not null;
+  select is_admin() or is_admin2() or current_house_id() is not null;
 $$;
 
--- The jamaat's chats: the Imam is in the jamaat's room and the captains' room.
+-- The jamaat's chats: the second admin is in the jamaat's room and the captains' room.
 create or replace function can_read_room(r text) returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((
     select case c.audience
-      when 'all'    then is_admin() or jwt_role() in ('leader', 'inspector', 'imam') or member_house_id() is not null
-      when 'staff'  then is_admin() or jwt_role() in ('leader', 'inspector', 'imam')
+      when 'all'    then is_admin() or jwt_role() in ('leader', 'inspector', 'admin2') or member_house_id() is not null
+      when 'staff'  then is_admin() or jwt_role() in ('leader', 'inspector', 'admin2')
       when 'custom' then c.created_by = auth.uid()
                       or exists (select 1 from chat_room_members m where m.room = c.id and m.user_id = auth.uid())
       else false
@@ -58,7 +59,7 @@ language sql stable security definer set search_path = public as $$
     from chat_rooms c where c.id = r), false);
 $$;
 
--- The Imam writes as the Imam (no house, no person), like the admin.
+-- The second admin writes as "Админ" (no house, no person).
 create or replace function prepare_jamaat_message() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -66,7 +67,7 @@ begin
   new.created_at := now();
   new.body := btrim(new.body);
   new.author_role := jwt_role();
-  if new.author_role in ('admin', 'inspector', 'imam') then
+  if new.author_role in ('admin', 'inspector', 'admin2') then
     new.member_id := null;
     new.house_id := null;
   elsif new.author_role = 'leader' then
@@ -84,11 +85,11 @@ begin
 end;
 $$;
 
--- The Imam makes groups, like the admin and the captains.
+-- The second admin makes groups, like the admin and the captains.
 create or replace function can_make_group() returns boolean
-language sql stable as $$ select is_admin() or jwt_role() in ('leader', 'imam'); $$;
+language sql stable as $$ select is_admin() or jwt_role() in ('leader', 'admin2'); $$;
 
--- Private messages: the Imam can be written to, and writes to anyone.
+-- Private messages: the second admin can be written to, and writes to anyone.
 create or replace function dm_people() returns table (user_id uuid, name text, house_name text, role text)
 language sql stable security definer set search_path = public, auth as $$
   with me as (
@@ -99,26 +100,26 @@ language sql stable security definer set search_path = public, auth as $$
      where a.user_id is not null and coalesce(m.active, true)
     union all
     select u.id,
-           case u.raw_app_meta_data ->> 'role' when 'admin' then 'Админ' when 'inspector' then 'CL' when 'imam' then 'Имам' else 'Капитан' end,
+           case u.raw_app_meta_data ->> 'role' when 'admin' then 'Админ' when 'inspector' then 'CL' when 'admin2' then 'Админ' else 'Капитан' end,
            hs.name, u.raw_app_meta_data ->> 'role', hs.id
       from auth.users u left join houses hs on hs.id = nullif(u.raw_app_meta_data ->> 'house_id', '')::uuid
-     where u.raw_app_meta_data ->> 'role' in ('admin', 'leader', 'inspector', 'imam')
+     where u.raw_app_meta_data ->> 'role' in ('admin', 'leader', 'inspector', 'admin2')
   )
   select p.user_id, p.name, p.house_name, p.role
     from people p, me
    where me.uid is not null and p.user_id <> me.uid
-     and (is_admin() or me.r in ('leader', 'inspector', 'imam') or (me.r = 'member' and me.h is not null));
+     and (is_admin() or me.r in ('leader', 'inspector', 'admin2') or (me.r = 'member' and me.h is not null));
 $$;
 revoke all on function dm_people() from public, anon;
 grant execute on function dm_people() to authenticated;
 
--- Жамааттан кабар: the admin and the Imam post it.
+-- Жамааттан кабар: both admins post it.
 drop policy if exists "admin writes announcements" on announcements;
 create policy "admin writes announcements" on announcements for all to authenticated
-  using (is_admin() or is_imam()) with check (is_admin() or is_imam());
+  using (is_admin() or is_admin2()) with check (is_admin() or is_admin2());
 
 notify pgrst, 'reload schema';
 
--- Check: the Imam's account (one row with role imam once it is created).
+-- Check: the second admin's account (one row with role admin2 once it is created).
 select email, raw_app_meta_data ->> 'role' as role, email_confirmed_at is not null as confirmed
-from auth.users where email = 'imam@tdjamaat.internal';
+from auth.users where email = 'admin2@tdjamaat.internal';
