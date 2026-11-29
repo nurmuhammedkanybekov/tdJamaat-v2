@@ -4,6 +4,7 @@
 import { supabase } from '../lib/supabase';
 import { isMissingSchema } from './dataService';
 import { selectWithEdits } from './editMessage';
+import { personName } from '../utils/personName';
 
 export interface DmPerson { userId: string; name: string; houseName: string | null; role: 'member' | 'leader' | 'inspector' | 'admin2' | 'admin' }
 export interface Dm { id: number; sender: string; recipient: string; body: string; createdAt: string; readAt: string | null; editedAt: string | null; replyTo: number | null }
@@ -20,7 +21,7 @@ export const fetchDmPeople = async (): Promise<DmPerson[] | null> => {
     const seen = new Set<string>();
     return ((data ?? []) as Array<{ user_id: string; name: string; house_name: string | null; role: DmPerson['role'] }>)
         .filter(r => !seen.has(r.user_id) && seen.add(r.user_id))
-        .map(r => ({ userId: r.user_id, name: r.name, houseName: r.house_name, role: r.role }));
+        .map(r => ({ userId: r.user_id, name: personName(r.name), houseName: r.house_name, role: r.role }));
 };
 
 /** The latest messages of every conversation of this account, newest first. */

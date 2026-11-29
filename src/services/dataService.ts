@@ -5,6 +5,7 @@ import { buildDataFile } from './buildDataFile';
 import type { ActivityRow, HouseRow, MemberRow, MetricRow as FullMetricRow, TazalykRow, WeekRow } from './buildDataFile';
 import { t } from '../i18n';
 import { houseDisplayName } from '../utils/houseName';
+import { personName } from '../utils/personName';
 import { DEFAULT_TAZALYK_ITEMS } from '../utils/tazalyk';
 import type { TazalykScores } from '../utils/tazalyk';
 import type { JattooCategory, JattooGoal, JattooRecord, PlanStatus, PlanTrack } from '../utils/jattoo';
@@ -83,14 +84,15 @@ export const fetchHouses = async (includeInactive = false): Promise<House[]> => 
     }));
 };
 
-export const fetchMembers = async (includeInactive = false): Promise<Member[]> => {
+/** The roster. `asStored`: names exactly as in the database (for editing them). */
+export const fetchMembers = async (includeInactive = false, asStored = false): Promise<Member[]> => {
     let query = supabase.from('members').select('*').order('display_order');
     if (!includeInactive) query = query.eq('active', true);
     const { data, error } = await query;
     if (error) fail(error);
     const photos = await signPhotoUrls((data ?? []).map(m => m.photo_url as string | null));
     return (data ?? []).map((m, i) => ({
-        id: m.id, houseId: m.house_id, name: m.name, role: m.role as Role,
+        id: m.id, houseId: m.house_id, name: asStored ? m.name : personName(m.name), role: m.role as Role,
         photoUrl: photos[i], displayOrder: m.display_order, active: m.active
     }));
 };

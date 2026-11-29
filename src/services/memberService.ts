@@ -5,13 +5,16 @@ import { supabase } from '../lib/supabase';
 import type { MetricValues } from '../types';
 import { t } from '../i18n';
 import { isMissingSchema } from './dataService';
+import { personName } from '../utils/personName';
 import { dayKey, loadZikr } from '../utils/zikr';
 import { SALAWAT_IDS, loadPractice } from '../app/practice';
 
 export interface MemberLink { memberId: string; name: string; houseId: string; houseName: string }
 
 const LINK_KEY = 'tdjamaat-member-v1';
-export const cachedLink = (): MemberLink | null => { try { return JSON.parse(localStorage.getItem(LINK_KEY) ?? 'null') as MemberLink | null; } catch { return null; } };
+/** A link with the name as this language writes it (it is stored as in the database). */
+const shown = (link: MemberLink | null): MemberLink | null => (link ? { ...link, name: personName(link.name) } : null);
+export const cachedLink = (): MemberLink | null => { try { return shown(JSON.parse(localStorage.getItem(LINK_KEY) ?? 'null') as MemberLink | null); } catch { return null; } };
 const cacheLink = (link: MemberLink | null) => { try { if (link) localStorage.setItem(LINK_KEY, JSON.stringify(link)); else localStorage.removeItem(LINK_KEY); } catch { /* not critical */ } };
 
 /** Why the last Google sign-in failed, in words a member understands (once). */
@@ -65,7 +68,7 @@ export const linkMember = async (): Promise<MemberLink | null> => {
     const row = data as { member_id: string; name: string; house_id: string; house_name: string } | null;
     const link = row ? { memberId: row.member_id, name: row.name, houseId: row.house_id, houseName: row.house_name } : null;
     cacheLink(link);
-    return link;
+    return shown(link);
 };
 
 export const signOutMember = async () => { cacheLink(null); try { localStorage.removeItem('tdjamaat-cloud-v1'); } catch { /* not critical */ } await supabase.auth.signOut(); };

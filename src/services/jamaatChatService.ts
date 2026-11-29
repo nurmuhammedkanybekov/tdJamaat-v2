@@ -5,6 +5,7 @@
 import { supabase } from '../lib/supabase';
 import { selectWithEdits } from './editMessage';
 import { isMissingSchema } from './dataService';
+import { personName } from '../utils/personName';
 import { selectWithReactions, setReaction, toReactions, type Reaction } from './reactions';
 
 /** A conversation's id: 'all', 'staff', or one the admin opened. */
@@ -89,7 +90,7 @@ export interface Poll { options: string[]; multi: boolean; closed: boolean; vote
 type Row = { id: number; room: Room; user_id: string; author_role: string; member_id: string | null; author_name: string | null; house_name: string | null; body: string; created_at: string; edited_at?: string | null; reply_to?: number | null; poll?: { options?: unknown; multi?: boolean; closed?: boolean } | null; jamaat_message_amins?: Array<{ user_id: string; emoji?: string }> };
 const toPoll = (p: Row['poll']): Poll | null => (p && Array.isArray(p.options) ? { options: p.options.map(String), multi: !!p.multi, closed: !!p.closed, votes: [] } : null);
 const toMessage = (r: Row): RoomMessage => ({
-    id: r.id, room: r.room, userId: r.user_id, authorRole: r.author_role, memberId: r.member_id, authorName: r.author_name, houseName: r.house_name,
+    id: r.id, room: r.room, userId: r.user_id, authorRole: r.author_role, memberId: r.member_id, authorName: personName(r.author_name), houseName: r.house_name,
     body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? null, replyTo: r.reply_to ?? null, reactions: toReactions(r.jamaat_message_amins, 'user_id'), poll: toPoll(r.poll)
 });
 
@@ -194,6 +195,6 @@ export const fetchRoomLast = async (room: Room): Promise<{ body: string; created
     const { data, error } = await supabase.from('jamaat_messages').select('body, created_at, author_role, author_name, house_name').eq('room', room).order('created_at', { ascending: false }).limit(1);
     const r = (data ?? [])[0] as { body: string; created_at: string; author_role: string; author_name: string | null; house_name: string | null } | undefined;
     if (error || !r) return null;
-    const who = r.author_role === 'admin2' && r.author_name ? r.author_name : r.author_role === 'admin' || r.author_role === 'admin2' ? 'Админ' : r.author_role === 'inspector' ? 'CL' : r.author_name ?? r.house_name ?? '';
+    const who = r.author_role === 'admin2' && r.author_name ? personName(r.author_name) : r.author_role === 'admin' || r.author_role === 'admin2' ? 'Админ' : r.author_role === 'inspector' ? 'CL' : personName(r.author_name) ?? r.house_name ?? '';
     return { body: r.body, createdAt: r.created_at, who };
 };

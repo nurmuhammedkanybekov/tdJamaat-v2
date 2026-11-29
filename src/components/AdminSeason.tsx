@@ -144,7 +144,7 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
     const [openHistory, setOpenHistory] = useState<Record<string, boolean>>({});
 
     const reload = async () => {
-        const [h, m, st] = await Promise.all([fetchHouses(true), fetchMembers(true), fetchSeasonSettings()]);
+        const [h, m, st] = await Promise.all([fetchHouses(true), fetchMembers(true, true), fetchSeasonSettings()]);
         setHouses(h); setMembers(m); setSettings(st); setDrafts({}); setHouseNames({}); setFromWeek({});
     };
     useEffect(() => { reload(); }, []);

@@ -13,6 +13,7 @@
 //    during that season, at zero (never today's roster).
 import type { DataFile, MetricValues, MiniCard, Role, Season, Team, TeamMember, WeekData } from '../types';
 import { houseDisplayName } from '../utils/houseName';
+import { personName } from '../utils/personName';
 import { DEFAULT_TAZALYK_ITEMS, normalizeScores, tazalykPoints } from '../utils/tazalyk';
 import type { TazalykEntry } from '../utils/tazalyk';
 import { formatWeekRange } from '../utils/weekDates';
@@ -113,7 +114,7 @@ export const buildDataFile = (
                     const roleTarget = settings.roleTargets[role] ?? settings.roleTargets.member;
                     return {
                         id,
-                        name: member.name,
+                        name: personName(member.name),
                         role,
                         photoUrl: member.photo_url,
                         actual: h.normalizeMetrics(row?.actual, h.zeroMetrics),
