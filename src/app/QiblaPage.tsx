@@ -120,7 +120,7 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 {compass === 'on' && heading === null && <p className="text-[0.82rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Компас күтүлүүдө… Телефонду сегиз сымал кыймылдатып көрүңүз.')}</p>}
 
                 <ol className="qibla-steps">
-                    <li>{t('Телефонду алаканга жалпак кармаңыз.')}</li>
+                    <li>{t('Телефонду алаканыңызга түз коюңуз.')}</li>
                     <li>{t('Кааба белгиси жогору келгенче айланыңыз; келгенде телефон дирилдейт.')}</li>
                     <li>{t('Темирден, магниттен жана унаадан алысыраак туруңуз.')}</li>
                 </ol>

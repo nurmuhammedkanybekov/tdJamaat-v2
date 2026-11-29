@@ -33,7 +33,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
         if (!f) return setFast(st, day, 'sunnah', 'plan');
         return setFast(st, day, f.k, f.s === 'kept' ? 'plan' : 'kept');
     });
-    const fastState = fast ? (fast.s === 'kept' ? t('кармалды') : fast.s === 'missed' ? t('кармалган жок') : t('ниет')) : t('сүннөт');
+    const fastState = fast ? (fast.s === 'kept' ? t('кармалды') : fast.s === 'missed' ? t('кармаган жок') : fast.s === 'excused' ? t('себептүү') : fast.s === 'broken' ? t('бузулду') : t('пландалган')) : t('сүннөт');
     const canAdd = text.trim().length > 0;
     const add = () => { if (canAdd) { save(s => addTask(s, day, text)); setText(''); } };
 

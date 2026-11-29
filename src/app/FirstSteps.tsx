@@ -18,10 +18,10 @@ export const FirstSteps: React.FC<{ onCity: () => void }> = ({ onCity }) => {
     if (hidden) return null;
     const cal = loadCalendar();
     const steps = [
-        { key: 'city', icon: MapPin, label: t('Шаарыңызды тандаңыз'), sub: t('намаз убактылары ошого жараша'), done: has('tdjamaat-city'), go: onCity },
-        { key: 'zikr', icon: CircleDot, label: t('Зикир планын түзүңүз'), sub: t('апталык сан, күнүнө бөлүнөт'), done: Object.values(loadZikr().weekPlan ?? {}).some(n => n > 0), go: () => go('#/zikr') },
-        { key: 'quran', icon: BookOpen, label: t('Куранды ачыңыз'), sub: t('калган жериңизди сайт эстеп калат'), done: !!loadLastRead(), go: () => go('#/quran') },
-        { key: 'plan', icon: CalendarDays, label: t('Орозо же иш пландаңыз'), sub: t('календарда, «Менин күнүмдө» чыгат'), done: Object.keys(cal.tasks).length > 0 || Object.keys(cal.fasts).length > 0, go: () => go('#/calendar') },
+        { key: 'city', icon: MapPin, label: t('Шаарыңызды тандаңыз'), sub: t('намаз убактысы ага жараша эсептелет'), done: has('tdjamaat-city'), go: onCity },
+        { key: 'zikr', icon: CircleDot, label: t('Зикир планын түзүңүз'), sub: t('апталык санды сайт күндөргө бөлүп берет'), done: Object.values(loadZikr().weekPlan ?? {}).some(n => n > 0), go: () => go('#/zikr') },
+        { key: 'quran', icon: BookOpen, label: t('Куранды ачыңыз'), sub: t('кайсы жерде калганыңызды сайт эстеп калат'), done: !!loadLastRead(), go: () => go('#/quran') },
+        { key: 'plan', icon: CalendarDays, label: t('Орозо же иш пландаңыз'), sub: t('календарга кошуңуз, «Менин күнүмдө» көрүнөт'), done: Object.keys(cal.tasks).length > 0 || Object.keys(cal.fasts).length > 0, go: () => go('#/calendar') },
         { key: 'install', icon: Download, label: t('Колдонмону орнотуңуз'), sub: t('телефондун башкы экранына'), done: installed(), go: () => go('#/install') }
     ];
     const done = steps.filter(s => s.done).length;

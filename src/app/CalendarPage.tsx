@@ -46,10 +46,10 @@ const KIND_ABOUT: Record<FastKind, () => string> = {
     qaza: () => t('Рамазандан калган орозону өтөө.')
 };
 const STATE_NAME: Record<Exclude<FastState, 'off'>, () => string> = {
-    plan: () => t('Пландадым'), kept: () => t('Кармадым'), missed: () => t('Кармаган жокмун'), excused: () => t('Себептүү'), broken: () => t('Бузулду')
+    plan: () => t('Пландалган'), kept: () => t('Кармадым'), missed: () => t('Кармаган жокмун'), excused: () => t('Себептүү'), broken: () => t('Бузулду')
 };
 const STATE_ABOUT: Partial<Record<Exclude<FastState, 'off'>, () => string>> = {
-    excused: () => t('ооруу, сапар, аялдардын күндөрү'), broken: () => t('баштап, бузулуп калды')
+    excused: () => t('ооруу, сапар, аялдардын күндөрү'), broken: () => t('баштадым, бирок бузулуп калды')
 };
 /** The days marked in the month as sunnah fasting days: Monday, Thursday,
  *  Arafa, Ashura and Shawwal's six (the white days stay in the day's own
@@ -306,10 +306,10 @@ const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Date; h: H
 
 const FastLine: React.FC<{ fast: Fast | null; future: boolean }> = ({ fast, future }) => {
     if (!fast) return null;
-    const text = fast.s === 'plan' ? (future ? t('Пландалды. Күнү өткөндөн кийин сурайбыз: кармадыңызбы? Кармабасаңыз, эч нерсе «калбайт».') : t('Пландалган. Кармасаңыз, «Кармадым» деп белгилеңиз.'))
+    const text = fast.s === 'plan' ? (future ? t('Пландалды. Ал күн өткөндөн кийин «кармадыңызбы?» деп сурайбыз. Кармабасаңыз, карыз болуп калбайт.') : t('Пландалган. Карманган болсоңуз, «Кармадым» деп белгилеңиз.'))
         : fast.s === 'kept' ? t('{0} кармалды. Аллах кабыл кылсын.', KIND_FULL[fast.k]())
             : fast.k === 'ramadan' ? t('Каза орозолорго кошулду.')
-                : fast.s === 'missed' ? t('Жөн гана белгиленди: ыктыярдуу орозо карыз болбойт.') : t('Белгиленди.');
+                : fast.s === 'missed' ? t('Белгиленди. Нафил орозо карыз болуп калбайт.') : t('Белгиленди.');
     return <p className="cal-fast-line" data-state={fast.s}>{text}</p>;
 };
 
@@ -516,7 +516,7 @@ const FastPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Dat
             <div className="cal-plan-head">
                 <div>
                     <div className="font-display text-[1.5rem]" style={{ color: 'var(--text-primary)' }}>{t('Орозо пландоо')}</div>
-                    <div className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{t('Алдыдагы 4 аптадагы сүннөт күндөр. Белгилеген күнүңүз «Менин күнүм» барагында чыгат.')}</div>
+                    <div className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{t('Алдыдагы төрт аптанын сүннөт орозо күндөрү. Белгилеген күнүңүз «Менин күнүмдө» көрүнөт.')}</div>
                 </div>
                 <span className="font-display tabular text-[1.4rem]" style={{ color: 'var(--gold)' }}>{planned}</span>
             </div>
@@ -569,7 +569,7 @@ const RamadanView: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Dat
                 <div><dt>{t('Кармалды')}</dt><dd className="tabular">{ramKept}</dd></div>
                 <div><dt>{t('Себептүү')}</dt><dd className="tabular">{count('excused')}</dd></div>
                 <div><dt>{t('Бузулду')}</dt><dd className="tabular">{count('broken')}</dd></div>
-                <div><dt>{t('Каза калды')}</dt><dd className="tabular">{ledger.left}</dd></div>
+                <div><dt>{t('Калган каза')}</dt><dd className="tabular">{ledger.left}</dd></div>
             </dl>
             <p className="text-[0.85rem] italic mt-4 text-center" style={{ color: 'var(--text-muted)' }}>{t('Кармалбаган, себептүү же бузулган Рамазан күндөрү каза орозо болуп эсептелет («Орозо» бөлүмүндө).')}</p>
         </div>

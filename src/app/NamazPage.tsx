@@ -54,7 +54,7 @@ const Voluntary: React.FC = () => {
 export const NamazPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     useHashAnchor(['nafil']);
     return (
-    <AppFrame page="namaz" title={t('Намаз убактылары')} kicker={t('Бүгүн жана жуманын калганы')} theme={theme} onToggleTheme={onToggleTheme}>
+    <AppFrame page="namaz" title={t('Намаз убактылары')} kicker={t('Бүгүн жана алдыдагы жети күн')} theme={theme} onToggleTheme={onToggleTheme}>
         <div className="max-w-[38rem] mx-auto pt-6">
             <PrayerTimetable arc />
             <Voluntary />

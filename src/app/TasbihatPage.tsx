@@ -416,7 +416,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                 <button onClick={() => (window.history.length > 1 ? window.history.back() : go('#/tasbihat'))}><ArrowLeft className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} /><span>{t('Артка')}</span></button>
                 <button onClick={() => chooseScript(script === 'cyr' ? 'lat' : 'cyr')} aria-label={t('Жазуу')}><b className="t-bar-glyph">{script === 'cyr' ? 'Кк' : 'Aa'}</b><span>{script === 'cyr' ? t('Кирилл') : t('Латын')}</span></button>
                 <button onClick={toggleAll} aria-pressed={all} data-on={all || undefined}><BookText className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} /><span>{t('Мааниси')}</span></button>
-                <button onClick={() => setSizing(v => !v)} aria-expanded={sizing} data-on={sizing || undefined}><Type className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} /><span>{t('Өлчөм')}</span></button>
+                <button onClick={() => setSizing(v => !v)} aria-expanded={sizing} data-on={sizing || undefined}><Type className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} /><span>{t('Тамга')}</span></button>
             </nav>
         </AppFrame>
         </ScriptCtx.Provider>

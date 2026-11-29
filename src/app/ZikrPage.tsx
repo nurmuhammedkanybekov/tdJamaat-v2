@@ -385,14 +385,14 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Пайгамбарыбызга (с.а.в.) салават')}</div>
                     <div className="salawat-figs">
                         <div><b className="tabular">{todayOf(store, 'salawat')}</b><span>{t('бүгүн')}</span></div>
-                        <div><b className="tabular">{week}{plan > 0 && <small> / {plan}</small>}</b><span>{plan > 0 ? t('ушул аптада, пландан') : t('ушул аптада')}</span></div>
+                        <div><b className="tabular">{week}{plan > 0 && <small> / {plan}</small>}</b><span>{plan > 0 ? t('ушул аптада / план') : t('ушул аптада')}</span></div>
                     </div>
                     {plan > 0 && <div className="salawat-line" aria-hidden="true"><i style={{ width: `${Math.min(100, (week / plan) * 100)}%` }} /></div>}
                 </section>
                 <Counter key={zikr.id} zikr={zikr} store={store} update={update} />
                 <nav className="salawat-more">
-                    <button onClick={() => go(`#/tasbihat/${'naaria'}`)}><span>{t('Ан-Наария салаваты')}</span><small>{t('тасбихаттан, санагычы менен')}</small><ChevronRight className="w-4 h-4" /></button>
-                    <button onClick={() => go('#/quran/33:56')}><span>{t('«Ахзаб» сүрөсү, 56-аят')}</span><small>{t('салават айтууга буйрук')}</small><ChevronRight className="w-4 h-4" /></button>
+                    <button onClick={() => go(`#/tasbihat/${'naaria'}`)}><span>{t('Ан-Наария салаваты')}</span><small>{t('тасбихаттагы салават, санагычы менен')}</small><ChevronRight className="w-4 h-4" /></button>
+                    <button onClick={() => go('#/quran/33:56')}><span>{t('«Ахзаб» сүрөсү, 56-аят')}</span><small>{t('салават айтуу буйругу')}</small><ChevronRight className="w-4 h-4" /></button>
                 </nav>
             </AppFrame>
         );

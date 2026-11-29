@@ -261,7 +261,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <MoonStar className="w-4 h-4" strokeWidth={1.4} aria-hidden="true" />
                 <span className="night-line-name">{t('Тахажжуд')}</span>
                 <span className="night-line-time tabular">{clock(tahajjud.from, city.tz)} – {clock(tahajjud.to, city.tz)}</span>
-                <span className="night-line-note">{tahajjud.running ? t('азыр, түндүн акыркы үчтөн бири') : t('болжолдуу')}</span>
+                <span className="night-line-note">{tahajjud.running ? t('азыр түндүн акыркы үчтөн бири') : t('болжолдуу')}</span>
             </button>
             {/* The almanac line: the day's times, the Qibla, the city, as one
                 engraved row rather than a pair of generic buttons. */}
@@ -350,7 +350,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </div>
                 </Section>
 
-                <Section eyebrow={t('Менин тартибим · 4 апта')}>
+                <Section eyebrow={t('Акыркы төрт аптам')}>
                     <DayCalendar now={now} />
                 </Section>
 

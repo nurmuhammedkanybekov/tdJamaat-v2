@@ -85,7 +85,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                         <button onClick={() => go(`#/quran/p/${last?.page ?? 1}`)} className="q-way">
                             <BookOpen className="w-5 h-5" strokeWidth={1.3} aria-hidden="true" />
                             <span className="q-way-name">{t('Мусхаф')}</span>
-                            <span className="q-way-note">{t('барак-барак, китептей')}</span>
+                            <span className="q-way-note">{t('китептей барактап окуу')}</span>
                         </button>
                         <ReadToday page={last?.page ?? 0} />
                     </div>
@@ -248,7 +248,7 @@ const Settings: React.FC<{ size: number; onResize: (by: number) => void; onClose
                     <>
                         <div className="eyebrow mt-5">{t('Барактар')}</div>
                         <div className="q-flow mt-2" role="radiogroup" aria-label={t('Барактар')}>
-                            {([['scroll', t('Тизмеси менен'), t('ылдый карай агып турат')], ['page', t('Бир-бирден'), t('китептей, барак оодарып')]] as const).map(([k, l, note]) => (
+                            {([['scroll', t('Үзгүлтүксүз'), t('ылдый сыдырып окуйсуз')], ['page', t('Барактап'), t('китептей, бир барактан')]] as const).map(([k, l, note]) => (
                                 <button key={k} role="radio" aria-checked={flow === k} data-on={flow === k || undefined} onClick={() => onFlow(k)}>
                                     <span className="q-flow-pic" data-kind={k} aria-hidden="true"><i /><i /></span>
                                     <span className="q-flow-l">{l}</span>
@@ -362,7 +362,7 @@ const ReadToday: React.FC<{ page: number }> = ({ page }) => {
             <button onClick={() => setOpen(true)} className="q-way" aria-haspopup="dialog">
                 <span className="q-way-gem" data-on={today > 0 || undefined} aria-hidden="true">{today > 0 && <Check className="w-3 h-3" strokeWidth={2.6} />}</span>
                 <span className="q-way-name">{t('Окугандарым')}</span>
-                <span className="q-way-note">{today > 0 ? t('Бүгүн {0} бет окулду', today) : t('бүгүн окулганын белгилөө')}</span>
+                <span className="q-way-note">{today > 0 ? t('Бүгүн {0} бет окулду', today) : t('бүгүн окуганымды белгилөө')}</span>
             </button>
             {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
         </>
@@ -716,7 +716,7 @@ const PagesReader: React.FC<{ start: number; theme: Theme; onToggleTheme: () => 
                     {index && leaf.lines && (
                         <div className="max-w-[46rem] mx-auto pt-4 pb-10 leaf-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
                             <MushafPage key={leaf.cur} p={leaf.cur} lines={leaf.lines} index={index} basmala={basmala} size={size} onPick={setPicked} leaf={leaf.dir} />
-                            <p className="leaf-hint">{t('Барак оодаруу: солдон оңго сүрүңүз же жебелерди басыңыз')}</p>
+                            <p className="leaf-hint">{t('Баракты оодаруу үчүн солдон оңго сүрүңүз же жебени басыңыз')}</p>
                         </div>
                     )}
                 </>

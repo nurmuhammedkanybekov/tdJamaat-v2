@@ -73,7 +73,7 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
         <Sheet title={t('Окугандарым')} onClose={onClose} width="36rem" footer={<>
                 <div className="read-go">
                     <div className="min-w-0 text-[0.9rem]" style={{ color: 'var(--text-secondary)' }}>
-                        {chosenSet.length ? <><span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-primary)' }}>{fresh.length ? t('+{0} бет', fresh.length) : t('Белгиленген')}</span>{what ? <span className="block truncate">{what}</span> : null}</> : <span style={{ color: 'var(--text-muted)' }}>{tab === 'juz' ? t('Параны тандаңыз') : t('Сүрөнү тандаңыз')}</span>}
+                        {chosenSet.length ? <><span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-primary)' }}>{fresh.length ? t('+{0} бет', fresh.length) : t('Мурун белгиленген')}</span>{what ? <span className="block truncate">{what}</span> : null}</> : <span style={{ color: 'var(--text-muted)' }}>{tab === 'juz' ? t('Параны тандаңыз') : t('Сүрөнү тандаңыз')}</span>}
                     </div>
                     <button className="btn btn-primary" disabled={!fresh.length} onClick={() => { mark(chosenSet, what); setJuz(new Set()); if (tab === 'surah') setSuras(new Set()); }}>
                         <Check className="w-4 h-4" />{back ? t('Кечээ окудум') : t('Окудум')}

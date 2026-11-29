@@ -27,8 +27,8 @@ export const DayCalendar: React.FC<{ now: Date }> = ({ now }) => {
     return (
         <div className="daycal2">
             <dl className="acct-held daycal2-figs">
-                <div><dt>{t('күн катары менен')}</dt><dd className="tabular" style={{ color: run > 0 ? 'var(--gold)' : 'var(--text-muted)' }}>{run}</dd></div>
-                <div><dt>{t('эң узун катар')}</dt><dd className="tabular">{best}</dd></div>
+                <div><dt>{t('күн үзбөй')}</dt><dd className="tabular" style={{ color: run > 0 ? 'var(--gold)' : 'var(--text-muted)' }}>{run}</dd></div>
+                <div><dt>{t('эң узун үзгүлтүксүз')}</dt><dd className="tabular">{best}</dd></div>
                 <div><dt>{t('{0} күндөн', marks.length)}</dt><dd className="tabular">{kept}</dd></div>
             </dl>
             <div className="daycal2-grid" role="img" aria-label={t('Акыркы {0} күндүн {1} күнүндө практика болду', marks.length, kept)}>
@@ -41,8 +41,8 @@ export const DayCalendar: React.FC<{ now: Date }> = ({ now }) => {
                 ))}
             </div>
             <div className="daycal2-foot">
-                <span className="daycal2-legend"><i className="lv-1" />{t('бир түрү')}<i className="lv-2" />{t('эки түрү')}<i className="lv-3" />{t('баары')}</span>
-                <span className="daycal2-today">{today && today.level > 0 ? t('Бүгүн эсептелди') : t('Бүгүн али эч нерсе жок: зикир, тасбихат же Куран')}</span>
+                <span className="daycal2-legend"><i className="lv-1" />{t('бирөө')}<i className="lv-2" />{t('экөө')}<i className="lv-3" />{t('үчөө тең')}</span>
+                <span className="daycal2-today">{today && today.level > 0 ? t('Бүгүн белгиленди') : t('Бүгүн азырынча зикир, тасбихат же Куран жок')}</span>
             </div>
         </div>
     );
