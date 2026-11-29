@@ -1781,4 +1781,5 @@ export const EN: Record<string, string> = {
     "Куран жаттоо": "Quran memorization",
     "Хадис жаттоо": "Hadith memorization",
     "Жаттоо жана окуу": "Memorization and reading",
+    "Админ supabase/staff-photos-2026-12.sql файлын иштетиши керек.": "The admin needs to run supabase/staff-photos-2026-12.sql.",
 };

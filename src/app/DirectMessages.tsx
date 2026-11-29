@@ -1,6 +1,7 @@
 // Private messages: the list of conversations on #/chat, and one
 // conversation at #/chat/dm/<account>. Text only; only the two people see
 // it (supabase/polls-dm-2026-11.sql).
+import { useStaffPhotos } from './staffPhotos';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, Check, ChevronRight, Loader2, PenLine, Search, X } from 'lucide-react';
 import { Acts, ComposerBar, EditedMark, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
@@ -24,7 +25,12 @@ const when = (iso: string) => {
 };
 const labels = () => ({ captain: t('Капитан'), admin: t('Жамааттын админи') });
 
-const Face: React.FC<{ p?: DmPerson; name: string }> = ({ p, name }) =>
+const Face: React.FC<{ p?: DmPerson; name: string }> = ({ p, name }) => {
+    const photos = useStaffPhotos(!!p && p.role !== 'member');
+    const url = p ? photos.get(p.userId) : undefined;
+    return url ? <img src={url} alt="" className="chat-staff-face" /> : <FaceSeal p={p} name={name} />;
+};
+const FaceSeal: React.FC<{ p?: DmPerson; name: string }> = ({ p, name }) =>
     p?.role === 'admin' || p?.role === 'admin2' ? <span className="chat-admin-seal" aria-hidden="true"><Mark size={20} /></span>
         : p?.role === 'inspector' ? <span className="chat-cl-seal" aria-hidden="true">icl</span>
             : <span className={`room-seal ${p?.role === 'leader' ? 'is-captain' : ''}`} aria-hidden="true"><span>{name.slice(0, 1)}</span></span>;

@@ -18,6 +18,7 @@ import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
 
 import { DEFAULT_REACTION } from '../services/reactions';
+import { useStaffPhotos } from './staffPhotos';
 import { Avatar } from '../components/Avatar';
 import { Mark } from '../components/Ornament';
 import type { Audience, ChatRoom, RoomMessage } from '../services/jamaatChatService';
@@ -62,8 +63,8 @@ const useAccess = () => {
 /** How an author is shown: the admin and icl have their own seals. */
 const authorOf = (m: RoomMessage): { name: string; tag: string; seal: 'admin' | 'cl' | null } => {
     if (m.authorRole === 'admin2' && m.authorName) return { name: m.authorName, tag: t('жамааттын админи'), seal: 'admin' };
-    if (m.authorRole === 'admin' || m.authorRole === 'admin2') return { name: t('Админ'), tag: t('жамааттын админи'), seal: 'admin' };
-    if (m.authorRole === 'inspector') return { name: 'icl', tag: t('Тазалык'), seal: 'cl' };
+    if (m.authorRole === 'admin' || m.authorRole === 'admin2') return { name: m.authorName || t('Админ'), tag: t('жамааттын админи'), seal: 'admin' };
+    if (m.authorRole === 'inspector') return { name: m.authorName || 'icl', tag: m.authorName ? t('icl · Тазалык') : t('Тазалык'), seal: 'cl' };
     if (m.authorRole === 'leader') return { name: m.authorName ?? t('{0} капитаны', m.houseName ?? ''), tag: `${t('капитан')}${m.houseName ? ` · ${m.houseName}` : ''}`, seal: null };
     return { name: m.authorName ?? t('Мүчө'), tag: m.houseName ?? '', seal: null };
 };
@@ -208,6 +209,7 @@ const RoomEditor: React.FC<{ room?: ChatRoom; onDone: () => void }> = ({ room, o
 
 /** One shared conversation. */
 const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => void }> = ({ room: info, theme, onToggleTheme }) => {
+    const staffPhotos = useStaffPhotos();
     const room = info.id;
     const access = useAccess();
     const { self } = useSelf();
@@ -343,7 +345,7 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                         <React.Fragment key={m.id}>
                             {newDay && <div className="chat-day"><span>{dayLabel(at)}</span></div>}
                             <div id={`m-${m.id}`} data-sel={sel === m.id || undefined} onClick={() => setSel(s => (s === m.id ? null : m.id))} className={`chat-row ${mine ? 'is-mine' : ''} ${sameRun ? 'is-run' : ''} ${who.seal === 'admin' ? 'is-admin' : ''}`}>
-                                {!mine && <div className="w-9 flex-shrink-0">{!sameRun && (who.seal ? <Seal kind={who.seal} /> : <Avatar name={who.name} role={m.authorRole === 'leader' ? 'imam' : 'member'} photoUrl={null} size="sm" />)}</div>}
+                                {!mine && <div className="w-9 flex-shrink-0">{!sameRun && (staffPhotos.get(m.userId) ? <img src={staffPhotos.get(m.userId)} alt="" className="chat-staff-face" /> : who.seal ? <Seal kind={who.seal} /> : <Avatar name={who.name} role={m.authorRole === 'leader' ? 'imam' : 'member'} photoUrl={null} size="sm" />)}</div>}
                                 <div className="chat-body">
                                     {!sameRun && !mine && (
                                         <div className={`chat-name ${who.seal === 'admin' ? 'is-admin' : ''}`}>{who.name}{who.tag && <span className="chat-tag">{who.tag}</span>}</div>

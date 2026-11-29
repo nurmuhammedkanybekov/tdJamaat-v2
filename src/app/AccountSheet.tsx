@@ -3,7 +3,7 @@
 // app as a plain row (its name and one line on what it is), then the rest.
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, BookOpenCheck, CalendarDays, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Pencil, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
+import { BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Pencil, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
@@ -20,6 +20,7 @@ import { go } from './route';
 import { signOutMember } from '../services/memberService';
 import { signOut, isAdminRole } from '../services/authService';
 import { saveDisplayName, useDisplayName } from '../services/displayName';
+import { uploadOwnStaffPhoto, useOwnUserId, useStaffPhotos } from './staffPhotos';
 
 const ROLE_NAME: Record<string, () => string> = {
     admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('icl · Тазалык'), admin2: () => t('Жамааттын админи'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
@@ -47,13 +48,17 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     const guest = ctx.member?.status === 'unlinked' && !ctx.signedIn ? ctx.member : null;
     const role = ctx.signedIn ? ctx.role : ctx.member?.status === 'linked' ? 'member' : guest ? 'guest' : null;
     const name = self?.name ?? (ctx.member?.status === 'linked' ? ctx.member.link.name : guest?.name ?? (ctx.signedIn && ctx.houseName ? ctx.houseName : ''));
+    const uid = useOwnUserId();
+    const staffPhotos = useStaffPhotos(!!ctx.signedIn);
+    const staffUrl = ctx.signedIn && !self && uid ? staffPhotos.get(uid) ?? null : null;
     const photo = own ?? guest?.photo ?? null;
     const unread = useDmUnread(!!ctx.signedIn || ctx.member?.status === 'linked');
     return (
         <button onClick={onClick} aria-label={unread ? `${t('Меню')} · ${t('{0} жаңы жеке кат', unread)}` : t('Меню')} title={t('Меню')} className="menu-pill mr-1 relative">
             {unread > 0 && <i className="menu-dot" aria-hidden="true" />}
             <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
-            {(role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 30, height: 30 }}><Mark size={16} /></span>
+            {staffUrl ? <Face name={name} url={staffUrl} size={30} />
+                : (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 30, height: 30 }}><Mark size={16} /></span>
                 : role === 'inspector' && !self ? <span className="chat-cl-seal" style={{ width: 30, height: 30, fontSize: '0.5rem' }}>icl</span>
                     : role ? <Face name={name} url={photo} size={30} />
                         : null}
@@ -147,8 +152,14 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     };
 
     const ownName = useDisplayName();
-    const name = role === 'admin2' && ownName ? ownName : role === 'admin' || role === 'admin2' ? t('Админ') : role === 'inspector' && !person ? 'icl' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
-    const seal = (size: number) => (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: size, height: size }}><Mark size={size * 0.52} /></span>
+    // An account that is not a person's (the admins, the icl, a house's
+    // captain account): its own photo and its own name, like everyone's.
+    const staffAcct = !!ctx.signedIn && !person && (role === 'admin' || role === 'admin2' || role === 'inspector' || role === 'leader');
+    const uid = useOwnUserId();
+    const staffPhotos = useStaffPhotos(!!ctx.signedIn);
+    const staffUrl = staffAcct && uid ? staffPhotos.get(uid) ?? null : null;
+    const name = staffAcct && ownName ? ownName : role === 'admin' || role === 'admin2' ? t('Админ') : role === 'inspector' && !person ? 'icl' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
+    const seal = (size: number) => staffUrl ? <Face name={name} url={staffUrl} size={size} /> : (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: size, height: size }}><Mark size={size * 0.52} /></span>
         : role === 'inspector' && !person ? <span className="chat-cl-seal" style={{ width: size, height: size, fontSize: size * 0.24 }}>icl</span>
             : <Face name={name} url={photo} size={size} />;
     const roleLine = role ? `${ROLE_NAME[role]?.() ?? ''}${person && role !== 'admin' ? ` · ${person.houseName}` : ''}` : '';
@@ -173,9 +184,9 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 {/* Who is here, in one line; a tap opens one's own page. */}
                 <header className="nav-head" style={{ paddingTop: 'max(.75rem, env(safe-area-inset-top))' }}>
                     {role ? (
-                        role === 'admin2' ? (
+                        staffAcct ? (
                             <div className="nav-me">
-                                {seal(42)}
+                                <PhotoPick>{seal(46)}</PhotoPick>
                                 <div className="min-w-0 flex-1"><OwnName name={ownName} shown={name} /><span className="nav-me-role">{roleLine}</span></div>
                             </div>
                         ) : (
@@ -223,7 +234,29 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     );
 };
 
-/** The second admin's name: its own to change, whenever it likes. */
+/** Tap the picture to put (or change) the account's own photo. */
+const PhotoPick: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    return (
+        <label className="nav-photo" title={t('Сүрөт коюу')}>
+            {children}
+            <span className="nav-photo-cam" aria-hidden="true">{busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Camera className="w-3 h-3" />}</span>
+            <input type="file" accept="image/*" className="sr-only" aria-label={t('Сүрөт коюу')} disabled={busy}
+                onChange={async e => {
+                    const f = e.target.files?.[0]; e.target.value = '';
+                    if (!f) return;
+                    setBusy(true); setErr('');
+                    try { await uploadOwnStaffPhoto(f); }
+                    catch (x) { const m = x instanceof Error ? x.message : String(x); setErr(/policy|permission|not allowed|403|does not exist|schema/i.test(m) ? t('Админ supabase/staff-photos-2026-12.sql файлын иштетиши керек.') : m); }
+                    finally { setBusy(false); }
+                }} />
+            {err && <span className="nav-photo-err" role="alert">{err}</span>}
+        </label>
+    );
+};
+
+/** An account's own name: its own to change, whenever it likes. */
 const OwnName: React.FC<{ name: string; shown: string }> = ({ name, shown }) => {
     const [edit, setEdit] = useState(false);
     const [v, setV] = useState(name);
