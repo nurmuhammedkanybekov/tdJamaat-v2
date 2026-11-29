@@ -2490,3 +2490,28 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .first-steps-l { display: block; font-family: var(--font-display); font-size: 1.12rem; color: var(--text-primary); }
 .first-steps li[data-done] .first-steps-l { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--gold-dim); }
 .first-steps-s { display: block; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+
+/* Dhikr list: nothing cut off; the beads on their thread, fully on the page */
+.bead-list::before { left: 15px; }
+.bead-row { align-items: flex-start; padding-left: 2px; }
+.bead { margin-top: .55rem; }
+.bead-ar { font-size: 1.6rem; line-height: 1.85; color: var(--text-primary); text-align: right; padding-right: 2.2rem; overflow-wrap: anywhere; }
+@media (min-width: 640px) { .bead-ar { font-size: 1.9rem; } }
+
+/* My page: a lone last figure spans the row; the chart's legend on its own line */
+.mine-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 520px) {
+  .mine-legend { font-size: .64rem; gap: .25rem; white-space: nowrap; }
+  .mine-legend i { width: 10px; margin-left: .35rem; }
+}
+
+/* A plan's actions: the one that matters as a gold pill, the rest quiet */
+.plan-acts { display: flex !important; flex-wrap: wrap; align-items: center; gap: .55rem 1.1rem !important; }
+.plan-acts > button { font-size: .66rem !important; letter-spacing: .14em; color: var(--text-muted); }
+.plan-acts > button:hover:not(:disabled) { color: var(--gold); }
+.plan-acts > button.is-main { flex-basis: 100%; justify-content: center; padding: .7rem 1rem !important; border-radius: 999px; background: var(--gold); color: var(--page-plane) !important; font-size: .72rem !important; letter-spacing: .2em; }
+.plan-acts > button.is-main.is-on { background: transparent; color: var(--gold) !important; box-shadow: inset 0 0 0 1px var(--gold); }
+@media (min-width: 640px) { .plan-acts > button.is-main { flex-basis: auto; } }
+/* Awards: an odd last badge sits in the middle */
+.mine-awards > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: 50%; }
+@media (min-width: 640px) { .mine-awards > li:last-child:nth-child(odd) { grid-column: auto; width: auto; justify-self: stretch; } }

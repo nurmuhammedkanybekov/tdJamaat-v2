@@ -89,7 +89,7 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; staff: boolean; onC
             </div>
 
             <div className="plan-acts">
-                {live && v.state !== 'paused' && <button onClick={() => setOpen(open === 'log' ? null : 'log')} className={open === 'log' ? 'is-on' : ''}><Plus className="w-3.5 h-3.5" />{v.track === 'hifz' ? (staff ? t('Угулду') : t('Жаттадым')) : t('Окудум')}</button>}
+                {live && v.state !== 'paused' && <button onClick={() => setOpen(open === 'log' ? null : 'log')} className={`is-main ${open === 'log' ? 'is-on' : ''}`}><Plus className="w-3.5 h-3.5" />{v.track === 'hifz' ? (staff ? t('Угулду') : t('Жаттадым')) : t('Окудум')}</button>}
                 {live && <button onClick={() => setOpen(open === 'extend' ? null : 'extend')} className={open === 'extend' ? 'is-on' : ''}>{g.dueDate ? t('Мөөнөт') : t('Мөөнөт коюу')}</button>}
                 {live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: v.state === 'paused' ? 'active' : 'paused' }))}>{v.state === 'paused' ? t('Улантуу') : t('Тындыруу')}</button>}
                 {live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: 'done' }))}>{t('Бүттү')}</button>}

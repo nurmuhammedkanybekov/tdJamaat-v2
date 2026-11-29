@@ -91,7 +91,7 @@ export const AppFrame: React.FC<{
                             <Mark size={40} solid />
                             <span className="font-display text-[1.45rem] leading-none tracking-[0.02em]">tdJamaat</span>
                         </button>
-                        {back !== undefined && <h1 className="sm:hidden flex-1 min-w-0 truncate font-display text-[1.3rem]" style={{ color: 'var(--text-primary)' }}>{title}</h1>}
+                        {back !== undefined && <h1 className="sm:hidden flex-1 min-w-0 truncate font-display text-[1.12rem] min-[400px]:text-[1.3rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{title}</h1>}
                         <span className={back !== undefined ? 'hidden sm:block flex-1' : 'flex-1'} />
                         {/* Who is here: the results for a captain or the admin; a member's
                             own initial; otherwise the way in. */}

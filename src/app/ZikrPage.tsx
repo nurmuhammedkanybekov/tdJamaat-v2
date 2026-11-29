@@ -174,12 +174,12 @@ const BeadRow: React.FC<{ z: Zikr; store: ZikrStore; onFav?: () => void }> = ({ 
             <button onClick={() => go(`#/zikr/${z.id}`)} className="bead-row">
                 <span className={`bead ${part >= 1 ? 'is-full' : ''}`} style={{ ['--p' as string]: `${part * 360}deg` }} aria-hidden="true"><i /></span>
                 <span className="flex-1 min-w-0">
-                    {z.arabic && <span dir="rtl" lang="ar" className="block quran-text text-[1.75rem] sm:text-[2rem] leading-[1.7] truncate" style={{ color: 'var(--text-primary)' }}>{z.arabic}</span>}
+                    {z.arabic && <span dir="rtl" lang="ar" className="block quran-text bead-ar" style={{ color: 'var(--text-primary)' }}>{z.arabic}</span>}
                     <span className="flex items-baseline justify-between gap-3 mt-1">
-                        <span className="font-display text-[1.2rem] leading-tight min-w-0 truncate" style={{ color: 'var(--gold)' }}>{z.reading}</span>
+                        <span className="font-display text-[1.2rem] leading-tight min-w-0" style={{ color: 'var(--gold)' }}>{z.reading}</span>
                         <span className="tabular text-[0.85rem] flex-shrink-0" style={{ color: today > 0 ? 'var(--gold)' : 'var(--text-muted)' }} aria-label={t('Бүгүн: {0}', today)}>{today}<span style={{ color: 'var(--text-muted)' }}> / {target > 0 ? target : '∞'}</span></span>
                     </span>
-                    {z.meaning && <span className="block text-[0.85rem] italic mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>{z.meaning}</span>}
+                    {z.meaning && <span className="block text-[0.85rem] italic mt-0.5" style={{ color: 'var(--text-muted)' }}>{z.meaning}</span>}
                 </span>
             </button>
             {onFav && (
