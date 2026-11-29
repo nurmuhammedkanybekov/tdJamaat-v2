@@ -32,7 +32,7 @@ describe('cloud merge', () => {
 
     it('survives junk', () => {
         expect(mergeZikr(null, 'x').days).toEqual({});
-        expect(mergePractice(undefined, { tasbihat: { d: 'no' } })).toEqual({ tasbihat: {}, pages: {} });
+        expect(mergePractice(undefined, { tasbihat: { d: 'no' } })).toEqual({ tasbihat: {}, pages: {}, off: {}, on: {} });
         expect(mergeSettings({ a: 1 }, { a: 2, b: 3 })).toEqual({ a: 1, b: 3 });
     });
 
@@ -41,5 +41,28 @@ describe('cloud merge', () => {
         expect(m.custom.map(c => c.id).sort()).toEqual(['c-a', 'c-b']);
         expect(m.favs).toEqual(['c-a']);
         expect(m.weekGoal).toBe(1000);
+    });
+});
+
+describe('corrections survive a sync', () => {
+    it('a page taken back stays gone, a page read again comes back', () => {
+        const phone = { pages: { '2026-11-20': [5] }, tasbihat: {}, off: { 'p|2026-11-20|6': 200 }, on: {} };
+        const saved = { pages: { '2026-11-20': [5, 6, 7] }, tasbihat: {} };
+        expect(mergePractice(phone, saved).pages['2026-11-20']).toEqual([5, 7]);
+        const again = { pages: { '2026-11-20': [5, 6] }, tasbihat: {}, off: { 'p|2026-11-20|6': 200 }, on: { 'p|2026-11-20|6': 300 } };
+        expect(mergePractice(saved, again).pages['2026-11-20']).toEqual([5, 6, 7]);
+    });
+    it('a tasbihat mark taken back stays gone', () => {
+        const phone = { pages: {}, tasbihat: { '2026-11-20': [] }, off: { 't|2026-11-20|fajr': 100 } };
+        const saved = { pages: {}, tasbihat: { '2026-11-20': ['fajr', 'isha'] } };
+        expect(mergePractice(phone, saved).tasbihat['2026-11-20']).toEqual(['isha']);
+    });
+    it('a count fixed by hand wins over a larger older count', () => {
+        const phone = { days: { '2026-11-20': { salawat: 10 } }, fixed: { '2026-11-20|salawat': { n: 10, at: 500 } } };
+        const saved = { days: { '2026-11-20': { salawat: 100, subhanallah: 33 } } };
+        const m = mergeZikr(phone, saved) as { days: Record<string, Record<string, number>> };
+        expect(m.days['2026-11-20']).toEqual({ salawat: 10, subhanallah: 33 });
+        const later = { days: { '2026-11-20': { salawat: 0 } }, fixed: { '2026-11-20|salawat': { n: 0, at: 900 } } };
+        expect((mergeZikr(phone, later) as typeof m).days['2026-11-20'].salawat).toBe(0);
     });
 });

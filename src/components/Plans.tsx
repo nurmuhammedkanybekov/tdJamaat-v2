@@ -2,17 +2,17 @@
 // The same list serves the member (their own plans) and the captain or the
 // admin (anyone's), who also confirm recitations they have listened to.
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Check, ChevronDown, Plus, X } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { DataFile } from '../types';
 import { t } from '../i18n';
-import type { JattooCategory, PlanTrack } from '../utils/jattoo';
+import type { JattooCategory, JattooRecord, PlanTrack } from '../utils/jattoo';
 import { CATEGORY_LABEL, unitLabel } from '../utils/jattoo';
-import type { PlanEvent, PlanState, PlanView } from '../utils/plans';
+import type { PlanEvent, PlanState, PlanView, StudyEntry } from '../utils/plans';
 import { attention, planSummary, planView, suggestDue } from '../utils/plans';
 import { SURAHS, surah as surahOf } from '../utils/quranMeta';
 import { isoDay } from '../utils/weekDates';
 import { Sheet } from './ui';
-import { addJattooRecord, addPlan, addStudyEntry, updatePlan, verifyRecitation } from '../services/dataService';
+import { addJattooRecord, addPlan, addStudyEntry, deleteJattooRecord, deletePlan, deleteStudyEntry, updatePlan, verifyRecitation } from '../services/dataService';
 
 const today = () => isoDay(new Date());
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -51,8 +51,30 @@ const field: React.CSSProperties = { backgroundColor: 'var(--surface)', border: 
 const Err: React.FC<{ e: string }> = ({ e }) => (e ? <p role="alert" className="text-[0.85rem] px-3 py-2 mt-2" style={{ borderLeft: '2px solid var(--danger)', color: 'var(--danger)' }}>{/row-level|policy|does not exist|schema cache|column/i.test(e) ? t('Бул үчүн админ supabase/plans-2026-11.sql файлын иштетиши керек.') : e}</p> : null);
 
 // ---------------------------------------------------------------- one plan
-const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; staff: boolean; onChanged: () => void }> = ({ v, events, staff, onChanged }) => {
-    const [open, setOpen] = useState<null | 'log' | 'extend' | 'history'>(null);
+/** What was written down for a plan: hifz recitations, or reading entries. */
+type Entry = { key: string; day: string; what: string; heard?: boolean; remove?: () => Promise<void> };
+const entriesOf = (v: PlanView, records: JattooRecord[], log: StudyEntry[], staff: boolean): Entry[] => {
+    const g = v.plan;
+    if (v.track === 'hifz') {
+        const mine = records.filter(r => r.memberId === g.memberId && (g.category === 'quran' && g.surah
+            ? r.category === 'quran' && r.surah === g.surah
+            : r.category === g.category && r.title.trim().toLowerCase() === g.title.trim().toLowerCase()));
+        return mine.map(r => ({
+            key: `r${r.id}`, day: r.recitedOn, heard: r.verified !== false,
+            what: r.category === 'quran' ? t('{0}–{1}-аяттар', r.ayahFrom ?? '', r.ayahTo ?? '') : unitLabel(r.category, r.amount),
+            // A member takes back only what no one has heard yet; the captain and the admin, anything.
+            remove: staff || r.verified === false ? () => deleteJattooRecord(r.id) : undefined
+        })).sort((a, b) => b.day.localeCompare(a.day));
+    }
+    return log.filter(e => e.goalId === g.id).map(e => ({
+        key: `s${e.id}`, day: e.onDay,
+        what: e.pageFrom && e.pageTo ? (e.pageFrom === e.pageTo ? t('{0}-бет', e.pageFrom) : t('{0}–{1}-беттер', e.pageFrom, e.pageTo)) : t('{0} бет', e.amount),
+        remove: () => deleteStudyEntry(e.id)
+    })).sort((a, b) => b.day.localeCompare(a.day));
+};
+
+const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; staff: boolean; onChanged: () => void }> = ({ v, events, entries, staff, onChanged }) => {
+    const [open, setOpen] = useState<null | 'log' | 'extend' | 'history' | 'edit'>(null);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const g = v.plan;
@@ -95,14 +117,29 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; staff: boolean; onC
                 {live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: 'done' }))}>{t('Бүттү')}</button>}
                 {!live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: 'active' }))}>{t('Кайра ачуу')}</button>}
                 {live && <button disabled={busy} onClick={() => { if (window.confirm(t('Бул планды таштайсызбы? Тарыхы сакталат.'))) run(() => updatePlan(g.id, { status: 'dropped' })); }}>{t('Таштоо')}</button>}
+                <button onClick={() => setOpen(open === 'edit' ? null : 'edit')} className={open === 'edit' ? 'is-on' : ''} aria-label={t('Өзгөртүү')} title={t('Өзгөртүү')}><Pencil className="w-3.5 h-3.5" /></button>
                 <button onClick={() => setOpen(open === 'history' ? null : 'history')} className={`ml-auto ${open === 'history' ? 'is-on' : ''}`} aria-expanded={open === 'history'}>{t('Тарых')}<ChevronDown className="w-3.5 h-3.5" /></button>
             </div>
 
             {open === 'log' && <LogForm v={v} staff={staff} busy={busy} onSave={fn => run(fn)} />}
             {open === 'extend' && <ExtendForm v={v} busy={busy} onSave={(due, note) => run(() => updatePlan(g.id, { dueDate: due, note }))} />}
-            {open === 'history' && (
+            {open === 'edit' && <EditForm v={v} busy={busy} onSave={patch => run(() => updatePlan(g.id, patch))}
+                onDelete={() => { if (window.confirm(t('Бул планды биротоло өчүрөсүзбү? Тарыхы да өчөт. Жөн гана токтотуу үчүн «Таштоо» басыңыз.'))) run(() => deletePlan(g.id)); }} />}
+            {open === 'history' && entries.length > 0 && (
+                <ul className="plan-entries" aria-label={t('Жазылгандар')}>
+                    {entries.map(e => (
+                        <li key={e.key}>
+                            <span className="tabular" style={{ color: 'var(--text-muted)' }}>{dateLabel(e.day)}</span>
+                            <span className="flex-1 min-w-0">{e.what}{e.heard === false && <em> · {t('угула элек')}</em>}</span>
+                            {e.remove && <button type="button" disabled={busy} aria-label={t('Өчүрүү')} className="plan-entry-x"
+                                onClick={() => { if (window.confirm(t('Бул жазууну өчүрөсүзбү?'))) run(e.remove!); }}><Trash2 className="w-3.5 h-3.5" /></button>}
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {open === 'history' && (events.length > 0 || entries.length === 0) && (
                 <ol className="plan-history">
-                    {events.length === 0 && <li className="italic" style={{ color: 'var(--text-muted)' }}>{t('Тарых азырынча жок.')}</li>}
+                    {events.length === 0 && entries.length === 0 && <li className="italic" style={{ color: 'var(--text-muted)' }}>{t('Тарых азырынча жок.')}</li>}
                     {events.map(e => (
                         <li key={e.id}>
                             <span className="tabular" style={{ color: 'var(--text-muted)' }}>{dateLabel(e.at)}</span>
@@ -114,6 +151,45 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; staff: boolean; onC
             )}
             <Err e={err} />
         </li>
+    );
+};
+
+/** What the plan is, fixed after the fact; or the plan removed for good. */
+const EditForm: React.FC<{ v: PlanView; busy: boolean; onSave: (patch: Parameters<typeof updatePlan>[1]) => void; onDelete: () => void }> = ({ v, busy, onSave, onDelete }) => {
+    const g = v.plan;
+    const quran = v.track === 'hifz' && g.category === 'quran';
+    const [surahN, setSurahN] = useState(g.surah ?? 1);
+    const s = surahOf(surahN)!;
+    const [from, setFrom] = useState(g.ayahFrom ?? 1);
+    const [to, setTo] = useState(g.ayahTo ?? s.ayahs);
+    const [pFrom, setPFrom] = useState(g.pageFrom ?? 1);
+    const [amount, setAmount] = useState(v.track === 'reading' && g.pageFrom && g.pageTo ? g.pageTo - g.pageFrom + 1 : g.target);
+    const [title, setTitle] = useState(g.title);
+    const [author, setAuthor] = useState(g.author ?? '');
+    const ok = quran ? to >= from : v.track === 'reading' ? amount > 0 : title.trim().length > 0 && amount > 0;
+    const save = () => onSave(quran
+        ? { title: s.name, surah: surahN, ayahFrom: from, ayahTo: to, target: to - from + 1, note: t('План өзгөртүлдү') }
+        : v.track === 'reading'
+            ? { pageFrom: pFrom, pageTo: Math.min(604, pFrom + amount - 1), target: Math.min(604, pFrom + amount - 1) - pFrom + 1, note: t('План өзгөртүлдү') }
+            : { title, author: v.track === 'book' ? author : undefined, target: amount, note: t('План өзгөртүлдү') });
+    const num = (val: number, set: (n: number) => void, max?: number) => <input type="number" inputMode="numeric" min={1} max={max} value={val} onChange={e => set(Number(e.target.value))} className="w-[5rem] px-2.5 py-2 tabular" style={field} />;
+    return (
+        <div className="plan-form">
+            {quran ? <>
+                <label className="flex-1 min-w-[12rem]">{t('Сүрө')}<select value={surahN} onChange={e => { const n = Number(e.target.value); setSurahN(n); setFrom(1); setTo(surahOf(n)!.ayahs); }} className="w-full px-2.5 py-2" style={field}>{SURAHS.map(([name, , ayahs], i) => <option key={i} value={i + 1}>{`${i + 1}. ${name} (${ayahs})`}</option>)}</select></label>
+                <label>{t('Аяттан')}{num(from, setFrom, s.ayahs)}</label>
+                <label>{t('Аятка')}{num(to, setTo, s.ayahs)}</label>
+            </> : v.track === 'reading' ? <>
+                <label>{t('Кайсы беттен')}{num(pFrom, setPFrom, 604)}</label>
+                <label>{t('Канча бет')}{num(amount, setAmount, 604)}</label>
+            </> : <>
+                <label className="flex-1 min-w-[12rem]">{v.track === 'book' ? t('Китептин аты') : t('Эмнени жаттайт')}<input value={title} onChange={e => setTitle(e.target.value)} maxLength={160} className="w-full px-3 py-2" style={field} /></label>
+                {v.track === 'book' && <label className="min-w-[10rem]">{t('Автору')}<input value={author} onChange={e => setAuthor(e.target.value)} maxLength={120} className="w-full px-3 py-2" style={field} /></label>}
+                <label>{v.track === 'book' ? t('Канча бет') : t('Канча')}{num(amount, setAmount)}</label>
+            </>}
+            <button className="btn btn-primary" disabled={busy || !ok} onClick={save}><Check className="w-4 h-4" />{t('Сактоо')}</button>
+            <button type="button" className="plan-delete" disabled={busy} onClick={onDelete}><Trash2 className="w-3.5 h-3.5" />{t('Планды өчүрүү')}</button>
+        </div>
     );
 };
 
@@ -231,6 +307,7 @@ export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: bool
     const open = mine.filter(v => v.state !== 'done' && v.state !== 'dropped').sort((a, b) => attention(b) - attention(a));
     const closed = mine.filter(v => v.state === 'done' || v.state === 'dropped');
     const events = (id: number) => (j.events ?? []).filter(e => e.goalId === id);
+    const entries = (v: PlanView) => entriesOf(v, j.records ?? [], j.log ?? [], staff);
     return (
         <div className="plans">
             <div className="plans-head">
@@ -258,11 +335,11 @@ export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: bool
 
             {adding && <NewPlan memberId={memberId} track={track} onDone={() => { setAdding(false); onChanged(); }} />}
             {open.length === 0 && !adding && <p className="plans-empty">{track === 'hifz' ? t('Жаттоо планы жок. Кайсы сүрөнү же хадисти жаттайсыз?') : track === 'reading' ? t('Куран окуу планы жок. Мисалы, бир айда бир хатм же жумасына бир пара.') : t('Китеп планы жок. Азыр эмне окуп жатасыз?')}</p>}
-            <ul>{open.map(v => <PlanCard key={v.plan.id} v={v} events={events(v.plan.id)} staff={staff} onChanged={onChanged} />)}</ul>
+            <ul>{open.map(v => <PlanCard key={v.plan.id} v={v} events={events(v.plan.id)} entries={entries(v)} staff={staff} onChanged={onChanged} />)}</ul>
             {closed.length > 0 && (
                 <>
                     <button className="plans-closed" onClick={() => setShowClosed(s => !s)} aria-expanded={showClosed}>{t('Бүткөн жана ташталган · {0}', closed.length)}<ChevronDown className="w-3.5 h-3.5" /></button>
-                    {showClosed && <ul>{closed.map(v => <PlanCard key={v.plan.id} v={v} events={events(v.plan.id)} staff={staff} onChanged={onChanged} />)}</ul>}
+                    {showClosed && <ul>{closed.map(v => <PlanCard key={v.plan.id} v={v} events={events(v.plan.id)} entries={entries(v)} staff={staff} onChanged={onChanged} />)}</ul>}
                 </>
             )}
         </div>

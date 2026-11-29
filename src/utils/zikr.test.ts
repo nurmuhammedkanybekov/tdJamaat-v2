@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AFTER_PRAYER, ZIKRS, addCount, allTime, emptyStore, lastDays, resetCurrent, streak, todayOf, todayTotal } from './zikr';
+import { AFTER_PRAYER, ZIKRS, addCount, allTime, emptyStore, lastDays, resetCurrent, streak, todayOf, todayTotal, setDayCount } from './zikr';
 
 const d = (day: number) => new Date(2026, 10, day, 12);
 
@@ -65,5 +65,21 @@ describe('weekly plan', () => {
         // 500 left before today over 5 days → 100 today, 50 already said
         expect(row.todayPace).toBe(50);
         expect(setPlan(s, 'salawat', 0).weekPlan).toEqual({});
+    });
+});
+
+describe('fixing a count by hand', () => {
+    it('sets and removes a day\'s count, and remembers the correction', () => {
+        let s = addCount(emptyStore(), 'salawat', 50, new Date(2026, 10, 20));
+        s = setDayCount(s, '2026-11-20', 'salawat', 12);
+        expect(s.days['2026-11-20'].salawat).toBe(12);
+        expect(s.fixed?.['2026-11-20|salawat'].n).toBe(12);
+        s = setDayCount(s, '2026-11-20', 'salawat', 0);
+        expect(s.days['2026-11-20'].salawat).toBeUndefined();
+    });
+    it('counting on after a correction keeps the correction up to date', () => {
+        let s = setDayCount(emptyStore(), '2026-11-20', 'salawat', 5);
+        s = addCount(s, 'salawat', 3, new Date(2026, 10, 20));
+        expect(s.fixed?.['2026-11-20|salawat'].n).toBe(8);
     });
 });

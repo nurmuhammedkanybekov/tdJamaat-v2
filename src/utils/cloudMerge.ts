@@ -46,14 +46,40 @@ export const mergeZikr = (local: unknown, saved: unknown) => {
     const custom = new Map<string, Obj>();
     for (const src of [s.custom, l.custom]) if (Array.isArray(src)) for (const c of src) if (isObj(c) && typeof c.id === 'string') custom.set(c.id, c);
     const favs = Array.isArray(l.favs) && (l.favs.length || !Array.isArray(s.favs)) ? l.favs : Array.isArray(s.favs) ? s.favs : [];
-    return { ...s, ...l, days: maxCounts(l.days, s.days), current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) } };
+    // A count set by hand (a correction) is kept as set: the later correction wins.
+    const fixed: Record<string, { n: number; at: number }> = {};
+    for (const src of [obj(s.fixed), obj(l.fixed)]) {
+        for (const [k, v] of Object.entries(src)) {
+            const f = obj(v);
+            if (!fixed[k] || num(f.at) >= fixed[k].at) fixed[k] = { n: num(f.n), at: num(f.at) };
+        }
+    }
+    const days = maxCounts(l.days, s.days);
+    for (const [k, f] of Object.entries(fixed)) {
+        const [d, id] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
+        (days[d] ??= {})[id] = f.n;
+    }
+    return { ...s, ...l, days, fixed, current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) } };
 };
 
+/** key → time: the later time of each. */
+const laterTimes = (a: unknown, b: unknown) => {
+    const out: Record<string, number> = {};
+    for (const src of [obj(a), obj(b)]) for (const [k, v] of Object.entries(src)) out[k] = Math.max(out[k] ?? 0, num(v));
+    return out;
+};
+
+/** Marks are joined, except one taken back (on either device) and not made again since. */
 export const mergePractice = (local: unknown, saved: unknown) => {
     const l = obj(local), s = obj(saved);
+    const off = laterTimes(l.off, s.off), on = laterTimes(l.on, s.on);
+    const gone = (k: string) => !!off[k] && !((on[k] ?? 0) > off[k]);
+    const keepOnly = <T extends string | number>(days: Record<string, T[]>, kind: string) =>
+        Object.fromEntries(Object.entries(days).map(([d, list]) => [d, list.filter(x => !gone(`${kind}|${d}|${x}`))]));
     return {
-        tasbihat: joinDays<string>(l.tasbihat, s.tasbihat, (x, y) => x.localeCompare(y)),
-        pages: joinDays<number>(l.pages, s.pages, (x, y) => x - y)
+        tasbihat: keepOnly(joinDays<string>(l.tasbihat, s.tasbihat, (x, y) => x.localeCompare(y)), 't'),
+        pages: keepOnly(joinDays<number>(l.pages, s.pages, (x, y) => x - y), 'p'),
+        off, on
     };
 };
 

@@ -91,6 +91,9 @@ export interface ZikrStore {
     weekGoal?: number;
     /** The weekly plan: zikr id → how many times in a jamaat week (Thursday → Wednesday). */
     weekPlan?: Record<string, number>;
+    /** Counts corrected by hand ("day|id" → the count and when): another
+     *  device's older, larger count does not undo a correction. */
+    fixed?: Record<string, { n: number; at: number }>;
 }
 
 /** A zikr the person adds: how it is read (Kyrgyz letters) and its English
@@ -106,10 +109,13 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 export const loadZikr = (): ZikrStore => {
     try {
         const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<ZikrStore> | null;
-        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {} };
+        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {} };
     } catch { return emptyStore(); }
 };
-export const saveZikr = (s: ZikrStore) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage blocked: counts live for this visit only */ } localChanged(); };
+export const saveZikr = (s: ZikrStore) => {
+    // Corrections of days no longer kept are forgotten with them.
+    const fixed = Object.fromEntries(Object.entries(s.fixed ?? {}).filter(([k]) => k.split('|')[0] in s.days));
+    try { localStorage.setItem(KEY, JSON.stringify({ ...s, fixed })); } catch { /* storage blocked: counts live for this visit only */ } localChanged(); };
 
 /** Add `by` (may be negative: undo) to a zikr today. Never goes below zero.
  *  `slot` is the running counter it belongs to: the zikr's own, or one of the
@@ -123,7 +129,21 @@ export const addCount = (s: ZikrStore, id: string, by: number, now = new Date(),
     // old days are dropped so the store never grows without end
     const keys = Object.keys(days).sort();
     for (const k of keys.slice(0, Math.max(0, keys.length - KEEP_DAYS))) delete days[k];
-    return { ...s, days, current: { ...s.current, [slot]: cur + step } };
+    // Taking back (or counting on after a correction) is a correction too.
+    const fk = `${key}|${id}`;
+    const fixed = step < 0 || s.fixed?.[fk] ? { ...s.fixed, [fk]: { n: today + step, at: Date.now() } } : s.fixed;
+    return { ...s, days, fixed, current: { ...s.current, [slot]: cur + step } };
+};
+
+/** Sets a day's count of a zikr by hand (a mistake fixed); 0 removes it. */
+export const setDayCount = (s: ZikrStore, key: string, id: string, n: number): ZikrStore => {
+    const v = Math.max(0, Math.round(n || 0));
+    const day = { ...s.days[key] };
+    if (v) day[id] = v; else delete day[id];
+    const days = { ...s.days, [key]: day };
+    // Today's running counter never shows more than the day now holds.
+    const current = key === dayKey(new Date()) && (s.current[id] ?? 0) > v ? { ...s.current, [id]: v } : s.current;
+    return { ...s, days, current, fixed: { ...s.fixed, [`${key}|${id}`]: { n: v, at: Date.now() } } };
 };
 
 /** Start the counter again (what was counted today stays counted). */

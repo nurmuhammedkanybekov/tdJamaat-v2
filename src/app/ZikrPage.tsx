@@ -14,6 +14,7 @@ import { AppFrame, Section } from './AppFrame';
 import { go } from './route';
 import { useWakeLock } from './useWakeLock';
 import { MyWeek } from './MyWeek';
+import { CountFixer } from './CountFixer';
 import { useSelf } from './self';
 import { useWeekTotals } from './useWeekTotals';
 
@@ -323,6 +324,7 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
     // This jamaat week, Thursday → Wednesday (days still ahead stay empty).
     const week = useMemo(() => { const now = new Date(); const back = (now.getDay() + 3) % 7; const wed = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + 6); return lastDays(store, 7, wed); }, [store]);
     const totals = useWeekTotals();
+    const [fixing, setFixing] = useState(false);
     const { self } = useSelf();
     const synced = !!self;
     const weekMax = Math.max(1, ...week.map(d => d.total));
@@ -388,6 +390,8 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
                         <div><b className="tabular">{week}{plan > 0 && <small> / {plan}</small>}</b><span>{plan > 0 ? t('ушул аптада / план') : t('ушул аптада')}</span></div>
                     </div>
                     {plan > 0 && <div className="salawat-line" aria-hidden="true"><i style={{ width: `${Math.min(100, (week / plan) * 100)}%` }} /></div>}
+                    <button type="button" className="fix-open" onClick={() => setFixing(true)}>{t('Санактарды оңдоо')}</button>
+                    {fixing && <CountFixer store={store} update={update} onClose={() => setFixing(false)} />}
                 </section>
                 <Counter key={zikr.id} zikr={zikr} store={store} update={update} />
                 <nav className="salawat-more">
@@ -465,6 +469,8 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
                                 </div>
                             ))}
                         </div>
+                        <button type="button" className="fix-open" onClick={() => setFixing(true)}>{t('Санактарды оңдоо')}</button>
+                        {fixing && <CountFixer store={store} update={update} onClose={() => setFixing(false)} />}
                     </Section>
                     <Section eyebrow={t('Менин аптам')}>
                         <MyWeek totals={totals} synced={synced} />

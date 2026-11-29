@@ -1,12 +1,12 @@
 // "Окудум" — what the reader read, said the way people say it: this page,
-// pages 23 to 41, the 3rd juz, Yasin and al-Mulk. For today or for
-// yesterday (forgot to mark it). The pages count for the day; nothing is
+// pages 23 to 41, the 3rd juz, Yasin and al-Mulk. For today, yesterday or
+// any earlier day (forgot to mark it, or marked it by mistake). The pages count for the day; nothing is
 // counted by scrolling past it.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
 import { Sheet } from '../components/ui';
 import { Horn } from '../components/Ornament';
-import { t } from '../i18n';
+import { dateLocale, t } from '../i18n';
 import type { Surah } from './quranData';
 import { loadIndex } from './quranData';
 import { searchKey } from './quranStore';
@@ -15,10 +15,14 @@ import { SURAH_PAGES, clampPage, surahAt, juzOf, juzPages, pageList, toRanges, w
 
 type Tab = 'pages' | 'juz' | 'surah';
 
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+/** "12-ноябрь", "12 November", "12 ноября". */
+const dayName = (d: Date) => { const loc = dateLocale(); return loc ? d.toLocaleDateString(loc, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
 const dayAt = (back: number) => { const d = new Date(); d.setDate(d.getDate() - back); d.setHours(12, 0, 0, 0); return d; };
 
 export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => void }> = ({ page, surah, onClose }) => {
-    const [back, setBack] = useState(0); // 0 today, 1 yesterday
+    const [back, setBack] = useState(0); // days ago: 0 today, 1 yesterday, or any earlier day
     const [tab, setTab] = useState<Tab>('pages');
     const [from, setFrom] = useState(page || 1);
     const [to, setTo] = useState(page || 1);
@@ -76,7 +80,7 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                         {chosenSet.length ? <><span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-primary)' }}>{fresh.length ? t('+{0} бет', fresh.length) : t('Мурун белгиленген')}</span>{what ? <span className="block truncate">{what}</span> : null}</> : <span style={{ color: 'var(--text-muted)' }}>{tab === 'juz' ? t('Параны тандаңыз') : t('Сүрөнү тандаңыз')}</span>}
                     </div>
                     <button className="btn btn-primary" disabled={!fresh.length} onClick={() => { mark(chosenSet, what); setJuz(new Set()); if (tab === 'surah') setSuras(new Set()); }}>
-                        <Check className="w-4 h-4" />{back ? t('Кечээ окудум') : t('Окудум')}
+                        <Check className="w-4 h-4" />{back === 1 ? t('Кечээ окудум') : t('Окудум')}
                     </button>
                 </div>
                 {said && <p className="read-said" role="status">{said}</p>}
@@ -87,6 +91,12 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                     {[t('Бүгүн'), t('Кечээ')].map((l, i) => (
                         <button key={l} role="tab" aria-selected={back === i} data-on={back === i || undefined} onClick={() => { setBack(i); setSaid(''); }}>{l}</button>
                     ))}
+                    {/* Any earlier day: to add what was forgotten or take back a mistake. */}
+                    <label className="read-day-other" data-on={back > 1 || undefined}>
+                        <span>{back > 1 ? dayName(when) : t('Башка күн')}</span>
+                        <input type="date" aria-label={t('Башка күн')} max={iso(dayAt(0))} value={iso(when)}
+                            onChange={e => { const v = e.target.value; if (!v) return; const [y, m, d] = v.split('-').map(Number); const pick = new Date(y, m - 1, d, 12); setBack(Math.max(0, Math.round((dayAt(0).getTime() - pick.getTime()) / 86400000))); setSaid(''); }} />
+                    </label>
                     <span className="read-day-n tabular">{t('{0} бет', marked.length)}</span>
                 </div>
 
@@ -171,7 +181,7 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
 
                 {/* The day so far */}
                 <section className="pt-8">
-                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{back ? t('Кечээ окулганы') : t('Бүгүн окулганы')}</div>
+                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{back === 0 ? t('Бүгүн окулганы') : back === 1 ? t('Кечээ окулганы') : t('{0} окулганы', dayName(when))}</div>
                     {marked.length === 0 ? (
                         <p className="mt-2 italic" style={{ color: 'var(--text-muted)' }}>{t('Азырынча эч нерсе белгиленген жок.')}</p>
                     ) : (

@@ -779,11 +779,20 @@ export const addPlan = async (p: PlanInput) => {
     });
     if (error) fail(error);
 };
-/** Status, due date or both; `note` is kept in the plan's history. */
-export const updatePlan = async (id: number, patch: { status?: PlanStatus; dueDate?: string | null; note?: string | null }) => {
+/** Status, due date, or what the plan is (a mistake fixed); `note` is kept in the plan's history. */
+export const updatePlan = async (id: number, patch: {
+    status?: PlanStatus; dueDate?: string | null; note?: string | null;
+    title?: string; author?: string | null; target?: number; surah?: number | null; ayahFrom?: number | null; ayahTo?: number | null; pageFrom?: number | null; pageTo?: number | null;
+}) => {
     const row: Record<string, unknown> = { change_note: patch.note?.trim() || null };
     if (patch.status) row.status = patch.status;
     if (patch.dueDate !== undefined) row.due_date = patch.dueDate;
+    if (patch.title !== undefined) row.title = patch.title.trim();
+    if (patch.author !== undefined) row.author = patch.author?.trim() || null;
+    if (patch.target !== undefined) row.target = Math.max(1, Math.round(patch.target));
+    for (const [k, col] of [['surah', 'surah'], ['ayahFrom', 'ayah_from'], ['ayahTo', 'ayah_to'], ['pageFrom', 'page_from'], ['pageTo', 'page_to']] as const) {
+        if (patch[k] !== undefined) row[col] = patch[k];
+    }
     const { error } = await supabase.from('memorization_goals').update(row).eq('id', id);
     if (error) fail(error);
 };
@@ -792,6 +801,11 @@ export const addStudyEntry = async (e: { memberId: string; goalId: number | null
         member_id: e.memberId, goal_id: e.goalId, track: e.track, title: e.title?.trim() || null, amount: Math.max(1, Math.round(e.amount)),
         page_from: e.pageFrom ?? null, page_to: e.pageTo ?? null, on_day: e.onDay, note: e.note?.trim() || null
     });
+    if (error) fail(error);
+};
+/** A plan removed for good (added by mistake); its history goes with it. */
+export const deletePlan = async (id: number) => {
+    const { error } = await supabase.from('memorization_goals').delete().eq('id', id);
     if (error) fail(error);
 };
 export const deleteStudyEntry = async (id: number) => {
