@@ -1736,4 +1736,5 @@ export const EN: Record<string, string> = {
     "жамааттын имамы": "the jamaat's Imam",
     "Имам бардык үйлөрдүн жыйынтыгын көрөт, жамааттын жана капитандардын чатында жазат, кабар жарыялайт.": "The Imam sees every house's results, writes in the jamaat's and the captains' chats, and posts news.",
     "Капитан, имам, CL же админ": "Captain, Imam, CL or admin",
+    "Бааланды: {0} / {1}": "Rated: {0} of {1}",
 };

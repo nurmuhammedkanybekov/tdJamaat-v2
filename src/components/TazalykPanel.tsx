@@ -65,7 +65,7 @@ const HouseRow: React.FC<{
     };
 
     return (
-        <section className="taz-house">
+        <section className="taz-house" id={`taz-${houseId}`} style={{ scrollMarginTop: '5rem' }}>
             <header className="flex items-end justify-between gap-4">
                 <div className="min-w-0">
                     <h3 className="font-display text-[1.6rem] leading-tight truncate" style={{ color: 'var(--text-primary)' }}>{house.name}</h3>
@@ -148,6 +148,24 @@ export const TazalykPanel: React.FC<{
                     {current.locked && <span className="inline-flex items-center gap-1 ml-1"><Lock className="w-3.5 h-3.5" />{isAdmin ? t('Апта кулпуланган (админ өзгөртө алат).') : t('Апта кулпуланган.')}</span>}
                 </p>
             )}
+            {/* Every house at a glance: its saved score this week; a tap goes to it. */}
+            {houses.length > 1 && (() => {
+                const saved = houses.map(h => ({ h, row: board.rows.find(r => r.house_id === h.id && r.week_number === week) }));
+                const done = saved.filter(x => x.row).length;
+                return (
+                    <nav className="taz-index" aria-label={t('Үйлөр')}>
+                        <div className="taz-index-head"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Бул апта')}</span><span className="tabular">{t('Бааланды: {0} / {1}', done, houses.length)}</span></div>
+                        <div className="taz-index-row">
+                            {saved.map(({ h, row }) => (
+                                <button key={h.id} data-done={row ? '' : undefined} onClick={() => document.getElementById(`taz-${h.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                                    <b className="font-display tabular">{row ? tazalykPoints(normalizeScores(row.scores, board.items), board.items) : '—'}</b>
+                                    <span>{h.name}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </nav>
+                );
+            })()}
             <div className="mt-5 space-y-9">
                 {houses.map(h => (
                     <HouseRow key={`${h.id}-${week}`} board={board} houseId={h.id} week={week} locked={!!current?.locked && !isAdmin} canEdit={canEdit} onSaved={() => { load(); onSaved?.(); }} />
