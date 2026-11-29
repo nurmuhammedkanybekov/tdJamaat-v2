@@ -1366,9 +1366,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .q-progress-line i { position: absolute; left: 0; top: 0; height: 1px; background: var(--gold); }
 .q-progress-line b { position: absolute; top: 50%; width: 9px; height: 9px; transform: translate(-50%, -50%) rotate(45deg); background: var(--gold); }
 .q-progress-l { display: flex; justify-content: space-between; margin-top: .55rem; font-size: .72rem; color: var(--text-muted); }
-.q-mushaf { display: inline-flex; align-items: center; gap: .55rem; margin-top: 1.2rem; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-secondary); }
-.q-mushaf .quran-text { font-size: 1.3rem; color: var(--gold); letter-spacing: 0; }
-.q-mushaf:hover { color: var(--gold); }
 
 /* ---------------------------------------------------------------- zikr */
 .z-after { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-top: 2rem; padding: 1.6rem 0 1.4rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); position: relative; }
@@ -1606,7 +1603,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .welcome-p { max-width: 34rem; font-size: .98rem; line-height: 1.6; color: var(--text-secondary); }
 
 /* ---------------------------------------------------------------- "Окудум" sheet */
-.q-read { margin-top: .35rem; }
 .read-day { display: flex; align-items: center; gap: 1.2rem; padding-top: 1.2rem; }
 .read-day > button { position: relative; padding: .35rem 0; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
 .read-day > button[data-on] { color: var(--gold); }
@@ -2281,3 +2277,40 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .today-add-go { flex-shrink: 0; align-self: center; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; padding: .5rem .95rem; color: var(--page-plane); background: var(--gold); border-radius: 999px; transition: opacity .2s, background .2s, color .2s; }
 .today-add-go:disabled { background: transparent; color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--border-strong); cursor: default; }
 .today-add-go:not(:disabled):hover { filter: brightness(1.08); }
+
+/* Quran contents: the two ways on, as a spread of two leaves */
+.q-ways { display: grid; grid-template-columns: 1fr 1fr; margin-top: 1.4rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.q-way { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: 1rem .6rem 1.05rem; text-align: center; color: var(--gold); transition: background .2s; }
+.q-way + .q-way { border-left: 1px solid var(--border); }
+.q-way:hover { background: color-mix(in oklab, var(--gold) 6%, transparent); }
+.q-way-name { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.1; color: var(--text-primary); }
+.q-way-note { font-size: .74rem; font-style: italic; color: var(--text-muted); }
+.q-way-gem { width: 1.05rem; height: 1.05rem; margin: .1rem 0 .15rem; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1px solid var(--gold); color: var(--page-plane); }
+.q-way-gem > svg { transform: rotate(-45deg); }
+.q-way-gem[data-on] { background: var(--gold); }
+
+/* Quran pages, one at a time: a leaf of paper that turns */
+.leaf-stage { touch-action: pan-y; perspective: 1600px; }
+.mushaf-sheet.is-leaf { min-height: calc(100svh - 12rem); padding: 1.4rem 1.2rem 1.2rem; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 22px 44px -30px rgba(60, 40, 10, .5), 6px 0 0 -3px var(--surface), 6px 0 0 -2px var(--gold-dim); display: flex; flex-direction: column; }
+.mushaf-sheet.is-leaf .quran-body { flex: 1; }
+.mushaf-sheet.turn-next { animation: leaf-next .42s cubic-bezier(.2, .7, .2, 1) both; transform-origin: right center; }
+.mushaf-sheet.turn-prev { animation: leaf-prev .42s cubic-bezier(.2, .7, .2, 1) both; transform-origin: left center; }
+@keyframes leaf-next { from { opacity: 0; transform: rotateY(-14deg) translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes leaf-prev { from { opacity: 0; transform: rotateY(14deg) translateX(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mushaf-sheet.turn-next, .mushaf-sheet.turn-prev { animation: none; } }
+.leaf-hint { margin-top: .9rem; text-align: center; font-size: .74rem; font-style: italic; color: var(--text-muted); }
+@media (max-width: 640px) { .mushaf-sheet.is-leaf { margin-inline: -.4rem; padding-inline: .9rem; } }
+
+/* Reading settings: how the pages run */
+.q-flow { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.q-flow button { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .8rem .4rem; border: 1px solid var(--border); color: var(--text-secondary); text-align: center; transition: border-color .2s, color .2s; }
+.q-flow button[data-on] { border-color: var(--gold); color: var(--gold); }
+.q-flow-l { font-family: var(--font-display); font-size: 1rem; }
+.q-flow-n { font-size: .68rem; font-style: italic; color: var(--text-muted); }
+.q-flow-pic { position: relative; width: 2.4rem; height: 1.9rem; display: block; }
+.q-flow-pic i { position: absolute; border: 1px solid currentColor; }
+.q-flow-pic[data-kind="scroll"] i { left: .5rem; right: .5rem; height: .9rem; }
+.q-flow-pic[data-kind="scroll"] i:first-child { top: -.1rem; } .q-flow-pic[data-kind="scroll"] i:last-child { top: 1.05rem; opacity: .55; }
+.q-flow-pic[data-kind="page"] i { top: 0; bottom: 0; width: 1.1rem; }
+.q-flow-pic[data-kind="page"] i:first-child { left: .1rem; } .q-flow-pic[data-kind="page"] i:last-child { right: .1rem; }
+.read-go .btn:disabled { opacity: .38; filter: grayscale(.4); cursor: default; }

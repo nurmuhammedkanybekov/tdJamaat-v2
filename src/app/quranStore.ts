@@ -5,7 +5,8 @@ export interface LastRead { surah: number; ayah: number; name: string; page?: nu
 const KEY = 'tdjamaat-quran-v1';
 export interface Bookmark { surah: number; ayah: number; name: string; at: string }
 export type ReadMode = 'mushaf' | 'translation' | 'pages';
-interface Store { last?: LastRead; size?: number; mode?: ReadMode; marks?: Bookmark[] }
+export type PageFlow = 'scroll' | 'page';
+interface Store { last?: LastRead; size?: number; mode?: ReadMode; marks?: Bookmark[]; flow?: PageFlow }
 const read = (): Store => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Store; } catch { return {}; } };
 const write = (s: Store) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* not critical */ } localChanged(); };
 export const loadLastRead = (): LastRead | null => read().last ?? null;
@@ -14,6 +15,9 @@ export const loadSize = (): number => read().size ?? (window.innerWidth < 640 ? 
 export const saveSize = (size: number) => write({ ...read(), size });
 export const loadMode = (): ReadMode => read().mode ?? 'translation';
 export const saveMode = (mode: ReadMode) => write({ ...read(), mode });
+/** The mushaf's pages: one continuous scroll, or one page at a time like a book. */
+export const loadFlow = (): PageFlow => read().flow ?? 'scroll';
+export const saveFlow = (flow: PageFlow) => write({ ...read(), flow });
 export const loadMarks = (): Bookmark[] => read().marks ?? [];
 export const isMarked = (surah: number, ayah: number) => loadMarks().some(m => m.surah === surah && m.ayah === ayah);
 /** Add or remove a saved ayah (newest first, at most 50). */

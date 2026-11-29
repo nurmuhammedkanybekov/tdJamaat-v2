@@ -4,7 +4,7 @@
 // The Arabic is the King Fahd Complex's text in its own typeface; the meaning
 // is a published translation (quranData.ts). Nothing is typed in by hand.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronDown, ChevronRight, Copy, Hash, Loader2, Minus, Pause, Play, Plus, Search, X } from 'lucide-react';
+import { BookOpen, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronDown, ChevronRight, Copy, Hash, Loader2, Minus, Pause, Play, Plus, Search, X } from 'lucide-react';
 import { RECITERS, loadReciter, recite, saveReciter, stopRecitation, useRecitation } from './recitation';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
@@ -14,8 +14,8 @@ import { useWakeLock } from './useWakeLock';
 import type { Ayah, Rendering, Surah } from './quranData';
 import { QuranGoTo } from './QuranGoTo';
 import { basmalaOf, cachedIndex, cachedSurah, loadIndex, loadJuz, loadSurah, loadTranslation, sourceNote, translationLang, withoutNumber } from './quranData';
-import type { ReadMode } from './quranStore';
-import { isMarked, loadLastRead, loadMarks, loadMode, loadSize, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
+import type { PageFlow, ReadMode } from './quranStore';
+import { isMarked, loadFlow, loadLastRead, loadMarks, loadMode, loadSize, saveFlow, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
 import { loadPractice, pageReadToday, pagesOn } from './practice';
 import { ReadSheet } from './ReadSheet';
 import { createPortal } from 'react-dom';
@@ -79,10 +79,16 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                             <span className="q-progress-l tabular"><span>1</span><span style={{ color: 'var(--gold)' }}>{t('{0}-бет', last.page)}</span><span>604</span></span>
                         </div>
                     )}
-                    <button onClick={() => go(`#/quran/p/${last?.page ?? 1}`)} className="q-mushaf">
-                        <span className="quran-text" aria-hidden="true">۞</span>{t('Мусхафты барак боюнча окуу')}<ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                    <ReadToday page={last?.page ?? 0} />
+                    {/* Two ways on from here, as two leaves of one spread: the
+                        mushaf's pages, and the record of what was read. */}
+                    <div className="q-ways">
+                        <button onClick={() => go(`#/quran/p/${last?.page ?? 1}`)} className="q-way">
+                            <BookOpen className="w-5 h-5" strokeWidth={1.3} aria-hidden="true" />
+                            <span className="q-way-name">{t('Мусхаф')}</span>
+                            <span className="q-way-note">{t('барак-барак, китептей')}</span>
+                        </button>
+                        <ReadToday page={last?.page ?? 0} />
+                    </div>
                 </section>
 
                 <label className="relative block mt-6">
@@ -224,7 +230,7 @@ const ModeBar: React.FC<{ mode: ReadMode; onMode: (m: ReadMode) => void; label: 
 );
 
 /** Text size and the reciter, in a small panel over the bottom bar. */
-const Settings: React.FC<{ size: number; onResize: (by: number) => void; onClose: () => void }> = ({ size, onResize, onClose }) => {
+const Settings: React.FC<{ size: number; onResize: (by: number) => void; onClose: () => void; flow?: PageFlow; onFlow?: (f: PageFlow) => void }> = ({ size, onResize, onClose, flow, onFlow }) => {
     const [reciter, setReciter] = useState(loadReciter().id);
     return (
         <div className="fixed left-0 right-0 bottom-[4.2rem] z-40 page-gutter animate-fade-up" role="dialog" aria-label={t('Окуу жөндөөлөрү')}>
@@ -238,6 +244,20 @@ const Settings: React.FC<{ size: number; onResize: (by: number) => void; onClose
                     <span dir="rtl" lang="ar" className="quran-text" style={{ fontSize: `${Math.min(size, 2.6)}rem`, color: 'var(--text-primary)' }}>بِسۡمِ ٱللَّهِ</span>
                     <button className="btn btn-ghost btn-icon" onClick={() => onResize(0.2)} aria-label={t('Тамганы чоңойтуу')}><Plus className="w-4 h-4" /></button>
                 </div>
+                {flow && onFlow && (
+                    <>
+                        <div className="eyebrow mt-5">{t('Барактар')}</div>
+                        <div className="q-flow mt-2" role="radiogroup" aria-label={t('Барактар')}>
+                            {([['scroll', t('Тизмеси менен'), t('ылдый карай агып турат')], ['page', t('Бир-бирден'), t('китептей, барак оодарып')]] as const).map(([k, l, note]) => (
+                                <button key={k} role="radio" aria-checked={flow === k} data-on={flow === k || undefined} onClick={() => onFlow(k)}>
+                                    <span className="q-flow-pic" data-kind={k} aria-hidden="true"><i /><i /></span>
+                                    <span className="q-flow-l">{l}</span>
+                                    <span className="q-flow-n">{note}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </>
+                )}
                 <div className="eyebrow mt-5">{t('Кари')}</div>
                 <div className="mt-2">
                     {RECITERS.map(r => (
@@ -253,12 +273,12 @@ const Settings: React.FC<{ size: number; onResize: (by: number) => void; onClose
 };
 
 /** The bottom bar of every reading page: back and forth, listen, settings. */
-const ReaderBar: React.FC<{ prev?: () => void; next?: () => void; prevLabel: string; nextLabel: string; listenFrom: () => { surah: number; ayah: number }; size: number; onResize: (by: number) => void; onGoTo: () => void }> = ({ prev, next, prevLabel, nextLabel, listenFrom, size, onResize, onGoTo }) => {
+const ReaderBar: React.FC<{ prev?: () => void; next?: () => void; prevLabel: string; nextLabel: string; listenFrom: () => { surah: number; ayah: number }; size: number; onResize: (by: number) => void; onGoTo: () => void; flow?: PageFlow; onFlow?: (f: PageFlow) => void }> = ({ prev, next, prevLabel, nextLabel, listenFrom, size, onResize, onGoTo, flow, onFlow }) => {
     const rec = useRecitation();
     const [settings, setSettings] = useState(false);
     return (
         <>
-            {settings && <Settings size={size} onResize={onResize} onClose={() => setSettings(false)} />}
+            {settings && <Settings size={size} onResize={onResize} onClose={() => setSettings(false)} flow={flow} onFlow={onFlow} />}
             <div className="fixed left-0 right-0 bottom-0 z-30 page-gutter" style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))', paddingTop: '0.6rem', backgroundColor: 'color-mix(in oklab, var(--page-plane) 94%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)' }}>
                 <div className="q-bar mx-auto max-w-[46rem] flex items-center justify-between gap-2">
                     {/* In a mushaf the next page is to the left. */}
@@ -339,9 +359,10 @@ const ReadToday: React.FC<{ page: number }> = ({ page }) => {
     const today = pagesOn(loadPractice());
     return (
         <>
-            <button onClick={() => setOpen(true)} className="q-mushaf q-read" aria-haspopup="dialog">
-                <span className="page-mark-gem" aria-hidden="true">{today > 0 && <Check className="w-3 h-3" strokeWidth={2.4} />}</span>
-                {today > 0 ? t('Бүгүн {0} бет окулду', today) : t('Окугандарымды белгилөө')}<ChevronRight className="w-3.5 h-3.5" />
+            <button onClick={() => setOpen(true)} className="q-way" aria-haspopup="dialog">
+                <span className="q-way-gem" data-on={today > 0 || undefined} aria-hidden="true">{today > 0 && <Check className="w-3 h-3" strokeWidth={2.6} />}</span>
+                <span className="q-way-name">{t('Окугандарым')}</span>
+                <span className="q-way-note">{today > 0 ? t('Бүгүн {0} бет окулду', today) : t('бүгүн окулганын белгилөө')}</span>
             </button>
             {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
         </>
@@ -538,10 +559,10 @@ const pageContent = async (p: number): Promise<PageLine[]> => {
     return out;
 };
 
-const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basmala: string | null; size: number; onPick: (l: PageLine) => void }> = ({ p, lines, index, basmala, size, onPick }) => {
+const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basmala: string | null; size: number; onPick: (l: PageLine) => void; leaf?: 'next' | 'prev' | 'still' }> = ({ p, lines, index, basmala, size, onPick, leaf }) => {
     const first = lines[0];
     return (
-        <section className="mushaf-sheet" data-sheet={p} aria-label={t('{0}-бет', p)}>
+        <section className={`mushaf-sheet ${leaf ? `is-leaf turn-${leaf}` : ''}`} data-sheet={p} aria-label={t('{0}-бет', p)}>
             <div className="flex items-center justify-between text-[0.72rem] pb-2 mb-3" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--gold-dim)' }}>
                 <span>{first ? index[first.surah - 1].name : ''}</span>
                 <span>{first ? t('{0}-пара', first.juz) : ''}</span>
@@ -559,8 +580,29 @@ const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basma
     );
 };
 
+/** Pages one at a time, like a book: a swipe, the arrows or the bar turn
+ *  them. As in a mushaf, the next page comes from the left. */
+const useLeaf = (start: number) => {
+    const [cur, setCur] = useState(start);
+    const [dir, setDir] = useState<'next' | 'prev' | 'still'>('still');
+    const [cache, setCache] = useState<Record<number, PageLine[]>>({});
+    const [failed, setFailed] = useState(false);
+    const fetchPage = useCallback((p: number) => {
+        if (p < 1 || p > 604) return;
+        pageContent(p).then(lines => setCache(c => (c[p] ? c : { ...c, [p]: lines }))).catch(() => setFailed(true));
+    }, []);
+    useEffect(() => { fetchPage(cur); fetchPage(cur + 1); fetchPage(cur - 1); }, [cur, fetchPage]);
+    const turn = useCallback((p: number) => {
+        const to = Math.min(604, Math.max(1, p));
+        setCur(c => { if (to !== c) setDir(to > c ? 'next' : 'prev'); return to; });
+        window.scrollTo({ top: 0 });
+    }, []);
+    return { cur, dir, lines: cache[cur] ?? null, failed, retry: () => { setFailed(false); fetchPage(cur); }, turn };
+};
+
 const PagesReader: React.FC<{ start: number; theme: Theme; onToggleTheme: () => void }> = ({ start, theme, onToggleTheme }) => {
     const { index } = useIndex();
+    const [flow, setFlowState] = useState<PageFlow>(loadFlow);
     const [sheets, setSheets] = useState<Array<{ p: number; lines: PageLine[] }>>([]);
     const [basmala, setBasmala] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
@@ -570,6 +612,8 @@ const PagesReader: React.FC<{ start: number; theme: Theme; onToggleTheme: () => 
     const [goto, setGoto] = useState(false);
     const loading = useRef(false);
     const bottom = useRef<HTMLDivElement>(null);
+    const leaf = useLeaf(start);
+    const single = flow === 'page';
     useWakeLock();
     useFollowVoice(useCallback((el: HTMLElement) => Number(el.dataset.surah), []));
 
@@ -583,69 +627,126 @@ const PagesReader: React.FC<{ start: number; theme: Theme; onToggleTheme: () => 
         finally { loading.current = false; }
     }, []);
 
-    useEffect(() => { saveMode('pages'); loadSurah(1).then(f => setBasmala(basmalaOf(f))).catch(() => undefined); add(start); }, [start, add]);
+    useEffect(() => { saveMode('pages'); loadSurah(1).then(f => setBasmala(basmalaOf(f))).catch(() => undefined); }, []);
+    useEffect(() => { if (!single) add(start); }, [single, start, add]);
 
     // The next page arrives before the reader reaches the end of this one.
     const last = sheets[sheets.length - 1]?.p ?? start;
     useEffect(() => {
         const el = bottom.current;
-        if (!el) return;
+        if (!el || single) return;
         const io = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) add(last + 1); }, { rootMargin: '1200px 0px' });
         io.observe(el);
         return () => io.disconnect();
         // A new observer after each page reports at once if the end is still near.
-    }, [last, sheets.length, add]);
+    }, [last, sheets.length, add, single]);
+
+    const remember = useCallback((p: number, surah: number, ayah: number) => {
+        if (!index) return;
+        setWhere({ p, surah, ayah });
+        saveLastRead({ surah, ayah, name: index[surah - 1].name, page: p });
+        if (window.location.hash !== `#/quran/p/${p}`) window.history.replaceState(null, '', `#/quran/p/${p}`);
+    }, [index]);
 
     // Where the reader is: remembered, counted, shown in the bar and the address.
     useEffect(() => {
+        if (single) return;
         let timer = 0;
         const onScroll = () => {
             window.clearTimeout(timer);
             timer = window.setTimeout(() => {
                 const top = topAyah();
-                if (!top || !index) return;
-                const p = Number(top.dataset.page), surah = Number(top.dataset.surah), ayah = Number(top.dataset.ayah);
-                setWhere({ p, surah, ayah });
-                saveLastRead({ surah, ayah, name: index[surah - 1].name, page: p });
-                if (window.location.hash !== `#/quran/p/${p}`) window.history.replaceState(null, '', `#/quran/p/${p}`);
+                if (!top) return;
+                remember(Number(top.dataset.page), Number(top.dataset.surah), Number(top.dataset.ayah));
             }, 300);
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => { window.removeEventListener('scroll', onScroll); window.clearTimeout(timer); };
-    }, [index]);
+    }, [remember, single]);
 
+    // One page at a time: the open page is the place.
+    useEffect(() => {
+        if (!single || !leaf.lines?.length) return;
+        remember(leaf.cur, leaf.lines[0].surah, leaf.lines[0].ayah);
+    }, [single, leaf.cur, leaf.lines, remember]);
+
+    // The arrow keys turn the page (the left one forward, as in a mushaf).
+    useEffect(() => {
+        if (!single) return;
+        const on = (e: KeyboardEvent) => {
+            if ((e.target as HTMLElement)?.closest('input, textarea, select')) return;
+            if (e.key === 'ArrowLeft') leaf.turn(leaf.cur + 1);
+            if (e.key === 'ArrowRight') leaf.turn(leaf.cur - 1);
+        };
+        window.addEventListener('keydown', on);
+        return () => window.removeEventListener('keydown', on);
+    }, [single, leaf]);
+
+    // A swipe: from left to right brings the next page.
+    const touch = useRef<{ x: number; y: number } | null>(null);
+    const onTouchStart = (e: React.TouchEvent) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+    const onTouchEnd = (e: React.TouchEvent) => {
+        const s0 = touch.current; touch.current = null;
+        if (!s0) return;
+        const dx = e.changedTouches[0].clientX - s0.x, dy = e.changedTouches[0].clientY - s0.y;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        leaf.turn(leaf.cur + (dx > 0 ? 1 : -1));
+    };
+
+    const setFlow = (f: PageFlow) => {
+        saveFlow(f); setFlowState(f);
+        if (f === 'page') leaf.turn(where.p);
+        else { setSheets([]); go(`#/quran/p/${where.p}`); add(where.p); }
+    };
     const resize = (by: number) => setSize(s => { const next = Math.min(3.2, Math.max(1.2, Math.round((s + by) * 10) / 10)); saveSize(next); return next; });
     const switchMode = (m: ReadMode) => { saveMode(m); if (m !== 'pages') go(`#/quran/${where.surah}:${where.ayah}`); };
     const firstSheet = sheets[0]?.p ?? start;
-    const jump = (p: number) => go(`#/quran/p/${Math.min(604, Math.max(1, p))}`);
+    const jump = (p: number) => (single ? leaf.turn(p) : go(`#/quran/p/${Math.min(604, Math.max(1, p))}`));
+    const shownP = single ? leaf.cur : where.p;
 
     return (
-        <AppFrame page="quran" title={t('{0}-бет', where.p)} back="#/quran" theme={theme} onToggleTheme={onToggleTheme} ownBar>
-            {goto && index && <QuranGoTo index={index} pagesMode page={where.p} onClose={() => setGoto(false)} />}
-            <ModeBar mode="pages" onMode={switchMode} onGoTo={() => setGoto(true)} page={where.p} label={index ? <>{index[where.surah - 1]?.name} · <span className="tabular">{t('{0}-бет', where.p)}</span> / 604</> : ''} />
-            <div className="quran-progress" style={{ transform: `scaleX(${where.p / 604})` }} aria-hidden="true" />
-            {failed && <Problem onRetry={() => { setFailed(false); add(last + 1); }} />}
-            {!sheets.length && !failed && <Waiting />}
-            {index && sheets.length > 0 && (
-                <div className="max-w-[46rem] mx-auto pt-4 pb-10">
-                    {firstSheet > 1 && (
-                        <div className="text-center mb-4">
-                            <button className="text-[0.72rem] tracking-[0.18em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }} onClick={() => add(firstSheet - 1, true)}>{t('Мурунку барак')}</button>
+        <AppFrame page="quran" title={t('{0}-бет', shownP)} back="#/quran" theme={theme} onToggleTheme={onToggleTheme} ownBar>
+            {goto && index && <QuranGoTo index={index} pagesMode page={shownP} onClose={() => setGoto(false)} />}
+            <ModeBar mode="pages" onMode={switchMode} onGoTo={() => setGoto(true)} page={shownP} label={index ? <>{index[where.surah - 1]?.name} · <span className="tabular">{t('{0}-бет', shownP)}</span> / 604</> : ''} />
+            <div className="quran-progress" style={{ transform: `scaleX(${shownP / 604})` }} aria-hidden="true" />
+            {single ? (
+                <>
+                    {leaf.failed && <Problem onRetry={leaf.retry} />}
+                    {!leaf.lines && !leaf.failed && <Waiting />}
+                    {index && leaf.lines && (
+                        <div className="max-w-[46rem] mx-auto pt-4 pb-10 leaf-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+                            <MushafPage key={leaf.cur} p={leaf.cur} lines={leaf.lines} index={index} basmala={basmala} size={size} onPick={setPicked} leaf={leaf.dir} />
+                            <p className="leaf-hint">{t('Барак оодаруу: солдон оңго сүрүңүз же жебелерди басыңыз')}</p>
                         </div>
                     )}
-                    {sheets.map(s => <MushafPage key={s.p} p={s.p} lines={s.lines} index={index} basmala={basmala} size={size} onPick={setPicked} />)}
-                    <div ref={bottom} className="h-px" />
-                    {last >= 604 && <p className="text-center text-[0.8rem] italic mt-8" style={{ color: 'var(--text-muted)' }}>{t('Курандын акыры. Аллах кабыл кылсын.')}</p>}
-                </div>
+                </>
+            ) : (
+                <>
+                    {failed && <Problem onRetry={() => { setFailed(false); add(last + 1); }} />}
+                    {!sheets.length && !failed && <Waiting />}
+                    {index && sheets.length > 0 && (
+                        <div className="max-w-[46rem] mx-auto pt-4 pb-10">
+                            {firstSheet > 1 && (
+                                <div className="text-center mb-4">
+                                    <button className="text-[0.72rem] tracking-[0.18em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }} onClick={() => add(firstSheet - 1, true)}>{t('Мурунку барак')}</button>
+                                </div>
+                            )}
+                            {sheets.map(s => <MushafPage key={s.p} p={s.p} lines={s.lines} index={index} basmala={basmala} size={size} onPick={setPicked} />)}
+                            <div ref={bottom} className="h-px" />
+                            {last >= 604 && <p className="text-center text-[0.8rem] italic mt-8" style={{ color: 'var(--text-muted)' }}>{t('Курандын акыры. Аллах кабыл кылсын.')}</p>}
+                        </div>
+                    )}
+                </>
             )}
             {picked && index ? (
                 <AyahActions key={`${picked.surah}:${picked.ayah}`} surah={index[picked.surah - 1]} ayah={picked.ayah} text={picked.text} onClose={() => setPicked(null)} />
             ) : (
                 <ReaderBar
-                    next={where.p < 604 ? () => jump(where.p + 1) : undefined} nextLabel={t('Кийинки барак')}
-                    prev={where.p > 1 ? () => jump(where.p - 1) : undefined} prevLabel={t('Мурунку барак')}
+                    next={shownP < 604 ? () => jump(shownP + 1) : undefined} nextLabel={t('Кийинки барак')}
+                    prev={shownP > 1 ? () => jump(shownP - 1) : undefined} prevLabel={t('Мурунку барак')}
                     listenFrom={() => ({ surah: where.surah, ayah: where.ayah })}
                     size={size} onResize={resize} onGoTo={() => setGoto(true)}
+                    flow={flow} onFlow={setFlow}
                 />
             )}
         </AppFrame>

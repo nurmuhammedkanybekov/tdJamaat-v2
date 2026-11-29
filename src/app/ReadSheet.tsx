@@ -51,6 +51,8 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
         return [...suras].sort((a, b) => a - b).flatMap(n => pageList(...SURAH_PAGES[n - 1]));
     }, [tab, from, to, juz, suras]);
     const chosenSet = [...new Set(chosen)];
+    // Only what is not marked yet is counted again; a second press adds nothing.
+    const fresh = chosenSet.filter(p => !have.has(p));
     const what = tab === 'pages' ? (from === to ? t('{0}-бет', clampPage(from)) : t('{0}–{1}-беттер', Math.min(clampPage(from), clampPage(to)), Math.max(clampPage(from), clampPage(to))))
         : tab === 'juz' ? [...juz].sort((a, b) => a - b).map(j => t('{0}-пара', j)).join(', ')
             : [...suras].sort((a, b) => a - b).map(n => index?.[n - 1]?.name ?? String(n)).join(', ');
@@ -71,9 +73,9 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
         <Sheet title={t('Окугандарым')} onClose={onClose} width="36rem" footer={<>
                 <div className="read-go">
                     <div className="min-w-0 text-[0.9rem]" style={{ color: 'var(--text-secondary)' }}>
-                        {chosenSet.length ? <><span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-primary)' }}>{t('{0} бет', chosenSet.length)}</span>{what ? <span className="block truncate">{what}</span> : null}</> : <span style={{ color: 'var(--text-muted)' }}>{tab === 'juz' ? t('Параны тандаңыз') : t('Сүрөнү тандаңыз')}</span>}
+                        {chosenSet.length ? <><span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-primary)' }}>{fresh.length ? t('+{0} бет', fresh.length) : t('Белгиленген')}</span>{what ? <span className="block truncate">{what}</span> : null}</> : <span style={{ color: 'var(--text-muted)' }}>{tab === 'juz' ? t('Параны тандаңыз') : t('Сүрөнү тандаңыз')}</span>}
                     </div>
-                    <button className="btn btn-primary" disabled={!chosenSet.length} onClick={() => { mark(chosenSet, what); setJuz(new Set()); if (tab === 'surah') setSuras(new Set()); }}>
+                    <button className="btn btn-primary" disabled={!fresh.length} onClick={() => { mark(chosenSet, what); setJuz(new Set()); if (tab === 'surah') setSuras(new Set()); }}>
                         <Check className="w-4 h-4" />{back ? t('Кечээ окудум') : t('Окудум')}
                     </button>
                 </div>
