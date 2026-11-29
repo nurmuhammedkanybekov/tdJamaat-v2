@@ -2585,3 +2585,17 @@ main:has(.chat-row) > .app-container { position: relative; z-index: 1; }
 .nav-tiles2 > li:last-child:nth-child(odd) .nav-tile2 { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: .7rem; }
 .nav-tiles2 > li:last-child:nth-child(odd) .nav-tile2-top { width: auto; margin: 0; }
 .nav-tiles2 > li:last-child:nth-child(odd) .nav-tile2-s { flex-basis: 100%; padding-left: 1.85rem; }
+
+/* Side menu: each place with what it is */
+.nav-row { width: 100%; display: flex; align-items: center; gap: .85rem; padding: .62rem 0; text-align: left; border-bottom: 1px solid var(--border); }
+.nav-row-sign { flex-shrink: 0; width: 2.3rem; height: 2.3rem; display: inline-flex; align-items: center; justify-content: center; position: relative; color: var(--gold); }
+.nav-row-sign::before { content: ""; position: absolute; inset: .3rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); transition: background .2s, border-color .2s; }
+.nav-row-sign > svg { position: relative; }
+.nav-row-l { display: block; font-family: var(--font-display); font-size: 1.14rem; line-height: 1.2; color: var(--text-primary); }
+.nav-row-s { display: block; font-size: .76rem; line-height: 1.35; margin-top: .1rem; color: var(--text-muted); }
+.nav-row:hover .nav-row-l { color: var(--gold); }
+.nav-row:hover .nav-row-sign::before { border-color: var(--gold); }
+.nav-row[aria-current="page"] .nav-row-sign { color: var(--page-plane); }
+.nav-row[aria-current="page"] .nav-row-sign::before { background: var(--gold); border-color: var(--gold); }
+.nav-row[aria-current="page"] .nav-row-l { color: var(--gold); }
+.nav-list.is-after { margin-top: .2rem; border-top: 0; }

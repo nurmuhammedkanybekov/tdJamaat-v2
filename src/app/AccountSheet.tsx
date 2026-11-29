@@ -4,7 +4,7 @@
 // them: my day, my results, the jamaat, and the account itself.
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpenCheck, CalendarDays, ChevronRight, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Pencil, Settings2, Sparkles, Trophy, Users, X } from 'lucide-react';
+import { BookOpen, BookOpenCheck, CalendarDays, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Pencil, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark, Medallion } from '../components/Ornament';
@@ -100,17 +100,35 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const qibla = Math.round(Qibla(new Coordinates(city.lat, city.lng)));
     const myPage = person ? '#/house/me' : guest ? '#/account' : null;
 
-    // The places one goes to, as tiles with what is there now (the five of
-    // the bottom bar are not repeated here).
-    const tiles: Array<Item & { live: string; badge?: number }> = [
-        { key: 'namaz', icon: Clock3, label: t('Намаз'), sub: '', live: `${PRAYER_NAMES[next.key]} · ${clock(next.at, city.tz)}`, to: '#/namaz' },
-        { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: '', live: `${qibla}° · ${city.name}`, to: '#/qibla' },
-        ...(ctx.signedIn || linked ? [{ key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: '', live: unread > 0 ? t('{0} жаңы жеке кат', unread) : t('жамаат, үй, жеке'), badge: unread, to: '#/chat' }] : []),
-        ...(person ? [{ key: 'house', icon: Home, label: t('Үйүм'), sub: '', live: person.houseName, to: '#/house' }] : []),
-        ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: '', live: t('апта, үйлөр, сезон'), to: '#/overview' }] : []),
-        ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: '', live: t('үйлөрдү баалоо'), to: '#/overview' }] : []),
-        ...(ctx.signedIn || linked ? (role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамаат'), sub: '', live: t('үйлөрдүн жарышы'), to: '#/jamaat' }] : []) : [{ key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: '', live: t('орозо, майрамдар'), to: '#/calendar' }]),
-        ...(role === 'admin' ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: '', live: t('ар бир үйдүн чаты'), to: '#/house' }] : [])
+    // The places one goes to, each with a line saying plainly what it is
+    // (and, where it helps, what is there now).
+    const groups: Array<{ title: string; items: Array<Item & { badge?: number }> }> = [
+        {
+            title: t('Күн сайын'), items: [
+                { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
+                { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки: {0} {1} · бүгүн жана бул апта', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
+                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' },
+                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
+                { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
+                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Орозо, күндүн пландары, майрамдар'), to: '#/calendar' },
+                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба кайсы тарапта: {0}° · {1}', qibla, city.name), to: '#/qibla' }
+            ]
+        },
+        ...(person ? [{
+            title: t('Мен'), items: [
+                { key: 'me', icon: ChartNoAxesColumn, label: t('Менин барагым'), sub: t('Жыйынтыгым, сүрөтүм, аккаунтум'), to: '#/house/me' },
+                { key: 'house', icon: Home, label: person.houseName, sub: t('Үйүмдүн адамдары жана чаты'), to: '#/house' }
+            ]
+        }] : guest ? [{ title: t('Мен'), items: [{ key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Эмне сакталат; чыгуу же өчүрүү'), to: '#/account' }] }] : []),
+        ...(ctx.signedIn || linked ? [{
+            title: t('Жамаат'), items: [
+                ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: t('Апта, үйлөр жана сезондун жыйынтыгы'), to: '#/overview' }] : []),
+                ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдү баалоо'), to: '#/overview' }] : []),
+                ...(role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамааттын жыйынтыгы'), sub: t('Үйлөрдүн жарышы жана бирге окулган Куран'), to: '#/jamaat' }] : []),
+                ...(role === 'admin' ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үй жана анын чаты'), to: '#/house' }] : []),
+                { key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: unread > 0 ? t('{0} жаңы жеке кат', unread) : t('Жамааттын, капитандардын жана үйдүн чаты'), to: '#/chat', badge: unread }
+            ]
+        }] : [])
     ];
     // Everything else, as a short list.
     const more: Item[] = [
@@ -170,18 +188,27 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 </header>
 
                 <nav className="flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
-                    <ul className="nav-tiles2">
-                        {tiles.map(it => (
-                            <li key={it.key}>
-                                <button onClick={() => act(it)} className="nav-tile2" aria-current={it.to === here ? 'page' : undefined}>
-                                    <span className="nav-tile2-top"><it.icon className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} />{it.badge ? <b className="nav-tile2-badge tabular">{it.badge}</b> : null}</span>
-                                    <span className="nav-tile2-l">{it.label}</span>
-                                    <span className="nav-tile2-s">{it.live}</span>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                    <ul className="nav-list">
+                    {groups.map(g => (
+                        <section key={g.title} className="pt-5">
+                            <h3 className="nav-group">{g.title}</h3>
+                            <ul>
+                                {g.items.map(it => (
+                                    <li key={it.key}>
+                                        <button onClick={() => act(it)} className="nav-row" aria-current={it.to === here ? 'page' : undefined}>
+                                            <span className="nav-row-sign" aria-hidden="true"><it.icon className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /></span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="nav-row-l">{it.label}</span>
+                                                <span className="nav-row-s">{it.sub}</span>
+                                            </span>
+                                            {it.badge ? <b className="nav-tile2-badge tabular">{it.badge}</b> : null}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))}
+                    {more.length > 0 && <h3 className="nav-group pt-6">{t('Дагы')}</h3>}
+                    <ul className="nav-list is-after">
                         {more.map(it => (
                             <li key={it.key}>
                                 <button onClick={() => act(it)} className="nav-list-row" aria-current={it.to && it.to === here ? 'page' : undefined}>
