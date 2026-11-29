@@ -1480,7 +1480,6 @@ export const EN: Record<string, string> = {
     'Меню → Менин барагым': 'Menu → My page',
     'Менин барагым': 'My page',
     'Жамааттын мүчөсүнүн аккаунтун админ гана өчүрө алат.': 'A member\'s account can be deleted only by the admin.',
-    'Сүрөттү алмаштыруу': 'Change photo',
     'Сүрөт коюу': 'Add a photo',
     "{0|аткарылбаган иш|аткарылбаган иш}": "{0|unfinished task|unfinished tasks}",
     "{0|иш|иш}": "{0|task|tasks}",

@@ -69,7 +69,10 @@ export const AppFrame: React.FC<{
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
     const open = (p: AppPage | 'results') => go(p === 'results' ? '#/overview' : `#/${p}`);
     return (
-        <div className="min-h-[100dvh] flex flex-col" style={{ backgroundColor: 'var(--page-plane)', color: 'var(--text-primary)' }}>
+        <div className="ins-page min-h-[100dvh] flex flex-col" style={{ backgroundColor: 'var(--page-plane)', color: 'var(--text-primary)' }}>
+            {/* On a wide screen the margins are not left bare: two medallions turn slowly on the edges. */}
+            <span className="ins-orn is-left" aria-hidden="true"><Medallion size={560} /></span>
+            <span className="ins-orn is-right" aria-hidden="true"><Medallion size={560} /></span>
             <header className={`hero page-gutter ${hero ? 'app-hero' : ''}`} style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
                 {/* The same sky as the results: tinted by the hour, stars at night. */}
                 <SkyLayer phase={sky.phase} body={hero ? sky.body : undefined} progress={sky.progress} />
@@ -89,7 +92,7 @@ export const AppFrame: React.FC<{
                         )}
                         <button onClick={() => go('#/today')} aria-label="tdJamaat" className={`${back !== undefined ? 'hidden sm:flex' : 'flex'} items-center gap-2.5 min-w-0`} style={{ color: 'var(--gold)' }}>
                             <Mark size={40} solid className="flex-shrink-0" />
-                            <span className="font-display text-[1.45rem] leading-none tracking-[0.02em]">tdJamaat</span>
+                            <span className={`font-display text-[1.45rem] leading-none tracking-[0.02em] ${back === undefined && !TAB_PAGES.has(page) ? 'max-[440px]:hidden' : ''}`}>tdJamaat</span>
                         </button>
                         {back !== undefined && <h1 className="sm:hidden flex-1 min-w-0 truncate font-display text-[1.12rem] min-[400px]:text-[1.3rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{title}</h1>}
                         <span className={back !== undefined ? 'hidden sm:block flex-1' : 'flex-1'} />

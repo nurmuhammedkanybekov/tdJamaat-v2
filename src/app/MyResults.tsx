@@ -145,7 +145,6 @@ const Face: React.FC<{ link: Self; name: string; role: Parameters<typeof Avatar>
                 </button>
                 <input ref={input} type="file" accept="image/*" className="hidden" onChange={e => pick(e.target.files?.[0])} />
             </span>
-            <button type="button" className="mine-face-link" onClick={() => input.current?.click()} disabled={busy}>{url ? t('Сүрөттү алмаштыруу') : t('Сүрөт коюу')}</button>
             {error && <p className="text-[0.82rem] mt-1 max-w-[26rem]" style={{ color: 'var(--danger)' }}>{error}</p>}
         </>
     );
