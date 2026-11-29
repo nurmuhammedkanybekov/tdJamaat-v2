@@ -170,12 +170,12 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
         return data.weeks.map(w => ({ week: w, team: w.teams.find(tm => tm.id === link.houseId) })).filter(r => r.team && r.team.members.length > 0);
     }, [data, link?.houseId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // ICL rates every house's Тазалык and sees no results: no "my house" here.
+    // icl rates every house's Тазалык and sees no results: no "my house" here.
     if (ctx.signedIn && ctx.role === 'inspector') {
         return (
-            <AppFrame page="house" title={t('Үйлөр')} kicker="ICL" theme={theme} onToggleTheme={onToggleTheme}>
+            <AppFrame page="house" title={t('Үйлөр')} kicker="icl" theme={theme} onToggleTheme={onToggleTheme}>
                 <div className="max-w-[34rem] mx-auto text-center pt-8">
-                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('ICL ар бир үйдүн тазалыгын баалайт.')}</p>
+                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('icl ар бир үйдүн тазалыгын баалайт.')}</p>
                     <div className="flex flex-wrap justify-center gap-3 mt-6">
                         <button className="btn btn-primary" onClick={() => go('#/overview')}>{t('Тазалык')}</button>
                         <button className="btn btn-ghost" onClick={() => go('#/chat')}>{t('Чаттар')}</button>

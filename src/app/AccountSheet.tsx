@@ -22,7 +22,7 @@ import { signOut } from '../services/authService';
 import { saveDisplayName, useDisplayName } from '../services/displayName';
 
 const ROLE_NAME: Record<string, () => string> = {
-    admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('ICL · Тазалык'), admin2: () => t('Жамааттын админи'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
+    admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('icl · Тазалык'), admin2: () => t('Жамааттын админи'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
 };
 
 // ---------------------------------------------------------------- my photo
@@ -54,7 +54,7 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
             {unread > 0 && <i className="menu-dot" aria-hidden="true" />}
             <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
             {(role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 30, height: 30 }}><Mark size={16} /></span>
-                : role === 'inspector' && !self ? <span className="chat-cl-seal" style={{ width: 30, height: 30, fontSize: '0.5rem' }}>ICL</span>
+                : role === 'inspector' && !self ? <span className="chat-cl-seal" style={{ width: 30, height: 30, fontSize: '0.5rem' }}>icl</span>
                     : role ? <Face name={name} url={photo} size={30} />
                         : null}
         </button>
@@ -147,9 +147,9 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     };
 
     const ownName = useDisplayName();
-    const name = role === 'admin2' && ownName ? ownName : role === 'admin' || role === 'admin2' ? t('Админ') : role === 'inspector' && !person ? 'ICL' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
+    const name = role === 'admin2' && ownName ? ownName : role === 'admin' || role === 'admin2' ? t('Админ') : role === 'inspector' && !person ? 'icl' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
     const seal = (size: number) => (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: size, height: size }}><Mark size={size * 0.52} /></span>
-        : role === 'inspector' && !person ? <span className="chat-cl-seal" style={{ width: size, height: size, fontSize: size * 0.24 }}>ICL</span>
+        : role === 'inspector' && !person ? <span className="chat-cl-seal" style={{ width: size, height: size, fontSize: size * 0.24 }}>icl</span>
             : <Face name={name} url={photo} size={size} />;
     const roleLine = role ? `${ROLE_NAME[role]?.() ?? ''}${person && role !== 'admin' ? ` · ${person.houseName}` : ''}` : '';
     const row = (it: Item & { badge?: number }, small = false) => (

@@ -54,7 +54,7 @@ What the everyday part does:
 |---|---|---|---|
 | Member | Google | own results, own house, the jamaat totals (other houses without names), chats | own practice counts, own photo |
 | Captain | house password | every house's results | own house's weekly numbers, members' Gmail addresses |
-| ICL (cleanliness) | password | houses and weeks, no results | cleanliness ratings |
+| icl (cleanliness) | password | houses and weeks, no results | cleanliness ratings |
 | Admin | password | everything | roster, weeks, seasons, plans, chats |
 | Personal account | Google (not on the roster) | the everyday pages, its own saved counts | its own counts; can delete itself |
 | Visitor | nothing | the everyday pages: prayer times, Quran, tasbihat, zikr, Qibla, calendar | nothing (counts stay on the phone) |

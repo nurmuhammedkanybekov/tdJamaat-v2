@@ -58,7 +58,7 @@ grant select, insert, update, delete on user_store to authenticated;
 
 -- ---------------------------------------------------------------- leaving
 -- A person may delete their own Google account and everything it saved.
--- Staff logins (captains, ICL, the admin) cannot delete themselves this way.
+-- Staff logins (captains, icl, the admin) cannot delete themselves this way.
 -- A member's results stay with the house; only the login goes, and the
 -- captain's address for them stays, so signing in again ties it back.
 create or replace function delete_my_account() returns void

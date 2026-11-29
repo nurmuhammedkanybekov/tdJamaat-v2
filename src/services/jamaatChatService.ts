@@ -1,5 +1,5 @@
 // The jamaat's shared conversations (supabase/jamaat-chat-2026-11.sql):
-// 'all' — everyone (members, captains, ICL, the admin); 'staff' — captains, ICL
+// 'all' — everyone (members, captains, icl, the admin); 'staff' — captains, icl
 // and the admin; and any the admin opens, for one of those two audiences. The database fills in who wrote a message; the names travel
 // with it, since a member can read only their own house's people.
 import { supabase } from '../lib/supabase';
@@ -16,8 +16,8 @@ export interface ChatRoom { id: string; name: string; about: string | null; audi
 
 /** The first two, as they are before the admin changes anything. */
 export const DEFAULT_ROOMS: ChatRoom[] = [
-    { id: 'all', name: 'Жамааттын сөзү', about: 'Бүт жамаат: мүчөлөр, капитандар, ICL жана админ.', audience: 'all', sort: 0 },
-    { id: 'staff', name: 'Капитандар', about: 'Капитандар, ICL жана админ гана көрөт.', audience: 'staff', sort: 1 }
+    { id: 'all', name: 'Жамааттын сөзү', about: 'Бүт жамаат: мүчөлөр, капитандар, icl жана админ.', audience: 'all', sort: 0 },
+    { id: 'staff', name: 'Капитандар', about: 'Капитандар, icl жана админ гана көрөт.', audience: 'staff', sort: 1 }
 ];
 
 /** The conversations this account may see (the database decides), in order.
@@ -195,6 +195,6 @@ export const fetchRoomLast = async (room: Room): Promise<{ body: string; created
     const { data, error } = await supabase.from('jamaat_messages').select('body, created_at, author_role, author_name, house_name').eq('room', room).order('created_at', { ascending: false }).limit(1);
     const r = (data ?? [])[0] as { body: string; created_at: string; author_role: string; author_name: string | null; house_name: string | null } | undefined;
     if (error || !r) return null;
-    const who = r.author_role === 'admin2' && r.author_name ? personName(r.author_name) : r.author_role === 'admin' || r.author_role === 'admin2' ? 'Админ' : r.author_role === 'inspector' ? 'ICL' : personName(r.author_name) ?? r.house_name ?? '';
+    const who = r.author_role === 'admin2' && r.author_name ? personName(r.author_name) : r.author_role === 'admin' || r.author_role === 'admin2' ? 'Админ' : r.author_role === 'inspector' ? 'icl' : personName(r.author_name) ?? r.house_name ?? '';
     return { body: r.body, createdAt: r.created_at, who };
 };

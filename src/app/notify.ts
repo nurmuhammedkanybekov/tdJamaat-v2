@@ -86,7 +86,7 @@ export const useNotifier = () => {
             if (!row?.room || !me || row.user_id === me) return;
             const reading = window.location.hash === `#/chat/${row.room}` && document.visibilityState === 'visible';
             if (reading) return;
-            const who = row.author_role === 'admin2' && row.author_name ? personName(row.author_name) : row.author_role === 'admin' || row.author_role === 'admin2' ? t('Админ') : row.author_role === 'inspector' ? 'ICL' : personName(row.author_name) || row.house_name || '';
+            const who = row.author_role === 'admin2' && row.author_name ? personName(row.author_name) : row.author_role === 'admin' || row.author_role === 'admin2' ? t('Админ') : row.author_role === 'inspector' ? 'icl' : personName(row.author_name) || row.house_name || '';
             const room = names.get(row.room) ?? (row.room === 'staff' ? t('Капитандар') : t('Жамааттын чаты'));
             setBadge(badge + 1);
             show(room, `${who ? `${who}: ` : ''}${row.body ?? ''}`.slice(0, 160), `/#/chat/${row.room}`, `room-${row.room}`);

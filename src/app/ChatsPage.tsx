@@ -1,6 +1,6 @@
 // #/chat — the conversations open to whoever is here:
-//   #/chat/all   — Жамааттын сөзү: every member, captain, ICL and the admin;
-//   #/chat/staff — Капитандар: the captains, ICL and the admin;
+//   #/chat/all   — Жамааттын сөзү: every member, captain, icl and the admin;
+//   #/chat/staff — Капитандар: the captains, icl and the admin;
 // and each house's own conversation (Үйдүн сөзү, under Үйүм).
 // The database says who wrote what (supabase/jamaat-chat-2026-11.sql).
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -45,8 +45,8 @@ const whenShort = (iso: string) => {
 const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 const AUDIENCE: Record<Audience, () => string> = {
-    all: () => t('Бүт жамаат: мүчөлөр, капитандар, ICL жана админ.'),
-    staff: () => t('Капитандар, ICL жана админ гана көрөт. Мүчөлөр көрбөйт.'),
+    all: () => t('Бүт жамаат: мүчөлөр, капитандар, icl жана админ.'),
+    staff: () => t('Капитандар, icl жана админ гана көрөт. Мүчөлөр көрбөйт.'),
     custom: () => t('Тандалган адамдар гана көрөт.')
 };
 
@@ -58,11 +58,11 @@ const useAccess = () => {
     return { staff, member, all: staff || member, role: ctx.signedIn ? ctx.role : 'member', isAdmin: ctx.signedIn && ctx.role === 'admin' };
 };
 
-/** How an author is shown: the admin and ICL have their own seals. */
+/** How an author is shown: the admin and icl have their own seals. */
 const authorOf = (m: RoomMessage): { name: string; tag: string; seal: 'admin' | 'cl' | null } => {
     if (m.authorRole === 'admin2' && m.authorName) return { name: m.authorName, tag: t('жамааттын админи'), seal: 'admin' };
     if (m.authorRole === 'admin' || m.authorRole === 'admin2') return { name: t('Админ'), tag: t('жамааттын админи'), seal: 'admin' };
-    if (m.authorRole === 'inspector') return { name: 'ICL', tag: t('Тазалык'), seal: 'cl' };
+    if (m.authorRole === 'inspector') return { name: 'icl', tag: t('Тазалык'), seal: 'cl' };
     if (m.authorRole === 'leader') return { name: m.authorName ?? t('{0} капитаны', m.houseName ?? ''), tag: `${t('капитан')}${m.houseName ? ` · ${m.houseName}` : ''}`, seal: null };
     return { name: m.authorName ?? t('Мүчө'), tag: m.houseName ?? '', seal: null };
 };
@@ -70,7 +70,7 @@ const authorOf = (m: RoomMessage): { name: string; tag: string; seal: 'admin' | 
 const Seal: React.FC<{ kind: 'admin' | 'cl' }> = ({ kind }) => (
     kind === 'admin'
         ? <span className="chat-admin-seal" aria-hidden="true"><Mark size={20} /></span>
-        : <span className="chat-cl-seal" aria-hidden="true">ICL</span>
+        : <span className="chat-cl-seal" aria-hidden="true">icl</span>
 );
 
 export const ChatsPage: React.FC<{ arg?: string | null; sub?: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg, sub, theme, onToggleTheme }) => {
@@ -114,7 +114,7 @@ const ChatList: React.FC<{ rooms: ChatRoom[]; onChanged: () => void }> = ({ room
         if (self) fetchHouseLast(self.houseId).then(l => { if (l) setLast(x => ({ ...x, 'house:': l })); }).catch(() => undefined);
     }, [rooms, self]);
     const rows: Array<{ key: string; to: string; title: string; sub: string; icon: React.ReactNode; tag: string; room?: ChatRoom }> = [
-        ...rooms.map(r => ({ key: r.id, to: `#/chat/${r.id}`, title: r.name, sub: r.about || (r.audience === 'staff' ? t('Капитандар, ICL жана админ') : r.audience === 'custom' ? t('Тандалган адамдар') : t('Бүт жамаат бир жерде')), icon: r.audience === 'staff' ? <Shield className="w-5 h-5" strokeWidth={1.5} /> : r.audience === 'custom' ? <MessagesSquare className="w-5 h-5" strokeWidth={1.5} /> : <Users className="w-5 h-5" strokeWidth={1.5} />, tag: r.audience === 'staff' ? t('Капитандарга') : r.audience === 'custom' ? t('Топ') : t('Баарына'), room: r })),
+        ...rooms.map(r => ({ key: r.id, to: `#/chat/${r.id}`, title: r.name, sub: r.about || (r.audience === 'staff' ? t('Капитандар, icl жана админ') : r.audience === 'custom' ? t('Тандалган адамдар') : t('Бүт жамаат бир жерде')), icon: r.audience === 'staff' ? <Shield className="w-5 h-5" strokeWidth={1.5} /> : r.audience === 'custom' ? <MessagesSquare className="w-5 h-5" strokeWidth={1.5} /> : <Users className="w-5 h-5" strokeWidth={1.5} />, tag: r.audience === 'staff' ? t('Капитандарга') : r.audience === 'custom' ? t('Топ') : t('Баарына'), room: r })),
         ...(self ? [{ key: 'house:', to: '#/house/chat', title: t('Үйдүн чаты'), sub: self.houseName, icon: <MessageCircle className="w-5 h-5" strokeWidth={1.5} />, tag: t('Үйгө') }] : []),
         // The admin: every house's chat right here, one tap each (written as «Админ»).
         ...(access.isAdmin ? houses.map(h => ({ key: `house:${h.id}`, to: `#/house/chat/${h.id}`, title: h.name, sub: t('Үйдүн чаты'), icon: <MessageCircle className="w-5 h-5" strokeWidth={1.5} />, tag: t('Үй') })) : [])
@@ -192,7 +192,7 @@ const RoomEditor: React.FC<{ room?: ChatRoom; onDone: () => void }> = ({ room, o
             <input value={about} onChange={e => setAbout(e.target.value)} maxLength={200} placeholder={t('Кыскача: эмне жөнүндө (милдеттүү эмес)')} aria-label={t('Кыскача')} className="room-editor-input text-[0.95rem]" />
             <div className="chip-row mt-3" role="radiogroup" aria-label={t('Ким көрөт')}>
                 {(['all', 'staff'] as const).map(a => (
-                    <button key={a} role="radio" aria-checked={audience === a} disabled={fixed} onClick={() => setAudience(a)} className={`chip ${audience === a ? 'is-active' : ''}`} style={{ marginRight: '1.4rem' }}>{a === 'all' ? t('Бүт жамаат') : t('Капитандар, ICL, админ')}</button>
+                    <button key={a} role="radio" aria-checked={audience === a} disabled={fixed} onClick={() => setAudience(a)} className={`chip ${audience === a ? 'is-active' : ''}`} style={{ marginRight: '1.4rem' }}>{a === 'all' ? t('Бүт жамаат') : t('Капитандар, icl, админ')}</button>
                 ))}
             </div>
             {error && <p className="text-[0.82rem] mt-2" style={{ color: 'var(--danger)' }}>{error}</p>}

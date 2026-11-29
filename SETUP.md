@@ -104,15 +104,15 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
 
 21. `supabase/jamaat-chat-2026-11.sql` — two more conversations (menu →
     **Баарлашуу**, `#/chat`): **Жамааттын сөзү** for everyone (members signed
-    in with Google, captains, ICL, the admin) and **Капитандар** for the
-    captains, ICL and the admin only. The admin opens more chats, renames or
+    in with Google, captains, icl, the admin) and **Капитандар** for the
+    captains, icl and the admin only. The admin opens more chats, renames or
     closes them (Баарлашуу → "Жаңы сөз", the pencil on a chat). The database
     sets who wrote each message. Needs 14 and 16. Safe to re-run (also over
     the earlier version of this file).
-22. `supabase/cl-account-2026-11.sql` — the **ICL** login (the Тазалык
+22. `supabase/cl-account-2026-11.sql` — the **icl** login (the Тазалык
     inspector). First create the user in Authentication → Users → Add user
-    (`inspector@tdjamaat.internal`, the ICL password, Auto Confirm), then run
-    this file. ICL signs in with the "ICL" tab and the password only.
+    (`inspector@tdjamaat.internal`, the icl password, Auto Confirm), then run
+    this file. icl signs in with the "icl" tab and the password only.
 
 23. `supabase/jamaat-view-2026-11.sql` — members see the whole jamaat
     (`#/jamaat`): the season together, the week's pulse, the race of the
@@ -137,7 +137,7 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     accounts can use it, so a sign-up with an email address and password gets
     nothing. A guest (not tied to a person of a house) can delete their own
     account from Меню → Менин барагым; a member's account is removed by the
-    admin only, and captain, ICL and admin logins can't be deleted here. Needs 4b and the members
+    admin only, and captain, icl and admin logins can't be deleted here. Needs 4b and the members
     file. Safe to re-run.
 27. `supabase/polls-dm-2026-11.sql` — polls and private messages. In any
     jamaat chat the chart button makes a poll (2–8 answers, one or several
@@ -169,11 +169,11 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     in the jamaat's and the captains' chats and posts Жамааттан кабар, and
     changes nothing else (no results, accounts, seasons or settings; house
     chats stay the houses' own). Safe to re-run.
-31. `supabase/inspector-google-2026-12.sql` — the **ICL (Тазалык
+31. `supabase/inspector-google-2026-12.sql` — the **icl (Тазалык
     inspector) with Google**. After running the file, add his address in
     the SQL Editor (not in any file, the repository is public):
     `insert into inspector_emails (email) values ('his.address@gmail.com');`
-    then he signs in with Google and lands straight on the ICL screen. To
+    then he signs in with Google and lands straight on the icl screen. To
     hand it to someone else, delete the old address and insert the new one.
     The `inspector@tdjamaat.internal` password account keeps working. Needs
     the Тазалык file first. Safe to re-run.

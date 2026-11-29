@@ -12,7 +12,7 @@
 --    one-choice poll a new vote replaces the old one. The author or the
 --    admin can close it.
 -- 2. PRIVATE MESSAGES between two accounts, text only. Everyone in the
---    jamaat who has an account (members tied to a person, captains, ICL, the
+--    jamaat who has an account (members tied to a person, captains, icl, the
 --    admin) can find and write to everyone else in it. Only the two people
 --    see a conversation (not the admin). A guest's personal Google account
 --    has no private messages.
@@ -92,7 +92,7 @@ language sql stable security definer set search_path = public, auth as $$
      where a.user_id is not null and coalesce(m.active, true)
     union all
     select u.id,
-           case u.raw_app_meta_data ->> 'role' when 'admin' then 'Админ' when 'inspector' then 'ICL' else 'Капитан' end,
+           case u.raw_app_meta_data ->> 'role' when 'admin' then 'Админ' when 'inspector' then 'icl' else 'Капитан' end,
            hs.name, u.raw_app_meta_data ->> 'role', hs.id
       from auth.users u left join houses hs on hs.id = nullif(u.raw_app_meta_data ->> 'house_id', '')::uuid
      where u.raw_app_meta_data ->> 'role' in ('admin', 'leader', 'inspector')

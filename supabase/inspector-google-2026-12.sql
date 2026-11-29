@@ -1,10 +1,10 @@
--- tdJamaat: the Тазалык inspector (ICL) signs in with Google.
+-- tdJamaat: the Тазалык inspector (icl) signs in with Google.
 --
 -- Run once in the Supabase SQL Editor, after update-2026-12.sql. Then add
 -- his address here in the SQL Editor (never in a file: the repository is
 -- public):
 --   insert into inspector_emails (email) values ('his.address@gmail.com');
--- Whoever signs in with Google using an address on the list is the ICL at
+-- Whoever signs in with Google using an address on the list is the icl at
 -- once: the same screen as the inspector's password account (rating every
 -- house's Тазалык, the chats), nothing more. To hand it to someone else:
 -- delete the old address, insert the new one. The inspector@tdjamaat.internal
@@ -40,6 +40,6 @@ update auth.users u set raw_app_meta_data = coalesce(u.raw_app_meta_data, '{}'::
 select email, raw_app_meta_data ->> 'role' as role
 from auth.users where raw_app_meta_data ->> 'role' = 'inspector' or email = 'inspector@tdjamaat.internal';
 
--- The inspector is called ICL now: the two standing chats say so too.
-update chat_rooms set about = replace(about, 'CL жана', 'ICL жана')
- where id in ('all', 'staff') and about like '%, CL жана%';
+-- The inspector is called icl now: the two standing chats say so too.
+update chat_rooms set about = regexp_replace(about, '\m(I?CL)\M', 'icl', 'g')
+ where id in ('all', 'staff') and about ~ '\m(I?CL)\M';

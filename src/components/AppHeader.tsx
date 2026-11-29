@@ -98,7 +98,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             { key: 'share', icon: Share2, label: t('Жыйынтыкты бөлүшүү'), sub: t('WhatsApp, Telegram үчүн сүрөт'), onClick: onShare },
             { key: 'formula', icon: Info, label: t('Упай формуласы'), sub: t('Упай кантип эсептелет'), onClick: onFormula },
             { key: 'screen', icon: Monitor, label: screen ? t('Чоң экран: өчүрүү') : t('Чоң экран (жыйын үчүн)'), sub: t('Проектор жана телевизор үчүн'), onClick: onToggleScreen },
-            ...(!authUser ? [{ key: 'login', icon: LogIn, label: t('Кирүү'), sub: t('Капитан, ICL же админ'), onClick: onLogin }] : [])
+            ...(!authUser ? [{ key: 'login', icon: LogIn, label: t('Кирүү'), sub: t('Капитан, icl же админ'), onClick: onLogin }] : [])
         ]
     };
     void onLogout; void onInstall; void installMode; void onPrayer; void who;

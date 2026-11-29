@@ -7,11 +7,11 @@
 --
 -- 1. ЖАМААТТЫН СӨЗҮ ('all'): one conversation for the whole jamaat. Every
 --    member who signed in with Google (and is linked to a person), every
---    captain, ICL (the Тазалык inspector) and the admin read and write in it.
--- 2. КАПИТАНДАР ('staff'): the captains, ICL and the admin only. Members do
+--    captain, icl (the Тазалык inspector) and the admin read and write in it.
+-- 2. КАПИТАНДАР ('staff'): the captains, icl and the admin only. Members do
 --    not see it.
 -- 3. The admin opens more conversations, renames them or closes them
---    (chat_rooms). Each one is for everyone or for the captains, ICL and the
+--    (chat_rooms). Each one is for everyone or for the captains, icl and the
 --    admin only. The first two cannot be removed, only renamed.
 --
 -- Who wrote a message is set by the database, not by the phone: the role,
@@ -19,7 +19,7 @@
 -- they chose, or none), the house, and the names as they were then (a member
 -- can read only their own house's people, so the names travel with the
 -- message). A message can be removed by its author and by the admin.
--- "Аамин" belongs to an account, so the admin, captains and ICL can say it too.
+-- "Аамин" belongs to an account, so the admin, captains and icl can say it too.
 -- ============================================================================
 
 -- The conversations. Who may be in one: 'all' (everyone) or 'staff'.
@@ -32,8 +32,8 @@ create table if not exists chat_rooms (
   created_at timestamptz not null default now()
 );
 insert into chat_rooms (id, name, about, audience, sort) values
-  ('all', 'Жамааттын чаты', 'Бүт жамаат: мүчөлөр, капитандар, ICL жана админ.', 'all', 0),
-  ('staff', 'Капитандар', 'Капитандар, ICL жана админ гана көрөт.', 'staff', 1)
+  ('all', 'Жамааттын чаты', 'Бүт жамаат: мүчөлөр, капитандар, icl жана админ.', 'all', 0),
+  ('staff', 'Капитандар', 'Капитандар, icl жана админ гана көрөт.', 'staff', 1)
 on conflict (id) do nothing;
 
 create table if not exists jamaat_messages (
