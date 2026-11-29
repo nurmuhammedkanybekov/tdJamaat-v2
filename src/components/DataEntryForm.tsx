@@ -36,7 +36,7 @@ import { NumberInput } from './NumberInput';
 import { AppNumbersBar } from './AppNumbers';
 import { APP_METRICS } from '../services/memberService';
 import type { AppNumbers } from '../services/memberService';
-import { requireActiveSession } from '../services/authService';
+import { requireActiveSession, isAdminRole } from '../services/authService';
 import type { AuthUser } from '../services/authService';
 import { t } from '../i18n';
 import { cardLabel, cardName, metricLabel, metricName } from '../utils/metrics';
@@ -116,7 +116,7 @@ const GoalHintLine: React.FC<{ actual: MetricValues; target: MetricValues }> = (
 
 export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultWeekNumber, initialHouseId, onClose, onSuccess, onWeeksChanged, lockedWeeks = [], data }) => {
     useModal(onClose);
-    const isAdmin = authUser.role === 'admin';
+    const isAdmin = isAdminRole(authUser.role);
     const [houses, setHouses] = useState<House[]>([]);
     const [selectedHouseId, setSelectedHouseId] = useState<string>(authUser.houseId ?? initialHouseId ?? '');
     const [weekNumbers, setWeekNumbers] = useState<number[]>([]);
@@ -558,7 +558,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                         )}
                                     </div>
                                 </div>
-                                {authUser.role === 'admin' && (
+                                {isAdminRole(authUser.role) && (
                                     <div>
                                         <label className="block mb-1.5" style={fieldLabel}>{t('Үй')}</label>
                                         <select

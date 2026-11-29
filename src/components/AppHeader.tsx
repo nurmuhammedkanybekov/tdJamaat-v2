@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { isAdminRole } from '../services/authService';
 import { BookOpenCheck, KeyRound, ChevronLeft, SunMedium, ChevronRight, Sparkles, Columns2, History, Info, Lock, LogIn, Monitor, Moon, PenLine, Play, Settings2, Share2, Sun
 } from 'lucide-react';
 import type { AuthUser } from '../services/authService';
@@ -68,9 +69,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     authUser, houseName, theme, onToggleTheme, screen, onToggleScreen, onLogin, onLogout, onDataEntry, onFormula, onAdmin, onHistory, onTazalyk, onJattoo, onAccounts, onShare, onPrayer, onCompare,
     installMode, onInstall, week, monument, onStory, seasonLabel, kicker, seasonName, season
 }) => {
-    const isAdmin = authUser?.role === 'admin';
+    const isAdmin = isAdminRole(authUser?.role);
     // The Imam sees everything and enters nothing: no forms, no account tools.
-    const canWrite = !!authUser && authUser.role !== 'admin2';
+    const canWrite = !!authUser;
     const who = isAdmin ? t('Админ') : houseName ? t('{0} үйүнүн капитаны', houseName) : t('Капитан');
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
     const now = useNow();

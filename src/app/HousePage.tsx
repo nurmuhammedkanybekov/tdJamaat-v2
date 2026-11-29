@@ -2,6 +2,7 @@
 // people of the house in this week's order (own row marked), Тазалык and
 // Жаттоо — and the member's own photo, which they set themselves. The
 // database gives a member nothing about other houses.
+import { isAdminRole } from '../services/authService';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { DataFile } from '../types';
 import type { Self } from './self';
@@ -160,7 +161,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     const ctx = useContext(AppContext);
     const { self, canChoose, choose } = useSelf();
     const { data, failed, reload } = useMemberData();
-    const adminView = ctx.signedIn && ctx.role === 'admin';
+    const adminView = ctx.signedIn && isAdminRole(ctx.role);
     // The admin looks at a house as the admin (no "me" in it).
     const adminHouse = adminView && arg === 'h' && sub ? data?.weeks[data.weeks.length - 1]?.teams.find(tm => tm.id === sub) : undefined;
     const link: Self | null = adminHouse ? { memberId: '', name: t('Админ'), houseId: adminHouse.id, houseName: adminHouse.name, via: 'staff' } : self;
@@ -201,7 +202,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
         );
     }
 
-    const isAdmin = ctx.signedIn && ctx.role === 'admin';
+    const isAdmin = ctx.signedIn && isAdminRole(ctx.role);
     if (isAdmin) {
         // The admin: #/house — every house; #/house/h/<id> — one house;
         // #/house/chat/<id> — its conversation, written as "Админ".
@@ -218,7 +219,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     }
     if (link && arg === 'me' && !adminView) return <MyResults link={link} theme={theme} onToggleTheme={onToggleTheme} />;
     if (link && arg === 'chat' && !adminView) {
-        return <HouseChat self={link} canModerate={ctx.role === 'admin' || (ctx.role === 'leader' && ctx.houseId === link.houseId)} theme={theme} onToggleTheme={onToggleTheme} />;
+        return <HouseChat self={link} canModerate={isAdminRole(ctx.role) || (ctx.role === 'leader' && ctx.houseId === link.houseId)} theme={theme} onToggleTheme={onToggleTheme} />;
     }
 
     if (!link && canChoose) {
@@ -309,7 +310,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                                 <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
                             </button>
                         )}
-                        <GoalBanner houseId={link.houseId} week={latest?.week.globalWeek ?? null} canEdit={ctx.role === 'admin' || (ctx.role === 'leader' && ctx.houseId === link.houseId)} />
+                        <GoalBanner houseId={link.houseId} week={latest?.week.globalWeek ?? null} canEdit={isAdminRole(ctx.role) || (ctx.role === 'leader' && ctx.houseId === link.houseId)} />
 
                         <Section eyebrow={t('Үйдүн адамдары')}>
                             <ol>

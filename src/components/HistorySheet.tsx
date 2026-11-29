@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { isAdminRole } from '../services/authService';
 import { AlertCircle, ArrowRight, Loader2, PlusCircle, ShieldCheck, Home, Pencil } from 'lucide-react';
 import type { DataFile, MetricValues, MiniCard } from '../types';
 import type { AuthUser } from '../services/authService';
@@ -53,7 +54,7 @@ const timeLabel = (iso: string) => {
 };
 
 export const HistorySheet: React.FC<HistorySheetProps> = ({ authUser, data, onClose }) => {
-    const isAdmin = authUser.role === 'admin';
+    const isAdmin = isAdminRole(authUser.role);
     const [entries, setEntries] = useState<AuditEntry[] | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [houseFilter, setHouseFilter] = useState<string>('all');
@@ -117,7 +118,7 @@ export const HistorySheet: React.FC<HistorySheetProps> = ({ authUser, data, onCl
                                     const wasExcused = e.oldData?.excused === true, isExcused = e.newData?.excused === true;
                                     const excusedChange = e.tableName === 'weekly_metrics' && wasExcused !== isExcused ? (isExcused ? 'on' : 'off') : null;
                                     const subject = e.tableName === 'weekly_metrics' ? memberName.get(e.memberId ?? '') ?? t('Белгисиз мүчө') : e.tableName === 'house_tazalyk' ? t('Тазалык') : t('Мини-карта');
-                                    const actorIsAdmin = e.actorRole === 'admin';
+                                    const actorIsAdmin = isAdminRole(e.actorRole);
                                     const actor = actorIsAdmin ? t('Админ') : e.actorRole === 'inspector' ? t('Тазалык текшерүүчү') : e.actorHouseId ? houseName.get(e.actorHouseId) ?? t('Капитан') : t('База');
                                     return (
                                         <li key={e.id} className="px-4 py-3" style={{ borderTop: i ? '1px solid var(--border)' : undefined }}>

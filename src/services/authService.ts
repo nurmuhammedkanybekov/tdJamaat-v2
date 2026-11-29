@@ -12,6 +12,9 @@ const EMAIL_DOMAIN = 'tdjamaat.internal';
 
 export type SessionRole = 'admin' | 'leader' | 'inspector' | 'admin2';
 
+/** Either admin account: the main one, or the second (the jamaat's main person), who has everything too. */
+export const isAdminRole = (role: string | null | undefined): boolean => role === 'admin' || role === 'admin2';
+
 export interface AuthUser {
     role: SessionRole;
     houseId: string | null;

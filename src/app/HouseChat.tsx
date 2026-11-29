@@ -1,6 +1,7 @@
 // Үйдүн сөзү — the house's own conversation. Only the people of the house,
 // its captain and the admin can read it (supabase/house-chat-2026-11.sql).
 // Messages arrive at once; a message can be answered with "Аамин".
+import { isAdminRole } from '../services/authService';
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Loader2 } from 'lucide-react';
 import { Acts, ComposerBar, EditedMark, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
@@ -49,7 +50,7 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
     // The admin's account speaks as "Админ", its own voice, not as the person
     // the admin is on the site (the database marks every admin message).
     const ctx = useContext(AppContext);
-    const asAdmin = ctx.signedIn && ctx.role === 'admin';
+    const asAdmin = ctx.signedIn && isAdminRole(ctx.role);
     const week = data?.weeks.length ? data.weeks[data.weeks.length - 1].globalWeek : null;
     const [messages, setMessages] = useState<ChatMessage[] | null | undefined>(undefined);
     const [text, setText] = useState('');

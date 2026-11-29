@@ -1,4 +1,5 @@
 // The everyday pages, each arriving on demand.
+import { isAdminRole } from '../services/authService';
 import React, { Suspense, lazy, useEffect } from 'react';
 import type { Theme } from '../theme';
 import { withReload } from '../lazyLoad';
@@ -73,7 +74,7 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
     return (
         <AppContext.Provider value={{ ...ctx, member }}>
             <StaffSync />
-            {ctx.signedIn && ctx.role === 'admin' && <AdminIsAdmin />}
+            {ctx.signedIn && isAdminRole(ctx.role) && <AdminIsAdmin />}
             {ctx.signedIn && ctx.role === 'leader' && ctx.houseId && <CaptainIsSelf houseId={ctx.houseId} />}
             <Suspense fallback={<Waiting />}>
                 {route.page === 'quran' ? <QuranPage arg={route.arg} sub={route.sub} {...props} />

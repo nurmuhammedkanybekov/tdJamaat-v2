@@ -4,6 +4,7 @@
 // the plan, every metric with how far it went, the season's path, and the
 // person's own awards with the next ones in reach. Computed from the member's
 // own house only (the database gives them nothing else).
+import { isAdminRole } from '../services/authService';
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, ChevronDown, ChevronLeft, ChevronRight, Loader2, Share2 } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -356,7 +357,7 @@ const Awards: React.FC<{ memberId: string; awards: ReturnType<typeof computeAwar
 const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; memberId: string; onChanged: () => void }> = ({ data, memberId, onChanged }) => {
     const ctx = useContext(AppContext);
     // The captain and the admin correct any note; a member, theirs until it is heard.
-    const staff = !!ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'leader');
+    const staff = !!ctx.signedIn && (isAdminRole(ctx.role) || ctx.role === 'leader');
     if (!data.jattoo) return null;
     const has = data.jattoo.records.some(r => r.memberId === memberId);
     return (

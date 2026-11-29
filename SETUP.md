@@ -180,6 +180,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
 32. `supabase/edits-2026-12.sql` — a member can correct their own
     memorization note (ayahs, amount, day) until a captain has heard it.
     After that only the captain or the admin changes it. Safe to re-run.
+33. `supabase/admin2-full-2026-12.sql` — the **second admin gets
+    everything** the admin has (results, weeks, accounts, seasons,
+    settings, every chat), under his own name. Safe to re-run.
 
 Notifications: in Үйдүн чаты or Жамааттан кабар, "Билдирмелерди
 күйгүзүү". They arrive while the app is open or in the background (not

@@ -18,7 +18,7 @@ import { useMyPhoto } from './myPhoto';
 import { useDmUnread } from './dmUnread';
 import { go } from './route';
 import { signOutMember } from '../services/memberService';
-import { signOut } from '../services/authService';
+import { signOut, isAdminRole } from '../services/authService';
 import { saveDisplayName, useDisplayName } from '../services/displayName';
 
 const ROLE_NAME: Record<string, () => string> = {
@@ -123,7 +123,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: t('Апта, үйлөр жана сезондун жыйынтыгы'), to: '#/overview' }] : []),
                 ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдү баалоо'), to: '#/overview' }] : []),
                 ...(role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамааттын жыйынтыгы'), sub: t('Үйлөрдүн жарышы жана бирге окулган Куран'), to: '#/jamaat' }] : []),
-                ...(role === 'admin' ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үй жана анын чаты'), to: '#/house' }] : []),
+                ...(isAdminRole(role) ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үй жана анын чаты'), to: '#/house' }] : []),
                 { key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: unread > 0 ? t('{0} жаңы жеке кат', unread) : t('Жамааттын, капитандардын жана үйдүн чаты'), to: '#/chat', badge: unread }
             ]
         }] : [])
@@ -134,7 +134,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         ...(tools ? tools.items : []),
         { key: 'install', icon: Download, label: t('Колдонмону орнотуу'), sub: '', to: '#/install' },
         { key: 'help', icon: CircleHelp, label: t('Кантип колдонуу керек'), sub: '', to: '#/help' },
-        ...(role === 'admin' ? [{ key: 'check', icon: Settings2, label: t('Кирүүнү текшерүү'), sub: '', to: '#/kiruu' }] : [])
+        ...(isAdminRole(role) ? [{ key: 'check', icon: Settings2, label: t('Кирүүнү текшерүү'), sub: '', to: '#/kiruu' }] : [])
     ];
     const act = (it: Item) => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); };
 

@@ -3,6 +3,7 @@
 //   #/chat/staff — Капитандар: the captains, icl and the admin;
 // and each house's own conversation (Үйдүн сөзү, under Үйүм).
 // The database says who wrote what (supabase/jamaat-chat-2026-11.sql).
+import { isAdminRole } from '../services/authService';
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, MessageCircle, MessagesSquare, Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -53,9 +54,9 @@ const AUDIENCE: Record<Audience, () => string> = {
 /** Who may be here: everyone signed in and linked may read 'all'; the staff also 'staff'. */
 const useAccess = () => {
     const ctx = useContext(AppContext);
-    const staff = ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'leader' || ctx.role === 'inspector' || ctx.role === 'admin2');
+    const staff = ctx.signedIn && (isAdminRole(ctx.role) || ctx.role === 'leader' || ctx.role === 'inspector' || ctx.role === 'admin2');
     const member = !ctx.signedIn && ctx.member?.status === 'linked';
-    return { staff, member, all: staff || member, role: ctx.signedIn ? ctx.role : 'member', isAdmin: ctx.signedIn && ctx.role === 'admin' };
+    return { staff, member, all: staff || member, role: ctx.signedIn ? ctx.role : 'member', isAdmin: ctx.signedIn && isAdminRole(ctx.role) };
 };
 
 /** How an author is shown: the admin and icl have their own seals. */

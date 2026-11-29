@@ -2,6 +2,7 @@
 // together this season, the week's pulse, the race of the houses. Captains
 // and the admin see it from the results; a member gets it from
 // jamaat_rows() (other houses without names — supabase/jamaat-view-2026-11.sql).
+import { isAdminRole } from '../services/authService';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import type { Theme } from '../theme';
 import type { DataFile } from '../types';
@@ -19,7 +20,7 @@ import { defaultSeasonId, seasonView } from '../utils/seasons';
 export const JamaatPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const ctx = useContext(AppContext);
     const { self } = useSelf();
-    const staff = ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'leader' || ctx.role === 'admin2');
+    const staff = ctx.signedIn && (isAdminRole(ctx.role) || ctx.role === 'leader' || ctx.role === 'admin2');
     const member = !ctx.signedIn && ctx.member?.status === 'linked';
     const full = useMemberData();
     const [mine, setMine] = useState<DataFile | null | undefined>(undefined);

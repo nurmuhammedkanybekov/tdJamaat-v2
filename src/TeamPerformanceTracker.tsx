@@ -4,7 +4,7 @@
 // (hooks/useHashRoute), the theme, the keyboard, and every modal. Each view
 // computes its own layout (src/components/views/*).
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { signOut } from './services/authService';
+import { signOut, isAdminRole } from './services/authService';
 import { useInstallPrompt, useUpdateAvailable } from './pwa';
 import { buildInsights, weekComplete, weekOf } from './utils/insights';
 import { computeAwards } from './utils/badges';
@@ -196,11 +196,11 @@ const TeamPerformanceTracker: React.FC = () => {
                     action={
                         <div className="flex flex-wrap gap-2 justify-center">
                             {previous && <button className="btn btn-ghost" onClick={() => chooseSeason(previous.id)}>{t('Сезон {0}', previous.name)}</button>}
-                            {authUser?.role === 'admin' && <button className="btn btn-primary" onClick={() => setModal('admin')}>{t('Админ панели')}</button>}
+                            {isAdminRole(authUser?.role) && <button className="btn btn-primary" onClick={() => setModal('admin')}>{t('Админ панели')}</button>}
                         </div>
                     }
                 />
-                {modal === 'admin' && authUser?.role === 'admin' && <Suspense fallback={null}><AdminPanel data={allData} onClose={() => setModal(null)} onChanged={() => loadData(true)} /></Suspense>}
+                {modal === 'admin' && isAdminRole(authUser?.role) && <Suspense fallback={null}><AdminPanel data={allData} onClose={() => setModal(null)} onChanged={() => loadData(true)} /></Suspense>}
             </div>
         );
     }
@@ -253,7 +253,7 @@ const TeamPerformanceTracker: React.FC = () => {
 
     // The desk: a captain's own house this week, or (admin) who is still missing.
     const ownDesk = authUser.role === 'leader' && authUser.houseId ? houseDesk(data, insights, authUser.houseId, weekIndex) : null;
-    const desk = authUser.role === 'admin'
+    const desk = isAdminRole(authUser.role)
         ? <AdminDeskPanel desk={adminDesk(currentWeekData, insights, weekIndex)} onEnterFor={houseId => openEntry(houseId, currentWeekData.globalWeek)} onAdmin={() => setModal('admin')} />
         : ownDesk && (
             <CaptainDesk
@@ -319,7 +319,7 @@ const TeamPerformanceTracker: React.FC = () => {
                             weekIndex={weekIndex}
                             insights={insights}
                             initialHouseId={authUser?.houseId ?? null}
-                            canEditHouse={houseId => authUser?.role === 'admin' || (!!authUser && authUser.houseId === houseId)}
+                            canEditHouse={houseId => isAdminRole(authUser?.role) || (!!authUser && authUser.houseId === houseId)}
                             onEditHouse={houseId => openEntry(houseId)}
                             onOpenProfile={openProfile}
                         />
@@ -380,24 +380,24 @@ const TeamPerformanceTracker: React.FC = () => {
             {modal === 'prayer' && <Suspense fallback={null}><PrayerSheet onClose={() => setModal(null)} /></Suspense>}
             {modal === 'accounts' && authUser && allData && (
                 <Suspense fallback={null}>
-                    <MemberAccountsSheet data={allData} houseId={authUser.role === 'admin' ? null : authUser.houseId} onClose={() => setModal(null)} />
+                    <MemberAccountsSheet data={allData} houseId={isAdminRole(authUser.role) ? null : authUser.houseId} onClose={() => setModal(null)} />
                 </Suspense>
             )}
             {modal === 'plans' && authUser && allData && (
                 <Suspense fallback={null}>
-                    <PlansBoard data={allData} houseId={authUser.role === 'admin' ? null : authUser.houseId} onChanged={() => loadData(true)} onRecord={() => setModal('jattoo')} onClose={() => setModal(null)} />
+                    <PlansBoard data={allData} houseId={isAdminRole(authUser.role) ? null : authUser.houseId} onChanged={() => loadData(true)} onRecord={() => setModal('jattoo')} onClose={() => setModal(null)} />
                 </Suspense>
             )}
             {modal === 'jattoo' && authUser && allData && (
                 <Suspense fallback={null}>
-                    <JattooSheet data={allData} houseId={authUser.role === 'admin' ? null : authUser.houseId} onChanged={() => loadData(true)} onClose={() => setModal(null)} />
+                    <JattooSheet data={allData} houseId={isAdminRole(authUser.role) ? null : authUser.houseId} onChanged={() => loadData(true)} onClose={() => setModal(null)} />
                 </Suspense>
             )}
             {modal === 'tazalyk' && authUser && (
                 <Suspense fallback={null}>
                     <Sheet title={t('Тазалык')} onClose={() => setModal(null)} width="42rem">
                         <div className="px-5 sm:px-7 py-5">
-                            <TazalykPanel houseIds={authUser.role === 'admin' ? undefined : authUser.houseId ? [authUser.houseId] : []} canEdit isAdmin={authUser.role === 'admin'} onSaved={() => loadData(true)} />
+                            <TazalykPanel houseIds={isAdminRole(authUser.role) ? undefined : authUser.houseId ? [authUser.houseId] : []} canEdit isAdmin={isAdminRole(authUser.role)} onSaved={() => loadData(true)} />
                         </div>
                     </Sheet>
                 </Suspense>
@@ -405,7 +405,7 @@ const TeamPerformanceTracker: React.FC = () => {
             {modal === 'compare' && <Suspense fallback={null}><CompareSheet data={data} insights={insights} awards={awards} weekIndex={weekIndex} init={compareInit} onClose={() => setModal(null)} /></Suspense>}
             {modal === 'history' && authUser && <Suspense fallback={null}><HistorySheet authUser={authUser} data={allData} onClose={() => setModal(null)} /></Suspense>}
             <Suspense fallback={null}>
-            {modal === 'admin' && authUser?.role === 'admin' && (
+            {modal === 'admin' && isAdminRole(authUser?.role) && (
                 <AdminPanel data={allData} onClose={() => setModal(null)} onChanged={() => loadData(true)} />
             )}
             </Suspense>
