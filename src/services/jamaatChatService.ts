@@ -164,7 +164,8 @@ export const watchRoom = (room: Room, onChange: () => void): (() => void) => {
             .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_poll_votes' }, onChange)
             .subscribe();
     } catch { channel = null; }
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') onChange(); }, 8000);
+    // A safety net for a lost live update; the live channel does the real work.
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') onChange(); }, 15000);
     return () => { window.clearInterval(timer); if (channel) supabase.removeChannel(channel).catch(() => undefined); };
 };
 

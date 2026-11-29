@@ -5,7 +5,8 @@
 // The database says who wrote what (supabase/jamaat-chat-2026-11.sql).
 import { isAdminRole } from '../services/authService';
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, MessageCircle, MessagesSquare, Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, MessageCircle, MessagesSquare, Pencil, Plus, Search, Shield, Trash2, Users, X } from 'lucide-react';
+import { latinName } from '../utils/personName';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
 import { AppFrame, Waiting } from './AppFrame';
@@ -208,28 +209,62 @@ const RoomEditor: React.FC<{ room?: ChatRoom; onDone: () => void }> = ({ room, o
 };
 
 /** One shared conversation. */
+/** The rooms' messages as last seen, for an instant open (this visit only). */
+const roomCache = new Map<string, RoomMessage[]>();
+
 const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => void }> = ({ room: info, theme, onToggleTheme }) => {
     const staffPhotos = useStaffPhotos();
     const room = info.id;
     const access = useAccess();
     const { self } = useSelf();
     const [me, setMe] = useState<string | null>(null);
-    const [messages, setMessages] = useState<RoomMessage[] | null | undefined>(undefined);
+    // Opens at once on what was last seen here, then refreshes.
+    const [messages, setMessagesRaw] = useState<RoomMessage[] | null | undefined>(() => roomCache.get(info.id));
+    const setMessages = useCallback<typeof setMessagesRaw>(v => setMessagesRaw(prev => {
+        const next = typeof v === 'function' ? (v as (p: typeof prev) => typeof prev)(prev) : v;
+        if (next) roomCache.set(info.id, next.filter(m => m.id > 0));
+        return next;
+    }), [info.id]);
+    // Messages sent from here that the server has not shown back yet.
+    const outbox = useRef<RoomMessage[]>([]);
     const [text, setText] = useState('');
     const [sending, setSending] = useState(false);
     const [error, setError] = useState('');
     const [polling, setPolling] = useState(false);
+    const [finding, setFinding] = useState(false);
+    const [find, setFind] = useState('');
     const input = useRef<HTMLTextAreaElement>(null);
     const stick = useRef(true);
     useEffect(() => { myUserId().then(setMe).catch(() => undefined); }, []);
 
     // A refresh that fails keeps what is on screen; the next one tries again.
     const [limit, setLimit] = useState(80);
+    // Loads can overlap (a message, a reaction, the timer): only the newest
+    // one started may change the screen, so an older answer arriving late
+    // never takes messages away again.
+    const seq = useRef(0);
     const load = useCallback(() => {
-        fetchRoom(room, limit).then(m => { setMessages(prev => (m === null && prev ? prev : m)); markRoomSeen(room); }).catch(() => undefined);
-    }, [room, limit]);
+        const mine = ++seq.current;
+        fetchRoom(room, limit).then(m => {
+            if (mine !== seq.current) return;
+            setMessages(prev => {
+                if (m === null) return prev ?? null;
+                // What was sent from here stays on screen until the server has it too.
+                outbox.current = outbox.current.filter(o => !m.some(x => x.userId === o.userId && x.body === o.body && Math.abs(Date.parse(x.createdAt) - Date.parse(o.createdAt)) < 120000));
+                return [...m, ...outbox.current];
+            });
+            markRoomSeen(room);
+        }).catch(() => undefined);
+    }, [room, limit, setMessages]);
     const pending = useRef(0);
-    useEffect(() => { load(); return watchRoom(room, () => { if (!pending.current) load(); }); }, [load, room]);
+    useEffect(() => {
+        load();
+        // A burst of changes (a reaction storm, several messages) is one load.
+        let t: number | undefined;
+        const soon = () => { window.clearTimeout(t); t = window.setTimeout(() => { if (!pending.current) load(); }, 250); };
+        const stop = watchRoom(room, soon);
+        return () => { window.clearTimeout(t); stop(); };
+    }, [load, room]);
 
     // Follow the newest message unless the reader scrolled up; then a button
     // brings them back and counts what came meanwhile.
@@ -279,8 +314,16 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
         }
         setSending(true); setError('');
         // A captain signs as the person of their house they chose ("Мен").
-        try { await sendToRoom(room, clean, access.role === 'leader' && self?.via === 'staff' ? self.memberId : null, replying?.id ?? null); setText(''); setReplying(null); stick.current = true; load(); input.current?.focus(); }
-        catch (e) { const msg = (e as Error)?.message ?? ''; setError(/relation|does not exist|schema cache|row-level security/i.test(msg) ? t('Бул чат азырынча ачыла элек. Админ supabase/jamaat-chat-2026-11.sql файлын иштетиши керек.') : msg || t('Жөнөтүлгөн жок')); }
+        // On the screen at once; the server's copy replaces it when it comes.
+        const temp: RoomMessage = { id: -Date.now(), room, userId: me ?? '', authorRole: access.role ?? 'member', memberId: null, authorName: null, houseName: null, body: clean, createdAt: new Date().toISOString(), editedAt: null, replyTo: replying?.id ?? null, reactions: [], poll: null };
+        outbox.current = [...outbox.current, temp];
+        setMessages(cur => [...(cur ?? []), temp]);
+        setText(''); stick.current = true;
+        try { await sendToRoom(room, clean, access.role === 'leader' && self?.via === 'staff' ? self.memberId : null, replying?.id ?? null); setReplying(null); load(); input.current?.focus(); }
+        catch (e) {
+            outbox.current = outbox.current.filter(o => o !== temp);
+            setMessages(cur => cur?.filter(x => x !== temp));
+            setText(clean); const msg = (e as Error)?.message ?? ''; setError(/relation|does not exist|schema cache|row-level security/i.test(msg) ? t('Бул чат азырынча ачыла элек. Админ supabase/jamaat-chat-2026-11.sql файлын иштетиши керек.') : msg || t('Жөнөтүлгөн жок')); }
         finally { setSending(false); }
     };
     const react = async (m: RoomMessage, emoji: string | null) => {
@@ -322,8 +365,29 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                     <h1 className="font-display text-[1.65rem] sm:text-[2rem] leading-tight mt-0.5" style={{ color: 'var(--text-primary)' }}>{info.name}</h1>
                     <p className="text-[0.8rem] mt-1" style={{ color: 'var(--text-muted)' }}>{info.about || AUDIENCE[info.audience]()}</p>
                     {info.audience === 'custom' && <GroupLine room={info} me={me} />}
-                    <div className="mt-2"><NotifyToggle /></div>
+                    <div className="mt-2 flex items-center justify-center gap-4"><NotifyToggle /><button type="button" className="chat-find-open" onClick={() => { setFinding(f => !f); setFind(''); }} aria-expanded={finding}><Search className="w-4 h-4" />{t('Чаттан издөө')}</button></div>
                 </header>
+                {/* Search this conversation: the messages that have the words, each opening where it was said. */}
+                {finding && (
+                    <div className="chat-find">
+                        <label className="dm-search"><Search className="w-[1.1rem] h-[1.1rem] flex-shrink-0" /><input autoFocus value={find} onChange={e => setFind(e.target.value)} placeholder={t('Сөз же ат')} aria-label={t('Чаттан издөө')} />{find && <button type="button" onClick={() => setFind('')} aria-label={t('Тазалоо')}><X className="w-4 h-4" /></button>}</label>
+                        {find.trim().length > 1 && (() => {
+                            const k = latinName(find.trim()).toLowerCase();
+                            const found = (messages ?? []).filter(m => m.id > 0 && latinName(`${m.body} ${authorOf(m).name}`).toLowerCase().includes(k)).slice(-30).reverse();
+                            return (
+                                <ul className="chat-find-list">
+                                    {found.length === 0 && <li className="italic" style={{ color: 'var(--text-muted)' }}>{t('Табылган жок. Эскирээк билдирүүлөр үчүн «Мурунку билдирүүлөрдү» ачыңыз.')}</li>}
+                                    {found.map(m => (
+                                        <li key={m.id}><button type="button" onClick={() => { setFinding(false); stick.current = false; window.setTimeout(() => showMessage(m.id), 30); }}>
+                                            <span className="chat-find-who">{authorOf(m).name}<em>{dayLabel(new Date(m.createdAt))}</em></span>
+                                            <span className="chat-find-body">{m.body}</span>
+                                        </button></li>
+                                    ))}
+                                </ul>
+                            );
+                        })()}
+                    </div>
+                )}
 
                 {messages === undefined && <Waiting />}
                 {messages === null && (
@@ -344,7 +408,7 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                     return (
                         <React.Fragment key={m.id}>
                             {newDay && <div className="chat-day"><span>{dayLabel(at)}</span></div>}
-                            <div id={`m-${m.id}`} data-sel={sel === m.id || undefined} onClick={() => setSel(s => (s === m.id ? null : m.id))} className={`chat-row ${mine ? 'is-mine' : ''} ${sameRun ? 'is-run' : ''} ${who.seal === 'admin' ? 'is-admin' : ''}`}>
+                            <div id={`m-${m.id}`} data-sel={sel === m.id || undefined} onClick={() => { if (m.id > 0) setSel(s => (s === m.id ? null : m.id)); }} className={`chat-row ${m.id < 0 ? 'is-sending' : ''} ${mine ? 'is-mine' : ''} ${sameRun ? 'is-run' : ''} ${who.seal === 'admin' ? 'is-admin' : ''}`}>
                                 {!mine && <div className="w-9 flex-shrink-0">{!sameRun && (staffPhotos.get(m.userId) ? <img src={staffPhotos.get(m.userId)} alt="" className="chat-staff-face" /> : who.seal ? <Seal kind={who.seal} /> : <Avatar name={who.name} role={m.authorRole === 'leader' ? 'imam' : 'member'} photoUrl={null} size="sm" />)}</div>}
                                 <div className="chat-body">
                                     {!sameRun && !mine && (

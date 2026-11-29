@@ -78,11 +78,20 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
 
     // A refresh that fails keeps what is on screen; the next one tries again.
     const [limit, setLimit] = useState(80);
+    // Only the newest load may change the screen (an older answer arriving
+    // late would take messages away again); a burst of changes is one load.
+    const seq = useRef(0);
     const load = useCallback(() => {
-        fetchMessages(self.houseId, limit).then(m => { setMessages(prev => (m === null && prev ? prev : m)); markSeen(self.houseId); }).catch(() => undefined);
+        const mine = ++seq.current;
+        fetchMessages(self.houseId, limit).then(m => { if (mine !== seq.current) return; setMessages(prev => (m === null && prev ? prev : m)); markSeen(self.houseId); }).catch(() => undefined);
     }, [self.houseId, limit]);
     const pending = useRef(0);
-    useEffect(() => { load(); return watchHouse(self.houseId, () => { if (!pending.current) load(); }); }, [load, self.houseId]);
+    useEffect(() => {
+        load();
+        let tm: number | undefined;
+        const stop = watchHouse(self.houseId, () => { window.clearTimeout(tm); tm = window.setTimeout(() => { if (!pending.current) load(); }, 250); });
+        return () => { window.clearTimeout(tm); stop(); };
+    }, [load, self.houseId]);
 
     // Follow the newest message — unless the reader has scrolled up to read.
     // Scrolled up, a button brings the reader back down and counts what came meanwhile.

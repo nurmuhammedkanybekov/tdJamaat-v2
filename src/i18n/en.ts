@@ -1788,4 +1788,7 @@ export const EN: Record<string, string> = {
     "Машаллах, беш кадам тең бүттү": "Mashallah, all five steps are done",
     "Шейх": "Sheikh",
     "маек бар": "talked before",
+    "Чаттан издөө": "Search this chat",
+    "Сөз же ат": "A word or a name",
+    "Табылган жок. Эскирээк билдирүүлөр үчүн «Мурунку билдирүүлөрдү» ачыңыз.": "Nothing found. For older messages, open Earlier messages first.",
 };

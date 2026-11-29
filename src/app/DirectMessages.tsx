@@ -177,11 +177,20 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
     }, [peer]);
     // A refresh that fails keeps what is on screen; the next one tries again.
     const [limit, setLimit] = useState(100);
+    // Only the newest load may change the screen (an older one arriving late
+    // would take messages away), and a burst of changes is one load.
+    const seq = useRef(0);
     const load = useCallback(() => {
         if (!me) return;
-        fetchThread(me, peer, limit).then(l => { setList(prev => (l === null && prev ? prev : l)); if (l?.some(m => m.recipient === me && !m.readAt)) markDmRead(peer).catch(() => undefined); }).catch(() => undefined);
+        const mine = ++seq.current;
+        fetchThread(me, peer, limit).then(l => { if (mine !== seq.current) return; setList(prev => (l === null && prev ? prev : l)); if (l?.some(m => m.recipient === me && !m.readAt)) markDmRead(peer).catch(() => undefined); }).catch(() => undefined);
     }, [me, peer, limit]);
-    useEffect(() => { load(); return watchDms(load); }, [load]);
+    useEffect(() => {
+        load();
+        let tm: number | undefined;
+        const stop = watchDms(() => { window.clearTimeout(tm); tm = window.setTimeout(load, 250); });
+        return () => { window.clearTimeout(tm); stop(); };
+    }, [load]);
     // Down to the newest message when one comes (not when earlier ones are added above).
     const lastId = list?.[list.length - 1]?.id;
     useLayoutEffect(() => { window.scrollTo(0, document.documentElement.scrollHeight); }, [lastId]);
