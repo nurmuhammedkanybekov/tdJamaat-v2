@@ -1561,7 +1561,7 @@ export const EN: Record<string, string> = {
     "кечээ": "yesterday",
     "ниет": "intended",
     "өтөлдү": "made up",
-    "Хижрий күн, майрамдар жана сүннөт орозо күндөрү. Орозоңузду (ниет, кармадым, кармай албадым), каза эсебин, ар бир күндүн иштерин жана эскертмесин ушул жерде жүргүзөсүз.": "The hijri date, holy days and sunnah fasting days. Keep your fasts here (intended, fasted, missed), your make-up count, and each day's tasks and notes.",
+    "Хижрий күн, майрамдар жана сүннөт орозо күндөрү. Орозону пландайсыз жана белгилейсиз: кармадым, себептүү, бузулду же кармаган жокмун (ыктыярдуу орозо эч качан карыз болбойт). Каза эсеби, ар бир күндүн иштери жана эскертмеси да ушул жерде.": "The hijri date, the holy days and the sunnah fasting days. Plan your fasts and mark them: fasted, excused, broken or didn't fast (a voluntary fast is never owed). The make-up count, each day's tasks and a note are here too.",
     "Билдирүүнү өзгөртүү": "Edit message",
     "өзгөртүлгөн": "edited",
     "Бул убакыттар намаз убактыларынан эсептелген болжолдуу убакыт. Так чектерин имамыңыздан сураңыз.": "These are approximate times worked out from the prayer times. Ask your imam about the exact limits.",

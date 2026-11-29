@@ -2517,3 +2517,20 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 @media (min-width: 640px) { .mine-awards > li:last-child:nth-child(odd) { grid-column: auto; width: auto; justify-self: stretch; } }
 .desk-edit { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem 0; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--gold-dim); transition: border-color .2s; }
 .desk-edit:hover { border-bottom-color: var(--gold); }
+
+/* Buttons, everywhere: pills, not boxes. A ghost button is a gold hairline. */
+.btn { border-radius: 999px; padding-inline: 1.4rem; }
+.btn-ghost, .btn-hero { border-color: var(--gold-dim); color: var(--gold); }
+.btn-ghost:hover, .btn-hero:hover { background: color-mix(in oklab, var(--gold) 7%, transparent); }
+.btn.btn-icon { padding-inline: 0; }
+
+/* News: writing to the jamaat, on the page itself */
+.news-compose { margin-top: 2rem; padding: 1.2rem 0 1rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold-dim); }
+.news-compose-title { width: 100%; margin-top: .8rem; padding: .4rem 0; background: transparent; border: 0; border-bottom: 1px solid var(--border-strong); outline: none; font-family: var(--font-display); font-size: 1.5rem; color: var(--text-primary); }
+.news-compose-body { width: 100%; margin-top: .6rem; padding: .5rem 0; background: transparent; border: 0; outline: none; resize: vertical; font-size: 1rem; line-height: 2rem; color: var(--text-primary);
+  background-image: repeating-linear-gradient(transparent, transparent calc(2rem - 1px), var(--border) calc(2rem - 1px), var(--border) 2rem); background-attachment: local; }
+.news-compose-title:focus { border-bottom-color: var(--gold); }
+.news-compose-title::placeholder, .news-compose-body::placeholder { color: var(--text-muted); font-style: italic; }
+.news-compose-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-top: .8rem; }
+.news-compose-pin { display: inline-flex; align-items: center; gap: .45rem; font-size: .82rem; color: var(--text-muted); transition: color .2s; }
+.news-compose-pin[data-on] { color: var(--gold); }

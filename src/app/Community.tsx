@@ -70,21 +70,20 @@ const Composer: React.FC<{ onPosted: () => void }> = ({ onPosted }) => {
     const [pin, setPin] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-    const field: React.CSSProperties = { backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', color: 'var(--text-primary)' };
     return (
-        <form className="mt-8 p-5 sm:p-6" style={{ border: '1px solid var(--gold-dim)' }} onSubmit={async e => {
+        <form className="news-compose" onSubmit={async e => {
             e.preventDefault(); if (!body.trim()) return;
             setBusy(true); setError('');
             try { await postAnnouncement(title, body, pin); setTitle(''); setBody(''); setPin(false); onPosted(); }
             catch (err) { setError((err as Error)?.message ?? ''); } finally { setBusy(false); }
         }}>
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Жамаатка кабар жазуу')}</div>
-            <input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} placeholder={t('Аталышы (милдеттүү эмес)')} className="login-field w-full mt-3 px-3.5 py-2.5 font-display text-[1.2rem]" style={field} />
-            <textarea value={body} onChange={e => setBody(e.target.value)} maxLength={3000} rows={4} placeholder={t('Кабар…')} className="login-field w-full mt-2 px-3.5 py-2.5 text-base leading-relaxed resize-y" style={field} />
-            <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
-                <label className="inline-flex items-center gap-2 text-[0.9rem]" style={{ color: 'var(--text-secondary)' }}>
-                    <input type="checkbox" checked={pin} onChange={e => setPin(e.target.checked)} />{t('Бекитүү (баарынан жогору турат)')}
-                </label>
+            <input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} placeholder={t('Аталышы (милдеттүү эмес)')} className="news-compose-title" />
+            <textarea value={body} onChange={e => setBody(e.target.value)} maxLength={3000} rows={4} placeholder={t('Кабар…')} className="news-compose-body" />
+            <div className="news-compose-foot">
+                <button type="button" className="news-compose-pin" aria-pressed={pin} data-on={pin || undefined} onClick={() => setPin(v => !v)}>
+                    <Pin className="w-3.5 h-3.5" />{t('Бекитүү (баарынан жогору турат)')}
+                </button>
                 <button type="submit" className="btn btn-primary" disabled={busy || !body.trim()}>{t('Жарыялоо')}</button>
             </div>
             {error && <p className="text-[0.85rem] mt-2" style={{ color: 'var(--danger)' }}>{error}</p>}
