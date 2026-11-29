@@ -50,20 +50,26 @@ const WHO: Array<{ key: Who; label: () => string }> = [
 ];
 
 export const HelpPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
-    const { signedIn, role } = useContext(AppContext);
-    const mine: Who = signedIn && (role === 'leader' || role === 'inspector') ? role : role === 'admin' ? 'leader' : 'member';
+    const { signedIn, role, member } = useContext(AppContext);
+    const mine: Who = signedIn && (role === 'leader' || role === 'inspector') ? role : signedIn && (role === 'admin' || role === 'admin2') ? 'leader' : 'member';
+    // Each guide only for those it is for: the captains' and CL's ways of
+    // working are not for visitors. The admins see all three.
+    const allowed: Who[] = signedIn && (role === 'admin' || role === 'admin2') ? ['member', 'leader', 'inspector']
+        : signedIn && role === 'leader' ? ['member', 'leader']
+            : signedIn && role === 'inspector' ? ['inspector'] : ['member'];
+    const insider = signedIn || member?.status === 'linked';
     const [who, setWho] = useState<Who>(mine);
-    const list = steps(who);
+    const list = steps(allowed.includes(who) ? who : allowed[0]);
     return (
         <AppFrame page="help" title={t('Кантип колдонуу керек')} kicker={t('Жардам')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[44rem] mx-auto pt-8">
-                <div className="help-who" role="tablist" aria-label={t('Ким үчүн')}>
-                    {WHO.map(w => (
+                {allowed.length > 1 && <div className="help-who" role="tablist" aria-label={t('Ким үчүн')}>
+                    {WHO.filter(w => allowed.includes(w.key)).map(w => (
                         <button key={w.key} role="tab" aria-selected={who === w.key} onClick={() => setWho(w.key)} className={who === w.key ? 'is-on' : ''}>
                             {w.label()}{w.key === mine && <span className="help-you">{t('сиз')}</span>}
                         </button>
                     ))}
-                </div>
+                </div>}
 
                 <ol className="help-steps mt-10">
                     {list.map((s, i) => (
@@ -82,7 +88,7 @@ export const HelpPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                     ))}
                 </ol>
 
-                {who !== 'inspector' && (
+                {who !== 'inspector' && insider && (
                     <section className="mt-16">
                         <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Сегиз амал')}</div>
                         <p className="font-display text-[1.4rem] sm:text-[1.6rem] leading-snug mt-2" style={{ color: 'var(--text-primary)' }}>{t('Жумалык план ушул сегиз амалдан турат. План толук аткарылса 220 упай.')}</p>

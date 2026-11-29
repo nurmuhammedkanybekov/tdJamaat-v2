@@ -4,9 +4,14 @@
 // them: my day, my results, the jamaat, and the account itself.
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, BookOpen, BookOpenCheck, ChartNoAxesColumn, CircleDot, CircleHelp, Clock3, Compass, Home, LogIn, LogOut, MessageCircle, Pencil, ScrollText, Settings2, Sparkles, CalendarDays, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
+import { BookOpenCheck, CalendarDays, ChevronRight, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Pencil, Settings2, Sparkles, Trophy, Users, X } from 'lucide-react';
+import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
-import { Mark } from '../components/Ornament';
+import { Mark, Medallion } from '../components/Ornament';
+import { LangSwitch } from '../components/LangSwitch';
+import { loadCity } from '../utils/city';
+import { PRAYER_NAMES, clock, nextPrayer } from '../utils/prayer';
+import { skyAt } from '../utils/sky';
 import { useModal } from '../hooks/useModal';
 import { useBackCloses } from '../hooks/useBackCloses';
 import { AppContext } from './context';
@@ -82,50 +87,40 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const guest = ctx.member?.status === 'unlinked' && !ctx.signedIn ? ctx.member : null;
     const role = ctx.signedIn ? ctx.role ?? 'member' : linked ? 'member' : guest ? 'guest' : null;
     const photo = own ?? guest?.photo ?? null;
-    const accountItem: Item = { key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Эмне сакталат; чыгуу же өчүрүү'), to: '#/account' };
     const person = self ?? (linked ? { ...linked, via: 'google' as const } : null);
     const here = window.location.hash.split('?')[0];
     const open = (hash: string) => { onClose(); go(hash); };
     const staff = ctx.signedIn && role !== 'inspector';
     const unread = useDmUnread(!!ctx.signedIn || !!linked);
 
-    const groups: Array<{ title: string; items: Item[]; grid?: boolean }> = [
-        {
-            title: t('Күн сайын'), grid: true, items: [
-                { key: 'today', short: t('Күнүм'), icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
-                { key: 'namaz', short: t('Намаз'), icon: Clock3, label: t('Намаз убактылары'), sub: t('Бүгүнкү жана бул аптанын убактылары'), to: '#/namaz' },
-                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' },
-                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
-                { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч: басып эле санай бериңиз'), to: '#/zikr' },
-                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Орозо, күндүн пландары, майрамдар'), to: '#/calendar' },
-                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Телефондун компасы менен'), to: '#/qibla' }
-            ]
-        },
-        ...(person ? [{
-            title: t('Мен'), items: [
-                { key: 'me', icon: ChartNoAxesColumn, label: t('Менин барагым'), sub: linked ? t('Жыйынтыгым, сүрөтүм, аккаунтум') : t('Апта, сезон, сыйлыктар'), to: '#/house/me' },
-                { key: 'jattoo', icon: BookOpenCheck, label: t('Жаттоо'), sub: t('Жаттаганым жана пландарым'), to: '#/house/me?jattoo' },
-                { key: 'house', icon: Home, label: person.houseName, sub: t('Үйүмдүн адамдары жана чаты'), to: '#/house' },
-            ]
-        }] : guest ? [{ title: t('Мен'), items: [accountItem] }] : []),
-        ...(tools ? [tools] : []),
-        ...(ctx.signedIn || linked ? [{
-            title: t('Жамаат'), items: [
-                ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: ctx.role === 'admin' ? t('Апта, үйлөр, сезон, админ куралдары') : ctx.role === 'admin2' ? t('Бардык үйлөрдүн апталары жана сезону') : t('Апта, үйлөр, сезон; сандарды ушул жерден киргизесиз'), to: '#/overview' }] : []),
-                ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдү баалоо'), to: '#/overview' }] : []),
-                ...(role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамааттын жыйынтыгы'), sub: t('Үйлөрдүн жарышы жана бирге окулган Куран'), to: '#/jamaat' }] : []),
-                ...(role === 'admin' ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үй жана анын чаты'), to: '#/house' }] : []),
-                { key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: unread > 0 ? t('{0} жаңы жеке кат', unread) : t('Жамааттын, капитандардын жана үйдүн чаты'), to: '#/chat', dot: unread > 0 }
-            ]
-        }] : []),
-        {
-            title: t('Жардам'), items: [
-                { key: 'install', icon: Download, label: t('Колдонмону орнотуу'), sub: t('Телефонго, планшетке же компьютерге'), to: '#/install' },
-                { key: 'help', icon: CircleHelp, label: t('Кантип колдонуу керек'), sub: role === 'leader' || role === 'admin' ? t('Капитанга кадам-кадамы менен') : t('Кыскача, ар бир бөлүм эмне үчүн'), to: '#/help' },
-                ...(role === 'admin' ? [{ key: 'check', icon: Settings2, label: t('Кирүүнү текшерүү'), sub: t('Google менен кирүү кадам-кадамы менен'), to: '#/kiruu' }] : [])
-            ]
-        }
+    // Live lines for the tiles: the next prayer, the Qibla, the week.
+    const city = loadCity();
+    const now = new Date();
+    const next = nextPrayer(city, now);
+    const qibla = Math.round(Qibla(new Coordinates(city.lat, city.lng)));
+    const myPage = person ? '#/house/me' : guest ? '#/account' : null;
+
+    // The places one goes to, as tiles with what is there now (the five of
+    // the bottom bar are not repeated here).
+    const tiles: Array<Item & { live: string; badge?: number }> = [
+        { key: 'namaz', icon: Clock3, label: t('Намаз'), sub: '', live: `${PRAYER_NAMES[next.key]} · ${clock(next.at, city.tz)}`, to: '#/namaz' },
+        { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: '', live: `${qibla}° · ${city.name}`, to: '#/qibla' },
+        ...(ctx.signedIn || linked ? [{ key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: '', live: unread > 0 ? t('{0} жаңы жеке кат', unread) : t('жамаат, үй, жеке'), badge: unread, to: '#/chat' }] : []),
+        ...(person ? [{ key: 'house', icon: Home, label: t('Үйүм'), sub: '', live: person.houseName, to: '#/house' }] : []),
+        ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: '', live: t('апта, үйлөр, сезон'), to: '#/overview' }] : []),
+        ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: '', live: t('үйлөрдү баалоо'), to: '#/overview' }] : []),
+        ...(ctx.signedIn || linked ? (role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамаат'), sub: '', live: t('үйлөрдүн жарышы'), to: '#/jamaat' }] : []) : [{ key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: '', live: t('орозо, майрамдар'), to: '#/calendar' }]),
+        ...(role === 'admin' ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: '', live: t('ар бир үйдүн чаты'), to: '#/house' }] : [])
     ];
+    // Everything else, as a short list.
+    const more: Item[] = [
+        ...(person ? [{ key: 'jattoo', icon: BookOpenCheck, label: t('Жаттоо жана пландар'), sub: '', to: '#/house/me?jattoo' }] : []),
+        ...(tools ? tools.items : []),
+        { key: 'install', icon: Download, label: t('Колдонмону орнотуу'), sub: '', to: '#/install' },
+        { key: 'help', icon: CircleHelp, label: t('Кантип колдонуу керек'), sub: '', to: '#/help' },
+        ...(role === 'admin' ? [{ key: 'check', icon: Settings2, label: t('Кирүүнү текшерүү'), sub: '', to: '#/kiruu' }] : [])
+    ];
+    const act = (it: Item) => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); };
 
     const leave = async () => {
         setBusy(true);
@@ -137,86 +132,75 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
 
     const ownName = useDisplayName();
     const name = role === 'admin2' && ownName ? ownName : role === 'admin' || role === 'admin2' ? t('Админ') : role === 'inspector' && !person ? 'CL' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
+    const sky = skyAt(city, now).phase;
     // Drawn at the top of the page, above every layer of whatever page opened it.
     return createPortal(
         <div className="fixed inset-0 z-[70] animate-fade-in" role="dialog" aria-modal="true" aria-label={t('Меню')}
             style={{ backgroundColor: 'color-mix(in oklab, #000 55%, transparent)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}
             onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
             <aside className="nav-drawer">
-                <div className="flex items-center justify-between px-6 pt-4 pb-2" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
-                    <span className="inline-flex items-center gap-2" style={{ color: 'var(--gold)' }}><Mark size={26} solid /><span className="font-display text-[1.15rem]">tdJamaat</span></span>
-                    <button onClick={onClose} aria-label={t('Жабуу')} className="w-10 h-10 -mr-2 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}><X className="w-5 h-5" strokeWidth={1.3} /></button>
-                </div>
-
-                {/* Who is here */}
-                {role ? (
-                    <div className="nav-who">
-                        {(role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 64, height: 64 }}><Mark size={34} /></span>
-                            : role === 'inspector' && !person ? <span className="chat-cl-seal" style={{ width: 64, height: 64, fontSize: '1.2rem' }}>CL</span>
-                                : <Face name={name} url={photo} size={64} />}
-                        <div className="min-w-0">
-                            {role === 'admin2' ? <OwnName name={ownName} shown={name} /> : <div className="font-display text-[1.75rem] leading-[1.05] truncate" style={{ color: 'var(--text-primary)' }}>{name}</div>}
-                            <div className="text-[0.82rem] mt-1" style={{ color: 'var(--text-muted)' }}>{ROLE_NAME[role]?.()}{person && role !== 'admin' ? ` · ${person.houseName}` : ''}</div>
-                            {guest && <div className="text-[0.82rem] truncate" style={{ color: 'var(--text-muted)' }}>{guest.email}</div>}
-                        </div>
+                {/* Who is here: a card under the hour's sky; a tap opens one's own page. */}
+                <header className={`nav-card sky-${sky}`} style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
+                    <span className="nav-card-medallion" aria-hidden="true"><Medallion size={300} /></span>
+                    <div className="nav-card-top">
+                        <span className="inline-flex items-center gap-2" style={{ color: 'var(--gold)' }}><Mark size={24} solid /><span className="font-display text-[1.1rem]">tdJamaat</span></span>
+                        <button onClick={onClose} aria-label={t('Жабуу')} className="nav-card-x"><X className="w-5 h-5" strokeWidth={1.3} /></button>
                     </div>
-                ) : (
-                    <div className="nav-who">
-                        <div className="min-w-0">
-                            <div className="font-display text-[1.5rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Сиз кире элексиз')}</div>
-                            <div className="text-[0.85rem] mt-1" style={{ color: 'var(--text-muted)' }}>{t('Баары кирбей эле иштейт. Google менен кирсеңиз, санагандарыңыз ар бир түзмөгүңүздө сакталат.')}</div>
-                            <button onClick={() => open('#/overview')} className="btn btn-primary mt-4"><LogIn className="w-4 h-4" />{t('Кирүү')}</button>
+                    {role ? (
+                        <div className="nav-card-who">
+                            {(role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 60, height: 60 }}><Mark size={32} /></span>
+                                : role === 'inspector' && !person ? <span className="chat-cl-seal" style={{ width: 60, height: 60, fontSize: '1.15rem' }}>CL</span>
+                                    : <Face name={name} url={photo} size={60} />}
+                            <div className="min-w-0 flex-1">
+                                {role === 'admin2' ? <OwnName name={ownName} shown={name} /> : <div className="font-display text-[1.6rem] leading-[1.05] truncate" style={{ color: 'var(--text-primary)' }}>{name}</div>}
+                                <div className="nav-card-role">{ROLE_NAME[role]?.()}{person && role !== 'admin' ? ` · ${person.houseName}` : ''}</div>
+                                {guest && <div className="nav-card-role truncate">{guest.email}</div>}
+                            </div>
                         </div>
-                    </div>
-                )}
+                    ) : (
+                        <div className="nav-card-who is-guest">
+                            <div className="min-w-0">
+                                <div className="font-display text-[1.45rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Сиз кире элексиз')}</div>
+                                <div className="text-[0.84rem] mt-1" style={{ color: 'var(--text-secondary)' }}>{t('Баары кирбей эле иштейт. Google менен кирсеңиз, санагандарыңыз ар бир түзмөгүңүздө сакталат.')}</div>
+                            </div>
+                        </div>
+                    )}
+                    {myPage && <button onClick={() => open(myPage)} className="nav-card-go">{t('Менин барагым')}<ChevronRight className="w-3.5 h-3.5" /></button>}
+                    {!role && <button onClick={() => open('#/overview')} className="nav-card-go is-in"><LogIn className="w-3.5 h-3.5" />{t('Кирүү')}</button>}
+                </header>
 
-                <nav className="flex-1 overflow-y-auto overscroll-contain px-6 pb-4">
-                    {groups.map(g => (
-                        <section key={g.title} className={g.grid ? 'pt-4' : 'pt-6'}>
-                            <h3 className="nav-group">{g.title}</h3>
-                            {g.grid ? (
-                                // The everyday pages: signs in a grid, read at a glance.
-                                <ul className="nav-tiles">
-                                    {g.items.map(it => {
-                                        const current = !!it.to && it.to === here;
-                                        return (
-                                            <li key={it.key}>
-                                                <button onClick={() => it.to && open(it.to)} className="nav-tile" aria-current={current ? 'page' : undefined} title={it.sub}>
-                                                    <i aria-hidden="true"><it.icon className="w-[1.2rem] h-[1.2rem]" strokeWidth={1.3} /></i>
-                                                    <span>{it.short ?? it.label}</span>
-                                                </button>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            ) : (
-                                // The rest: a table of contents, a dotted leader to its mark.
-                                <ul className="nav-toc">
-                                    {g.items.map(it => {
-                                        const current = !!it.to && it.to.split('?')[0] === here && !it.to.includes('?') && it.key !== 'tazalyk';
-                                        return (
-                                            <li key={it.key}>
-                                                <button onClick={() => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); }} className={`nav-toc-row ${current ? 'is-here' : ''}`} aria-current={current ? 'page' : undefined} title={it.sub} aria-description={it.sub}>
-                                                    <span className="nav-toc-l">{it.label}</span>
-                                                    <span className="nav-toc-lead" aria-hidden="true" />
-                                                    {it.dot ? <span className="nav-toc-new">{t('жаңы')}</span> : <i className="nav-toc-gem" aria-hidden="true" />}
-                                                </button>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            )}
-                        </section>
-                    ))}
+                <nav className="flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
+                    <ul className="nav-tiles2">
+                        {tiles.map(it => (
+                            <li key={it.key}>
+                                <button onClick={() => act(it)} className="nav-tile2" aria-current={it.to === here ? 'page' : undefined}>
+                                    <span className="nav-tile2-top"><it.icon className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} />{it.badge ? <b className="nav-tile2-badge tabular">{it.badge}</b> : null}</span>
+                                    <span className="nav-tile2-l">{it.label}</span>
+                                    <span className="nav-tile2-s">{it.live}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                    <ul className="nav-list">
+                        {more.map(it => (
+                            <li key={it.key}>
+                                <button onClick={() => act(it)} className="nav-list-row" aria-current={it.to && it.to === here ? 'page' : undefined}>
+                                    <it.icon className="w-[1.05rem] h-[1.05rem] flex-shrink-0" strokeWidth={1.4} />
+                                    <span className="flex-1 min-w-0 truncate">{it.label}</span>
+                                    <ChevronRight className="w-4 h-4 flex-shrink-0 nav-list-go" />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
                 </nav>
 
-                {role && (
-                    <div className="px-6 pt-3" style={{ borderTop: '1px solid var(--border)', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
-                        <button onClick={leave} disabled={busy} className="w-full h-11 inline-flex items-center justify-center gap-2 text-[0.72rem] tracking-[0.2em] uppercase transition-opacity hover:opacity-80" style={{ color: 'var(--danger)' }}>
-                            <LogOut className="w-4 h-4" />{t('Аккаунттан чыгуу')}
-                        </button>
-                    </div>
-                )}
+                {/* The quiet foot: the language, and signing out. */}
+                <footer className="nav-foot" style={{ paddingBottom: 'max(.8rem, env(safe-area-inset-bottom))' }}>
+                    <LangSwitch className="nav-foot-lang" />
+                    {role && (
+                        <button onClick={leave} disabled={busy} className="nav-foot-out"><LogOut className="w-4 h-4" />{t('Чыгуу')}</button>
+                    )}
+                </footer>
             </aside>
         </div>,
         document.body
