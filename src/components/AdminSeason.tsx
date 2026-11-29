@@ -88,7 +88,7 @@ export const SeasonTab: React.FC<{ data: DataFile; busy: string | null; run: Run
                             </label>
                             <label className="flex items-start gap-3 cursor-pointer text-[0.9rem]" style={{ color: 'var(--text-secondary)' }}>
                                 <input type="checkbox" checked={lock} onChange={e => setLock(e.target.checked)} className="mt-1 accent-[var(--gold)]" />
-                                <span>{t('«{0}» сезонунун апталарын кулпулоо (капитандар эски жыйынтыктарды өзгөртө албай калышат; админ баары бир өзгөртө алат).', running.name)}</span>
+                                <span>{t('«{0}» сезонунун апталарын кулпулоо. Капитандар эски жыйынтыктарды өзгөртө албай калышат, админ гана өзгөртө алат.', running.name)}</span>
                             </label>
                             <p className="text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>
                                 
@@ -326,7 +326,7 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
                     <div className="eyebrow mb-1">{t('Текшерүү')}</div>
                     <h3 className="font-display text-[1.5rem]" style={{ color: 'var(--text-primary)' }}>{t('Бул сезондо үйү же ролу өзгөргөндөр')}</h3>
                     <p className="text-[0.85rem] mt-1 mb-3" style={{ color: 'var(--text-secondary)' }}>
-                        {t('Ар бир апта кайсы үйдө жана кайсы ролдо сакталганы. Оңдоо үчүн апталарды (биринчиси – акыркысы), үйдү жана ролду тандап «Оңдоо» басыңыз. Башка апталарга тийбейт; рол өзгөрсө, ошол ролдун планы коюлат. Каалаган адамдын апталарын анын сабындагы саат белгиси менен ачса болот.')}
+                        {t('Ар бир апта кайсы үйдө жана кайсы ролдо сакталганы. Оңдоо үчүн биринчи жана акыркы аптаны, үйдү жана ролду тандап, «Оңдоо» басыңыз. Башка апталар ошол бойдон калат. Рол өзгөрсө, жаңы ролдун планы коюлат. Адамдын апталарын анын сабындагы саат белгиси ачат.')}
                     </p>
                     <ul>
                         {history.map(h => (

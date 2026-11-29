@@ -13,11 +13,11 @@ export interface HolyDay { key: string; month: number; day: number; name: () => 
  *  before that day (it begins at the previous Maghrib). */
 export const HOLY_DAYS: HolyDay[] = [
     { key: 'newyear', month: 1, day: 1, name: () => t('Хижрий жаңы жыл'), kind: 'day' },
-    { key: 'ashura', month: 1, day: 10, name: () => t('Ашура'), kind: 'fast', note: () => t('Орозо кармоо сүннөт; 9 же 11-күнү менен кошо') },
+    { key: 'ashura', month: 1, day: 10, name: () => t('Ашура'), kind: 'fast', note: () => t('Сүннөт орозо. 9 же 11-күнү менен кошо кармалат') },
     { key: 'mawlid', month: 3, day: 12, name: () => t('Мавлид'), kind: 'day', note: () => t('Пайгамбарыбыздын ﷺ туулган күнү') },
     { key: 'miraj', month: 7, day: 27, name: () => t('Мираж түнү'), kind: 'night', note: () => t('26-дан 27-ге караган түнү') },
     { key: 'baraat', month: 8, day: 15, name: () => t('Бараат түнү'), kind: 'night', note: () => t('14-төн 15-ке караган түнү') },
-    { key: 'ramadan', month: 9, day: 1, name: () => t('Рамазан башталат'), kind: 'month', note: () => t('Биринчи орозо; таравих мурунку кечте башталат') },
+    { key: 'ramadan', month: 9, day: 1, name: () => t('Рамазан башталат'), kind: 'month', note: () => t('Биринчи орозо. Таравих мурунку кечте башталат') },
     { key: 'qadr', month: 9, day: 27, name: () => t('Кадыр түнү'), kind: 'night', note: () => t('26-дан 27-ге караган түнү') },
     { key: 'fitr', month: 10, day: 1, name: () => t('Орозо айт'), kind: 'eid' },
     { key: 'arafah', month: 12, day: 9, name: () => t('Арафа күнү'), kind: 'fast', note: () => t('Ажыда болбогондор үчүн орозо сүннөт') },

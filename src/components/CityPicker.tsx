@@ -32,7 +32,7 @@ export const CityPicker: React.FC<{ city: City; onPick: (c: City) => void }> = (
                     <button className="city-pick-here" onClick={here} disabled={finding}>
                         {finding ? <Loader2 className="w-4 h-4 animate-spin" /> : <LocateFixed className="w-4 h-4" />}
                         <span>{t('Менин жайгашкан жерим')}</span>
-                        <small>{t('телефондун өзү эсептейт; эч жакка жиберилбейт')}</small>
+                        <small>{t('телефондун өзү эсептейт, эч жакка жиберилбейт')}</small>
                     </button>
                     {failed && <p className="city-pick-fail">{t('Жайгашкан жерди алуу мүмкүн болгон жок. Телефондун жөндөөсүнөн бул сайтка уруксат бериңиз же шаарды тизмеден тандаңыз.')}</p>}
                     {GROUPS.map(([g, name]) => (

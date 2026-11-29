@@ -3,7 +3,7 @@
 // and by the admin (every house). Each checklist item gets 0–5; the house
 // gets up to 25 points in the weeks the admin counts Тазалык in.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Loader2, Lock, Sparkles } from 'lucide-react';
+import { Check, ChevronRight, Loader2, Lock, Sparkles } from 'lucide-react';
 import { fetchTazalykBoard, saveTazalyk } from '../services/dataService';
 import type { TazalykBoard } from '../services/dataService';
 import { ITEM_MAX, TAZALYK_MAX, normalizeScores, tazalykPoints } from '../utils/tazalyk';
@@ -38,7 +38,9 @@ const Rating: React.FC<{ value: number | undefined; onChange: (v: number) => voi
 
 const HouseRow: React.FC<{
     board: TazalykBoard; houseId: string; week: number; locked: boolean; canEdit: boolean; onSaved: () => void;
-}> = ({ board, houseId, week, locked, canEdit, onSaved }) => {
+    /** The next house to rate, once this one is saved. */
+    next?: { name: string; go: () => void };
+}> = ({ board, houseId, week, locked, canEdit, onSaved, next }) => {
     const house = board.houses.find(h => h.id === houseId)!;
     const saved = board.rows.find(r => r.house_id === houseId && r.week_number === week);
     const savedScores = useMemo(() => normalizeScores(saved?.scores, board.items), [saved, board.items]);
@@ -75,7 +77,7 @@ const HouseRow: React.FC<{
                     </div>
                 </div>
                 <div className="text-right flex-shrink-0">
-                    <span className="font-display text-[2.4rem] leading-none tabular" style={{ color: rated ? 'var(--gold)' : 'var(--text-muted)' }}>{rated ? total : '—'}</span>
+                    <span className="font-display text-[2.4rem] leading-none tabular" style={{ color: rated ? 'var(--gold)' : 'var(--text-muted)' }}>{rated ? total : 0}</span>
                     <span className="text-[0.85rem] tabular" style={{ color: 'var(--text-muted)' }}> / {TAZALYK_MAX}</span>
                 </div>
             </header>
@@ -83,19 +85,24 @@ const HouseRow: React.FC<{
             <ul className="mt-2">
                 {board.items.map(item => (
                     <li key={item} className="taz-item">
-                        <span className="text-[0.95rem] min-w-0" style={{ color: 'var(--text-secondary)' }}>{item}</span>
+                        <span className="min-w-0">{item}</span>
                         <Rating value={scores[item]} disabled={!editable || busy} label={item} onChange={v => { setScores(s => ({ ...s, [item]: v })); setDone(false); }} />
                     </li>
                 ))}
             </ul>
             {editable && (
-                <div className="flex flex-wrap items-center gap-3 pt-3" style={{ borderTop: '1px solid var(--border)' }}>
-                    <input value={note} onChange={e => { setNote(e.target.value); setDone(false); }} maxLength={200} placeholder={t('Эскертүү (милдеттүү эмес)')} className="login-field flex-1 min-w-[12rem] px-3 py-2 text-[0.9rem]" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)' }} />
+                <div className="taz-foot">
+                    <input value={note} onChange={e => { setNote(e.target.value); setDone(false); }} maxLength={200} placeholder={t('Эскертүү (милдеттүү эмес)')} className="taz-note" />
+                    <div className="taz-save">
                     <button type="button" className="btn btn-primary" disabled={!dirty || busy} onClick={save}>
                         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : done && !dirty ? <Check className="w-4 h-4" /> : null}
                         {done && !dirty ? t('Сакталды') : t('Сактоо')}
                     </button>
+                    </div>
                 </div>
+            )}
+            {editable && done && !dirty && next && (
+                <button type="button" className="taz-next" onClick={next.go}>{t('Кийинки үй: {0}', next.name)}<ChevronRight className="w-4 h-4" /></button>
             )}
             {!editable && saved?.note && <p className="text-[0.85rem] italic pt-2" style={{ color: 'var(--text-muted)' }}>{saved.note}</p>}
             {error && <p role="alert" className="text-[0.85rem] mt-2 px-3 py-2" style={{ borderLeft: '2px solid var(--danger)', color: 'var(--danger)' }}>{error}</p>}
@@ -115,6 +122,7 @@ export const TazalykPanel: React.FC<{
     const [board, setBoard] = useState<TazalykBoard | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [week, setWeek] = useState<number | null>(null);
+    const [pick, setPick] = useState<string | null>(null);
     const load = () => fetchTazalykBoard().then(b => {
         setBoard(b);
         setWeek(w => w ?? (b.weeks.length ? b.weeks[b.weeks.length - 1].weekNumber : null));
@@ -148,29 +156,39 @@ export const TazalykPanel: React.FC<{
                     {current.locked && <span className="inline-flex items-center gap-1 ml-1"><Lock className="w-3.5 h-3.5" />{isAdmin ? t('Апта кулпуланган (админ өзгөртө алат).') : t('Апта кулпуланган.')}</span>}
                 </p>
             )}
-            {/* Every house at a glance: its saved score this week; a tap goes to it. */}
-            {houses.length > 1 && (() => {
+            {/* Every house at a glance: its saved score this week. One house is
+                open at a time; a tap opens another. */}
+            {(() => {
                 const saved = houses.map(h => ({ h, row: board.rows.find(r => r.house_id === h.id && r.week_number === week) }));
                 const done = saved.filter(x => x.row).length;
+                const open = houses.find(h => h.id === pick) ?? saved.find(x => !x.row)?.h ?? houses[0];
+                if (!open) return null;
+                const at = houses.indexOf(open);
+                const after = [...saved.slice(at + 1), ...saved.slice(0, at)].find(x => !x.row && x.h.id !== open.id)?.h;
+                const choose = (id: string) => { setPick(id); requestAnimationFrame(() => document.getElementById('taz-open')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
                 return (
-                    <nav className="taz-index" aria-label={t('Үйлөр')}>
-                        <div className="taz-index-head"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Бул апта')}</span><span className="tabular">{t('Бааланды: {0} / {1}', done, houses.length)}</span></div>
-                        <div className="taz-index-row">
-                            {saved.map(({ h, row }) => (
-                                <button key={h.id} data-done={row ? '' : undefined} onClick={() => document.getElementById(`taz-${h.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-                                    <b className="font-display tabular">{row ? tazalykPoints(normalizeScores(row.scores, board.items), board.items) : '—'}</b>
-                                    <span>{h.name}</span>
-                                </button>
-                            ))}
+                    <>
+                        {houses.length > 1 && (
+                            <nav className="taz-index" aria-label={t('Үйлөр')}>
+                                <div className="taz-index-head"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Үйлөр')}</span><span className="tabular">{t('Бааланды: {0} / {1}', done, houses.length)}</span></div>
+                                <div className="taz-index-row">
+                                    {saved.map(({ h, row }) => (
+                                        <button key={h.id} data-done={row ? '' : undefined} aria-pressed={h.id === open.id} onClick={() => choose(h.id)}>
+                                            <span>{h.name}</span>
+                                            {row && <b className="tabular">{tazalykPoints(normalizeScores(row.scores, board.items), board.items)}</b>}
+                                        </button>
+                                    ))}
+                                </div>
+                            </nav>
+                        )}
+                        <div id="taz-open" className="mt-5" style={{ scrollMarginTop: '1rem' }}>
+                            <HouseRow key={`${open.id}-${week}`} board={board} houseId={open.id} week={week} locked={!!current?.locked && !isAdmin} canEdit={canEdit}
+                                onSaved={() => { load(); onSaved?.(); }}
+                                next={after ? { name: after.name, go: () => choose(after.id) } : undefined} />
                         </div>
-                    </nav>
+                    </>
                 );
             })()}
-            <div className="mt-5 space-y-9">
-                {houses.map(h => (
-                    <HouseRow key={`${h.id}-${week}`} board={board} houseId={h.id} week={week} locked={!!current?.locked && !isAdmin} canEdit={canEdit} onSaved={() => { load(); onSaved?.(); }} />
-                ))}
-            </div>
         </div>
     );
 };

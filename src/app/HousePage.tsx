@@ -124,7 +124,7 @@ const AdminHouses: React.FC<{ data: DataFile }> = ({ data }) => {
     }).sort((a, b) => (b.week ?? -1) - (a.week ?? -1) || (b.rating ?? -1) - (a.rating ?? -1));
     return (
         <div className="max-w-[44rem] mx-auto">
-            <p className="text-center text-[0.95rem] leading-relaxed pt-6" style={{ color: 'var(--text-secondary)' }}>{t('Ар бир үйдүн акыркы киргизилген жыйынтыгы. Үйдү басып, анын адамдарын көрөсүз; чат белгиси үйдүн чатын ачат.')}</p>
+            <p className="text-center text-[0.95rem] leading-relaxed pt-6" style={{ color: 'var(--text-secondary)' }}>{t('Ар бир үйдүн акыркы киргизилген жыйынтыгы. Үйдү басып, анын адамдарын көрөсүз. Чат белгиси үйдүн чатын ачат.')}</p>
             <ul className="mt-6" style={{ borderTop: '1px solid var(--gold-dim)' }}>
                 {teams.map(({ tm, rating, week, current }, i) => (
                     <li key={tm.id} className="flex items-center gap-2" style={{ borderBottom: '1px solid var(--border)' }}>

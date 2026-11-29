@@ -117,7 +117,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 { key: 'me', icon: ChartNoAxesColumn, label: t('Менин барагым'), sub: t('Жыйынтыгым, сүрөтүм, аккаунтум'), to: '#/house/me' },
                 { key: 'house', icon: Home, label: person.houseName, sub: t('Үйүмдүн адамдары жана чаты'), to: '#/house' }
             ]
-        }] : guest ? [{ title: t('Мен'), items: [{ key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Эмне сакталат; чыгуу же өчүрүү'), to: '#/account' }] }] : []),
+        }] : guest ? [{ title: t('Мен'), items: [{ key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Сакталганы, чыгуу жана өчүрүү'), to: '#/account' }] }] : []),
         ...(ctx.signedIn || linked ? [{
             title: t('Жамаат'), items: [
                 ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: t('Апта, үйлөр жана сезондун жыйынтыгы'), to: '#/overview' }] : []),

@@ -371,7 +371,7 @@ const TaskRow: React.FC<{ task: Task; day: Date }> = ({ task, day }) => {
     const finish = () => { setEditing(false); if (text.trim() !== task.text) save(s => editTask(s, task.id, { text })); };
     return (
         <li className="cal-task-row" data-done={done || undefined}>
-            <button className="cal-check" onClick={() => save(s => toggleTask(s, task.id, day))} aria-pressed={done} aria-label={done ? t('Аткарылды; кайра ачуу') : t('Аткарылды деп белгилөө')}>
+            <button className="cal-check" onClick={() => save(s => toggleTask(s, task.id, day))} aria-pressed={done} aria-label={done ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}>
                 <i aria-hidden="true">{done && <Check className="w-3 h-3" strokeWidth={3} />}</i>
             </button>
             <div className="min-w-0 flex-1">

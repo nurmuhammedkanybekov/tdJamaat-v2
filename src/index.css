@@ -2406,14 +2406,7 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 @media (max-width: 360px) { .cal-states { grid-template-columns: 1fr; } }
 
 /* Тазалык: every house at a glance */
-.taz-index { margin-top: 1.4rem; padding: .9rem 0 1rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
 .taz-index-head { display: flex; justify-content: space-between; align-items: baseline; font-size: .8rem; color: var(--text-muted); }
-.taz-index-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr)); margin-top: .7rem; }
-.taz-index-row button { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .3rem .1rem; }
-.taz-index-row button + button { border-left: 1px solid var(--border); }
-.taz-index-row b { font-weight: 400; font-size: 1.6rem; line-height: 1; color: var(--text-muted); }
-.taz-index-row button[data-done] b { color: var(--gold); }
-.taz-index-row span { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Login: the four open doors */
 .login-open { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .8rem; }
@@ -2550,3 +2543,38 @@ main:has(.chat-row) > .app-container { position: relative; z-index: 1; }
 @media (hover: hover) { .nav-foot-lang:hover { background: color-mix(in oklab, var(--text-primary) 5%, transparent); } }
 .nav-foot-out { display: inline-flex; align-items: center; gap: .45rem; height: 2.4rem; padding: 0 .75rem; margin-right: -.25rem; border-radius: 999px; font-size: .85rem; color: var(--text-muted); transition: color .15s; }
 .nav-foot-out:hover { color: var(--danger); }
+
+/* ── Тазалык on a phone: one house at a time, big targets, a save bar ── */
+.taz-index { margin-top: 1.2rem; }
+.taz-index-row { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; margin: .6rem calc(-1 * 1.1rem) 0; padding: 0 1.1rem .2rem; }
+.taz-index-row::-webkit-scrollbar { display: none; }
+.taz-index-row button { flex-shrink: 0; display: inline-flex; align-items: center; gap: .55rem; height: 2.6rem; padding: 0 .95rem; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); transition: background .15s, box-shadow .15s; }
+.taz-index-row span { font-size: .9rem; color: var(--text-primary); white-space: nowrap; }
+.taz-index-row b { font-weight: 500; font-size: .82rem; color: var(--text-muted); }
+.taz-index-row button[data-done] b { color: var(--gold); }
+.taz-index-row button[data-done] b::before { content: "✓ "; }
+.taz-index-row button[aria-pressed="true"] { background: var(--gold); box-shadow: none; }
+.taz-index-row button[aria-pressed="true"] span, .taz-index-row button[aria-pressed="true"] b { color: var(--page-plane); }
+.taz-house { padding-top: 1rem; border-top: 0; }
+.taz-item > span:first-child { font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); }
+.taz-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding-top: 1rem; }
+.taz-note { flex: 1; min-width: 12rem; height: 2.75rem; padding: 0 .9rem; font-size: .92rem; color: var(--text-primary); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; outline: none; }
+.taz-note:focus { border-color: var(--gold); }
+.taz-next { width: 100%; margin-top: .8rem; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 2.9rem; border-radius: 999px; font-size: .92rem; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+/* The same on every screen: the rating row across, the save button kept in reach. */
+.taz-item { flex-direction: column; align-items: stretch; gap: .35rem; padding: .85rem 0; }
+.taz-rate { width: 100%; max-width: 30rem; margin-left: 0; justify-content: space-between; }
+.taz-zero { width: 2.6rem; height: 2.9rem; font-size: 1rem; }
+.taz-gem { flex: 1; width: auto; height: 2.9rem; }
+.taz-gem i { width: 19px; height: 19px; }
+.taz-word { width: 3.6rem; text-align: right; margin-left: .2rem; font-size: .64rem; }
+.taz-foot { display: block; }
+.taz-save { position: sticky; bottom: 0; z-index: 5; margin: .5rem calc(-1 * 1.1rem) 0; padding: .75rem 1.1rem max(.75rem, env(safe-area-inset-bottom)); background: color-mix(in oklab, var(--page-plane) 94%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--border); }
+.taz-note { min-width: 0; flex-basis: 100%; }
+.taz-save .btn { width: 100%; justify-content: center; }
+
+/* An app, not a document: nothing is selected by a stray long-press or drag.
+   Typing fields stay selectable. Copying a message or an ayah has its own button. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img, svg { -webkit-user-drag: none; }

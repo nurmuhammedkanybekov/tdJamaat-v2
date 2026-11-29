@@ -189,7 +189,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ data, onClose, onChanged
                                 {t('Сезондун минималдуу пландары. Жаңы мүчөлөр жана жаңы апталар ушул пландардан башталат.')}
                             </p>
                             <h3 className="font-display text-[1.3rem] mb-1" style={{ color: 'var(--text-primary)' }}>{t('Тазалык пункттары')}</h3>
-                            <p className="text-[0.8rem] mb-3" style={{ color: 'var(--text-muted)' }}>{t('Ар бир пункт 0–5 менен бааланат; бардыгы эң көп {0} упайга айланат. Пункттун атын өзгөртсөңүз, анын мурунку баалары эсептелбей калат.', TAZALYK_MAX)}</p>
+                            <p className="text-[0.8rem] mb-3" style={{ color: 'var(--text-muted)' }}>{t('Ар бир пункт 0дөн 5ке чейин бааланат. Баары кошулуп эң көп {0} упай болот. Пункттун атын өзгөртсөңүз, анын мурунку баалары эсептелбей калат.', TAZALYK_MAX)}</p>
                             <ul className="card mb-3">
                                 {items.map((item, i) => (
                                     <li key={i} className="flex items-center gap-2 px-3 py-2" style={{ borderTop: i ? '1px solid var(--border)' : undefined }}>

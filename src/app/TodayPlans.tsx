@@ -43,7 +43,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                 <ul className="cal-tasks">
                     {(fast || sunnah) && (
                         <li className="cal-task-row is-fast" data-done={fast?.s === 'kept' || undefined}>
-                            <button className="cal-check" onClick={fastTick} aria-pressed={fast?.s === 'kept'} aria-label={fast?.s === 'kept' ? t('Аткарылды; кайра ачуу') : t('Аткарылды деп белгилөө')}>
+                            <button className="cal-check" onClick={fastTick} aria-pressed={fast?.s === 'kept'} aria-label={fast?.s === 'kept' ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}>
                                 <i aria-hidden="true">{fast?.s === 'kept' && <Check className="w-3 h-3" strokeWidth={3} />}</i>
                             </button>
                             <button className="cal-task-text" onClick={() => go('#/calendar')}>{fast ? KIND[fast.k]() : t('Бүгүн орозо кармоо сүннөт: {0}', sunnah)}</button>
@@ -54,7 +54,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                         const d = isDone(x, day);
                         return (
                             <li key={x.id} className="cal-task-row" data-done={d || undefined}>
-                                <button className="cal-check" onClick={() => save(s => toggleTask(s, x.id, day))} aria-pressed={d} aria-label={d ? t('Аткарылды; кайра ачуу') : t('Аткарылды деп белгилөө')}>
+                                <button className="cal-check" onClick={() => save(s => toggleTask(s, x.id, day))} aria-pressed={d} aria-label={d ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}>
                                     <i aria-hidden="true">{d && <Check className="w-3 h-3" strokeWidth={3} />}</i>
                                 </button>
                                 <span className="cal-task-text" style={{ cursor: 'default' }}>{x.text}</span>

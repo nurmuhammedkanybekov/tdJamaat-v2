@@ -23,9 +23,9 @@ const Voluntary: React.FC = () => {
     const v = useMemo(() => voluntaryTimes(city, day), [city, day]);
     const c = (d: Date) => clock(d, city.tz);
     const rows = [
-        { name: t('Тахажжуд'), time: `${c(v.tahajjud.from)} – ${c(v.tahajjud.to)}`, about: t('Түндүн акыркы үчтөн бири: бүгүнкү шамдан эртеңки багымдатка чейинки түн боюнча. Уктап тургандан кийин окулат; түн ортосу — {0}.', c(v.tahajjud.midnight)) },
+        { name: t('Тахажжуд'), time: `${c(v.tahajjud.from)} – ${c(v.tahajjud.to)}`, about: t('Түндүн акыркы үчтөн биринде, уйкудан тургандан кийин окулат. Түн шамдан багымдатка чейин эсептелет. Бүгүн түн ортосу {0}.', c(v.tahajjud.midnight)) },
         { name: t('Ишрак'), time: c(v.ishraq), about: t('Күн чыгып, бир аз көтөрүлгөндөн кийин (күн чыккандан болжол менен 20 мүнөт өткөндө).') },
-        { name: t('Духа'), time: `${c(v.duha.from)} – ${c(v.duha.to)}`, about: t('Ишрактан тартып бешимге аз калганга чейин; күндүн төрттөн бири өткөндө окуу артыкча.') }
+        { name: t('Духа'), time: `${c(v.duha.from)} – ${c(v.duha.to)}`, about: t('Ишрактан бешимге аз калганга чейин окулат. Күндүн төрттөн бири өткөндө окуу артыкча.') }
     ];
     return (
         <section id="nafil" className="mt-12" style={{ scrollMarginTop: '5rem' }}>
