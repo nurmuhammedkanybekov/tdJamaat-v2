@@ -60,6 +60,7 @@ const useAccess = () => {
 
 /** How an author is shown: the admin and CL have their own seals. */
 const authorOf = (m: RoomMessage): { name: string; tag: string; seal: 'admin' | 'cl' | null } => {
+    if (m.authorRole === 'admin2' && m.authorName) return { name: m.authorName, tag: t('жамааттын админи'), seal: 'admin' };
     if (m.authorRole === 'admin' || m.authorRole === 'admin2') return { name: t('Админ'), tag: t('жамааттын админи'), seal: 'admin' };
     if (m.authorRole === 'inspector') return { name: 'CL', tag: t('Тазалык'), seal: 'cl' };
     if (m.authorRole === 'leader') return { name: m.authorName ?? t('{0} капитаны', m.houseName ?? ''), tag: `${t('капитан')}${m.houseName ? ` · ${m.houseName}` : ''}`, seal: null };

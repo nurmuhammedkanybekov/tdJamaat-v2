@@ -59,7 +59,15 @@ language sql stable security definer set search_path = public as $$
     from chat_rooms c where c.id = r), false);
 $$;
 
--- The second admin writes as "Админ" (no house, no person).
+-- Its own name (e.g. "Daniel"): kept on the account (user_metadata
+-- display_name), which only that account can change, from its menu on the site.
+create or replace function own_display_name(u uuid) returns text
+language sql stable security definer set search_path = public, auth as $$
+  select nullif(left(btrim(coalesce(raw_user_meta_data ->> 'display_name', '')), 40), '') from auth.users where id = u;
+$$;
+revoke all on function own_display_name(uuid) from public, anon, authenticated;
+
+-- The second admin writes under its own name (no house, no person), shown with "Админ".
 create or replace function prepare_jamaat_message() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -79,7 +87,8 @@ begin
     new.member_id := current_member_id();
     new.house_id := member_house_id();
   end if;
-  new.author_name := (select x.name from members x where x.id = new.member_id);
+  new.author_name := case when new.author_role = 'admin2' then own_display_name(auth.uid())
+                          else (select x.name from members x where x.id = new.member_id) end;
   new.house_name := (select h.name from houses h where h.id = new.house_id);
   return new;
 end;
@@ -100,7 +109,7 @@ language sql stable security definer set search_path = public, auth as $$
      where a.user_id is not null and coalesce(m.active, true)
     union all
     select u.id,
-           case u.raw_app_meta_data ->> 'role' when 'admin' then 'Админ' when 'inspector' then 'CL' when 'admin2' then 'Админ' else 'Капитан' end,
+           case u.raw_app_meta_data ->> 'role' when 'admin' then 'Админ' when 'inspector' then 'CL' when 'admin2' then coalesce(own_display_name(u.id), 'Админ') else 'Капитан' end,
            hs.name, u.raw_app_meta_data ->> 'role', hs.id
       from auth.users u left join houses hs on hs.id = nullif(u.raw_app_meta_data ->> 'house_id', '')::uuid
      where u.raw_app_meta_data ->> 'role' in ('admin', 'leader', 'inspector', 'admin2')

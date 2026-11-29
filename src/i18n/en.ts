@@ -1753,4 +1753,6 @@ export const EN: Record<string, string> = {
     "бузулду": "broken",
     "Бул аккаунт бардык үйлөрдүн жыйынтыгын көрөт, жамааттын жана капитандардын чатында жазат, кабар жарыялайт.": "This account sees every house's results, writes in the jamaat's and the captains' chats, and posts news.",
     "Капитан, CL же админ": "Captain, CL or admin",
+    "Атымды өзгөртүү": "Change my name",
+    "Атыңыз": "Your name",
 };

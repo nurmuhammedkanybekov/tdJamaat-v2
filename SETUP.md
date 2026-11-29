@@ -160,7 +160,8 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     the account (Authentication → Users → Add user: `admin2@tdjamaat.internal`,
     its own password, Auto Confirm), then run the file. It signs in on the
     same Кирүү → "Админ" tab with its own password and is shown as "Админ"
-    everywhere. It sees every house's results, Тазалык and plans, writes in
+    everywhere, under its own name, which only it can change (menu → tap
+    the name). It sees every house's results, Тазалык and plans, writes in
     the jamaat's and the captains' chats and posts Жамааттан кабар, and
     changes nothing else (no results, accounts, seasons or settings; house
     chats stay the houses' own). Safe to re-run.

@@ -4,7 +4,7 @@
 // them: my day, my results, the jamaat, and the account itself.
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, BookOpen, BookOpenCheck, ChartNoAxesColumn, CircleDot, CircleHelp, Clock3, Compass, Home, LogIn, LogOut, MessageCircle, ScrollText, Settings2, Sparkles, CalendarDays, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
+import { Download, BookOpen, BookOpenCheck, ChartNoAxesColumn, CircleDot, CircleHelp, Clock3, Compass, Home, LogIn, LogOut, MessageCircle, Pencil, ScrollText, Settings2, Sparkles, CalendarDays, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
 import { useModal } from '../hooks/useModal';
@@ -16,6 +16,7 @@ import { useDmUnread } from './dmUnread';
 import { go } from './route';
 import { signOutMember } from '../services/memberService';
 import { signOut } from '../services/authService';
+import { saveDisplayName, useDisplayName } from '../services/displayName';
 
 const ROLE_NAME: Record<string, () => string> = {
     admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('CL · Тазалык'), admin2: () => t('Жамааттын админи'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
@@ -134,7 +135,8 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         window.location.reload();
     };
 
-    const name = role === 'admin' || role === 'admin2' ? t('Админ') : role === 'inspector' && !person ? 'CL' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
+    const ownName = useDisplayName();
+    const name = role === 'admin2' && ownName ? ownName : role === 'admin' || role === 'admin2' ? t('Админ') : role === 'inspector' && !person ? 'CL' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
     // Drawn at the top of the page, above every layer of whatever page opened it.
     return createPortal(
         <div className="fixed inset-0 z-[70] animate-fade-in" role="dialog" aria-modal="true" aria-label={t('Меню')}
@@ -153,7 +155,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                             : role === 'inspector' && !person ? <span className="chat-cl-seal" style={{ width: 64, height: 64, fontSize: '1.2rem' }}>CL</span>
                                 : <Face name={name} url={photo} size={64} />}
                         <div className="min-w-0">
-                            <div className="font-display text-[1.75rem] leading-[1.05] truncate" style={{ color: 'var(--text-primary)' }}>{name}</div>
+                            {role === 'admin2' ? <OwnName name={ownName} shown={name} /> : <div className="font-display text-[1.75rem] leading-[1.05] truncate" style={{ color: 'var(--text-primary)' }}>{name}</div>}
                             <div className="text-[0.82rem] mt-1" style={{ color: 'var(--text-muted)' }}>{ROLE_NAME[role]?.()}{person && role !== 'admin' ? ` · ${person.houseName}` : ''}</div>
                             {guest && <div className="text-[0.82rem] truncate" style={{ color: 'var(--text-muted)' }}>{guest.email}</div>}
                         </div>
@@ -218,5 +220,30 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
             </aside>
         </div>,
         document.body
+    );
+};
+
+/** The second admin's name: its own to change, whenever it likes. */
+const OwnName: React.FC<{ name: string; shown: string }> = ({ name, shown }) => {
+    const [edit, setEdit] = useState(false);
+    const [v, setV] = useState(name);
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    const save = async () => {
+        setBusy(true); setErr('');
+        try { await saveDisplayName(v); setEdit(false); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+    };
+    if (!edit) return (
+        <button type="button" className="own-name" onClick={() => { setV(name); setEdit(true); }} title={t('Атымды өзгөртүү')}>
+            <span className="font-display text-[1.75rem] leading-[1.05] truncate">{shown}</span>
+            <Pencil className="w-3.5 h-3.5 flex-shrink-0" />
+        </button>
+    );
+    return (
+        <form className="own-name-form" onSubmit={e => { e.preventDefault(); void save(); }}>
+            <input autoFocus value={v} onChange={e => setV(e.target.value)} maxLength={40} placeholder={t('Атыңыз')} aria-label={t('Атыңыз')} />
+            <button type="submit" disabled={busy}>{t('Сактоо')}</button>
+            {err && <p>{err}</p>}
+        </form>
     );
 };
