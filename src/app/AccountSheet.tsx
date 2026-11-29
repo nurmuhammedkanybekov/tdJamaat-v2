@@ -58,7 +58,7 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     );
 };
 
-type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to?: string; onClick?: () => void; dot?: boolean };
+type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to?: string; onClick?: () => void; dot?: boolean; short?: string };
 /** A tool opens its own sheet only after the menu's history step is gone
  *  (otherwise that step, taken back late, would close the new sheet). */
 const runAfterClose = (run: () => void, close: () => void) => {
@@ -89,7 +89,18 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const staff = ctx.signedIn && role !== 'inspector';
     const unread = useDmUnread(!!ctx.signedIn || !!linked);
 
-    const groups: Array<{ title: string; items: Item[] }> = [
+    const groups: Array<{ title: string; items: Item[]; grid?: boolean }> = [
+        {
+            title: t('Күн сайын'), grid: true, items: [
+                { key: 'today', short: t('Күнүм'), icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
+                { key: 'namaz', short: t('Намаз'), icon: Clock3, label: t('Намаз убактылары'), sub: t('Бүгүнкү жана бул аптанын убактылары'), to: '#/namaz' },
+                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф, кыргызча мааниси'), to: '#/quran' },
+                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
+                { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч: басып эле санай бериңиз'), to: '#/zikr' },
+                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Орозо, күндүн пландары, майрамдар'), to: '#/calendar' },
+                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Телефондун компасы менен'), to: '#/qibla' }
+            ]
+        },
         ...(person ? [{
             title: t('Мен'), items: [
                 { key: 'me', icon: ChartNoAxesColumn, label: t('Менин барагым'), sub: linked ? t('Жыйынтыгым, сүрөтүм, аккаунтум') : t('Апта, сезон, сыйлыктар'), to: '#/house/me' },
@@ -107,17 +118,6 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 { key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: unread > 0 ? t('{0} жаңы жеке кат', unread) : t('Жамааттын, капитандардын жана үйдүн чаты'), to: '#/chat', dot: unread > 0 }
             ]
         }] : []),
-        {
-            title: t('Күн сайын'), items: [
-                { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
-                { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Бүгүнкү жана бул аптанын убактылары'), to: '#/namaz' },
-                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф, кыргызча мааниси'), to: '#/quran' },
-                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
-                { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч: басып эле санай бериңиз'), to: '#/zikr' },
-                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Орозо, күндүн пландары, майрамдар'), to: '#/calendar' },
-                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Телефондун компасы менен'), to: '#/qibla' }
-            ]
-        },
         {
             title: t('Жардам'), items: [
                 { key: 'install', icon: Download, label: t('Колдонмону орнотуу'), sub: t('Телефонго, планшетке же компьютерге'), to: '#/install' },
@@ -172,24 +172,40 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
 
                 <nav className="flex-1 overflow-y-auto overscroll-contain px-6 pb-4">
                     {groups.map(g => (
-                        <section key={g.title} className="pt-5">
+                        <section key={g.title} className={g.grid ? 'pt-4' : 'pt-6'}>
                             <h3 className="nav-group">{g.title}</h3>
-                            <ul>
-                                {g.items.map(it => {
-                                    const current = !!it.to && it.to.split('?')[0] === here && !it.to.includes('?') && it.key !== 'tazalyk';
-                                    return (
-                                        <li key={it.key}>
-                                            <button onClick={() => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); }} className={`nav-item ${current ? 'is-here' : ''}`} aria-current={current ? 'page' : undefined}>
-                                                <it.icon className="w-[1.15rem] h-[1.15rem] flex-shrink-0 mt-[0.2rem]" strokeWidth={1.3} />
-                                                <span className="min-w-0">
-                                                    <span className="nav-item-l">{it.label}{it.dot && <i className="nav-dot" aria-hidden="true" />}</span>
-                                                    <span className="nav-item-s">{it.sub}</span>
-                                                </span>
-                                            </button>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
+                            {g.grid ? (
+                                // The everyday pages: signs in a grid, read at a glance.
+                                <ul className="nav-tiles">
+                                    {g.items.map(it => {
+                                        const current = !!it.to && it.to === here;
+                                        return (
+                                            <li key={it.key}>
+                                                <button onClick={() => it.to && open(it.to)} className="nav-tile" aria-current={current ? 'page' : undefined} title={it.sub}>
+                                                    <i aria-hidden="true"><it.icon className="w-[1.2rem] h-[1.2rem]" strokeWidth={1.3} /></i>
+                                                    <span>{it.short ?? it.label}</span>
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            ) : (
+                                // The rest: a table of contents, a dotted leader to its mark.
+                                <ul className="nav-toc">
+                                    {g.items.map(it => {
+                                        const current = !!it.to && it.to.split('?')[0] === here && !it.to.includes('?') && it.key !== 'tazalyk';
+                                        return (
+                                            <li key={it.key}>
+                                                <button onClick={() => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); }} className={`nav-toc-row ${current ? 'is-here' : ''}`} aria-current={current ? 'page' : undefined} title={it.sub} aria-description={it.sub}>
+                                                    <span className="nav-toc-l">{it.label}</span>
+                                                    <span className="nav-toc-lead" aria-hidden="true" />
+                                                    {it.dot ? <span className="nav-toc-new">{t('жаңы')}</span> : <i className="nav-toc-gem" aria-hidden="true" />}
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
                         </section>
                     ))}
                 </nav>

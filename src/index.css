@@ -2436,3 +2436,24 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .login-open a span { font-family: var(--font-display); font-size: 1rem; color: var(--text-secondary); white-space: nowrap; }
 .login-open a:hover span { color: var(--gold); }
 .login-open a:active { transform: scale(.96); }
+
+/* The menu: everyday pages as signs, the rest as a book's contents */
+.nav-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem 0; margin-top: .35rem; }
+.nav-tile { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: .6rem 0 .55rem; color: var(--gold); transition: transform .15s; }
+.nav-tile > i { width: 2.6rem; height: 2.6rem; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+.nav-tile > i::before { content: ""; position: absolute; inset: .35rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); transition: background .2s, border-color .2s; }
+.nav-tile > i > svg { position: relative; }
+.nav-tile > span { font-size: .74rem; letter-spacing: .02em; color: var(--text-secondary); white-space: nowrap; }
+.nav-tile:hover > i::before { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 8%, transparent); }
+.nav-tile[aria-current="page"] > i { color: var(--page-plane); }
+.nav-tile[aria-current="page"] > i::before { background: var(--gold); border-color: var(--gold); }
+.nav-tile[aria-current="page"] > span { color: var(--gold); }
+.nav-tile:active { transform: scale(.95); }
+.nav-toc-row { width: 100%; display: flex; align-items: baseline; gap: .6rem; padding: .5rem 0; text-align: left; }
+.nav-toc-l { font-family: var(--font-display); font-size: 1.22rem; line-height: 1.25; color: var(--text-primary); transition: color .15s; min-width: 0; }
+.nav-toc-lead { flex: 1; min-width: 1rem; border-bottom: 1px dotted var(--border-strong); transform: translateY(-.3rem); }
+.nav-toc-gem { width: 6px; height: 6px; transform: rotate(45deg) translateY(-.15rem); border: 1px solid var(--gold-dim); flex-shrink: 0; }
+.nav-toc-new { font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--page-plane); background: var(--gold); padding: .15rem .45rem; border-radius: 999px; transform: translateY(-.15rem); }
+.nav-toc-row:hover .nav-toc-l, .nav-toc-row.is-here .nav-toc-l { color: var(--gold); }
+.nav-toc-row.is-here .nav-toc-gem { background: var(--gold); border-color: var(--gold); }
+.nav-group { border-bottom: 1px solid var(--gold-dim); padding-bottom: .45rem; }
