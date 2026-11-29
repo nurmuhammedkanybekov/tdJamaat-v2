@@ -2012,4 +2012,5 @@ export const EN: Record<string, string> = {
     "баары болуп": "in total",
     "Акыркы 30 күн": "Last 30 days",
     "{0} күн зикир менен": "{0} days with dhikr",
+    "Логин же сыр сөз туура эмес. Эгер бул аккаунтка өз email'иңизди байлаган болсоңуз, эми ошол email менен кириңиз.": "Wrong login or password. If you linked your own email to this account, sign in with that email now.",
 };

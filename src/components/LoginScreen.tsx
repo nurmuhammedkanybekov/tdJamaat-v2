@@ -62,7 +62,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
             const message = err instanceof Error ? err.message : '';
             const status = (err as { status?: number })?.status;
             setError(/invalid login credentials/i.test(message)
-                ? t('Email, логин же сыр сөз туура эмес')
+                ? (login.includes('@') ? t('Email, логин же сыр сөз туура эмес') : t('Логин же сыр сөз туура эмес. Эгер бул аккаунтка өз email\'иңизди байлаган болсоңуз, эми ошол email менен кириңиз.'))
                 : status === 429 || /too many|rate limit/i.test(message)
                     ? t('Аракет өтө көп болду. Бир мүнөттөн кийин кайра аракет кылыңыз.')
                     : t('Кирүү мүмкүн болгон жок: {0}', message || t('интернетти текшериңиз')));
