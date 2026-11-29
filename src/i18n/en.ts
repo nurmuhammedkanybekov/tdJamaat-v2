@@ -1996,4 +1996,9 @@ export const EN: Record<string, string> = {
     "Өсүү керек": "Room to grow",
     "Эң көп өскөн": "Rose the most",
     "Мини-картада": "On the mini-card",
+    "{0}-беттен улантуу": "continue from page {0}",
+    "жумада {0} бет": "{0} pages this week",
+    "{0} күн катары менен": "{0} days in a row",
+    "Дагы белгилөө": "Mark more",
+    "Белгилөө": "Mark",
 };
