@@ -46,7 +46,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                             <button className="cal-check" onClick={fastTick} aria-pressed={fast?.s === 'kept'} aria-label={fast?.s === 'kept' ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}>
                                 <i aria-hidden="true">{fast?.s === 'kept' && <Check className="w-3 h-3" strokeWidth={3} />}</i>
                             </button>
-                            <button className="cal-task-text" onClick={() => go('#/calendar')}>{fast ? KIND[fast.k]() : t('Бүгүн орозо кармоо сүннөт: {0}', sunnah)}</button>
+                            <button className="cal-task-text" onClick={() => go('#/orozo')}>{fast ? KIND[fast.k]() : t('Бүгүн орозо кармоо сүннөт: {0}', sunnah)}</button>
                             <span className="cal-task-meta">{fastState}</span>
                         </li>
                     )}

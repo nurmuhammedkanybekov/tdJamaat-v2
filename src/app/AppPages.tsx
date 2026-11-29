@@ -25,6 +25,8 @@ const InstallPage = lazy(withReload(() => import('./InstallPage').then(m => ({ d
 const SignInCheck = lazy(withReload(() => import('./SignInCheck').then(m => ({ default: m.SignInCheck }))));
 const AccountPage = lazy(withReload(() => import('./AccountPage').then(m => ({ default: m.AccountPage }))));
 const CalendarPage = lazy(withReload(() => import('./CalendarPage').then(m => ({ default: m.CalendarPage }))));
+const NotesPage = lazy(withReload(() => import('./NotesPage').then(m => ({ default: m.NotesPage }))));
+const OrozoPage = lazy(withReload(() => import('./OrozoPage').then(m => ({ default: m.OrozoPage }))));
 const ZikrPage = lazy(withReload(() => import('./ZikrPage').then(m => ({ default: m.ZikrPage }))));
 
 const Waiting: React.FC = () => (
@@ -64,7 +66,7 @@ const CaptainIsSelf: React.FC<{ houseId: string }> = ({ houseId }) => {
 };
 
 const TITLES: Record<AppRoute['page'], () => string> = {
-    today: () => t('Менин күнүм'), house: () => t('Үйүм'), news: () => t('Жамааттан кабар'), quran: () => t('Куран'), tasbihat: () => t('Тасбихат'), zikr: () => t('Зикир'), kiruu: () => t('Кирүүнү текшерүү'), qibla: () => t('Кыбла'), chat: () => t('Чаттар'), namaz: () => t('Намаз убактылары'), jamaat: () => t('Жамаат'), help: () => t('Жардам'), account: () => t('Менин барагым'), calendar: () => t('Календарь'), install: () => t('Колдонмону орнотуу')
+    today: () => t('Менин күнүм'), house: () => t('Үйүм'), news: () => t('Жамааттан кабар'), quran: () => t('Куран'), tasbihat: () => t('Тасбихат'), zikr: () => t('Зикир'), kiruu: () => t('Кирүүнү текшерүү'), qibla: () => t('Кыбла'), chat: () => t('Чаттар'), namaz: () => t('Намаз убактылары'), jamaat: () => t('Жамаат'), help: () => t('Жардам'), account: () => t('Менин барагым'), calendar: () => t('Календарь'), install: () => t('Колдонмону орнотуу'), notes: () => t('Жазмалар'), orozo: () => t('Орозо')
 };
 
 export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: () => void; ctx: AppCtx }> = ({ route, theme, onToggleTheme, ctx }) => {
@@ -91,6 +93,8 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
                                 : route.page === 'account' ? <AccountPage {...props} />
                                 : route.page === 'calendar' ? <CalendarPage {...props} />
                                 : route.page === 'install' ? <InstallPage {...props} />
+                                : route.page === 'notes' ? <NotesPage arg={route.arg} {...props} />
+                                : route.page === 'orozo' ? <OrozoPage {...props} />
                             : <TodayPage {...props} />}
             </Suspense>
         </AppContext.Provider>

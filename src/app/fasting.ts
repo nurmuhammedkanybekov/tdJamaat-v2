@@ -8,9 +8,9 @@
 import { dayKey } from '../utils/zikr';
 import { localChanged } from '../utils/localEvent';
 
-import type { CalendarStore, FastKind, FastState, Repeat, Task, When, Fast } from '../utils/calendarStore';
+import type { CalendarStore, Doc, FastKind, FastState, Repeat, Task, TaskTag, When, Fast } from '../utils/calendarStore';
 import { emptyCalendar, normalizeCalendar } from '../utils/calendarStore';
-export type { CalendarStore, FastKind, FastState, Repeat, Task, When, Fast, Note } from '../utils/calendarStore';
+export type { CalendarStore, Doc, DocColor, FastKind, FastState, Repeat, Task, TaskTag, When, Fast, Note } from '../utils/calendarStore';
 export { emptyCalendar, normalizeCalendar, mergeCalendarStores } from '../utils/calendarStore';
 
 const KEY = 'tdjamaat-calendar-v1';
@@ -95,12 +95,12 @@ export const unconfirmedFasts = (s: CalendarStore, today: Date) => {
 
 const put = (s: CalendarStore, task: Task): CalendarStore => ({ ...s, tasks: { ...s.tasks, [task.id]: { ...task, at: Date.now() } } });
 
-export const addTask = (s: CalendarStore, day: Date, text: string, when: When = '', repeat: Repeat = 'none'): CalendarStore => {
+export const addTask = (s: CalendarStore, day: Date, text: string, when: When = '', repeat: Repeat = 'none', extra: Partial<Pick<Task, 'prio' | 'tag' | 'memo'>> = {}): CalendarStore => {
     const v = text.trim().slice(0, 300);
     if (!v) return s;
-    return put(s, { id: newId(), text: v, day: dayKey(day), when, repeat, until: '', done: [], at: 0 });
+    return put(s, { id: newId(), text: v, day: dayKey(day), when, repeat, until: '', done: [], at: 0, ...extra });
 };
-export const editTask = (s: CalendarStore, id: string, change: Partial<Pick<Task, 'text' | 'when' | 'repeat'>>): CalendarStore => {
+export const editTask = (s: CalendarStore, id: string, change: Partial<Pick<Task, 'text' | 'when' | 'repeat' | 'prio' | 'tag' | 'memo'>>): CalendarStore => {
     const task = s.tasks[id];
     if (!task) return s;
     const next = { ...task, ...change };
@@ -128,4 +128,69 @@ export const removeTask = (s: CalendarStore, id: string, from: Date): CalendarSt
     if (task.repeat === 'none' || key <= task.day) return put(s, { ...task, gone: true });
     const prev = new Date(from); prev.setDate(prev.getDate() - 1);
     return put(s, { ...task, until: dayKey(prev) });
+};
+
+/* ── the notes book ───────────────────────────────────────────────────── */
+
+export const docsOf = (s: CalendarStore) => Object.values(s.docs).filter(d => !d.gone);
+export const newDoc = (s: CalendarStore, init: Partial<Pick<Doc, 'title' | 'body' | 'color' | 'tags'>> = {}): { store: CalendarStore; id: string } => {
+    const id = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const now = Date.now();
+    const doc: Doc = { id, title: init.title ?? '', body: init.body ?? '', color: init.color ?? 'plain', pinned: false, tags: init.tags ?? [], created: now, at: now };
+    return { store: { ...s, docs: { ...s.docs, [id]: doc } }, id };
+};
+export const editDoc = (s: CalendarStore, id: string, change: Partial<Pick<Doc, 'title' | 'body' | 'color' | 'pinned' | 'tags'>>): CalendarStore => {
+    const d = s.docs[id];
+    if (!d) return s;
+    return { ...s, docs: { ...s.docs, [id]: { ...d, ...change, at: Date.now() } } };
+};
+/** Removed, but kept as a marker so another device's copy does not bring it back. */
+export const removeDoc = (s: CalendarStore, id: string): CalendarStore => {
+    const d = s.docs[id];
+    if (!d) return s;
+    return { ...s, docs: { ...s.docs, [id]: { ...d, title: '', body: '', tags: [], gone: true, at: Date.now() } } };
+};
+/** A checklist line: "[ ] text" / "[x] text". */
+export const CHECK = /^\[( |x)\] ?(.*)$/i;
+export const docChecks = (body: string) => {
+    const lines = body.split('\n').map(l => CHECK.exec(l)).filter(Boolean) as RegExpExecArray[];
+    return { all: lines.length, done: lines.filter(m => m[1].toLowerCase() === 'x').length };
+};
+export const toggleCheckLine = (body: string, index: number) => body.split('\n').map((l, i) => {
+    if (i !== index) return l;
+    const m = CHECK.exec(l);
+    return m ? `[${m[1] === ' ' ? 'x' : ' '}] ${m[2]}` : l;
+}).join('\n');
+
+/* ── quick add: what a typed line means ───────────────────────────────── */
+
+const PRAYER_WORDS: Array<[RegExp, When]> = [
+    [/(?<!\p{L})(багымдат\S*|таң\S*|фаджр\S*|fajr|фаджр)/iu, 'fajr'],
+    [/(?<!\p{L})(бешим\S*|зухр\S*|dhuhr|зухр)/iu, 'dhuhr'],
+    [/(?<!\p{L})(аср\S*|асыр\S*|asr)/iu, 'asr'],
+    [/(?<!\p{L})(шам\S*|магриб\S*|maghrib|ифтар\S*)/iu, 'maghrib'],
+    [/(?<!\p{L})(куптан\S*|иша\S*|isha)/iu, 'isha']
+];
+const TAG_WORDS: Array<[RegExp, TaskTag]> = [
+    [/#(ибадат|ibadah|ибадат)/iu, 'ibadah'], [/#(үй-?бүлө|family|семья|үй)/iu, 'family'], [/#(иш|work|работа)/iu, 'work'],
+    [/#(окуу|study|учеба|учёба)/iu, 'study'], [/#(ден-?соолук|спорт|health|здоровье)/iu, 'health'], [/#(башка|other)/iu, 'other']
+];
+/** "Куран 20 бет бешимден кийин !" → the text, the prayer (or "14:30"),
+ *  important or not, the kind (#иш), and "ар күнү" / "ар жума" repeats.
+ *  The prayer word stays in the text (it reads naturally); a clock time and
+ *  the marks are taken out. */
+export const parseQuickTask = (raw: string): { text: string; when: When; repeat: Repeat; prio: number; tag?: TaskTag } => {
+    let text = ` ${raw} `;
+    let when: When = '';
+    const clockM = /(?:саат\s*)?(?<!\d)([01]?\d|2[0-3])[:.]([0-5]\d)\b/u.exec(text);
+    if (clockM) { when = `${clockM[1].padStart(2, '0')}:${clockM[2]}` as When; text = text.replace(clockM[0], ' '); }
+    else for (const [re, w] of PRAYER_WORDS) if (re.test(text)) { when = w; break; }
+    let repeat: Repeat = 'none';
+    if (/(?<!\p{L})(ар\s+күн\S*|күн\s+сайын|every\s+day|каждый\s+день)/iu.test(text)) { repeat = 'daily'; text = text.replace(/(?<!\p{L})(ар\s+күн\S*|күн\s+сайын|every\s+day|каждый\s+день)/iu, ' '); }
+    else if (/(?<!\p{L})(ар\s+жума\S*|жума\s+сайын|every\s+week|каждую\s+неделю)/iu.test(text)) { repeat = 'weekly'; text = text.replace(/(?<!\p{L})(ар\s+жума\S*|жума\s+сайын|every\s+week|каждую\s+неделю)/iu, ' '); }
+    let prio = 0;
+    if (/(^|\s)!+(?=\s|$)/u.test(text)) { prio = 1; text = text.replace(/(^|\s)!+(?=\s|$)/gu, ' '); }
+    let tag: TaskTag | undefined;
+    for (const [re, k] of TAG_WORDS) if (re.test(text)) { tag = k; text = text.replace(re, ' '); break; }
+    return { text: text.replace(/\s+/g, ' ').trim(), when, repeat, prio, ...(tag ? { tag } : {}) };
 };

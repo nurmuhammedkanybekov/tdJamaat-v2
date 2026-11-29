@@ -25,20 +25,46 @@ export interface Task {
     done: string[];
     gone?: boolean;
     at: number;
+    /** 1: important (shown first, marked) */
+    prio?: number;
+    /** what kind of thing it is: ibadah, family, work, study, health, other */
+    tag?: TaskTag;
+    /** a line or two of detail */
+    memo?: string;
 }
+export type TaskTag = 'ibadah' | 'family' | 'work' | 'study' | 'health' | 'other';
+export const TASK_TAGS: TaskTag[] = ['ibadah', 'family', 'work', 'study', 'health', 'other'];
 export interface Note { v: string; at: number }
+
+/** A note of the notes book (not tied to a day): a title, its text (lines
+ *  starting "[ ] " / "[x] " are a checklist), a colour, pinned or not. */
+export interface Doc {
+    id: string;
+    title: string;
+    body: string;
+    color: DocColor;
+    pinned: boolean;
+    tags: string[];
+    created: number;
+    at: number;
+    gone?: boolean;
+}
+export type DocColor = 'plain' | 'gold' | 'green' | 'blue' | 'rose' | 'violet';
+export const DOC_COLORS: DocColor[] = ['plain', 'gold', 'green', 'blue', 'rose', 'violet'];
 
 export interface CalendarStore {
     fasts: Record<string, Fast>;
     tasks: Record<string, Task>;
     notes: Record<string, Note>;
+    /** the notes book */
+    docs: Record<string, Doc>;
     /** fasts owed from earlier years (before what the calendar records) */
     qazaOwed: number;
     /** −1, 0 or +1: the hijri date as announced where the person lives */
     offset: number;
 }
 
-export const emptyCalendar = (): CalendarStore => ({ fasts: {}, tasks: {}, notes: {}, qazaOwed: 0, offset: 0 });
+export const emptyCalendar = (): CalendarStore => ({ fasts: {}, tasks: {}, notes: {}, docs: {}, qazaOwed: 0, offset: 0 });
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -74,10 +100,23 @@ export const normalizeCalendar = (raw: unknown): CalendarStore => {
             until: typeof v.until === 'string' ? v.until : '',
             done: Array.isArray(v.done) ? v.done.filter((d): d is string => typeof d === 'string') : [],
             gone: v.gone === true || undefined,
-            at: num(v.at)
+            at: num(v.at),
+            ...(num(v.prio) ? { prio: num(v.prio) } : {}),
+            ...(TASK_TAGS.includes(v.tag as TaskTag) ? { tag: v.tag as TaskTag } : {}),
+            ...(typeof v.memo === 'string' && v.memo ? { memo: v.memo.slice(0, 600) } : {})
         };
     }
-    return { fasts, tasks, notes, qazaOwed: Math.max(0, Math.min(9999, Math.round(num(s.qazaOwed)))), offset: Math.max(-2, Math.min(2, Math.round(num(s.offset)))) };
+    const docs: Record<string, Doc> = {};
+    for (const [id, v] of Object.entries(isObj(s.docs) ? s.docs : {})) {
+        if (!isObj(v)) continue;
+        docs[id] = {
+            id, title: typeof v.title === 'string' ? v.title.slice(0, 200) : '', body: typeof v.body === 'string' ? v.body.slice(0, 20000) : '',
+            color: DOC_COLORS.includes(v.color as DocColor) ? v.color as DocColor : 'plain', pinned: v.pinned === true,
+            tags: Array.isArray(v.tags) ? v.tags.filter((x): x is string => typeof x === 'string').slice(0, 8) : [],
+            created: num(v.created, num(v.at)), at: num(v.at), gone: v.gone === true || undefined
+        };
+    }
+    return { fasts, tasks, notes, docs, qazaOwed: Math.max(0, Math.min(9999, Math.round(num(s.qazaOwed)))), offset: Math.max(-2, Math.min(2, Math.round(num(s.offset)))) };
 };
 
 /** Two copies (this device's and the saved one) → one: for each day and task, the later change. */
@@ -90,6 +129,6 @@ export const mergeCalendarStores = (local: unknown, saved: unknown): CalendarSto
     };
     // a tick or untick changes the task's time too, so the later copy holds the right days
     const tasks = pick(l.tasks, s.tasks);
-    return { fasts: pick(l.fasts, s.fasts), tasks, notes: pick(l.notes, s.notes), qazaOwed: l.qazaOwed, offset: l.offset };
+    return { fasts: pick(l.fasts, s.fasts), tasks, notes: pick(l.notes, s.notes), docs: pick(l.docs, s.docs), qazaOwed: l.qazaOwed, offset: l.offset };
 };
 
