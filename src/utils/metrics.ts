@@ -1,8 +1,9 @@
 // Metric codes and their full names. The stored keys stay the
 // Kyrgyz codes (database, formulas); these are only what people see.
-// In English mode the codes get English short labels as well.
+// In English mode the codes get English short labels as well; in Russian,
+// Russian names.
 import type { MetricValues, MiniCard } from '../types';
-import { isEnglish } from '../i18n';
+import { isEnglish, isRussian } from '../i18n';
 
 const METRIC_KY: Record<keyof MetricValues, string> = {
     'К-К': 'Курани-Карим окуу',
@@ -26,6 +27,18 @@ const METRIC_EN: Record<keyof MetricValues, { code: string; name: string }> = {
     'ТСП': { code: 'TSB', name: 'Tasbihat' }
 };
 
+// In Russian the codes stay (everyone in the jamaat knows them); the names change.
+const METRIC_RU: Record<keyof MetricValues, string> = {
+    'К-К': 'Чтение Корана',
+    'СВТ': 'Салават',
+    'КТП': 'Чтение книг',
+    'ТХЖ': 'Тахаджуд-намаз',
+    'ДТА': 'Пост',
+    'ИСТГ': 'Истигфар и зикр',
+    'НФ': 'Нафиль-намазы',
+    'ТСП': 'Тасбихат'
+};
+
 const CARD_KY: Record<keyof MiniCard, string> = {
     'БГМДТ': 'Багымдат намазы',
     'КПТ': 'Куптан намазы',
@@ -46,11 +59,21 @@ const CARD_EN: Record<keyof MiniCard, { code: string; name: string }> = {
     'БАБХ': { code: '1A1H', name: '"One Ayah, One Hadith"' }
 };
 
+const CARD_RU: Record<keyof MiniCard, string> = {
+    'БГМДТ': 'Намаз фаджр',
+    'КПТ': 'Намаз иша',
+    'И-Н.2': 'Книга «Ислам негиздери»',
+    'КИТЕП': 'Книга',
+    'СПОРТ': 'Спорт',
+    'ТСПХ': 'Тасбихат',
+    'БАБХ': '«Один аят, один хадис»'
+};
+
 /** Short label of a metric code (К-К, or QUR in English). */
 export const metricLabel = (k: keyof MetricValues): string => (isEnglish() ? METRIC_EN[k]?.code ?? k : k);
 /** Full name of a metric (Курани-Карим окуу / Quran reading). */
-export const metricName = (k: keyof MetricValues): string => (isEnglish() ? METRIC_EN[k]?.name : METRIC_KY[k]) ?? k;
+export const metricName = (k: keyof MetricValues): string => (isEnglish() ? METRIC_EN[k]?.name : isRussian() ? METRIC_RU[k] : METRIC_KY[k]) ?? k;
 /** Short label of a mini-card activity (БГМДТ, or FAJR in English). */
 export const cardLabel = (k: keyof MiniCard): string => (isEnglish() ? CARD_EN[k]?.code ?? k : k);
 /** Full name of a mini-card activity. */
-export const cardName = (k: keyof MiniCard): string => (isEnglish() ? CARD_EN[k]?.name : CARD_KY[k]) ?? k;
+export const cardName = (k: keyof MiniCard): string => (isEnglish() ? CARD_EN[k]?.name : isRussian() ? CARD_RU[k] : CARD_KY[k]) ?? k;

@@ -1402,6 +1402,7 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .mine-face > img, .mine-face > div { box-shadow: 0 0 0 1px var(--gold), 0 0 0 5px var(--page-plane), 0 0 0 6px var(--gold-dim); }
 .mine-share { display: flex; width: 100%; margin-top: 1.6rem; }
 .mine-share button:disabled { opacity: .4; }
+@media (max-width: 480px) { .mine-share button { letter-spacing: .12em; } }
 .mine-facts { border-top: 1px solid var(--gold-dim); }
 .mine-face > img, .mine-face > div { position: relative; z-index: 1; }
 .mine-face > div { background-color: var(--page-plane) !important; }
