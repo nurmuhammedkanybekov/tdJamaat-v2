@@ -2,7 +2,7 @@
 // recited, and the sections that show it — on a profile, a house page, the
 // community page and the awards. No points; badges only.
 import React, { useMemo, useState } from 'react';
-import { Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Loader2, Lock, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { DataFile } from '../types';
 import { Sheet, SectionHeader } from './ui';
 import { addJattooGoal, addJattooRecord, deleteJattooGoal, deleteJattooRecord, updateJattooRecord } from '../services/dataService';
@@ -204,6 +204,7 @@ const RecordList: React.FC<{ records: JattooRecord[]; onDelete?: (id: number) =>
                             <span className="flex items-center gap-3 flex-shrink-0">
                                 <span className="text-[0.78rem] tabular" style={{ color: 'var(--text-muted)' }}>{dateLabel(r.recitedOn)}</span>
                                 {onSave && mine && <button type="button" onClick={() => setEditing(editing === r.id ? null : r.id)} aria-label={t('Өзгөртүү')} className="transition-colors hover:text-[var(--gold)]" style={{ color: editing === r.id ? 'var(--gold)' : 'var(--text-muted)' }}><Pencil className="w-3.5 h-3.5" /></button>}
+                                {(onSave || onDelete) && !mine && <span title={t('Капитан уккан жазууну капитан же админ гана оңдойт.')} aria-label={t('Капитан уккан жазууну капитан же админ гана оңдойт.')} style={{ color: 'var(--text-muted)' }}><Lock className="w-3.5 h-3.5" /></span>}
                                 {onDelete && mine && <button type="button" onClick={() => { if (window.confirm(t('Бул жазууну өчүрөсүзбү?'))) onDelete(r.id); }} aria-label={t('Өчүрүү')} className="transition-colors hover:text-[var(--danger)]" style={{ color: 'var(--text-muted)' }}><Trash2 className="w-3.5 h-3.5" /></button>}
                             </span>
                         </div>
