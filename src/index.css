@@ -2515,3 +2515,5 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 /* Awards: an odd last badge sits in the middle */
 .mine-awards > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: 50%; }
 @media (min-width: 640px) { .mine-awards > li:last-child:nth-child(odd) { grid-column: auto; width: auto; justify-self: stretch; } }
+.desk-edit { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem 0; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--gold-dim); transition: border-color .2s; }
+.desk-edit:hover { border-bottom-color: var(--gold); }

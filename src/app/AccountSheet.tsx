@@ -42,7 +42,7 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     const own = useMyPhoto(self);
     const guest = ctx.member?.status === 'unlinked' && !ctx.signedIn ? ctx.member : null;
     const role = ctx.signedIn ? ctx.role : ctx.member?.status === 'linked' ? 'member' : guest ? 'guest' : null;
-    const name = self?.name ?? (ctx.member?.status === 'linked' ? ctx.member.link.name : guest?.name ?? '');
+    const name = self?.name ?? (ctx.member?.status === 'linked' ? ctx.member.link.name : guest?.name ?? (ctx.signedIn && ctx.houseName ? ctx.houseName : ''));
     const photo = own ?? guest?.photo ?? null;
     const unread = useDmUnread(!!ctx.signedIn || ctx.member?.status === 'linked');
     return (
@@ -135,7 +135,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         window.location.reload();
     };
 
-    const name = role === 'admin' ? t('Админ') : role === 'imam' ? t('Имам') : role === 'inspector' && !person ? 'CL' : person?.name ?? guest?.name ?? '';
+    const name = role === 'admin' ? t('Админ') : role === 'imam' ? t('Имам') : role === 'inspector' && !person ? 'CL' : person?.name ?? guest?.name ?? (role === 'leader' && ctx.houseName ? t('{0} капитаны', ctx.houseName) : '');
     // Drawn at the top of the page, above every layer of whatever page opened it.
     return createPortal(
         <div className="fixed inset-0 z-[70] animate-fade-in" role="dialog" aria-modal="true" aria-label={t('Меню')}

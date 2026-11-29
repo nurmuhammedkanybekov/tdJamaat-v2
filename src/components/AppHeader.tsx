@@ -111,8 +111,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 {/* Wordmark bar */}
                 <div className="flex items-center gap-3 h-16">
                     <div className="flex items-center gap-2.5 flex-1 min-w-0" style={{ color: 'var(--gold)' }}>
-                        <Mark size={40} solid />
-                        <span className="font-display text-[1.45rem] leading-none tracking-[0.02em]">tdJamaat</span>
+                        <Mark size={40} solid className="flex-shrink-0" />
+                        <span className="font-display text-[1.45rem] leading-none tracking-[0.02em] max-[400px]:hidden truncate">tdJamaat</span>
                     </div>
                     <div className="flex items-center">
                         <a href="#/today" className="mr-1 px-2.5 h-10 inline-flex items-center gap-1.5 text-[0.7rem] tracking-[0.2em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
@@ -178,7 +178,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                             <button onClick={week.onPrev} disabled={!week.canPrev} aria-label={t('Мурунку апта')} className="w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors disabled:opacity-20 hover:text-[var(--gold)]" style={{ border: '1px solid var(--border-strong)', color: 'var(--text-secondary)' }}>
                                 <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
                             </button>
-                            <div className="relative eyebrow inline-flex items-center gap-2" style={{ color: 'var(--gold)' }} aria-live="polite">
+                            <div className="relative eyebrow inline-flex items-center gap-2 whitespace-nowrap max-[420px]:tracking-[0.1em] max-[420px]:text-[0.62rem]" style={{ color: 'var(--gold)' }} aria-live="polite">
                                 {monument?.kicker ?? t('{0}-апта', week.number)}
                                 {week.locked && <Lock className="w-3 h-3" aria-label={t('кулпуланган')} />}
                                 {week.options && week.onPick && week.options.length > 1 && (

@@ -88,7 +88,7 @@ export const AppFrame: React.FC<{
                             </button>
                         )}
                         <button onClick={() => go('#/today')} aria-label="tdJamaat" className={`${back !== undefined ? 'hidden sm:flex' : 'flex'} items-center gap-2.5 min-w-0`} style={{ color: 'var(--gold)' }}>
-                            <Mark size={40} solid />
+                            <Mark size={40} solid className="flex-shrink-0" />
                             <span className="font-display text-[1.45rem] leading-none tracking-[0.02em]">tdJamaat</span>
                         </button>
                         {back !== undefined && <h1 className="sm:hidden flex-1 min-w-0 truncate font-display text-[1.12rem] min-[400px]:text-[1.3rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{title}</h1>}

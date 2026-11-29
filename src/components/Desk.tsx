@@ -37,7 +37,7 @@ export const CaptainDesk: React.FC<{
     onOpenPerson: (id: string) => void;
 }> = ({ desk, canEdit, onEnter, onOpenHouse, onOpenPerson }) => {
     const action = canEdit && (
-        <button onClick={onEnter} className={`btn ${desk.entered ? 'btn-ghost' : 'btn-primary'}`}>
+        <button onClick={onEnter} className={desk.entered ? 'desk-edit' : 'btn btn-primary'}>
             <PenLine className="w-4 h-4" />{desk.entered ? t('Өзгөртүү') : t('{0}-аптаны киргизүү', desk.weekNumber)}
         </button>
     );
