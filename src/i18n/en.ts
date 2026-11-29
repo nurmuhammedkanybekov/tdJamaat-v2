@@ -1989,4 +1989,11 @@ export const EN: Record<string, string> = {
     "Планды мөөнөтүндө бүтүрүү": "Finish a plan on time",
     "4 башка жумада жылыш болуу": "Make progress in 4 different weeks",
     "12 башка жумада жылыш болуу": "Make progress in 12 different weeks",
+    "өткөн аптага караганда": "vs last week",
+    "апта киргизилди": "weeks entered",
+    "эң жакшы апта": "best week",
+    "Күчтүү жагыбыз": "Our strength",
+    "Өсүү керек": "Room to grow",
+    "Эң көп өскөн": "Rose the most",
+    "Мини-картада": "On the mini-card",
 };

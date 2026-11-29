@@ -10,21 +10,21 @@ import { useSelf } from './self';
 import { HouseChat } from './HouseChat';
 import { GoalBanner } from './Community';
 import { countUnread } from '../services/chatService';
-import { Camera, ChevronRight, Loader2, MessageCircle, Users } from 'lucide-react';
+import { Camera, ChevronRight, Flame, Loader2, MessageCircle, Sprout, Target, TrendingDown, TrendingUp, Users } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
 import { AppFrame, Section, Waiting } from './AppFrame';
 import { useMemberData } from './memberData';
 import { MyResults } from './MyResults';
 import { Avatar } from '../components/Avatar';
-import { Beads } from '../components/ui';
 import { SumTerm, Trajectory } from '../components/HouseParts';
 import { roman } from '../utils/roman';
 import { MINI_CARD_POINTS, calculateHouseRating, calculateMemberAverage, calculateMemberScore, calculateMiniCardBonus, tazalykBonus } from '../utils/scoring';
-import { cardName } from '../utils/metrics';
+import { cardName, metricName } from '../utils/metrics';
+import { METRICS } from '../utils/insights';
 import { formatWeekRange } from '../utils/weekDates';
 import { TAZALYK_MAX } from '../utils/tazalyk';
-import type { MiniCard } from '../types';
+import type { MetricValues, MiniCard } from '../types';
 import { uploadMemberPhoto } from '../services/dataService';
 import { signInWithGoogle } from '../services/memberService';
 import { AppContext } from './context';
@@ -243,17 +243,33 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     }
 
     const latest = series[series.length - 1];
+    const prev = series[series.length - 2];
     const team = latest?.team;
     const rating = team?.submitted ? calculateHouseRating(team) : null;
+    const prevRating = prev?.team?.submitted ? calculateHouseRating(prev.team) : null;
     const me = team?.members.find(m => m.id === link.memberId);
-    const people = team ? [...team.members].map(m => ({ m, score: m.excused ? null : calculateMemberScore(m) })).sort((a, b) => (b.score ?? -1) - (a.score ?? -1)) : [];
+    const prevScore = (id: string) => { const x = prev?.team?.members.find(m => m.id === id); return x && !x.excused && prev?.team?.submitted ? calculateMemberScore(x) : null; };
+    const people = team ? [...team.members].map(m => { const score = m.excused ? null : calculateMemberScore(m); const was = prevScore(m.id); return { m, score, delta: score !== null && was !== null ? score - was : null }; }).sort((a, b) => (b.score ?? -1) - (a.score ?? -1)) : [];
+    const top = Math.max(1, ...people.map(p => p.score ?? 0));
     const cardKeys = team ? (Object.keys(team.miniCard) as Array<keyof MiniCard>) : [];
     const myPlace = (() => { const i = people.findIndex(p => p.m.id === link.memberId && p.score !== null); return i >= 0 ? i + 1 : null; })();
     const trajectory = series.slice(-10).map((r, i) => ({ weekIndex: i, weekNumber: r.week.weekNumber, avg: r.team!.submitted ? calculateHouseRating(r.team!) : 0, rank: null, submitted: r.team!.submitted }));
+    // The week at a glance: the house's strongest and weakest metric, who rose most, the card's weak spot.
+    const counted = team ? team.members.filter(m => !m.excused) : [];
+    const byMetric = METRICS.map(k => { const tg = counted.reduce((s, m) => s + (m.target[k] || 0), 0); const ac = counted.reduce((s, m) => s + (m.actual[k] || 0), 0); return { k, pct: tg > 0 ? (ac / tg) * 100 : null }; }).filter(x => x.pct !== null) as Array<{ k: keyof MetricValues; pct: number }>;
+    const strong = [...byMetric].sort((a, b) => b.pct - a.pct)[0];
+    const weak = [...byMetric].sort((a, b) => a.pct - b.pct)[0];
+    const riser = [...people].filter(p => p.delta !== null && p.delta > 0).sort((a, b) => (b.delta ?? 0) - (a.delta ?? 0))[0];
+    const cardWeak = team ? cardKeys.map(k => ({ k, v: team.miniCard[k] })).filter(x => x.v.target > 0).sort((a, b) => a.v.actual / a.v.target - b.v.actual / b.v.target)[0] : undefined;
+    const done = series.filter(r => r.team!.submitted);
+    const ratings = done.map(r => calculateHouseRating(r.team!));
+    const best = ratings.length ? Math.max(...ratings) : null;
+    const avg = ratings.length ? ratings.reduce((s, x) => s + x, 0) / ratings.length : null;
+    const podium = people.filter(p => p.score !== null).slice(0, 3);
 
     return (
         <AppFrame page="house" title={link.houseName} kicker={adminView ? t('Админ') : t('Менин үйүм')} back={adminView ? '#/house' : undefined} sub={latest ? `${t('{0}-апта', latest.week.weekNumber)}${latest.week.startDate ? ` · ${formatWeekRange(latest.week.startDate, latest.week.endDate ?? null)}` : ''}` : undefined} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[46rem] mx-auto">
+            <div className="max-w-[52rem] mx-auto">
                 {failed && <p className="py-10 text-center" style={{ color: 'var(--text-muted)' }}>{t('Жыйынтыктар жүктөлгөн жок.')}</p>}
                 {!data && !failed && <Waiting />}
                 {data && team && (
@@ -263,6 +279,9 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                             <div className="text-center">
                                 <div className="eyebrow">{t('Үйдүн рейтинги')}</div>
                                 <div className="font-display tabular leading-none mt-3 text-[4.4rem] sm:text-[5.4rem] gold-sheen">{rating === null ? '—' : fmt(rating)}</div>
+                                {rating !== null && prevRating !== null && (
+                                    <div className="hp-delta" data-up={rating >= prevRating || undefined}>{rating >= prevRating ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}{rating >= prevRating ? '+' : ''}{fmt(rating - prevRating)} {t('өткөн аптага караганда')}</div>
+                                )}
                                 {!team.submitted && <div className="text-[0.85rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('бул аптанын маалыматы али киргизиле элек')}</div>}
                             </div>
                             {team.submitted && (
@@ -277,10 +296,27 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                                 </div>
                             )}
                             {trajectory.length > 1 && <Trajectory weeks={trajectory} current={trajectory[trajectory.length - 1].weekIndex} color="var(--gold)" />}
+                            {best !== null && (
+                                <div className="hp-season">
+                                    <div><b className="font-display tabular">{done.length}</b><span>{t('апта киргизилди')}</span></div>
+                                    <div><b className="font-display tabular">{fmt(best)}</b><span>{t('эң жакшы апта')}</span></div>
+                                    <div><b className="font-display tabular">{avg !== null ? fmt(avg) : '—'}</b><span>{t('орточо')}</span></div>
+                                </div>
+                            )}
                         </section>
 
+                        {/* The week at a glance. */}
+                        {team.submitted && (strong || riser || cardWeak) && (
+                            <section className="hp-glance">
+                                {strong && <div className="is-strong"><Flame className="w-4 h-4" /><small>{t('Күчтүү жагыбыз')}</small><b>{metricName(strong.k)}</b><span className="tabular">{Math.round(strong.pct)}%</span></div>}
+                                {weak && weak.k !== strong?.k && <div className="is-weak"><Sprout className="w-4 h-4" /><small>{t('Өсүү керек')}</small><b>{metricName(weak.k)}</b><span className="tabular">{Math.round(weak.pct)}%</span></div>}
+                                {riser && <div className="is-rise"><TrendingUp className="w-4 h-4" /><small>{t('Эң көп өскөн')}</small><b>{riser.m.name}</b><span className="tabular">+{fmt(riser.delta ?? 0)}</span></div>}
+                                {cardWeak && cardWeak.v.actual < cardWeak.v.target && <div className="is-card"><Target className="w-4 h-4" /><small>{t('Мини-картада')}</small><b>{cardName(cardWeak.k)}</b><span className="tabular">{cardWeak.v.actual}/{cardWeak.v.target}</span></div>}
+                            </section>
+                        )}
+
                         {/* Me: my photo, my number this week and my place in the house. */}
-                        {!adminView && <section className="me-line mt-10">
+                        {!adminView && <section className="hp-me">
                             <div className="flex items-center justify-between gap-4">
                                 <div className="min-w-0"><MyPhoto houseId={link.houseId} memberId={link.memberId} name={link.name} photoUrl={me?.photoUrl ?? null} onChanged={reload} /></div>
                                 {myPlace && (
@@ -292,7 +328,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                             </div>
                             {link.via === 'staff' && <button onClick={() => choose(null)} className="hit mt-3 text-[0.72rem] tracking-[0.16em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>{t('Башка адамды тандоо')}</button>}
                             {/* My own results have their own page: the week, every metric, the season, my awards. */}
-                            <button onClick={() => go('#/house/me')} className="row-link w-full mt-5 flex items-center gap-4 py-4 text-left" style={{ borderTop: '1px solid var(--gold-dim)', borderBottom: '1px solid var(--border)' }}>
+                            <button onClick={() => go('#/house/me')} className="hp-me-link">
                                 <span className="flex-1 min-w-0">
                                     <span className="font-display block text-[1.2rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Менин барагым')}</span>
                                     <span className="block text-[0.82rem] mt-0.5" style={{ color: 'var(--text-muted)' }}>{t('Жаттоо, сыйлыктар, бөлүшүү')}</span>
@@ -313,14 +349,30 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                         <GoalBanner houseId={link.houseId} week={latest?.week.globalWeek ?? null} canEdit={isAdminRole(ctx.role) || (ctx.role === 'leader' && ctx.houseId === link.houseId)} />
 
                         <Section eyebrow={t('Үйдүн адамдары')}>
-                            <ol>
-                                {people.map(({ m, score }, i) => {
+                            {podium.length === 3 && (
+                                <div className="hp-podium">
+                                    {[podium[1], podium[0], podium[2]].map((p, i) => (
+                                        <div key={p.m.id} className="hp-step" data-place={[2, 1, 3][i]} data-me={p.m.id === link.memberId || undefined}>
+                                            <Avatar name={p.m.name} role={p.m.role} photoUrl={p.m.photoUrl} size={i === 1 ? 'lg' : 'md'} />
+                                            <b className="font-display">{p.m.name}</b>
+                                            <span className="tabular">{fmt(p.score ?? 0)}</span>
+                                            <i className="font-display">{roman([2, 1, 3][i])}</i>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                            <ol className="hp-people">
+                                {people.map(({ m, score, delta }, i) => {
                                     const mine = m.id === link.memberId;
                                     return (
-                                        <li key={m.id} className="flex items-center gap-3 py-3 px-2 -mx-2" style={{ borderBottom: '1px solid var(--border)', backgroundColor: mine ? 'var(--gold-soft)' : undefined }}>
-                                            <span className="w-8 text-center font-display text-[1.1rem] tabular" style={{ color: i < 3 && score !== null ? 'var(--gold)' : 'var(--text-muted)' }}>{score === null ? '·' : roman(i + 1)}</span>
+                                        <li key={m.id} data-me={mine || undefined}>
+                                            <span className="hp-n font-display tabular" style={{ color: i < 3 && score !== null ? 'var(--gold)' : 'var(--text-muted)' }}>{score === null ? '·' : roman(i + 1)}</span>
                                             <Avatar name={m.name} role={m.role} photoUrl={m.photoUrl} size="sm" />
-                                            <span className="flex-1 min-w-0 font-display text-[1.2rem] truncate" style={{ color: 'var(--text-primary)' }}>{m.name}{mine && <span className="eyebrow ml-2" style={{ color: 'var(--gold)' }}>{t('сиз')}</span>}</span>
+                                            <span className="flex-1 min-w-0">
+                                                <span className="hp-name font-display">{m.name}{mine && <span className="eyebrow ml-2" style={{ color: 'var(--gold)' }}>{t('сиз')}</span>}</span>
+                                                {score !== null && <span className="hp-bar"><i style={{ width: `${(score / top) * 100}%` }} /></span>}
+                                            </span>
+                                            {delta !== null && Math.abs(delta) >= 0.1 && <span className="hp-d tabular" data-up={delta > 0 || undefined}>{delta > 0 ? '▲' : '▼'} {fmt(Math.abs(delta))}</span>}
                                             <span className="font-display text-[1.3rem] tabular" style={{ color: mine ? 'var(--gold)' : 'var(--text-primary)' }}>{score === null ? <span className="text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>{t('себептүү')}</span> : fmt(score)}</span>
                                         </li>
                                     );
@@ -330,15 +382,14 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
 
                         {team.submitted && (
                             <Section eyebrow={t('Мини-карта')}>
-                                <ul>
+                                <ul className="hp-card">
                                     {cardKeys.map(k => {
                                         const v = team.miniCard[k];
-                                        const done = v.target > 0 && v.actual >= v.target;
+                                        const part = v.target > 0 ? Math.min(1, v.actual / v.target) : 0;
                                         return (
-                                            <li key={k} className="flex items-center gap-3 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
-                                                <span className="flex-1 min-w-0 truncate text-[0.98rem]" style={{ color: 'var(--text-primary)' }}>{cardName(k)}</span>
-                                                <span className="hidden min-[420px]:inline-flex"><Beads actual={v.actual} target={v.target} /></span>
-                                                <span className="w-[3.6rem] text-right font-display tabular text-[1.3rem]" style={{ color: done ? 'var(--gold)' : 'var(--text-primary)' }}>{v.actual}<span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}> / {v.target}</span></span>
+                                            <li key={k} data-done={part >= 1 || undefined}>
+                                                <span className="hp-ring" style={{ ['--p' as string]: `${part * 360}deg` }}><b className="font-display tabular">{v.actual}</b><small className="tabular">/{v.target}</small></span>
+                                                <span className="hp-card-t">{cardName(k)}</span>
                                             </li>
                                         );
                                     })}
