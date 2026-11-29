@@ -2680,3 +2680,62 @@ img, svg { -webkit-user-drag: none; }
   .taz-board .taz-side { background: color-mix(in oklab, var(--surface) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 30px 60px -45px rgba(0,0,0,.55); }
   .taz-board .taz-main { background: color-mix(in oklab, var(--surface) 94%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 }
+
+/* ── Kinds of plans and notes: one colour and one sign each ── */
+[data-kind] { --k: #a8823a; }
+[data-kind="quran"] { --k: #a8823a; }
+[data-kind="hadith"] { --k: #2c7a6b; }
+[data-kind="dua"] { --k: #4f66b0; }
+[data-kind="zikr"] { --k: #4c8645; }
+[data-kind="names"] { --k: #8a56a6; }
+[data-kind="other"] { --k: #7c7266; }
+[data-kind="reading"] { --k: #b8692e; }
+[data-kind="book"] { --k: #a3483a; }
+.dark [data-kind="quran"], :root[data-theme="dark"] [data-kind="quran"] { --k: #d7b46a; }
+.dark [data-kind="hadith"], :root[data-theme="dark"] [data-kind="hadith"] { --k: #5fbfa8; }
+.dark [data-kind="dua"], :root[data-theme="dark"] [data-kind="dua"] { --k: #8ea2e8; }
+.dark [data-kind="zikr"], :root[data-theme="dark"] [data-kind="zikr"] { --k: #86c47c; }
+.dark [data-kind="names"], :root[data-theme="dark"] [data-kind="names"] { --k: #c393e0; }
+.dark [data-kind="other"], :root[data-theme="dark"] [data-kind="other"] { --k: #b5ab9f; }
+.dark [data-kind="reading"], :root[data-theme="dark"] [data-kind="reading"] { --k: #e9a067; }
+.dark [data-kind="book"], :root[data-theme="dark"] [data-kind="book"] { --k: #e08a78; }
+.kind-icon { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; color: var(--k); background: color-mix(in oklab, var(--k) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--k) 28%, transparent); }
+.kind-icon.is-sm { width: 1.9rem; height: 1.9rem; border-radius: 9px; }
+.kind-icon.is-md { width: 2.6rem; height: 2.6rem; }
+.kind-icon.is-lg { width: 3.2rem; height: 3.2rem; border-radius: 14px; }
+.kind-icon .quran-text { font-size: .95rem; line-height: 1; color: var(--k); }
+.kind-tag { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem .15rem .45rem; border-radius: 999px; font-size: .7rem; font-weight: 500; letter-spacing: .02em; white-space: nowrap; color: var(--k); background: color-mix(in oklab, var(--k) 11%, transparent); }
+
+/* ── Memorization and reading on a profile ── */
+.mem-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; margin-top: 1rem; }
+.mem-tile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .65rem; align-items: center; padding: .8rem .9rem; border-radius: 16px; background: color-mix(in oklab, var(--k) 7%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--k) 20%, transparent); }
+.mem-tile .kind-icon { grid-row: span 2; }
+.mem-tile b { font-weight: 400; font-size: 1.7rem; line-height: 1; color: var(--k); }
+.mem-tile b span { font-family: var(--font-body, inherit); font-size: .8rem; color: var(--k); opacity: .85; }
+.mem-tile small { font-size: .72rem; line-height: 1.25; color: var(--text-secondary); }
+.mem-plans { margin-top: .4rem; }
+.mem-plan { display: flex; gap: .9rem; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+.mem-plan:last-child { border-bottom: 0; }
+.mem-plan-t { font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; color: var(--text-primary); }
+.mem-plan-t span { font-family: var(--font-body, inherit); font-size: .85rem; color: var(--text-muted); }
+.mem-plan-s { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-top: .3rem; font-size: .78rem; color: var(--text-muted); }
+.mem-state { flex-shrink: 0; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; text-align: right; max-width: 8rem; }
+.mem-bar { position: relative; height: 6px; margin-top: .75rem; border-radius: 999px; background: color-mix(in oklab, var(--k) 12%, var(--border)); overflow: hidden; }
+.mem-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--k); transition: width .5s ease; }
+.mem-plan-f { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-top: .45rem; font-size: .8rem; color: var(--text-muted); }
+.mem-plan-f strong { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; color: var(--text-primary); }
+
+/* ── The plans page: the same kinds ── */
+.plans-tabs > button[role="tab"] { align-items: center; gap: .5rem; }
+.plans-tabs > button[role="tab"] .kind-icon { opacity: .6; transition: opacity .15s; }
+.plans-tabs > button[data-on] .kind-icon { opacity: 1; }
+.plans-tabs > button[data-on]::after { background: var(--k, var(--gold)); }
+.plan .plan-sub { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin-top: .3rem; }
+.plan .plan-line { height: 6px; border-radius: 999px; background: color-mix(in oklab, var(--k) 12%, var(--border)); }
+.plan .plan-line i { background: var(--k); border-radius: 999px; }
+.plan .plan-line b { border-color: var(--k); }
+.plan .plan-line u { background: repeating-linear-gradient(90deg, var(--k) 0 4px, transparent 4px 7px); }
+.plan.is-done .kind-icon { background: var(--k); color: var(--page-plane); }
+.plan.is-done .kind-icon .quran-text { color: var(--page-plane); }
+.jattoo-kinds button[data-kind] { display: inline-flex; align-items: center; gap: .45rem; }
+.jattoo-kinds button[data-kind][data-on] { color: var(--k); }

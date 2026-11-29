@@ -1773,4 +1773,12 @@ export const EN: Record<string, string> = {
     "Эң таза": "Cleanest",
     "Калды": "Left",
     "бааланган жок": "not rated",
+    "99 ысым": "99 Names",
+    "Башка жаттоо": "Other memorization",
+    "Дуба жаттоо": "Dua memorization",
+    "Зикир жаттоо": "Dhikr memorization",
+    "Китеп окуу": "Book reading",
+    "Куран жаттоо": "Quran memorization",
+    "Хадис жаттоо": "Hadith memorization",
+    "Жаттоо жана окуу": "Memorization and reading",
 };

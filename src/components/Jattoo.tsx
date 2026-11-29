@@ -11,6 +11,12 @@ import { CATEGORIES, CATEGORY_LABEL, goalProgress, jattooBadges, summarize, unit
 import { SURAHS, surah as surahOf } from '../utils/quranMeta';
 import { isoDay } from '../utils/weekDates';
 import { Avatar } from './Avatar';
+import { KindIcon, KindTag } from './PlanKind';
+import { kindLabel, kindOfGoal, kindUnit } from '../utils/planKind';
+import type { PlanKind } from '../utils/planKind';
+import { PLAN_STATE } from '../utils/planState';
+import { planView } from '../utils/plans';
+import type { PlanView } from '../utils/plans';
 import { t } from '../i18n';
 
 const today = () => isoDay(new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())));
@@ -195,8 +201,9 @@ const RecordList: React.FC<{ records: JattooRecord[]; onDelete?: (id: number) =>
                 const mine = canEdit(r);
                 return (
                     <li key={r.id} className="py-2.5" style={{ borderTop: i ? '1px solid var(--border)' : undefined }}>
-                        <div className="flex items-baseline justify-between gap-3">
-                            <span className="min-w-0">
+                        <div className="flex items-center justify-between gap-3">
+                            <KindIcon kind={r.category} size="sm" />
+                            <span className="min-w-0 flex-1">
                                 <span className="text-[0.95rem]" style={{ color: 'var(--text-primary)' }}>{r.category === 'quran' ? `${r.title} ${r.ayahFrom}–${r.ayahTo}` : r.title}</span>
                                 <span className="text-[0.78rem] ml-2" style={{ color: 'var(--text-muted)' }}>{unitLabel(r.category, r.amount)}{r.note ? ` · ${r.note}` : ''}</span>
                                 {r.verified === false && <span className="text-[0.74rem] ml-2" style={{ color: 'var(--gold)' }}>{t('угула элек')}</span>}
@@ -310,29 +317,51 @@ export const JattooProfile: React.FC<{
     // Only what a captain has heard counts as memorized.
     const records = (data.jattoo?.records ?? []).filter(r => r.memberId === memberId && r.verified !== false);
     const notes = (data.jattoo?.records ?? []).filter(r => r.memberId === memberId);
+    const log = (data.jattoo?.log ?? []).filter(e => e.memberId === memberId);
     const [err, setErr] = useState('');
     const act = async (fn: () => Promise<void>) => { setErr(''); try { await fn(); manage?.onChanged(); } catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/policy|permission/i.test(m) ? t('Бул үчүн админ supabase/edits-2026-12.sql файлын иштетиши керек.') : m); throw e; } };
     const goals = hideGoals ? [] : (data.jattoo?.goals ?? []).filter(g => g.memberId === memberId);
-    if (!data.jattoo || (!records.length && !goals.length && !(manage && notes.length))) return null;
+    // Plans the way the plans page sees them: a book in pages, the Quran in ayahs.
+    const views = goals.map(g => planView(g, data.jattoo?.records ?? [], data.jattoo?.log ?? [], today()))
+        .filter(v => v.state !== 'dropped').sort((a, b) => Number(a.state === 'done') - Number(b.state === 'done'));
+    if (!data.jattoo || (!records.length && !goals.length && !log.length && !(manage && notes.length))) return null;
     const s = summarize(records);
+    const pages = (track: 'reading' | 'book') => log.filter(e => e.track === track).reduce((a, e) => a + e.amount, 0);
+    // What this person has: one tile per kind, in the kind's colour.
+    const tiles: Array<{ kind: PlanKind; n: number }> = [
+        { kind: 'quran' as PlanKind, n: s.ayahs },
+        ...(['hadith', 'dua', 'zikr', 'names', 'other'] as const).map(c => ({ kind: c as PlanKind, n: s.counts[c] })),
+        { kind: 'reading' as PlanKind, n: pages('reading') },
+        { kind: 'book' as PlanKind, n: pages('book') }
+    ].filter(x => x.n > 0);
     return (
-        <section>
-            <div className="flex items-baseline justify-between gap-3 mb-4">
-                <h3 className="font-display text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>{hideGoals ? t('Жатталганы') : t('Жаттоо')}</h3>
+        <section className="mem">
+            <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-display text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>{hideGoals ? t('Жатталганы') : t('Жаттоо жана окуу')}</h3>
                 <span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{s.lastDate ? t('акыркысы {0}', dateLabel(s.lastDate)) : ''}</span>
             </div>
-            <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
-                {s.ayahs > 0 && <span><span className="font-display text-[2.6rem] leading-none tabular gold-sheen">{s.ayahs}</span> <span className="text-[0.9rem]" style={{ color: 'var(--text-muted)' }}>{t('аят')}</span></span>}
-                {(['hadith', 'dua', 'zikr', 'names', 'other'] as const).filter(c => s.counts[c]).map(c => (
-                    <span key={c}><span className="font-display text-[1.7rem] leading-none tabular" style={{ color: 'var(--text-primary)' }}>{s.counts[c]}</span> <span className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{CATEGORY_LABEL[c].toLowerCase()}</span></span>
-                ))}
-            </div>
-            {s.surahsComplete.length > 0 && <p className="text-[0.88rem] mt-2" style={{ color: 'var(--text-secondary)' }}>{t('Толук жатталган сүрөлөр: {0}', s.surahsComplete.map(n => surahOf(n)!.name).join(', '))}</p>}
+            {tiles.length > 0 && (
+                <div className="mem-tiles">
+                    {tiles.map(x => (
+                        <div key={x.kind} className="mem-tile" data-kind={x.kind}>
+                            <KindIcon kind={x.kind} size="sm" />
+                            <b className="font-display tabular">{x.n}<span>{kindUnit(x.kind, x.n).replace(/^\S+/, '')}</span></b>
+                            <small>{kindLabel(x.kind)}</small>
+                        </div>
+                    ))}
+                </div>
+            )}
+            {s.surahsComplete.length > 0 && <p className="text-[0.88rem] mt-3" style={{ color: 'var(--text-secondary)' }}>{t('Толук жатталган сүрөлөр: {0}', s.surahsComplete.map(n => surahOf(n)!.name).join(', '))}</p>}
             <BadgeRow records={records} />
-            {goals.length > 0 && <div className="mt-5"><div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Пландар')}</div><GoalList goals={goals} records={records} /></div>}
-            {!manage && records.length > 0 && <div className="mt-5"><div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Акыркы жазуулар')}</div><RecordList records={records} limit={5} /></div>}
+            {views.length > 0 && (
+                <div className="mt-7">
+                    <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Пландар')}</div>
+                    <ul className="mem-plans">{views.map(v => <MemPlan key={v.plan.id} v={v} />)}</ul>
+                </div>
+            )}
+            {!manage && records.length > 0 && <div className="mt-7"><div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Акыркы жазуулар')}</div><RecordList records={records} limit={5} /></div>}
             {manage && notes.length > 0 && (
-                <div className="mt-5">
+                <div className="mt-7">
                     <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Жазуулар')}</div>
                     <RecordList records={notes} canEdit={r => manage.staff || r.verified === false}
                         onSave={(id, p) => act(() => updateJattooRecord(id, p))}
@@ -342,6 +371,35 @@ export const JattooProfile: React.FC<{
                 </div>
             )}
         </section>
+    );
+};
+
+/** One plan on a profile: what kind it is, how far, and whether it is on time. */
+const MemPlan: React.FC<{ v: PlanView }> = ({ v }) => {
+    const g = v.plan;
+    const kind = kindOfGoal(g);
+    const st = PLAN_STATE[v.state];
+    const s = g.surah ? surahOf(g.surah) : null;
+    const title = kind === 'quran' && s ? `${s.name} ${g.ayahFrom}–${g.ayahTo}` : kind === 'reading' ? (g.pageFrom ? t('{0}–{1}-беттер', g.pageFrom, g.pageTo ?? g.pageFrom) : g.title) : g.title;
+    return (
+        <li className="mem-plan" data-kind={kind}>
+            <KindIcon kind={kind}>{kind === 'quran' && s ? <span className="quran-text">{s.ar}</span> : undefined}</KindIcon>
+            <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                        <div className="mem-plan-t">{title}{kind === 'book' && g.author ? <span> · {g.author}</span> : null}</div>
+                        <div className="mem-plan-s"><KindTag kind={kind} />{g.dueDate && v.state !== 'done' ? <span>{t('{0} чейин', dateLabel(g.dueDate))}</span> : null}</div>
+                    </div>
+                    <span className="mem-state" style={{ color: st.tone }}>{st.label()}</span>
+                </div>
+                <div className="mem-bar"><i style={{ width: `${v.pct}%` }} /></div>
+                <div className="mem-plan-f">
+                    <span className="tabular"><strong>{v.done}</strong> / {kindUnit(kind, v.target)}</span>
+                    {v.pending > 0 && <span style={{ color: 'var(--gold)' }}>{t('+{0} угула элек', v.pending)}</span>}
+                    {v.perWeek && v.state !== 'done' && v.state !== 'paused' && <span>{t('жумасына ~{0}', kindUnit(kind, v.perWeek))}</span>}
+                </div>
+            </div>
+        </li>
     );
 };
 

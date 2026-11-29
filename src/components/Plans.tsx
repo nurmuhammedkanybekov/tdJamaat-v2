@@ -2,43 +2,37 @@
 // The same list serves the member (their own plans) and the captain or the
 // admin (anyone's), who also confirm recitations they have listened to.
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Check, ChevronDown, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { DataFile } from '../types';
 import { t } from '../i18n';
 import type { JattooCategory, JattooRecord, PlanTrack } from '../utils/jattoo';
 import { CATEGORY_LABEL, unitLabel } from '../utils/jattoo';
-import type { PlanEvent, PlanState, PlanView, StudyEntry } from '../utils/plans';
+import type { PlanEvent, PlanView, StudyEntry } from '../utils/plans';
 import { attention, planSummary, planView, suggestDue } from '../utils/plans';
 import { SURAHS, surah as surahOf } from '../utils/quranMeta';
 import { isoDay } from '../utils/weekDates';
 import { Sheet } from './ui';
+import { KindIcon, KindTag } from './PlanKind';
+import { kindOfGoal, kindUnit } from '../utils/planKind';
+import { PLAN_STATE } from '../utils/planState';
 import { addJattooRecord, addPlan, addStudyEntry, deleteJattooRecord, deletePlan, deleteStudyEntry, updatePlan, verifyRecitation } from '../services/dataService';
 
 const today = () => isoDay(new Date());
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const dateLabel = (iso: string) => { const [, m, d] = iso.slice(0, 10).split('-').map(Number); return `${d}-${KY_MONTHS[m - 1]}`; };
 
-const TRACKS: Array<{ key: PlanTrack; label: () => string }> = [
-    { key: 'hifz', label: () => t('Жаттоо') }, { key: 'reading', label: () => t('Куран окуу') }, { key: 'book', label: () => t('Китептер') }
+const TRACKS: Array<{ key: PlanTrack; label: () => string; kind: 'quran' | 'reading' | 'book' }> = [
+    { key: 'hifz', label: () => t('Жаттоо'), kind: 'quran' }, { key: 'reading', label: () => t('Куран окуу'), kind: 'reading' }, { key: 'book', label: () => t('Китептер'), kind: 'book' }
 ];
 
-const STATE: Record<PlanState, { label: () => string; tone: string }> = {
-    done: { label: () => t('Бүттү'), tone: 'var(--success)' },
-    ontrack: { label: () => t('Пландагыдай'), tone: 'var(--gold)' },
-    behind: { label: () => t('Артта калды'), tone: 'var(--danger)' },
-    overdue: { label: () => t('Мөөнөтү өттү'), tone: 'var(--danger)' },
-    open: { label: () => t('Мөөнөтсүз'), tone: 'var(--text-muted)' },
-    paused: { label: () => t('Тындырылган'), tone: 'var(--text-muted)' },
-    dropped: { label: () => t('Ташталган'), tone: 'var(--text-muted)' },
-    stalled: { label: () => t('Үч жумадан бери жылыш жок'), tone: 'var(--danger)' }
-};
+
 const EVENT: Record<PlanEvent['kind'], () => string> = {
     created: () => t('Пландалды'), extended: () => t('Мөөнөтү жылды'), paused: () => t('Тындырылды'), resumed: () => t('Уланды'),
     done: () => t('Бүттү'), dropped: () => t('Ташталды'), reopened: () => t('Кайра ачылды'), changed: () => t('Өзгөрдү')
 };
 const BY: Record<string, () => string> = { admin: () => t('админ'), leader: () => t('капитан'), member: () => t('өзү') };
 
-const unit = (v: PlanView, n: number) => (v.track === 'hifz' ? unitLabel((v.plan.category as JattooCategory) ?? 'quran', n) : t('{0} бет', n));
+const unit = (v: PlanView, n: number) => kindUnit(kindOfGoal(v.plan), n);
 const subtitle = (v: PlanView) => {
     const g = v.plan;
     if (v.track === 'hifz' && g.category === 'quran' && g.surah) return `${surahOf(g.surah)?.name ?? ''} ${g.ayahFrom}–${g.ayahTo}`;
@@ -78,20 +72,18 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; s
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const g = v.plan;
-    const st = STATE[v.state];
+    const st = PLAN_STATE[v.state];
     const live = v.state !== 'done' && v.state !== 'dropped';
     const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn(); setOpen(null); onChanged(); } catch (e) { setErr((e as Error)?.message ?? String(e)); } finally { setBusy(false); } };
     const s = g.surah ? surahOf(g.surah) : null;
 
     return (
-        <li className={`plan ${v.state === 'done' ? 'is-done' : ''} ${!live ? 'is-closed' : ''}`}>
+        <li className={`plan ${v.state === 'done' ? 'is-done' : ''} ${!live ? 'is-closed' : ''}`} data-kind={kindOfGoal(g)}>
             <div className="plan-head">
-                <span className="plan-glyph" aria-hidden="true">
-                    {v.track === 'hifz' && s ? <span className="quran-text">{s.ar}</span> : v.track === 'reading' ? <span className="quran-text">۞</span> : <BookOpen className="w-5 h-5" strokeWidth={1.3} />}
-                </span>
+                <KindIcon kind={kindOfGoal(g)} size="lg">{v.track === 'hifz' && s ? <span className="quran-text">{s.ar}</span> : undefined}</KindIcon>
                 <span className="min-w-0 flex-1">
                     <span className="plan-title font-display">{g.title}</span>
-                    <span className="plan-sub">{subtitle(v)}</span>
+                    <span className="plan-sub"><KindTag kind={kindOfGoal(g)} />{subtitle(v) && v.track !== 'hifz' || (v.track === 'hifz' && g.category === 'quran') ? <span>{subtitle(v)}</span> : null}</span>
                 </span>
                 <span className="plan-state" style={{ color: st.tone }}>{st.label()}</span>
             </div>
@@ -269,7 +261,7 @@ const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void
         <div className="plan-new pop-in">
             {track === 'hifz' && (
                 <div className="jattoo-kinds" role="radiogroup">
-                    {(['quran', 'hadith', 'dua', 'zikr', 'names', 'other'] as JattooCategory[]).map(c => <button key={c} type="button" role="radio" aria-checked={category === c} data-on={category === c || undefined} onClick={() => setCategory(c)}>{CATEGORY_LABEL[c]}</button>)}
+                    {(['quran', 'hadith', 'dua', 'zikr', 'names', 'other'] as JattooCategory[]).map(c => <button key={c} type="button" role="radio" aria-checked={category === c} data-on={category === c || undefined} data-kind={c} onClick={() => setCategory(c)}><KindIcon kind={c} size="sm" />{CATEGORY_LABEL[c]}</button>)}
                 </div>
             )}
             <div className="plan-form">
@@ -314,7 +306,7 @@ export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: bool
                 <div className="plans-tabs" role="tablist">
                     {TRACKS.map(tr => {
                         const n = views.filter(v => v.track === tr.key && v.state !== 'done' && v.state !== 'dropped').length;
-                        return <button key={tr.key} role="tab" aria-selected={track === tr.key} data-on={track === tr.key || undefined} onClick={() => { setTrack(tr.key); setAdding(false); }}>{tr.label()}{n > 0 && <span className="tabular">{n}</span>}</button>;
+                        return <button key={tr.key} role="tab" aria-selected={track === tr.key} data-on={track === tr.key || undefined} data-kind={tr.kind} onClick={() => { setTrack(tr.key); setAdding(false); }}><KindIcon kind={tr.kind} size="sm" />{tr.label()}{n > 0 && <span className="tabular">{n}</span>}</button>;
                     })}
                 </div>
                 <button className="plans-add" onClick={() => setAdding(a => !a)} aria-expanded={adding}>{adding ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}{t('Жаңы план')}</button>
