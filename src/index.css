@@ -1883,7 +1883,7 @@ button.help-where:hover { border-bottom-color: var(--gold); }
    day follows the month. The day is an almanac leaf: fast, tasks, note, each
    under a small-capital heading on a hairline. */
 .cal-main { display: grid; gap: 2.4rem; margin-top: 2.4rem; }
-@media (min-width: 1024px) { .cal-main { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; } .cal-leaf { position: sticky; top: 5.5rem; } }
+@media (min-width: 1024px) { .cal-main { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; } .cal-leaf { margin-top: .4rem; } }
 .cal-month { max-width: 34rem; width: 100%; margin: 0 auto; touch-action: pan-y; }
 .cal-leaf { position: relative; scroll-margin-top: 5rem; padding: 1.8rem 0 1.2rem; text-align: center; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); }
 .cal-leaf::before, .cal-leaf::after { content: ""; position: absolute; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; transform: rotate(45deg); background: var(--page-plane); border: 1px solid var(--gold); }
@@ -2381,3 +2381,39 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .ctools-target select { appearance: none; -webkit-appearance: none; background: transparent; border: 0; border-bottom: 1px dotted var(--gold-dim); color: var(--text-primary); font-size: 1.25rem; line-height: 1.2; text-align: center; text-align-last: center; padding: 0 .4rem; cursor: pointer; outline: none; }
 .ctools-target select:focus-visible { border-bottom-color: var(--gold); }
 .ctools-target select option { font-family: var(--font-sans, inherit); background: var(--page-plane); color: var(--text-primary); }
+
+/* Fasting v2: each state its own mark; not fasting is quiet, never red */
+.cal-states > button { flex-direction: row; flex-wrap: wrap; }
+.cal-states > button > small { flex-basis: 100%; margin: -.2rem 0 0 1.4rem; font-family: var(--font-sans, inherit); font-size: .72rem; font-style: italic; color: var(--text-muted); }
+.cal-states > button[data-state="missed"][data-on] > i { background: var(--text-muted); border-color: var(--text-muted); box-shadow: none; }
+.cal-states > button[data-state="excused"] > i { border-color: var(--gold-dim); border-style: dashed; }
+.cal-states > button[data-state="excused"][data-on] > i { background: var(--gold-soft); border-color: var(--gold); border-style: solid; box-shadow: none; }
+.cal-states > button[data-state="broken"] > i { border-color: var(--border-strong); }
+.cal-states > button[data-state="broken"][data-on] > i { background: linear-gradient(135deg, var(--gold) 50%, transparent 50%); border-color: var(--gold); box-shadow: none; }
+.cal-day[data-fast="missed"] .cal-fast { background: transparent; border: 1px solid var(--border-strong); }
+.cal-day[data-fast="excused"] .cal-fast { background: var(--gold-soft); border: 1px dashed var(--gold); }
+.cal-day[data-fast="broken"] .cal-fast { background: linear-gradient(135deg, var(--gold) 50%, transparent 50%); border: 1px solid var(--gold); }
+.cal-ram > button[data-state="excused"] > i { background: var(--gold-soft); border: 1px dashed var(--gold); }
+.cal-ram > button[data-state="broken"] > i { background: linear-gradient(135deg, var(--gold) 50%, transparent 50%); border-color: var(--gold); }
+.cal-ram > button[data-state="missed"] > i { background: var(--border-strong); border-color: var(--border-strong); }
+.cal-task-opts { padding-left: 0; margin-top: .4rem; align-items: center; }
+.cal-task-opts > button { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-style: italic; color: var(--gold); border-bottom: 1px dotted var(--gold-dim); padding: .2rem 0; }
+.cal-task-opts > button.is-danger { color: var(--danger); border-bottom-color: color-mix(in oklab, var(--danger) 40%, transparent); }
+.cal-task-x[data-on] { opacity: 1; color: var(--gold); }
+.cal-task-x:hover { color: var(--gold); }
+
+/* Planning fasts: the sunnah days ahead, each ticked into the plan */
+.cal-plan-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; border-bottom: 1px solid var(--gold-dim); }
+.cal-plan li { display: flex; align-items: center; gap: .8rem; border-bottom: 1px solid var(--border); }
+.cal-plan-tick { flex-shrink: 0; width: 2.4rem; height: 2.8rem; display: inline-flex; align-items: center; justify-content: center; }
+.cal-plan-tick > i { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1px solid var(--gold); color: var(--page-plane); transition: background .15s; }
+.cal-plan-tick > i > svg { transform: rotate(-45deg); }
+.cal-plan li[data-on] .cal-plan-tick > i { background: var(--gold); }
+.cal-plan-day { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; padding: .55rem 0; }
+.cal-plan-day > span { font-size: 1.08rem; color: var(--text-primary); }
+.cal-plan-day > small { font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.cal-plan li[data-on] .cal-plan-day > span { color: var(--gold); }
+.cal-states { display: grid !important; grid-template-columns: repeat(2, minmax(0, max-content)); justify-content: center; gap: .3rem 2rem !important; text-align: left; }
+.cal-states > button { align-items: center; }
+.cal-states > button > small { margin-left: 1.45rem; }
+@media (max-width: 360px) { .cal-states { grid-template-columns: 1fr; } }

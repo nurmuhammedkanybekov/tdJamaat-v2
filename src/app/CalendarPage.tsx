@@ -9,7 +9,7 @@
 //     fasts owed and made up) and the dates of the year.
 // Everything is saved at once, on this device and (with an account) to it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, CornerDownLeft, Minus, Plus, Repeat as RepeatIcon, Trash2, Undo2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, CornerDownLeft, Minus, Plus, Repeat as RepeatIcon, SlidersHorizontal, Trash2, Undo2 } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -46,7 +46,18 @@ const KIND_ABOUT: Record<FastKind, () => string> = {
     qaza: () => t('Рамазандан калган орозону өтөө.')
 };
 const STATE_NAME: Record<Exclude<FastState, 'off'>, () => string> = {
-    plan: () => t('Ниет кылдым'), kept: () => t('Кармадым'), missed: () => t('Кармай албадым')
+    plan: () => t('Пландадым'), kept: () => t('Кармадым'), missed: () => t('Кармаган жокмун'), excused: () => t('Себептүү'), broken: () => t('Бузулду')
+};
+const STATE_ABOUT: Partial<Record<Exclude<FastState, 'off'>, () => string>> = {
+    excused: () => t('ооруу, сапар, аялдардын күндөрү'), broken: () => t('баштап, бузулуп калды')
+};
+/** The days marked in the month as sunnah fasting days: Monday, Thursday,
+ *  Arafa, Ashura and Shawwal's six (the white days stay in the day's own
+ *  words only, so the month is not crowded). */
+const markedSunnah = (d: Date, h: HijriDate | null) => {
+    const why = sunnahFast(d, h);
+    if (why && h && h.day >= 13 && h.day <= 15 && why === t('Ак күндөр (13, 14, 15)')) return d.getDay() === 1 || d.getDay() === 4 ? why : null;
+    return why;
 };
 const WHEN_NAME: Record<string, () => string> = {
     fajr: () => t('Багымдаттан кийин'), dhuhr: () => t('Бешимден кийин'), asr: () => t('Асрдан кийин'), maghrib: () => t('Шамдан кийин'), isha: () => t('Куптандан кийин')
@@ -74,7 +85,7 @@ const useCalendar = () => {
 };
 const save = (fn: (s: CalendarStore) => CalendarStore) => { const before = loadCalendar(); const after = fn(before); if (after !== before) saveCalendar(after); };
 
-type Tab = 'week' | 'fasts' | 'year';
+type Tab = 'week' | 'fasts' | 'ramadan' | 'year';
 
 export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const store = useCalendar();
@@ -123,7 +134,7 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
                                 <span className="cal-wait-what"><b>{KIND_FULL[fast.k]()}</b> · {shortDay(day)}<span className="block text-[0.82rem]" style={{ color: 'var(--text-muted)' }}>{t('Ниет кылган элеңиз. Кармадыңызбы?')}</span></span>
                                 <span className="cal-wait-act">
                                     <button onClick={() => save(s => setFast(s, day, fast.k, 'kept'))}>{t('Ооба')}</button>
-                                    <button onClick={() => save(s => setFast(s, day, fast.k, 'missed'))}>{t('Жок')}</button>
+                                    <button onClick={() => save(s => setFast(s, day, fast.k, 'missed'))}>{t('Кармаган жокмун')}</button>
                                 </span>
                             </div>
                         ))}
@@ -151,12 +162,13 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
                 {/* Below: the week ahead, the fasts, the year */}
                 <div className="max-w-[46rem] mx-auto mt-8">
                     <nav className="cal-kinds cal-tabs" role="tablist">
-                        {([['week', t('Алдыдагы 7 күн')], ['fasts', t('Орозо эсеби')], ['year', t('Жылдын күндөрү')]] as Array<[Tab, string]>).map(([k, l]) => (
+                        {([['week', t('Пландар')], ['fasts', t('Орозо')], ['ramadan', t('Рамазан')], ['year', t('Майрамдар')]] as Array<[Tab, string]>).map(([k, l]) => (
                             <button key={k} role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => setTab(k)}>{l}</button>
                         ))}
                     </nav>
                     {tab === 'week' && <Agenda store={store} today={today} onOpen={open} />}
-                    {tab === 'fasts' && <FastRecord store={store} today={today} onOpen={open} />}
+                    {tab === 'fasts' && <><FastPlanner store={store} today={today} onOpen={open} /><FastRecord store={store} today={today} /></>}
+                    {tab === 'ramadan' && <RamadanView store={store} today={today} onOpen={open} />}
                     {tab === 'year' && <YearAhead store={store} today={today} onOpen={open} />}
                 </div>
             </div>
@@ -211,7 +223,7 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
                         <button key={d.getDate()} onClick={() => onPick(d)} className="cal-day" role="gridcell" aria-selected={sel}
                             data-today={isToday || undefined} data-sel={sel || undefined} data-past={daysBetween(d, today) > 0 || undefined}
                             data-holy={holy.length ? holy[0].kind : undefined} data-fast={fast?.s} data-ram={hd?.month === 9 || undefined}
-                            data-no={noFast(hd) || undefined} data-sunnah={sunnahFast(d, hd) ? '' : undefined}
+                            data-no={noFast(hd) || undefined} data-sunnah={markedSunnah(d, hd) ? '' : undefined}
                             aria-label={`${dayLabel(d)}${hd ? ', ' + formatHijri(hd) : ''}${holy.length ? ', ' + holy.map(x => x.name()).join(', ') : ''}${fast ? ', ' + KIND_FULL[fast.k]() + ': ' + STATE_NAME[fast.s as Exclude<FastState, 'off'>]() : ''}${tasks.length ? ', ' + t('{0|иш|иш}', tasks.length) : ''}`}>
                             <span className="cal-g tabular">{d.getDate()}</span>
                             <span className="cal-h tabular">{hd ? (hd.day === 1 ? HIJRI_MONTHS[hd.month - 1].slice(0, 3) : hd.day) : ''}</span>
@@ -222,11 +234,11 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
                 })}
             </div>
             <div className="cal-legend">
-                <span><i className="lg-fast" />{t('орозо')}</span>
-                <span><i className="lg-plan" />{t('ниет')}</span>
+                <span><i className="lg-fast" />{t('кармалды')}</span>
+                <span><i className="lg-plan" />{t('пландалды')}</span>
                 <span><i className="lg-task" />{t('иштер')}</span>
                 <span><i className="lg-holy" />{t('майрам, түн')}</span>
-                <span><b className="font-display" style={{ color: 'var(--gold)', fontWeight: 400 }}>14</b>&nbsp;{t('сүннөт орозо күнү')}</span>
+                <span><b className="font-display" style={{ color: 'var(--gold)', fontWeight: 400 }}>14</b>&nbsp;{t('дүйшөмбү, бейшемби')}</span>
             </div>
             {!thisMonth && <div className="text-center mt-3"><button className="cal-back" onClick={() => { setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12)); onPick(today); }}><Undo2 className="w-3.5 h-3.5" />{t('Бүгүнгө кайтуу')}</button></div>}
         </section>
@@ -261,7 +273,12 @@ const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Date; h: H
     const inRamadan = h?.month === 9;
     if (noFast(h)) return <div className="cal-block"><div className="cal-block-h">{t('Орозо')}</div><p className="text-[0.95rem] italic" style={{ color: 'var(--danger)' }}>{t('Бул күнү орозо кармалбайт.')}</p></div>;
     const kinds: FastKind[] = inRamadan ? ['ramadan'] : ['sunnah', 'nafl', 'qaza'];
-    const states: Array<Exclude<FastState, 'off'>> = future ? ['plan'] : inRamadan ? ['kept', 'missed'] : ['plan', 'kept', 'missed'];
+    const isToday = daysBetween(today, day) === 0;
+    // Ahead: only a plan. Ramadan: kept, or why not (each owed later).
+    // Other days: kept, broken, or simply not fasted (no blame, nothing owed).
+    const states: Array<Exclude<FastState, 'off'>> = future ? ['plan']
+        : inRamadan ? ['kept', 'excused', 'broken', 'missed']
+            : isToday ? ['plan', 'kept', 'broken', 'missed'] : ['kept', 'broken', 'missed'];
     const k = inRamadan ? 'ramadan' : kind;
     const mark = (s: Exclude<FastState, 'off'>) => save(st => (fast && fast.s === s && fast.k === k ? setFast(st, day, k, 'off') : setFast(st, day, k, s)));
     const chooseKind = (x: FastKind) => { setKind(x); if (fast) save(st => setFast(st, day, x, fast.s)); };
@@ -278,6 +295,7 @@ const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Date; h: H
                 {states.map(s => (
                     <button key={s} data-state={s} data-on={(fast?.s === s && fast.k === k) || undefined} onClick={() => mark(s)} aria-pressed={fast?.s === s && fast.k === k}>
                         <i aria-hidden="true" />{s === 'plan' && future ? t('Кармайм') : STATE_NAME[s]()}
+                        {STATE_ABOUT[s] && <small>{STATE_ABOUT[s]!()}</small>}
                     </button>
                 ))}
             </div>
@@ -288,9 +306,10 @@ const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Date; h: H
 
 const FastLine: React.FC<{ fast: Fast | null; future: boolean }> = ({ fast, future }) => {
     if (!fast) return null;
-    const text = fast.s === 'plan' ? (future ? t('Ниет белгиленди. Күнү өткөндөн кийин бул жерден сурайбыз: кармадыңызбы?') : t('Ниет кылынган. Кармасаңыз, «Кармадым» деп белгилеңиз.'))
+    const text = fast.s === 'plan' ? (future ? t('Пландалды. Күнү өткөндөн кийин сурайбыз: кармадыңызбы? Кармабасаңыз, эч нерсе «калбайт».') : t('Пландалган. Кармасаңыз, «Кармадым» деп белгилеңиз.'))
         : fast.s === 'kept' ? t('{0} кармалды. Аллах кабыл кылсын.', KIND_FULL[fast.k]())
-            : fast.k === 'ramadan' ? t('Каза орозолорго кошулду.') : t('Белгиленди.');
+            : fast.k === 'ramadan' ? t('Каза орозолорго кошулду.')
+                : fast.s === 'missed' ? t('Жөн гана белгиленди: ыктыярдуу орозо карыз болбойт.') : t('Белгиленди.');
     return <p className="cal-fast-line" data-state={fast.s}>{text}</p>;
 };
 
@@ -346,7 +365,9 @@ const TaskRow: React.FC<{ task: Task; day: Date }> = ({ task, day }) => {
     const done = isDone(task, day);
     const [editing, setEditing] = useState(false);
     const [text, setText] = useState(task.text);
+    const [opts, setOpts] = useState(false);
     const meta = [whenName(task.when), task.repeat !== 'none' ? REPEAT_NAME[task.repeat]() : ''].filter(Boolean).join(' · ');
+    const isClock = task.when.includes(':');
     const finish = () => { setEditing(false); if (text.trim() !== task.text) save(s => editTask(s, task.id, { text })); };
     return (
         <li className="cal-task-row" data-done={done || undefined}>
@@ -359,9 +380,29 @@ const TaskRow: React.FC<{ task: Task; day: Date }> = ({ task, day }) => {
                 ) : (
                     <button className="cal-task-text" onClick={() => setEditing(true)} title={t('Өзгөртүү')}>{task.text}</button>
                 )}
-                {meta && <span className="cal-task-meta">{task.repeat !== 'none' && <RepeatIcon className="w-3 h-3" />}{meta}</span>}
+                {meta && !opts && <span className="cal-task-meta">{task.repeat !== 'none' && <RepeatIcon className="w-3 h-3" />}{meta}</span>}
+                {/* Change when it is done, how often, or move it to tomorrow. */}
+                {opts && (
+                    <div className="cal-add-opts cal-task-opts">
+                        <label><span className="sr-only">{t('Качан')}</span>
+                            <select value={isClock ? 'clock' : task.when} onChange={e => { const v = e.target.value; save(s => editTask(s, task.id, { when: (v === 'clock' ? '12:00' : v) as When })); }}>
+                                <option value="">{t('Убакытсыз')}</option>
+                                {Object.keys(WHEN_NAME).map(k => <option key={k} value={k}>{WHEN_NAME[k]()}</option>)}
+                                <option value="clock">{t('Саатын коюу')}</option>
+                            </select>
+                        </label>
+                        {isClock && <input type="time" value={task.when} onChange={e => e.target.value && save(s => editTask(s, task.id, { when: e.target.value as When }))} aria-label={t('Саат')} />}
+                        <label><span className="sr-only">{t('Кайталоо')}</span>
+                            <select value={task.repeat} onChange={e => save(s => editTask(s, task.id, { repeat: e.target.value as Repeat }))}>
+                                {(Object.keys(REPEAT_NAME) as Repeat[]).map(k => <option key={k} value={k}>{REPEAT_NAME[k]()}</option>)}
+                            </select>
+                        </label>
+                        {task.repeat === 'none' && <button type="button" onClick={() => { save(s => moveTask(s, task.id, shift(day, 1))); setOpts(false); }}>{t('Эртеңге жылдыруу')}</button>}
+                        <button type="button" className="is-danger" onClick={() => save(s => removeTask(s, task.id, day))}><Trash2 className="w-3.5 h-3.5" />{task.repeat === 'none' ? t('Өчүрүү') : t('Ушул күндөн баштап токтотуу')}</button>
+                    </div>
+                )}
             </div>
-            <button className="cal-task-x" onClick={() => save(s => removeTask(s, task.id, day))} aria-label={task.repeat === 'none' ? t('Өчүрүү') : t('Ушул күндөн баштап токтотуу')} title={task.repeat === 'none' ? t('Өчүрүү') : t('Ушул күндөн баштап токтотуу')}><Trash2 className="w-4 h-4" /></button>
+            <button className="cal-task-x" onClick={() => setOpts(v => !v)} aria-expanded={opts} aria-label={t('Ишти өзгөртүү')} title={t('Ишти өзгөртүү')} data-on={opts || undefined}><SlidersHorizontal className="w-4 h-4" /></button>
         </li>
     );
 };
@@ -407,7 +448,7 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
                             <span className="flex-1 min-w-0 text-left">
                                 <span className="block font-display text-[1.2rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{i === 0 ? t('Бүгүн') : i === 1 ? t('Эртең') : weekdayName(d)}<span className="text-[0.85rem] italic ml-2" style={{ color: 'var(--text-muted)' }}>{hd ? formatHijri(hd) : ''}</span></span>
                                 {holy.map(x => <span key={x.key} className="block text-[0.88rem]" style={{ color: 'var(--gold)' }}>{x.name()}</span>)}
-                                {fast ? <span className="block text-[0.88rem]" style={{ color: fast.s === 'kept' ? 'var(--success)' : 'var(--gold)' }}>{KIND_FULL[fast.k]()} · {fast.s === 'plan' ? t('ниет') : STATE_NAME[fast.s as Exclude<FastState, 'off'>]().toLowerCase()}</span>
+                                {fast ? <span className="block text-[0.88rem]" style={{ color: fast.s === 'kept' ? 'var(--success)' : 'var(--gold)' }}>{KIND_FULL[fast.k]()} · {STATE_NAME[fast.s as Exclude<FastState, 'off'>]().toLowerCase()}</span>
                                     : sunnah && <span className="block text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>{t('сүннөт орозо күнү')}</span>}
                                 {tasks.map(x => <span key={x.id} className="cal-agenda-task" data-done={isDone(x, d) || undefined}>{x.when && <small>{whenName(x.when)}</small>}{x.text}</span>)}
                                 {!holy.length && !fast && !tasks.length && !sunnah && <span className="block text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Азырынча эч нерсе жок')}</span>}
@@ -423,38 +464,21 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
 
 /* ── The fasting record ────────────────────────────────────────────────── */
 
-const FastRecord: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) => void }> = ({ store, today, onOpen }) => {
-    const off = store.offset;
-    const ramadan = useMemo(() => ramadanDays(today, off), [today, off]);
+const FastRecord: React.FC<{ store: CalendarStore; today: Date }> = ({ store, today }) => {
     const ledger = qazaLedger(store);
     const year = today.getFullYear();
     const kept = Object.entries(store.fasts).filter(([d, f]) => f.s === 'kept' && d.startsWith(String(year)));
     const byKind = (k: FastKind) => kept.filter(([, f]) => f.k === k).length;
-    const ramKept = ramadan.filter(d => fastOn(store, d)?.s === 'kept' && fastOn(store, d)?.k === 'ramadan').length;
     const pct = ledger.owed ? Math.min(100, Math.round((ledger.madeUp / ledger.owed) * 100)) : 0;
     return (
-        <div className="mt-6">
+        <div className="mt-12">
+            <div className="eyebrow text-center mb-3" style={{ color: 'var(--gold)' }}>{t('Орозо эсеби')}</div>
             <dl className="acct-held">
                 <div><dt>{t('{0}-жылы', year)}</dt><dd className="tabular">{kept.length}</dd></div>
                 <div><dt>{t('Сүннөт')}</dt><dd className="tabular">{byKind('sunnah')}</dd></div>
                 <div><dt>{t('Нафил')}</dt><dd className="tabular">{byKind('nafl')}</dd></div>
                 <div><dt>{t('Каза')}</dt><dd className="tabular">{byKind('qaza')}</dd></div>
             </dl>
-
-            {ramadan.length > 0 && (
-                <div className="mt-10">
-                    <div className="eyebrow text-center" style={{ color: 'var(--gold)' }}>{t('Рамазан {0}', hijriOf(ramadan[0], off)?.year ?? '')} · {shortDay(ramadan[0])} – {shortDay(ramadan[ramadan.length - 1])}</div>
-                    <div className="cal-ram mt-4">
-                        {ramadan.map((d, i) => {
-                            const f = fastOn(store, d);
-                            return <button key={i} onClick={() => onOpen(d)} data-state={f?.k === 'ramadan' ? f.s : undefined} data-past={daysBetween(d, today) >= 0 || undefined} aria-label={`${t('{0}-орозо', i + 1)}${f ? ', ' + STATE_NAME[f.s as Exclude<FastState, 'off'>]() : ''}`} className="tabular"><i aria-hidden="true" />{i + 1}</button>;
-                        })}
-                    </div>
-                    <p className="mt-3 text-center italic text-[0.9rem]" style={{ color: 'var(--text-muted)' }}>
-                        {daysBetween(today, ramadan[0]) > 0 ? t('Рамазанга {0} күн калды.', daysBetween(today, ramadan[0])) : t('Кармалды: {0} / {1}. Күндү басып белгилеңиз.', ramKept, ramadan.length)}
-                    </p>
-                </div>
-            )}
 
             <div className="cal-qaza mt-10">
                 <div className="font-display text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>{t('Каза орозолор')}</div>
@@ -476,6 +500,78 @@ const FastRecord: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date
                 </div>
                 <p className="text-[0.85rem] italic mt-4" style={{ color: 'var(--text-muted)' }}>{t('Каза кармаган күнүңүздү календардан ачып, «Каза» → «Кармадым» деп белгилейсиз.')}</p>
             </div>
+        </div>
+    );
+};
+
+/* ── Planning fasts ────────────────────────────────────────────────────── */
+
+/** The sunnah fasting days of the next four weeks, each planned with a tap. */
+const FastPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) => void }> = ({ store, today, onOpen }) => {
+    const off = store.offset;
+    const days = useMemo(() => Array.from({ length: 28 }, (_, i) => shift(today, i + 1)).map(d => ({ d, h: hijriOf(d, off) })).filter(x => x.h?.month !== 9 && !noFast(x.h) && markedSunnah(x.d, x.h)), [today, off]);
+    const planned = days.filter(x => fastOn(store, x.d)).length;
+    return (
+        <div className="mt-6">
+            <div className="cal-plan-head">
+                <div>
+                    <div className="font-display text-[1.5rem]" style={{ color: 'var(--text-primary)' }}>{t('Орозо пландоо')}</div>
+                    <div className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{t('Алдыдагы 4 аптадагы сүннөт күндөр. Белгилеген күнүңүз «Менин күнүм» барагында чыгат.')}</div>
+                </div>
+                <span className="font-display tabular text-[1.4rem]" style={{ color: 'var(--gold)' }}>{planned}</span>
+            </div>
+            <ul className="cal-plan">
+                {days.map(({ d, h }) => {
+                    const f = fastOn(store, d);
+                    const on = !!f;
+                    return (
+                        <li key={d.toISOString()} data-on={on || undefined}>
+                            <button className="cal-plan-tick" aria-pressed={on} aria-label={on ? t('Пландан алып салуу') : t('Пландоо')}
+                                onClick={() => save(s => (f ? setFast(s, d, f.k, 'off') : setFast(s, d, 'sunnah', 'plan')))}>
+                                <i aria-hidden="true">{on && <Check className="w-3 h-3" strokeWidth={3} />}</i>
+                            </button>
+                            <button className="cal-plan-day" onClick={() => onOpen(d)}>
+                                <span className="font-display">{weekdayName(d)}, {shortDay(d)}</span>
+                                <small>{[markedSunnah(d, h) !== weekdayName(d) ? markedSunnah(d, h) : t('сүннөт орозо күнү'), f && f.s !== 'plan' ? STATE_NAME[f.s as Exclude<FastState, 'off'>]().toLowerCase() : ''].filter(Boolean).join(' · ')}</small>
+                            </button>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+};
+
+/* ── Ramadan ───────────────────────────────────────────────────────────── */
+
+const RamadanView: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) => void }> = ({ store, today, onOpen }) => {
+    const off = store.offset;
+    const ramadan = useMemo(() => ramadanDays(today, off), [today, off]);
+    const ledger = qazaLedger(store);
+    const count = (st: FastState) => ramadan.filter(d => { const f = fastOn(store, d); return f?.k === 'ramadan' && f.s === st; }).length;
+    const ramKept = count('kept');
+    if (!ramadan.length) return null;
+    return (
+        <div className="mt-6">
+                <div>
+                    <div className="eyebrow text-center" style={{ color: 'var(--gold)' }}>{t('Рамазан {0}', hijriOf(ramadan[0], off)?.year ?? '')} · {shortDay(ramadan[0])} – {shortDay(ramadan[ramadan.length - 1])}</div>
+                    <div className="cal-ram mt-4">
+                        {ramadan.map((d, i) => {
+                            const f = fastOn(store, d);
+                            return <button key={i} onClick={() => onOpen(d)} data-state={f?.k === 'ramadan' ? f.s : undefined} data-past={daysBetween(d, today) >= 0 || undefined} aria-label={`${t('{0}-орозо', i + 1)}${f ? ', ' + STATE_NAME[f.s as Exclude<FastState, 'off'>]() : ''}`} className="tabular"><i aria-hidden="true" />{i + 1}</button>;
+                        })}
+                    </div>
+                    <p className="mt-3 text-center italic text-[0.9rem]" style={{ color: 'var(--text-muted)' }}>
+                        {daysBetween(today, ramadan[0]) > 0 ? t('Рамазанга {0} күн калды.', daysBetween(today, ramadan[0])) : t('Кармалды: {0} / {1}. Күндү басып белгилеңиз.', ramKept, ramadan.length)}
+                    </p>
+                </div>
+            <dl className="acct-held mt-8">
+                <div><dt>{t('Кармалды')}</dt><dd className="tabular">{ramKept}</dd></div>
+                <div><dt>{t('Себептүү')}</dt><dd className="tabular">{count('excused')}</dd></div>
+                <div><dt>{t('Бузулду')}</dt><dd className="tabular">{count('broken')}</dd></div>
+                <div><dt>{t('Каза калды')}</dt><dd className="tabular">{ledger.left}</dd></div>
+            </dl>
+            <p className="text-[0.85rem] italic mt-4 text-center" style={{ color: 'var(--text-muted)' }}>{t('Кармалбаган, себептүү же бузулган Рамазан күндөрү каза орозо болуп эсептелет («Орозо» бөлүмүндө).')}</p>
         </div>
     );
 };

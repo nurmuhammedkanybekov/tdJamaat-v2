@@ -2,8 +2,11 @@
 // app imports, so the cloud sync can use it (src/app/fasting.ts uses it too).
 
 export type FastKind = 'ramadan' | 'sunnah' | 'nafl' | 'qaza';
-/** plan: intended; kept: fasted; missed: did not (a missed Ramadan day is owed); off: removed */
-export type FastState = 'plan' | 'kept' | 'missed' | 'off';
+/** plan: intended; kept: fasted; missed: did not fast (never set on its own,
+ *  and for a voluntary fast it is only a note); excused: a reason the
+ *  Shariah allows (illness, travel, a woman's days); broken: began and broke
+ *  it; off: removed. A Ramadan day missed, excused or broken is owed. */
+export type FastState = 'plan' | 'kept' | 'missed' | 'excused' | 'broken' | 'off';
 export interface Fast { k: FastKind; s: FastState; at: number }
 
 export type Repeat = 'none' | 'daily' | 'weekly' | 'monthly';
@@ -40,7 +43,7 @@ export const emptyCalendar = (): CalendarStore => ({ fasts: {}, tasks: {}, notes
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 const KINDS: FastKind[] = ['ramadan', 'sunnah', 'nafl', 'qaza'];
-const STATES: FastState[] = ['plan', 'kept', 'missed', 'off'];
+const STATES: FastState[] = ['plan', 'kept', 'missed', 'excused', 'broken', 'off'];
 const REPEATS: Repeat[] = ['none', 'daily', 'weekly', 'monthly'];
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 

@@ -33,10 +33,13 @@ export const fastOn = (s: CalendarStore, day: Date): Fast | null => {
 export const setFast = (s: CalendarStore, day: Date, k: FastKind, state: FastState): CalendarStore =>
     ({ ...s, fasts: { ...s.fasts, [dayKey(day)]: { k, s: state, at: Date.now() } } });
 
-/** Make-up fasts: owed from earlier years, plus Ramadan days marked missed, less those made up. */
+/** A Ramadan day in this state is owed (made up later). */
+export const OWED_STATES: FastState[] = ['missed', 'excused', 'broken'];
+
+/** Make-up fasts: owed from earlier years, plus Ramadan days not fasted, less those made up. */
 export const qazaLedger = (s: CalendarStore) => {
     const all = Object.values(s.fasts);
-    const missed = all.filter(f => f.k === 'ramadan' && f.s === 'missed').length;
+    const missed = all.filter(f => f.k === 'ramadan' && OWED_STATES.includes(f.s)).length;
     const madeUp = all.filter(f => f.k === 'qaza' && f.s === 'kept').length;
     const owed = s.qazaOwed + missed;
     return { earlier: s.qazaOwed, missed, madeUp, owed, left: Math.max(0, owed - madeUp) };
