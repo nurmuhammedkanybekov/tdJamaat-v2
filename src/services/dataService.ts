@@ -9,6 +9,7 @@ import { DEFAULT_TAZALYK_ITEMS } from '../utils/tazalyk';
 import type { TazalykScores } from '../utils/tazalyk';
 import type { JattooCategory, JattooGoal, JattooRecord, PlanStatus, PlanTrack } from '../utils/jattoo';
 import type { PlanEvent, StudyEntry } from '../utils/plans';
+import { shrinkImage } from './shrinkImage';
 
 const ZERO_METRICS: MetricValues = {
     'К-К': 0, 'СВТ': 0, 'КТП': 0, 'ТХЖ': 0, 'ДТА': 0, 'ИСТГ': 0, 'НФ': 0, 'ТСП': 0
@@ -449,7 +450,9 @@ export const applyRosterChangeFrom = async (
 // ---------------------------------------------------------------------------
 
 
-export const uploadMemberPhoto = async (houseId: string, memberId: string, file: File): Promise<string> => {
+export const uploadMemberPhoto = async (houseId: string, memberId: string, original: File): Promise<string> => {
+    // Made small first (a face needs no more than 720 pixels); the old file is replaced below.
+    const file = await shrinkImage(original);
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
     const filename = `${memberId}.${ext}`;
     const path = `${houseId}/${filename}`;
