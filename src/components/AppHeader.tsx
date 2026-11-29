@@ -1,7 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { CircleHelp, Compass, MessageCircle,
-    BookOpen, BookOpenCheck, KeyRound, Home as HomeIcon, Megaphone, ChevronLeft, CircleDot, ScrollText, SunMedium, ChevronRight, Clock3, Sparkles, Columns2, Download, ExternalLink, History, Info, Lock, LogIn, LogOut,
-    Monitor, Moon, PenLine, Play, Settings2, Share2, Sun
+import React, { useState } from 'react';
+import { BookOpenCheck, KeyRound, ChevronLeft, SunMedium, ChevronRight, Sparkles, Columns2, History, Info, Lock, LogIn, Monitor, Moon, PenLine, Play, Settings2, Share2, Sun
 } from 'lucide-react';
 import type { AuthUser } from '../services/authService';
 import type { Theme } from '../theme';
@@ -15,8 +13,8 @@ import { CountUp, HornBand, SkyLayer, Sparks, StarField } from './motion';
 import { skyAt } from '../utils/sky';
 import { t } from '../i18n';
 import { LangSwitch } from './LangSwitch';
-import { readStaff } from '../app/self';
-import { useMyPhoto } from '../app/myPhoto';
+import { AppContext } from '../app/context';
+import { AccountMark, AccountSheet, type MenuTools } from '../app/AccountSheet';
 
 interface AppHeaderProps {
     authUser: AuthUser | null;
@@ -57,79 +55,8 @@ interface AppHeaderProps {
     season?: { options: Array<{ id: number; name: string }>; selectedId: number; onChange: (id: number) => void };
 }
 
-type MenuItem = { key: string; label: string; icon: React.ComponentType<{ className?: string }>; onClick?: () => void; href?: string; tone?: 'danger'; group?: string };
 
-// Dropdown anchored under its button; closes on outside tap or Escape.
-const Dropdown: React.FC<{ button: (open: boolean, toggle: () => void) => React.ReactNode; items: MenuItem[]; header?: React.ReactNode }> = ({ button, items, header }) => {
-    const [open, setOpen] = useState(false);
-    const ref = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        if (!open) return;
-        const onDown = (e: MouseEvent | TouchEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-        document.addEventListener('mousedown', onDown);
-        document.addEventListener('touchstart', onDown);
-        window.addEventListener('keydown', onKey);
-        return () => {
-            document.removeEventListener('mousedown', onDown);
-            document.removeEventListener('touchstart', onDown);
-            window.removeEventListener('keydown', onKey);
-        };
-    }, [open]);
-    return (
-        <div ref={ref} className="relative">
-            {button(open, () => setOpen(o => !o))}
-            {open && (
-                <div
-                    role="menu"
-                    className="absolute right-0 mt-2 z-40 w-[17rem] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-10.5rem)] sm:max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain py-2 animate-fade-in"
-                    style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', boxShadow: 'var(--shadow-lift)' }}
-                >
-                    {header && <div className="px-5 pt-2 pb-3 mb-1" style={{ borderBottom: '1px solid var(--border)' }}>{header}</div>}
-                    {items.map((item, idx) => {
-                        const heading = item.group && item.group !== items[idx - 1]?.group
-                            ? <div className="eyebrow px-5 pt-3 pb-1.5" style={{ color: 'var(--gold)', borderTop: idx ? '1px solid var(--border)' : undefined, marginTop: idx ? '0.4rem' : undefined }}>{item.group}</div>
-                            : null;
-                        const content = (
-                            <>
-                                <item.icon className="w-4 h-4 flex-shrink-0 opacity-70" />
-                                <span className="flex-1 text-left">{item.label}</span>
-                                {item.href && <ExternalLink className="w-3.5 h-3.5 opacity-50" />}
-                            </>
-                        );
-                        const cls = 'w-full flex items-center gap-3.5 px-5 py-2 text-[0.95rem] transition-colors hover:text-[var(--gold)]';
-                        const style = { color: item.tone === 'danger' ? 'var(--danger)' : 'var(--text-secondary)' };
-                        return (
-                            <React.Fragment key={item.key}>
-                                {heading}
-                                {item.href ? (
-                                    <a role="menuitem" href={item.href} target="_blank" rel="noreferrer" className={cls} style={style} onClick={() => setOpen(false)}>{content}</a>
-                                ) : (
-                                    <button role="menuitem" className={cls} style={style} onClick={() => { setOpen(false); item.onClick?.(); }}>{content}</button>
-                                )}
-                            </React.Fragment>
-                        );
-                    })}
-                </div>
-            )}
-        </div>
-    );
-};
 
-/** Who is signed in, as on the everyday pages: the admin's seal, CL, or the
- *  captain's own face (the person of the house they are). */
-const WhoMark: React.FC<{ role?: string; houseId: string | null; houseName?: string | null }> = ({ role, houseId, houseName }) => {
-    const staff = readStaff();
-    const self = role === 'leader' && staff && staff.houseId === houseId ? { ...staff, via: 'staff' as const } : null;
-    const photo = useMyPhoto(self);
-    if (role === 'admin') return <span className="chat-admin-seal" style={{ width: 30, height: 30 }}><Mark size={16} /></span>;
-    if (role === 'inspector') return <span className="chat-cl-seal" style={{ width: 30, height: 30, fontSize: '0.62rem' }}>CL</span>;
-    const letter = self?.name ?? houseName ?? '';
-    if (!letter) return null;
-    return photo
-        ? <img src={photo} alt="" className="rounded-full object-cover" style={{ width: 30, height: 30, boxShadow: '0 0 0 1px var(--gold)' }} />
-        : <span className="rounded-full inline-flex items-center justify-center font-display" style={{ width: 30, height: 30, fontSize: 14, color: 'var(--gold)', border: '1px solid var(--gold)' }}>{letter.slice(0, 1)}</span>;
-};
 
 const IconButton: React.FC<{ label: string; onClick: () => void; children: React.ReactNode; expanded?: boolean }> = ({ label, onClick, children, expanded }) => (
     <button onClick={onClick} aria-label={label} title={label} aria-expanded={expanded} className="w-10 h-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
@@ -152,36 +79,27 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     const sky = skyAt(city, now);
     const todayTimes = prayerTimes(city, now);
 
-    const DAY = t('Күнүмдүк'), WORK = t('Иш куралдары'), RESULTS = t('Жыйынтыктар'), MORE = t('Дагы');
-    const items: MenuItem[] = [
-        { key: 'today', group: DAY, label: t('Менин күнүм'), icon: SunMedium, onClick: () => { window.location.hash = '#/today'; } },
-        ...(authUser && authUser.role !== 'inspector' && !isAdmin ? [{ key: 'house', group: DAY, label: t('Менин үйүм'), icon: HomeIcon, onClick: () => { window.location.hash = '#/house'; } }] : []),
-        ...(authUser ? [{ key: 'news', group: DAY, label: t('Жамааттан кабар'), icon: Megaphone, onClick: () => { window.location.hash = '#/news'; } }] : []),
-        ...(authUser ? [{ key: 'talk', group: DAY, label: t('Чаттар'), icon: MessageCircle, onClick: () => { window.location.hash = '#/chat'; } }] : []),
-        { key: 'quran', group: DAY, label: t('Куран'), icon: BookOpen, onClick: () => { window.location.hash = '#/quran'; } },
-        { key: 'tasbihat', group: DAY, label: t('Тасбихат'), icon: ScrollText, onClick: () => { window.location.hash = '#/tasbihat'; } },
-        { key: 'zikr', group: DAY, label: t('Зикир'), icon: CircleDot, onClick: () => { window.location.hash = '#/zikr'; } },
-        { key: 'prayer', group: DAY, label: t('Намаз убактылары'), icon: Clock3, onClick: onPrayer },
-        { key: 'qibla', group: DAY, label: t('Кыбла'), icon: Compass, onClick: () => { window.location.hash = '#/qibla'; } },
-        ...(authUser ? [
-            { key: 'entry', group: WORK, label: t('Маалымат кошуу'), icon: PenLine, onClick: onDataEntry },
-            { key: 'tazalyk', group: WORK, label: t('Тазалык'), icon: Sparkles, onClick: onTazalyk },
-            ...(onJattoo ? [{ key: 'jattoo', group: WORK, label: t('Пландар'), icon: BookOpenCheck, onClick: onJattoo }] : []),
-            ...(onAccounts ? [{ key: 'accounts', group: WORK, label: t('Мүчөлөрдүн кирүүсү'), icon: KeyRound, onClick: onAccounts }] : []),
-            { key: 'history', group: WORK, label: t('Өзгөртүүлөр тарыхы'), icon: History, onClick: onHistory },
-            ...(isAdmin ? [{ key: 'chats', group: WORK, label: t('Бардык үйлөр'), icon: MessageCircle, onClick: () => { window.location.hash = '#/house'; } }] : []),
-            ...(isAdmin ? [{ key: 'admin', group: WORK, label: t('Админ панели'), icon: Settings2, onClick: onAdmin }] : [])
-        ] : []),
-        { key: 'compare', group: RESULTS, label: t('Салыштыруу'), icon: Columns2, onClick: onCompare },
-        { key: 'share', group: RESULTS, label: t('Жыйынтыкты бөлүшүү'), icon: Share2, onClick: onShare },
-        { key: 'formula', group: RESULTS, label: t('Упай формуласы'), icon: Info, onClick: onFormula },
-        { key: 'screen', group: MORE, label: screen ? t('Чоң экран: өчүрүү') : t('Чоң экран (жыйын үчүн)'), icon: Monitor, onClick: onToggleScreen },
-        { key: 'help', group: MORE, label: t('Кантип колдонуу керек'), icon: CircleHelp, onClick: () => { window.location.hash = '#/help'; } },
-        ...(installMode !== 'none' ? [{ key: 'install', group: MORE, label: t('Телефонго орнотуу'), icon: Download, onClick: onInstall }] : []),
-        authUser
-            ? { key: 'logout', group: MORE, label: t('Чыгуу'), icon: LogOut, onClick: onLogout, tone: 'danger' as const }
-            : { key: 'login', group: MORE, label: t('Кирүү'), icon: LogIn, onClick: onLogin }
-    ];
+    // The same menu as everywhere else (the drawer), with this side's tools as one group.
+    const [menu, setMenu] = useState(false);
+    const tools: MenuTools = {
+        title: t('Жыйынтыктар'),
+        items: [
+            ...(authUser ? [
+                { key: 'entry', icon: PenLine, label: t('Маалымат кошуу'), sub: t('Аптанын сандарын киргизүү'), onClick: onDataEntry },
+                { key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдүн тазалык баасы'), onClick: onTazalyk },
+                ...(onJattoo ? [{ key: 'jattoo', icon: BookOpenCheck, label: t('Пландар'), sub: t('Жаттоо, Куран, китеп пландары'), onClick: onJattoo }] : []),
+                ...(onAccounts ? [{ key: 'accounts', icon: KeyRound, label: t('Мүчөлөрдүн кирүүсү'), sub: t('Gmail даректери'), onClick: onAccounts }] : []),
+                { key: 'history', icon: History, label: t('Өзгөртүүлөр тарыхы'), sub: t('Ким эмнени качан өзгөрттү'), onClick: onHistory },
+                ...(isAdmin ? [{ key: 'admin', icon: Settings2, label: t('Админ панели'), sub: t('Апталар, сезон, курам, пландар'), onClick: onAdmin }] : [])
+            ] : []),
+            { key: 'compare', icon: Columns2, label: t('Салыштыруу'), sub: t('Үйлөрдү же адамдарды катар коюу'), onClick: onCompare },
+            { key: 'share', icon: Share2, label: t('Жыйынтыкты бөлүшүү'), sub: t('WhatsApp, Telegram үчүн сүрөт'), onClick: onShare },
+            { key: 'formula', icon: Info, label: t('Упай формуласы'), sub: t('Упай кантип эсептелет'), onClick: onFormula },
+            { key: 'screen', icon: Monitor, label: screen ? t('Чоң экран: өчүрүү') : t('Чоң экран (жыйын үчүн)'), sub: t('Проектор жана телевизор үчүн'), onClick: onToggleScreen },
+            ...(!authUser ? [{ key: 'login', icon: LogIn, label: t('Кирүү'), sub: t('Капитан, CL же админ'), onClick: onLogin }] : [])
+        ]
+    };
+    void onLogout; void onInstall; void installMode; void onPrayer; void who;
 
     return (
         <header className="hero page-gutter" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
@@ -215,13 +133,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                         {/* Language: each option is named in its own language, so it is never translated. */}
                         <LangSwitch className={"h-10 min-w-10 px-1.5 inline-flex items-center justify-center text-[0.72rem] font-semibold tracking-[0.16em] transition-colors hover:text-[var(--gold)]"} style={{ color: 'var(--text-secondary)' }} />
                         <IconButton label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} onClick={onToggleTheme}><ThemeIcon className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /></IconButton>
-                        <Dropdown
-                            items={items}
-                            header={authUser ? <div className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('Кирген:')} <span style={{ color: 'var(--gold)' }}>{who}</span></div> : undefined}
-                            button={(open, toggle) => (
-                                <button onClick={toggle} aria-label={t('Меню')} title={t('Меню')} aria-expanded={open} className="menu-pill ml-1"><span className="menu-lines" aria-hidden="true"><i /><i /><i /></span><WhoMark role={authUser?.role} houseId={authUser?.houseId ?? null} houseName={houseName} /></button>
-                            )}
-                        />
+                        <AppContext.Provider value={{ signedIn: !!authUser, role: authUser?.role, houseId: authUser?.houseId ?? null, houseName: houseName ?? null }}>
+                            <AccountMark onClick={() => setMenu(true)} />
+                            {menu && <AccountSheet onClose={() => setMenu(false)} tools={tools} />}
+                        </AppContext.Provider>
                     </div>
                 </div>
 

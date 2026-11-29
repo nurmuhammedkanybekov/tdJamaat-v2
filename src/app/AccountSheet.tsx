@@ -3,6 +3,7 @@
 // words (what it is, not just its title), grouped the way people think about
 // them: my day, my results, the jamaat, and the account itself.
 import React, { useContext, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, BookOpen, BookOpenCheck, ChartNoAxesColumn, CircleDot, CircleHelp, Clock3, Compass, Home, LogIn, LogOut, MessageCircle, ScrollText, Settings2, Sparkles, CalendarDays, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
@@ -56,9 +57,20 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     );
 };
 
-type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to: string; dot?: boolean };
+type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to?: string; onClick?: () => void; dot?: boolean };
+/** A tool opens its own sheet only after the menu's history step is gone
+ *  (otherwise that step, taken back late, would close the new sheet). */
+const runAfterClose = (run: () => void, close: () => void) => {
+    let done = false;
+    const go = () => { if (done) return; done = true; window.removeEventListener('popstate', go); window.setTimeout(run, 30); };
+    window.addEventListener('popstate', go);
+    window.setTimeout(go, 700);
+    close();
+};
+/** Tools of the results side (data entry, admin panel…), shown as one more group. */
+export type MenuTools = { title: string; items: Item[] };
 
-export const AccountSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> = ({ onClose, tools }) => {
     const ctx = useContext(AppContext);
     const { self } = useSelf();
     const own = useMyPhoto(self);
@@ -84,6 +96,7 @@ export const AccountSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                 { key: 'house', icon: Home, label: person.houseName, sub: t('Үйүмдүн адамдары жана чаты'), to: '#/house' },
             ]
         }] : guest ? [{ title: t('Мен'), items: [accountItem] }] : []),
+        ...(tools ? [tools] : []),
         ...(ctx.signedIn || linked ? [{
             title: t('Жамаат'), items: [
                 ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: ctx.role === 'admin' ? t('Апта, үйлөр, сезон, админ куралдары') : t('Апта, үйлөр, сезон; сандарды ушул жерден киргизесиз'), to: '#/overview' }] : []),
@@ -122,8 +135,9 @@ export const AccountSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     };
 
     const name = role === 'admin' ? t('Админ') : role === 'inspector' && !person ? 'CL' : person?.name ?? guest?.name ?? '';
-    return (
-        <div className="fixed inset-0 z-50 animate-fade-in" role="dialog" aria-modal="true" aria-label={t('Меню')}
+    // Drawn at the top of the page, above every layer of whatever page opened it.
+    return createPortal(
+        <div className="fixed inset-0 z-[70] animate-fade-in" role="dialog" aria-modal="true" aria-label={t('Меню')}
             style={{ backgroundColor: 'color-mix(in oklab, #000 55%, transparent)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}
             onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
             <aside className="nav-drawer">
@@ -160,10 +174,10 @@ export const AccountSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                             <h3 className="nav-group">{g.title}</h3>
                             <ul>
                                 {g.items.map(it => {
-                                    const current = it.to.split('?')[0] === here && !it.to.includes('?') && it.key !== 'tazalyk';
+                                    const current = !!it.to && it.to.split('?')[0] === here && !it.to.includes('?') && it.key !== 'tazalyk';
                                     return (
                                         <li key={it.key}>
-                                            <button onClick={() => open(it.to)} className={`nav-item ${current ? 'is-here' : ''}`} aria-current={current ? 'page' : undefined}>
+                                            <button onClick={() => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); }} className={`nav-item ${current ? 'is-here' : ''}`} aria-current={current ? 'page' : undefined}>
                                                 <it.icon className="w-[1.15rem] h-[1.15rem] flex-shrink-0 mt-[0.2rem]" strokeWidth={1.3} />
                                                 <span className="min-w-0">
                                                     <span className="nav-item-l">{it.label}{it.dot && <i className="nav-dot" aria-hidden="true" />}</span>
@@ -186,6 +200,7 @@ export const AccountSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     </div>
                 )}
             </aside>
-        </div>
+        </div>,
+        document.body
     );
 };

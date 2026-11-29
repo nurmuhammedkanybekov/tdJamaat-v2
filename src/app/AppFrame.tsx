@@ -3,7 +3,7 @@
 // under them, and the sections as text tabs (wide screen) or a bar within
 // thumb reach (phone). The last section is the results themselves.
 import React, { useContext, useState } from 'react';
-import { ArrowLeft, BookOpen, CircleDot, Moon, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon } from 'lucide-react';
+import { ArrowLeft, BookOpen, CircleDot, Moon, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays } from 'lucide-react';
 import { Crown, Mark, Medallion } from '../components/Ornament';
 import { HornBand, SkyLayer, StarField } from '../components/motion';
 import { useNow } from '../hooks/useNow';
@@ -23,8 +23,10 @@ const SECTIONS: Array<{ page: AppPage | 'results'; label: () => string; icon: Re
     { page: 'quran', label: () => t('Куран'), icon: BookOpen },
     { page: 'tasbihat', label: () => t('Тасбихат'), icon: ScrollText },
     { page: 'zikr', label: () => t('Зикир'), icon: CircleDot },
-    { page: 'results', label: () => t('Жыйынтык'), icon: Trophy }
+    { page: 'calendar', label: () => t('Календарь'), icon: CalendarDays }
 ];
+/** The five places of the bottom bar; every other page shows a way back. */
+const TAB_PAGES = new Set<AppPage | 'results'>(SECTIONS.map(s => s.page));
 
 const quiet = 'transition-colors hover:text-[var(--gold)]';
 
@@ -56,11 +58,14 @@ export const AppFrame: React.FC<{
     const someone = !!linked || member?.status === 'unlinked';
     // The last section follows who is here: the results (captain, admin), the
     // member's own house, a personal account, or the way in.
-    const sections = SECTIONS.map(x => (x.page !== 'results' ? x
-        : signedIn ? x
-            : linked ? { page: 'house' as const, label: () => t('Үйүм'), icon: HomeIcon }
-                : someone ? { page: 'account' as const, label: () => t('Аккаунт'), icon: UserRound }
-                : { page: 'results' as const, label: () => t('Кирүү'), icon: UserRound }));
+    // The bottom bar is the same five for everyone; on a wide screen the
+    // jamaat's own place follows (the results for the staff, the house for a member).
+    const sections = SECTIONS;
+    const wideExtra = signedIn ? { page: 'results' as const, label: () => t('Жыйынтык'), icon: Trophy }
+        : linked ? { page: 'house' as const, label: () => t('Үйүм'), icon: HomeIcon } : null;
+    const wideSections = wideExtra ? [...SECTIONS, wideExtra] : SECTIONS;
+    const goBack = () => { if (window.history.length > 1) window.history.back(); else go('#/today'); };
+    void someone;
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
     const open = (p: AppPage | 'results') => go(p === 'results' ? '#/overview' : `#/${p}`);
     return (
@@ -71,6 +76,11 @@ export const AppFrame: React.FC<{
                 {hero ? (sky.phase === 'night' || sky.phase === 'sunset' || sky.phase === 'dawn') && <StarField /> : <StarField count={60} />}
                 <div className="app-container">
                     <div className="flex items-center gap-2 h-16">
+                        {back === undefined && !TAB_PAGES.has(page) && (
+                            <button onClick={goBack} aria-label={t('Артка')} className={`md:hidden w-10 h-10 -ml-2 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
+                                <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
+                            </button>
+                        )}
                         {back !== undefined && (
                             <button onClick={() => go(back)} aria-label={t('Артка')} className={`w-10 h-10 -ml-2 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
                                 <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
@@ -119,7 +129,7 @@ export const AppFrame: React.FC<{
             {/* Wide screen: the sections as letterspaced text tabs. */}
             <nav className="hidden md:block sticky top-0 z-30 page-gutter" aria-label={t('Бөлүмдөр')} style={{ backgroundColor: 'color-mix(in oklab, var(--page-plane) 90%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
                 <div className="app-container flex justify-center gap-2 lg:gap-6">
-                    {sections.map(s => {
+                    {wideSections.map(s => {
                         const active = s.page === page;
                         return (
                             <button key={s.page} data-section={s.page} onClick={() => open(s.page)} aria-current={active ? 'page' : undefined} className="relative whitespace-nowrap px-3 py-4 text-[0.68rem] tracking-[0.26em] uppercase transition-colors hover:text-[var(--text-primary)]" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>

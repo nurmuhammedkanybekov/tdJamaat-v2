@@ -25,6 +25,7 @@ import { defaultSeasonId, seasonView } from '../utils/seasons';
 import { formatWeekRange } from '../utils/weekDates';
 import { roman } from '../utils/roman';
 import { go } from './route';
+import { useHashAnchor } from '../hooks/useHashAnchor';
 import { AppContext } from './context';
 import { AccountSection } from './AccountPage';
 import { uploadMemberPhoto } from '../services/dataService';
@@ -51,11 +52,8 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
     const [share, setShare] = useState<'week' | 'season' | null>(null);
     // #/house/me?jattoo opens at Жаттоо.
     const ready = !!view;
-    useEffect(() => {
-        if (!ready) return;
-        const at = ['jattoo', 'account'].find(k => window.location.hash.includes(k));
-        if (at) window.setTimeout(() => document.getElementById(at)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
-    }, [ready]);
+    useHashAnchor(['jattoo', 'account']);
+    void ready;
     const { member } = useContext(AppContext);
     const [email, setEmail] = useState<string | null>(null);
     useEffect(() => { if (member?.status === 'linked') googleSession().then(g => setEmail(g?.email ?? null)).catch(() => undefined); }, [member?.status]);

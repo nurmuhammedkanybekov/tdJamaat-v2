@@ -9,7 +9,7 @@ import { useSelf } from './self';
 import { HouseChat } from './HouseChat';
 import { GoalBanner } from './Community';
 import { countUnread } from '../services/chatService';
-import { Camera, ChevronRight, Loader2, MessageCircle, Shield, Users } from 'lucide-react';
+import { Camera, ChevronRight, Loader2, MessageCircle, Users } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
 import { AppFrame, Section, Waiting } from './AppFrame';
@@ -112,29 +112,27 @@ const ChatEntry: React.FC<{ self: Self; to: string }> = ({ self, to }) => {
 /** For the admin, who is no house's person: every house, its number this
  *  week, a tap to open it, and its conversation with what is new. */
 const AdminHouses: React.FC<{ data: DataFile }> = ({ data }) => {
+    // Each house with its latest entered week (a newly opened week, still
+    // empty for most houses, must not hide what they have entered).
     const latest = data.weeks[data.weeks.length - 1];
-    const teams = [...(latest?.teams ?? [])].map(tm => ({ tm, rating: tm.submitted ? calculateHouseRating(tm) : null })).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+    const teams = [...(latest?.teams ?? [])].map(tm => {
+        for (let w = data.weeks.length - 1; w >= 0; w--) {
+            const at = data.weeks[w].teams.find(x => x.id === tm.id);
+            if (at?.submitted) return { tm: at, rating: calculateHouseRating(at) as number | null, week: data.weeks[w].weekNumber as number | null, current: w === data.weeks.length - 1 };
+        }
+        return { tm, rating: null as number | null, week: null as number | null, current: false };
+    }).sort((a, b) => (b.week ?? -1) - (a.week ?? -1) || (b.rating ?? -1) - (a.rating ?? -1));
     return (
         <div className="max-w-[44rem] mx-auto">
-            <p className="text-center text-[0.95rem] leading-relaxed pt-6" style={{ color: 'var(--text-secondary)' }}>{t('Админ катары бардык үйлөрдү көрөсүз жана ар биринин чатына «Админ» болуп жаза аласыз.')}</p>
-            <div className="grid grid-cols-2 gap-3 mt-6">
-                <button onClick={() => go('#/chat/all')} className="row-link text-left p-4 flex items-center gap-3" style={{ border: '1px solid var(--gold-dim)' }}>
-                    <Users className="w-5 h-5 flex-shrink-0" strokeWidth={1.5} style={{ color: 'var(--gold)' }} />
-                    <span className="font-display text-[1.1rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Жамааттын чаты')}</span>
-                </button>
-                <button onClick={() => go('#/chat/staff')} className="row-link text-left p-4 flex items-center gap-3" style={{ border: '1px solid var(--gold-dim)' }}>
-                    <Shield className="w-5 h-5 flex-shrink-0" strokeWidth={1.5} style={{ color: 'var(--gold)' }} />
-                    <span className="font-display text-[1.1rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Капитандар')}</span>
-                </button>
-            </div>
+            <p className="text-center text-[0.95rem] leading-relaxed pt-6" style={{ color: 'var(--text-secondary)' }}>{t('Ар бир үйдүн акыркы киргизилген жыйынтыгы. Үйдү басып, анын адамдарын көрөсүз; чат белгиси үйдүн чатын ачат.')}</p>
             <ul className="mt-6" style={{ borderTop: '1px solid var(--gold-dim)' }}>
-                {teams.map(({ tm, rating }, i) => (
+                {teams.map(({ tm, rating, week, current }, i) => (
                     <li key={tm.id} className="flex items-center gap-2" style={{ borderBottom: '1px solid var(--border)' }}>
                         <button onClick={() => go(`#/house/h/${tm.id}`)} className="row-link flex-1 min-w-0 text-left py-4 px-1 flex items-center gap-4">
                             <span className="w-8 text-center font-display text-[1.2rem] tabular" style={{ color: rating !== null && i < 3 ? 'var(--gold)' : 'var(--text-muted)' }}>{rating === null ? '·' : roman(i + 1)}</span>
                             <span className="flex-1 min-w-0">
                                 <span className="block font-display text-[1.4rem] leading-tight truncate" style={{ color: 'var(--text-primary)' }}>{tm.name}</span>
-                                <span className="block text-[0.8rem] italic" style={{ color: 'var(--text-muted)' }}>{rating === null ? t('бул аптанын маалыматы али киргизиле элек') : t('{0} адам', tm.members.length)}</span>
+                                <span className="block text-[0.8rem] italic" style={{ color: 'var(--text-muted)' }}>{rating === null ? t('азырынча бир да апта киргизилген жок') : `${t('{0}-апта', week)}${current ? '' : ` · ${t('акыркы киргизилгени')}`} · ${t('{0} адам', tm.members.length)}`}</span>
                             </span>
                             {rating !== null && <span className="font-display tabular text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>{fmt(rating)}</span>}
                         </button>
