@@ -1754,4 +1754,5 @@ export const EN: Record<string, string> = {
     "Алгачкы кадамдар": "First steps",
     "Кош келиңиз": "Welcome",
     "Жашыруу": "Hide",
+    "Кайра окуу": "Read again",
 };

@@ -14,6 +14,7 @@ import { getLang, isEnglish, t } from '../i18n';
 import { local, toLatin } from './tasbihat/lang';
 import MEANINGS from './tasbihat/meanings.json';
 import { AppFrame, Problem, Section, Waiting } from './AppFrame';
+import { Medallion } from '../components/Ornament';
 import { go } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Block, Line, Part, Tasbihat, TasbihatId } from './tasbihat';
@@ -93,7 +94,9 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                 {/* The prayer whose time it is: the one to open. */}
                 <button onClick={() => go(`#/tasbihat/${current}`)} className="t-now">
                     <span className="eyebrow block" style={{ color: 'var(--gold)' }}>{doneNow ? t('Азыр · окулду') : t('Азыр')}</span>
+                    <span className="t-now-medallion" aria-hidden="true"><Medallion size={380} className="spin-slow" /></span>
                     <span className="block font-display text-[3rem] sm:text-[3.6rem] leading-none mt-3" style={{ color: 'var(--text-primary)' }}>{PRAYER_NAMES[current]}</span>
+                    <span className="block font-display tabular text-[1.15rem] mt-2" style={{ color: 'var(--gold)' }}>{clock(times[current], city.tz)}</span>
                     {/* Today's five, as a row of diamonds: filled when read. */}
                     <span className="t-five" aria-label={t('Бүгүн {0} / 5 окулду', readToday)}>
                         {TASBIHAT_ORDER.map(id => {
@@ -109,7 +112,7 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                     <span className="block text-[0.85rem] mt-3" style={{ color: 'var(--text-muted)' }}>
                         {t('Бүгүн {0} / 5', readToday)}{full > 1 ? ` · ${t('катары менен {0} күн толук', full)}` : ''}
                     </span>
-                    <span className="inline-flex items-center gap-2 mt-4 text-[0.72rem] tracking-[0.2em] uppercase" style={{ color: 'var(--gold)' }}>{t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></span>
+                    <span className="t-now-go">{doneNow ? t('Кайра окуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></span>
                 </button>
                 <Section eyebrow={t('Беш убак')}>
                     <ol>
