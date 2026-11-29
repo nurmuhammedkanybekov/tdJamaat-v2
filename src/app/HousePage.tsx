@@ -17,6 +17,7 @@ import { AppFrame, Section, Waiting } from './AppFrame';
 import { useMemberData } from './memberData';
 import { MyResults } from './MyResults';
 import { Avatar } from '../components/Avatar';
+import { Beads } from '../components/ui';
 import { SumTerm, Trajectory } from '../components/HouseParts';
 import { roman } from '../utils/roman';
 import { MINI_CARD_POINTS, calculateHouseRating, calculateMemberAverage, calculateMemberScore, calculateMiniCardBonus, tazalykBonus } from '../utils/scoring';
@@ -388,8 +389,9 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                                         const part = v.target > 0 ? Math.min(1, v.actual / v.target) : 0;
                                         return (
                                             <li key={k} data-done={part >= 1 || undefined}>
-                                                <span className="hp-ring" style={{ ['--p' as string]: `${part * 360}deg` }}><b className="font-display tabular">{v.actual}</b><small className="tabular">/{v.target}</small></span>
                                                 <span className="hp-card-t">{cardName(k)}</span>
+                                                <Beads actual={v.actual} target={v.target} />
+                                                <span className="hp-card-n font-display tabular">{v.actual}<small>/{v.target}</small></span>
                                             </li>
                                         );
                                     })}

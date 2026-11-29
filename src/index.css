@@ -3374,3 +3374,198 @@ img, svg { -webkit-user-drag: none; }
 .zw-month > i[data-l="4"] { background: var(--gold); }
 .zw-month > i[data-today] { box-shadow: 0 0 0 1.5px var(--page-plane), 0 0 0 2.5px var(--gold); }
 .tw-names { padding: .3rem .4rem .3rem 0; }
+
+/* ══ House language for the new pieces ═════════════════════════════════════
+   No rounded cards, pills or tinted plates: flat columns split by hairlines,
+   a gold rule on top with a small diamond, small-caps labels, gold display
+   numerals, and diamonds for marks. (Overrides the first drafts above.) */
+
+/* A "leaf": the shared frame — gold rule above, hairline below, a diamond on the top rule. */
+.q-way, .zt, .cal-door, .hp-me, .pj, .fx-card, .hx-top, .holy-hero, .oz-today, .t-naaria, .pb-lane, .hp-glance > div, .pb-person, .note-card, .note-paper {
+    border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
+}
+.zt, .pj, .fx-card, .holy-hero, .oz-today, .hp-me, .hx-top { position: relative; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); padding-left: 0; padding-right: 0; }
+.zt::before, .pj::before, .fx-card::before, .holy-hero::before, .oz-today::before, .hp-me::before, .hx-top::before {
+    content: ''; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; transform: rotate(45deg); background: var(--page-plane); border: 1px solid var(--gold);
+}
+.hp-me::before { display: none; }
+
+/* Quran home: two leaves of one spread, split by a hairline. */
+.q-ways { gap: 0; border-top: 1px solid var(--gold-dim) !important; border-bottom: 1px solid var(--border) !important; }
+.q-way { padding: 1.2rem .8rem 1.1rem; transform: none !important; }
+.q-way + .q-way { border-left: 1px solid var(--border) !important; }
+.q-way:hover { background: color-mix(in oklab, var(--gold) 5%, transparent) !important; }
+.q-leaf { border-radius: 1px; }
+.q-week > i { border-radius: 0; width: 7px; }
+.q-week > i[data-today] { box-shadow: none; outline: 1px solid var(--gold); outline-offset: 2px; }
+.q-way-go { letter-spacing: .2em; font-size: .62rem; }
+
+/* Calendar doors: two rows of a list, not cards. */
+.cal-doors { gap: 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+@media (min-width: 640px) { .cal-door + .cal-door { border-left: 1px solid var(--border); } }
+@media (max-width: 639px) { .cal-door + .cal-door { border-top: 1px solid var(--border); } }
+.cal-door { padding: 1rem .6rem; transform: none !important; }
+.cal-door:hover { background: color-mix(in oklab, var(--gold) 5%, transparent) !important; }
+
+/* Tasbihat: the five as ruled rows; the hour's row carries a gold rule at its left. */
+.t-rows { gap: 0; border-top: 1px solid var(--gold-dim); }
+.t-row { border-radius: 0; background: transparent; box-shadow: none; border-bottom: 1px solid var(--border); padding-left: 0; position: relative; }
+.t-row[data-state="now"] { box-shadow: none; background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 7%, transparent), transparent 70%); }
+.t-row[data-state="now"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--gold); }
+.t-row[data-state="done"] { background: transparent; }
+.t-row-state { font-style: italic; }
+.t-row[data-state="missed"] .t-row-state { color: var(--text-muted); }
+.t-row[data-state="missed"] .t-row-state::before { content: '◆ '; font-style: normal; font-size: .6em; color: var(--danger); vertical-align: .15em; }
+.t-naaria { margin-top: 0; padding: 1.1rem .2rem; border-bottom: 1px solid var(--border); }
+.t-naaria-mark { border-radius: 0; box-shadow: none; transform: rotate(45deg); width: 2rem; height: 2rem; border: 1px solid var(--gold-dim); margin: 0 .4rem; }
+.t-naaria-mark { font-size: 0; }
+.t-naaria-mark::after { content: '❃'; font-size: 1.05rem; transform: rotate(-45deg); }
+.tw-day { border-radius: 0; }
+.tw-day[data-today] { background: transparent; box-shadow: inset 0 -2px 0 var(--gold); }
+.tw-day[data-full] { box-shadow: none; }
+.tw-day[data-full] > b { color: var(--gold); }
+.tw-total-bar, .tw-total-bar > i { border-radius: 0; height: 2px; }
+
+/* Dhikr today: a ruled leaf; what was said today as a line of words, not chips. */
+.zt { padding-top: 1.4rem; padding-bottom: 1.2rem; }
+.zt-ring { background: conic-gradient(var(--gold) var(--p), var(--border) 0); }
+.zt-ring::before { inset: 3px; background: var(--page-plane); }
+.zt-said { gap: 0; }
+.zt-said > li { display: inline-flex; align-items: center; }
+.zt-said > li + li::before { content: ''; width: 4px; height: 4px; margin: 0 .55rem; transform: rotate(45deg); background: var(--gold-dim); }
+.zt-said button { height: auto; padding: .15rem 0; border-radius: 0; background: none; box-shadow: none; font-size: .9rem; color: var(--text-secondary); }
+.zt-said button:hover { color: var(--gold); }
+.zt-said b { padding: 0; border-radius: 0; background: none; color: var(--gold); font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; }
+.zt-go { letter-spacing: 0; text-transform: none; font-family: var(--font-display); font-size: 1.05rem; font-style: italic; }
+.zw-col span { border-radius: 0; }
+.zw-month > i { border-radius: 0; transform: rotate(45deg) scale(.72); }
+.zw-month > i[data-today] { box-shadow: none; outline: 1px solid var(--gold); outline-offset: 2px; }
+
+/* My house: the glance as a triptych of figures; the podium as three columns on one rule. */
+.hp-glance { gap: 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.hp-glance > div { padding: 1rem .9rem; }
+.hp-glance > div + div { border-left: 1px solid var(--border); }
+@media (max-width: 520px) { .hp-glance { grid-template-columns: 1fr 1fr; } .hp-glance > div:nth-child(3) { border-left: 0; } .hp-glance > div:nth-child(n+3) { border-top: 1px solid var(--border); } }
+.hp-glance small { letter-spacing: .18em; }
+.hp-delta { border-radius: 0; background: none !important; padding: 0; font-style: italic; }
+.hp-me { padding: 1.4rem 0 .2rem; }
+.hp-podium { gap: 0; align-items: end; border-bottom: 1px solid var(--gold-dim); }
+.hp-step { border-radius: 0; background: transparent; box-shadow: none !important; padding-bottom: 2.4rem; }
+.hp-step + .hp-step { border-left: 1px solid var(--border); }
+.hp-step[data-place="1"] { background: radial-gradient(70% 80% at 50% 100%, color-mix(in oklab, var(--gold) 12%, transparent), transparent 70%); padding-bottom: 3.2rem; }
+.hp-step[data-me] > b { color: var(--gold); }
+.hp-people > li { border-radius: 0; margin: 0; padding-left: .2rem; padding-right: .2rem; }
+.hp-bar, .hp-bar > i { border-radius: 0; height: 2px; }
+.hp-card { gap: 0; border-top: 1px solid var(--border); }
+.hp-card > li { border-radius: 0; background: transparent !important; box-shadow: none !important; border-bottom: 1px solid var(--border); }
+.hp-card > li[data-done] .hp-card-t { color: var(--gold); }
+
+/* My plans: the journey on a rule; seals as diamonds on a line, not tiles. */
+.pj { padding: 1.5rem 0 1rem; margin-top: 1.2rem; }
+.pj-medal::before { background: var(--page-plane); inset: 3px; }
+.pj-bar, .pj-bar > i { border-radius: 0; height: 2px; }
+.pj-next { border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: .8rem 0; }
+.pj-seals { gap: 0; }
+.pj-seals > li { border-radius: 0; background: transparent !important; box-shadow: none !important; padding: .8rem .3rem; }
+.pj-mini, .pj-mini > i { border-radius: 0; height: 2px; }
+
+/* Plans board: the four figures as a ruled row; lanes and people as ruled lists. */
+.pb-houses { gap: 0; }
+.pb-houses > button { height: auto; padding: .6rem 1rem .9rem; border-radius: 0; box-shadow: none; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; position: relative; }
+.pb-houses > button[data-on] { color: var(--gold); background: none; }
+.pb-houses > button[data-on]::after { content: ''; position: absolute; left: 50%; bottom: .15rem; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); background: var(--gold); }
+.pb-figs { gap: 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.pb-figs > button { border-radius: 0; background: transparent; box-shadow: none !important; align-items: center; text-align: center; transform: none !important; padding: 1rem .4rem; position: relative; }
+.pb-figs > button + button { border-left: 1px solid var(--border); }
+.pb-figs > button[data-on]::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 9px; height: 9px; margin-left: -4.5px; transform: rotate(45deg); background: var(--gold); }
+@media (max-width: 560px) { .pb-figs > button:nth-child(3) { border-left: 0; } .pb-figs > button:nth-child(n+3) { border-top: 1px solid var(--border); } }
+.pb-now { gap: 0; }
+@media (min-width: 720px) { .pb-lane + .pb-lane { border-left: 1px solid var(--border); padding-left: 1.2rem; } }
+.pb-lane { padding: .9rem 0 .4rem; border-bottom: 1px solid var(--border); }
+.pb-heard { border-radius: 0; height: auto; padding: .3rem 0; background: none; color: var(--gold); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; }
+.pb-people { gap: 0; border-top: 1px solid var(--border); }
+@media (min-width: 720px) { .pb-people { column-gap: 2rem; } }
+.pb-person { border-bottom: 1px solid var(--border); }
+.pb-person[data-late] .pb-name::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: .5rem; transform: rotate(45deg); background: var(--danger); vertical-align: .25em; }
+.pb-person-top { padding: .9rem 0; }
+.pb-bars { padding: 0 0 .9rem; }
+.pb-bar, .pb-bar > i { border-radius: 0; height: 2px; }
+.pb-tags > i { border-radius: 0; background: none !important; padding: 0; font-style: italic; }
+.pb-tags > i + i::before { content: '· '; color: var(--text-muted); }
+.pb-person .board-open { padding: 0 0 1rem; }
+.pb-record { border-radius: 0; box-shadow: none; height: auto; padding: 0; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; }
+
+/* Formula and history: ruled sections, text tabs, hairline steppers. */
+.fx-road { gap: 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.fx-road > li { border-radius: 0; background: transparent !important; box-shadow: none !important; padding: .9rem .7rem; }
+.fx-road > li + li { border-left: 1px solid var(--border); }
+.fx-road > li::before { border-radius: 0; background: none; color: var(--gold); font-family: var(--font-display); font-size: .9rem; top: .3rem; left: auto; right: .5rem; padding: 0; }
+.fx-road > li.is-end b { color: var(--gold); }
+.fx-card { padding: 1.4rem 0 1.2rem; margin-top: 1.4rem; }
+.fx-chips > button, .hx-chips > button, .planner-tags > button, .planner-filter > button { border-radius: 0 !important; box-shadow: none !important; background: none !important; height: auto; padding: .35rem .7rem .55rem; position: relative; }
+.fx-chips > button[data-on], .hx-chips > button[data-on], .planner-tags > button[data-on], .planner-filter > button[data-on] { color: var(--gold) !important; }
+.fx-chips > button[data-on]::after, .hx-chips > button[data-on]::after, .planner-tags > button[data-on]::after, .planner-filter > button[data-on]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 6px; height: 6px; margin-left: -3px; transform: rotate(45deg); background: var(--tag, var(--gold)); }
+.fx-step-in { border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--gold-dim); }
+.fx-formula { border-radius: 0; background: none; border-left: 2px solid var(--gold); text-align: left; }
+.fx-w-bar, .fx-w-bar > i, .fx-stack, .fx-stack > i { border-radius: 0 !important; }
+.fx-w-bar { height: 3px; }
+.fx-legend > li > i { border-radius: 0; transform: rotate(45deg); width: 8px; height: 8px; }
+.hx-top { padding: 1.2rem 0; }
+.hx-bars i { border-radius: 0; }
+.hx-ic { border-radius: 0; transform: rotate(45deg); width: 1.7rem; height: 1.7rem; margin: .2rem .15rem 0; }
+.hx-ic > svg { transform: rotate(-45deg); }
+.hx-who { border-radius: 0; background: none !important; padding: 0; }
+.hx-diff { border-radius: 0; background: none; padding: .1rem 0; margin-right: .6rem; border-bottom: 1px solid var(--border); }
+.hx-diff small { border-radius: 0; background: none !important; padding: 0; }
+.hx-diff.is-plan { box-shadow: none; border-bottom-style: dashed; }
+.hx-more { border-radius: 0; box-shadow: none; height: auto; padding: 0; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; }
+
+/* Holy days, Orozo, planner. */
+.holy-hero { padding: 1.6rem 0 1.4rem; }
+.holy-hero.is-eid, .holy-hero.is-night { background: transparent !important; }
+.holy-year { gap: 2px; }
+.holy-month-bar { border-radius: 0; height: 6px; }
+.holy-do > li > button { border-radius: 0; transform: rotate(45deg); width: 1.5rem; height: 1.5rem; margin-right: .2rem; }
+.holy-do > li > button > svg { transform: rotate(-45deg); }
+.oz-times { gap: 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.oz-times > div { border-radius: 0; background: none; box-shadow: none; }
+.oz-times > div + div { border-left: 1px solid var(--border); }
+.oz-today { padding: 1.4rem 0 1.2rem; }
+.oz-tomorrow { border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--border); padding: 1rem 0; transform: none !important; }
+.planner-ring { background: conic-gradient(var(--gold) var(--p), var(--border) 0); }
+.planner-ring::before { inset: 2px; }
+.planner-chip { border-radius: 0; background: none !important; padding: 0 .5rem 0 0; font-style: italic; }
+.planner-chip + .planner-chip { border-left: 1px solid var(--border); padding-left: .5rem; }
+.planner-part[data-now]::before { left: -.6rem; width: 1px; }
+.planner-part-h em { border-radius: 0; background: none; color: var(--gold); padding: 0; }
+.planner-part-h em::before { content: '◆ '; font-size: .8em; }
+.plan-memo-edit { border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--border-strong); padding: .4rem 0; }
+.plan-memo-edit:focus { box-shadow: none; border-bottom-color: var(--gold); }
+
+/* Notes: paper, not app cards — square corners, a coloured rule at the top. */
+.notes-new { border-radius: 0; }
+.notes-templates > button { border-radius: 0; box-shadow: none; background: none; border-bottom: 1px solid var(--border); }
+.notes-templates { gap: 0 1.2rem; }
+.note-card { border-top: 2px solid var(--note-ink) !important; border-bottom: 1px solid var(--border); padding: .9rem .2rem .8rem; transform: none !important; }
+.note-card[data-color="plain"] { border-top-color: var(--gold-dim) !important; }
+.note-card:hover .note-card-t { color: var(--gold); }
+.note-paper { border-top: 2px solid var(--note-ink) !important; padding: 1.4rem 0 1.6rem; }
+.note-paper[data-color="plain"] { border-top-color: var(--gold-dim) !important; }
+.note-tools > button { border-radius: 0; box-shadow: none; height: auto; padding: .4rem 0; margin-right: 1.1rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
+.note-colors > button { border-radius: 0; transform: rotate(45deg); width: 1.3rem; height: 1.3rem; margin: .3rem; }
+.note-colors > button:hover { transform: rotate(45deg) scale(1.1); }
+.note-tag { border-radius: 0; background: none; padding: 0; }
+.note-card-track, .note-card-track > i { border-radius: 0; height: 2px; }
+.zt-go { max-width: 100%; } .zt-go { display: flex; } .zt-go { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.zw-month > i[data-l="0"] { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.zw-month > i { transform: rotate(45deg) scale(.6); }
+.t-rows { border-top: 0; margin-top: .2rem; }
+.hp-card { grid-template-columns: 1fr; column-gap: 2rem; }
+@media (min-width: 720px) { .hp-card { grid-template-columns: 1fr 1fr; } }
+.hp-card > li { padding: .8rem 0; gap: .8rem; }
+.hp-card-t { flex: 1; min-width: 0; font-size: .95rem; color: var(--text-primary); }
+.hp-card-n { min-width: 3rem; text-align: right; font-size: 1.25rem; color: var(--text-primary); }
+.hp-card-n small { font-size: .75rem; color: var(--text-muted); }
+.hp-card > li[data-done] .hp-card-n { color: var(--gold); }
+.notes-new { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold-dim); font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; }
+.notes-new:hover { background: var(--gold-soft); filter: none; }
