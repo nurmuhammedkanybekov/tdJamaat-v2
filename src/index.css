@@ -2534,3 +2534,9 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .news-compose-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-top: .8rem; }
 .news-compose-pin { display: inline-flex; align-items: center; gap: .45rem; font-size: .82rem; color: var(--text-muted); transition: color .2s; }
 .news-compose-pin[data-on] { color: var(--gold); }
+
+/* Chats: a faint шырдак wallpaper behind the conversation */
+main:has(.chat-row)::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; background: var(--gold); opacity: .06;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M48 30 L58 40 L48 50 L38 40 Z'/%3E%3Cpath d='M48 50 C48 58 53 62 59 62 C65 62 67 56 63 53 C60 51 57 53 58 56'/%3E%3Cpath d='M48 50 C48 58 43 62 37 62 C31 62 29 56 33 53 C36 51 39 53 38 56'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='96' cy='0' r='2'/%3E%3Ccircle cx='0' cy='96' r='2'/%3E%3Ccircle cx='96' cy='96' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 96px repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M48 30 L58 40 L48 50 L38 40 Z'/%3E%3Cpath d='M48 50 C48 58 53 62 59 62 C65 62 67 56 63 53 C60 51 57 53 58 56'/%3E%3Cpath d='M48 50 C48 58 43 62 37 62 C31 62 29 56 33 53 C36 51 39 53 38 56'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='96' cy='0' r='2'/%3E%3Ccircle cx='0' cy='96' r='2'/%3E%3Ccircle cx='96' cy='96' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 96px repeat; }
+main:has(.chat-row) > .app-container { position: relative; z-index: 1; }
+:root[data-theme="dark"] main:has(.chat-row)::before, .dark main:has(.chat-row)::before { opacity: .06; }
