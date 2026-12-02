@@ -108,7 +108,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                 {!index && !failed && <Waiting />}
 
                 {index && (q || tab === 'surah') && (
-                    <ol className="mt-2">
+                    <ol className="mt-2 q-cols">
                         {shown.map(s => (
                             <li key={s.n} style={{ borderBottom: '1px solid var(--border)' }}>
                                 <button onClick={() => go(`#/quran/${s.n}`)} className="row-link w-full text-left py-3.5 px-1 flex items-center gap-4">
@@ -127,7 +127,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
 
                 {index && !q && tab === 'juz' && (
                     juz ? (
-                        <ol className="mt-2">
+                        <ol className="mt-2 q-cols">
                             {juz.map(([s, a], i) => (
                                 <li key={i} style={{ borderBottom: '1px solid var(--border)' }}>
                                     <button onClick={() => go(`#/quran/${s}:${a}`)} className="row-link w-full text-left py-3.5 px-1 flex items-center gap-4">
