@@ -88,40 +88,6 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                 </div>
             </section>
 
-            {/* The week's pulse */}
-            {pulse && pulse.best && (
-                <section>
-                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта · {1}-аптага караганда', data.weeks[last].weekNumber, data.weeks[last - 1].weekNumber)}</div>
-                    <p className="font-display text-[1.6rem] sm:text-[2rem] leading-snug mt-2" style={{ color: 'var(--text-primary)' }}>
-                        {pulse.best.pct > 0
-                            ? t('Бул апта жамаат {0} {1}% көбүрөөк аткарды.', metricName(pulse.best.m).toLowerCase(), Math.round(pulse.best.pct))
-                            : t('Бул апта бардык көрсөткүч өткөн аптадан бир аз төмөн. Кийинки аптада көтөрөбүз, иншаллах.')}
-                    </p>
-                    {pulse.worst && pulse.worst.pct < -5 && pulse.best.pct > 0 && <p className="text-[0.95rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Эң көп төмөндөгөнү: {0} ({1}%).', metricName(pulse.worst.m).toLowerCase(), Math.round(pulse.worst.pct))}</p>}
-                    <ul className="js-pulse mt-6">
-                        {pulse.rows.map(r => {
-                            const up = r.pct >= 0;
-                            return (
-                                <li key={r.m}>
-                                    <span className="truncate" style={{ color: 'var(--text-secondary)' }}>{metricName(r.m)}</span>
-                                    <span className="font-display tabular text-[1.25rem]" style={{ color: 'var(--text-primary)' }}>{big(r.now)}</span>
-                                    <span className="js-pulse-ch tabular" style={{ color: Math.abs(r.pct) < 1 ? 'var(--text-muted)' : up ? 'var(--success)' : 'var(--danger)' }}>
-                                        {Math.abs(r.pct) < 1 ? '±0%' : <>{up ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}{Math.abs(Math.round(r.pct))}%</>}
-                                    </span>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                    <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
-                        <p className="text-[0.78rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Эки аптаны тең киргизген {0} үй салыштырылды.', wow?.houses ?? 0)}</p>
-                        {onShareWeek && <button className="btn btn-ghost" onClick={onShareWeek}><Share2 className="w-3.5 h-3.5" />{t('Аптаны бөлүшүү')}</button>}
-                    </div>
-                </section>
-            )}
-
-            {/* The season as lines: each house week by week; one's own in gold. */}
-            {data.weeks.length > 1 && <SeasonLines data={data} insights={insights} ownHouseId={ownHouseId ?? null} />}
-
             {/* The race of the houses, and each house's share */}
             <section>
                 <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта', data.weeks[last]?.weekNumber ?? 1)}</div>
@@ -158,6 +124,41 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                     </div>
                 )}
             </section>
+
+            {/* The week's pulse */}
+            {pulse && pulse.best && (
+                <section>
+                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта · {1}-аптага караганда', data.weeks[last].weekNumber, data.weeks[last - 1].weekNumber)}</div>
+                    <p className="font-display text-[1.6rem] sm:text-[2rem] leading-snug mt-2" style={{ color: 'var(--text-primary)' }}>
+                        {pulse.best.pct > 0
+                            ? t('Бул апта жамаат {0} {1}% көбүрөөк аткарды.', metricName(pulse.best.m).toLowerCase(), Math.round(pulse.best.pct))
+                            : t('Бул апта бардык көрсөткүч өткөн аптадан бир аз төмөн. Кийинки аптада көтөрөбүз, иншаллах.')}
+                    </p>
+                    {pulse.worst && pulse.worst.pct < -5 && pulse.best.pct > 0 && <p className="text-[0.95rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Эң көп төмөндөгөнү: {0} ({1}%).', metricName(pulse.worst.m).toLowerCase(), Math.round(pulse.worst.pct))}</p>}
+                    <ul className="js-pulse mt-6">
+                        {pulse.rows.map(r => {
+                            const up = r.pct >= 0;
+                            return (
+                                <li key={r.m}>
+                                    <span className="truncate" style={{ color: 'var(--text-secondary)' }}>{metricName(r.m)}</span>
+                                    <span className="font-display tabular text-[1.25rem]" style={{ color: 'var(--text-primary)' }}>{big(r.now)}</span>
+                                    <span className="js-pulse-ch tabular" style={{ color: Math.abs(r.pct) < 1 ? 'var(--text-muted)' : up ? 'var(--success)' : 'var(--danger)' }}>
+                                        {Math.abs(r.pct) < 1 ? '±0%' : <>{up ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}{Math.abs(Math.round(r.pct))}%</>}
+                                    </span>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                    <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
+                        <p className="text-[0.78rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Эки аптаны тең киргизген {0} үй салыштырылды.', wow?.houses ?? 0)}</p>
+                        {onShareWeek && <button className="btn btn-ghost" onClick={onShareWeek}><Share2 className="w-3.5 h-3.5" />{t('Аптаны бөлүшүү')}</button>}
+                    </div>
+                </section>
+            )}
+
+            {/* The season as lines: each house week by week; one's own in gold. */}
+            {data.weeks.length > 1 && <SeasonLines data={data} insights={insights} ownHouseId={ownHouseId ?? null} />}
+
         </div>
     );
 };
