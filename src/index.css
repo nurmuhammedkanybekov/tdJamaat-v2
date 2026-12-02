@@ -3614,3 +3614,6 @@ img, svg { -webkit-user-drag: none; }
 .lg-note { font-size: .78rem; line-height: 1.5; text-align: center; color: var(--text-muted); padding-top: .4rem; }
 .lg-field + .lg-field { margin-top: .1rem; }
 .lg-arch { margin-top: 2.4rem; } .lg-doors > button small { letter-spacing: .08em; white-space: nowrap; font-size: .6rem; }
+/* The login card keeps its ornamented frame; the doors sit at its top. */
+.lg-card { margin-top: 2rem; }
+.lg-card .lg-doors { margin-top: .4rem; }

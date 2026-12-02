@@ -4,7 +4,7 @@ import { fetchHouses } from '../services/dataService';
 import { sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { House } from '../types';
 import type { Theme } from '../theme';
-import { Crown, Mark, Medallion } from './Ornament';
+import { Corners, Crown, Mark, Medallion } from './Ornament';
 import { signInWithGoogle } from '../services/memberService';
 import { SkyLayer, StarField } from './motion';
 import { skyAt } from '../utils/sky';
@@ -133,13 +133,9 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         </p>
                     </div>
 
-                    {/* One arch, two doors: the personal one (anyone) and the jamaat's (captains, icl, admin). */}
-                    <section className="lg-arch">
-                        <svg className="lg-arch-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M0.6,100 V24 C0.6,9 30,3.5 50,0.6 C70,3.5 99.4,9 99.4,24 V100" />
-                            <path d="M3.2,100 V25.5 C3.2,12 31,7 50,4.2 C69,7 96.8,12 96.8,25.5 V100" className="is-in" />
-                        </svg>
-                        <span className="lg-key" aria-hidden="true" />
+                    {/* One card, two doors: the personal one (anyone) and the jamaat's (captains, icl, admin). */}
+                    <section className="relative mt-auto sm:mt-8 mb-0 card card-pad pb-10! login-card lg-card" style={{ boxShadow: 'var(--shadow-lift)' }}>
+                        <Corners inset={6} size={22} />
                         <div className="lg-doors" role="tablist" aria-label={t('Ким катары кирүү')}>
                             <button type="button" role="tab" aria-selected={mode === 'member'} data-on={mode === 'member' || undefined} onClick={() => switchMode('member')}>
                                 <b className="font-display">{t('Жеке')}</b><small>{t('ар бир адам үчүн')}</small>
