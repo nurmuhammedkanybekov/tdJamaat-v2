@@ -2148,4 +2148,6 @@ export const EN: Record<string, string> = {
     "Чекиттүү сызык: жамааттын орточосу.": "Dotted line: the jamaat’s average.",
     "Кадимки күн": "An ordinary day",
     "Орозо белгилөө": "Mark a fast",
+    "Админдин иштери": "Admin’s work",
+    "Капитандын иштери": "Captain’s work",
 };

@@ -78,7 +78,7 @@ const runAfterClose = (run: () => void, close: () => void) => {
     close();
 };
 /** Tools of the results side (data entry, admin panel…), shown as one more group. */
-export type MenuTools = { title: string; items: Item[] };
+export type MenuTools = { title: string; items: Item[]; groups?: Array<{ title: string; items: Item[] }> };
 
 export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> = ({ onClose, tools }) => {
     const ctx = useContext(AppContext);
@@ -107,6 +107,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     // The places one goes to, each with a line saying plainly what it is
     // (and, where it helps, what is there now).
     const groups: Array<{ title: string; items: Array<Item & { badge?: number }> }> = [
+        ...(tools?.groups ?? []).filter(g => g.items.length),
         {
             title: t('Күн сайын'), items: [
                 { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
@@ -139,7 +140,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     // Everything else, as a short list.
     const more: Item[] = [
         ...(person ? [{ key: 'jattoo', icon: BookOpenCheck, label: t('Жаттоо жана пландар'), sub: '', to: '#/house/me?jattoo' }] : []),
-        ...(tools ? tools.items : []),
+        ...(tools && !tools.groups ? tools.items : []),
         { key: 'install', icon: Download, label: t('Колдонмону орнотуу'), sub: '', to: '#/install' },
         { key: 'help', icon: CircleHelp, label: t('Кантип колдонуу керек'), sub: '', to: '#/help' },
         ...(isAdminRole(role) ? [{ key: 'check', icon: Settings2, label: t('Кирүүнү текшерүү'), sub: '', to: '#/kiruu' }] : [])
