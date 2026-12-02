@@ -16,7 +16,7 @@ import { QuranGoTo } from './QuranGoTo';
 import { basmalaOf, cachedIndex, cachedSurah, loadIndex, loadJuz, loadSurah, loadTranslation, sourceNote, translationLang, withoutNumber } from './quranData';
 import type { PageFlow, ReadMode } from './quranStore';
 import { isMarked, loadFlow, loadLastRead, loadMarks, loadMode, loadSize, saveFlow, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
-import { juzOf } from './quranPages';
+import { juzOf, juzPages } from './quranPages';
 import { loadPractice, pageReadToday, pagesOn } from './practice';
 import { ReadSheet } from './ReadSheet';
 import { createPortal } from 'react-dom';
@@ -82,14 +82,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                     )}
                     {/* Two ways on from here, as two leaves of one spread: the
                         mushaf's pages, and the record of what was read. */}
-                    <div className="q-ways">
-                        <button onClick={() => go(`#/quran/p/${last?.page ?? 1}`)} className="q-way q-min">
-                            <span className="eyebrow">{t('Мусхаф')}</span>
-                            <span className="q-min-n font-display tabular">{t('{0}-бет', last?.page ?? 1)}</span>
-                            <span className="q-min-s">{t('{0}-пара', juzOf(last?.page ?? 1))} · {last?.page ? t('улантуу') : t('баштоо')} →</span>
-                        </button>
-                        <ReadToday page={last?.page ?? 0} />
-                    </div>
+                    <KhatmRing page={last?.page ?? 0} />
                 </section>
 
                 <label className="relative block mt-6">
@@ -356,7 +349,10 @@ const PageMark: React.FC<{ page: number }> = ({ page }) => {
 
 /** On the Quran's first page: today's pages, and the way to mark what was
  *  read (also from a paper mushaf). */
-const ReadToday: React.FC<{ page: number }> = ({ page }) => {
+/** The khatm as a rosette: thirty arcs, one for each juz, filling gold as
+ *  its pages are read; a diamond where the reader stopped; the page in the
+ *  middle. Under it two words: open the mushaf, mark today's reading. */
+const KhatmRing: React.FC<{ page: number }> = ({ page }) => {
     const [, bump] = useState(0);
     const [open, setOpen] = useState(false);
     useEffect(() => {
@@ -366,21 +362,50 @@ const ReadToday: React.FC<{ page: number }> = ({ page }) => {
     }, []);
     const store = loadPractice();
     const today = pagesOn(store);
-    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return pagesOn(store, d); });
-    let streak = 0;
-    for (let i = days[6] > 0 ? 0 : 1; i < 60; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (pagesOn(store, d) > 0) streak++; else break; }
-    // The khatm: pages read at least once.
     const read = new Set(Object.values(store.pages).flat());
+    const R = 84, gap = 2.2;
+    const arc = (a0: number, a1: number, r: number) => {
+        const p = (a: number) => { const rad = (a - 90) * Math.PI / 180; return `${(100 + r * Math.cos(rad)).toFixed(2)},${(100 + r * Math.sin(rad)).toFixed(2)}`; };
+        return `M${p(a0)} A${r},${r} 0 0 1 ${p(a1)}`;
+    };
+    const here = page ? juzOf(page) : 0;
+    const at = page ? ((page - 1) / 604) * 360 : 0;
+    const pos = (() => { const rad = (at - 90) * Math.PI / 180; return [100 + R * Math.cos(rad), 100 + R * Math.sin(rad)]; })();
     return (
-        <>
-            <button onClick={() => setOpen(true)} className="q-way q-min" aria-haspopup="dialog">
-                <span className="eyebrow">{t('Окугандарым')}</span>
-                <span className="q-min-n font-display tabular">{today}<small> {t('бет бүгүн')}</small></span>
-                <span className="q-min-s tabular">{t('хатм {0}%', Math.round((read.size / 604) * 100))}{streak > 1 ? ` · ${t('{0} күн катары менен', streak)}` : ''} · {t('белгилөө')} →</span>
-                <span className="q-min-line" aria-hidden="true"><i style={{ width: `${(read.size / 604) * 100}%` }} /></span>
+        <div className="kr">
+            <button type="button" className="kr-ring" onClick={() => go(`#/quran/p/${page || 1}`)} aria-label={t('Мусхаф')}>
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                    <circle cx="100" cy="100" r="96" className="kr-out" />
+                    <circle cx="100" cy="100" r="70" className="kr-in" />
+                    {Array.from({ length: 30 }, (_, i) => {
+                        const [a2, b2] = juzPages(i + 1);
+                        let n = 0; for (let q = a2; q <= b2; q++) if (read.has(q)) n++;
+                        const f = n / (b2 - a2 + 1);
+                        const a0 = i * 12 + gap / 2, a1 = (i + 1) * 12 - gap / 2;
+                        return (
+                            <g key={i}>
+                                <path d={arc(a0, a1, R)} className="kr-seg" />
+                                {f > 0 && <path d={arc(a0, a0 + (a1 - a0) * f, R)} className={`kr-fill ${f >= 1 ? 'is-full' : ''}`} />}
+                                {i + 1 === here && <path d={arc(a0, a1, R + 7)} className="kr-here" />}
+                            </g>
+                        );
+                    })}
+                    {[0, 90, 180, 270].map(a => <rect key={a} x="97.5" y="-1" width="5" height="5" transform={`rotate(${a} 100 100) rotate(45 100 1.5)`} className="kr-pin" />)}
+                    {page > 0 && <rect x={pos[0] - 4.5} y={pos[1] - 4.5} width="9" height="9" transform={`rotate(45 ${pos[0]} ${pos[1]})`} className="kr-mark" />}
+                </svg>
+                <span className="kr-mid">
+                    <b className="font-display tabular">{page || 1}</b>
+                    <small>{t('{0}-пара', here || 1)}</small>
+                </span>
             </button>
+            <div className="kr-acts">
+                <button type="button" onClick={() => go(`#/quran/p/${page || 1}`)}>{t('Мусхаф')}</button>
+                <i aria-hidden="true" />
+                <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog">{t('Окудум')}{today > 0 && <em className="tabular"> · {today}</em>}</button>
+            </div>
+            <div className="kr-khatm tabular">{t('хатм {0}%', Math.round((read.size / 604) * 100))}</div>
             {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
-        </>
+        </div>
     );
 };
 
