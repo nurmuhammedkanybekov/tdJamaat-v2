@@ -4412,3 +4412,18 @@ img, svg { -webkit-user-drag: none; }
 [data-paper-swatch="dusk"] i { background: #2a241d; }
 .t-comfort span { min-width: 0; text-align: left; } .t-comfort .t-c-step button, .t-comfort .t-c-opts button { width: auto; height: auto; } .t-comfort .t-c-step button { width: 2rem; height: 2rem; }
 .t-comfort { align-items: stretch; }
+
+/* ── The score formula, in the house language ──────────────────────────── */
+.fx-intro { font-size: 1rem; line-height: 1.7; color: var(--text-secondary); margin: .6rem 0 1.2rem; text-align: center; max-width: 34rem; margin-left: auto; margin-right: auto; }
+.fx-road { flex-direction: column; flex-wrap: nowrap; gap: 0; position: relative; padding-left: 1.6rem; margin: .4rem auto 1.8rem; max-width: 30rem; }
+.fx-road::before { content: ''; position: absolute; left: .55rem; top: 1rem; bottom: 1rem; width: 1px; background: var(--gold-dim); }
+.fx-road > li { flex: none; border-radius: 0; background: transparent; box-shadow: none; padding: .7rem 0 .7rem .6rem; border-bottom: 1px solid var(--border); flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.fx-road > li::before { content: ''; position: absolute; left: -1.3rem; top: 1.05rem; width: .55rem; height: .55rem; transform: rotate(45deg); border: 1px solid var(--gold); background: var(--page-plane); }
+.fx-road > li.is-end::before { background: var(--gold); }
+.fx-road > li span { font-size: .78rem; font-style: italic; color: var(--text-muted); text-align: right; }
+.fx-road > li::after { display: none !important; }
+.fx-card { border-radius: 0 !important; background: transparent !important; box-shadow: none !important; border-top: 1px solid var(--gold); padding-left: 0 !important; padding-right: 0 !important; }
+.fx-try-open { width: 100%; display: flex; align-items: center; gap: .8rem; padding: .3rem 0; text-align: left; color: var(--gold); }
+.fx-try-open > .font-display { flex: 1; font-size: 1.35rem; color: var(--text-primary); }
+.fx-chips button { border-radius: 0 !important; }
+.fx-road > li, .fx-road > li.is-end { background: transparent !important; box-shadow: none !important; border-left: 0 !important; } .fx-road > li.is-end b { color: var(--gold); } .fx-road > li::before { counter-increment: none; content: "" !important; padding: 0 !important; font-size: 0 !important; }

@@ -50,6 +50,7 @@ export const FormulaSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     const [plan, setPlan] = useState(7);
     const [fact, setFact] = useState(10);
     const [more, setMore] = useState(false);
+    const [trying, setTrying] = useState(false);
     const done = plan > 0 ? (fact / plan) * 100 : 0;
     const credited = creditedPercentage(done);
     const points = (credited / 100) * weights[key];
@@ -65,6 +66,7 @@ export const FormulaSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     return (
         <Sheet title={t('Упай эсептөө формуласы')} onClose={onClose} width="44rem">
             <div className="fx px-4 sm:px-6 pb-8">
+                <p className="fx-intro">{t('Ар бир адамдын упайы анын жумасы планга канчалык жеткенинен турат. Ар бир иштин планы бар; аткарылганы пайыз менен эсептелет, иштин маанисине жараша салмак кошулат. Үйдүн рейтинги анын адамдарынын орточосу, мини-карта жана тазалык.')}</p>
                 {/* The whole road in one line. */}
                 <ol className="fx-road" aria-label={t('Упай кантип эсептелет')}>
                     <li><b>{t('Факт ÷ План')}</b><span>{t('аткаруу %')}</span></li>
@@ -74,9 +76,49 @@ export const FormulaSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     <li className="is-end"><b>{t('Үйдүн рейтинги')}</b><span>{t('орточо + карта + тазалык')}</span></li>
                 </ol>
 
-                {/* Try it. */}
+                {/* The weights. */}
                 <section className="fx-card">
-                    <div className="fx-h"><span className="fx-n">I</span><h3 className="font-display">{t('Өзүңүз эсептеп көрүңүз')}</h3></div>
+                    <div className="fx-h"><span className="fx-n">I</span><h3 className="font-display">{t('Салмактар')}</h3></div>
+                    <ul className="fx-weights">
+                        {sorted.map(k => (
+                            <li key={k}>
+                                <span className="fx-w-name"><b>{metricLabel(k)}</b><small>{metricName(k)}</small></span>
+                                <span className="fx-w-bar"><i style={{ width: `${(weights[k] / maxW) * 100}%` }} /></span>
+                                <span className="fx-w-v font-display tabular">{weights[k]}</span>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="fx-small">{t('Бардык планды так 100% аткарган адам')} <b>{PLAN_SCORE}</b> {t('упай алат.')} {t('Ар кимдин планы ролуна жараша коюлат, ошондуктан упай адилеттүү.')}</p>
+                </section>
+
+                {/* A house. */}
+                <section className="fx-card">
+                    <div className="fx-h"><span className="fx-n">II</span><h3 className="font-display">{t('Үйлөрдүн рейтинги')}</h3></div>
+                    <div className="fx-stack" aria-hidden="true">
+                        {house.map(x => <i key={x.k} data-k={x.k} style={{ flexGrow: x.v }} />)}
+                    </div>
+                    <ul className="fx-legend">
+                        {house.map(x => (
+                            <li key={x.k} data-k={x.k}><i /><span><b>{x.label}</b><small>{x.note}</small></span><span className="font-display tabular">{x.k === 'm' ? `~${x.v}` : x.v}</span></li>
+                        ))}
+                    </ul>
+                    <p className="fx-small">{t('Үйлөрдө адам саны ар башка, ошондуктан жалпы эмес,')} <b>{t('орточо')}</b> {t('упай алынат.')} {t('Толук аткарган үй болжол менен {0} упай алат.', Math.round(houseMax))}</p>
+                    <button type="button" className="fx-more" aria-expanded={more} onClick={() => setMore(m => !m)}>{t('Кененирээк эрежелер')}<ChevronDown className="w-4 h-4" style={{ transform: more ? 'rotate(180deg)' : undefined }} /></button>
+                    {more && (
+                        <div className="fx-rules">
+                            <p className="fx-formula font-display">{t('Мини-карта = Σ (Факт ÷ План, эң көп 100%) × {0}', MINI_CARD_POINTS)}</p>
+                            <p>{t('7 иштин ар бири толук аткарылса {0} упай берет, баары {1} упай. Ар бир иш 100% менен чектелет. Мисалы, СПОРТ планы 1 болсо, 7 жолу кылганда да 100% эсептелет.', MINI_CARD_POINTS, MINI_CARD_POINTS * 7)}</p>
+                            <p className="fx-formula font-display">{t('Тазалык = (пункттардын баасы ÷ (5 × пункт саны)) × {0}', TAZALYK_MAX)}</p>
+                            <p>{t('Тазалык админ күйгүзгөн апталарда гана кошулат: ар бир пункт 0–5 менен бааланат, үй эң көп {0} упай алат. Бааланбаган үй ал аптада 0 алат.', TAZALYK_MAX)}</p>
+                            <p>{t('Үй ал аптанын маалыматын киргизе элек болсо, апта ачык турганда «—» көрсөтүлөт жана эсепке кирбейт. Админ аптаны кулпулагандан кийин, киргизбеген үй ал апта үчүн 0 алат.')}</p>
+                        </div>
+                    )}
+                </section>
+
+                {/* Try it. */}
+                <section className="fx-card fx-try">
+                    <button type="button" className="fx-try-open" aria-expanded={trying} onClick={() => setTrying(v => !v)}><span className="fx-n">✦</span><span className="font-display">{t('Өзүңүз эсептеп көрүңүз')}</span><ChevronDown className="w-4 h-4" style={{ transform: trying ? 'rotate(180deg)' : undefined }} /></button>
+                    {trying && <>
                     <div className="fx-chips" role="radiogroup" aria-label={t('Көрсөткүч')}>
                         {KEYS.map(k => <button key={k} type="button" role="radio" aria-checked={key === k} data-on={key === k || undefined} onClick={() => setKey(k)} title={metricName(k)}>{metricLabel(k)}</button>)}
                     </div>
@@ -100,45 +142,7 @@ export const FormulaSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     <div className="fx-steps tabular">
                         {[100, 200, 400, 800, 1600].map(x => <div key={x}><span>{x}%</span><b className="font-display">{Math.round(creditedPercentage(x))}%</b></div>)}
                     </div>
-                </section>
-
-                {/* The weights. */}
-                <section className="fx-card">
-                    <div className="fx-h"><span className="fx-n">II</span><h3 className="font-display">{t('Салмактар')}</h3></div>
-                    <ul className="fx-weights">
-                        {sorted.map(k => (
-                            <li key={k}>
-                                <span className="fx-w-name"><b>{metricLabel(k)}</b><small>{metricName(k)}</small></span>
-                                <span className="fx-w-bar"><i style={{ width: `${(weights[k] / maxW) * 100}%` }} /></span>
-                                <span className="fx-w-v font-display tabular">{weights[k]}</span>
-                            </li>
-                        ))}
-                    </ul>
-                    <p className="fx-small">{t('Бардык планды так 100% аткарган адам')} <b>{PLAN_SCORE}</b> {t('упай алат.')} {t('Ар кимдин планы ролуна жараша коюлат, ошондуктан упай адилеттүү.')}</p>
-                </section>
-
-                {/* A house. */}
-                <section className="fx-card">
-                    <div className="fx-h"><span className="fx-n">III</span><h3 className="font-display">{t('Үйлөрдүн рейтинги')}</h3></div>
-                    <div className="fx-stack" aria-hidden="true">
-                        {house.map(x => <i key={x.k} data-k={x.k} style={{ flexGrow: x.v }} />)}
-                    </div>
-                    <ul className="fx-legend">
-                        {house.map(x => (
-                            <li key={x.k} data-k={x.k}><i /><span><b>{x.label}</b><small>{x.note}</small></span><span className="font-display tabular">{x.k === 'm' ? `~${x.v}` : x.v}</span></li>
-                        ))}
-                    </ul>
-                    <p className="fx-small">{t('Үйлөрдө адам саны ар башка, ошондуктан жалпы эмес,')} <b>{t('орточо')}</b> {t('упай алынат.')} {t('Толук аткарган үй болжол менен {0} упай алат.', Math.round(houseMax))}</p>
-                    <button type="button" className="fx-more" aria-expanded={more} onClick={() => setMore(m => !m)}>{t('Кененирээк эрежелер')}<ChevronDown className="w-4 h-4" style={{ transform: more ? 'rotate(180deg)' : undefined }} /></button>
-                    {more && (
-                        <div className="fx-rules">
-                            <p className="fx-formula font-display">{t('Мини-карта = Σ (Факт ÷ План, эң көп 100%) × {0}', MINI_CARD_POINTS)}</p>
-                            <p>{t('7 иштин ар бири толук аткарылса {0} упай берет, баары {1} упай. Ар бир иш 100% менен чектелет. Мисалы, СПОРТ планы 1 болсо, 7 жолу кылганда да 100% эсептелет.', MINI_CARD_POINTS, MINI_CARD_POINTS * 7)}</p>
-                            <p className="fx-formula font-display">{t('Тазалык = (пункттардын баасы ÷ (5 × пункт саны)) × {0}', TAZALYK_MAX)}</p>
-                            <p>{t('Тазалык админ күйгүзгөн апталарда гана кошулат: ар бир пункт 0–5 менен бааланат, үй эң көп {0} упай алат. Бааланбаган үй ал аптада 0 алат.', TAZALYK_MAX)}</p>
-                            <p>{t('Үй ал аптанын маалыматын киргизе элек болсо, апта ачык турганда «—» көрсөтүлөт жана эсепке кирбейт. Админ аптаны кулпулагандан кийин, киргизбеген үй ал апта үчүн 0 алат.')}</p>
-                        </div>
-                    )}
+                    </>}
                 </section>
 
                 {/* Three people, worked out. */}
