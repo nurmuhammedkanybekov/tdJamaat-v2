@@ -19,7 +19,7 @@ import { Horn, OrnamentDivider } from '../components/Ornament';
 import { HIJRI_MONTHS, formatHijri } from '../utils/hijri';
 import type { HijriDate } from '../utils/hijri';
 import { HOLY_DAYS, daysBetween, hijriOf, holyDaysOf, noFast, ramadanDays, shift, sunnahFast, upcoming } from '../utils/islamicCalendar';
-import type { CalendarStore, Fast, FastKind, FastState, When } from './fasting';
+import type { CalendarStore, FastKind, FastState, When } from './fasting';
 import { addTask, fastOn, isDone, leftOver, loadCalendar, moveTask, noteOn, qazaLedger, saveCalendar, setFast, setNote, tasksOn, unconfirmedFasts } from './fasting';
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -35,23 +35,11 @@ const noon = (d: Date) => { const x = new Date(d); x.setHours(12, 0, 0, 0); retu
 
 /* ── names ─────────────────────────────────────────────────────────────── */
 
-const KIND_NAME: Record<FastKind, () => string> = {
-    ramadan: () => t('Рамазан'), sunnah: () => t('Сүннөт'), nafl: () => t('Нафил'), qaza: () => t('Каза')
-};
 const KIND_FULL: Record<FastKind, () => string> = {
     ramadan: () => t('Рамазан орозосу'), sunnah: () => t('Сүннөт орозо'), nafl: () => t('Нафил орозо'), qaza: () => t('Каза орозо')
 };
-const KIND_ABOUT: Record<FastKind, () => string> = {
-    ramadan: () => t('Парз орозо.'),
-    sunnah: () => t('Пайгамбарыбыз ﷺ кармап жүргөн күндөр: дүйшөмбү, бейшемби, ар айдын 13–15-күндөрү, Ашура, Арафа.'),
-    nafl: () => t('Каалаган күнү, өз ыктыяры менен кармалган орозо.'),
-    qaza: () => t('Рамазандан калган орозону өтөө.')
-};
 const STATE_NAME: Record<Exclude<FastState, 'off'>, () => string> = {
     plan: () => t('Пландалган'), kept: () => t('Кармадым'), missed: () => t('Кармаган жокмун'), excused: () => t('Себептүү'), broken: () => t('Бузулду')
-};
-const STATE_ABOUT: Partial<Record<Exclude<FastState, 'off'>, () => string>> = {
-    excused: () => t('ооруу, сапар, аялдардын күндөрү'), broken: () => t('баштадым, бирок бузулуп калды')
 };
 /** The days marked in the month as sunnah fasting days: Monday, Thursday,
  *  Arafa, Ashura and Shawwal's six (the white days stay in the day's own
@@ -67,9 +55,6 @@ const WHEN_NAME: Record<string, () => string> = {
 const whenName = (w: When) => (!w ? '' : WHEN_NAME[w]?.() ?? w);
 
 /** The fast one would most likely keep on this day. */
-const likelyKind = (h: HijriDate | null, sunnah: string | null, owed: number): FastKind =>
-    h?.month === 9 ? 'ramadan' : sunnah ? 'sunnah' : owed > 0 ? 'qaza' : 'nafl';
-
 /** Re-read the store whenever it changes (here, or from another device). */
 const useCalendar = () => {
     const [s, set] = useState(loadCalendar);
@@ -290,50 +275,40 @@ export const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Dat
     const fast = fastOn(store, day);
     const sunnah = sunnahFast(day, h);
     const ledger = qazaLedger(store);
-    const [kind, setKind] = useState<FastKind>(fast?.k ?? likelyKind(h, sunnah, ledger.left));
-    const future = daysBetween(today, day) > 0;
+    const rel = daysBetween(today, day);
+    const future = rel > 0, isToday = rel === 0;
     const inRamadan = h?.month === 9;
-    if (noFast(h)) return <div className="cal-block"><div className="cal-block-h">{t('Орозо')}</div><p className="text-[0.95rem] italic" style={{ color: 'var(--danger)' }}>{t('Бул күнү орозо кармалбайт.')}</p></div>;
-    const kinds: FastKind[] = inRamadan ? ['ramadan'] : ['sunnah', 'nafl', 'qaza'];
-    const isToday = daysBetween(today, day) === 0;
-    // Ahead: only a plan. Ramadan: kept, or why not (each owed later).
-    // Other days: kept, broken, or simply not fasted (no blame, nothing owed).
-    const states: Array<Exclude<FastState, 'off'>> = future ? ['plan']
-        : inRamadan ? ['kept', 'excused', 'broken', 'missed']
-            : isToday ? ['plan', 'kept', 'broken', 'missed'] : ['kept', 'broken', 'missed'];
-    const k = inRamadan ? 'ramadan' : kind;
-    const mark = (s: Exclude<FastState, 'off'>) => save(st => (fast && fast.s === s && fast.k === k ? setFast(st, day, k, 'off') : setFast(st, day, k, s)));
-    const chooseKind = (x: FastKind) => { setKind(x); if (fast) save(st => setFast(st, day, x, fast.s)); };
-    return (
-        <div className="cal-block">
-            <div className="cal-block-h">{t('Орозо')}{sunnah && !inRamadan && <span className="cal-block-sub">{t('Бул күнү кармоо сүннөт: {0}', sunnah)}</span>}</div>
-            {!inRamadan && (
-                <div className="cal-kinds" role="radiogroup" aria-label={t('Орозонун түрү')}>
-                    {kinds.map(x => <button key={x} role="radio" aria-checked={k === x} data-on={k === x || undefined} onClick={() => chooseKind(x)}>{KIND_NAME[x]()}</button>)}
-                </div>
-            )}
-            <p className="cal-about">{KIND_ABOUT[k]()}{k === 'qaza' && ledger.left > 0 ? ' ' + t('Калганы: {0}.', ledger.left) : ''}</p>
-            <div className="cal-states">
-                {states.map(s => (
-                    <button key={s} data-state={s} data-on={(fast?.s === s && fast.k === k) || undefined} onClick={() => mark(s)} aria-pressed={fast?.s === s && fast.k === k}>
-                        <i aria-hidden="true" />{s === 'plan' && future ? t('Кармайм') : STATE_NAME[s]()}
-                        {STATE_ABOUT[s] && <small>{STATE_ABOUT[s]!()}</small>}
-                    </button>
-                ))}
+    if (noFast(h)) return <p className="fx-day is-quiet">{t('Бул күнү орозо кармалбайт.')}</p>;
+    const k: FastKind = inRamadan ? 'ramadan' : sunnah ? 'sunnah' : 'nafl';
+    const set = (kind: FastKind, st: FastState) => save(s2 => setFast(s2, day, kind, st));
+    // One sentence and the few things that can be done about it, for this day.
+    if (!fast || fast.s === 'off') {
+        return (
+            <div className="fx-day">
+                <span className="fx-day-q"><Moon className="w-4 h-4" />{inRamadan ? t('Рамазандын {0}-күнү', h?.day ?? '') : sunnah ? t('Сүннөт орозо күнү: {0}', sunnah) : t('Орозо')}</span>
+                <span className="oz2-btns">
+                    {future && <button type="button" className="is-main" onClick={() => set(k, 'plan')}>{t('Кармайм')}</button>}
+                    {isToday && <button type="button" className="is-main" onClick={() => set(k, 'plan')}>{t('Кармап жатам')}</button>}
+                    {!future && <button type="button" className={isToday ? '' : 'is-main'} onClick={() => set(k, 'kept')}>{t('Кармадым')}</button>}
+                    {!inRamadan && ledger.left > 0 && <button type="button" onClick={() => set('qaza', future || isToday ? 'plan' : 'kept')}>{t('Каза катары')}</button>}
+                    {inRamadan && !future && <button type="button" onClick={() => set('ramadan', 'excused')}>{t('Себептүү')}</button>}
+                </span>
             </div>
-            <FastLine fast={fast} future={future} />
+        );
+    }
+    return (
+        <div className="fx-day" data-state={fast.s}>
+            <span className="fx-day-q"><Moon className="w-4 h-4" /><b>{KIND_FULL[fast.k]()}</b> · {fast.s === 'plan' ? (future ? t('пландалды') : t('ниет кылынды')) : STATE_NAME[fast.s as Exclude<FastState, 'off'>]().toLowerCase()}</span>
+            <span className="oz2-btns">
+                {fast.s === 'plan' && !future && <button type="button" className="is-main" onClick={() => set(fast.k, 'kept')}>{t('Кармадым')}</button>}
+                {fast.s === 'plan' && !future && <button type="button" onClick={() => set(fast.k, 'broken')}>{t('Бузулду')}</button>}
+                <button type="button" onClick={() => set(fast.k, fast.s === 'plan' ? 'off' : future ? 'off' : 'plan')}>{fast.s === 'plan' ? t('Алып салуу') : t('Өзгөртүү')}</button>
+            </span>
         </div>
     );
 };
 
-const FastLine: React.FC<{ fast: Fast | null; future: boolean }> = ({ fast, future }) => {
-    if (!fast) return null;
-    const text = fast.s === 'plan' ? (future ? t('Пландалды. Ал күн өткөндөн кийин «кармадыңызбы?» деп сурайбыз. Кармабасаңыз, карыз болуп калбайт.') : t('Пландалган. Карманган болсоңуз, «Кармадым» деп белгилеңиз.'))
-        : fast.s === 'kept' ? t('{0} кармалды. Аллах кабыл кылсын.', KIND_FULL[fast.k]())
-            : fast.k === 'ramadan' ? t('Каза орозолорго кошулду.')
-                : fast.s === 'missed' ? t('Белгиленди. Нафил орозо карыз болуп калбайт.') : t('Белгиленди.');
-    return <p className="cal-fast-line" data-state={fast.s}>{text}</p>;
-};
+
 
 const DayNote: React.FC<{ store: CalendarStore; day: Date }> = ({ store, day }) => {
     const [text, setText] = useState(() => noteOn(store, day));
