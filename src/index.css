@@ -4163,3 +4163,38 @@ img, svg { -webkit-user-drag: none; }
 .entry-excuse[data-on]::before { background: var(--gold); }
 .entry-excuse > svg { position: relative; }
 @media (min-width: 640px) { .entry-jump { margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; top: -1.5rem; } }
+
+/* ── Members' access: who is in, who waits, who has no address ─────────── */
+.account-sum { margin-top: 1.4rem; }
+.account-bar { display: flex; height: 3px; gap: 2px; background: transparent; }
+.account-bar i { display: block; min-width: 0; }
+.account-bar i[data-s="in"], .account-legend [data-s="in"] b { background: var(--gold); }
+.account-bar i[data-s="wait"] { background: color-mix(in oklab, var(--gold) 40%, transparent); }
+.account-bar i[data-s="none"] { background: var(--border-strong); }
+.account-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-top: .6rem; font-size: .8rem; color: var(--text-muted); }
+.account-legend b { font-weight: 400; font-family: var(--font-display); font-size: 1.05rem; color: var(--text-primary); background: none !important; }
+.account-legend [data-s="in"] b { color: var(--gold); }
+.account-chip-n { margin-left: .45em; font-size: .85em; opacity: .7; letter-spacing: 0; }
+.account-row { grid-template-columns: 1fr !important; gap: .35rem !important; padding: .9rem 0 .7rem !important; }
+.account-who { display: flex; align-items: center; gap: .75rem; }
+.account-who > i { width: .55rem; height: .55rem; flex-shrink: 0; transform: rotate(45deg); border: 1px solid var(--border-strong); }
+.account-row[data-status="in"] .account-who > i { background: var(--gold); border-color: var(--gold); }
+.account-row[data-status="wait"] .account-who > i { border-color: var(--gold); }
+.account-who > span { flex: 1; }
+.account-who b { display: block; font-weight: 400; font-size: 1.15rem; line-height: 1.2; color: var(--text-primary); }
+.account-who small { display: block; font-size: .74rem; font-style: italic; color: var(--text-muted); }
+.account-row[data-status="in"] .account-who small { color: var(--gold); font-style: normal; }
+.account-invite { width: 2.3rem; height: 2.3rem; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); }
+.account-invite:hover { background: var(--gold-soft); }
+.account-field { display: flex; align-items: center; gap: .4rem; padding-left: 1.3rem; }
+.account-field input { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid var(--border); padding: .35rem 0; font-size: .95rem; color: var(--text-secondary); outline: none; transition: border-color .2s; }
+.account-field input:focus { border-color: var(--gold); color: var(--text-primary); }
+.account-field input::placeholder { color: var(--text-muted); opacity: .6; }
+.account-field button { width: 2.3rem; height: 2.3rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--gold-ink); background: var(--gold); }
+.account-field button:disabled { opacity: .4; }
+.account-ok { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; color: var(--success); white-space: nowrap; }
+.account-error { padding-left: 1.3rem; font-size: .8rem; color: var(--danger); }
+.account-error[data-ok] { color: var(--gold); }
+.desk-lock { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; }
+.desk-lock-quiet { display: inline-flex; align-items: center; gap: .45rem; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
+.desk-lock-quiet:hover { color: var(--gold); }

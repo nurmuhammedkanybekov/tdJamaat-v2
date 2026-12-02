@@ -29,6 +29,7 @@ import { LoginScreen } from './components/LoginScreen';
 import type { ShareTarget } from './components/ShareSheet';
 import type { CompareInit } from './components/CompareSheet';
 import { AdminDeskPanel, CaptainDesk } from './components/Desk';
+import { setWeekLocked } from './services/dataService';
 import { OverviewView } from './components/views/OverviewView';
 import { TeamsView } from './components/views/TeamsView';
 import { AwardsView } from './components/views/AwardsView';
@@ -254,7 +255,7 @@ const TeamPerformanceTracker: React.FC = () => {
     // The desk: a captain's own house this week, or (admin) who is still missing.
     const ownDesk = authUser.role === 'leader' && authUser.houseId ? houseDesk(data, insights, authUser.houseId, weekIndex) : null;
     const desk = isAdminRole(authUser.role)
-        ? <AdminDeskPanel desk={adminDesk(currentWeekData, insights, weekIndex)} onEnterFor={houseId => openEntry(houseId, currentWeekData.globalWeek)} onAdmin={() => setModal('admin')} />
+        ? <AdminDeskPanel desk={adminDesk(currentWeekData, insights, weekIndex)} onEnterFor={houseId => openEntry(houseId, currentWeekData.globalWeek)} onAdmin={() => setModal('admin')} onLock={async (w, v) => { await setWeekLocked(w, v); await loadData(true); }} />
         : ownDesk && (
             <CaptainDesk
                 desk={ownDesk}

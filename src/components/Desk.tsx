@@ -2,7 +2,7 @@
 // their own house's week (or, for the admin, who is still missing) and the
 // one action that matters next. Numbers come from src/utils/desk.ts.
 import React, { useState } from 'react';
-import { ArrowRight, Check, CheckCircle2, Clock3, Lock, PenLine, Send, Settings } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Clock3, Loader2, Lock, PenLine, Send, Settings, Unlock } from 'lucide-react';
 import type { AdminDesk, HouseDesk } from '../utils/desk';
 import { metricName } from '../utils/metrics';
 import { TEAM_COLORS } from '../utils/scoring';
@@ -145,7 +145,18 @@ export const AdminDeskPanel: React.FC<{
     desk: AdminDesk;
     onEnterFor: (houseId: string) => void;
     onAdmin: () => void;
-}> = ({ desk, onEnterFor, onAdmin }) => {
+    /** Locks (or reopens) the week; resolves once saved. */
+    onLock?: (globalWeek: number, locked: boolean) => Promise<void>;
+}> = ({ desk, onEnterFor, onAdmin, onLock }) => {
+    const [locking, setLocking] = useState(false);
+    const [lockErr, setLockErr] = useState('');
+    const lock = async (v: boolean) => {
+        if (!onLock) return;
+        if (v && desk.tazalyk && desk.tazalyk.rated < desk.tazalyk.total && !window.confirm(t('Тазалык {0} / {1} үйгө гана коюлду. Баары бир бекитесизби?', desk.tazalyk.rated, desk.tazalyk.total))) return;
+        setLocking(true); setLockErr('');
+        try { await onLock(desk.globalWeek, v); } catch (e) { setLockErr((e as Error)?.message ?? String(e)); }
+        setLocking(false);
+    };
     const waiting = !desk.locked && desk.waiting.length > 0;
     const allIn = !desk.locked && desk.waiting.length === 0;
     const left = desk.total - desk.entered;
@@ -169,6 +180,15 @@ export const AdminDeskPanel: React.FC<{
                 {desk.locked ? t('Жыйынтыктар акыркы.') : allIn ? t('Эми аптаны бекитсеңиз болот. Анда жыйынтыктар өзгөрбөйт.') : t('Күтүлүүдө: {0}', desk.waiting.map(h => h.name).join(', '))}
                 {desk.tazalyk && <span style={{ color: desk.tazalyk.rated === desk.tazalyk.total ? 'var(--success)' : 'var(--text-muted)' }}> · {t('Тазалык: {0} / {1} үй бааланды', desk.tazalyk.rated, desk.tazalyk.total)}</span>}
             </p>
+            {/* When everyone is in: lock the week here, without opening the panel. */}
+            {onLock && (allIn || desk.locked) && (
+                <div className="desk-lock">
+                    {desk.locked
+                        ? <button type="button" className="desk-lock-quiet" onClick={() => lock(false)} disabled={locking}>{locking ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Unlock className="w-3.5 h-3.5" />}{t('Аптаны кайра ачуу')}</button>
+                        : <button type="button" className="btn btn-primary" onClick={() => lock(true)} disabled={locking}>{locking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}{t('{0}-аптаны бекитүү', desk.weekNumber)}</button>}
+                    {lockErr && <span className="text-[0.82rem]" style={{ color: 'var(--danger)' }}>{lockErr}</span>}
+                </div>
+            )}
 
             {/* The line: one diamond per house; the gold part is how far the week has come. */}
             <div className="desk-track" style={{ '--n': desk.houses.length } as React.CSSProperties}>
