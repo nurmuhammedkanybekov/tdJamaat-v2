@@ -17,6 +17,9 @@ const HIDE = 'tdjamaat-first-steps-hidden';
 // Steps once done stay done (a city cleared later, a plan finished).
 const DONE = 'tdjamaat-first-steps-done';
 const LATER = 'tdjamaat-first-steps-later';
+const SMALL = 'tdjamaat-first-steps-small';
+/** A phone or tablet: installing the app matters there; on a computer it is a choice. */
+const handheld = () => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
 const loadSet = (k: string): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(k) ?? '[]') as string[]); } catch { return new Set(); } };
 const saveSet = (k: string, s: Set<string>) => { try { localStorage.setItem(k, JSON.stringify([...s])); } catch { /* not critical */ } };
 const has = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
@@ -26,6 +29,7 @@ const toAccount = () => { try { localStorage.setItem('tdjamaat-login-mode', 'mem
 
 export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> = ({ onCity, hasAccount }) => {
     const [hidden, setHidden] = useState(() => has(HIDE));
+    const [small, setSmall] = useState(() => has(SMALL));
     const [later, setLater] = useState(() => loadSet(LATER));
     const [picked, setPicked] = useState<string | null>(null);
     if (hidden) return null;
@@ -36,13 +40,16 @@ export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> =
         { key: 'quran', label: t('Куранды ачыңыз'), why: t('Кайсы жерде калганыңызды сайт эстеп калат, окуганыңызды күн сайын белгилейсиз.'), cta: t('Куранга өтүү'), done: !!loadLastRead(), go: () => go('#/quran') },
         { key: 'zikr', label: t('Зикир планын түзүңүз'), why: t('Апталык санды коюңуз: сайт аны күндөргө бөлүп, бүгүн канча калганын айтып турат.'), cta: t('План түзүү'), done: Object.values(loadZikr().weekPlan ?? {}).some(n => n > 0), go: () => go('#/zikr') },
         { key: 'plan', label: t('Күнүңүздү пландаңыз'), why: t('Иштериңизди намаз убактылары боюнча жазыңыз, орозо күндөрүн белгилеңиз.'), cta: t('Календарды ачуу'), done: Object.keys(cal.tasks).length > 0 || Object.keys(cal.fasts).length > 0, go: () => go('#/calendar') },
-        { key: 'install', label: t('Колдонмону орнотуңуз'), why: t('Телефондун башкы экранында, бир басуу менен ачылат. Интернетсиз да иштейт.'), cta: t('Орнотуу'), done: installed(), go: () => { markInstallSeen(); go('#/install'); } }
+        ...(handheld() || installed() ? [{ key: 'install', label: t('Колдонмону орнотуңуз'), why: t('Телефондун башкы экранында, бир басуу менен ачылат. Интернетсиз да иштейт.'), cta: t('Орнотуу'), done: installed(), go: () => { markInstallSeen(); go('#/install'); } }] : [])
     ];
     const kept = loadSet(DONE);
     for (const s of steps) { if (s.done) kept.add(s.key); else if (kept.has(s.key)) s.done = true; }
     saveSet(DONE, kept);
     const done = steps.filter(s => s.done).length;
     const hide = () => { try { localStorage.setItem(HIDE, '1'); } catch { /* not critical */ } setHidden(true); };
+    // The cross folds the path into one quiet line (one tap opens it again);
+    // it goes for good only when every step is done.
+    const fold = (v: boolean) => { try { if (v) localStorage.setItem(SMALL, '1'); else localStorage.removeItem(SMALL); } catch { /* not critical */ } setSmall(v); };
     // The step shown: the one tapped, else the first not done and not put off (else the first not done).
     const open = steps.filter(s => !s.done);
     const current = steps.find(s => s.key === picked) ?? open.find(s => !later.has(s.key)) ?? open[0];
@@ -58,12 +65,19 @@ export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> =
         );
     }
     const index = steps.indexOf(current);
+    if (small) return (
+        <button type="button" className="fs-small" onClick={() => fold(false)}>
+            <span className="fs-small-path" aria-hidden="true">{steps.map(s2 => <i key={s2.key} data-done={s2.done || undefined} />)}</span>
+            <span className="flex-1 min-w-0 text-left"><b>{t('Алгачкы кадамдар')}</b> · {current.label}</span>
+            <span className="tabular">{done}/{steps.length}</span>
+        </button>
+    );
     return (
         <section className="fs" aria-label={t('Алгачкы кадамдар')}>
             <header className="fs-head">
                 <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Кош келиңиз')}</span>
                 <span className="fs-n tabular">{done} / {steps.length}</span>
-                <button onClick={hide} aria-label={t('Жашыруу')} title={t('Жашыруу')} className="fs-x"><X className="w-4 h-4" /></button>
+                <button onClick={() => fold(true)} aria-label={t('Кичирейтүү')} title={t('Кичирейтүү')} className="fs-x"><X className="w-4 h-4" /></button>
             </header>
             {/* The path: a thread with a diamond for each step, gold up to where you are. */}
             <ol className="fs-path" style={{ ['--done' as string]: `${(done / (steps.length - 1)) * 100}%` }}>

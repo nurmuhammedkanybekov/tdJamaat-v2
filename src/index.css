@@ -4456,3 +4456,9 @@ img, svg { -webkit-user-drag: none; }
 .pj-seals li[data-tier="gold"]:not([data-open]) .pj-seal::after { box-shadow: inset 0 0 0 1px var(--gold-dim); }
 .dark .pj-seals li[data-open][data-tier="silver"] .pj-seal { color: #d3d7de; }
 .dark .pj-seals li[data-open][data-tier="bronze"] .pj-seal { color: #e0a874; }
+.fs-small { display: flex; align-items: center; gap: .8rem; width: 100%; margin: 1rem 0; padding: .7rem 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); font-size: .88rem; color: var(--text-secondary); }
+.fs-small b { font-weight: 400; color: var(--gold); }
+.fs-small > .tabular { color: var(--text-muted); font-size: .8rem; }
+.fs-small-path { display: inline-flex; gap: .3rem; }
+.fs-small-path i { width: .45rem; height: .45rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
+.fs-small-path i[data-done] { background: var(--gold); border-color: var(--gold); }

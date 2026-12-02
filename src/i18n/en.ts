@@ -1632,7 +1632,6 @@ export const EN: Record<string, string> = {
     "Колдонмону орнотуңуз": "Install the app",
     "Алгачкы кадамдар": "First steps",
     "Кош келиңиз": "Welcome",
-    "Жашыруу": "Hide",
     "Кайра окуу": "Read again",
     "бузулду": "broken",
     "Бул аккаунт бардык үйлөрдүн жыйынтыгын көрөт, жамааттын жана капитандардын чатында жазат, кабар жарыялайт.": "This account sees every house's results, writes in the jamaat's and the captains' chats, and posts news.",
@@ -2166,4 +2165,5 @@ export const EN: Record<string, string> = {
     "Үч планды мөөнөтүндө бүтүрүү": "Finish three plans on time",
     "Жарым жыл": "Half a year",
     "26 башка жумада жылыш болуу": "Make progress in 26 different weeks",
+    "Кичирейтүү": "Fold",
 };
