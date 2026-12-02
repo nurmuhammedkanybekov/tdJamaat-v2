@@ -4068,3 +4068,8 @@ img, svg { -webkit-user-drag: none; }
 .pl-gutter b { font-size: .88rem; overflow-wrap: anywhere; }
 .fx-day .oz2-btns { gap: .5rem 1rem; }
 @media (max-width: 520px) { .fx-day { flex-direction: column; align-items: flex-start; } }
+
+/* Notes: today's journal, a quiet companion to "new" */
+.notes-journal { flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem; height: 3rem; padding: 0 1rem; color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: transparent; font-size: .9rem; transition: background .15s; }
+.notes-journal:hover { background: color-mix(in srgb, var(--gold) 9%, transparent); }
+@media (max-width: 480px) { .notes-journal span { display: none; } .notes-journal { padding: 0 .85rem; } }

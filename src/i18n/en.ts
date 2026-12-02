@@ -2027,4 +2027,7 @@ export const EN: Record<string, string> = {
     "Сүннөт орозо күнү: {0}": "A sunnah fast day: {0}",
     "Каза катары": "As a make-up",
     "Маанилүү деп белгилөө": "Mark as important",
+    "Бүгүнкү дептер": "Today's journal",
+    "{0} иш планга кошулду": "{0} added to today's plan",
+    "Бүгүнкү планга ({0})": "To today's plan ({0})",
 };

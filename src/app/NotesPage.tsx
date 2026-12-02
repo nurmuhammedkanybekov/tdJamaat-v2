@@ -5,13 +5,13 @@
 // the way people here write: a day's journal, a lesson or khutbah, a book.
 // #/notes/<id> opens one note.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, ListChecks, Pin, PinOff, Plus, Search, Tag, Trash2, X, CalendarDays, BookOpen, Feather, Mic, FileText } from 'lucide-react';
+import { ArrowLeft, Check, ListChecks, Pin, PinOff, Plus, Search, Tag, Trash2, X, CalendarDays, BookOpen, Feather, Mic, FileText, CalendarPlus } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
 import { go } from './route';
 import type { CalendarStore, Doc, DocColor } from './fasting';
-import { CHECK, docChecks, docsOf, editDoc, loadCalendar, newDoc, removeDoc, saveCalendar, toggleCheckLine } from './fasting';
+import { CHECK, docChecks, docsOf, editDoc, loadCalendar, newDoc, addTask, removeDoc, saveCalendar, toggleCheckLine } from './fasting';
 import { DOC_COLORS } from '../utils/calendarStore';
 
 const useStore = () => {
@@ -65,6 +65,13 @@ const NotesList: React.FC<{ store: CalendarStore; theme: Theme; onToggleTheme: (
     const shown = docs
         .filter(d => (!tag || (tag === '📌' ? d.pinned : d.tags.includes(tag))) && (!needle || `${d.title}\n${d.body}\n${d.tags.join(' ')}`.toLowerCase().includes(needle)))
         .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.at - a.at);
+    // Today's journal: the one written today, or a new one.
+    const journal = () => {
+        const title = todayLine();
+        const found = docs.find(d => d.title === title && d.tags.includes(t('дептер')));
+        if (found) { go(`#/notes/${found.id}`); return; }
+        create(TEMPLATES.find(x => x.key === 'journal')!.make);
+    };
     const create = (make: () => Partial<Doc>) => {
         const before = loadCalendar();
         const { store: next, id } = newDoc(before, make());
@@ -76,6 +83,7 @@ const NotesList: React.FC<{ store: CalendarStore; theme: Theme; onToggleTheme: (
             <div className="max-w-[60rem] mx-auto pt-6">
                 <div className="notes-bar">
                     <label className="dm-search flex-1"><Search className="w-[1.1rem] h-[1.1rem] flex-shrink-0" /><input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Жазмалардан издөө')} aria-label={t('Жазмалардан издөө')} />{q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-4 h-4" /></button>}</label>
+                    <button type="button" className="notes-journal" onClick={journal} title={t('Бүгүнкү дептер')}><Feather className="w-4 h-4" /><span>{t('Бүгүнкү дептер')}</span></button>
                     <button type="button" className="notes-new" onClick={() => setPicking(p => !p)} aria-expanded={picking}><Plus className="w-5 h-5" /><span>{t('Жаңы')}</span></button>
                 </div>
                 {picking && (
@@ -158,6 +166,9 @@ const NoteEditor: React.FC<{ doc: Doc; theme: Theme; onToggleTheme: () => void }
     useEffect(() => { const el = area.current; if (el) { el.style.height = 'auto'; el.style.height = `${Math.max(el.scrollHeight, 260)}px`; } }, [body, editing]);
     const flushAnd = (then: () => void) => { save(s => editDoc(s, doc.id, { title, body })); then(); };
     const c = docChecks(body);
+    // The unticked checklist lines with words in them: what can go to today's plan.
+    const planLines = body.split('\n').map(l => CHECK.exec(l)).filter((m): m is RegExpExecArray => !!m && m[1] === ' ' && !!m[2].trim()).map(m => m[2].trim());
+    const [sent, setSent] = useState(0);
     const words = body.trim() ? body.trim().split(/\s+/).length : 0;
     const insert = (text: string) => {
         const el = area.current;
@@ -207,6 +218,7 @@ const NoteEditor: React.FC<{ doc: Doc; theme: Theme; onToggleTheme: () => void }
                     <button type="button" onClick={() => { setEditing(true); insert('[ ] '); }}><ListChecks className="w-4 h-4" />{t('Белгилей турган сап')}</button>
                     <button type="button" onClick={() => { setEditing(true); insert(`${todayLine()}: `); }}><CalendarDays className="w-4 h-4" />{t('Бүгүнкү күн')}</button>
                     <button type="button" onClick={() => setEditing(e => !e)}>{editing ? <><Check className="w-4 h-4" />{t('Даяр')}</> : <><FileText className="w-4 h-4" />{t('Өзгөртүү')}</>}</button>
+                    {(planLines.length > 0 || sent > 0) && <button type="button" disabled={sent > 0} onClick={() => { save(s => planLines.reduce((acc, x) => addTask(acc, new Date(), x), s)); setSent(planLines.length); }}><CalendarPlus className="w-4 h-4" />{sent ? t('{0} иш планга кошулду', sent) : t('Бүгүнкү планга ({0})', planLines.length)}</button>}
                     <button type="button" onClick={() => save(s => editDoc(s, doc.id, { pinned: !doc.pinned }))}>{doc.pinned ? <><PinOff className="w-4 h-4" />{t('Бекитүүнү алуу')}</> : <><Pin className="w-4 h-4" />{t('Бекитүү')}</>}</button>
                 </div>
                 <div className="note-colors" role="radiogroup" aria-label={t('Түсү')}>
