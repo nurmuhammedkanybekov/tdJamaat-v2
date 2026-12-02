@@ -84,7 +84,7 @@ const SectionLoading: React.FC = () => (
 type Modal = null | 'story' | 'entry' | 'formula' | 'share' | 'admin' | 'history' | 'install' | 'prayer' | 'compare' | 'tazalyk' | 'jattoo' | 'plans' | 'accounts';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
-const clock = (d: Date) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const clock = (d: Date) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 const TeamPerformanceTracker: React.FC = () => {
     const { authUser, checked: authChecked } = useAuthUser();
