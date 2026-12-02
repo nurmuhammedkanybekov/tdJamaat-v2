@@ -510,7 +510,7 @@ html.screen .nav-short { display: inline !important; }
 .sky-noon { --sky-a: #f3d27f; --sky-b: #fbe6b1; --sky-c: #ecd59d; }
 .sky-afternoon { --sky-a: #f0b765; --sky-b: #ec9a5a; --sky-c: #f6d39a; }
 .sky-sunset { --sky-a: #e2785f; --sky-b: #a8558f; --sky-c: #f0a35a; }
-.sky-night { --sky-a: #34468a; --sky-b: #1f5e6a; --sky-c: #5b3d87; --sky-o: 0.32; }
+.sky-night { --sky-a: #3d3650; --sky-b: #23403f; --sky-c: #4b3a52; --sky-o: 0.24; }
 .dark .sky { --sky-o: 0.42; }
 .dark .sky-night { --sky-o: 0.6; }
 
@@ -527,7 +527,7 @@ html.screen .nav-short { display: inline !important; }
 
 /* The week story (WeekStory.tsx): a night stage with slides that rise in. */
 .story { background: radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--gold) 14%, #f6f2e9) 0%, #f4f2ed 60%); color: var(--text-primary); }
-.dark .story { background: radial-gradient(120% 80% at 50% 0%, #1a1d33 0%, #0c0c0d 60%); }
+.dark .story { background: radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--gold) 12%, #121110) 0%, #0c0c0d 60%); }
 .story .hero-glow { top: 45%; }
 @keyframes story-in { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes story-pop { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
@@ -1003,7 +1003,7 @@ li[data-ayah].is-reciting { background-color: color-mix(in oklab, var(--gold) 8%
 }
 .stage .starfield { display: none; }
 .dark .stage {
-    background: radial-gradient(90% 70% at 50% 18%, #1d2140 0%, #111219 45%, #0b0b0c 100%);
+    background: radial-gradient(90% 70% at 50% 18%, color-mix(in oklab, var(--gold) 13%, #121110) 0%, #0f0f0e 50%, #0b0b0c 100%);
     border-color: #26262a;
 }
 .dark .stage::before { display: none; }
