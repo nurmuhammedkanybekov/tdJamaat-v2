@@ -2166,4 +2166,6 @@ export const EN: Record<string, string> = {
     "Жарым жыл": "Half a year",
     "26 башка жумада жылыш болуу": "Make progress in 26 different weeks",
     "Кичирейтүү": "Fold",
+    "Билдирүүнү бир басыңыз: жооп берүү, көчүрүү, өзгөртүү (48 саатка чейин), өчүрүү.": "Tap a message once: reply, copy, edit (up to 48 hours), delete.",
+    "Түшүндүм": "Got it",
 };

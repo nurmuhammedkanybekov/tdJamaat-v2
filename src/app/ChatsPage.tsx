@@ -15,7 +15,7 @@ import { useSelf } from './self';
 import { go } from './route';
 import { Reactions } from './Reactions';
 import { insertAt } from '../components/chatInsert';
-import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
+import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, TapHint, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
 
@@ -546,7 +546,7 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                         </button>
                     )}
                     {error && <p className="max-w-[42rem] mx-auto text-[0.82rem] mb-2" style={{ color: 'var(--danger)' }}>{error}</p>}
-                    {!polling && <ComposerBar editing={editing} replying={replying} onCancel={stopEdit} />}
+                    {!polling && <><TapHint /><ComposerBar editing={editing} replying={replying} onCancel={stopEdit} /></>}
                     {polling ? <PollForm onSend={sendAPoll} onCancel={() => setPolling(false)} /> : (
                     <form className="chat-compose max-w-[42rem] mx-auto flex items-end gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
                         {pollsReady() && !editing && <button type="button" onClick={() => setPolling(true)} aria-label={t('Сурамжылоо')} title={t('Сурамжылоо')} className="w-11 h-12 inline-flex items-center justify-center flex-shrink-0 transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}><ChartNoAxesColumn className="w-5 h-5" /></button>}

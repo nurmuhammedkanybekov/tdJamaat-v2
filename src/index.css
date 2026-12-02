@@ -4462,3 +4462,6 @@ img, svg { -webkit-user-drag: none; }
 .fs-small-path { display: inline-flex; gap: .3rem; }
 .fs-small-path i { width: .45rem; height: .45rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
 .fs-small-path i[data-done] { background: var(--gold); border-color: var(--gold); }
+.chat-taphint { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; padding: .45rem .2rem; font-size: .78rem; color: var(--text-muted); border-top: 1px solid var(--gold-dim); }
+.chat-taphint svg { color: var(--gold); }
+.chat-taphint button { color: var(--text-muted); padding: .2rem; }

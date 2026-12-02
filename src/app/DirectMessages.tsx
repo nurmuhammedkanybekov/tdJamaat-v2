@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { ArrowUp, Check, ChevronRight, Loader2, Search, X } from 'lucide-react';
 import { latinName } from '../utils/personName';
 import { insertAt } from '../components/chatInsert';
-import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
+import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, TapHint, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
 
@@ -258,6 +258,7 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
             {list !== null && (person !== null || !!list?.some(m => m.sender === peer)) && (
                 <div className="fixed left-0 right-0 bottom-0 z-30 page-gutter" style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))', paddingTop: '0.6rem', backgroundColor: 'color-mix(in oklab, var(--page-plane) 94%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)' }}>
                     {error && <p className="max-w-[42rem] mx-auto text-[0.82rem] mb-2" style={{ color: 'var(--danger)' }}>{error}</p>}
+                    <TapHint />
                     <ComposerBar editing={editing} replying={replying} onCancel={stopEdit} />
                     <form className="chat-compose max-w-[42rem] mx-auto flex items-end gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
                         {!editing && <PhotoButton onSend={b => { send(b); }} onError={setError} />}

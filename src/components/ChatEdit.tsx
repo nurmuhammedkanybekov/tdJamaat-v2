@@ -109,3 +109,17 @@ export const PhotoButton: React.FC<{ onSend: (body: string) => void; onError: (m
         </span>
     );
 };
+
+/** Shown until the first tap on a message: how to edit, reply, delete. */
+export const TapHint: React.FC = () => {
+    const [seen, setSeen] = useState(() => { try { return localStorage.getItem('tdjamaat-chat-taphint') === '1'; } catch { return true; } });
+    if (seen) return null;
+    const close = () => { try { localStorage.setItem('tdjamaat-chat-taphint', '1'); } catch { /* not critical */ } setSeen(true); };
+    return (
+        <div className="chat-taphint max-w-[42rem] mx-auto">
+            <Pencil className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="flex-1">{t('Билдирүүнү бир басыңыз: жооп берүү, көчүрүү, өзгөртүү (48 саатка чейин), өчүрүү.')}</span>
+            <button type="button" onClick={close} aria-label={t('Түшүндүм')}><X className="w-3.5 h-3.5" /></button>
+        </div>
+    );
+};
