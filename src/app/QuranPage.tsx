@@ -16,6 +16,7 @@ import { QuranGoTo } from './QuranGoTo';
 import { basmalaOf, cachedIndex, cachedSurah, loadIndex, loadJuz, loadSurah, loadTranslation, sourceNote, translationLang, withoutNumber } from './quranData';
 import type { PageFlow, ReadMode } from './quranStore';
 import { isMarked, loadFlow, loadLastRead, loadMarks, loadMode, loadSize, saveFlow, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
+import { juzOf, juzPages } from './quranPages';
 import { loadPractice, pageReadToday, pagesOn } from './practice';
 import { ReadSheet } from './ReadSheet';
 import { createPortal } from 'react-dom';
@@ -83,13 +84,16 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                         mushaf's pages, and the record of what was read. */}
                     <div className="q-ways">
                         <button onClick={() => go(`#/quran/p/${last?.page ?? 1}`)} className="q-way is-mushaf">
-                            {/* A small open book: the page I stopped at on the right leaf. */}
-                            <span className="q-book" aria-hidden="true">
-                                <span className="q-leaf is-l"><i /><i /><i /><i /><i /></span>
-                                <span className="q-leaf is-r"><i /><i /><i /><i /><i /><b className="tabular">{last?.page ?? 1}</b></span>
+                            {/* A folio of the mushaf in miniature: its double frame, the surah band, the page number. */}
+                            <span className="q-folio" aria-hidden="true">
+                                <span className="q-folio-head tabular">{t('{0}-пара', juzOf(last?.page ?? 1))}</span>
+                                <span className="q-folio-band" />
+                                <span className="q-folio-lines">{Array.from({ length: 7 }, (_, i) => <i key={i} />)}</span>
+                                <span className="q-folio-n font-display tabular">{last?.page ?? 1}</span>
                             </span>
                             <span className="q-way-name">{t('Мусхаф')}</span>
                             <span className="q-way-note">{last?.page ? t('{0}-беттен улантуу', last.page) : t('китептей барактап окуу')}</span>
+                            <span className="q-way-stats">{t('Мадина мусхафы · 604 бет')}</span>
                             <span className="q-way-go">{t('Ачуу')}<ChevronRight className="w-3.5 h-3.5" /></span>
                         </button>
                         <ReadToday page={last?.page ?? 0} />
@@ -370,21 +374,23 @@ const ReadToday: React.FC<{ page: number }> = ({ page }) => {
     }, []);
     const store = loadPractice();
     const today = pagesOn(store);
-    // The last seven days as small columns, and the days in a row with reading.
     const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return pagesOn(store, d); });
-    const peak = Math.max(4, ...days);
     const week = days.reduce((s2, x) => s2 + x, 0);
     let streak = 0;
     for (let i = days[6] > 0 ? 0 : 1; i < 60; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (pagesOn(store, d) > 0) streak++; else break; }
+    // The khatm as a map of the thirty juz: each fills as its pages are read.
+    const read = new Set(Object.values(store.pages).flat());
+    const juz = Array.from({ length: 30 }, (_, i) => { const [a2, b2] = juzPages(i + 1); let n = 0; for (let p = a2; p <= b2; p++) if (read.has(p)) n++; return n / (b2 - a2 + 1); });
+    const here = page ? juzOf(page) : 0;
     return (
         <>
             <button onClick={() => setOpen(true)} className="q-way is-read" aria-haspopup="dialog">
-                <span className="q-week" aria-hidden="true">
-                    {days.map((n, i) => <i key={i} data-on={n > 0 || undefined} data-today={i === 6 || undefined} style={{ height: `${Math.max(n ? 18 : 6, (n / peak) * 100)}%` }} />)}
+                <span className="q-juz" aria-label={t('{0} / 604 бет окулду', read.size)}>
+                    {juz.map((f, i) => <i key={i} data-l={f === 0 ? 0 : f < 0.34 ? 1 : f < 0.67 ? 2 : f < 1 ? 3 : 4} data-here={i + 1 === here || undefined} title={t('{0}-пара: {1}%', i + 1, Math.round(f * 100))} />)}
                 </span>
                 <span className="q-way-name">{t('Окугандарым')}</span>
                 <span className="q-way-note">{today > 0 ? t('Бүгүн {0} бет окулду', today) : t('бүгүн окуганымды белгилөө')}</span>
-                <span className="q-way-stats tabular">{t('жумада {0} бет', week)}{streak > 1 ? ` · ${t('{0} күн катары менен', streak)}` : ''}</span>
+                <span className="q-way-stats tabular">{t('хатм: {0} / 604', read.size)} · {t('жумада {0} бет', week)}{streak > 1 ? ` · ${t('{0} күн катары менен', streak)}` : ''}</span>
                 <span className="q-way-go">{today > 0 ? t('Дагы белгилөө') : t('Белгилөө')}<ChevronRight className="w-3.5 h-3.5" /></span>
             </button>
             {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}

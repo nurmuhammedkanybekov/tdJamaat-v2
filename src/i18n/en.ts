@@ -2038,4 +2038,8 @@ export const EN: Record<string, string> = {
     "Азыр: {0}": "Now: {0}",
     "Шаарды издөө": "Search for a city",
     "Толук жадыбал: бүгүн жана жети күн": "The full timetable: today and seven days",
+    "Мадина мусхафы · 604 бет": "Madinah mushaf · 604 pages",
+    "{0} / 604 бет окулду": "{0} of 604 pages read",
+    "{0}-пара: {1}%": "Juz {0}: {1}%",
+    "хатм: {0} / 604": "khatm: {0} / 604",
 };

@@ -3808,3 +3808,24 @@ img, svg { -webkit-user-drag: none; }
 .vol-band { height: 7rem; }
 .vol-tick.is-first { transform: none; align-items: flex-start; }
 .vol-tick.is-last { transform: translateX(-100%); align-items: flex-end; }
+
+/* Quran home: a folio of the mushaf, and the khatm as thirty juz. */
+.q-folio { position: relative; width: 4.4rem; height: 5.8rem; margin-bottom: .45rem; padding: .45rem .45rem .35rem; display: flex; flex-direction: column; align-items: stretch; gap: .25rem; background: var(--page-plane); box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 0 3px var(--page-plane), inset 0 0 0 4px var(--gold-dim), 4px 4px 0 -1px var(--page-plane), 4px 4px 0 0 var(--gold-dim); }
+.q-folio::before, .q-folio::after { content: ''; position: absolute; width: 5px; height: 5px; transform: rotate(45deg); background: var(--gold); }
+.q-folio::before { top: -2.5px; left: 50%; margin-left: -2.5px; }
+.q-folio::after { bottom: -2.5px; left: 50%; margin-left: -2.5px; }
+.q-folio-head { font-size: .48rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); text-align: center; }
+.q-folio-band { height: 7px; border: 1px solid var(--gold-dim); background: repeating-linear-gradient(90deg, transparent 0 3px, color-mix(in oklab, var(--gold) 35%, transparent) 3px 4px); }
+.q-folio-lines { flex: 1; display: flex; flex-direction: column; justify-content: space-around; padding: 0 .1rem; }
+.q-folio-lines > i { display: block; height: 1px; background: color-mix(in oklab, var(--text-primary) 30%, transparent); }
+.q-folio-lines > i:nth-child(odd) { margin-left: 12%; }
+.q-folio-n { font-size: .8rem; line-height: 1; text-align: center; color: var(--gold); }
+.q-way.is-mushaf:hover .q-folio { transform: translateY(-2px) rotate(-1.5deg); transition: transform .3s; }
+.q-juz { display: grid; grid-template-columns: repeat(10, 10px); gap: 6px 7px; margin: .4rem 0 .75rem; }
+.q-juz > i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
+.q-juz > i[data-l="1"] { background: color-mix(in oklab, var(--gold) 28%, transparent); }
+.q-juz > i[data-l="2"] { background: color-mix(in oklab, var(--gold) 55%, transparent); }
+.q-juz > i[data-l="3"] { background: color-mix(in oklab, var(--gold) 80%, transparent); }
+.q-juz > i[data-l="4"] { background: var(--gold); border-color: var(--gold); }
+.q-juz > i[data-here] { outline: 1px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 400px) { .q-juz { grid-template-columns: repeat(10, 8px); gap: 5px 5px; } .q-juz > i { width: 7px; height: 7px; } }
