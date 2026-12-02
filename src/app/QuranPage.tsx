@@ -20,6 +20,7 @@ import { juzOf, juzPages } from './quranPages';
 import { loadPractice, pageReadToday, pagesOn } from './practice';
 import { ReadSheet } from './ReadSheet';
 import { createPortal } from 'react-dom';
+import { KhatmPlan, TajweedSheet } from './QuranHelp';
 
 const useIndex = () => {
     const [index, setIndex] = useState<Surah[] | null>(cachedIndex());
@@ -60,6 +61,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
         return index.filter(x => (key.length > 0 && searchKey(x.name).includes(key)) || x.ar.includes(s));
     }, [index, q, ref]);
     const total = index?.length ?? 114;
+    const [tajweed, setTajweed] = useState(false);
 
     return (
         <AppFrame page="quran" title={t('Куран')} kicker={t('Курани Карим')} sub={t('{0} сүрө · 30 пара · {1} бет', total, 604)} theme={theme} onToggleTheme={onToggleTheme}>
@@ -84,6 +86,11 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                         mushaf's pages, and the record of what was read. */}
                     <KhatmRing page={last?.page ?? 0} />
                 </section>
+                <div className="q-tools">
+                    <KhatmPlan page={last?.page ?? 0} />
+                    <button type="button" className="q-tool" onClick={() => setTajweed(true)}>{t('Тажвид эрежелери')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                </div>
+                {tajweed && <TajweedSheet onClose={() => setTajweed(false)} />}
 
                 <label className="relative block mt-6">
                     <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--text-muted)' }} />
@@ -511,7 +518,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                                                 <button onClick={() => pick(i)} aria-label={t('{0}-аят: угуу, сактоо, көчүрүү', i + 1)} aria-expanded={picked === i} className="mt-1"><Diamond n={i + 1} size={28} /></button>
                                                 <p dir="rtl" lang="ar" className="quran-text flex-1 leading-[2.15]" style={{ fontSize: `${size}rem`, color: 'var(--text-primary)' }}>{text}</p>
                                             </div>
-                                            {sajda ? <div className="eyebrow mt-2" style={{ color: 'var(--gold)' }}>{t('Сажда аяты')}</div> : null}
+                                            {sajda ? <div className="sajda-line"><b>۩</b>{t('Тиловат саждасы: бул аятты окуган же уккан адамга бир сажда вожиб.')}</div> : null}
                                             {m && (
                                                 <div className="mt-3 pl-[2.6rem]" style={{ fontSize: `${Math.max(0.95, Math.min(1.35, size * 0.55))}rem` }} lang={translationLang()}>
                                                     <p className="leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{m[0]}</p>
@@ -525,10 +532,11 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                         </ol>
                     ) : (
                         <p dir="rtl" lang="ar" className="quran-text quran-body" style={{ fontSize: `${size}rem`, color: 'var(--text-primary)' }}>
-                            {ayahs.map(([text, page, juz], i) => (
+                            {ayahs.map(([text, page, juz, sajda], i) => (
                                 <React.Fragment key={i}>
                                     {i > 0 && ayahs[i - 1][1] !== page && <span className="quran-page" dir="ltr" lang="ky">{i > 0 && ayahs[i - 1][2] !== juz ? t('{0}-пара', juz) + ' · ' : ''}{t('{0}-бет', page)}</span>}
                                     <span id={`a${i + 1}`} data-ayah={i + 1} data-page={page} onClick={() => pick(i)} className={`mushaf-ayah ${picked === i ? 'is-picked' : ''}`}>{text} </span>
+                                    {sajda ? <span className="sajda-mark" dir="ltr" lang="ky" title={t('Тиловат саждасы')}>۩ {t('сажда')}</span> : null}
                                 </React.Fragment>
                             ))}
                         </p>

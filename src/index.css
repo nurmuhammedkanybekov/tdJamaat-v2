@@ -4296,3 +4296,44 @@ img, svg { -webkit-user-drag: none; }
 .note-menu-colors > button[data-on] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--gold); }
 .note-card .note-card-t { padding-right: 2rem; }
 .note-card-pin { right: 2.4rem !important; }
+
+/* Quran home: "continue" and the khatm ring side by side, one compact band */
+.q-mark { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 1.4rem; align-items: center; padding: 1.3rem 0 1.1rem 2.2rem; }
+.q-mark > .q-mark-main { grid-column: 1; grid-row: 1; }
+.q-mark > .q-progress { grid-column: 1; grid-row: 2; margin-top: .9rem; }
+.q-mark > .kr { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0; border: 0; }
+.q-mark .kr-ring { width: clamp(6.6rem, 26vw, 9rem); }
+.q-mark .kr-mid b { font-size: clamp(1.5rem, 6vw, 2.1rem); }
+.q-mark .kr-mid small { font-size: .52rem; letter-spacing: .14em; }
+.q-mark .kr-acts { margin-top: .55rem; gap: .6rem; }
+.q-mark .kr-acts button { font-size: .95rem; }
+.q-mark .kr-khatm { font-size: .62rem; margin-top: .15rem; }
+.q-mark .q-mark-ar { font-size: clamp(1.8rem, 7vw, 2.6rem); margin-top: -.6rem; align-self: flex-start; }
+.q-mark .q-mark-name { font-size: clamp(1.6rem, 5.5vw, 2.2rem); margin-top: -.2rem; }
+
+/* Quran home: the khatm plan and the tajweed guide, one ruled line */
+.q-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .7rem 0 .2rem; }
+.q-tool { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.kp { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; min-width: 0; }
+.kp-start, .kp-x { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.kp-start:hover { color: var(--gold); }
+.kp-x:hover { color: var(--danger); }
+.kp-pick { display: flex; align-items: center; gap: .15rem; flex-wrap: wrap; font-size: .85rem; color: var(--text-muted); }
+.kp-pick span { margin-right: .4rem; }
+.kp-pick button { min-width: 2.3rem; padding: .25rem .4rem; font-family: var(--font-display); font-size: 1rem; color: var(--text-primary); border-bottom: 1px solid var(--gold-dim); }
+.kp-pick button:hover { color: var(--gold); border-color: var(--gold); }
+.kp-line { font-size: .88rem; color: var(--text-secondary); }
+.kp-line b { font-weight: 400; font-size: 1.25rem; color: var(--gold); }
+.kp-line em { font-style: italic; color: var(--text-muted); margin-left: .3rem; }
+.kp-line em.is-ok { color: var(--success); }
+.sajda-mark { display: inline-flex; align-items: center; gap: .25rem; margin: 0 .4rem; padding: 0 .4rem; font-family: var(--font-body, inherit); font-size: .72rem; letter-spacing: .08em; color: var(--gold); border: 1px solid var(--gold-dim); vertical-align: middle; }
+.sajda-line { display: flex; align-items: baseline; gap: .5rem; margin-top: .7rem; padding-left: 2.6rem; font-size: .82rem; font-style: italic; color: var(--gold); }
+.sajda-line b { font-style: normal; font-size: 1.2rem; }
+.tj-lead { font-size: .92rem; color: var(--text-secondary); line-height: 1.6; }
+.tj-group { margin-top: 1.6rem; }
+.tj-group .eyebrow { color: var(--gold); padding-bottom: .5rem; border-bottom: 1px solid var(--gold); }
+.tj-rule { display: grid; grid-template-columns: 7.5rem 1fr; gap: .8rem; padding: .8rem 0; border-bottom: 1px solid var(--border); }
+.tj-rule dt { font-size: 1.15rem; color: var(--text-primary); }
+.tj-rule dd b { display: block; font-weight: 500; font-size: .88rem; color: var(--text-primary); }
+.tj-rule dd span { display: block; margin-top: .15rem; font-size: .85rem; color: var(--text-muted); line-height: 1.5; }
+@media (max-width: 420px) { .tj-rule { grid-template-columns: 1fr; gap: .2rem; } }

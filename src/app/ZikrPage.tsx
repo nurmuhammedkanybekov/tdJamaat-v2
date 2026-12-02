@@ -250,7 +250,9 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
     const week = Array.from({ length: 7 }, (_, i) => {
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + i);
         const n = rows.reduce((m, r) => m + (store.days[dayKey(d)]?.[r.id] ?? 0), 0);
-        return { d, n, state: i > back ? 'ahead' : n >= share * 0.95 && n > 0 ? 'met' : n > 0 ? 'part' : i < back ? 'miss' : 'today' };
+        // Today counts as met once today's own share (which follows what is left) is said.
+        const metToday = i === back && n > 0 && rows.every(r => r.todayPace === 0);
+        return { d, n, state: i > back ? 'ahead' : metToday || (i < back && n >= share * 0.95 && n > 0) ? 'met' : n > 0 ? 'part' : i < back ? 'miss' : 'today' };
     });
     const WD = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
     const step = (z: Zikr, by: number) => update(s => setPlan(s, z.id, Math.max(0, (s.weekPlan?.[z.id] ?? 0) + by)));
@@ -281,7 +283,9 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                 <ol className="zp-week" aria-label={t('Бул апта')}>
                     {week.map((w, i) => <li key={i} data-state={w.state}><i /><small>{WD[w.d.getDay()]}</small></li>)}
                 </ol>
-                <p className="zp-say">{todayLeft > 0 ? t('Бүгүн дагы {0} айтсаңыз, план өз убагында бүтөт · {1} күн калды', todayLeft, left) : done >= total ? t('Аптанын планы толук аткарылды. Машаллах!') : t('Бүгүнкү үлүшү аткарылды · {0} күн калды', left)}</p>
+                <p className="zp-say">{done >= total ? t('Аптанын планы толук аткарылды. Машаллах!')
+                    : todayLeft > 0 ? (left <= 1 ? t('Бүгүн аптанын акыркы күнү: дагы {0} калды', todayLeft) : t('Бүгүн дагы {0} айтсаңыз, план өз убагында бүтөт', todayLeft))
+                        : left <= 1 ? t('Бүгүнкү үлүшү аткарылды') : t('Бүгүнкү үлүшү аткарылды · аптанын бүтүшүнө {0} күн', left - 1)}</p>
                 <ul className="zp-rows">
                     {rows.map(r => {
                         const met = r.done >= r.target;
@@ -292,7 +296,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                                     <span className="zp-name font-display">{name(r.id)}</span>
                                     <span className="zp-n tabular">{r.done}<small> / {r.target}</small></span>
                                     <span className="zp-beads" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} data-on={i < beads || undefined} />)}<b /></span>
-                                    <span className="zp-today">{met ? t('аткарылды') : r.todayPace > 0 ? t('бүгүн дагы {0}', r.todayPace) : t('бүгүнкү үлүшү бар')}</span>
+                                    <span className="zp-today">{met ? t('аткарылды') : r.todayPace > 0 ? t('бүгүн дагы {0}', r.todayPace) : t('бүгүнкү үлүшү аткарылды')}</span>
                                 </button>
                             </li>
                         );
