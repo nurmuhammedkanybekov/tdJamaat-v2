@@ -29,7 +29,7 @@ import { localChanged } from '../utils/localEvent';
 const titleCase = (v: string) => v.toLocaleLowerCase('ky').replace(/(^|«|")(\p{L})/u, (_m, a: string, b: string) => a + b.toLocaleUpperCase('ky'));
 
 const KEY = 'tdjamaat-tasbihat-v1';
-interface Store { size?: number; naaria?: number; meanings?: boolean; script?: Script }
+interface Store { size?: number; naaria?: number; meanings?: boolean; script?: Script; lh?: 'snug' | 'calm' | 'airy'; paper?: 'page' | 'sepia' | 'dusk'; width?: 'narrow' | 'wide' }
 type Script = 'cyr' | 'lat';
 /** How the words read aloud are written: the source's Cyrillic, or the same in Latin letters. */
 const ScriptCtx = createContext<Script>('cyr');
@@ -321,6 +321,17 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
     const [script, setScript] = useState<Script>(() => { const v = read().script as string | undefined; return v === 'cyr' || v === 'lat' ? v : isEnglish() ? 'lat' : 'cyr'; });
     const [attempt, setAttempt] = useState(0);
     const [sizing, setSizing] = useState(false);
+    // Reading comfort: the line's spacing, the paper's tone, the column's width.
+    // Long devotional text reads best at 45–70 letters a line, generous leading,
+    // and a warm, low-glare page, darker still at night.
+    const [lh, setLh] = useState(() => read().lh ?? 'calm');
+    const [paper, setPaper] = useState(() => read().paper ?? 'page');
+    const [width, setWidth] = useState(() => read().width ?? 'narrow');
+    useEffect(() => {
+        const el = document.documentElement;
+        if (paper === 'page') el.removeAttribute('data-paper'); else el.setAttribute('data-paper', paper);
+        return () => el.removeAttribute('data-paper');
+    }, [paper]);
     const [done, setDone] = useState(() => tasbihatDone(loadPractice(), id));
     useWakeLock();
     useEffect(() => {
@@ -386,7 +397,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                             <div className="t-parts-name" aria-hidden="true">{part > 0 ? titleCase(local(heads[part - 1]?.b.v ?? '')) : title}</div>
                         </div>
                     )}
-                    <article className="tasbihat pt-6 pb-10 max-w-[42rem] mx-auto w-full" style={{ fontSize: `${size}rem` }} lang="ky">
+                    <article className="tasbihat pt-6 pb-10 mx-auto w-full" data-lh={lh} data-width={width} style={{ fontSize: `${size}rem` }} lang="ky">
                         <header className="text-center pt-4 pb-2">
                             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Тасбихат')}</div>
                             <h1 className="font-display text-[2.3rem] sm:text-[2.8rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{title}</h1>
@@ -425,10 +436,27 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                 </>
             )}
             {sizing && (
-                <div className="t-size animate-fade-up" role="dialog" aria-label={t('Тамганын өлчөмү')}>
-                    <button onClick={() => resize(-0.1)} aria-label={t('Тамганы кичирейтүү')}><Minus className="w-4 h-4" /></button>
-                    <span className="font-display tabular">{Math.round(size * 100 / 1.2)}%</span>
-                    <button onClick={() => resize(0.1)} aria-label={t('Тамганы чоңойтуу')}><Plus className="w-4 h-4" /></button>
+                <div className="t-size t-comfort animate-fade-up" role="dialog" aria-label={t('Окуу ыңгайы')}>
+                    <div className="t-c-row">
+                        <span>{t('Тамга')}</span>
+                        <span className="t-c-step">
+                            <button onClick={() => resize(-0.1)} aria-label={t('Тамганы кичирейтүү')}><Minus className="w-4 h-4" /></button>
+                            <b className="font-display tabular">{Math.round(size * 100 / 1.2)}%</b>
+                            <button onClick={() => resize(0.1)} aria-label={t('Тамганы чоңойтуу')}><Plus className="w-4 h-4" /></button>
+                        </span>
+                    </div>
+                    <div className="t-c-row">
+                        <span>{t('Саптар')}</span>
+                        <span className="t-c-opts">{([['snug', t('Тыгыз')], ['calm', t('Орто')], ['airy', t('Кенен')]] as const).map(([k, l]) => <button key={k} data-on={lh === k || undefined} onClick={() => { setLh(k); write({ lh: k }); }}>{l}</button>)}</span>
+                    </div>
+                    <div className="t-c-row">
+                        <span>{t('Барак')}</span>
+                        <span className="t-c-opts">{([['page', t('Ак')], ['sepia', t('Сепия')], ['dusk', t('Кеч')]] as const).map(([k, l]) => <button key={k} data-paper-swatch={k} data-on={paper === k || undefined} onClick={() => { setPaper(k); write({ paper: k }); }}><i />{l}</button>)}</span>
+                    </div>
+                    <div className="t-c-row">
+                        <span>{t('Тилке')}</span>
+                        <span className="t-c-opts">{([['narrow', t('Тар')], ['wide', t('Кенен')]] as const).map(([k, l]) => <button key={k} data-on={width === k || undefined} onClick={() => { setWidth(k); write({ width: k }); }}>{l}</button>)}</span>
+                    </div>
                 </div>
             )}
             {/* The reader's own bar: back to the list, the letters, the meanings, the size. */}

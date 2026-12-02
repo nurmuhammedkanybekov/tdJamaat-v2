@@ -2131,4 +2131,13 @@ export const EN: Record<string, string> = {
     "Жыйынтыгым, пландарым, аккаунт": "My results, plans, account",
     "Бирге эмне кылдык, үйлөрдүн жарышы": "What we did together, the race of the houses",
     "Үй, жамаат, топтор, жеке каттар": "House, jamaat, groups, letters",
+    "Окуу ыңгайы": "Reading comfort",
+    "Саптар": "Lines",
+    "Тыгыз": "Snug",
+    "Орто": "Medium",
+    "Кенен": "Wide",
+    "Сепия": "Sepia",
+    "Кеч": "Evening",
+    "Тилке": "Column",
+    "Тар": "Narrow",
 };
