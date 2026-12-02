@@ -10,12 +10,14 @@ import { addTask, editTask, fastOn, isDone, loadCalendar, moveTask, parseQuickTa
 import { loadCity } from '../utils/city';
 import { PRAYER_NAMES, clock, prayerTimes } from '../utils/prayer';
 import { hijriOf, holyDaysOf, shift } from '../utils/islamicCalendar';
+import { useIsPhone } from '../hooks/useMediaQuery';
 
 type Part = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha' | '';
 const PARTS: Part[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', ''];
 const save = (fn: (s: CalendarStore) => CalendarStore) => { const before = loadCalendar(); const after = fn(before); if (after !== before) saveCalendar(after); };
 const noon = (d: Date) => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
 const monday = (d: Date) => noon(shift(d, -((d.getDay() + 6) % 7)));
+const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const KY_WD = () => [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
 /** Which part of the day a task sits in: its prayer, or where its clock time falls. */
@@ -33,6 +35,7 @@ export const WeekPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: 
     const [text, setText] = useState('');
     const [drag, setDrag] = useState<string | null>(null);
     const city = loadCity();
+    const phone = useIsPhone();
     const days = useMemo(() => Array.from({ length: 7 }, (_, i) => shift(start, i)), [start]);
     const times = useMemo(() => days.map(d => prayerTimes(city, d) as unknown as Record<string, Date>), [days, city]);
     const isToday = (d: Date) => d.toDateString() === today.toDateString();
@@ -57,7 +60,8 @@ export const WeekPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: 
         });
     };
     const label = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'short' }) : `${d.getDate()}`);
-    const monthLabel = (dateLocale() ? start.toLocaleDateString(dateLocale()!, { month: 'long', year: 'numeric' }) : `${start.getFullYear()}`) ;
+    const mName = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { month: 'long' }) : KY_MONTHS[d.getMonth()]);
+    const monthLabel = `${mName(days[0])}${days[0].getMonth() !== days[6].getMonth() ? ` – ${mName(days[6])}` : ''}, ${days[6].getFullYear()}`;
     const thisWeek = monday(today).getTime() === start.getTime();
     // On a phone the week scrolls sideways: open it at today.
     const scroller = useRef<HTMLDivElement>(null);
@@ -79,6 +83,7 @@ export const WeekPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: 
                 <button type="button" onClick={() => setStart(s => shift(s, 7))} aria-label={t('Кийинки апта')} className="cal-nav"><ChevronRight className="w-5 h-5" /></button>
             </div>
             {!thisWeek && <div className="text-center mb-2"><button className="cal-back" onClick={() => setStart(monday(today))}><Undo2 className="w-3.5 h-3.5" />{t('Ушул апта')}</button></div>}
+            {phone ? <WeekList store={store} days={days} times={times} today={today} onOpen={onOpen} /> : <>
             <div className="wk-scroll" ref={scroller}>
                 <div className="wk-grid">
                     <span className="wk-corner" />
@@ -133,6 +138,63 @@ export const WeekPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: 
                 </div>
             </div>
             <p className="wk-hint">{t('Уячага басып иш кошуңуз. Компьютерде ишти башка күнгө же намазга сүйрөп жылдырсаңыз болот.')}</p>
+            </>}
         </section>
+    );
+};
+
+/** The week on a phone: seven ruled days down the page, each with its holy day,
+ *  its fast and its tasks in prayer order, and a line to add one more. */
+const WeekList: React.FC<{ store: CalendarStore; days: Date[]; times: Array<Record<string, Date>>; today: Date; onOpen: (d: Date) => void }> = ({ store, days, times, today, onOpen }) => {
+    const [adding, setAdding] = useState<number | null>(null);
+    const [text, setText] = useState('');
+    const add = (i: number) => {
+        const q = parseQuickTask(text);
+        if (q.text) save(s => addTask(s, days[i], q.text, q.when, q.repeat, { ...(q.prio ? { prio: 1 } : {}), ...(q.tag ? { tag: q.tag } : {}) }));
+        setText(''); setAdding(null);
+    };
+    const t0 = noon(today).getTime();
+    return (
+        <ol className="wl">
+            {days.map((d, i) => {
+                const h = hijriOf(d, store.offset);
+                const holy = holyDaysOf(h);
+                const fast = fastOn(store, d);
+                const order = (x: Task) => PARTS.indexOf(partOf(x.when, times[i])) + (x.when.includes(':') ? 0 : .5);
+                const list = [...tasksOn(store, d)].sort((a, b) => ((a.when ? order(a) : 9) - (b.when ? order(b) : 9)));
+                const when = (x: Task) => x.when.includes(':') ? x.when : x.when ? PRAYER_NAMES[x.when as Exclude<Part, ''>] : '';
+                const rel = Math.round((noon(d).getTime() - t0) / 864e5);
+                return (
+                    <li key={i} className="wl-day" data-today={rel === 0 || undefined} data-past={rel < 0 || undefined}>
+                        <button type="button" className="wl-date" onClick={() => onOpen(d)} aria-label={d.toDateString()}>
+                            <small>{KY_WD()[d.getDay()]}</small>
+                            <b className="font-display tabular">{d.getDate()}</b>
+                            {h && <em className="tabular">{h.day}</em>}
+                        </button>
+                        <div className="wl-body">
+                            {holy.map(x => <p key={x.key} className="wl-holy" data-kind={x.kind}>{x.name()}</p>)}
+                            {fast && fast.s !== 'off' && <p className="wl-fast" data-s={fast.s}>{fast.s === 'kept' ? t('орозо ✓') : t('орозо')}</p>}
+                            {list.map(x => {
+                                const dn = isDone(x, d);
+                                return (
+                                    <div key={x.id} className="wl-task" data-done={dn || undefined} data-prio={x.prio ? '' : undefined}>
+                                        <button type="button" className="wk-tick" onClick={() => save(s => toggleTask(s, x.id, d))} aria-pressed={dn} aria-label={dn ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}>{dn && <Check className="w-2.5 h-2.5" strokeWidth={3} />}</button>
+                                        <span className="wl-text">{x.text}</span>
+                                        {when(x) && <i className="wl-when tabular">{when(x)}</i>}
+                                    </div>
+                                );
+                            })}
+                            {adding === i ? (
+                                <form onSubmit={e => { e.preventDefault(); add(i); }} className="wk-add wl-add">
+                                    <input autoFocus value={text} onChange={e => setText(e.target.value)} onBlur={() => add(i)} onKeyDown={e => { if (e.key === 'Escape') { setText(''); setAdding(null); } }} maxLength={300} placeholder={t('Жаңы иш')} aria-label={t('Жаңы иш')} />
+                                </form>
+                            ) : (
+                                <button type="button" className="wl-plus" onClick={() => { setText(''); setAdding(i); }} aria-label={t('Кошуу')}><Plus className="w-3.5 h-3.5" />{rel === 0 && !list.length && <span>{t('Жаңы иш')}</span>}</button>
+                            )}
+                        </div>
+                    </li>
+                );
+            })}
+        </ol>
     );
 };

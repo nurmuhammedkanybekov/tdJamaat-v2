@@ -1609,7 +1609,6 @@ export const EN: Record<string, string> = {
     "Бузулду": "Broken",
     "Майрамдар": "Holy days",
     "пландалды": "planned",
-    "дүйшөмбү, бейшемби": "Monday, Thursday",
     "Эртеңге жылдыруу": "Move to tomorrow",
     "Орозо пландоо": "Plan your fasts",
     "Алдыдагы төрт аптанын сүннөт орозо күндөрү. Белгилеген күнүңүз «Менин күнүмдө» көрүнөт.": "The sunnah fasting days of the next four weeks. The days you tick appear on My Day.",
@@ -2169,4 +2168,5 @@ export const EN: Record<string, string> = {
     "баары окулган": "all read",
     "{0}-күн / 7": "day {0} of 7",
     "Барагым": "My page",
+    "сүннөт орозо күндөрү": "sunnah fasting days",
 };

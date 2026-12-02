@@ -245,7 +245,7 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
                 <span><i className="lg-plan" />{t('пландалды')}</span>
                 <span><i className="lg-task" />{t('иштер')}</span>
                 <span><i className="lg-holy" />{t('майрам, түн')}</span>
-                <span><b className="font-display" style={{ color: 'var(--gold)', fontWeight: 400 }}>14</b>&nbsp;{t('дүйшөмбү, бейшемби')}</span>
+                <span><b className="font-display" style={{ color: 'var(--gold)', fontWeight: 400 }}>14</b>&nbsp;{t('сүннөт орозо күндөрү')}</span>
             </div>
             {!thisMonth && <div className="text-center mt-3"><button className="cal-back" onClick={() => { setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12)); onPick(today); }}><Undo2 className="w-3.5 h-3.5" />{t('Бүгүнгө кайтуу')}</button></div>}
         </section>
