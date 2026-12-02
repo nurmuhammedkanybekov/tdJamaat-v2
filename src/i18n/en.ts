@@ -1896,7 +1896,6 @@ export const EN: Record<string, string> = {
     "4 башка жумада жылыш болуу": "Make progress in 4 different weeks",
     "12 башка жумада жылыш болуу": "Make progress in 12 different weeks",
     "өткөн аптага караганда": "vs last week",
-    "апта киргизилди": "weeks entered",
     "эң жакшы апта": "best week",
     "Күчтүү жагыбыз": "Our strength",
     "Өсүү керек": "Room to grow",
@@ -2169,4 +2168,7 @@ export const EN: Record<string, string> = {
     "{0}-күн / 7": "day {0} of 7",
     "Барагым": "My page",
     "сүннөт орозо күндөрү": "sunnah fasting days",
+    "{0} алдыда, айырма {1}": "{0} is ahead by {1}",
+    "жамаатта биринчи, {0} упай алдыда": "first in the jamaat, {0} points ahead",
+    "жамаатта биринчи": "first in the jamaat",
 };

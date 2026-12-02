@@ -263,6 +263,14 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     const best = ratings.length ? Math.max(...ratings) : null;
     const avg = ratings.length ? ratings.reduce((s, x) => s + x, 0) / ratings.length : null;
     const podium = people.filter(p => p.score !== null).slice(0, 3);
+    // Where the house stands among the houses this week, and how far the one above is.
+    const standing = (() => {
+        if (!latest || !team?.submitted) return null;
+        const r = latest.week.teams.filter(x => x.submitted).map(x => ({ id: x.id, name: x.name, v: calculateHouseRating(x) })).sort((a, b) => b.v - a.v);
+        const i = r.findIndex(x => x.id === link.houseId);
+        if (i < 0) return null;
+        return { place: i + 1, of: r.length, above: i > 0 ? r[i - 1] : null, gap: i > 0 ? r[i - 1].v - r[i].v : 0, lead: i === 0 && r[1] ? r[0].v - r[1].v : 0 };
+    })();
 
     return (
         <AppFrame page="house" title={link.houseName} kicker={adminView ? t('Админ') : t('Менин үйүм')} back={adminView ? '#/house' : undefined} sub={latest ? `${t('{0}-апта', latest.week.weekNumber)}${latest.week.startDate ? ` · ${formatWeekRange(latest.week.startDate, latest.week.endDate ?? null)}` : ''}` : undefined} theme={theme} onToggleTheme={onToggleTheme}>
@@ -280,6 +288,14 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                                     <div className="hp-delta" data-up={rating >= prevRating || undefined}>{rating >= prevRating ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}{rating >= prevRating ? '+' : ''}{fmt(rating - prevRating)} {t('өткөн аптага караганда')}</div>
                                 )}
                                 {!team.submitted && <div className="text-[0.85rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('бул аптанын маалыматы али киргизиле элек')}</div>}
+                                {standing && (
+                                    <button type="button" className="hp-stand" onClick={() => go('#/jamaat')}>
+                                        <i aria-hidden="true" />
+                                        <span><b className="font-display tabular">{roman(standing.place)}</b><small> / {standing.of}</small></span>
+                                        <em>{standing.above ? t('{0} алдыда, айырма {1}', standing.above.name, fmt(standing.gap)) : standing.lead > 0 ? t('жамаатта биринчи, {0} упай алдыда', fmt(standing.lead)) : t('жамаатта биринчи')}</em>
+                                        <i aria-hidden="true" />
+                                    </button>
+                                )}
                             </div>
                             {team.submitted && (
                                 <div className="house-sum">
@@ -295,13 +311,14 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                             {trajectory.length > 1 && <Trajectory weeks={trajectory} current={trajectory[trajectory.length - 1].weekIndex} color="var(--gold)" />}
                             {best !== null && (
                                 <div className="hp-season">
-                                    <div><b className="font-display tabular">{done.length}</b><span>{t('апта киргизилди')}</span></div>
+                                    <div><b className="font-display tabular">{done.length}</b><span>{t('апта')}</span></div>
                                     <div><b className="font-display tabular">{fmt(best)}</b><span>{t('эң жакшы апта')}</span></div>
                                     <div><b className="font-display tabular">{avg !== null ? fmt(avg) : '—'}</b><span>{t('орточо')}</span></div>
                                 </div>
                             )}
                         </section>
 
+                        <GoalBanner houseId={link.houseId} week={latest?.week.globalWeek ?? null} canEdit={isAdminRole(ctx.role) || (ctx.role === 'leader' && ctx.houseId === link.houseId)} />
                         {/* The week at a glance. */}
                         {team.submitted && (strong || riser || cardWeak) && (
                             <section className="hp-glance">
@@ -335,9 +352,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                             </button>
                         </section>}
 
-                        {/* One way into every conversation: the house's, the jamaat's, groups, letters. */}
-                        <ChatEntry self={link} to={adminView ? `#/house/chat/${link.houseId}` : '#/chat'} />
-                        <GoalBanner houseId={link.houseId} week={latest?.week.globalWeek ?? null} canEdit={isAdminRole(ctx.role) || (ctx.role === 'leader' && ctx.houseId === link.houseId)} />
 
                         <Section eyebrow={t('Үйдүн адамдары')}>
                             {podium.length === 3 && (
@@ -397,6 +411,8 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                                 </div>
                             </Section>
                         )}
+                        {/* One way into every conversation: the house's, the jamaat's, groups, letters. */}
+                        <div className="mt-12"><ChatEntry self={link} to={adminView ? `#/house/chat/${link.houseId}` : '#/chat'} /></div>
                     </>
                 )}
                 {data && !team && <p className="py-10 text-center" style={{ color: 'var(--text-muted)' }}>{t('Азырынча үйүңүздүн жыйынтыгы жок.')}</p>}
