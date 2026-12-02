@@ -6,7 +6,8 @@ import { formatHijri, isRamadan, toHijri } from '../utils/hijri';
 import { Sheet } from './ui';
 import { loadCity, saveCity } from '../utils/city';
 import { useNow } from '../hooks/useNow';
-import { CityPicker } from './CityPicker';
+import { CitySheet } from './CitySheet';
+import { ChevronDown, MapPin } from 'lucide-react';
 import { t } from '../i18n';
 
 
@@ -37,12 +38,14 @@ export const PrayerTimetable: React.FC<{ onCityChange?: (c: City) => void; arc?:
         return { d, t: prayerTimes(city, d), h: toHijri(d) };
     }), [city, now]);
     const pick = (c: City) => { setCity(c); saveCity(c); onCityChange?.(c); };
+    const [choosing, setChoosing] = useState(false);
 
     return (
             <div className="space-y-8">
                 <div className="text-center">
                     <div className="eyebrow">{hijri ? formatHijri(hijri) : ''}</div>
-                    <CityPicker city={city} onPick={pick} />
+                    <button type="button" className="city-pick-now" onClick={() => setChoosing(true)}><MapPin className="w-4 h-4" strokeWidth={1.5} /><span className="font-display">{city.name}</span><ChevronDown className="w-4 h-4" /></button>
+                    {choosing && <CitySheet onClose={() => setChoosing(false)} onCityChange={pick} />}
                 </div>
 
                 {ramadan && (
@@ -84,10 +87,9 @@ export const PrayerTimetable: React.FC<{ onCityChange?: (c: City) => void; arc?:
                         })}
                     </ol>
                 )}
-                {/* Тахажжуд beside the obligatory times, the way Sunrise is: muted, approximate. */}
+                {/* Тахажжуд beside the obligatory times, the way Sunrise is: muted. */}
                 <div className="tahajjud-row">
                     <span className="font-display text-[1.35rem]" style={{ color: tahajjud.running ? 'var(--gold)' : 'var(--text-muted)' }}>{t('Тахажжуд')}</span>
-                    <span className="text-[0.75rem] italic" style={{ color: 'var(--text-muted)' }}>{t('болжолдуу')}</span>
                     <span className="leader" />
                     <span className="font-display text-[1.35rem] tabular whitespace-nowrap" style={{ color: tahajjud.running ? 'var(--gold)' : 'var(--text-secondary)' }}>{clock(tahajjud.from, city.tz)} – {clock(tahajjud.to, city.tz)}</span>
                 </div>

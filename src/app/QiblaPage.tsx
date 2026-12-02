@@ -68,7 +68,8 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
 
     return (
         <AppFrame page="qibla" title={t('Кыбла')} kicker={place.label} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[30rem] mx-auto text-center">
+            <div className="qibla-page">
+                <div className="qibla-left">
                 <div className={`qibla ${facing ? 'is-facing' : ''}`} aria-label={t('Кыбла: түндүктөн {0}°', Math.round(bearing))}>
                     <svg viewBox="-120 -120 240 240" className="qibla-dial" style={{ transform: `rotate(${dial}deg)` }} aria-hidden="true">
                         <circle r="112" className="qibla-ring" />
@@ -101,6 +102,8 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     {heading !== null && <span className="qibla-top" aria-hidden="true" />}
                 </div>
 
+                </div>
+                <div className="qibla-right">
                 <p className="qibla-say">
                     {facing ? t('Сиз Кыблага карап турасыз.') : heading !== null ? t('Телефонду Кааба белгиси жогору келгенче буруңуз.') : t('Кааба белгиси Кыбланы көрсөтөт.')}
                 </p>
@@ -124,6 +127,7 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     <li>{t('Кааба белгиси жогору келгенче айланыңыз. Келгенде телефон дирилдейт.')}</li>
                     <li>{t('Темирден, магниттен жана унаадан алысыраак туруңуз.')}</li>
                 </ol>
+                </div>
             </div>
         </AppFrame>
     );

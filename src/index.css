@@ -3738,3 +3738,73 @@ img, svg { -webkit-user-drag: none; }
 .fs.is-done h2 { margin-top: .7rem; font-size: 1.6rem; color: var(--text-primary); }
 .fs.is-done p { margin-top: .3rem; font-size: .9rem; color: var(--text-muted); }
 .fs.is-done button { margin-top: .8rem; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+
+/* Qibla: the two figures side by side; on a laptop, the compass left and the reading right. */
+.qibla-page { max-width: 30rem; margin: 0 auto; text-align: center; }
+.qibla-figs { grid-template-columns: 1fr 1fr !important; max-width: 22rem; margin-left: auto; margin-right: auto; }
+.qibla-figs dd small { font-size: .9rem; color: var(--text-muted); margin-left: .2rem; }
+.qibla-figs dd { white-space: nowrap; }
+@media (min-width: 1024px) {
+    .qibla-page { max-width: 60rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4rem; text-align: left; padding-top: 2.5rem; }
+    .qibla-left .qibla { width: 26rem; margin: 0 auto; }
+    .qibla-right { padding-left: 3rem; border-left: 1px solid var(--gold-dim); }
+    .qibla-right .qibla-say { text-align: left; font-size: 1.5rem; }
+    .qibla-right .qibla-figs { margin-left: 0; text-align: center; }
+    .qibla-right .qibla-start, .qibla-right .qibla-locate { margin-left: 0; }
+    .qibla-right .qibla-steps { margin-left: 0; margin-right: 0; max-width: none; }
+}
+
+/* ── Voluntary prayers: the night-and-morning band ─────────────────────── */
+.vol { margin-top: 3rem; }
+.vol-band { position: relative; height: 5.6rem; margin: 2rem .2rem 0; }
+.vol-sky { position: absolute; left: 0; right: 0; top: 1.6rem; height: 10px; background: linear-gradient(90deg, #2c3352 0%, #2c3352 calc(var(--f) - 3%), #c98f6b var(--f), #e7c98d var(--r), color-mix(in oklab, var(--gold) 45%, #f4e3b5) 100%); }
+.dark .vol-sky { background: linear-gradient(90deg, #3b4470 0%, #3b4470 calc(var(--f) - 3%), #b0664e var(--f), #c9a961 var(--r), #8c7646 100%); }
+.vol-seg { position: absolute; top: 1.25rem; height: 17px; border: 1px solid var(--gold); background: color-mix(in oklab, var(--gold) 30%, transparent); }
+.vol-seg b { position: absolute; bottom: calc(100% + .25rem); left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-display); font-weight: 400; font-size: .8rem; color: var(--gold); }
+.vol-seg[data-k="tahajjud"] { background: color-mix(in oklab, #c9d2f0 30%, transparent); }
+.vol-tick { position: absolute; top: 2.6rem; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.vol-tick::before { content: ''; width: 1px; height: .5rem; background: var(--border-strong); margin-bottom: .2rem; }
+.vol-tick small { font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+.vol-tick em { font-style: normal; font-family: var(--font-display); font-size: .85rem; color: var(--text-secondary); }
+.vol-tick:first-of-type { transform: none; align-items: flex-start; }
+.vol-tick:last-of-type { transform: translateX(-100%); align-items: flex-end; }
+.vol-now { position: absolute; top: .9rem; height: 1.6rem; width: 2px; margin-left: -1px; background: var(--danger); }
+.vol-now::before { content: ''; position: absolute; top: -4px; left: -3px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--danger); }
+.vol-list { margin-top: 1.4rem; border-top: 1px solid var(--gold-dim); }
+.vol-item { display: flex; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+.vol-item[data-state="now"] { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 9%, transparent), transparent 75%); }
+.vol-ic { position: relative; isolation: isolate; flex-shrink: 0; width: 2.6rem; height: 2.6rem; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); margin-left: .2rem; }
+.vol-ic::before { content: ''; position: absolute; inset: 15%; z-index: -1; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
+.vol-item[data-state="now"] .vol-ic::before { background: var(--gold-soft); border-color: var(--gold); }
+.vol-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.vol-name { font-size: 1.4rem; line-height: 1.1; color: var(--text-primary); }
+.vol-time { font-size: 1.3rem; color: var(--gold); white-space: nowrap; }
+.vol-state { margin-top: .15rem; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.vol-item[data-state="now"] .vol-state { color: var(--gold); }
+.vol-item[data-state="past"] .vol-name, .vol-item[data-state="past"] .vol-time { opacity: .6; }
+.vol-item p { margin-top: .4rem; font-size: .86rem; line-height: 1.55; color: var(--text-muted); }
+/* the city sheet */
+.cs-now { font-size: .85rem; color: var(--text-muted); }
+.cs-search { display: flex; align-items: center; gap: .6rem; margin-top: .8rem; padding: .4rem 0; border-bottom: 1px solid var(--border-strong); color: var(--text-muted); }
+.cs-search:focus-within { border-bottom-color: var(--gold); }
+.cs-search input { flex: 1; background: transparent; border: 0; outline: none; font-size: 1.02rem; color: var(--text-primary); }
+.cs-here { width: 100%; display: flex; align-items: center; gap: .8rem; margin-top: 1rem; padding: .8rem 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); color: var(--gold); }
+.cs-here b { display: block; font-weight: 500; color: var(--text-primary); }
+.cs-here small { display: block; font-size: .74rem; color: var(--text-muted); }
+.cs-group { margin-top: 1.3rem; }
+.cs-group .eyebrow { color: var(--gold); margin-bottom: .3rem; }
+.cs-row { width: 100%; display: flex; align-items: center; gap: .8rem; padding: .7rem 0; border-bottom: 1px solid var(--border); text-align: left; }
+.cs-row:hover .cs-name { color: var(--gold); }
+.cs-gem { width: .95rem; height: .95rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1px solid var(--gold-dim); color: var(--gold-ink); }
+.cs-gem > svg { transform: rotate(-45deg); }
+.cs-row[data-on] .cs-gem { background: var(--gold); border-color: var(--gold); }
+.cs-name { flex: 1; min-width: 0; font-size: 1.2rem; color: var(--text-primary); }
+.cs-row[data-on] .cs-name { color: var(--gold); }
+.cs-times { font-size: .86rem; color: var(--text-secondary); white-space: nowrap; }
+.cs-times small { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin-left: .4rem; }
+.cs-more { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 1.4rem; padding: .9rem 0; border-top: 1px solid var(--gold-dim); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.vol-seg[data-k="ishraq"] b { bottom: auto; top: calc(100% + 2.4rem); }
+.vol-seg[data-k="ishraq"] b::before { content: '↑ '; }
+.vol-band { height: 7rem; }
+.vol-tick.is-first { transform: none; align-items: flex-start; }
+.vol-tick.is-last { transform: translateX(-100%); align-items: flex-end; }

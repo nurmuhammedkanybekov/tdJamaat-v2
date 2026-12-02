@@ -37,7 +37,7 @@ import { useWeekTotals } from './useWeekTotals';
 import { NewsTeaser } from './Community';
 import { DayCalendar } from './DayCalendar';
 
-const PrayerSheet = lazy(withReload(() => import('../components/PrayerSheet').then(m => ({ default: m.PrayerSheet }))));
+const CitySheet = lazy(withReload(() => import('../components/CitySheet').then(m => ({ default: m.CitySheet }))));
 
 const KY_DAYS = ['Жекшемби', 'Дүйшөмбү', 'Шейшемби', 'Шаршемби', 'Бейшемби', 'Жума', 'Ишемби'];
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -381,7 +381,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </nav>
                 )}
             </div>
-            {sheet && <Suspense fallback={null}><PrayerSheet onClose={() => setSheet(false)} onCityChange={c => setCity(c)} /></Suspense>}
+            {sheet && <Suspense fallback={null}><CitySheet onClose={() => setSheet(false)} onCityChange={c => setCity(c)} onTimetable={() => { setSheet(false); go('#/namaz'); }} /></Suspense>}
         </AppFrame>
     );
 };
