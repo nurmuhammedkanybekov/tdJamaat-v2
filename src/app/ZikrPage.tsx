@@ -17,6 +17,7 @@ import { MyWeek } from './MyWeek';
 import { CountFixer } from './CountFixer';
 import { useSelf } from './self';
 import { useWeekTotals } from './useWeekTotals';
+import { toLatin } from './tasbihat/lang';
 
 /** Why it is said — one tap away, so the counting screen stays calm. */
 const Virtue: React.FC<{ zikr: Zikr }> = ({ zikr }) => {
@@ -193,11 +194,13 @@ const BeadRow: React.FC<{ z: Zikr; store: ZikrStore; onFav?: () => void }> = ({ 
     );
 };
 
-/** Add an own zikr: how it is read and its English are required. */
+/** Add an own zikr: only how it is read is needed (as the person reads it);
+ *  in English the site shows it in Latin letters by itself. Only this person
+ *  sees it (it is kept in their own store). */
 const NewZikr: React.FC<{ onAdd: (c: { reading: string; english: string; meaning?: string; arabic?: string; target: number }) => void }> = ({ onAdd }) => {
     const [open, setOpen] = useState(false);
     const [f, setF] = useState({ reading: '', english: '', meaning: '', arabic: '', target: 33 });
-    const ok = f.reading.trim().length > 1 && f.english.trim().length > 1;
+    const ok = f.reading.trim().length > 1;
     if (!open) return <button onClick={() => setOpen(true)} className="z-new"><Plus className="w-4 h-4" />{t('Жаңы зикир кошуу')}</button>;
     const field = (k: 'reading' | 'english' | 'meaning' | 'arabic', label: string, hint: string, req = false, rtl = false) => (
         <label className="block mt-4">
@@ -207,14 +210,13 @@ const NewZikr: React.FC<{ onAdd: (c: { reading: string; english: string; meaning
         </label>
     );
     return (
-        <form className="z-form" onSubmit={e => { e.preventDefault(); if (!ok) return; onAdd({ ...f }); setF({ reading: '', english: '', meaning: '', arabic: '', target: 33 }); setOpen(false); }}>
+        <form className="z-form" onSubmit={e => { e.preventDefault(); if (!ok) return; onAdd({ ...f, english: f.english.trim() || toLatin(f.reading.trim()) }); setF({ reading: '', english: '', meaning: '', arabic: '', target: 33 }); setOpen(false); }}>
             <div className="flex items-center justify-between">
                 <span className="font-display text-[1.3rem]" style={{ color: 'var(--text-primary)' }}>{t('Жаңы зикир')}</span>
                 <button type="button" onClick={() => setOpen(false)} aria-label={t('Жабуу')} className="w-9 h-9 inline-flex items-center justify-center" style={{ color: 'var(--text-muted)' }}><X className="w-4 h-4" /></button>
             </div>
-            {field('reading', t('Кантип окулат'), t('кириллица менен'), true)}
-            {field('english', t('Англисче'), 'in English', true)}
-            {field('meaning', t('Мааниси (кыргызча)'), '')}
+            {field('reading', t('Кантип окулат'), t('мис. Субханаллахи ва бихамдихи'), true)}
+            {field('meaning', t('Мааниси (каалоо боюнча)'), '')}
             {field('arabic', t('Арабча (каалоо боюнча)'), '', false, true)}
             <div className="flex items-end justify-between gap-4 mt-5">
                 <label className="flex items-center gap-2 text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{t('Максат')}
@@ -222,7 +224,7 @@ const NewZikr: React.FC<{ onAdd: (c: { reading: string; english: string; meaning
                 </label>
                 <button type="submit" disabled={!ok} className="btn btn-primary"><Check className="w-4 h-4" />{t('Кошуу')}</button>
             </div>
-            <p className="mt-3 text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('Англисчеси сайт англисче ачылганда көрүнөт. Арабча текстти өзүңүз текшерип жазыңыз.')}</p>
+            <p className="mt-3 text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('Бул зикирди сиз гана көрөсүз. Арабча текстти өзүңүз текшерип жазыңыз.')}</p>
         </form>
     );
 };
@@ -238,75 +240,88 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
     const name = (id: string) => every.find(z => z.id === id)?.reading ?? id;
     const total = rows.reduce((n, r) => n + r.target, 0), done = rows.reduce((n, r) => n + Math.min(r.done, r.target), 0);
     const left = rows[0]?.daysLeft ?? 7 - ((new Date().getDay() + 3) % 7);
+    const todayLeft = rows.reduce((n, r) => n + r.todayPace, 0);
     const takeJamaat = () => jamaat && update(s => setPlan(setPlan(s, 'salawat', jamaat.salawat), 'istighfar', jamaat.zikr));
     const offerJamaat = jamaat && (jamaat.salawat > 0 || jamaat.zikr > 0) && ((store.weekPlan?.salawat ?? 0) !== jamaat.salawat || (store.weekPlan?.istighfar ?? 0) !== jamaat.zikr);
-    // No plan yet: one quiet line that offers to make one.
+    // The week, Thursday to Wednesday: did each day carry its share of the plan?
+    const now = new Date();
+    const back = (now.getDay() + 3) % 7;
+    const share = total / 7;
+    const week = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + i);
+        const n = rows.reduce((m, r) => m + (store.days[dayKey(d)]?.[r.id] ?? 0), 0);
+        return { d, n, state: i > back ? 'ahead' : n >= share * 0.95 && n > 0 ? 'met' : n > 0 ? 'part' : i < back ? 'miss' : 'today' };
+    });
+    const WD = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
+    const step = (z: Zikr, by: number) => update(s => setPlan(s, z.id, Math.max(0, (s.weekPlan?.[z.id] ?? 0) + by)));
+    // No plan yet: an invitation, with the jamaat's own numbers one tap away.
     if (!rows.length && !editing) return (
-        <section className="zplan-empty">
-            <div className="min-w-0">
-                <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Зикир планым')}</div>
-                <div className="text-[0.88rem] mt-0.5" style={{ color: 'var(--text-muted)' }}>{t('Апталык сан коюңуз, сайт аны күндөргө бөлүп берет.')}</div>
-                {offerJamaat && <button className="zplan-empty-j" onClick={takeJamaat}>{t('Жамааттагы планымды кошуу: салават {0}, истигфар {1}', jamaat!.salawat, jamaat!.zikr)}</button>}
+        <section className="zp zp-empty">
+            <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Зикир планым')}</div>
+            <h2 className="font-display">{t('Аптаңызга тасбих тагыңыз')}</h2>
+            <p>{t('Ар бир зикир үчүн апталык сан коюңуз. Сайт аны күндөргө бөлүп, бүгүн канча калганын айтып турат.')}</p>
+            <div className="zp-acts">
+                <button type="button" className="zp-go" onClick={() => setEditing(true)}>{t('План түзүү')}<ChevronRight className="w-4 h-4" /></button>
+                {offerJamaat && <button type="button" className="zp-quiet" onClick={takeJamaat}>{t('Жамааттагы планымды алуу: салават {0}, истигфар {1}', jamaat!.salawat, jamaat!.zikr)}</button>}
             </div>
-            <button className="zplan-empty-go" onClick={() => setEditing(true)}>{t('План түзүү')}<ChevronRight className="w-4 h-4" /></button>
         </section>
     );
     return (
-        <section className="zplan">
-            <div className="zplan-head">
-                <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Бул аптанын планы')}</div>
-                <h2 className="font-display">{t('Зикир планым')}</h2>
-                <div className="zplan-sub">{rows.length ? t('Бейшембиден шаршембиге чейин · {0} күн калды', left) : t('Ар бир зикир үчүн апталык сан коюңуз. Сайт аны күндөргө бөлүп, бүгүн канча айтуу керектигин көрсөтөт.')}</div>
-            </div>
+        <section className="zp">
+            <header className="zp-head">
+                <div className="min-w-0">
+                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Бул аптанын планы')}</div>
+                    <h2 className="font-display">{t('Зикир планым')}</h2>
+                </div>
+                {rows.length > 0 && <div className="zp-total"><b className="font-display tabular">{done}</b><small className="tabular">/ {total}</small></div>}
+            </header>
 
-            {rows.length > 0 && !editing && (
-                <>
-                    <div className="zplan-total">
-                        <span className="font-display tabular">{done}</span><small> / {total}</small>
-                        <i aria-hidden="true"><b style={{ width: `${Math.min(100, (done / Math.max(1, total)) * 100)}%` }} /></i>
-                    </div>
-                    <ul className="zplan-rows">
-                        {rows.map(r => {
-                            const met = r.done >= r.target;
-                            return (
-                                <li key={r.id}>
-                                    <button onClick={() => go(`#/zikr/${r.id}`)} className="zplan-row" data-met={met || undefined}>
-                                        <span className="zplan-name font-display">{name(r.id)}</span>
-                                        <span className="zplan-n tabular">{r.done}<small> / {r.target}</small></span>
-                                        <span className="zplan-line" aria-hidden="true"><i style={{ width: `${Math.min(100, (r.done / r.target) * 100)}%` }} /></span>
-                                        <span className="zplan-today">{met ? t('Аптанын планы аткарылды') : r.todayPace > 0 ? t('Бүгүн дагы {0}', r.todayPace) : t('Бүгүнкү үлүшү аткарылды')}</span>
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </>
-            )}
+            {rows.length > 0 && !editing && (<>
+                {/* The week as seven diamonds. */}
+                <ol className="zp-week" aria-label={t('Бул апта')}>
+                    {week.map((w, i) => <li key={i} data-state={w.state}><i /><small>{WD[w.d.getDay()]}</small></li>)}
+                </ol>
+                <p className="zp-say">{todayLeft > 0 ? t('Бүгүн дагы {0} айтсаңыз, план өз убагында бүтөт · {1} күн калды', todayLeft, left) : done >= total ? t('Аптанын планы толук аткарылды. Машаллах!') : t('Бүгүнкү үлүшү аткарылды · {0} күн калды', left)}</p>
+                <ul className="zp-rows">
+                    {rows.map(r => {
+                        const met = r.done >= r.target;
+                        const beads = Math.min(10, Math.floor((r.done / r.target) * 10));
+                        return (
+                            <li key={r.id}>
+                                <button onClick={() => go(`#/zikr/${r.id}`)} className="zp-row" data-met={met || undefined}>
+                                    <span className="zp-name font-display">{name(r.id)}</span>
+                                    <span className="zp-n tabular">{r.done}<small> / {r.target}</small></span>
+                                    <span className="zp-beads" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} data-on={i < beads || undefined} />)}<b /></span>
+                                    <span className="zp-today">{met ? t('аткарылды') : r.todayPace > 0 ? t('бүгүн дагы {0}', r.todayPace) : t('бүгүнкү үлүшү бар')}</span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </>)}
 
             {editing && (
-                <ul className="zplan-edit">
+                <ul className="zp-edit">
                     {every.map(z => {
                         const v = store.weekPlan?.[z.id] ?? 0;
                         return (
-                            <li key={z.id}>
-                                <span className="zplan-name font-display">{z.reading}</span>
-                                <span className="zplan-step">
-                                    <select value={PRESETS.includes(v) || v === 0 ? v : 'x'} onChange={e => { if (e.target.value !== 'x') update(s => setPlan(s, z.id, Number(e.target.value))); }} aria-label={t('{0}: апталык сан', z.reading)}>
-                                        <option value={0}>{t('планда жок')}</option>
-                                        {PRESETS.map(n => <option key={n} value={n}>{n}</option>)}
-                                        {v && !PRESETS.includes(v) ? <option value="x">{v}</option> : null}
-                                    </select>
-                                    <input type="number" inputMode="numeric" min={0} value={v || ''} placeholder="0" onChange={e => update(s => setPlan(s, z.id, Number(e.target.value)))} aria-label={t('{0}: апталык сан', z.reading)} className="tabular" />
+                            <li key={z.id} data-on={v > 0 || undefined}>
+                                <span className="zp-name font-display">{z.reading}</span>
+                                <span className="zp-step">
+                                    <button type="button" onClick={() => step(z, -100)} aria-label="−100" disabled={v === 0}><Minus className="w-3.5 h-3.5" /></button>
+                                    <input type="number" inputMode="numeric" min={0} value={v || ''} placeholder="0" onChange={e => update(s => setPlan(s, z.id, Number(e.target.value)))} aria-label={t('{0}: апталык сан', z.reading)} className="tabular font-display" />
+                                    <button type="button" onClick={() => step(z, 100)} aria-label="+100"><Plus className="w-3.5 h-3.5" /></button>
                                 </span>
+                                <span className="zp-presets">{PRESETS.map(n => <button key={n} type="button" data-on={v === n || undefined} onClick={() => update(s => setPlan(s, z.id, v === n ? 0 : n))}>{n}</button>)}</span>
                             </li>
                         );
                     })}
                 </ul>
             )}
 
-            <div className="cal-kinds zplan-acts">
-                <button onClick={() => setEditing(v => !v)} data-on={editing || undefined}>{editing ? t('Даяр') : rows.length ? t('Планды өзгөртүү') : t('План түзүү')}</button>
-                {offerJamaat && <button onClick={takeJamaat}>{t('Жамааттагы планымды кошуу: салават {0}, истигфар {1}', jamaat!.salawat, jamaat!.zikr)}</button>}
+            <div className="zp-acts">
+                <button type="button" className="zp-go" onClick={() => setEditing(v => !v)}>{editing ? t('Даяр') : t('Планды өзгөртүү')}{!editing && <ChevronRight className="w-4 h-4" />}</button>
+                {offerJamaat && <button type="button" className="zp-quiet" onClick={takeJamaat}>{t('Жамааттагы планымды алуу: салават {0}, истигфар {1}', jamaat!.salawat, jamaat!.zikr)}</button>}
             </div>
         </section>
     );

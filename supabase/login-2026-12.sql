@@ -85,6 +85,16 @@ begin
 end;
 $$;
 
+-- 3. A personal account may be a Google one or an email one: both keep their
+--    own store (zikr, Quran, calendar…) and may delete themselves. Only that
+--    person can read their store (and the admin through the database).
+create or replace function is_personal_google() returns boolean
+language sql stable as $$
+  select auth.uid() is not null
+     and coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = ''
+     and auth.jwt() -> 'app_metadata' ->> 'provider' in ('google', 'email');
+$$;
+
 -- Check: who has which role, and whether the password login can find them.
 select email, raw_app_meta_data ->> 'role' as role, email_confirmed_at is not null as confirmed,
        encrypted_password is not null and encrypted_password <> '' as has_password

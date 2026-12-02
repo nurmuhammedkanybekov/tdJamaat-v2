@@ -3829,3 +3829,67 @@ img, svg { -webkit-user-drag: none; }
 .q-juz > i[data-l="4"] { background: var(--gold); border-color: var(--gold); }
 .q-juz > i[data-here] { outline: 1px solid var(--gold); outline-offset: 2px; }
 @media (max-width: 400px) { .q-juz { grid-template-columns: repeat(10, 8px); gap: 5px 5px; } .q-juz > i { width: 7px; height: 7px; } }
+
+/* ── Dhikr plan: the week as a string of beads ─────────────────────────── */
+.zp { position: relative; margin-bottom: 1.8rem; padding: 1.3rem 0 1.1rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.zp::before { content: ''; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; transform: rotate(45deg); background: var(--page-plane); border: 1px solid var(--gold); }
+.zp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.zp-head h2, .zp-empty h2 { font-size: 1.6rem; line-height: 1.1; margin-top: .15rem; color: var(--text-primary); }
+.zp-total b { font-weight: 400; font-size: 2.4rem; line-height: 1; color: var(--gold); }
+.zp-total small { font-size: .9rem; color: var(--text-muted); margin-left: .2rem; }
+.zp-empty p { margin-top: .4rem; font-size: .9rem; color: var(--text-muted); }
+.zp-week { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 1.1rem; }
+.zp-week > li { position: relative; display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.zp-week > li + li::before { content: ''; position: absolute; top: 6px; right: calc(50% + 9px); width: calc(100% - 18px); height: 1px; background: var(--border-strong); }
+.zp-week i { width: 12px; height: 12px; transform: rotate(45deg); border: 1px solid var(--gold-dim); background: var(--page-plane); }
+.zp-week [data-state="met"] i { background: var(--gold); border-color: var(--gold); }
+.zp-week [data-state="part"] i { background: linear-gradient(135deg, var(--gold) 50%, var(--page-plane) 50%); border-color: var(--gold); }
+.zp-week [data-state="miss"] i { border-color: var(--border-strong); }
+.zp-week [data-state="today"] i { border-color: var(--gold); box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px var(--gold-dim); }
+.zp-week [data-state="ahead"] i { border-style: dashed; border-color: var(--border-strong); }
+.zp-week small { font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.zp-say { margin-top: .9rem; font-size: .88rem; font-style: italic; color: var(--text-secondary); text-align: center; }
+.zp-rows { margin-top: .9rem; border-top: 1px solid var(--border); }
+.zp-row { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; align-items: baseline; padding: .8rem 0; border-bottom: 1px solid var(--border); text-align: left; }
+.zp-row:hover .zp-name { color: var(--gold); }
+.zp-name { font-size: 1.15rem; line-height: 1.2; color: var(--text-primary); min-width: 0; }
+.zp-n { font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); }
+.zp-n small { font-size: .8rem; color: var(--text-muted); }
+.zp-row[data-met] .zp-n { color: var(--gold); }
+.zp-beads { position: relative; display: flex; align-items: center; gap: 0; }
+.zp-beads::before { content: ''; position: absolute; left: 0; right: 14px; top: 50%; height: 1px; background: var(--gold-dim); }
+.zp-beads > i { position: relative; flex: 1; display: flex; justify-content: center; }
+.zp-beads > i::after { content: ''; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold-dim); background: var(--page-plane); transition: background .3s; }
+.zp-beads > i[data-on]::after { background: var(--gold); border-color: var(--gold); box-shadow: inset -2px -2px 0 color-mix(in oklab, #000 18%, transparent); }
+.zp-beads > b { width: 14px; height: 14px; margin-left: 2px; transform: rotate(45deg); border: 1px solid var(--gold); }
+.zp-row[data-met] .zp-beads > b { background: var(--gold); }
+.zp-today { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.zp-row[data-met] .zp-today { color: var(--success); }
+.zp-edit { margin-top: 1rem; border-top: 1px solid var(--border); }
+.zp-edit > li { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--border); }
+.zp-edit > li:not([data-on]) .zp-name { color: var(--text-muted); }
+.zp-step { display: inline-flex; align-items: center; border-bottom: 1px solid var(--gold-dim); }
+.zp-step button { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); }
+.zp-step button:disabled { color: var(--border-strong); }
+.zp-step input { width: 4.2rem; text-align: center; background: transparent; border: 0; outline: none; font-size: 1.25rem; color: var(--text-primary); -moz-appearance: textfield; }
+.zp-step input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.zp-presets { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .2rem 0; }
+.zp-presets button { position: relative; padding: .2rem .6rem .45rem; font-size: .78rem; color: var(--text-muted); }
+.zp-presets button + button::before { content: ''; position: absolute; left: -2px; top: 50%; margin-top: -4px; width: 3px; height: 3px; transform: rotate(45deg); background: var(--gold-dim); }
+.zp-presets button[data-on] { color: var(--gold); }
+.zp-presets button[data-on]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 5px; height: 5px; margin-left: -2.5px; transform: rotate(45deg); background: var(--gold); }
+.zp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin-top: 1rem; }
+.zp-go { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--gold-dim); padding-bottom: .2rem; }
+.zp-quiet { font-size: .82rem; font-style: italic; color: var(--text-muted); text-align: left; }
+.zp-quiet:hover { color: var(--gold); }
+
+/* Quran home, minimal: two quiet columns, a number and a line each. */
+.q-min { align-items: flex-start !important; text-align: left !important; gap: .3rem !important; padding: 1.1rem 1rem 1rem !important; background: transparent !important; }
+.q-min:first-child { padding-left: 0 !important; }
+.q-min .eyebrow { color: var(--gold); }
+.q-min-n { font-size: 1.9rem; line-height: 1.05; color: var(--text-primary); }
+.q-min-n small { font-family: var(--font-sans); font-size: .8rem; color: var(--text-muted); }
+.q-min-s { font-size: .78rem; color: var(--text-muted); }
+.q-min:hover .q-min-s { color: var(--gold); }
+.q-min-line { display: block; width: 100%; height: 1px; margin-top: .5rem; background: var(--border); }
+.q-min-line > i { display: block; height: 1px; background: var(--gold); }
