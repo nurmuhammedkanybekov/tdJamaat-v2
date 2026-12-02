@@ -4,7 +4,7 @@
 // a captain or the admin, how the houses stand.
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
 import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar } from 'lucide-react';
-import { Crown, Horn, Medallion, OrnamentDivider } from '../components/Ornament';
+import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
@@ -223,6 +223,57 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
     );
 };
 
+/* ── The close of the day: three gates ─────────────────────────────────── */
+// Three engraved arches side by side, each a door with its own medallion and
+// a line that is alive: my page (my initial, my house), the jamaat (where my
+// house stands this week), the chats (how many messages wait).
+const Arch: React.FC = () => (
+    <svg className="dg-arch" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+        <path className="dg-fill" d="M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140Z" />
+        <path className="dg-out" d="M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140" vectorEffect="non-scaling-stroke" />
+        <path className="dg-in" d="M10 140V60C10 36 29 21 50 12C71 21 90 36 90 60V140" vectorEffect="non-scaling-stroke" />
+    </svg>
+);
+
+const DayGates: React.FC<{ name: string | null; houseName: string | null; chatNew: number; mine: boolean; foot: string }> = ({ name, houseName, chatNew, mine, foot }) => {
+    const { data, houseId } = useContext(AppContext);
+    const week = data?.weeks[data.weeks.length - 1];
+    const place = useMemo(() => {
+        if (!week || !houseId) return 0;
+        const r = week.teams.filter(tm => tm.submitted).map(tm => ({ id: tm.id, v: calculateHouseRating(tm) })).sort((a, b) => b.v - a.v);
+        return r.findIndex(x => x.id === houseId) + 1;
+    }, [week, houseId]);
+    const initial = (name ?? '').trim().charAt(0).toUpperCase();
+    return (
+        <nav className="dg" aria-label={t('Бөлүмдөр')}>
+            <span className="dg-crown" aria-hidden="true"><i /><Horn size={26} strokeWidth={3.2} /><i /></span>
+            <div className="dg-row">
+                {(mine || name) && (
+                    <button type="button" className="dg-gate" onClick={() => go('#/house/me')}>
+                        <Arch />
+                        <span className="dg-med"><b className="font-display">{initial || '·'}</b></span>
+                        <b className="dg-name font-display"><span className="db-long">{t('Менин барагым')}</span><span className="db-short">{t('Барагым')}</span></b>
+                        <small>{houseName ?? name}</small>
+                    </button>
+                )}
+                <button type="button" className="dg-gate" onClick={() => go('#/jamaat')}>
+                    <Arch />
+                    <span className="dg-med"><Mark size={22} /></span>
+                    <b className="dg-name font-display">{t('Жамаат')}</b>
+                    <small className="tabular">{place ? t('{0}-орун', place) : t('үйлөрдүн жарышы')}</small>
+                </button>
+                <button type="button" className="dg-gate" onClick={() => go('#/chat')} data-new={chatNew > 0 || undefined}>
+                    <Arch />
+                    <span className="dg-med">{chatNew > 0 ? <b className="font-display tabular">{chatNew > 99 ? '99+' : chatNew}</b> : <Check className="w-4 h-4" strokeWidth={1.6} />}</span>
+                    <b className="dg-name font-display">{t('Чаттар')}</b>
+                    <small className="tabular">{chatNew > 0 ? t('{0} жаңы', chatNew) : t('баары окулган')}</small>
+                </button>
+            </div>
+            <p className="dg-foot"><i />{foot}<i /></p>
+        </nav>
+    );
+};
+
 export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const now = useNow(30_000);
     const [city, setCity] = useState<City>(loadCity);
@@ -373,14 +424,9 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 )}
 
                 {/* The page closes with the places one goes from here, in one line. */}
-                {(linked || signedIn) && <OrnamentDivider className="mt-12" />}
+                
                 {(linked || signedIn) && (
-                    <nav className="day-band" aria-label={t('Бөлүмдөр')}>
-                        {linked && <><button onClick={() => go('#/house/me')}><b className="font-display"><span className="db-long">{t('Менин барагым')}</span><span className="db-short">{t('Барагым')}</span></b><small>{linked.houseName}</small></button><i className="db-sep" aria-hidden="true" /></>}
-                        <button onClick={() => go('#/jamaat')}><b className="font-display">{t('Жамаат')}</b><small>{t('үйлөрдүн жарышы')}</small></button>
-                        <i className="db-sep" aria-hidden="true" />
-                        <button onClick={() => go('#/chat')} data-new={chatNew > 0 || undefined}><b className="font-display">{t('Чаттар')}</b><small className="tabular">{chatNew > 0 ? t('{0} жаңы', chatNew) : t('баары окулган')}</small></button>
-                    </nav>
+                    <DayGates name={linked?.name ?? self?.name ?? null} houseName={linked?.houseName ?? self?.houseName ?? null} chatNew={chatNew} mine={!!linked} foot={`${hijri ? formatHijri(hijri) : ''}${hijri ? ' · ' : ''}${city.name}`} />
                 )}
             </div>
             {sheet && <Suspense fallback={null}><CitySheet onClose={() => setSheet(false)} onCityChange={c => setCity(c)} onTimetable={() => { setSheet(false); go('#/namaz'); }} /></Suspense>}

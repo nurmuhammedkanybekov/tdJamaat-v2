@@ -4453,22 +4453,7 @@ img, svg { -webkit-user-drag: none; }
 @media (max-width: 480px) { .wk7-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wk7-fig:nth-child(3)::before { display: none; } .wk7-fig:nth-child(n+3) { border-top: 1px solid var(--border); } }
 
 /* ── The end of My Day: one engraved band, three words, a line of news under each ── */
-.day-band { display: flex; align-items: stretch; justify-content: center; margin-top: 1.2rem; padding: 1rem 0; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
-.day-band > button { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .3rem .4rem; text-align: center; }
-.day-band > button + button::before { content: ''; position: absolute; left: -3.5px; top: 50%; width: 7px; height: 7px; transform: translateY(-50%) rotate(45deg); background: var(--gold); }
-.day-band b { font-weight: 400; font-size: clamp(1.05rem, 4.2vw, 1.35rem); line-height: 1.15; color: var(--text-primary); transition: color .2s; }
-.day-band small { font-size: .7rem; letter-spacing: .06em; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.day-band > button:hover b { color: var(--gold); }
-.day-band > button[data-new] small { color: var(--gold); }
-.day-band > button[data-new] b::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: .35rem; vertical-align: .35em; transform: rotate(45deg); background: var(--gold); }
-.day-band > button + button::before { top: 1.05rem; transform: rotate(45deg); }
-.day-band > button { justify-content: flex-start; }
-@media (max-width: 480px) { .day-band b { font-size: 1.05rem; white-space: nowrap; } .day-band small { font-size: .64rem; } }
-.day-band > button + button::before { display: none; }
-.day-band { align-items: flex-start; }
-.db-sep { flex-shrink: 0; align-self: flex-start; width: 7px; height: 7px; margin-top: .95rem; transform: rotate(45deg); background: var(--gold); }
 .db-short { display: none; }
-@media (max-width: 480px) { .day-band b { white-space: normal; } .db-long { display: none; } .db-short { display: inline; } }
 
 /* ── The week on a phone: seven ruled days ─────────────────────────────── */
 .wl { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--gold-dim); }
@@ -4499,3 +4484,40 @@ img, svg { -webkit-user-drag: none; }
 .wl-plus:hover { opacity: 1; }
 .wl-add input { font-size: .92rem; }
 @media (hover: hover) { .wk-plus { opacity: 0; } .wk-cell:hover .wk-plus, .wk-plus:focus-visible { opacity: .9; } }
+
+/* ── My Day closes with three gates ────────────────────────────────────── */
+.dg { position: relative; margin-top: 2.8rem; }
+.dg-row { border-bottom: 1px solid var(--gold); }
+.dg-foot { display: flex; align-items: center; justify-content: center; gap: .7rem; margin-top: .9rem; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
+.dg-foot i { display: block; width: 5px; height: 5px; transform: rotate(45deg); background: var(--gold-dim); }
+.dg-crown { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-bottom: 1rem; color: var(--gold); }
+.dg-crown i { display: block; width: 3.5rem; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); }
+.dg-crown i:last-child { background: linear-gradient(270deg, transparent, var(--gold-dim)); }
+.dg-row { display: flex; justify-content: center; gap: clamp(.6rem, 3vw, 1.6rem); }
+.dg-gate { position: relative; flex: 1 1 0; max-width: 13.5rem; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 2.1rem .6rem 1.2rem; text-align: center; isolation: isolate; }
+.dg-arch { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; }
+.dg-arch path { fill: none; }
+.dg-arch .dg-fill { fill: color-mix(in oklab, var(--gold) 3%, transparent); transition: fill .25s; }
+.dg-arch .dg-out { stroke: var(--gold-dim); stroke-width: 1; transition: stroke .25s; }
+.dg-arch .dg-in { stroke: var(--gold-dim); stroke-width: 1; stroke-dasharray: 1 4; opacity: .7; }
+.dg-gate::before { content: ''; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); background: var(--gold); }
+.dg-gate:hover .dg-out, .dg-gate:focus-visible .dg-out { stroke: var(--gold); }
+.dg-gate:hover .dg-fill { fill: color-mix(in oklab, var(--gold) 9%, transparent); }
+.dg-med { width: 2.7rem; height: 2.7rem; display: flex; align-items: center; justify-content: center; position: relative; color: var(--gold); }
+.dg-med::before { content: ''; position: absolute; inset: 0; transform: rotate(45deg) scale(.86); border: 1px solid var(--gold); background: var(--page-plane); z-index: -1; transition: background .25s; }
+.dg-med b { font-weight: 400; font-size: 1.25rem; line-height: 1; color: var(--gold); }
+.dg-gate[data-new] .dg-med::before { background: var(--gold); }
+.dg-gate[data-new] .dg-med b { color: var(--gold-ink); font-size: 1.05rem; }
+.dg-gate:hover .dg-med::before { box-shadow: 0 0 0 4px var(--page-plane), 0 0 0 5px var(--gold-dim); }
+.dg-name { margin-top: 1.1rem; font-weight: 400; font-size: clamp(1.02rem, 4vw, 1.3rem); line-height: 1.15; color: var(--text-primary); transition: color .2s; }
+.dg-gate:hover .dg-name { color: var(--gold); }
+.dg-gate small { margin-top: .4rem; max-width: 100%; font-size: .68rem; line-height: 1.35; letter-spacing: .06em; color: var(--text-muted); overflow-wrap: anywhere; }
+.dg-gate[data-new] small { color: var(--gold); }
+.db-short { display: none; }
+@media (max-width: 480px) { .db-long { display: none; } .db-short { display: inline; } .dg-gate { padding-top: 1.8rem; } }
+.wk7-days li { display: flex; flex-direction: column; align-items: center; gap: .45rem; }
+.wk7-days small { font-size: .52rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.wk7-days [data-today] small { color: var(--gold); }
+.wk7-bar { display: block; width: min(6.5rem, 80%); height: 1px; margin-top: .55rem; background: var(--border-strong); }
+.wk7-bar i { display: block; height: 100%; background: var(--gold); box-shadow: 0 0 0 .5px var(--gold); }
+.wk7-bar[data-met] { background: var(--gold); }

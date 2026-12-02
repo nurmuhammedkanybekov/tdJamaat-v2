@@ -86,7 +86,7 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
         <div className="wk7">
             {/* The week itself: seven diamonds, the days gone in gold, today ringed. */}
             <ol className="wk7-days" aria-label={t('{0}-күн / 7', dayNo)}>
-                {days.map((_d, i) => <li key={i} data-past={i < dayNo - 1 || undefined} data-today={i === dayNo - 1 || undefined}><i /></li>)}
+                {days.map((d, i) => <li key={i} data-past={i < dayNo - 1 || undefined} data-today={i === dayNo - 1 || undefined}><i /><small>{[t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')][d.getDay()]}</small></li>)}
             </ol>
             <div className="wk7-figs">
                 {rows.map(r => {
@@ -94,7 +94,9 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
                     return (
                         <button key={r.key} type="button" className="wk7-fig" onClick={() => go(r.to)}>
                             <b className="font-display tabular" data-zero={r.total === 0 || undefined}>{r.total.toLocaleString()}</b>
-                            <span className="wk7-name">{r.name}{r.plan > 0 && <em className="tabular"> / {r.plan.toLocaleString()}</em>}</span>
+                            <span className="wk7-name">{r.name}{r.plan > 0 && <em className="tabular"> / {r.plan.toLocaleString()}{r.total >= r.plan && ' ✓'}</em>}</span>
+                            {/* how far toward the week's plan, as one gold hairline */}
+                            {r.plan > 0 && <span className="wk7-bar" data-met={r.total >= r.plan || undefined} aria-hidden="true"><i style={{ width: `${Math.min(100, (r.total / r.plan) * 100)}%` }} /></span>}
                             {/* the seven days under the number, as fine strokes */}
                             <span className="wk7-spark" aria-hidden="true">{r.days.map((v, i) => <i key={i} data-future={i >= dayNo || undefined} style={{ height: `${v ? 25 + (v / max) * 75 : 0}%` }} />)}</span>
                         </button>
