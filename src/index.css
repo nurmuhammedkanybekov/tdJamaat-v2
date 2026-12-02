@@ -4338,12 +4338,12 @@ img, svg { -webkit-user-drag: none; }
 .tj-rule dd span { display: block; margin-top: .15rem; font-size: .85rem; color: var(--text-muted); line-height: 1.5; }
 @media (max-width: 420px) { .tj-rule { grid-template-columns: 1fr; gap: .2rem; } }
 /* Google's own sign-in button, as Google asks it to look */
-.gsi-btn { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; height: 3rem; padding: 0 1rem; border-radius: 4px; background: #fff; color: #1f1f1f; border: 1px solid #747775; font-family: Roboto, "Segoe UI", Arial, sans-serif; font-size: .95rem; font-weight: 500; letter-spacing: .01em; transition: background .15s, box-shadow .15s; }
-.gsi-btn:hover { background: #f8f9fa; box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15); }
+/* Google sign-in: the same shape as the gold button under it, drawn in line
+   (a gold hairline on the page's own paper), with Google's own four-colour G. */
+.gsi-btn { width: 100%; min-height: 3rem; justify-content: center; gap: .8rem; border: 1px solid var(--gold); background: var(--surface); color: var(--text-primary); }
+.gsi-btn:hover { background: color-mix(in oklab, var(--gold) 8%, var(--surface)); color: var(--text-primary); }
 .gsi-btn:disabled { opacity: .6; }
-.gsi-logo { width: 20px; height: 20px; flex-shrink: 0; }
-.dark .gsi-btn { background: #131314; color: #e3e3e3; border-color: #8e918f; }
-.dark .gsi-btn:hover { background: #1f1f20; }
+.gsi-logo { width: 18px; height: 18px; flex-shrink: 0; }
 
 
 @media (max-width: 560px) { .doors { grid-template-columns: 1fr; } .doors > button { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: .8rem; padding: .85rem 0; } .doors > button + button { border-left: 0; border-top: 1px solid var(--border); padding-left: 0; } .doors i { margin: 0; } .doors small { flex-basis: 100%; padding-left: 3.2rem; margin-top: -.3rem; } }
