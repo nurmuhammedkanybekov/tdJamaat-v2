@@ -4250,3 +4250,8 @@ img, svg { -webkit-user-drag: none; }
 .chat-photo-big img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .chat-photo-big button { position: absolute; top: max(1rem, env(safe-area-inset-top)); right: 1rem; color: #fff; }
 .cl-filters > button { flex-shrink: 0; white-space: nowrap; } .cl-filters > button[role="tab"] { padding: .35rem .55rem; letter-spacing: .1em; }
+.oz2-quiet { font-size: clamp(1.15rem, 4.5vw, 1.45rem); line-height: 1.25; margin-top: .25rem; color: var(--text-primary); }
+.oz2-why { display: block; font-size: .78rem; font-style: italic; color: var(--gold); margin-top: .15rem; }
+.oz2-q.is-quiet { font-style: italic; color: var(--text-muted); font-size: .95rem; }
+.oz2-btns button.is-undo, .fx-day .is-undo { color: var(--danger); opacity: .8; }
+.oz2-moon circle { fill: #e9dcb6; }

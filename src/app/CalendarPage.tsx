@@ -302,7 +302,8 @@ export const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Dat
             <span className="oz2-btns">
                 {fast.s === 'plan' && !future && <button type="button" className="is-main" onClick={() => set(fast.k, 'kept')}>{t('Кармадым')}</button>}
                 {fast.s === 'plan' && !future && <button type="button" onClick={() => set(fast.k, 'broken')}>{t('Бузулду')}</button>}
-                <button type="button" onClick={() => set(fast.k, fast.s === 'plan' ? 'off' : future ? 'off' : 'plan')}>{fast.s === 'plan' ? t('Алып салуу') : t('Өзгөртүү')}</button>
+                {fast.s !== 'plan' && !future && <button type="button" onClick={() => set(fast.k, 'plan')}>{t('Өзгөртүү')}</button>}
+                <button type="button" className="is-undo" onClick={() => set(fast.k, 'off')}>{fast.s === 'plan' ? t('Жокко чыгаруу') : t('Белгини алуу')}</button>
             </span>
         </div>
     );
@@ -376,6 +377,7 @@ export const FastRecord: React.FC<{ store: CalendarStore; today: Date }> = ({ st
     const pct = ledger.owed ? Math.min(100, Math.round((ledger.madeUp / ledger.owed) * 100)) : 0;
     return (
         <div className="mt-12">
+            {kept.length > 0 && <>
             <div className="eyebrow text-center mb-3" style={{ color: 'var(--gold)' }}>{t('Орозо эсеби')}</div>
             <dl className="acct-held">
                 <div><dt>{t('{0}-жылы', year)}</dt><dd className="tabular">{kept.length}</dd></div>
@@ -383,14 +385,16 @@ export const FastRecord: React.FC<{ store: CalendarStore; today: Date }> = ({ st
                 <div><dt>{t('Нафил')}</dt><dd className="tabular">{byKind('nafl')}</dd></div>
                 <div><dt>{t('Каза')}</dt><dd className="tabular">{byKind('qaza')}</dd></div>
             </dl>
+            </>}
 
             <div className="cal-qaza mt-10">
                 <div className="font-display text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>{t('Каза орозолор')}</div>
-                <div className="cal-qaza-sum">
+                {ledger.owed > 0 ? <div className="cal-qaza-sum">
                     <div><b className="font-display tabular">{ledger.left}</b><span>{t('калды')}</span></div>
                     <div><b className="font-display tabular">{ledger.madeUp}</b><span>{t('өтөлдү')}</span></div>
                 </div>
-                <div className="cal-qaza-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>
+                : <p className="text-[0.9rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Каза карызыңыз жок. Мурунку жылдардан калса, төмөндө жазыңыз.')}</p>}
+                {ledger.owed > 0 && <div className="cal-qaza-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>}
                 <div className="cal-qaza-earlier">
                     <div className="min-w-0 text-left">
                         <div className="text-[0.95rem]" style={{ color: 'var(--text-primary)' }}>{t('Мурунку жылдардан')}</div>
@@ -469,12 +473,12 @@ export const RamadanView: React.FC<{ store: CalendarStore; today: Date; onOpen: 
                         {daysBetween(today, ramadan[0]) > 0 ? t('Рамазанга {0} күн калды.', daysBetween(today, ramadan[0])) : t('Кармалды: {0} / {1}. Күндү басып белгилеңиз.', ramKept, ramadan.length)}
                     </p>
                 </div>
-            <dl className="acct-held mt-8">
+            {(ramKept + count('excused') + count('broken') + ledger.left) > 0 && <dl className="acct-held mt-8">
                 <div><dt>{t('Кармалды')}</dt><dd className="tabular">{ramKept}</dd></div>
                 <div><dt>{t('Себептүү')}</dt><dd className="tabular">{count('excused')}</dd></div>
                 <div><dt>{t('Бузулду')}</dt><dd className="tabular">{count('broken')}</dd></div>
                 <div><dt>{t('Калган каза')}</dt><dd className="tabular">{ledger.left}</dd></div>
-            </dl>
+            </dl>}
             <p className="text-[0.85rem] italic mt-4 text-center" style={{ color: 'var(--text-muted)' }}>{t('Кармалбаган, себептүү же бузулган Рамазан күндөрү каза орозо болуп эсептелет («Орозо» бөлүмүндө).')}</p>
         </div>
     );

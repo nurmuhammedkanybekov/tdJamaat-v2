@@ -76,7 +76,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                         <b>{KIND[fast.k]()}</b>
                         <small>{fast.s === 'kept' ? t('кармалды. Аллах кабыл кылсын') : t('ифтар {0}', clock(times.maghrib, loadCity().tz))}</small>
                     </button>
-                    {fast.s === 'plan' && <button type="button" className="tp-fast-no" onClick={() => save(s => setFast(s, day, fast.k, 'missed'))}>{t('Кармаган жокмун')}</button>}
+                    {fast.s === 'plan' && <button type="button" className="tp-fast-no" onClick={() => save(s => setFast(s, day, fast.k, fast.k === 'ramadan' ? 'missed' : 'off'))}>{fast.k === 'ramadan' ? t('Кармаган жокмун') : t('Жокко чыгаруу')}</button>}
                 </div>
             )}
             {fast && (fast.s === 'missed' || fast.s === 'broken' || fast.s === 'excused') && (
