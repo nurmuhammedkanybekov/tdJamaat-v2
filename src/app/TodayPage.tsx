@@ -3,7 +3,7 @@
 // where you stopped in the Quran, today's zikr, your jamaat week — and, for
 // a captain or the admin, how the houses stand.
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, Clock3, Compass, MapPin, MessageCircle, MoonStar, UserRound, Users } from 'lucide-react';
+import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar } from 'lucide-react';
 import { Crown, Horn, Medallion, OrnamentDivider } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
@@ -375,10 +375,11 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 {/* The page closes with the places one goes from here, in one line. */}
                 {(linked || signedIn) && <OrnamentDivider className="mt-12" />}
                 {(linked || signedIn) && (
-                    <nav className="doors" aria-label={t('Бөлүмдөр')}>
-                        {linked && <button onClick={() => go('#/house/me')}><i><UserRound className="w-5 h-5" strokeWidth={1.4} /></i><b className="font-display">{t('Менин барагым')}</b><small>{t('Жыйынтыгым, пландарым, аккаунт')}</small></button>}
-                        <button onClick={() => go('#/jamaat')}><i><Users className="w-5 h-5" strokeWidth={1.4} /></i><b className="font-display">{t('Жамаат')}</b><small>{t('Бирге эмне кылдык, үйлөрдүн жарышы')}</small></button>
-                        <button onClick={() => go('#/chat')} data-new={chatNew > 0 || undefined}><i><MessageCircle className="w-5 h-5" strokeWidth={1.4} />{chatNew > 0 && <em className="tabular">{chatNew > 99 ? '99+' : chatNew}</em>}</i><b className="font-display">{t('Чаттар')}</b><small>{chatNew > 0 ? t('{0} жаңы билдирүү', chatNew) : t('Үй, жамаат, топтор, жеке каттар')}</small></button>
+                    <nav className="day-band" aria-label={t('Бөлүмдөр')}>
+                        {linked && <><button onClick={() => go('#/house/me')}><b className="font-display"><span className="db-long">{t('Менин барагым')}</span><span className="db-short">{t('Барагым')}</span></b><small>{linked.houseName}</small></button><i className="db-sep" aria-hidden="true" /></>}
+                        <button onClick={() => go('#/jamaat')}><b className="font-display">{t('Жамаат')}</b><small>{t('үйлөрдүн жарышы')}</small></button>
+                        <i className="db-sep" aria-hidden="true" />
+                        <button onClick={() => go('#/chat')} data-new={chatNew > 0 || undefined}><b className="font-display">{t('Чаттар')}</b><small className="tabular">{chatNew > 0 ? t('{0} жаңы', chatNew) : t('баары окулган')}</small></button>
                     </nav>
                 )}
             </div>

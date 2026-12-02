@@ -4345,45 +4345,7 @@ img, svg { -webkit-user-drag: none; }
 .dark .gsi-btn { background: #131314; color: #e3e3e3; border-color: #8e918f; }
 .dark .gsi-btn:hover { background: #1f1f20; }
 
-/* ── My week: four lines, the seven days as small columns ──────────────── */
-.wkc { --cols: 7.2rem repeat(7, minmax(0, 1fr)) 5.6rem; }
-.wkc-days { display: grid; grid-template-columns: var(--cols); gap: .3rem; padding-bottom: .4rem; border-bottom: 1px solid var(--gold); }
-.wkc-days small { text-align: center; font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
-.wkc-days small[data-today] { color: var(--gold); }
-.wkc-row { width: 100%; display: grid; grid-template-columns: var(--cols); gap: .3rem; align-items: end; padding: .75rem 0; border-bottom: 1px solid var(--border); text-align: left; }
-.wkc-row:hover .wkc-name b { color: var(--gold); }
-.wkc-name { align-self: center; display: flex; flex-direction: column; min-width: 0; }
-.wkc-name b { font-family: var(--font-display); font-weight: 400; font-size: 1.12rem; line-height: 1.15; color: var(--text-primary); }
-.wkc-name small { font-size: .58rem; letter-spacing: .14em; color: var(--text-muted); }
-.wkc-cell { position: relative; height: 2.1rem; display: flex; align-items: flex-end; justify-content: center; }
-.wkc-cell::before { content: ''; position: absolute; left: 50%; bottom: 0; width: 5px; height: 5px; transform: translate(-50%, 50%) rotate(45deg); border: 1px solid var(--border-strong); background: var(--page-plane); }
-.wkc-cell em { width: 4px; background: var(--gold); display: block; margin-bottom: 4px; }
-.wkc-cell[data-today]::before { border-color: var(--gold); }
-.wkc-cell[data-future] { opacity: .35; }
-.wkc-n { align-self: center; display: flex; flex-direction: column; align-items: flex-end; }
-.wkc-n b { font-weight: 400; font-size: 1.55rem; line-height: 1; color: var(--text-primary); }
-.wkc-n b[data-zero] { color: var(--text-muted); }
-.wkc-n small { font-size: .7rem; color: var(--text-muted); margin-top: .1rem; }
-.wkc-bar { display: block; width: 100%; height: 2px; background: var(--border); margin-top: .3rem; }
-.wkc-bar i { display: block; height: 100%; background: var(--gold); }
-.wkc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-top: .7rem; font-size: .8rem; color: var(--text-muted); }
-.wkc-foot em { color: var(--gold); font-style: normal; }
-.wkc-acts { display: flex; align-items: center; gap: 1.2rem; }
-.wkc-acts > button:first-child { display: inline-flex; align-items: center; gap: .4rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
-@media (max-width: 420px) { .wkc { --cols: 5.4rem repeat(7, minmax(0, 1fr)) 4.4rem; } .wkc-name b { font-size: 1rem; } .wkc-n b { font-size: 1.3rem; } }
-/* My Day ends with three doors: my page, the jamaat, the chats */
-.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin-top: 1.4rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--border); }
-.doors > button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; padding: 1.1rem .9rem 1.1rem 0; text-align: left; }
-.doors > button + button { border-left: 1px solid var(--border); padding-left: 1rem; }
-.doors i { position: relative; display: inline-flex; width: 2.4rem; height: 2.4rem; align-items: center; justify-content: center; color: var(--gold); margin-bottom: .35rem; }
-.doors i::before { content: ''; position: absolute; inset: .35rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); transition: background .2s; }
-.doors i > svg { position: relative; }
-.doors i em { position: absolute; top: -.2rem; right: -.6rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; border-radius: 999px; font-style: normal; font-size: .65rem; display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: var(--page-plane); }
-.doors b { font-weight: 400; font-size: 1.2rem; color: var(--text-primary); }
-.doors small { font-size: .78rem; line-height: 1.35; color: var(--text-muted); }
-.doors > button:hover b { color: var(--gold); }
-.doors > button:hover i::before { background: var(--gold-soft); }
-.doors > button[data-new] small { color: var(--gold); }
+
 @media (max-width: 560px) { .doors { grid-template-columns: 1fr; } .doors > button { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: .8rem; padding: .85rem 0; } .doors > button + button { border-left: 0; border-top: 1px solid var(--border); padding-left: 0; } .doors i { margin: 0; } .doors small { flex-basis: 100%; padding-left: 3.2rem; margin-top: -.3rem; } }
 
 /* ── Tasbihat: reading comfort ─────────────────────────────────────────── */
@@ -4465,3 +4427,45 @@ img, svg { -webkit-user-drag: none; }
 .chat-taphint { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; padding: .45rem .2rem; font-size: .78rem; color: var(--text-muted); border-top: 1px solid var(--gold-dim); }
 .chat-taphint svg { color: var(--gold); }
 .chat-taphint button { color: var(--text-muted); padding: .2rem; }
+
+/* ── My week: the four numbers, large, each with its seven days beneath ── */
+.wk7-days { display: flex; justify-content: center; gap: 1.1rem; margin: -.2rem 0 1.1rem; }
+.wk7-days i { display: block; width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
+.wk7-days [data-past] i { background: var(--gold); border-color: var(--gold); }
+.wk7-days [data-today] i { border-color: var(--gold); box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px var(--gold-dim); }
+.wk7-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--border); }
+.wk7-fig { position: relative; display: flex; flex-direction: column; align-items: center; padding: 1.2rem .3rem 1rem; text-align: center; }
+.wk7-fig + .wk7-fig::before { content: ''; position: absolute; left: 0; top: 1.2rem; bottom: 1.2rem; width: 1px; background: var(--border); }
+.wk7-fig b { font-weight: 400; font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1; color: var(--text-primary); }
+.wk7-fig b[data-zero] { color: var(--text-muted); }
+.wk7-fig:hover b { color: var(--gold); }
+.wk7-name { margin-top: .45rem; font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.wk7-name em { font-style: normal; letter-spacing: 0; color: var(--gold); }
+.wk7-spark { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 14px; margin-top: .6rem; }
+.wk7-spark i { display: block; width: 3px; min-height: 1px; background: var(--gold); opacity: .85; }
+.wk7-spark i[style*="height: 0%"] { height: 1px !important; background: var(--border-strong); }
+.wk7-spark i[data-future] { opacity: .25; }
+.wk7-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-top: .7rem; font-size: .8rem; color: var(--text-muted); }
+.wk7-foot em { font-style: normal; color: var(--gold); }
+.wk7-acts { display: flex; align-items: center; gap: 1.3rem; }
+.wk7-acts > button:first-child { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); }
+.wk7-acts > button:first-child:hover { color: var(--gold); }
+@media (max-width: 480px) { .wk7-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wk7-fig:nth-child(3)::before { display: none; } .wk7-fig:nth-child(n+3) { border-top: 1px solid var(--border); } }
+
+/* ── The end of My Day: one engraved band, three words, a line of news under each ── */
+.day-band { display: flex; align-items: stretch; justify-content: center; margin-top: 1.2rem; padding: 1rem 0; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+.day-band > button { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .3rem .4rem; text-align: center; }
+.day-band > button + button::before { content: ''; position: absolute; left: -3.5px; top: 50%; width: 7px; height: 7px; transform: translateY(-50%) rotate(45deg); background: var(--gold); }
+.day-band b { font-weight: 400; font-size: clamp(1.05rem, 4.2vw, 1.35rem); line-height: 1.15; color: var(--text-primary); transition: color .2s; }
+.day-band small { font-size: .7rem; letter-spacing: .06em; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.day-band > button:hover b { color: var(--gold); }
+.day-band > button[data-new] small { color: var(--gold); }
+.day-band > button[data-new] b::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: .35rem; vertical-align: .35em; transform: rotate(45deg); background: var(--gold); }
+.day-band > button + button::before { top: 1.05rem; transform: rotate(45deg); }
+.day-band > button { justify-content: flex-start; }
+@media (max-width: 480px) { .day-band b { font-size: 1.05rem; white-space: nowrap; } .day-band small { font-size: .64rem; } }
+.day-band > button + button::before { display: none; }
+.day-band { align-items: flex-start; }
+.db-sep { flex-shrink: 0; align-self: flex-start; width: 7px; height: 7px; margin-top: .95rem; transform: rotate(45deg); background: var(--gold); }
+.db-short { display: none; }
+@media (max-width: 480px) { .day-band b { white-space: normal; } .db-long { display: none; } .db-short { display: inline; } }

@@ -3,7 +3,6 @@
 // copy it into a message to the captain.
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { PenLine } from 'lucide-react';
 import { go } from './route';
 import { loadPractice, SALAWAT_IDS } from './practice';
 import { dayKey, loadZikr, saveZikr } from '../utils/zikr';
@@ -82,41 +81,30 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
         { key: 'tsp', code: 'ТСП', name: t('Тасбихат'), total: totals.tasbihat, plan: 35, days: per(k => (practice.tasbihat[k] ?? []).length), to: '#/tasbihat' },
         { key: 'kk', code: 'К-К', name: t('Куран, бет'), total: totals.pages, plan: 0, days: per(k => (practice.pages[k] ?? []).length), to: '#/quran' }
     ];
-    const WD = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
     const dayNo = Math.min(7, days.findIndex(d => dayKey(d) === todayKey) + 1 || 7);
     return (
-        <div className="wkc">
-            <div className="wkc-days" aria-hidden="true">
-                <span />
-                {days.map((d, i) => <small key={i} data-today={dayKey(d) === todayKey || undefined}>{WD[d.getDay()]}</small>)}
-                <span />
-            </div>
-            <ul>
+        <div className="wk7">
+            {/* The week itself: seven diamonds, the days gone in gold, today ringed. */}
+            <ol className="wk7-days" aria-label={t('{0}-күн / 7', dayNo)}>
+                {days.map((_d, i) => <li key={i} data-past={i < dayNo - 1 || undefined} data-today={i === dayNo - 1 || undefined}><i /></li>)}
+            </ol>
+            <div className="wk7-figs">
                 {rows.map(r => {
                     const max = Math.max(1, ...r.days);
-                    const pct = r.plan ? Math.min(1, r.total / r.plan) : 0;
                     return (
-                        <li key={r.key}>
-                            <button type="button" className="wkc-row" onClick={() => go(r.to)}>
-                                <span className="wkc-name"><b>{r.name}</b>{getLang() === 'ky' && <small>{r.code}</small>}</span>
-                                {r.days.map((v, i) => {
-                                    const future = dayKey(days[i]) > todayKey;
-                                    return <i key={i} className="wkc-cell" data-future={future || undefined} data-today={dayKey(days[i]) === todayKey || undefined} title={String(v)}><em style={{ height: `${v ? 18 + (v / max) * 82 : 0}%` }} /></i>;
-                                })}
-                                <span className="wkc-n">
-                                    <b className="font-display tabular" data-zero={r.total === 0 || undefined}>{r.total.toLocaleString()}</b>
-                                    {r.plan > 0 && <small className="tabular">/ {r.plan.toLocaleString()}</small>}
-                                    {r.plan > 0 && <span className="wkc-bar"><i style={{ width: `${pct * 100}%` }} /></span>}
-                                </span>
-                            </button>
-                        </li>
+                        <button key={r.key} type="button" className="wk7-fig" onClick={() => go(r.to)}>
+                            <b className="font-display tabular" data-zero={r.total === 0 || undefined}>{r.total.toLocaleString()}</b>
+                            <span className="wk7-name">{r.name}{r.plan > 0 && <em className="tabular"> / {r.plan.toLocaleString()}</em>}</span>
+                            {/* the seven days under the number, as fine strokes */}
+                            <span className="wk7-spark" aria-hidden="true">{r.days.map((v, i) => <i key={i} data-future={i >= dayNo || undefined} style={{ height: `${v ? 25 + (v / max) * 75 : 0}%` }} />)}</span>
+                        </button>
                     );
                 })}
-            </ul>
-            <div className="wkc-foot">
-                <span>{t('{0}-күн / 7 · бүгүн {1} зикир', dayNo, zikrToday)}{synced ? <><br /><em>{t('Капитаныңыз бул сандарды өзү көрөт.')}</em></> : null}</span>
-                <span className="wkc-acts">
-                    <button type="button" onClick={() => setFixing(true)}><PenLine className="w-3.5 h-3.5" />{t('Оңдоо')}</button>
+            </div>
+            <div className="wk7-foot">
+                <span>{synced ? <em>{t('Капитаныңыз бул сандарды өзү көрөт.')}</em> : t('Бүгүн {0} зикир', zikrToday)}</span>
+                <span className="wk7-acts">
+                    <button type="button" onClick={() => setFixing(true)}>{t('Оңдоо')}</button>
                     {!synced && <CopyWeek totals={totals} />}
                 </span>
             </div>
