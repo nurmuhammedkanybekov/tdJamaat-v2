@@ -10,6 +10,7 @@
 // Everything is saved at once, on this device and (with an account) to it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Planner } from './Planner';
+import { WeekPlanner } from './WeekPlanner';
 import { Check, ChevronLeft, ChevronRight, Minus, Moon, NotebookPen, Plus, Undo2 } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
@@ -95,6 +96,8 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
     });
     const [month, setMonth] = useState(() => new Date(picked.getFullYear(), picked.getMonth(), 1, 12));
     const [tab, setTab] = useState<Tab>('week');
+    const [view, setViewState] = useState<'month' | 'week'>(() => { try { return localStorage.getItem('tdjamaat-cal-view') === 'week' ? 'week' : 'month'; } catch { return 'month'; } });
+    const setView = (v: 'month' | 'week') => { setViewState(v); try { localStorage.setItem('tdjamaat-cal-view', v); } catch { /* not critical */ } };
     const off = store.offset;
     const leafRef = useRef<HTMLElement>(null);
 
@@ -152,12 +155,18 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
                     </section>
                 )}
 
-                <div className="cal-main">
+                {/* Two ways to look: the month with the day beside it, or the week as a planner. */}
+                <nav className="cal-kinds cal-view" role="tablist" aria-label={t('Көрүнүш')}>
+                    <button role="tab" aria-selected={view === 'month'} data-on={view === 'month' || undefined} onClick={() => setView('month')}>{t('Ай')}</button>
+                    <button role="tab" aria-selected={view === 'week'} data-on={view === 'week' || undefined} onClick={() => setView('week')}>{t('Апта')}</button>
+                </nav>
+                {view === 'week' && <WeekPlanner store={store} today={today} onOpen={d => { setView('month'); open(d); }} />}
+                {view === 'month' && <div className="cal-main">
                     <MonthGrid store={store} month={month} setMonth={setMonth} picked={picked} today={today} onPick={d => open(d, window.innerWidth < 1024)} />
                     <section ref={leafRef} className="cal-leaf" aria-live="polite">
                         <DayLeaf key={picked.toISOString()} store={store} day={picked} today={today} />
                     </section>
-                </div>
+                </div>}
 
                 <OrnamentDivider className="mt-20" />
 

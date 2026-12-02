@@ -2036,4 +2036,9 @@ export const EN: Record<string, string> = {
     "бет бүгүн": "pages today",
     "хатм {0}%": "khatm {0}%",
     "белгилөө": "mark",
+    "Көрүнүш": "View",
+    "Ай": "Month",
+    "орозо ✓": "fast ✓",
+    "орозо": "fast",
+    "Уячага басып иш кошуңуз. Компьютерде ишти башка күнгө же намазга сүйрөп жылдырсаңыз болот.": "Tap a cell to add a task. On a computer, drag a task to another day or prayer.",
 };
