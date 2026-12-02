@@ -3617,3 +3617,29 @@ img, svg { -webkit-user-drag: none; }
 /* The login card keeps its ornamented frame; the doors sit at its top. */
 .lg-card { margin-top: 2rem; }
 .lg-card .lg-doors { margin-top: .4rem; }
+
+/* Login card, dressed: hem, watermark, inner frame, crests on the doors. */
+.lg-card { overflow: hidden; isolation: isolate; padding-top: 2.6rem !important; }
+.lg-card::before { content: ''; position: absolute; inset: 14px; z-index: -1; border: 1px solid color-mix(in oklab, var(--gold) 22%, transparent); pointer-events: none; }
+.lg-hem { position: absolute; left: 34px; right: 34px; top: 16px; color: var(--gold); opacity: .55; height: 16px; }
+.lg-hem svg { display: block; }
+.lg-water { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: -2; color: var(--gold); opacity: .06; pointer-events: none; }
+.lg-water svg { animation: spin-slow 160s linear infinite; }
+.lg-sweep { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--gold) 14%, transparent) 50%, transparent 65%); transform: translateX(-100%); animation: lg-sweep 2.6s .5s ease-out 1 both; }
+@keyframes lg-sweep { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .lg-sweep, .lg-water svg { animation: none; } }
+.lg-doors { margin-top: .9rem; margin-bottom: 1.4rem; }
+.lg-doors > button { padding-bottom: 1.9rem; gap: .35rem; }
+.lg-doors > button::before, .lg-doors > button::after { display: none; }
+.lg-crest { display: inline-flex; color: var(--text-muted); opacity: .55; transition: color .3s, opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1); }
+.lg-doors > button[data-on] .lg-crest { color: var(--gold); opacity: 1; transform: scale(1.12); filter: drop-shadow(0 0 10px var(--gold-soft)); }
+.lg-horn { position: absolute; bottom: -.2rem; left: 50%; transform: translateX(-50%) scaleY(.85); color: var(--gold); opacity: 0; transition: opacity .3s, transform .4s; }
+.lg-doors > button[data-on] .lg-horn { opacity: 1; transform: translateX(-50%) scaleY(1); }
+.lg-doors > i { align-self: start; margin-top: 2.6rem; background: var(--page-plane); }
+.lg-google { position: relative; background: color-mix(in oklab, var(--surface) 60%, transparent); }
+.lg-g { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; transform: rotate(45deg); border: 1px solid var(--gold); margin-right: .2rem; }
+.lg-g > b { transform: rotate(-45deg); font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; color: var(--gold); }
+.lg-google:hover .lg-g { background: var(--gold); }
+.lg-google:hover .lg-g > b { color: var(--gold-ink); }
+.lg-field input { background: transparent; }
+.lg-card { padding-left: 1.9rem !important; padding-right: 1.9rem !important; padding-bottom: 2.6rem !important; }

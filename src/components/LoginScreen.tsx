@@ -4,9 +4,9 @@ import { fetchHouses } from '../services/dataService';
 import { sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { House } from '../types';
 import type { Theme } from '../theme';
-import { Corners, Crown, Mark, Medallion } from './Ornament';
+import { Corners, Crown, Horn, Mark, Medallion, Tunduk } from './Ornament';
 import { signInWithGoogle } from '../services/memberService';
-import { SkyLayer, StarField } from './motion';
+import { HornBand, SkyLayer, StarField } from './motion';
 import { skyAt } from '../utils/sky';
 import { loadCity } from '../utils/city';
 import { t } from '../i18n';
@@ -136,13 +136,21 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                     {/* One card, two doors: the personal one (anyone) and the jamaat's (captains, icl, admin). */}
                     <section className="relative mt-auto sm:mt-8 mb-0 card card-pad pb-10! login-card lg-card" style={{ boxShadow: 'var(--shadow-lift)' }}>
                         <Corners inset={6} size={22} />
+                        {/* An embroidered hem, a medallion watermark and a light that crosses once. */}
+                        <span className="lg-hem" aria-hidden="true"><HornBand /></span>
+                        <span className="lg-water" aria-hidden="true"><Medallion size={420} /></span>
+                        <span className="lg-sweep" aria-hidden="true" />
                         <div className="lg-doors" role="tablist" aria-label={t('Ким катары кирүү')}>
                             <button type="button" role="tab" aria-selected={mode === 'member'} data-on={mode === 'member' || undefined} onClick={() => switchMode('member')}>
+                                <span className="lg-crest"><Tunduk size={34} strokeWidth={2} /></span>
                                 <b className="font-display">{t('Жеке')}</b><small>{t('ар бир адам үчүн')}</small>
+                                <span className="lg-horn"><Horn size={30} strokeWidth={3.4} /></span>
                             </button>
                             <i aria-hidden="true" />
                             <button type="button" role="tab" aria-selected={mode === 'staff'} data-on={mode === 'staff' || undefined} onClick={() => switchMode('staff')}>
+                                <span className="lg-crest"><Mark size={34} /></span>
                                 <b className="font-display">{t('Жамаат')}</b><small>{t('капитан · icl · админ')}</small>
+                                <span className="lg-horn"><Horn size={30} strokeWidth={3.4} /></span>
                             </button>
                         </div>
 
@@ -150,7 +158,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                             <form onSubmit={personal} noValidate className="lg-form">
                                 {step !== 'forgot' && (<>
                                     <button type="button" onClick={() => { setLoading(true); signInWithGoogle().catch(err => { setLoading(false); setError(t('Кирүү мүмкүн болгон жок: {0}', err instanceof Error ? err.message : String(err))); }); }} disabled={loading} className="lg-google">
-                                        <span className="lg-g" aria-hidden="true">G</span>{t('Google менен кирүү')}
+                                        <span className="lg-g" aria-hidden="true"><b>G</b></span>{t('Google менен кирүү')}
                                     </button>
                                     <div className="lg-or" aria-hidden="true"><span>{t('же email менен')}</span></div>
                                 </>)}
