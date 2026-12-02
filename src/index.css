@@ -3931,3 +3931,45 @@ img, svg { -webkit-user-drag: none; }
 .wk-add input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--gold); outline: none; font-size: .82rem; color: var(--text-primary); padding: .2rem 0; }
 .wk-hint { margin-top: .8rem; font-size: .76rem; font-style: italic; color: var(--text-muted); text-align: center; }
 .wk-part, .wk-corner { position: sticky; left: 0; z-index: 2; background: var(--page-plane); padding-left: .2rem; box-shadow: 1px 0 0 var(--border); }
+
+/* ── Orozo: the fasting day as an arc ──────────────────────────────────── */
+.oz2 { position: relative; margin-top: .6rem; }
+.oz2-arc { display: block; width: 100%; max-width: 30rem; margin: 0 auto; overflow: visible; }
+.oz2-horizon { stroke: var(--border-strong); stroke-width: 1; }
+.oz2-path { fill: none; stroke: var(--border-strong); stroke-width: 1.4; stroke-dasharray: 2 4; }
+.oz2-done { fill: none; stroke: var(--gold); stroke-width: 2.6; stroke-linecap: round; }
+.oz2.is-fasting .oz2-path { stroke-dasharray: none; stroke: color-mix(in oklab, var(--gold) 35%, var(--border)); }
+.oz2-gem { fill: var(--page-plane); stroke: var(--gold); stroke-width: 1.2; }
+.oz2-sun circle { fill: #f2c25b; }
+.oz2-sun .halo { fill: color-mix(in oklab, #f2c25b 25%, transparent); }
+.oz2-moon circle { fill: #e9e2cc; }
+.oz2-moon .cut { fill: var(--page-plane); }
+.oz2-ends { display: flex; justify-content: space-between; max-width: 30rem; margin: -.3rem auto 0; }
+.oz2-ends span { display: flex; flex-direction: column; align-items: center; }
+.oz2-ends small { font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.oz2-ends b { font-weight: 400; font-size: 1.5rem; line-height: 1.1; color: var(--text-primary); }
+.oz2-mid { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); text-align: center; width: 70%; }
+.oz2-count { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.05; margin-top: .2rem; color: var(--text-primary); }
+.oz2-state { margin-top: .3rem; font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.oz2.is-fasting .oz2-state { color: var(--gold); }
+.oz2-today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1.2rem; margin-top: 1.6rem; padding: 1rem 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.oz2-q { font-size: 1.05rem; color: var(--text-secondary); }
+.oz2-q b { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; color: var(--text-primary); }
+.oz2-btns { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; }
+.oz2-btns button { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.oz2-btns button:hover { color: var(--gold); }
+.oz2-btns button.is-main { color: var(--gold); border-bottom: 1px solid var(--gold); padding-bottom: .15rem; }
+.oz2-ahead { margin-top: 1.8rem; }
+.oz2-h { display: flex; justify-content: space-between; align-items: baseline; }
+.oz2-h small { font-size: .72rem; color: var(--gold); }
+.oz2-ahead ol { display: grid; grid-template-columns: repeat(7, 1fr); gap: .8rem 0; margin-top: .9rem; }
+.oz2-ahead button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .2rem 0; }
+.oz2-ahead button small { font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.oz2-ahead button i { width: 1.05rem; height: 1.05rem; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1px solid var(--border-strong); color: var(--gold-ink); transition: background .15s, border-color .15s; }
+.oz2-ahead button i > svg { transform: rotate(-45deg); }
+.oz2-ahead button[data-sunnah] i { border-color: var(--gold); box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px var(--gold-soft); }
+.oz2-ahead button[data-on] i { background: var(--gold); border-color: var(--gold); }
+.oz2-ahead button em { font-style: normal; font-family: var(--font-display); font-size: .95rem; color: var(--text-secondary); }
+.oz2-ahead button[data-sunnah] em { color: var(--gold); }
+.oz2-ahead button:disabled { opacity: .3; }
+.oz2-note { margin-top: .7rem; font-size: .78rem; font-style: italic; color: var(--text-muted); text-align: center; }

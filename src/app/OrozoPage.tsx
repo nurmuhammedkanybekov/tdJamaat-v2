@@ -3,7 +3,7 @@
 // the sunnah days ahead, Ramadan. The marks live in the calendar's store
 // (src/app/fasting.ts), so the calendar and this page always agree.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Moon, Sunrise, Sunset, CalendarDays, Flame } from 'lucide-react';
+import { Check, Sunrise, Sunset, Flame } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
@@ -14,7 +14,7 @@ import { loadCity } from '../utils/city';
 import { clock, prayerTimes, untilText } from '../utils/prayer';
 import { hijriOf, noFast, shift, sunnahFast } from '../utils/islamicCalendar';
 import { dayKey } from '../utils/zikr';
-import { FastControl, FastPlanner, FastRecord, RamadanView } from './CalendarPage';
+import { FastRecord, RamadanView } from './CalendarPage';
 import { useNow } from '../hooks/useNow';
 
 const useStore = () => {
@@ -49,63 +49,103 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const times = prayerTimes(city, now);
     const tomorrow = prayerTimes(city, shift(now, 1));
     const fast = fastOn(store, today);
-    const fastingToday = !!fast && (fast.s === 'plan' || fast.s === 'kept');
     const inRamadan = h?.month === 9;
     // The moment that matters now: the end of suhoor (Fajr) or iftar (Maghrib).
     const beforeFajr = now < times.fajr, beforeMaghrib = now < times.maghrib;
     const target = beforeFajr ? { at: times.fajr, label: t('Сухурдун акыры'), icon: Sunrise }
         : beforeMaghrib ? { at: times.maghrib, label: t('Ифтарга чейин'), icon: Sunset }
             : { at: tomorrow.fajr, label: t('Эртеңки сухурдун акыры'), icon: Sunrise };
-    const span = beforeMaghrib && !beforeFajr ? times.maghrib.getTime() - times.fajr.getTime() : 0;
-    const part = span ? Math.min(1, Math.max(0, (now.getTime() - times.fajr.getTime()) / span)) : 0;
     const ledger = qazaLedger(store);
     const year = today.getFullYear();
     const keptYear = Object.entries(store.fasts).filter(([d, f]) => f.s === 'kept' && d.startsWith(String(year))).length;
     const streak = streakOf(store, today);
-    const tomorrowDay = shift(today, 1);
-    const tomorrowFast = fastOn(store, tomorrowDay);
-    const tomorrowSunnah = sunnahFast(tomorrowDay, hijriOf(tomorrowDay, store.offset));
+
+    const fastToday = fast?.s === 'plan' || fast?.s === 'kept';
+    const kindToday: 'ramadan' | 'sunnah' | 'nafl' = inRamadan ? 'ramadan' : sunnahFast(today, h) ? 'sunnah' : 'nafl';
+    const set = (k: 'ramadan' | 'sunnah' | 'nafl' | 'qaza', st: 'plan' | 'kept' | 'missed' | 'broken' | 'excused' | 'off', d: Date = today) => saveCalendar(setFast(loadCalendar(), d, k, st));
+    const KIND: Record<string, string> = { ramadan: t('Рамазан орозосу'), sunnah: t('Сүннөт орозо'), nafl: t('Нафил орозо'), qaza: t('Каза орозо') };
+    // The fasting day as an arc, Fajr to Maghrib; the sun on it; gold only while fasting.
+    const fajrT = times.fajr.getTime(), magT = times.maghrib.getTime();
+    const u = Math.min(1, Math.max(0, (now.getTime() - fajrT) / (magT - fajrT)));
+    const P = (v: number) => ({ x: 150 - 130 * Math.cos(Math.PI * v), y: 140 - 120 * Math.sin(Math.PI * v) });
+    const sun = P(u);
+    const during = now.getTime() >= fajrT && now.getTime() <= magT;
+    // The next two weeks: each day a diamond; the sunnah days marked; a tap intends it.
+    const ahead = Array.from({ length: 14 }, (_, i) => { const d = shift(today, i + 1); const hd = hijriOf(d, store.offset); return { d, hd, sunnah: sunnahFast(d, hd), f: fastOn(store, d), no: noFast(hd) }; });
+    const WD = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
     return (
         <AppFrame page="orozo" title={t('Орозо')} kicker={inRamadan && h ? t('Рамазан, {0}-күн', h.day) : t('Сухур, ифтар жана эсеп')} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[46rem] mx-auto pt-6">
-                {/* The day's two moments, and the countdown to the one ahead. */}
-                <section className={`oz-hero ${fastingToday || inRamadan ? 'is-fasting' : ''}`}>
-                    <div className="oz-ring" style={{ ['--p' as string]: `${part * 360}deg` }} aria-hidden="true"><i /></div>
-                    <div className="oz-hero-in">
+            <div className="max-w-[46rem] mx-auto pt-4">
+                <section className={`oz2 ${fastToday ? 'is-fasting' : ''}`}>
+                    <svg viewBox="0 0 300 160" className="oz2-arc" aria-hidden="true">
+                        <line x1="6" x2="294" y1="140" y2="140" className="oz2-horizon" />
+                        <path d="M20 140 A130 120 0 0 1 280 140" className="oz2-path" />
+                        {fastToday && during && <path d={`M20 140 A130 120 0 0 1 ${sun.x.toFixed(1)} ${sun.y.toFixed(1)}`} className="oz2-done" />}
+                        <rect x="15.5" y="135.5" width="9" height="9" transform="rotate(45 20 140)" className="oz2-gem" />
+                        <rect x="275.5" y="135.5" width="9" height="9" transform="rotate(45 280 140)" className="oz2-gem" />
+                        {during ? <g className="oz2-sun"><circle cx={sun.x} cy={sun.y} r="12" className="halo" /><circle cx={sun.x} cy={sun.y} r="6" /></g>
+                            : <g className="oz2-moon" transform="translate(150 70)"><circle r="9" /><circle r="8" cx="4.5" cy="-3.5" className="cut" /></g>}
+                    </svg>
+                    <div className="oz2-ends">
+                        <span><small>{t('Сухур')}</small><b className="font-display tabular">{clock(times.fajr, city.tz)}</b></span>
+                        <span><small>{t('Ифтар')}</small><b className="font-display tabular">{clock(times.maghrib, city.tz)}</b></span>
+                    </div>
+                    <div className="oz2-mid">
                         <div className="eyebrow" style={{ color: 'var(--gold)' }}><target.icon className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />{target.label}</div>
-                        <div className="oz-count font-display tabular">{untilText(target.at.getTime() - now.getTime())}</div>
-                        <div className="oz-at tabular">{clock(target.at, city.tz)}</div>
-                        {(fastingToday || inRamadan) && beforeMaghrib && !beforeFajr && <div className="oz-state">{t('Орозо кармап жатасыз. Аллах жеңил кылсын.')}</div>}
+                        <div className="oz2-count font-display tabular">{untilText(target.at.getTime() - now.getTime())}</div>
+                        <div className="oz2-state">{fastToday ? (fast!.s === 'kept' ? t('Бүгүнкү орозо кармалды. Аллах кабыл кылсын.') : during ? t('Орозо кармап жатасыз. Аллах жеңил кылсын.') : t('Бүгүн орозо кармоону ниет кылдыңыз.')) : noFast(h) ? t('Бүгүн орозо кармалбайт.') : t('Бүгүн орозо белгиленген жок.')}</div>
                     </div>
                 </section>
-                <div className="oz-times">
-                    <div><Sunrise className="w-4 h-4" /><span>{t('Сухур (багымдатка чейин)')}</span><b className="tabular">{clock(times.fajr, city.tz)}</b></div>
-                    <div><Sunset className="w-4 h-4" /><span>{t('Ифтар (шам)')}</span><b className="tabular">{clock(times.maghrib, city.tz)}</b></div>
-                    <div><Moon className="w-4 h-4" /><span>{t('Эртеңки сухур')}</span><b className="tabular">{clock(tomorrow.fajr, city.tz)}</b></div>
-                </div>
 
-                {/* Today's own fast, to mark. */}
-                {!noFast(h) && <div className="oz-today"><FastControl store={store} day={today} today={today} h={h} /></div>}
-
-                {/* Tomorrow: one tap to intend it. */}
-                {!tomorrowFast && !noFast(hijriOf(tomorrowDay, store.offset)) && (
-                    <button type="button" className="oz-tomorrow" onClick={() => saveCalendar(setFast(loadCalendar(), tomorrowDay, inRamadan ? 'ramadan' : tomorrowSunnah ? 'sunnah' : 'nafl', 'plan'))}>
-                        <CalendarDays className="w-4 h-4" />
-                        <span><b>{t('Эртең орозо кармайм')}</b>{tomorrowSunnah ? <small>{t('Эртең кармоо сүннөт: {0}', tomorrowSunnah)}</small> : <small>{t('ниетиңизди белгилеп коюңуз')}</small>}</span>
-                    </button>
+                {/* Today, said in one line, with what can be done about it now. */}
+                {!noFast(h) && (
+                    <section className="oz2-today">
+                        {!fast || fast.s === 'off' ? (<>
+                            <span className="oz2-q">{inRamadan ? t('Рамазандын {0}-күнү', h?.day ?? '') : t('Бүгүн орозо кармап жатасызбы?')}</span>
+                            <span className="oz2-btns">
+                                <button type="button" className="is-main" onClick={() => set(kindToday, 'plan')}>{t('Кармап жатам')}</button>
+                                {!inRamadan && ledger.left > 0 && <button type="button" onClick={() => set('qaza', 'plan')}>{t('Каза кармап жатам')}</button>}
+                                {inRamadan && <button type="button" onClick={() => set('ramadan', 'excused')}>{t('Себептүүмүн')}</button>}
+                            </span>
+                        </>) : fast.s === 'plan' ? (<>
+                            <span className="oz2-q"><b>{KIND[fast.k]}</b> · {t('ниет кылынды')}</span>
+                            <span className="oz2-btns">
+                                <button type="button" className="is-main" onClick={() => set(fast.k, 'kept')}>{t('Кармадым')}</button>
+                                <button type="button" onClick={() => set(fast.k, 'broken')}>{t('Бузулду')}</button>
+                                <button type="button" onClick={() => set(fast.k, fast.k === 'ramadan' ? 'missed' : 'off')}>{t('Кармаган жокмун')}</button>
+                            </span>
+                        </>) : (<>
+                            <span className="oz2-q"><b>{KIND[fast.k]}</b> · {fast.s === 'kept' ? t('кармалды') : fast.s === 'broken' ? t('бузулду') : fast.s === 'excused' ? t('себептүү') : t('кармаган жок')}</span>
+                            <span className="oz2-btns"><button type="button" onClick={() => set(fast.k, 'plan')}>{t('Өзгөртүү')}</button></span>
+                        </>)}
+                    </section>
                 )}
 
-                {/* The year in three numbers. */}
+                {/* Two weeks ahead: one tap to intend a fast; the sunnah days are marked. */}
+                <section className="oz2-ahead">
+                    <div className="oz2-h"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Алдыдагы эки апта')}</span><small>{t('◆ сүннөт күн')}</small></div>
+                    <ol>
+                        {ahead.map(x => {
+                            const on = x.f && x.f.s !== 'off';
+                            return (
+                                <li key={x.d.toISOString()}>
+                                    <button type="button" disabled={x.no} data-on={on || undefined} data-sunnah={x.sunnah ? '' : undefined} title={x.sunnah ?? ''}
+                                        onClick={() => set(on ? x.f!.k : inRamadan || x.hd?.month === 9 ? 'ramadan' : x.sunnah ? 'sunnah' : 'nafl', on ? 'off' : 'plan', x.d)}>
+                                        <small>{WD[x.d.getDay()]}</small><i>{on && <Check className="w-2.5 h-2.5" strokeWidth={3} />}</i><em className="tabular">{x.d.getDate()}</em>
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                    <p className="oz2-note">{ahead.filter(x => x.f && x.f.s !== 'off').length ? t('{0} күнгө ниет кылдыңыз. Ал күндөр «Менин күнүмдө» көрүнөт.', ahead.filter(x => x.f && x.f.s !== 'off').length) : t('Белгиленген күн «Менин күнүмдө» эскертилет.')}</p>
+                </section>
+
                 <div className="oz-stats">
                     <div><b className="font-display tabular">{keptYear}</b><span>{t('{0}-жылы кармалды', year)}</span></div>
                     <div><b className="font-display tabular">{streak}</b><span><Flame className="w-3.5 h-3.5 inline -mt-0.5" /> {t('катары менен')}</span></div>
                     <div><b className="font-display tabular" style={{ color: ledger.left ? 'var(--danger)' : 'var(--success)' }}>{ledger.left}</b><span>{t('каза калды')}</span></div>
                 </div>
-
-                <Section eyebrow={t('Алдыдагы сүннөт орозолор')}>
-                    <FastPlanner store={store} today={today} onOpen={openInCalendar} />
-                </Section>
                 {(inRamadan || Object.values(store.fasts).some(f => f.k === 'ramadan')) && (
                     <Section eyebrow={t('Рамазан')}>
                         <RamadanView store={store} today={today} onOpen={openInCalendar} />

@@ -95,6 +95,11 @@ language sql stable as $$
      and auth.jwt() -> 'app_metadata' ->> 'provider' in ('google', 'email');
 $$;
 
+-- 4. Room to grow: one person's calendar (with their notes) may take up to
+--    1 MB instead of 256 KB.
+alter table user_store drop constraint if exists user_store_value_check;
+alter table user_store add constraint user_store_value_check check (pg_column_size(value) <= 1048576);
+
 -- Check: who has which role, and whether the password login can find them.
 select email, raw_app_meta_data ->> 'role' as role, email_confirmed_at is not null as confirmed,
        encrypted_password is not null and encrypted_password <> '' as has_password
