@@ -4198,3 +4198,9 @@ img, svg { -webkit-user-drag: none; }
 .desk-lock { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; }
 .desk-lock-quiet { display: inline-flex; align-items: center; gap: .45rem; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
 .desk-lock-quiet:hover { color: var(--gold); }
+.roster-find { position: sticky; top: 0; z-index: 5; margin: 0 -1.25rem; padding: .7rem 1.25rem .3rem; background: var(--page-plane); border-bottom: 1px solid var(--border); }
+@media (min-width: 640px) { .roster-find { margin: 0 -1.75rem; padding-left: 1.75rem; padding-right: 1.75rem; } }
+.roster-search { display: flex; align-items: center; gap: .6rem; border-bottom: 1px solid var(--gold-dim); padding: .3rem 0; color: var(--gold); }
+.roster-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 1rem; color: var(--text-primary); padding: .3rem 0; }
+.roster-search button { color: var(--text-muted); }
+.roster-find .chip-row { margin-top: .4rem; }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRightLeft, CheckCircle2, History, Loader2, Plus, Save, UserMinus, UserPlus } from 'lucide-react';
+import { ArrowRightLeft, CheckCircle2, History, Loader2, Plus, Save, Search, UserMinus, UserPlus, X } from 'lucide-react';
 import type { DataFile, House, Member, Role } from '../types';
 import { rosterHistory } from '../utils/rosterHistory';
 import { addHouse, addMember, applyRosterChangeFrom, fetchHouses, fetchMembers, fetchSeasonSettings, renameSeason, startNewSeason, updateHouse, updateMember } from '../services/dataService';
@@ -142,6 +142,9 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
     // The week-range editor: which weeks, and which house/role they count under.
     const [fix, setFix] = useState<Record<string, { from?: number; to?: number; houseId?: string; role?: Role }>>({});
     const [openHistory, setOpenHistory] = useState<Record<string, boolean>>({});
+    // Finding someone in a long roster: by name, or one house at a time.
+    const [q, setQ] = useState('');
+    const [onlyHouse, setOnlyHouse] = useState<string | null>(null);
 
     const reload = async () => {
         const [h, m, st] = await Promise.all([fetchHouses(true), fetchMembers(true, true), fetchSeasonSettings()]);
@@ -321,7 +324,21 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
                 {t('Адамды башка үйгө которуу же ролун алмаштыруу үчүн аны тандап, кайсы аптадан баштап экенин көрсөтүп, «Сактоо» басыңыз. Мурунку апталары эски үйүндө калат. Кеткен адамды курамдан чыгарсаңыз, тарыхы өчпөйт.')}
             </p>
 
-            {history.length > 0 && (
+            <div className="roster-find">
+                <label className="roster-search">
+                    <Search className="w-4 h-4" aria-hidden="true" />
+                    <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Адамды аты менен издөө')} aria-label={t('Адамды аты менен издөө')} />
+                    {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-4 h-4" /></button>}
+                </label>
+                <div className="chip-row" role="tablist">
+                    <button role="tab" aria-selected={!onlyHouse} className={`chip ${!onlyHouse ? 'is-active' : ''}`} onClick={() => setOnlyHouse(null)}>{t('Баары')}<small className="tabular account-chip-n">{members.filter(m => m.active).length}</small></button>
+                    {sortedHouses.filter(h => h.active).map(h => (
+                        <button key={h.id} role="tab" aria-selected={onlyHouse === h.id} className={`chip ${onlyHouse === h.id ? 'is-active' : ''}`} onClick={() => setOnlyHouse(h.id)}>{h.name}<small className="tabular account-chip-n">{members.filter(m => m.active && m.houseId === h.id).length}</small></button>
+                    ))}
+                </div>
+            </div>
+
+            {history.length > 0 && !q && (
                 <section aria-label={t('Бул сезондо үйү же ролу өзгөргөндөр')}>
                     <div className="eyebrow mb-1">{t('Текшерүү')}</div>
                     <h3 className="font-display text-[1.5rem]" style={{ color: 'var(--text-primary)' }}>{t('Бул сезондо үйү же ролу өзгөргөндөр')}</h3>
@@ -346,8 +363,10 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
                 </section>
             )}
 
-            {sortedHouses.map(h => {
-                const people = members.filter(m => m.houseId === h.id && m.active).sort((a, b) => a.displayOrder - b.displayOrder);
+            {sortedHouses.filter(h => !onlyHouse || h.id === onlyHouse).map(h => {
+                const needle = q.trim().toLowerCase();
+                const people = members.filter(m => m.houseId === h.id && m.active && (!needle || m.name.toLowerCase().includes(needle))).sort((a, b) => a.displayOrder - b.displayOrder);
+                if (needle && people.length === 0) return null;
                 const nm = newMember[h.id] ?? { name: '', role: 'member' as Role };
                 const hn = houseNames[h.id] ?? h.name;
                 return (

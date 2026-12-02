@@ -2058,4 +2058,5 @@ export const EN: Record<string, string> = {
     "Аптаны кайра ачуу": "Reopen the week",
     "{0}-аптаны бекитүү": "Lock week {0}",
     "Тазалык {0} / {1} үйгө гана коюлду. Баары бир бекитесизби?": "Cleanliness is rated for only {0} of {1} houses. Lock anyway?",
+    "Адамды аты менен издөө": "Find a person by name",
 };
