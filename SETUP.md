@@ -194,6 +194,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     real one (it answers only to the right password, and stops after ten
     wrong tries in fifteen minutes); roles given by address need a confirmed
     address, now that anyone can sign up with an email. Safe to re-run.
+37. `supabase/chats-2026-12.sql` — one «Капитан» per house in the list of
+    people to write to (named after the captain), and photos in the chats
+    (a private storage bucket).
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,

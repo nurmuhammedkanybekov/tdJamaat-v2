@@ -5,7 +5,8 @@ import { useStaffPhotos } from './staffPhotos';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, Check, ChevronRight, Loader2, Search, X } from 'lucide-react';
 import { latinName } from '../utils/personName';
-import { Acts, ComposerBar, EditedMark, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
+import { insertAt } from '../components/chatInsert';
+import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
 
@@ -15,6 +16,7 @@ import { AppFrame, Waiting } from './AppFrame';
 import { go } from './route';
 import { Mark } from '../components/Ornament';
 import type { Dm, DmPerson } from '../services/dmService';
+import { cacheGet, cacheSet } from '../services/chatCache';
 import { deleteDm, fetchDmPeople, fetchDms, fetchThread, markDmRead, personLine, sendDm, watchDms } from '../services/dmService';
 import { myUserId } from '../services/jamaatChatService';
 
@@ -24,9 +26,9 @@ const when = (iso: string) => {
     if (d.toDateString() === now.toDateString()) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'short' }) : `${d.getDate()} ${KY_MONTHS[d.getMonth()]}`;
 };
-const labels = () => ({ captain: t('Капитан'), admin: t('Жамааттын админи'), sheikh: t('Шейх') });
+const labels = () => ({ captain: t('Капитан'), admin: t('Жамааттын админи'), sheikh: t('Байке') });
 
-const Face: React.FC<{ p?: DmPerson; name: string }> = ({ p, name }) => {
+export const Face: React.FC<{ p?: DmPerson; name: string }> = ({ p, name }) => {
     const photos = useStaffPhotos(!!p && p.role !== 'member');
     const url = p ? photos.get(p.userId) : undefined;
     return url ? <img src={url} alt="" className="chat-staff-face" /> : <FaceSeal p={p} name={name} />;
@@ -85,7 +87,7 @@ export const DmSection: React.FC = () => {
     // Search in any alphabet: "uluk" finds Улук, "мес" finds Mester.
     const norm = (x: string) => latinName(x).toLowerCase();
     const needle = norm(q.trim());
-    const hit = (p: DmPerson) => !needle || norm(`${p.name} ${p.houseName ?? ''} ${p.role === 'leader' ? t('Капитан') : ''} ${p.role === 'admin2' ? t('Шейх') : ''} ${p.role === 'inspector' ? 'icl' : ''}`).includes(needle);
+    const hit = (p: DmPerson) => !needle || norm(`${p.name} ${p.houseName ?? ''} ${p.role === 'leader' ? t('Капитан') : ''} ${p.role === 'admin2' ? t('Байке') : ''} ${p.role === 'inspector' ? 'icl' : ''}`).includes(needle);
     const shown = sorted.filter(p => hit(p) && (!house || p.houseName === house));
     const leaders = shown.filter(p => p.role !== 'member' && p.role !== 'leader');
     const groups = houses.map(h => ({ h, list: shown.filter(p => (p.role === 'member' || p.role === 'leader') && p.houseName === h) })).filter(g => g.list.length);
@@ -163,7 +165,8 @@ export const DmSection: React.FC = () => {
 export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () => void }> = ({ peer, theme, onToggleTheme }) => {
     const [me, setMe] = useState<string | null>(null);
     const [person, setPerson] = useState<DmPerson | null | undefined>(undefined);
-    const [list, setList] = useState<Dm[] | null | undefined>(undefined);
+    const [list, setListRaw] = useState<Dm[] | null | undefined>(() => cacheGet<Dm>(`dm:${peer}`));
+    const setList = useCallback<typeof setListRaw>(v => setListRaw(prev => { const next = typeof v === 'function' ? (v as (p: typeof prev) => typeof prev)(prev) : v; if (next) cacheSet(`dm:${peer}`, next); return next; }), [peer]);
     const [text, setText] = useState('');
     const [sending, setSending] = useState(false);
     const [error, setError] = useState('');
@@ -184,7 +187,7 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
         if (!me) return;
         const mine = ++seq.current;
         fetchThread(me, peer, limit).then(l => { if (mine !== seq.current) return; setList(prev => (l === null && prev ? prev : l)); if (l?.some(m => m.recipient === me && !m.readAt)) markDmRead(peer).catch(() => undefined); }).catch(() => undefined);
-    }, [me, peer, limit]);
+    }, [me, peer, limit, setList]);
     useEffect(() => {
         load();
         let tm: number | undefined;
@@ -203,8 +206,8 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
     const startEdit = (m: Dm) => { setReplying(null); setSel(null); setEditing({ id: m.id, body: m.body }); setText(m.body); window.setTimeout(() => input.current?.focus(), 0); };
     const stopEdit = () => { if (editing) setText(''); setEditing(null); setReplying(null); };
     const startReply = (m: Dm) => { setEditing(null); setSel(null); setReplying({ id: m.id, who: m.sender === me ? t('Сиз') : name, body: m.body }); window.setTimeout(() => input.current?.focus(), 0); };
-    const send = async () => {
-        const clean = text.trim();
+    const send = async (body = text) => {
+        const clean = body.trim();
         if (!clean || sending) return;
         if (editing) {
             if (clean === editing.body) { stopEdit(); return; }
@@ -257,6 +260,8 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
                     {error && <p className="max-w-[42rem] mx-auto text-[0.82rem] mb-2" style={{ color: 'var(--danger)' }}>{error}</p>}
                     <ComposerBar editing={editing} replying={replying} onCancel={stopEdit} />
                     <form className="chat-compose max-w-[42rem] mx-auto flex items-end gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
+                        {!editing && <PhotoButton onSend={b => { send(b); }} onError={setError} />}
+                        <EmojiButton onPick={e => setText(x => insertAt(input.current, x, e))} />
                         <textarea ref={input} rows={1} value={text} maxLength={2000} onChange={e => setText(e.target.value)}
                             onKeyDown={e => { if (e.key === 'Escape' && (editing || replying)) stopEdit(); if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); send(); } }}
                             placeholder={t('{0}: жазуу…', name)} aria-label={t('Билдирүү')} className="login-field flex-1 min-w-0 resize-none px-3.5 py-3 text-base leading-snug"

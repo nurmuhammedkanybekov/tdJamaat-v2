@@ -5,7 +5,7 @@
 // The database says who wrote what (supabase/jamaat-chat-2026-11.sql).
 import { isAdminRole } from '../services/authService';
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, MessageCircle, MessagesSquare, Pencil, Plus, Search, Shield, Trash2, Users, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, MessageCircle, MessagesSquare, Pencil, Plus, Search, Shield, Trash2, X } from 'lucide-react';
 import { latinName } from '../utils/personName';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
@@ -14,11 +14,14 @@ import { AppContext } from './context';
 import { useSelf } from './self';
 import { go } from './route';
 import { Reactions } from './Reactions';
-import { Acts, ComposerBar, EditedMark, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
+import { insertAt } from '../components/chatInsert';
+import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
 
 import { DEFAULT_REACTION } from '../services/reactions';
+import { cacheGet, cacheSet, listGet, listSet } from '../services/chatCache';
+import { previewOf } from '../services/chatPhoto';
 import { useStaffPhotos } from './staffPhotos';
 import { Avatar } from '../components/Avatar';
 import { Mark } from '../components/Ornament';
@@ -26,7 +29,9 @@ import type { Audience, ChatRoom, RoomMessage } from '../services/jamaatChatServ
 import { fetchRoomLast, fetchGroupPeople, groupsReady, leaveGroup, closePoll, countRoomUnread, createRoom, deleteRoom, deleteRoomMessage, fetchRoom, fetchRooms, markRoomSeen, myUserId, pollsReady, sendPoll, sendToRoom, reactRoom, updateRoom, votePoll, watchRoom } from '../services/jamaatChatService';
 import { PollCard, PollForm } from './PollCard';
 import { GroupEditor } from './GroupEditor';
-import { DmChat, DmSection } from './DirectMessages';
+import { DmChat, Face } from './DirectMessages';
+import type { Dm, DmPerson } from '../services/dmService';
+import { fetchDmPeople, fetchDms, personLine, watchDms } from '../services/dmService';
 import { NotifyToggle } from './Community';
 import { countUnread, fetchHouseLast } from '../services/chatService';
 import { signInWithGoogle } from '../services/memberService';
@@ -63,7 +68,7 @@ const useAccess = () => {
 
 /** How an author is shown: the admin and icl have their own seals. */
 const authorOf = (m: RoomMessage): { name: string; tag: string; seal: 'admin' | 'cl' | null } => {
-    if (m.authorRole === 'admin2') return { name: m.authorName || t('Шейх'), tag: m.authorName ? t('Шейх') : '', seal: 'admin' };
+    if (m.authorRole === 'admin2') return { name: m.authorName || t('Байке'), tag: m.authorName ? t('Байке') : '', seal: 'admin' };
     if (m.authorRole === 'admin' || m.authorRole === 'admin2') return { name: m.authorName || t('Админ'), tag: t('жамааттын админи'), seal: 'admin' };
     if (m.authorRole === 'inspector') return { name: m.authorName || 'icl', tag: m.authorName ? t('icl · Тазалык') : t('Тазалык'), seal: 'cl' };
     if (m.authorRole === 'leader') return { name: m.authorName ?? t('{0} капитаны', m.houseName ?? ''), tag: `${t('капитан')}${m.houseName ? ` · ${m.houseName}` : ''}`, seal: null };
@@ -96,73 +101,171 @@ export const ChatsPage: React.FC<{ arg?: string | null; sub?: string | null; the
     );
 };
 
-/** Every conversation open to whoever is here, with what is new; the admin
- *  opens, renames and closes conversations here. */
+/** Every conversation in one list, like a messenger: the jamaat's rooms,
+ *  the house, groups and private letters together, the newest on top.
+ *  Groups wear a diamond, people a round face. The search above finds a
+ *  chat or a person to write to. What the list showed last time is drawn at
+ *  once (kept on the phone), then everything is fetched in one go and the
+ *  list changes once, not in jumps. */
+const labels = () => ({ captain: t('Капитан'), admin: t('Жамааттын админи'), sheikh: t('Байке') });
+type Entry = { key: string; to: string; title: string; sub: string; tag: string; kind: 'all' | 'staff' | 'group' | 'house' | 'dm'; at: string | null; unread: number; last: string; person?: DmPerson; room?: ChatRoom };
+type Summary = { unread: Record<string, number>; last: Record<string, { body: string; createdAt: string; who?: string }> };
+
 const ChatList: React.FC<{ rooms: ChatRoom[]; onChanged: () => void }> = ({ rooms, onChanged }) => {
     const access = useAccess();
     const { self } = useSelf();
     const ctx = useContext(AppContext);
     const houses = useMemo(() => { const w = ctx.data?.weeks[ctx.data.weeks.length - 1]; return (w?.teams ?? []).map(tm => ({ id: tm.id, name: tm.name })); }, [ctx.data]);
-    const [unread, setUnread] = useState<Record<string, number>>({});
-    const [last, setLast] = useState<Record<string, { body: string; createdAt: string; who?: string }>>({});
+    const [sum, setSum] = useState<Summary>(() => listGet<Summary>() ?? { unread: {}, last: {} });
+    const [dms, setDms] = useState<Dm[] | null>(() => cacheGet<Dm>('dms:all') ?? null);
+    const [people, setPeople] = useState<DmPerson[] | null>(null);
     const [editing, setEditing] = useState<ChatRoom | 'new' | 'group' | null>(null);
     const [me, setMe] = useState<string | null>(null);
+    const [q, setQ] = useState('');
+    const [filter, setFilter] = useState<'all' | 'unread' | 'groups' | 'people'>('all');
     useEffect(() => { myUserId().then(setMe).catch(() => undefined); }, []);
     const canGroup = (access.isAdmin || access.role === 'leader') && groupsReady();
     const mayEdit = (r: ChatRoom) => (r.audience === 'custom' ? access.isAdmin || (!!me && r.createdBy === me) : access.isAdmin);
+
+    // Rooms and the house: unread and last lines, all at once.
+    const selfKey = self ? `${self.houseId}|${self.memberId}` : '';
+    const loadRooms = useCallback(() => {
+        const jobs: Array<Promise<void>> = [];
+        const unread: Record<string, number> = {}, last: Summary['last'] = {};
+        rooms.forEach(r => {
+            jobs.push(countRoomUnread(r.id).then(n => { unread[r.id] = n; }).catch(() => undefined));
+            jobs.push(fetchRoomLast(r.id).then(l => { if (l) last[r.id] = l; }).catch(() => undefined));
+        });
+        if (self) {
+            jobs.push(countUnread(self.houseId, self.memberId).then(n => { unread['house:'] = n; }).catch(() => undefined));
+            jobs.push(fetchHouseLast(self.houseId).then(l => { if (l) last['house:'] = l; }).catch(() => undefined));
+        }
+        Promise.all(jobs).then(() => { const next = { unread, last }; setSum(next); listSet(next); });
+        // selfKey stands for self
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [rooms, selfKey]);
+    useEffect(() => { loadRooms(); const id = window.setInterval(() => { if (document.visibilityState === 'visible') loadRooms(); }, 20000); return () => window.clearInterval(id); }, [loadRooms]);
+    // Private letters and the people one may write to.
+    const loadDms = useCallback(() => { fetchDms().then(d => { if (d) { setDms(d); cacheSet('dms:all', d); } }).catch(() => undefined); }, []);
     useEffect(() => {
-        rooms.forEach(r => countRoomUnread(r.id).then(n => setUnread(u => ({ ...u, [r.id]: n }))).catch(() => undefined));
-        if (self) countUnread(self.houseId, self.memberId).then(n => setUnread(u => ({ ...u, 'house:': n }))).catch(() => undefined);
-        rooms.forEach(r => fetchRoomLast(r.id).then(l => { if (l) setLast(x => ({ ...x, [r.id]: l })); }).catch(() => undefined));
-        if (self) fetchHouseLast(self.houseId).then(l => { if (l) setLast(x => ({ ...x, 'house:': l })); }).catch(() => undefined);
-    }, [rooms, self]);
-    const rows: Array<{ key: string; to: string; title: string; sub: string; icon: React.ReactNode; tag: string; room?: ChatRoom }> = [
-        ...rooms.map(r => ({ key: r.id, to: `#/chat/${r.id}`, title: r.name, sub: r.about || (r.audience === 'staff' ? t('Капитандар, icl жана админ') : r.audience === 'custom' ? t('Тандалган адамдар') : t('Бүт жамаат бир жерде')), icon: r.audience === 'staff' ? <Shield className="w-5 h-5" strokeWidth={1.5} /> : r.audience === 'custom' ? <MessagesSquare className="w-5 h-5" strokeWidth={1.5} /> : <Users className="w-5 h-5" strokeWidth={1.5} />, tag: r.audience === 'staff' ? t('Капитандарга') : r.audience === 'custom' ? t('Топ') : t('Баарына'), room: r })),
-        ...(self ? [{ key: 'house:', to: '#/house/chat', title: t('Үйдүн чаты'), sub: self.houseName, icon: <MessageCircle className="w-5 h-5" strokeWidth={1.5} />, tag: t('Үйгө') }] : []),
-        // The admin: every house's chat right here, one tap each (written as «Админ»).
-        ...(access.isAdmin ? houses.map(h => ({ key: `house:${h.id}`, to: `#/house/chat/${h.id}`, title: h.name, sub: t('Үйдүн чаты'), icon: <MessageCircle className="w-5 h-5" strokeWidth={1.5} />, tag: t('Үй') })) : [])
-    ];
+        let tries = 0;
+        const ask = () => fetchDmPeople().then(setPeople).catch(() => { if (++tries < 4) window.setTimeout(ask, 1500 * tries); });
+        ask(); loadDms();
+        return watchDms(loadDms);
+    }, [loadDms]);
+
+    // One account per captain's house (an old password account and a new
+    // email one would both read "Капитан"): the one already written to, else the first.
+    const talked = useMemo(() => new Set((dms ?? []).map(m => (m.sender === me ? m.recipient : m.sender))), [dms, me]);
+    const persons = useMemo(() => {
+        const seen = new Set<string>(); const out: DmPerson[] = [];
+        for (const p of [...(people ?? [])].sort((a, b) => Number(talked.has(b.userId)) - Number(talked.has(a.userId)))) {
+            const k = p.role === 'leader' ? `leader|${p.houseName ?? ''}` : p.role === 'member' ? p.userId : `${p.role}|${p.name}`;
+            if (seen.has(k) && !talked.has(p.userId)) continue;
+            seen.add(k); out.push(p);
+        }
+        return out;
+    }, [people, talked]);
+    const find = (id: string) => (people ?? []).find(p => p.userId === id);
+    const personTitle = (p?: DmPerson) => (!p ? t('Мурунку маек') : p.role === 'member' ? p.name : p.role === 'leader' ? `${p.name && p.name !== 'Капитан' ? `${p.name} · ` : ''}${t('Капитан')}` : personLine(p, labels()));
+
+    const entries: Entry[] = useMemo(() => {
+        const out: Entry[] = [];
+        for (const r of rooms) {
+            const l = sum.last[r.id];
+            out.push({ key: r.id, to: `#/chat/${r.id}`, title: r.name, sub: r.about || '', tag: r.audience === 'staff' ? t('Капитандарга') : r.audience === 'custom' ? t('Топ') : t('Баарына'), kind: r.audience === 'staff' ? 'staff' : r.audience === 'custom' ? 'group' : 'all', at: l?.createdAt ?? null, unread: sum.unread[r.id] ?? 0, last: l ? `${l.who ? `${l.who === 'Админ' ? t('Админ') : l.who}: ` : ''}${previewOf(l.body)}` : '', room: r });
+        }
+        if (self) {
+            const l = sum.last['house:'];
+            out.push({ key: 'house:', to: '#/house/chat', title: t('Үйдүн чаты'), sub: self.houseName, tag: self.houseName, kind: 'house', at: l?.createdAt ?? null, unread: sum.unread['house:'] ?? 0, last: l ? previewOf(l.body) : '' });
+        }
+        if (access.isAdmin) for (const h of houses) out.push({ key: `house:${h.id}`, to: `#/house/chat/${h.id}`, title: h.name, sub: t('Үйдүн чаты'), tag: t('Үй'), kind: 'house', at: null, unread: 0, last: '' });
+        if (dms && me) {
+            const by = new Map<string, Entry>();
+            for (const m of dms) {
+                const peer = m.sender === me ? m.recipient : m.sender;
+                const e = by.get(peer);
+                if (!e) { const p = find(peer); by.set(peer, { key: `dm:${peer}`, to: `#/chat/dm/${peer}`, title: personTitle(p), sub: '', tag: p?.role === 'member' ? p.houseName ?? '' : '', kind: 'dm', at: m.createdAt, unread: m.recipient === me && !m.readAt ? 1 : 0, last: `${m.sender === me ? `${t('Сиз')}: ` : ''}${previewOf(m.body)}`, person: p }); }
+                else if (m.recipient === me && !m.readAt) e.unread++;
+            }
+            out.push(...by.values());
+        }
+        // The newest first; chats with nothing yet keep their usual order at the end.
+        return out.map((e, i) => ({ e, i })).sort((a, b) => (b.e.at ?? '').localeCompare(a.e.at ?? '') || a.i - b.i).map(x => x.e);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [rooms, sum, self, access.isAdmin, houses, dms, me, people]);
+
+    const norm = (x: string) => latinName(x).toLowerCase();
+    const needle = norm(q.trim());
+    const shown = entries.filter(e => (!needle || norm(`${e.title} ${e.sub} ${e.tag}`).includes(needle))
+        && (filter === 'all' || (filter === 'unread' ? e.unread > 0 : filter === 'people' ? e.kind === 'dm' : e.kind !== 'dm')));
+    const newPeople = needle ? persons.filter(p => !talked.has(p.userId) && norm(`${p.name} ${p.houseName ?? ''} ${p.role === 'leader' ? t('Капитан') : ''} ${p.role === 'admin2' ? t('Байке') : ''}`).includes(needle)).slice(0, 30) : [];
+    const totalUnread = entries.reduce((s, e) => s + e.unread, 0);
+
     return (
-        <div className="max-w-[40rem] mx-auto mt-6">
-            <div className="chat-tools">
-                <NotifyToggle />
-                <span className="flex flex-wrap gap-2 justify-end">
+        <div className="max-w-[42rem] mx-auto mt-4">
+            <div className="cl-top">
+                <label className="dm-search cl-search">
+                    <Search className="w-[1.1rem] h-[1.1rem] flex-shrink-0" />
+                    <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Чат же адам издөө')} aria-label={t('Чат же адам издөө')} />
+                    {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-4 h-4" /></button>}
+                </label>
+                <div className="cl-filters" role="tablist">
+                    {([['all', t('Баары')], ['unread', totalUnread ? t('Окулбаган · {0}', totalUnread) : t('Окулбаган')], ['groups', t('Топтор')], ['people', t('Адамдар')]] as const).map(([k, l]) => (
+                        <button key={k} role="tab" aria-selected={filter === k} data-on={filter === k || undefined} onClick={() => setFilter(k)}>{l}</button>
+                    ))}
+                    <span className="flex-1" />
                     {canGroup && <button className="chat-tool" onClick={() => setEditing(editing === 'group' ? null : 'group')}><MessagesSquare className="w-4 h-4" />{t('Жаңы топ')}</button>}
                     {access.isAdmin && <button className="chat-tool" onClick={() => setEditing(editing === 'new' ? null : 'new')}><Plus className="w-4 h-4" />{t('Жаңы чат')}</button>}
-                </span>
+                </div>
             </div>
             {editing === 'new' && <RoomEditor onDone={() => { setEditing(null); onChanged(); }} />}
             {editing === 'group' && <GroupEditor me={me} onDone={id => { setEditing(null); onChanged(); if (id) go(`#/chat/${id}`); }} />}
-            <ul>
-                {rows.map(r => {
-                    const n = unread[r.key] ?? 0;
-                    const l = last[r.key];
-                    return (
-                        <li key={r.key} style={{ borderBottom: '1px solid var(--border)' }}>
-                            <div className="flex items-center gap-1">
-                                <button onClick={() => go(r.to)} className="room-row flex-1 min-w-0" data-new={n > 0 || undefined}>
-                                    <span className="room-seal" aria-hidden="true"><span>{r.title.slice(0, 1)}</span></span>
-                                    <span className="flex-1 min-w-0">
-                                        <span className="room-tag">{r.tag}{l && <span className="room-when tabular">{whenShort(l.createdAt)}</span>}</span>
-                                        <span className="room-title font-display truncate">{r.title}</span>
-                                        <span className="block text-[0.86rem] truncate" style={{ color: n > 0 ? 'var(--text-secondary)' : 'var(--text-muted)' }}>{l ? `${l.who ? `${l.who === 'Админ' ? t('Админ') : l.who}: ` : ''}${l.body}` : r.sub}</span>
+            <ul className="cl-list">
+                {shown.map(e => (
+                    <li key={e.key}>
+                        <div className="flex items-center">
+                            <button onClick={() => go(e.to)} className="cl-row" data-new={e.unread > 0 || undefined} data-kind={e.kind}>
+                                {e.kind === 'dm' ? <Face p={e.person} name={e.title} /> : <span className="room-seal" aria-hidden="true"><span>{e.kind === 'house' ? <MessageCircle className="w-4 h-4" /> : e.kind === 'staff' ? <Shield className="w-4 h-4" /> : e.kind === 'group' ? <MessagesSquare className="w-4 h-4" /> : e.title.slice(0, 1)}</span></span>}
+                                <span className="flex-1 min-w-0">
+                                    <span className="cl-line1">
+                                        <span className="cl-title font-display">{e.title}</span>
+                                        {e.at && <span className="cl-when tabular">{whenShort(e.at)}</span>}
                                     </span>
-                                    {n > 0
-                                        ? <span className="room-new" aria-label={t('{0} жаңы билдирүү', n)}><span className="font-display tabular">{n > 99 ? '99+' : n}</span>{t('жаңы')}</span>
-                                        : <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--gold)' }} />}
-                                </button>
-                                {r.room && mayEdit(r.room) && (
-                                    <button onClick={() => setEditing(editing && typeof editing === 'object' && editing.id === r.room!.id ? null : r.room!)} aria-label={t('Өзгөртүү: {0}', r.title)} className="w-10 h-10 inline-flex items-center justify-center flex-shrink-0 transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}><Pencil className="w-4 h-4" /></button>
-                                )}
-                            </div>
-                            {editing && typeof editing === 'object' && r.room && editing.id === r.room.id && (r.room.audience === 'custom'
-                                ? <GroupEditor room={r.room} me={me} onDone={() => { setEditing(null); onChanged(); }} />
-                                : <RoomEditor room={r.room} onDone={() => { setEditing(null); onChanged(); }} />)}
-                        </li>
-                    );
-                })}
+                                    <span className="cl-line2">
+                                        <span className="cl-last">{e.kind !== 'dm' && e.kind !== 'house' && <em>{e.tag}</em>}{e.kind === 'house' && <em>{e.sub}</em>}{e.kind === 'dm' && e.tag && <em>{e.tag}</em>}{e.last || (e.kind === 'dm' ? '' : e.sub)}</span>
+                                        {e.unread > 0 && <span className="dm-unread tabular">{e.unread > 99 ? '99+' : e.unread}</span>}
+                                    </span>
+                                </span>
+                            </button>
+                            {e.room && mayEdit(e.room) && (
+                                <button onClick={() => setEditing(editing && typeof editing === 'object' && editing.id === e.room!.id ? null : e.room!)} aria-label={t('Өзгөртүү: {0}', e.title)} className="w-10 h-10 inline-flex items-center justify-center flex-shrink-0 transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}><Pencil className="w-4 h-4" /></button>
+                            )}
+                        </div>
+                        {editing && typeof editing === 'object' && e.room && editing.id === e.room.id && (e.room.audience === 'custom'
+                            ? <GroupEditor room={e.room} me={me} onDone={() => { setEditing(null); onChanged(); }} />
+                            : <RoomEditor room={e.room} onDone={() => { setEditing(null); onChanged(); }} />)}
+                    </li>
+                ))}
+                {shown.length === 0 && !newPeople.length && <li className="py-8 text-center italic text-[0.92rem]" style={{ color: 'var(--text-muted)' }}>{filter === 'unread' ? t('Баары окулган') : t('Эч нерсе табылган жок')}</li>}
             </ul>
-            <DmSection />
+            {newPeople.length > 0 && (
+                <section className="mt-6">
+                    <div className="eyebrow pb-2" style={{ color: 'var(--gold)', borderBottom: '1px solid var(--gold-dim)' }}>{t('Жаңы кат жазуу')}</div>
+                    <ul className="cl-list">
+                        {newPeople.map(p => (
+                            <li key={p.userId}>
+                                <button onClick={() => go(`#/chat/dm/${p.userId}`)} className="cl-row">
+                                    <Face p={p} name={p.name} />
+                                    <span className="flex-1 min-w-0"><span className="cl-title font-display">{personTitle(p)}</span><span className="cl-last"><em>{p.houseName ?? ''}</em></span></span>
+                                    <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--gold)' }} />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+            {!q && people && people.length > 0 && <p className="cl-hint">{t('Каалаган адамга жазуу үчүн жогору жакка атын жазыңыз.')}</p>}
         </div>
     );
 };
@@ -210,7 +313,7 @@ const RoomEditor: React.FC<{ room?: ChatRoom; onDone: () => void }> = ({ room, o
 
 /** One shared conversation. */
 /** The rooms' messages as last seen, for an instant open (this visit only). */
-const roomCache = new Map<string, RoomMessage[]>();
+const roomCache = { get: (id: string) => cacheGet<RoomMessage>(`room:${id}`), set: (id: string, l: RoomMessage[]) => cacheSet(`room:${id}`, l) };
 
 const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => void }> = ({ room: info, theme, onToggleTheme }) => {
     const staffPhotos = useStaffPhotos();
@@ -253,7 +356,7 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                 outbox.current = outbox.current.filter(o => !m.some(x => x.userId === o.userId && x.body === o.body && Math.abs(Date.parse(x.createdAt) - Date.parse(o.createdAt)) < 120000));
                 return [...m, ...outbox.current];
             });
-            markRoomSeen(room);
+            markRoomSeen(room, m?.length ? m[m.length - 1].createdAt : null);
         }).catch(() => undefined);
     }, [room, limit, setMessages]);
     const pending = useRef(0);
@@ -300,8 +403,8 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
     const stopEdit = () => { if (editing) setText(''); setEditing(null); setReplying(null); };
     const whoName = (m: RoomMessage) => (me && m.userId === me ? t('Сиз') : authorOf(m).name);
     const startReply = (m: RoomMessage) => { setPolling(false); setEditing(null); setSel(null); setReplying({ id: m.id, who: whoName(m), body: m.body }); window.setTimeout(() => input.current?.focus(), 0); };
-    const send = async () => {
-        const clean = text.trim();
+    const send = async (body = text) => {
+        const clean = body.trim();
         if (!clean || sending) return;
         if (editing) {
             if (clean === editing.body) { stopEdit(); return; }
@@ -447,6 +550,8 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                     {polling ? <PollForm onSend={sendAPoll} onCancel={() => setPolling(false)} /> : (
                     <form className="chat-compose max-w-[42rem] mx-auto flex items-end gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
                         {pollsReady() && !editing && <button type="button" onClick={() => setPolling(true)} aria-label={t('Сурамжылоо')} title={t('Сурамжылоо')} className="w-11 h-12 inline-flex items-center justify-center flex-shrink-0 transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}><ChartNoAxesColumn className="w-5 h-5" /></button>}
+                        {!editing && <PhotoButton onSend={b => { send(b); }} onError={setError} />}
+                        <EmojiButton onPick={e => setText(x => insertAt(input.current, x, e))} />
                         <textarea
                             ref={input} rows={1} value={text} maxLength={2000}
                             onChange={e => setText(e.target.value)}

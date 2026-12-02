@@ -235,7 +235,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                         {houses.map(h => <option key={h.id} value={h.slug}>{h.name}</option>)}
                                         <option value="icl">icl</option>
                                         <option value="admin">{t('Админ')}</option>
-                                        <option value="sheikh">{t('Шейх')}</option>
+                                        <option value="sheikh">{t('Байке')}</option>
                                     </datalist>
                                 </label>
                                 <label className="lg-field">

@@ -53,8 +53,13 @@ export const watchHouse = (houseId: string, onChange: () => void): (() => void) 
 // ---------------------------------------------------------------------------
 const SEEN = 'tdjamaat-chat-seen-v1';
 const seenMap = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '{}'); } catch { return {}; } };
-export const markSeen = (houseId: string, at = new Date().toISOString()) => {
-    try { localStorage.setItem(SEEN, JSON.stringify({ ...seenMap(), [houseId]: at })); } catch { /* not critical */ }
+/** Seen up to `at`: the newest message's own (server) time, never this phone's
+ *  clock — a phone a minute behind would keep counting a read message as new. */
+export const markSeen = (houseId: string, at?: string | null) => {
+    const map = seenMap();
+    const stamp = at ?? map[houseId] ?? new Date().toISOString();
+    if (map[houseId] && map[houseId] >= stamp) return;
+    try { localStorage.setItem(SEEN, JSON.stringify({ ...map, [houseId]: stamp })); } catch { /* not critical */ }
     window.dispatchEvent(new Event('tdjamaat-chat-seen'));
 };
 export const lastSeen = (houseId: string) => seenMap()[houseId] ?? null;

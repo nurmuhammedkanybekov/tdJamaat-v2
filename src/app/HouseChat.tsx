@@ -4,7 +4,8 @@
 import { isAdminRole } from '../services/authService';
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Loader2 } from 'lucide-react';
-import { Acts, ComposerBar, EditedMark, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
+import { insertAt } from '../components/chatInsert';
+import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
 
@@ -14,6 +15,7 @@ import { AppFrame, Waiting } from './AppFrame';
 import { Avatar } from '../components/Avatar';
 import { Mark } from '../components/Ornament';
 import type { ChatMessage } from '../services/chatService';
+import { cacheGet, cacheSet } from '../services/chatCache';
 import { deleteMessage, fetchMessages, markSeen, reactHouse, sendMessage, watchHouse } from '../services/chatService';
 import { Reactions } from './Reactions';
 import { DEFAULT_REACTION } from '../services/reactions';
@@ -45,14 +47,15 @@ const AdminSeal: React.FC = () => (
     <span className="chat-admin-seal" aria-hidden="true"><Mark size={20} /></span>
 );
 
-export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Theme; onToggleTheme: () => void; back?: string }> = ({ self, canModerate, theme, onToggleTheme, back = '#/house' }) => {
+export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Theme; onToggleTheme: () => void; back?: string }> = ({ self, canModerate, theme, onToggleTheme, back = '#/chat' }) => {
     const { data } = useMemberData();
     // The admin's account speaks as "Админ", its own voice, not as the person
     // the admin is on the site (the database marks every admin message).
     const ctx = useContext(AppContext);
     const asAdmin = ctx.signedIn && isAdminRole(ctx.role);
     const week = data?.weeks.length ? data.weeks[data.weeks.length - 1].globalWeek : null;
-    const [messages, setMessages] = useState<ChatMessage[] | null | undefined>(undefined);
+    const [messages, setMessagesRaw] = useState<ChatMessage[] | null | undefined>(() => cacheGet<ChatMessage>(`house:${self.houseId}`));
+    const setMessages = useCallback<typeof setMessagesRaw>(v => setMessagesRaw(prev => { const next = typeof v === 'function' ? (v as (p: typeof prev) => typeof prev)(prev) : v; if (next) cacheSet(`house:${self.houseId}`, next); return next; }), [self.houseId]);
     const [text, setText] = useState('');
     const [sending, setSending] = useState(false);
     const [error, setError] = useState('');
@@ -83,8 +86,8 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
     const seq = useRef(0);
     const load = useCallback(() => {
         const mine = ++seq.current;
-        fetchMessages(self.houseId, limit).then(m => { if (mine !== seq.current) return; setMessages(prev => (m === null && prev ? prev : m)); markSeen(self.houseId); }).catch(() => undefined);
-    }, [self.houseId, limit]);
+        fetchMessages(self.houseId, limit).then(m => { if (mine !== seq.current) return; setMessages(prev => (m === null && prev ? prev : m)); markSeen(self.houseId, m?.length ? m[m.length - 1].createdAt : null); }).catch(() => undefined);
+    }, [self.houseId, limit, setMessages]);
     const pending = useRef(0);
     useEffect(() => {
         load();
@@ -237,6 +240,8 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
                     {error && <p className="max-w-[42rem] mx-auto text-[0.82rem] mb-2" style={{ color: 'var(--danger)' }}>{error}</p>}
                     <ComposerBar editing={editing} replying={replying} onCancel={stopEdit} />
                     <form className="chat-compose max-w-[42rem] mx-auto flex items-end gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
+                        {!editing && <PhotoButton onSend={b => { send(b); }} onError={setError} />}
+                        <EmojiButton onPick={e => setText(x => insertAt(input.current, x, e))} />
                         <textarea
                             ref={input} rows={1} value={text} maxLength={2000}
                             onChange={e => setText(e.target.value)}

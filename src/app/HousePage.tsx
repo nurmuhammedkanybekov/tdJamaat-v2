@@ -10,7 +10,7 @@ import { useSelf } from './self';
 import { HouseChat } from './HouseChat';
 import { GoalBanner } from './Community';
 import { countUnread } from '../services/chatService';
-import { Camera, ChevronRight, Flame, Loader2, MessageCircle, Sprout, Target, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import { Camera, ChevronRight, Flame, Loader2, MessageCircle, Sprout, Target, TrendingDown, TrendingUp } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
 import { AppFrame, Section, Waiting } from './AppFrame';
@@ -103,8 +103,8 @@ const ChatEntry: React.FC<{ self: Self; to: string }> = ({ self, to }) => {
                 {unread > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full text-[0.7rem] font-semibold inline-flex items-center justify-center" style={{ backgroundColor: 'var(--gold)', color: 'var(--page-plane)' }}>{unread > 99 ? '99+' : unread}</span>}
             </span>
             <span className="flex-1 min-w-0">
-                <span className="block font-display text-[1.4rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Үйдүн чаты')}</span>
-                <span className="block text-[0.85rem]" style={{ color: unread ? 'var(--gold)' : 'var(--text-muted)' }}>{unread ? t('{0} жаңы билдирүү', unread) : t('Үйдүн адамдары менен баарлашуу, дуба, эскертүү')}</span>
+                <span className="block font-display text-[1.4rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Чаттар')}</span>
+                <span className="block text-[0.85rem]" style={{ color: unread ? 'var(--gold)' : 'var(--text-muted)' }}>{unread ? t('Үйдүн чатында {0} жаңы билдирүү', unread) : t('Үйдүн чаты, жамаат, топтор жана жеке каттар')}</span>
             </span>
             <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
         </button>
@@ -335,14 +335,8 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                             </button>
                         </section>}
 
-                        <ChatEntry self={link} to={adminView ? `#/house/chat/${link.houseId}` : '#/house/chat'} />
-                        {!adminView && (
-                            <button onClick={() => go('#/chat')} className="row-link w-full text-left py-3.5 flex items-center gap-3" style={{ borderBottom: '1px solid var(--border)' }}>
-                                <Users className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} style={{ color: 'var(--gold)' }} />
-                                <span className="flex-1 text-[0.95rem]" style={{ color: 'var(--text-secondary)' }}>{ctx.signedIn && ctx.role === 'leader' ? t('Жамааттын чаты жана капитандар') : t('Жамааттын чаты')}</span>
-                                <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
-                            </button>
-                        )}
+                        {/* One way into every conversation: the house's, the jamaat's, groups, letters. */}
+                        <ChatEntry self={link} to={adminView ? `#/house/chat/${link.houseId}` : '#/chat'} />
                         <GoalBanner houseId={link.houseId} week={latest?.week.globalWeek ?? null} canEdit={isAdminRole(ctx.role) || (ctx.role === 'leader' && ctx.houseId === link.houseId)} />
 
                         <Section eyebrow={t('Үйдүн адамдары')}>

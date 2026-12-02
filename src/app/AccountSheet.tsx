@@ -24,7 +24,7 @@ import { EmailLink } from './EmailLink';
 import { uploadOwnStaffPhoto, useOwnUserId, useStaffPhotos } from './staffPhotos';
 
 const ROLE_NAME: Record<string, () => string> = {
-    admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('icl · Тазалык'), admin2: () => t('Шейх'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
+    admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('icl · Тазалык'), admin2: () => t('Байке'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
 };
 
 // ---------------------------------------------------------------- my photo

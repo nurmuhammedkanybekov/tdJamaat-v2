@@ -4212,3 +4212,41 @@ img, svg { -webkit-user-drag: none; }
 @media (min-width: 1100px) { .notes-templates { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
 .admin-del-week { display: inline-flex; align-items: center; gap: .45rem; margin-top: .9rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--danger); opacity: .85; }
 .admin-del-week:hover { opacity: 1; }
+
+/* ── Chats: one list, like a messenger ─────────────────────────────────── */
+.cl-top { position: sticky; top: 0; z-index: 5; background: var(--page-plane); padding: .4rem 0 .2rem; }
+.cl-search { height: 2.8rem; }
+.cl-filters { display: flex; align-items: center; gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: .5rem; padding-bottom: .55rem; border-bottom: 1px solid var(--gold); }
+.cl-filters > button[role="tab"] { padding: .35rem .7rem; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid transparent; }
+.cl-filters > button[data-on] { color: var(--gold); border-bottom-color: var(--gold); }
+.cl-list > li { border-bottom: 1px solid var(--border); }
+.cl-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: .95rem; padding: .8rem .15rem; text-align: left; width: 100%; }
+.cl-row .room-seal { width: 2.55rem; height: 2.55rem; transform: rotate(45deg) scale(.82); }
+.cl-row .room-seal > span { display: inline-flex; }
+.cl-row .room-seal svg { transform: none; }
+.cl-row[data-kind="all"] .room-seal { background: color-mix(in oklab, var(--gold) 14%, transparent); }
+.cl-row .chat-staff-face, .cl-row .chat-admin-seal, .cl-row .chat-cl-seal { flex-shrink: 0; }
+.cl-line1 { display: flex; align-items: baseline; gap: .6rem; }
+.cl-title { flex: 1; min-width: 0; font-size: 1.18rem; line-height: 1.25; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.cl-when { flex-shrink: 0; font-size: .72rem; color: var(--text-muted); }
+.cl-row[data-new] .cl-when { color: var(--gold); }
+.cl-line2 { display: flex; align-items: center; gap: .6rem; margin-top: .1rem; }
+.cl-last { flex: 1; min-width: 0; display: block; font-size: .86rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-row[data-new] .cl-last { color: var(--text-secondary); }
+.cl-last em { font-style: normal; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-right: .5rem; }
+.cl-hint { margin-top: 1.2rem; text-align: center; font-size: .82rem; font-style: italic; color: var(--text-muted); }
+.chat-emoji { position: relative; align-self: center; flex-shrink: 0; }
+.chat-emoji > button { width: 2.6rem; height: 2.6rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.chat-emoji > button:hover, .chat-emoji > button[aria-expanded="true"] { color: var(--gold); }
+.chat-emoji-tray { position: absolute; bottom: calc(100% + .5rem); left: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 2.4rem); gap: .1rem; padding: .5rem; background: var(--surface); border: 1px solid var(--gold-dim); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+.chat-emoji-tray button { width: 2.4rem; height: 2.4rem; font-size: 1.35rem; display: inline-flex; align-items: center; justify-content: center; }
+.chat-emoji-tray button:hover { background: var(--gold-soft); }
+.chat-photo { display: block; margin: .15rem 0 .35rem; max-width: min(100%, 18rem); border: 1px solid var(--gold-dim); background: var(--surface); }
+.chat-photo img { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: cover; }
+.chat-photo-wait { display: flex; align-items: center; justify-content: center; width: 12rem; height: 9rem; color: var(--gold); }
+.chat-photo.is-gone { padding: .6rem; font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.chat-photo-cap { display: block; }
+.chat-photo-big { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.9); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.chat-photo-big img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.chat-photo-big button { position: absolute; top: max(1rem, env(safe-area-inset-top)); right: 1rem; color: #fff; }
+.cl-filters > button { flex-shrink: 0; white-space: nowrap; } .cl-filters > button[role="tab"] { padding: .35rem .55rem; letter-spacing: .1em; }

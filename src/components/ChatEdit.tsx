@@ -3,9 +3,10 @@
 // answers, the quiet row of actions (answer, copy, change, remove) that shows
 // when a message is touched (or the mouse is over it), and the strip above the
 // box below saying what is being answered or changed.
-import React, { useState } from 'react';
-import { Check, Copy, CornerUpLeft, Pencil, Trash2, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Copy, CornerUpLeft, Image as ImageIcon, Loader2, Pencil, Smile, Trash2, X } from 'lucide-react';
 import { t } from '../i18n';
+import { isPhoto, photoOf, photoUrl, uploadChatPhoto } from '../services/chatPhoto';
 
 export interface Editing { id: number; body: string }
 export interface Replying { id: number; who: string; body: string }
@@ -13,6 +14,7 @@ export interface Replying { id: number; who: string; body: string }
 /** The text, with web addresses as links (opened in a new tab). */
 const LINK = /(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])/g;
 export const MessageText: React.FC<{ text: string }> = ({ text }) => {
+    if (isPhoto(text)) { const ph = photoOf(text); return <><ChatPhoto path={ph.path} />{ph.caption && <span className="chat-photo-cap"><MessageText text={ph.caption} /></span>}</>; }
     const parts = text.split(LINK);
     return <>{parts.map((p, i) => (i % 2 === 1 ? <a key={i} href={p} target="_blank" rel="noopener noreferrer nofollow" className="chat-link" onClick={e => e.stopPropagation()}>{p.replace(/^https?:\/\//, '')}</a> : <React.Fragment key={i}>{p}</React.Fragment>))}</>;
 };
@@ -53,5 +55,57 @@ export const ComposerBar: React.FC<{ editing?: Editing | null; replying?: Replyi
             </div>
             <button type="button" onClick={onCancel} aria-label={t('Жокко чыгаруу')} className="w-9 h-9 inline-flex items-center justify-center flex-shrink-0" style={{ color: 'var(--text-muted)' }}><X className="w-4 h-4" /></button>
         </div>
+    );
+};
+
+/** A small tray of emoji to put into the message, in every chat. */
+const EMOJI = ['🤲', '❤️', '👍', '😊', '😂', '🙏', '🌙', '✨', '🔥', '👏', '💯', '🌹', '🤝', '😢', '😮', '✅', '📖', '🕌', '☀️', '🎉'];
+export const EmojiButton: React.FC<{ onPick: (e: string) => void }> = ({ onPick }) => {
+    const [open, setOpen] = useState(false);
+    return (
+        <span className="chat-emoji">
+            <button type="button" onClick={() => setOpen(o => !o)} aria-label={t('Эмодзи')} aria-expanded={open} title={t('Эмодзи')}><Smile className="w-5 h-5" /></button>
+            {open && (
+                <span className="chat-emoji-tray pop-in" role="listbox">
+                    {EMOJI.map(e => <button key={e} type="button" onClick={() => { onPick(e); setOpen(false); }}>{e}</button>)}
+                </span>
+            )}
+        </span>
+    );
+};
+
+
+/** A photo in a message: loads its one-hour link, opens full size on a tap. */
+const ChatPhoto: React.FC<{ path: string }> = ({ path }) => {
+    const [url, setUrl] = useState<string | null | undefined>(undefined);
+    const [big, setBig] = useState(false);
+    useEffect(() => { let on = true; photoUrl(path).then(u => { if (on) setUrl(u); }).catch(() => { if (on) setUrl(null); }); return () => { on = false; }; }, [path]);
+    if (url === null) return <span className="chat-photo is-gone">{t('Сүрөт ачылган жок')}</span>;
+    return (
+        <>
+            <button type="button" className="chat-photo" onClick={e => { e.stopPropagation(); if (url) setBig(true); }} aria-label={t('Сүрөттү ачуу')}>
+                {url ? <img src={url} alt="" loading="lazy" /> : <span className="chat-photo-wait"><Loader2 className="w-5 h-5 animate-spin" /></span>}
+            </button>
+            {big && url && <div className="chat-photo-big" role="dialog" onClick={e => { e.stopPropagation(); setBig(false); }}><img src={url} alt="" /><button type="button" aria-label={t('Жабуу')}><X className="w-6 h-6" /></button></div>}
+        </>
+    );
+};
+
+/** Picks a photo, makes it small, uploads it and hands back the message to send. */
+export const PhotoButton: React.FC<{ onSend: (body: string) => void; onError: (m: string) => void }> = ({ onSend, onError }) => {
+    const input = useRef<HTMLInputElement>(null);
+    const [busy, setBusy] = useState(false);
+    const pick = async (f?: File) => {
+        if (!f) return;
+        setBusy(true);
+        try { onSend(`[photo]${await uploadChatPhoto(f)}`); }
+        catch (e) { onError(/bucket|not found|row-level|policy/i.test(String((e as Error)?.message)) ? t('Сүрөт жөнөтүү үчүн админ supabase/chats-2026-12.sql файлын иштетиши керек.') : (e as Error)?.message ?? ''); }
+        setBusy(false);
+    };
+    return (
+        <span className="chat-emoji">
+            <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={t('Сүрөт жөнөтүү')} title={t('Сүрөт жөнөтүү')}>{busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <ImageIcon className="w-5 h-5" />}</button>
+            <input ref={input} type="file" accept="image/*" className="hidden" onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+        </span>
     );
 };

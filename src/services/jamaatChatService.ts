@@ -178,8 +178,12 @@ export const myUserId = async (): Promise<string | null> => {
 // What has not been read yet (kept on this phone).
 const SEEN = 'tdjamaat-room-seen-v1';
 const seenMap = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '{}'); } catch { return {}; } };
-export const markRoomSeen = (room: Room) => {
-    try { localStorage.setItem(SEEN, JSON.stringify({ ...seenMap(), [room]: new Date().toISOString() })); } catch { /* not critical */ }
+/** Seen up to the newest message's server time (see chatService.markSeen). */
+export const markRoomSeen = (room: Room, at?: string | null) => {
+    const map = seenMap();
+    const stamp = at ?? map[room] ?? new Date().toISOString();
+    if (map[room] && map[room] >= stamp) return;
+    try { localStorage.setItem(SEEN, JSON.stringify({ ...map, [room]: stamp })); } catch { /* not critical */ }
     window.dispatchEvent(new Event('tdjamaat-chat-seen'));
 };
 export const countRoomUnread = async (room: Room): Promise<number> => {
