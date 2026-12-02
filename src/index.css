@@ -4436,3 +4436,13 @@ img, svg { -webkit-user-drag: none; }
 .js-l-end { fill: var(--gold); }
 .js-l-name { font-size: 10.5px; fill: var(--text-muted); font-family: var(--font-serif); }
 .is-own .js-l-name { fill: var(--gold); font-weight: 600; }
+/* The holy year ribbon: a fine line, small marks that never touch */
+.holy-month-bar { height: 2px !important; background: var(--border-strong); overflow: visible; }
+.holy-month[data-ram] .holy-month-bar { height: 3px !important; background: var(--gold-dim); }
+.holy-month-bar > b { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; box-shadow: 0 0 0 1.5px var(--page-plane) !important; }
+.holy-now { top: -5px; bottom: -5px; width: 1.5px; }
+.holy-year { row-gap: 0; column-gap: 4px !important; padding-top: .4rem; }
+/* "add to plan": small diamonds with room between them */
+.holy-do { gap: .7rem; }
+.holy-do > li > button { width: 1.25rem !important; height: 1.25rem !important; margin-right: .35rem !important; }
+.holy-do > li > button > svg { width: .75rem; height: .75rem; }

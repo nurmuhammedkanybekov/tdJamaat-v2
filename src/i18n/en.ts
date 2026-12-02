@@ -2146,4 +2146,6 @@ export const EN: Record<string, string> = {
     "Үйлөрдүн рейтинги апта сайын": "The houses’ ratings, week by week",
     "Алтын сызык: сиздин үй. Чекиттүү сызык: жамааттын орточосу.": "Gold line: your house. Dotted line: the jamaat’s average.",
     "Чекиттүү сызык: жамааттын орточосу.": "Dotted line: the jamaat’s average.",
+    "Кадимки күн": "An ordinary day",
+    "Орозо белгилөө": "Mark a fast",
 };

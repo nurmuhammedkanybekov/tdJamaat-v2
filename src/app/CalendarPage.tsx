@@ -275,6 +275,8 @@ export const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Dat
     const fast = fastOn(store, day);
     const sunnah = sunnahFast(day, h);
     const ledger = qazaLedger(store);
+    const [wantFast, setWantFast] = useState(false);
+    useEffect(() => setWantFast(false), [day]);
     const rel = daysBetween(today, day);
     const future = rel > 0, isToday = rel === 0;
     const inRamadan = h?.month === 9;
@@ -282,6 +284,15 @@ export const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Dat
     const k: FastKind = inRamadan ? 'ramadan' : sunnah ? 'sunnah' : 'nafl';
     const set = (kind: FastKind, st: FastState) => save(s2 => setFast(s2, day, kind, st));
     // One sentence and the few things that can be done about it, for this day.
+    // An ordinary day: no invitation, only a quiet way to mark a voluntary or make-up fast.
+    if ((!fast || fast.s === 'off') && !inRamadan && !sunnah && !wantFast) {
+        return (
+            <div className="fx-day is-quiet">
+                <span className="fx-day-q"><Moon className="w-4 h-4" />{t('Кадимки күн')}</span>
+                <span className="oz2-btns"><button type="button" onClick={() => setWantFast(true)}>{t('Орозо белгилөө')}</button></span>
+            </div>
+        );
+    }
     if (!fast || fast.s === 'off') {
         return (
             <div className="fx-day">
@@ -516,7 +527,7 @@ export const YearAhead: React.FC<{ store: CalendarStore; today: Date; onOpen: (d
                         <span key={m} className="holy-month" data-now={h.month === i + 1 || undefined} data-ram={i === 8 || undefined}>
                             <span className="holy-month-bar">
                                 {h.month === i + 1 && <i className="holy-now" style={{ left: `${(h.day / 30) * 100}%` }} />}
-                                {HOLY_DAYS.filter(x => x.month === i + 1).map(x => <b key={x.key} className={`is-${x.kind}`} style={{ left: `${(x.day / 30) * 100}%` }} />)}
+                                {HOLY_DAYS.filter(x => x.month === i + 1).map(x => <b key={x.key} className={`is-${x.kind}`} style={{ left: `${((x.day - 0.5) / 30) * 100}%` }} title={x.name()} />)}
                             </span>
                             <small>{m.slice(0, 3)}</small>
                         </span>
