@@ -142,7 +142,7 @@ const NotesList: React.FC<{ store: CalendarStore; theme: Theme; onToggleTheme: (
                         })}
                     </ul>
                 )}
-                <p className="text-[0.78rem] italic text-center mt-10" style={{ color: 'var(--text-muted)' }}>{t('Жазмалар ушул түзмөктө сакталат. Google менен кирсеңиз, ар бир түзмөгүңүздө бирдей болот.')}</p>
+                <p className="text-[0.78rem] italic text-center mt-10" style={{ color: 'var(--text-muted)' }}>{t('Жазмалар ушул түзмөктө сакталат. Аккаунтка кирсеңиз, ар бир түзмөгүңүздө бирдей болот.')}</p>
             </div>
         </AppFrame>
     );

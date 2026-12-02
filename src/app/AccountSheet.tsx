@@ -206,7 +206,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                         <div className="nav-me" style={{ alignItems: 'flex-start' }}>
                             <div className="min-w-0">
                                 <span className="nav-me-name">{t('Сиз кире элексиз')}</span>
-                                <span className="nav-me-role" style={{ whiteSpace: 'normal' }}>{t('Баары кирбей эле иштейт. Google менен кирсеңиз, санагандарыңыз ар бир түзмөгүңүздө сакталат.')}</span>
+                                <span className="nav-me-role" style={{ whiteSpace: 'normal' }}>{t('Баары кирбей эле иштейт. Аккаунтка кирсеңиз (Google же email), санагандарыңыз ар бир түзмөгүңүздө сакталат.')}</span>
                                 <button onClick={() => open('#/overview')} className="nav-in"><LogIn className="w-3.5 h-3.5" />{t('Кирүү')}</button>
                             </div>
                         </div>

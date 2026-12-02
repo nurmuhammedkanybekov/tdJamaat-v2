@@ -4206,3 +4206,7 @@ img, svg { -webkit-user-drag: none; }
 .roster-find .chip-row { margin-top: .4rem; }
 /* A laptop has room: the surahs and paras in two columns */
 @media (min-width: 1024px) { .q-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.4rem; } .q-cols > li:last-child:only-child { grid-column: 1 / -1; } }
+/* Flat search fields (the house style), and five templates in one row on a laptop */
+.dm-search { border-radius: 0; box-shadow: none; background: transparent; border-bottom: 1px solid var(--border-strong); padding: 0 .2rem; }
+.dm-search:focus-within { box-shadow: none; border-bottom-color: var(--gold); }
+@media (min-width: 1100px) { .notes-templates { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
