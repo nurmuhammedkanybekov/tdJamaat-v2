@@ -3569,3 +3569,48 @@ img, svg { -webkit-user-drag: none; }
 .hp-card > li[data-done] .hp-card-n { color: var(--gold); }
 .notes-new { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold-dim); font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; }
 .notes-new:hover { background: var(--gold-soft); filter: none; }
+
+/* ══ Login: one arch, two doors ════════════════════════════════════════════ */
+.lg-arch { position: relative; margin-top: auto; padding: 4.6rem 1.6rem 1.8rem; isolation: isolate; }
+@media (min-width: 640px) { .lg-arch { margin-top: 2rem; padding: 5rem 2.4rem 2.2rem; } }
+.lg-arch-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; }
+.lg-arch-line path { fill: color-mix(in oklab, var(--surface) 82%, transparent); stroke: var(--gold-dim); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lg-arch-line path.is-in { fill: none; stroke: color-mix(in oklab, var(--gold) 35%, transparent); stroke-dasharray: 2 4; }
+.dark .lg-arch-line path:not(.is-in) { fill: color-mix(in oklab, var(--surface) 70%, transparent); }
+.lg-key { position: absolute; top: -6px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; transform: rotate(45deg); background: var(--gold); box-shadow: 0 0 0 3px var(--page-plane), 0 0 16px var(--gold-soft); }
+.lg-doors { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 1.6rem; }
+.lg-doors > i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
+.lg-doors > button { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .3rem .4rem 1.05rem; color: var(--text-muted); transition: color .2s; }
+.lg-doors > button b { font-weight: 400; font-size: 1.65rem; line-height: 1; color: var(--text-secondary); transition: color .2s; }
+.lg-doors > button small { font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; }
+.lg-doors > button:hover b { color: var(--gold); }
+.lg-doors > button[data-on] b { color: var(--gold); }
+.lg-doors > button[data-on] small { color: var(--text-secondary); }
+.lg-doors > button[data-on]::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 6px; height: 6px; margin-left: -3px; transform: rotate(45deg); background: var(--gold); }
+.lg-doors > button::before { content: ''; position: absolute; bottom: 2.5px; left: 22%; right: 22%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim), transparent); opacity: 0; transition: opacity .2s; }
+.lg-doors > button[data-on]::before { opacity: 1; }
+.lg-form { display: grid; gap: 1.05rem; animation: fade-up .35s ease both; }
+.lg-google { display: flex; align-items: center; justify-content: center; gap: .7rem; min-height: 3rem; border: 1px solid var(--gold); color: var(--text-primary); font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; transition: background .2s; }
+.lg-google:hover { background: var(--gold-soft); }
+.lg-g { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: 0; color: var(--gold); }
+.lg-or { display: flex; align-items: center; gap: .8rem; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
+.lg-or::before, .lg-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.lg-or > span { display: inline-flex; align-items: center; gap: .6rem; }
+.lg-or > span::before, .lg-or > span::after { content: ''; width: 4px; height: 4px; transform: rotate(45deg); background: var(--gold-dim); }
+.lg-field { display: block; }
+.lg-field > span:first-child { display: flex; justify-content: space-between; margin-bottom: .2rem; font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+.lg-field > span:first-child em { font-style: italic; letter-spacing: 0; text-transform: none; font-size: .74rem; }
+.lg-field input { width: 100%; padding: .55rem 2.4rem .55rem 0; background: transparent; border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; outline: none; font-size: 1.08rem; color: var(--text-primary); transition: border-color .2s; }
+.lg-field input:focus { border-bottom-color: var(--gold); }
+.lg-field input::placeholder { color: var(--text-muted); font-style: italic; opacity: .7; }
+.lg-eye { position: absolute; right: 0; top: 0; height: 100%; width: 2.4rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.lg-eye:hover { color: var(--gold); }
+.lg-error { font-size: .86rem; padding: .3rem 0 .3rem .8rem; border-left: 2px solid var(--danger); color: var(--danger); }
+.lg-notice { display: flex; gap: .5rem; font-size: .86rem; padding: .3rem 0 .3rem .8rem; border-left: 2px solid var(--success); color: var(--text-secondary); }
+.lg-notice svg { color: var(--success); margin-top: .15rem; }
+.lg-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; }
+.lg-links button { font-size: .8rem; color: var(--gold); border-bottom: 1px dotted var(--gold-dim); padding-bottom: 1px; }
+.lg-links button:hover { color: var(--text-primary); }
+.lg-note { font-size: .78rem; line-height: 1.5; text-align: center; color: var(--text-muted); padding-top: .4rem; }
+.lg-field + .lg-field { margin-top: .1rem; }
+.lg-arch { margin-top: 2.4rem; } .lg-doors > button small { letter-spacing: .08em; white-space: nowrap; font-size: .6rem; }

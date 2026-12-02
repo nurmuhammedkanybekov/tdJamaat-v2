@@ -1,5 +1,6 @@
 import TeamPerformanceTracker from './TeamPerformanceTracker'
 import { useNotifier } from './app/notify'
+import { PasswordReset } from './components/PasswordReset'
 
 
 function App() {
@@ -9,6 +10,7 @@ function App() {
   return (
     <>
       <TeamPerformanceTracker />
+      <PasswordReset />
     </>
   )
 }

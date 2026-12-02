@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, CircleDot, Eye, EyeOff, Loader2, LogIn, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, CircleDot, Eye, EyeOff, Loader2, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
 import { fetchHouses } from '../services/dataService';
-import { signInStaff } from '../services/authService';
+import { sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { House } from '../types';
 import type { Theme } from '../theme';
-import { Corners, Crown, Mark, Medallion } from './Ornament';
+import { Crown, Mark, Medallion } from './Ornament';
 import { signInWithGoogle } from '../services/memberService';
 import { SkyLayer, StarField } from './motion';
 import { skyAt } from '../utils/sky';
@@ -34,6 +34,11 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    // The personal door: sign in, create an account, or ask for a new password.
+    const [step, setStep] = useState<'in' | 'up' | 'forgot'>('in');
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState(() => { const l = readLastLogin(); return l.includes('@') ? l : ''; });
+    const [notice, setNotice] = useState('');
 
     useEffect(() => {
         fetchHouses().then(list => {
@@ -43,7 +48,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         });
     }, []);
 
-    const switchMode = (next: Mode) => { setMode(next); setError(''); try { localStorage.setItem(MODE_KEY, next); } catch { /* not critical */ } };
+    const switchMode = (next: Mode) => { setMode(next); setError(''); setNotice(''); try { localStorage.setItem(MODE_KEY, next); } catch { /* not critical */ } };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -62,7 +67,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
             const message = err instanceof Error ? err.message : '';
             const status = (err as { status?: number })?.status;
             setError(/invalid login credentials/i.test(message)
-                ? (login.includes('@') ? t('Email, логин же сыр сөз туура эмес') : t('Логин же сыр сөз туура эмес. Эгер бул аккаунтка өз email\'иңизди байлаган болсоңуз, эми ошол email менен кириңиз.'))
+                ? t('Email, логин же сыр сөз туура эмес')
                 : status === 429 || /too many|rate limit/i.test(message)
                     ? t('Аракет өтө көп болду. Бир мүнөттөн кийин кайра аракет кылыңыз.')
                     : t('Кирүү мүмкүн болгон жок: {0}', message || t('интернетти текшериңиз')));
@@ -70,7 +75,31 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         }
     };
 
-    const field: React.CSSProperties = { backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)' };
+    const failText = (err: unknown) => {
+        const message = err instanceof Error ? err.message : '';
+        const status = (err as { status?: number })?.status;
+        if (/invalid login credentials/i.test(message)) return t('Email же сыр сөз туура эмес');
+        if (/email not confirmed/i.test(message)) return t('Email али ырастала элек. Катыңыздагы шилтемени ачыңыз.');
+        if (/already registered|already been registered/i.test(message)) return t('Бул email менен аккаунт бар. Кирүүнү тандаңыз.');
+        if (status === 429 || /too many|rate limit/i.test(message)) return t('Аракет өтө көп болду. Бир мүнөттөн кийин кайра аракет кылыңыз.');
+        return t('Кирүү мүмкүн болгон жок: {0}', message || t('интернетти текшериңиз'));
+    };
+    const personal = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (loading) return;
+        setError(''); setNotice('');
+        const addr = email.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) { setError(t('Email туура эмес жазылды')); return; }
+        if (step !== 'forgot' && password.length < (step === 'up' ? 8 : 1)) { setError(step === 'up' ? t('Сыр сөз кеминде 8 белги болсун') : t('Сыр сөздү жазыңыз')); return; }
+        setLoading(true);
+        try {
+            if (step === 'in') { await signInWithEmail(addr, password); try { localStorage.setItem(LAST_LOGIN, addr); } catch { /* not critical */ } }
+            else if (step === 'up') { const r = await signUpWithEmail(addr, password, name); if (!r.signedIn) setNotice(t('Катка шилтеме жөнөтүлдү: {0}. Аны ачсаңыз, аккаунтуңуз даяр болот.', addr)); }
+            else { await sendPasswordReset(addr); setNotice(t('Сыр сөздү жаңылоо шилтемеси {0} дарегине жөнөтүлдү.', addr)); }
+        } catch (err) { setError(failText(err)); }
+        setLoading(false);
+    };
+
     const iconBtn = 'w-10 h-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]';
 
     return (
@@ -104,79 +133,88 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         </p>
                     </div>
 
-                    <form onSubmit={handleSubmit} noValidate className="relative mt-auto sm:mt-8 mb-0 card card-pad pb-10! space-y-5 login-card" style={{ boxShadow: 'var(--shadow-lift)' }}>
-                        <Corners inset={6} size={22} />
-                        <div className="login-tabs" role="tablist" aria-label={t('Ким катары кирүү')}>
-                            <button type="button" role="tab" aria-selected={mode === 'member'} data-on={mode === 'member' || undefined} onClick={() => switchMode('member')}><span>{t('Мүчө')}</span><small>Google</small></button>
-                            <button type="button" role="tab" aria-selected={mode === 'staff'} data-on={mode === 'staff' || undefined} onClick={() => switchMode('staff')}><span>{t('Жетекчилер')}</span><small>{t('капитан · icl · админ')}</small></button>
+                    {/* One arch, two doors: the personal one (anyone) and the jamaat's (captains, icl, admin). */}
+                    <section className="lg-arch">
+                        <svg className="lg-arch-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0.6,100 V24 C0.6,9 30,3.5 50,0.6 C70,3.5 99.4,9 99.4,24 V100" />
+                            <path d="M3.2,100 V25.5 C3.2,12 31,7 50,4.2 C69,7 96.8,12 96.8,25.5 V100" className="is-in" />
+                        </svg>
+                        <span className="lg-key" aria-hidden="true" />
+                        <div className="lg-doors" role="tablist" aria-label={t('Ким катары кирүү')}>
+                            <button type="button" role="tab" aria-selected={mode === 'member'} data-on={mode === 'member' || undefined} onClick={() => switchMode('member')}>
+                                <b className="font-display">{t('Жеке')}</b><small>{t('ар бир адам үчүн')}</small>
+                            </button>
+                            <i aria-hidden="true" />
+                            <button type="button" role="tab" aria-selected={mode === 'staff'} data-on={mode === 'staff' || undefined} onClick={() => switchMode('staff')}>
+                                <b className="font-display">{t('Жамаат')}</b><small>{t('капитан · icl · админ')}</small>
+                            </button>
                         </div>
 
                         {mode === 'member' ? (
-                            <div className="text-center pt-1">
-                                <button type="button" onClick={() => { setLoading(true); signInWithGoogle().catch(err => { setLoading(false); setError(t('Кирүү мүмкүн болгон жок: {0}', err instanceof Error ? err.message : String(err))); }); }} disabled={loading} className="btn btn-primary w-full" style={{ minHeight: '3rem' }}>
-                                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <span className="font-semibold text-[1.05rem]" aria-hidden="true">G</span>}{t('Google менен кирүү')}
+                            <form onSubmit={personal} noValidate className="lg-form">
+                                {step !== 'forgot' && (<>
+                                    <button type="button" onClick={() => { setLoading(true); signInWithGoogle().catch(err => { setLoading(false); setError(t('Кирүү мүмкүн болгон жок: {0}', err instanceof Error ? err.message : String(err))); }); }} disabled={loading} className="lg-google">
+                                        <span className="lg-g" aria-hidden="true">G</span>{t('Google менен кирүү')}
+                                    </button>
+                                    <div className="lg-or" aria-hidden="true"><span>{t('же email менен')}</span></div>
+                                </>)}
+                                {step === 'up' && (
+                                    <label className="lg-field"><span>{t('Атыңыз')}</span><input type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={40} /></label>
+                                )}
+                                <label className="lg-field"><span>Email</span><input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} onChange={e => { setEmail(e.target.value); setError(''); }} placeholder="siz@gmail.com" /></label>
+                                {step !== 'forgot' && (
+                                    <label className="lg-field">
+                                        <span>{t('Сыр сөз')}{step === 'up' && <em>{t('кеминде 8 белги')}</em>}</span>
+                                        <span className="relative block">
+                                            <input type={showPassword ? 'text' : 'password'} autoComplete={step === 'up' ? 'new-password' : 'current-password'} value={password} onChange={e => { setPassword(e.target.value); setError(''); }} />
+                                            <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? t('Сыр сөздү жашыруу') : t('Сыр сөздү көрсөтүү')} className="lg-eye">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
+                                        </span>
+                                    </label>
+                                )}
+                                {error && <p id="login-error" role="alert" className="lg-error">{error}</p>}
+                                {notice && <p role="status" className="lg-notice"><Check className="w-4 h-4 flex-shrink-0" />{notice}</p>}
+                                <button type="submit" disabled={loading} className="btn btn-primary w-full" style={{ minHeight: '3rem' }}>
+                                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                                    {step === 'in' ? t('Кирүү') : step === 'up' ? t('Аккаунт ачуу') : t('Шилтеме жөнөтүү')}
                                 </button>
-                                <p className="text-[0.8rem] mt-3" style={{ color: 'var(--text-muted)' }}>{t('Зикир, тасбихат жана Куран аккаунтуңузда сакталат. Жамааттын мүчөсү болсоңуз, капитаныңыз Gmail дарегиңизди жазып коёт, анан үйүңүз да ушул жерде ачылат.')}</p>
-                                {error && <p id="login-error" role="alert" className="text-[0.88rem] px-3 py-2 mt-3 text-left" style={{ borderLeft: '2px solid var(--danger)', color: 'var(--danger)' }}>{error}</p>}
-                            </div>
-                        ) : (<>
-                        <label className="block">
-                            <span className="eyebrow block mb-2">{t('Email же логин')}</span>
-                            <input type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} list="login-names"
-                                value={login} onChange={e => { setLogin(e.target.value); setError(''); }} placeholder={t('мис. siz@gmail.com же mester')}
-                                className="login-field w-full px-3.5 py-3 text-base" style={field} />
-                            <datalist id="login-names">
-                                {houses.map(h => <option key={h.id} value={h.slug}>{h.name}</option>)}
-                                <option value="icl">icl</option>
-                                <option value="admin">{t('Админ')}</option>
-                            </datalist>
-                        </label>
-                        <label className="block">
-                            <span className="eyebrow block mb-2">{t('Сыр сөз')}</span>
-                            <span className="relative block">
-                                <input
-                                    type={showPassword ? 'text' : 'password'}
-                                    autoComplete="current-password"
-                                    enterKeyHint="go"
-                                    value={password}
-                                    onChange={e => { setPassword(e.target.value); setError(''); }}
-                                    aria-invalid={!!error || undefined}
-                                    aria-describedby={error ? 'login-error' : undefined}
-                                    className="login-field w-full pl-3.5 pr-12 py-3 text-base"
-                                    style={field}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(v => !v)}
-                                    aria-label={showPassword ? t('Сыр сөздү жашыруу') : t('Сыр сөздү көрсөтүү')}
-                                    aria-pressed={showPassword}
-                                    className="absolute right-0 top-0 h-full w-12 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]"
-                                    style={{ color: 'var(--text-muted)' }}
-                                >
-                                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                <div className="lg-links">
+                                    {step === 'in' ? <>
+                                        <button type="button" onClick={() => { setStep('up'); setError(''); setNotice(''); }}>{t('Жаңы аккаунт ачуу')}</button>
+                                        <button type="button" onClick={() => { setStep('forgot'); setError(''); setNotice(''); }}>{t('Сыр сөздү унуттуңузбу?')}</button>
+                                    </> : <button type="button" onClick={() => { setStep('in'); setError(''); setNotice(''); }}>{t('Аккаунтум бар: кирүү')}</button>}
+                                </div>
+                                <p className="lg-note">{t('Зикир, тасбихат, Куран жана календарыңыз аккаунтуңузда сакталат. Жамааттын мүчөсү болсоңуз, капитаныңыз email дарегиңизди жазып коёт, анан үйүңүз да ушул жерде ачылат.')}</p>
+                            </form>
+                        ) : (
+                            <form onSubmit={handleSubmit} noValidate className="lg-form">
+                                <label className="lg-field">
+                                    <span>{t('Email же логин')}</span>
+                                    <input type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} list="login-names"
+                                        value={login} onChange={e => { setLogin(e.target.value); setError(''); }} placeholder={t('мис. siz@gmail.com же mester')} />
+                                    <datalist id="login-names">
+                                        {houses.map(h => <option key={h.id} value={h.slug}>{h.name}</option>)}
+                                        <option value="icl">icl</option>
+                                        <option value="admin">{t('Админ')}</option>
+                                        <option value="sheikh">{t('Шейх')}</option>
+                                    </datalist>
+                                </label>
+                                <label className="lg-field">
+                                    <span>{t('Сыр сөз')}</span>
+                                    <span className="relative block">
+                                        <input type={showPassword ? 'text' : 'password'} autoComplete="current-password" enterKeyHint="go" value={password}
+                                            onChange={e => { setPassword(e.target.value); setError(''); }} aria-invalid={!!error || undefined} aria-describedby={error ? 'login-error' : undefined} />
+                                        <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? t('Сыр сөздү жашыруу') : t('Сыр сөздү көрсөтүү')} aria-pressed={showPassword} className="lg-eye">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
+                                    </span>
+                                </label>
+                                {error && <p id="login-error" role="alert" className="lg-error">{error}</p>}
+                                <button type="submit" disabled={loading} className="btn btn-primary w-full" style={{ minHeight: '3rem' }}>
+                                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                                    {loading ? t('Кирүүдө…') : t('Кирүү')}
                                 </button>
-                            </span>
-                        </label>
-
-                        {error && (
-                            <p id="login-error" role="alert" className="text-[0.88rem] px-3 py-2" style={{ borderLeft: '2px solid var(--danger)', color: 'var(--danger)' }}>
-                                {error}
-                            </p>
+                                <p className="lg-note">{t('Логин: үйүңүздүн аты (мис. mester), icl, admin же sheikh. Өз email\'иңизди байлаган болсоңуз, ошол email же ошол эле логин менен киресиз.')}</p>
+                            </form>
                         )}
-
-                        <button type="submit" disabled={loading} className="btn btn-primary w-full" style={{ minHeight: '3rem' }}>
-                            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-                            {loading ? t('Кирүүдө…') : t('Кирүү')}
-                        </button>
-                        </>)}
-                    </form>
-
-                    {mode !== 'member' && (
-                        <div className="login-help">
-                            <p><b>{t('Биринчи жолу?')}</b> {t('Логин катары үйүңүздүн атын (мис. mester), icl же admin деп жазыңыз. Киргенден кийин менюдан өз email\'иңизди байлап, кийинки жолу ошол email менен кирсеңиз болот.')}</p>
-                            <p>{t('Сыр сөздү билбесеңиз, админге кайрылыңыз.')}</p>
-                        </div>
-                    )}
+                    </section>
 
                     {/* The everyday pages need no account. */}
                     <nav className="mt-auto sm:mt-6 pt-5 text-center" style={{ borderTop: '1px solid var(--border)' }} aria-label={t('Баарына ачык')}>

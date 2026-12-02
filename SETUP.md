@@ -189,6 +189,11 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
 35. `supabase/chat-2026-12.sql` — private messages list each account under
     its own name, and the old password account of the icl or the sheikh no
     longer shows twice once they sign in with Google. Safe to re-run.
+36. `supabase/login-2026-12.sql` — a short login (`admin`, `icl`, `sheikh`,
+    a house's name) keeps working after the account's email was changed to a
+    real one (it answers only to the right password, and stops after ten
+    wrong tries in fifteen minutes); roles given by address need a confirmed
+    address, now that anyone can sign up with an email. Safe to re-run.
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,

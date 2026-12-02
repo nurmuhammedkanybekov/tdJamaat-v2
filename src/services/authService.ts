@@ -58,6 +58,23 @@ export const signInStaff = async (login: string, password: string, houses: Array
         if (error) throw error;
         return data;
     }
+    try {
+        return await signInShort(raw, password, houses);
+    } catch (first) {
+        // The account's email may have been changed to a real one: the database
+        // tells us the current address, but only for the right password
+        // (supabase/login-2026-12.sql).
+        if (!(first instanceof Error) || !/invalid login credentials/i.test(first.message)) throw first;
+        const { data: email, error } = await supabase.rpc('staff_email', { p_login: raw, p_password: password });
+        if (error) { if (/too many/i.test(error.message)) throw Object.assign(new Error('too many'), { status: 429 }); throw first; }
+        if (typeof email !== 'string' || !email) throw first;
+        const again = await supabase.auth.signInWithPassword({ email, password });
+        if (again.error) throw again.error;
+        return again.data;
+    }
+};
+
+const signInShort = async (raw: string, password: string, houses: Array<{ slug: string; name: string }>) => {
     const k = raw.toLowerCase().replace(/\s+/g, '');
     if (['admin', 'админ'].includes(k)) return signInAsAdmin(password);
     if (['icl', 'cl', 'inspector', 'тазалык'].includes(k)) return signInAsInspector(password);
@@ -68,6 +85,38 @@ export const signInStaff = async (login: string, password: string, houses: Array
     }
     const house = houses.find(h => h.slug.toLowerCase() === k || h.name.toLowerCase().replace(/\s+/g, '') === k);
     return signInAsHouse(house ? house.slug : k, password);
+};
+
+/* ── Anyone: an account by email and password (besides Google) ──────────── */
+
+/** Creates an account. Supabase mails a confirmation link; until it is
+ *  opened the account cannot sign in (when "Confirm email" is on). */
+export const signUpWithEmail = async (email: string, password: string, name: string) => {
+    const { data, error } = await supabase.auth.signUp({
+        email: email.trim().toLowerCase(), password,
+        options: { emailRedirectTo: `${window.location.origin}/#/today`, data: { display_name: name.trim().slice(0, 40) || undefined } }
+    });
+    if (error) throw error;
+    // Already confirmed (email confirmation off): signed in at once.
+    return { signedIn: !!data.session };
+};
+
+export const signInWithEmail = async (email: string, password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    if (error) throw error;
+    return data;
+};
+
+/** Mails a link that opens the site to choose a new password. */
+export const sendPasswordReset = async (email: string) => {
+    try { localStorage.setItem('tdjamaat-reset-asked', String(Date.now())); } catch { /* not critical */ }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${window.location.origin}/?reset=1#/today` });
+    if (error) throw error;
+};
+
+export const setNewPassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
 };
 
 /** Whether the signed-in account still uses the site's own address (not a real inbox). */
