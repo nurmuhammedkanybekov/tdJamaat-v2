@@ -97,8 +97,20 @@ export const signUpWithEmail = async (email: string, password: string, name: str
         options: { emailRedirectTo: `${window.location.origin}/#/today`, data: { display_name: name.trim().slice(0, 40) || undefined } }
     });
     if (error) throw error;
+    // With "Confirm email" on, Supabase does not say an address is taken (so
+    // nobody can probe who has an account): it answers with a user that has
+    // no identities. That is someone who already has an account.
+    if (data.user && !data.session && (data.user.identities?.length ?? 0) === 0) {
+        throw Object.assign(new Error('User already registered'), { code: 'user_already_exists' });
+    }
     // Already confirmed (email confirmation off): signed in at once.
     return { signedIn: !!data.session };
+};
+
+/** Sends the confirmation link again (it may have gone to spam or expired). */
+export const resendConfirmation = async (email: string) => {
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase(), options: { emailRedirectTo: `${window.location.origin}/#/today` } });
+    if (error) throw error;
 };
 
 export const signInWithEmail = async (email: string, password: string) => {

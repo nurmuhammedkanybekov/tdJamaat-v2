@@ -46,7 +46,10 @@ const Voluntary: React.FC = () => {
             </div>
             {/* The band: night, dawn, morning; the three prayers on it; now as a gold line. */}
             <div className="vol-band" aria-hidden="true">
-                <span className="vol-sky" style={{ ['--f' as string]: `${x(times.fajr)}%`, ['--r' as string]: `${x(times.sunrise)}%` }} />
+                {/* The sky in gold only: the night as dots, the dawn a broken line, the day a solid one. */}
+                <span className="vol-sky is-night" style={{ left: 0, width: `${x(times.fajr)}%` }} />
+                <span className="vol-sky is-dawn" style={{ left: `${x(times.fajr)}%`, width: `${x(times.sunrise) - x(times.fajr)}%` }} />
+                <span className="vol-sky is-day" style={{ left: `${x(times.sunrise)}%`, right: 0 }} />
                 {rows.map(r => { const a = r.key === 'tahajjud' ? night.a : r.a, b = r.key === 'tahajjud' ? night.b : r.b; return <span key={r.key} className="vol-seg" data-k={r.key} style={{ left: `${x(a)}%`, width: `${Math.max(1.2, x(b) - x(a))}%` }}><b>{r.name}</b></span>; })}
                 {[['isha', yIsha], ['fajr', times.fajr], ['dhuhr', times.dhuhr]].map(([k, d]) => (
                     <span key={k as string} className={`vol-tick ${k === 'isha' ? 'is-first' : k === 'dhuhr' ? 'is-last' : ''}`} style={{ left: `${x(d as Date)}%` }}><small>{PRAYER_NAMES[k as keyof typeof PRAYER_NAMES]}</small><em className="tabular">{c(d as Date)}</em></span>

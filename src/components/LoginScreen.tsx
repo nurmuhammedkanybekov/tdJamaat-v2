@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, CircleDot, Eye, EyeOff, Loader2, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
 import { fetchHouses } from '../services/dataService';
-import { sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
+import { resendConfirmation, sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { House } from '../types';
 import type { Theme } from '../theme';
 import { Corners, Crown, Horn, Mark, Medallion, Tunduk } from './Ornament';
@@ -78,25 +78,60 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const failText = (err: unknown) => {
         const message = err instanceof Error ? err.message : '';
         const status = (err as { status?: number })?.status;
-        if (/invalid login credentials/i.test(message)) return t('Email же сыр сөз туура эмес');
+        if (/invalid login credentials/i.test(message)) return t('Email же сыр сөз туура эмес. Мурда Google менен киргенсиз болсо, жогорудагы Google баскычын басыңыз.');
         if (/email not confirmed/i.test(message)) return t('Email али ырастала элек. Катыңыздагы шилтемени ачыңыз.');
-        if (/already registered|already been registered/i.test(message)) return t('Бул email менен аккаунт бар. Кирүүнү тандаңыз.');
         if (status === 429 || /too many|rate limit/i.test(message)) return t('Аракет өтө көп болду. Бир мүнөттөн кийин кайра аракет кылыңыз.');
         return t('Кирүү мүмкүн болгон жок: {0}', message || t('интернетти текшериңиз'));
     };
+    // What may follow an answer: a link sent again, or the way to a password.
+    const [follow, setFollow] = useState<'' | 'resend'>('');
     const personal = async (e: React.FormEvent) => {
         e.preventDefault();
         if (loading) return;
-        setError(''); setNotice('');
+        setError(''); setNotice(''); setFollow('');
         const addr = email.trim();
+        // Someone of the jamaat who typed "admin" or a house's name here: let
+        // the staff sign-in take it, rather than say "that is not an email".
+        if (step === 'in' && addr && !addr.includes('@')) {
+            if (!password) { setError(t('Сыр сөздү жазыңыз')); return; }
+            setLoading(true);
+            try { await signInStaff(addr, password, houses); try { localStorage.setItem(LAST_LOGIN, addr); localStorage.setItem(MODE_KEY, 'staff'); } catch { /* not critical */ } }
+            catch (err) { setError(/invalid login credentials/i.test(err instanceof Error ? err.message : '') ? t('Email, логин же сыр сөз туура эмес') : failText(err)); setLoading(false); }
+            return;
+        }
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) { setError(t('Email туура эмес жазылды')); return; }
         if (step !== 'forgot' && password.length < (step === 'up' ? 8 : 1)) { setError(step === 'up' ? t('Сыр сөз кеминде 8 белги болсун') : t('Сыр сөздү жазыңыз')); return; }
         setLoading(true);
         try {
-            if (step === 'in') { await signInWithEmail(addr, password); try { localStorage.setItem(LAST_LOGIN, addr); } catch { /* not critical */ } }
-            else if (step === 'up') { const r = await signUpWithEmail(addr, password, name); if (!r.signedIn) setNotice(t('Катка шилтеме жөнөтүлдү: {0}. Аны ачсаңыз, аккаунтуңуз даяр болот.', addr)); }
-            else { await sendPasswordReset(addr); setNotice(t('Сыр сөздү жаңылоо шилтемеси {0} дарегине жөнөтүлдү.', addr)); }
-        } catch (err) { setError(failText(err)); }
+            if (step === 'in') {
+                await signInWithEmail(addr, password);
+                try { localStorage.setItem(LAST_LOGIN, addr); } catch { /* not critical */ }
+                return; // the app shell takes it from here; the button keeps spinning
+            }
+            if (step === 'up') {
+                const r = await signUpWithEmail(addr, password, name);
+                if (!r.signedIn) { setNotice(t('Катка шилтеме жөнөтүлдү: {0}. Аны ачсаңыз, аккаунтуңуз даяр болот.', addr)); setFollow('resend'); }
+                else return;
+            } else { await sendPasswordReset(addr); setNotice(t('Сыр сөздү жаңылоо шилтемеси {0} дарегине жөнөтүлдү.', addr)); }
+        } catch (err) {
+            const message = err instanceof Error ? err.message : '';
+            const code = (err as { code?: string })?.code;
+            if (step === 'up' && (code === 'user_already_exists' || /already registered|already been registered|already exists/i.test(message))) {
+                // They have an account already: take them to signing in, the
+                // address kept, and say how in plain words.
+                setStep('in'); setPassword('');
+                setNotice(t('Бул email менен аккаунтуңуз мурдатан бар. Сыр сөзүңүз менен кириңиз. Google менен ачкан болсоңуз, Google баскычын басыңыз; сыр сөздү унутсаңыз, жаңысын коюңуз.'));
+            } else {
+                setError(failText(err));
+                if (/email not confirmed/i.test(message)) setFollow('resend');
+            }
+        }
+        setLoading(false);
+    };
+    const resend = async () => {
+        setLoading(true); setError('');
+        try { await resendConfirmation(email); setNotice(t('Шилтеме кайра жөнөтүлдү: {0}. Спам папкасын да караңыз.', email.trim())); setFollow(''); }
+        catch (err) { setError(failText(err)); }
         setLoading(false);
     };
 
@@ -165,7 +200,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                 {step === 'up' && (
                                     <label className="lg-field"><span>{t('Атыңыз')}</span><input type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={40} /></label>
                                 )}
-                                <label className="lg-field"><span>Email</span><input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} onChange={e => { setEmail(e.target.value); setError(''); }} placeholder="siz@gmail.com" /></label>
+                                <label className="lg-field"><span>Email</span><input type={step === 'in' ? 'text' : 'email'} inputMode="email" autoComplete={step === 'in' ? 'username' : 'email'} autoCapitalize="none" spellCheck={false} value={email} onChange={e => { setEmail(e.target.value); setError(''); }} placeholder="siz@gmail.com" /></label>
                                 {step !== 'forgot' && (
                                     <label className="lg-field">
                                         <span>{t('Сыр сөз')}{step === 'up' && <em>{t('кеминде 8 белги')}</em>}</span>
@@ -177,15 +212,16 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                 )}
                                 {error && <p id="login-error" role="alert" className="lg-error">{error}</p>}
                                 {notice && <p role="status" className="lg-notice"><Check className="w-4 h-4 flex-shrink-0" />{notice}</p>}
+                                {follow === 'resend' && <button type="button" className="lg-resend" onClick={resend} disabled={loading}>{t('Шилтеме келген жокпу? Кайра жөнөтүү')}</button>}
                                 <button type="submit" disabled={loading} className="btn btn-primary w-full" style={{ minHeight: '3rem' }}>
                                     {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                                     {step === 'in' ? t('Кирүү') : step === 'up' ? t('Аккаунт ачуу') : t('Шилтеме жөнөтүү')}
                                 </button>
                                 <div className="lg-links">
                                     {step === 'in' ? <>
-                                        <button type="button" onClick={() => { setStep('up'); setError(''); setNotice(''); }}>{t('Жаңы аккаунт ачуу')}</button>
-                                        <button type="button" onClick={() => { setStep('forgot'); setError(''); setNotice(''); }}>{t('Сыр сөздү унуттуңузбу?')}</button>
-                                    </> : <button type="button" onClick={() => { setStep('in'); setError(''); setNotice(''); }}>{t('Аккаунтум бар: кирүү')}</button>}
+                                        <button type="button" onClick={() => { setStep('up'); setError(''); setNotice(''); setFollow(''); }}>{t('Жаңы аккаунт ачуу')}</button>
+                                        <button type="button" onClick={() => { setStep('forgot'); setError(''); setNotice(''); setFollow(''); }}>{t('Сыр сөздү унуттуңузбу?')}</button>
+                                    </> : <button type="button" onClick={() => { setStep('in'); setError(''); setNotice(''); setFollow(''); }}>{t('Аккаунтум бар: кирүү')}</button>}
                                 </div>
                                 <p className="lg-note">{t('Зикир, тасбихат, Куран жана календарыңыз аккаунтуңузда сакталат. Жамааттын мүчөсү болсоңуз, капитаныңыз email дарегиңизди жазып коёт, анан үйүңүз да ушул жерде ачылат.')}</p>
                             </form>

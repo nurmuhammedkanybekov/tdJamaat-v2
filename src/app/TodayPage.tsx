@@ -156,19 +156,33 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
     };
     const day = mins(now) >= mins(times.sunrise) && mins(now) < mins(times.maghrib);
     const [sx, sy] = pt(ang(now));
+    // The sky in one line, in gold only: the night as a row of fine dots (the
+    // stars), dawn and dusk as a broken line, the daylight as a solid one.
     const bands: Array<[Date, Date, string]> = [
-        [times.isha, times.fajr, 'is-night'], [times.fajr, times.sunrise, 'is-dawn'], [times.sunrise, times.maghrib, 'is-day'], [times.maghrib, times.isha, 'is-dusk']
+        [times.isha, times.fajr, 'is-night'], [times.fajr, times.sunrise, 'is-twilight'], [times.sunrise, times.maghrib, 'is-day'], [times.maghrib, times.isha, 'is-twilight']
     ];
+    const rays = Array.from({ length: 8 }, (_, i) => i * 45);
     return (
         <svg viewBox="0 0 200 200" className="dial-ring day-dial" aria-hidden="true">
-            {bands.map(([f, to, c]) => <path key={c} d={arc(f, to)} className={`dd-band ${c}`} />)}
-            {Array.from({ length: 24 }, (_, h) => <line key={h} x1="100" x2="100" y1={h % 6 === 0 ? 0.5 : 2.6} y2={h % 6 === 0 ? 9.5 : 7} transform={`rotate(${h * 15 + 180} 100 100)`} className={`dial-tick ${h % 6 === 0 ? 'is-major' : ''}`} />)}
-            {[['12', 0], ['18', 90], ['24', 180], ['6', 270]].map(([l, a]) => { const [x, y] = pt(a as number, 82); return <text key={l} x={x} y={y + 2} className="dd-hour">{l}</text>; })}
+            <circle cx="100" cy="100" r={R + 5.5} className="dd-frame" />
+            {bands.map(([f, to, c], i) => <path key={i} d={arc(f, to)} className={`dd-band ${c}`} />)}
+            {Array.from({ length: 24 }, (_, h) => h % 6 === 0 ? null : <line key={h} x1="100" x2="100" y1={100 - R - 5.5} y2={100 - R - 3.6} transform={`rotate(${h * 15 + 180} 100 100)`} className="dd-tick" />)}
+            {[['12', 0], ['18', 90], ['24', 180], ['6', 270]].map(([l, a]) => { const [x, y] = pt(a as number, 84); return <text key={l} x={x} y={y + 1.9} className="dd-hour">{l}</text>; })}
             {span && <path d={arc(span[0], span[1], R)} className="dd-span" />}
-            {PRAYER_ORDER.map(k => { const [x, y] = pt(ang(times[k])); const big = k === focus; return <rect key={k} x={x - (big ? 4 : 2.6)} y={y - (big ? 4 : 2.6)} width={big ? 8 : 5.2} height={big ? 8 : 5.2} transform={`rotate(45 ${x} ${y})`} className={`dd-gem ${big ? 'is-focus' : ''} ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`} />; })}
+            {PRAYER_ORDER.map(k => {
+                const [x, y] = pt(ang(times[k])); const big = k === focus; const s2 = big ? 4.2 : 2.5;
+                return (
+                    <g key={k} transform={`rotate(45 ${x} ${y})`} className={`dd-gem ${big ? 'is-focus' : ''} ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`}>
+                        {big && <rect x={x - s2 - 2.2} y={y - s2 - 2.2} width={(s2 + 2.2) * 2} height={(s2 + 2.2) * 2} className="dd-gem-ring" />}
+                        <rect x={x - s2} y={y - s2} width={s2 * 2} height={s2 * 2} />
+                    </g>
+                );
+            })}
             <g className={`dd-body ${day ? 'is-sun' : 'is-moon'}`} transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`}>
-                <circle r="9" className="dd-halo" />
-                {day ? <circle r="4.6" className="dd-sun" /> : <path d="M2.6,-4.4 A5,5 0 1 0 2.6,4.4 A3.8,3.8 0 1 1 2.6,-4.4 Z" className="dd-moon" />}
+                {day ? <>
+                    {rays.map(r => <line key={r} x1="0" y1="-5.4" x2="0" y2="-7.6" transform={`rotate(${r})`} className="dd-ray" />)}
+                    <circle r="3.6" className="dd-sun" />
+                </> : <path d="M1.8,-4.6 A4.9,4.9 0 1 0 1.8,4.6 A3.7,3.7 0 1 1 1.8,-4.6 Z" className="dd-moon" />}
             </g>
         </svg>
     );

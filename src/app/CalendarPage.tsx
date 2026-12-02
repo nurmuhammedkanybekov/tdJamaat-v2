@@ -344,8 +344,10 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
                 const fast = fastOn(store, d);
                 const sunnah = sunnahFast(d, hd);
                 const tasks = tasksOn(store, d);
+                // A day with nothing on it is a quiet one-line row, not "nothing yet" seven times.
+                const empty = !holy.length && !fast && !tasks.length && !sunnah;
                 return (
-                    <li key={i}>
+                    <li key={i} data-empty={empty || undefined}>
                         <button className="cal-agenda-day row-link" onClick={() => onOpen(d)}>
                             <span className="cal-next-date" aria-hidden="true"><b className="tabular">{d.getDate()}</b><small>{monthShort(d)}</small></span>
                             <span className="flex-1 min-w-0 text-left">
@@ -354,7 +356,6 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
                                 {fast ? <span className="block text-[0.88rem]" style={{ color: fast.s === 'kept' ? 'var(--success)' : 'var(--gold)' }}>{KIND_FULL[fast.k]()} · {STATE_NAME[fast.s as Exclude<FastState, 'off'>]().toLowerCase()}</span>
                                     : sunnah && <span className="block text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>{t('сүннөт орозо күнү')}</span>}
                                 {tasks.map(x => <span key={x.id} className="cal-agenda-task" data-done={isDone(x, d) || undefined}>{x.when && <small>{whenName(x.when)}</small>}{x.text}</span>)}
-                                {!holy.length && !fast && !tasks.length && !sunnah && <span className="block text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Азырынча эч нерсе жок')}</span>}
                             </span>
                             <ChevronRight className="w-4 h-4 flex-shrink-0 mt-2" style={{ color: 'var(--gold)' }} />
                         </button>

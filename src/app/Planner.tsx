@@ -91,7 +91,7 @@ export const Planner: React.FC<{ store: CalendarStore; day: Date; today: Date }>
                     if (p === 'night' && items.length === 0 && nowPart !== 'night') return null;
                     return (
                         <div key={p} className="pl-slot" data-now={p === nowPart || undefined} data-empty={items.length === 0 || undefined}>
-                            <div className="pl-gutter">
+                            <div className="pl-gutter" data-any={p === 'any' || undefined}>
                                 <b>{p === 'night' ? t('Түн') : p === 'any' ? t('Убакытсыз') : PRAYER_NAMES[p]}</b>
                                 {p !== 'night' && p !== 'any' && <small className="tabular">{clock(times[p], city.tz)}</small>}
                             </div>
