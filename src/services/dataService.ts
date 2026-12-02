@@ -311,6 +311,17 @@ export const openWeek = async (weekNumber: number) => {
     if (error) fail(error);
 };
 
+/** Admin: removes the newest week, opened by mistake, with what was entered
+ *  for it (numbers, cleanliness). Older weeks stay: their history is kept. */
+export const deleteWeek = async (weekNumber: number) => {
+    for (const table of ['weekly_metrics', 'house_activity', 'house_tazalyk']) {
+        const { error } = await supabase.from(table).delete().eq('week_number', weekNumber);
+        if (error && !isMissingSchema(error)) fail(error);
+    }
+    const { error } = await supabase.from('weeks').delete().eq('week_number', weekNumber);
+    if (error) fail(error);
+};
+
 // Admin: full copy of every table as one JSON file — a backup to keep after
 // each week, and the way to restore if anything ever goes wrong.
 export const exportBackup = async (): Promise<Blob> => {

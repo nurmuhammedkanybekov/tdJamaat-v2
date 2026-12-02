@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CalendarDays, CalendarPlus, CheckCircle2, Download, Loader2, Lock, LockOpen, Plus, Save, Sparkles, Target, X } from 'lucide-react';
+import { AlertCircle, CalendarDays, CalendarPlus, CheckCircle2, Download, Loader2, Lock, LockOpen, Plus, Save, Sparkles, Target, Trash2, X } from 'lucide-react';
 import type { DataFile, MetricValues, MiniCard, Role } from '../types';
 import type { SeasonSettings } from '../services/dataService';
-import { applyTargetsFromWeek, exportBackup, fetchSeasonSettings, openWeek, saveSeasonSettings, saveTazalykItems, setWeekDates, setWeekLocked, setWeekTazalyk, DEFAULT_MINICARD, DEFAULT_TARGETS } from '../services/dataService';
+import { applyTargetsFromWeek, deleteWeek, exportBackup, fetchSeasonSettings, openWeek, saveSeasonSettings, saveTazalykItems, setWeekDates, setWeekLocked, setWeekTazalyk, DEFAULT_MINICARD, DEFAULT_TARGETS } from '../services/dataService';
 import { formatWeekRange, isThursday, thursdayOf } from '../utils/weekDates';
 import { TAZALYK_MAX } from '../utils/tazalyk';
 import { requireActiveSession } from '../services/authService';
@@ -108,6 +108,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ data, onClose, onChanged
                             {confirmOpen ? t('{0}: ачууну ырастаңыз', label(latestWeek + 1)) : t('Ачуу: {0}', label(latestWeek + 1))}
                         </button>
                     </div>
+                    {latestWeek > 0 && (
+                        <button type="button" className="admin-del-week" disabled={busy === 'del'}
+                            onClick={() => {
+                                if (!window.confirm(t('{0} өчүрүлсүнбү? Ага киргизилген сандар да өчөт. Кайтарып болбойт.', label(latestWeek)))) return;
+                                run('del', async () => { await deleteWeek(latestWeek); onChanged(); return t('{0} өчүрүлдү.', label(latestWeek)); });
+                            }}>
+                            {busy === 'del' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}{t('Акыркы аптаны өчүрүү: {0}', label(latestWeek))}
+                        </button>
+                    )}
 
                     {/* The jamaat week runs Thursday → Wednesday. */}
                     <div className="card card-pad mb-5">

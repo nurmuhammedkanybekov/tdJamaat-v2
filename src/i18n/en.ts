@@ -2059,4 +2059,7 @@ export const EN: Record<string, string> = {
     "Баары кирбей эле иштейт. Аккаунтка кирсеңиз (Google же email), санагандарыңыз ар бир түзмөгүңүздө сакталат.": "Everything works without signing in. Sign in (Google or email) and your counts are kept on every device.",
     "Жазмалар ушул түзмөктө сакталат. Аккаунтка кирсеңиз, ар бир түзмөгүңүздө бирдей болот.": "Notes are kept on this device. Sign in and they are the same on every device.",
     "«Мүчөлөрдүн кирүүсү» бөлүмүнө үйдөгүлөрдүн email даректерин жазасыз. Алар ошол дарек менен (Google же email) кирип, өз жыйынтыгын көрөт. Колдонмодо санаганы формага өзү түшөт.": "In “Members’ access” you write the email addresses of your house’s people. They sign in with that address (Google or email) and see their own results. What they count in the app reaches your form by itself.",
+    "{0} өчүрүлсүнбү? Ага киргизилген сандар да өчөт. Кайтарып болбойт.": "Delete {0}? The numbers entered for it are deleted too. This cannot be undone.",
+    "{0} өчүрүлдү.": "{0} deleted.",
+    "Акыркы аптаны өчүрүү: {0}": "Delete the last week: {0}",
 };

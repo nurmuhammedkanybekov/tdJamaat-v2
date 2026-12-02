@@ -4210,3 +4210,5 @@ img, svg { -webkit-user-drag: none; }
 .dm-search { border-radius: 0; box-shadow: none; background: transparent; border-bottom: 1px solid var(--border-strong); padding: 0 .2rem; }
 .dm-search:focus-within { box-shadow: none; border-bottom-color: var(--gold); }
 @media (min-width: 1100px) { .notes-templates { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
+.admin-del-week { display: inline-flex; align-items: center; gap: .45rem; margin-top: .9rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--danger); opacity: .85; }
+.admin-del-week:hover { opacity: 1; }
