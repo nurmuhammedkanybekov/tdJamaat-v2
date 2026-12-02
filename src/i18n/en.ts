@@ -2141,4 +2141,9 @@ export const EN: Record<string, string> = {
     "Тилке": "Column",
     "Тар": "Narrow",
     "Ар бир адамдын упайы анын жумасы планга канчалык жеткенинен турат. Ар бир иштин планы бар; аткарылганы пайыз менен эсептелет, иштин маанисине жараша салмак кошулат. Үйдүн рейтинги анын адамдарынын орточосу, мини-карта жана тазалык.": "Each person’s score is how close their week came to the plan. Every practice has a plan; what was done counts as a percentage, weighted by how much that practice matters. A house’s rating is its people’s average, plus the mini-card and cleanliness.",
+    "Сезондун жолу": "The season’s road",
+    "Үйлөр апта сайын": "The houses, week by week",
+    "Үйлөрдүн рейтинги апта сайын": "The houses’ ratings, week by week",
+    "Алтын сызык: сиздин үй. Чекиттүү сызык: жамааттын орточосу.": "Gold line: your house. Dotted line: the jamaat’s average.",
+    "Чекиттүү сызык: жамааттын орточосу.": "Dotted line: the jamaat’s average.",
 };

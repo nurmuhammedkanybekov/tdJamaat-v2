@@ -119,6 +119,9 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                 </section>
             )}
 
+            {/* The season as lines: each house week by week; one's own in gold. */}
+            {data.weeks.length > 1 && <SeasonLines data={data} insights={insights} ownHouseId={ownHouseId ?? null} />}
+
             {/* The race of the houses, and each house's share */}
             <section>
                 <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта', data.weeks[last]?.weekNumber ?? 1)}</div>
@@ -156,5 +159,44 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                 )}
             </section>
         </div>
+    );
+};
+
+/** Every house's rating week by week on one ruled chart: one's own house in
+ *  gold and named at its end, the others quiet; the jamaat's average dotted. */
+const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: string | null }> = ({ data, insights, ownHouseId }) => {
+    const n = data.weeks.length;
+    const houses = [...insights.houses.values()];
+    const series = houses.map(h => ({ id: h.id, name: h.name, color: TEAM_COLORS[h.colorIndex % TEAM_COLORS.length], pts: Array.from({ length: n }, (_, i) => { const w = weekOf(h.weeks, i); return w?.submitted ? w.avg : null; }) }));
+    const all = series.flatMap(s => s.pts).filter((v): v is number => v !== null);
+    if (all.length < 2) return null;
+    const avg = Array.from({ length: n }, (_, i) => { const v = series.map(s => s.pts[i]).filter((x): x is number => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+    const lo = Math.floor(Math.min(...all) / 20) * 20, hi = Math.ceil(Math.max(...all) / 20) * 20;
+    const W = 640, H = 220, L = 34, R = 86, T = 14, B = 26;
+    const x = (i: number) => L + (n === 1 ? 0 : (i / (n - 1)) * (W - L - R));
+    const y = (v: number) => T + (1 - (v - lo) / Math.max(1, hi - lo)) * (H - T - B);
+    const path = (pts: Array<number | null>) => pts.map((v, i) => (v === null ? '' : `${pts.slice(0, i).some(p => p !== null) && pts[i - 1] !== null ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`)).join(' ');
+    const own = series.find(s => s.id === ownHouseId);
+    const ticks = [lo, (lo + hi) / 2, hi];
+    const lastOf = (s: typeof series[number]) => { for (let i = n - 1; i >= 0; i--) if (s.pts[i] !== null) return i; return -1; };
+    return (
+        <section>
+            <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Сезондун жолу')}</div>
+            <h2 className="font-display text-[1.8rem] sm:text-[2.2rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Үйлөр апта сайын')}</h2>
+            <svg viewBox={`0 0 ${W} ${H}`} className="js-lines mt-5" role="img" aria-label={t('Үйлөрдүн рейтинги апта сайын')}>
+                {ticks.map(v => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="js-l-grid" /><text x={L - 6} y={y(v) + 3} textAnchor="end" className="js-l-ax">{Math.round(v)}</text></g>)}
+                {data.weeks.map((w, i) => <text key={i} x={x(i)} y={H - 8} textAnchor="middle" className="js-l-ax">{w.weekNumber}</text>)}
+                {series.filter(s => s !== own).map(s => <path key={s.id} d={path(s.pts)} className="js-l-other" style={{ stroke: s.color }} />)}
+                <path d={path(avg)} className="js-l-avg" />
+                {own && <path d={path(own.pts)} className="js-l-own" />}
+                {series.map(s => { const i = lastOf(s); if (i < 0) return null; const v = s.pts[i]!; return (
+                    <g key={s.id} className={s === own ? 'is-own' : ''}>
+                        <rect x={x(i) - 3} y={y(v) - 3} width="6" height="6" transform={`rotate(45 ${x(i)} ${y(v)})`} className="js-l-end" style={s === own ? undefined : { fill: s.color }} />
+                        <text x={x(i) + 9} y={y(v) + 3.5} className="js-l-name">{s.name}</text>
+                    </g>
+                ); })}
+            </svg>
+            <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{own ? t('Алтын сызык: сиздин үй. Чекиттүү сызык: жамааттын орточосу.') : t('Чекиттүү сызык: жамааттын орточосу.')}</p>
+        </section>
     );
 };

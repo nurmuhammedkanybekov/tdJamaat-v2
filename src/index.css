@@ -4427,3 +4427,12 @@ img, svg { -webkit-user-drag: none; }
 .fx-try-open > .font-display { flex: 1; font-size: 1.35rem; color: var(--text-primary); }
 .fx-chips button { border-radius: 0 !important; }
 .fx-road > li, .fx-road > li.is-end { background: transparent !important; box-shadow: none !important; border-left: 0 !important; } .fx-road > li.is-end b { color: var(--gold); } .fx-road > li::before { counter-increment: none; content: "" !important; padding: 0 !important; font-size: 0 !important; }
+.js-lines { display: block; width: 100%; height: auto; overflow: visible; }
+.js-l-grid { stroke: var(--border); stroke-width: 1; }
+.js-l-ax { font-size: 10px; fill: var(--text-muted); font-family: var(--font-serif); }
+.js-l-other { fill: none; stroke-width: 1.4; opacity: .45; }
+.js-l-avg { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.js-l-own { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.js-l-end { fill: var(--gold); }
+.js-l-name { font-size: 10.5px; fill: var(--text-muted); font-family: var(--font-serif); }
+.is-own .js-l-name { fill: var(--gold); font-weight: 600; }
