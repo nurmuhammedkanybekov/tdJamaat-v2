@@ -4337,3 +4337,51 @@ img, svg { -webkit-user-drag: none; }
 .tj-rule dd b { display: block; font-weight: 500; font-size: .88rem; color: var(--text-primary); }
 .tj-rule dd span { display: block; margin-top: .15rem; font-size: .85rem; color: var(--text-muted); line-height: 1.5; }
 @media (max-width: 420px) { .tj-rule { grid-template-columns: 1fr; gap: .2rem; } }
+/* Google's own sign-in button, as Google asks it to look */
+.gsi-btn { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; height: 3rem; padding: 0 1rem; border-radius: 4px; background: #fff; color: #1f1f1f; border: 1px solid #747775; font-family: Roboto, "Segoe UI", Arial, sans-serif; font-size: .95rem; font-weight: 500; letter-spacing: .01em; transition: background .15s, box-shadow .15s; }
+.gsi-btn:hover { background: #f8f9fa; box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15); }
+.gsi-btn:disabled { opacity: .6; }
+.gsi-logo { width: 20px; height: 20px; flex-shrink: 0; }
+.dark .gsi-btn { background: #131314; color: #e3e3e3; border-color: #8e918f; }
+.dark .gsi-btn:hover { background: #1f1f20; }
+
+/* ── My week: four lines, the seven days as small columns ──────────────── */
+.wkc { --cols: 7.2rem repeat(7, minmax(0, 1fr)) 5.6rem; }
+.wkc-days { display: grid; grid-template-columns: var(--cols); gap: .3rem; padding-bottom: .4rem; border-bottom: 1px solid var(--gold); }
+.wkc-days small { text-align: center; font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.wkc-days small[data-today] { color: var(--gold); }
+.wkc-row { width: 100%; display: grid; grid-template-columns: var(--cols); gap: .3rem; align-items: end; padding: .75rem 0; border-bottom: 1px solid var(--border); text-align: left; }
+.wkc-row:hover .wkc-name b { color: var(--gold); }
+.wkc-name { align-self: center; display: flex; flex-direction: column; min-width: 0; }
+.wkc-name b { font-family: var(--font-display); font-weight: 400; font-size: 1.12rem; line-height: 1.15; color: var(--text-primary); }
+.wkc-name small { font-size: .58rem; letter-spacing: .14em; color: var(--text-muted); }
+.wkc-cell { position: relative; height: 2.1rem; display: flex; align-items: flex-end; justify-content: center; }
+.wkc-cell::before { content: ''; position: absolute; left: 50%; bottom: 0; width: 5px; height: 5px; transform: translate(-50%, 50%) rotate(45deg); border: 1px solid var(--border-strong); background: var(--page-plane); }
+.wkc-cell em { width: 4px; background: var(--gold); display: block; margin-bottom: 4px; }
+.wkc-cell[data-today]::before { border-color: var(--gold); }
+.wkc-cell[data-future] { opacity: .35; }
+.wkc-n { align-self: center; display: flex; flex-direction: column; align-items: flex-end; }
+.wkc-n b { font-weight: 400; font-size: 1.55rem; line-height: 1; color: var(--text-primary); }
+.wkc-n b[data-zero] { color: var(--text-muted); }
+.wkc-n small { font-size: .7rem; color: var(--text-muted); margin-top: .1rem; }
+.wkc-bar { display: block; width: 100%; height: 2px; background: var(--border); margin-top: .3rem; }
+.wkc-bar i { display: block; height: 100%; background: var(--gold); }
+.wkc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-top: .7rem; font-size: .8rem; color: var(--text-muted); }
+.wkc-foot em { color: var(--gold); font-style: normal; }
+.wkc-acts { display: flex; align-items: center; gap: 1.2rem; }
+.wkc-acts > button:first-child { display: inline-flex; align-items: center; gap: .4rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+@media (max-width: 420px) { .wkc { --cols: 5.4rem repeat(7, minmax(0, 1fr)) 4.4rem; } .wkc-name b { font-size: 1rem; } .wkc-n b { font-size: 1.3rem; } }
+/* My Day ends with three doors: my page, the jamaat, the chats */
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin-top: 1.4rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--border); }
+.doors > button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; padding: 1.1rem .9rem 1.1rem 0; text-align: left; }
+.doors > button + button { border-left: 1px solid var(--border); padding-left: 1rem; }
+.doors i { position: relative; display: inline-flex; width: 2.4rem; height: 2.4rem; align-items: center; justify-content: center; color: var(--gold); margin-bottom: .35rem; }
+.doors i::before { content: ''; position: absolute; inset: .35rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); transition: background .2s; }
+.doors i > svg { position: relative; }
+.doors i em { position: absolute; top: -.2rem; right: -.6rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; border-radius: 999px; font-style: normal; font-size: .65rem; display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: var(--page-plane); }
+.doors b { font-weight: 400; font-size: 1.2rem; color: var(--text-primary); }
+.doors small { font-size: .78rem; line-height: 1.35; color: var(--text-muted); }
+.doors > button:hover b { color: var(--gold); }
+.doors > button:hover i::before { background: var(--gold-soft); }
+.doors > button[data-new] small { color: var(--gold); }
+@media (max-width: 560px) { .doors { grid-template-columns: 1fr; } .doors > button { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: .8rem; padding: .85rem 0; } .doors > button + button { border-left: 0; border-top: 1px solid var(--border); padding-left: 0; } .doors i { margin: 0; } .doors small { flex-basis: 100%; padding-left: 3.2rem; margin-top: -.3rem; } }

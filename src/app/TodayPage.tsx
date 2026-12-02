@@ -3,7 +3,7 @@
 // where you stopped in the Quran, today's zikr, your jamaat week — and, for
 // a captain or the admin, how the houses stand.
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar } from 'lucide-react';
+import { Check, ChevronRight, Clock3, Compass, MapPin, MessageCircle, MoonStar, UserRound, Users } from 'lucide-react';
 import { Crown, Horn, Medallion, OrnamentDivider } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
@@ -23,14 +23,15 @@ import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { AppContext } from './context';
-import { useSelf } from './self';
+import { useSelf, useUnread } from './self';
+import { useDmUnread } from './dmUnread';
 import { go } from './route';
 import { TASBIHAT_ORDER, currentPrayer } from './tasbihat';
 import type { Ayah, Rendering, Surah } from './quranData';
 import { ayahOfDay, loadIndex, loadSurah, loadTranslation, translationLang } from './quranData';
 import { loadLastRead, loadMode } from './quranStore';
 import { loadPractice, pagesOn, tasbihatDone } from './practice';
-import { CopyWeek } from './MyWeek';
+import { WeekCard } from './MyWeek';
 import { MemberSummary } from './MemberResults';
 import { takeAuthError } from '../services/memberService';
 import { useWeekTotals } from './useWeekTotals';
@@ -222,17 +223,6 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
     );
 };
 
-/** A number the way the results write them: large, in the display face. */
-const Figure: React.FC<{ value: React.ReactNode; label: string; gold?: boolean; first?: boolean; onClick?: () => void }> = ({ value, label, gold, first, onClick }) => {
-    const Tag = onClick ? 'button' : 'div';
-    return (
-        <Tag onClick={onClick} className={`fig ${onClick ? 'is-link' : ''}`} data-first={first || undefined}>
-            <div className="font-display tabular leading-none text-[2.4rem] sm:text-[2.9rem]" style={{ color: gold ? 'var(--gold)' : 'var(--text-primary)' }}>{value}</div>
-            <div className="text-[0.66rem] tracking-[0.16em] uppercase mt-2" style={{ color: 'var(--text-muted)' }}>{label}</div>
-        </Tag>
-    );
-};
-
 export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const now = useNow(30_000);
     const [city, setCity] = useState<City>(loadCity);
@@ -268,6 +258,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const linked = member?.status === 'linked' ? member.link : null;
     const { self } = useSelf();
     const zikrToday = todayTotal(zikr);
+    const chatNew = useUnread(self) + useDmUnread(!!(linked || signedIn));
     const readToday = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, now)).length;
     const doneNow = tasbihatDone(practice, prayer, now);
 
@@ -368,16 +359,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
 
                 {/* The jamaat week, in the captain's terms, as four large numbers. */}
                 <Section eyebrow={t('Менин аптам')} action={<span className="text-[0.72rem]" style={{ color: 'var(--text-muted)' }}>{formatWeekRange(totals.start, totals.end)}</span>}>
-                    <div className="figs">
-                        <Figure first value={totals.salawat} label={t('Салават')} gold={totals.salawat > 0} onClick={() => go('#/zikr/salawat')} />
-                        <Figure value={totals.zikr} label={t('Зикир')} onClick={() => go('#/zikr')} />
-                        <Figure value={`${totals.tasbihat}`} label={t('Тасбихат')} onClick={() => go('#/tasbihat')} />
-                        <Figure value={totals.pages} label={t('Бет')} onClick={() => go('#/quran')} />
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2" style={{ borderTop: '1px solid var(--border)' }}>
-                        <span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('Бүгүн {0} зикир', zikrToday)}</span>
-                        {self ? <span className="text-[0.8rem]" style={{ color: 'var(--gold)' }}>{t('Капитаныңыз бул сандарды өзү көрөт.')}</span> : <CopyWeek totals={totals} />}
-                    </div>
+                    <WeekCard totals={totals} synced={!!self} zikrToday={zikrToday} />
                 </Section>
 
                 <Section eyebrow={t('Акыркы төрт аптам')}>
@@ -393,10 +375,10 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 {/* The page closes with the places one goes from here, in one line. */}
                 {(linked || signedIn) && <OrnamentDivider className="mt-12" />}
                 {(linked || signedIn) && (
-                    <nav className="almanac day-end" aria-label={t('Бөлүмдөр')}>
-                        {linked && <button onClick={() => go('#/house/me')}><span>{t('Менин барагым')}</span></button>}
-                        <button onClick={() => go('#/jamaat')}><span>{t('Жамаат')}</span></button>
-                        <button onClick={() => go('#/chat')}><span>{t('Чаттар')}</span></button>
+                    <nav className="doors" aria-label={t('Бөлүмдөр')}>
+                        {linked && <button onClick={() => go('#/house/me')}><i><UserRound className="w-5 h-5" strokeWidth={1.4} /></i><b className="font-display">{t('Менин барагым')}</b><small>{t('Жыйынтыгым, пландарым, аккаунт')}</small></button>}
+                        <button onClick={() => go('#/jamaat')}><i><Users className="w-5 h-5" strokeWidth={1.4} /></i><b className="font-display">{t('Жамаат')}</b><small>{t('Бирге эмне кылдык, үйлөрдүн жарышы')}</small></button>
+                        <button onClick={() => go('#/chat')} data-new={chatNew > 0 || undefined}><i><MessageCircle className="w-5 h-5" strokeWidth={1.4} />{chatNew > 0 && <em className="tabular">{chatNew > 99 ? '99+' : chatNew}</em>}</i><b className="font-display">{t('Чаттар')}</b><small>{chatNew > 0 ? t('{0} жаңы билдирүү', chatNew) : t('Үй, жамаат, топтор, жеке каттар')}</small></button>
                     </nav>
                 )}
             </div>
