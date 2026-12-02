@@ -144,7 +144,7 @@ const Jamaat: React.FC = () => {
 /** The whole day as a ring: midnight below, noon above, the sky's colours
  *  around it (night, dawn, day, dusk), each prayer a diamond at its hour,
  *  the running prayer's time in gold, and the sun or the moon where we are. */
-const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey }> = ({ times, now, span, focus }) => {
+const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; nextAt: Date }> = ({ times, now, span, focus, nextAt }) => {
     const R = 94;
     const mins = (d: Date) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
     const ang = (d: Date) => ((mins(d) / 1440) * 360 + 180) % 360;
@@ -168,7 +168,12 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
             {bands.map(([f, to, c], i) => <path key={i} d={arc(f, to)} className={`dd-band ${c}`} />)}
             {Array.from({ length: 24 }, (_, h) => h % 6 === 0 ? null : <line key={h} x1="100" x2="100" y1={100 - R - 5.5} y2={100 - R - 3.6} transform={`rotate(${h * 15 + 180} 100 100)`} className="dd-tick" />)}
             {[['12', 0], ['18', 90], ['24', 180], ['6', 270]].map(([l, a]) => { const [x, y] = pt(a as number, 84); return <text key={l} x={x} y={y + 1.9} className="dd-hour">{l}</text>; })}
-            {span && <path d={arc(span[0], span[1], R)} className="dd-span" />}
+            {/* The running prayer's time: the part already passed drawn bold up to
+                the sun or moon, the part still to come as a thin line to the
+                next diamond; a small tick marks where it ends. */}
+            {span && <path d={arc(span[0], span[1], R)} className="dd-span-rest" />}
+            {span && now > span[0] && <path d={arc(span[0], now, R)} className="dd-span" />}
+            {!span && <path d={arc(now, nextAt, R)} className="dd-wait" />}
             {PRAYER_ORDER.map(k => {
                 const [x, y] = pt(ang(times[k])); const big = k === focus; const s2 = big ? 4.2 : 2.5;
                 return (
@@ -279,7 +284,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
             <div className="dial mt-5" role="timer">
                 <span className="dial-medallion" aria-hidden="true"><Medallion size={430} className="spin-slow" /></span>
                 <span className="hero-glow" aria-hidden="true" />
-                <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} />
+                <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} nextAt={next.at} />
                 <div className="dial-in">
                     {/* One thing, said plainly: the prayer whose time it is (or
                         the next one), its time, and the minutes left only

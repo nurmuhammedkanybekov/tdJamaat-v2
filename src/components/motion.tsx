@@ -51,19 +51,24 @@ const rand = (i: number) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5
 /** Faint twinkling stars (dark theme only; hidden by CSS in the light one). */
 export const StarField: React.FC<{ count?: number; className?: string }> = ({ count = 46, className = '' }) => (
     <div className={`starfield ${className}`} aria-hidden="true">
-        {Array.from({ length: count }, (_, i) => (
-            <i
-                key={i}
-                className={rand(i + 7) > 0.86 ? 'big' : undefined}
-                style={{
-                    left: `${(rand(i) * 100).toFixed(2)}%`,
-                    top: `${(rand(i + 101) * 100).toFixed(2)}%`,
-                    ['--d' as string]: `${(3.5 + rand(i + 33) * 5).toFixed(2)}s`,
-                    ['--delay' as string]: `${(rand(i + 55) * 6).toFixed(2)}s`,
-                    ['--o' as string]: (0.35 + rand(i + 77) * 0.55).toFixed(2)
-                }}
-            />
-        ))}
+        {Array.from({ length: count }, (_, i) => {
+            // More stars high up, fewer toward the page; one in nine a four-pointed
+            // star (the шырдак's star), the rest fine points of three sizes.
+            const y = Math.pow(rand(i + 101), 1.7) * 100;
+            const kind = rand(i + 7) > 0.89 ? 'spark' : rand(i + 9) > 0.7 ? 'mid' : undefined;
+            return (
+                <i key={i} className={kind}
+                    style={{
+                        left: `${(rand(i) * 100).toFixed(2)}%`,
+                        top: `${y.toFixed(2)}%`,
+                        ['--d' as string]: `${(4 + rand(i + 33) * 6).toFixed(2)}s`,
+                        ['--delay' as string]: `${(rand(i + 55) * 7).toFixed(2)}s`,
+                        ['--o' as string]: ((0.3 + rand(i + 77) * 0.6) * (1 - y / 160)).toFixed(2)
+                    }}
+                />
+            );
+        })}
+        <b className="shooting" />
     </div>
 );
 

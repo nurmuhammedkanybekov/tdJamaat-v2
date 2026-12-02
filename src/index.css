@@ -4255,3 +4255,30 @@ img, svg { -webkit-user-drag: none; }
 .oz2-q.is-quiet { font-style: italic; color: var(--text-muted); font-size: .95rem; }
 .oz2-btns button.is-undo, .fx-day .is-undo { color: var(--danger); opacity: .8; }
 .oz2-moon circle { fill: #e9dcb6; }
+.dd-span-rest { fill: none; stroke: var(--gold); stroke-width: 1.4; opacity: .55; }
+.dd-wait { fill: none; stroke: var(--gold); stroke-width: 1.2; stroke-dasharray: 1.2 2.4; stroke-linecap: round; opacity: .9; }
+
+/* ── The night sky: fine points, a few four-pointed stars, a rare shooting star ── */
+.starfield { -webkit-mask: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); mask: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); }
+.starfield i { width: 1.5px; height: 1.5px; background: #fff4d6; box-shadow: none; }
+.starfield i.mid { width: 2.2px; height: 2.2px; background: var(--gold-bright); box-shadow: 0 0 4px color-mix(in oklab, var(--gold) 70%, transparent); }
+.starfield i.spark { width: 11px; height: 11px; border-radius: 0; background: var(--gold-bright); box-shadow: none;
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+    filter: drop-shadow(0 0 4px color-mix(in oklab, var(--gold) 80%, transparent)); animation-name: star-glint; }
+@keyframes star-glint { 0%, 100% { opacity: calc(var(--o, .7) * .35); transform: scale(.7) rotate(0deg); } 50% { opacity: var(--o, .7); transform: scale(1) rotate(45deg); } }
+.starfield .shooting { position: absolute; top: 12%; left: -10%; width: 90px; height: 1px; background: linear-gradient(90deg, transparent, #fff4d6 70%, transparent);
+    transform: rotate(-14deg); opacity: 0; animation: shoot 19s ease-in 6s infinite; }
+@keyframes shoot { 0%, 93% { opacity: 0; transform: translate(0, 0) rotate(-14deg); } 94% { opacity: .9; } 100% { opacity: 0; transform: translate(60vw, -16vh) rotate(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .starfield .shooting { display: none; } .starfield i { animation: none; opacity: calc(var(--o, .6) * .8); } }
+
+/* ── The day: light, not blobs. Long soft beams from the sun, fewer and finer motes. ── */
+.dayfield .cloud { filter: blur(22px); opacity: .32; }
+.dayfield .c3 { display: none; }
+.dayfield::before { content: ''; position: absolute; inset: -10% -20% auto; height: 120%; pointer-events: none;
+    background: repeating-linear-gradient(105deg, transparent 0 70px, rgba(255, 232, 170, .16) 70px 110px, transparent 110px 190px);
+    -webkit-mask: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%); mask: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%);
+    animation: beams 26s ease-in-out infinite alternate; }
+@keyframes beams { from { transform: translateX(-3%); opacity: .75; } to { transform: translateX(3%); opacity: 1; } }
+.dark .dayfield::before { opacity: .25; }
+.dayfield i { width: calc(2px * var(--s, 1)); height: calc(2px * var(--s, 1)); }
+@media (prefers-reduced-motion: reduce) { .dayfield::before { animation: none; } }
