@@ -37,7 +37,7 @@ export const PlanJourney: React.FC<{ data: DataFile; memberId: string }> = ({ da
             <div className="pj-seals-h"><span className="eyebrow">{t('Мөөрлөр')}</span><span className="tabular">{opened}/{j.seals.length}</span></div>
             <ul className="pj-seals">
                 {list.map(s => (
-                    <li key={s.id} data-open={s.open || undefined} title={s.rule()}>
+                    <li key={s.id} data-open={s.open || undefined} data-tier={s.tier} title={s.rule()}>
                         <span className="pj-seal" aria-hidden="true">{s.open ? <b>{s.mark}</b> : <Lock className="w-3.5 h-3.5" />}</span>
                         <b>{s.name()}</b>
                         <small>{s.open ? t('ачылды') : `${s.have}/${s.need}`}</small>

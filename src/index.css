@@ -4446,3 +4446,13 @@ img, svg { -webkit-user-drag: none; }
 .holy-do { gap: .7rem; }
 .holy-do > li > button { width: 1.25rem !important; height: 1.25rem !important; margin-right: .35rem !important; }
 .holy-do > li > button > svg { width: .75rem; height: .75rem; }
+/* Seals by tier: bronze, silver, gold — as the season's awards */
+.pj-seals li[data-open][data-tier="bronze"] .pj-seal { color: #8a5a2b; }
+.pj-seals li[data-open][data-tier="bronze"] .pj-seal::before, .pj-seals li[data-open][data-tier="bronze"] .pj-seal::after { background: color-mix(in oklab, #b07a45 22%, var(--surface)); box-shadow: inset 0 0 0 1px #b07a45; }
+.pj-seals li[data-open][data-tier="silver"] .pj-seal { color: #5d6470; }
+.pj-seals li[data-open][data-tier="silver"] .pj-seal::before, .pj-seals li[data-open][data-tier="silver"] .pj-seal::after { background: color-mix(in oklab, #a8adb6 25%, var(--surface)); box-shadow: inset 0 0 0 1px #a1a7b0; }
+.pj-seals li[data-open][data-tier="gold"] .pj-seal { color: var(--gold-ink); }
+.pj-seals li[data-open][data-tier="gold"] .pj-seal::before, .pj-seals li[data-open][data-tier="gold"] .pj-seal::after { background: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.pj-seals li[data-tier="gold"]:not([data-open]) .pj-seal::after { box-shadow: inset 0 0 0 1px var(--gold-dim); }
+.dark .pj-seals li[data-open][data-tier="silver"] .pj-seal { color: #d3d7de; }
+.dark .pj-seals li[data-open][data-tier="bronze"] .pj-seal { color: #e0a874; }
