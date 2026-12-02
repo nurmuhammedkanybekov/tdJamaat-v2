@@ -35,6 +35,24 @@ import { googleSession } from '../services/memberService';
 
 const ShareSheet = lazy(() => import('../components/ShareSheet').then(m => ({ default: m.ShareSheet })));
 
+type MineTab = 'week' | 'season' | 'plans' | 'account';
+const MINE_TABS: MineTab[] = ['week', 'season', 'plans', 'account'];
+const TAB_KEY = 'tdjamaat-mine-tab';
+
+/** The four parts of my page, as a ruled row of tabs that stays in reach. */
+const MineTabs: React.FC<{ tab: MineTab; onTab: (t: MineTab) => void; hasAccount: boolean; awards: number }> = ({ tab, onTab, hasAccount, awards }) => {
+    const names: Record<MineTab, string> = { week: t('Апта'), season: t('Сезон'), plans: t('Пландарым'), account: t('Аккаунт') };
+    return (
+        <nav className="mine-tabs" role="tablist" aria-label={t('Менин барагым')}>
+            {MINE_TABS.filter(k => k !== 'account' || hasAccount).map(k => (
+                <button key={k} type="button" role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => { onTab(k); document.querySelector('.mine-tabs')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}>
+                    {names[k]}{k === 'season' && awards > 0 && <sup className="tabular">{awards}</sup>}
+                </button>
+            ))}
+        </nav>
+    );
+};
+
 const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${fmt(Math.abs(n))}`;
 
@@ -52,6 +70,16 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
     }, [data, link.houseId, link.memberId]);
     const [picked, setPicked] = useState<number | null>(null);
     const [share, setShare] = useState<'week' | 'season' | null>(null);
+    // The page in four parts, one shown at a time: the week, the season, my
+    // plans (memorization …), the account. #/house/me?jattoo opens plans.
+    const [tab, setTabState] = useState<MineTab>(() => {
+        const h = window.location.hash;
+        if (/[?&]jattoo/.test(h)) return 'plans';
+        if (/[?&]account/.test(h)) return 'account';
+        try { const v = sessionStorage.getItem(TAB_KEY); if (v && (MINE_TABS as string[]).includes(v)) return v as MineTab; } catch { /* not critical */ }
+        return 'week';
+    });
+    const setTab = (v: MineTab) => { setTabState(v); try { sessionStorage.setItem(TAB_KEY, v); } catch { /* not critical */ } };
     // #/house/me?jattoo opens at Жаттоо.
     const ready = !!view;
     useHashAnchor(['jattoo', 'account']);
@@ -93,17 +121,22 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
     return frame(
         <div className="max-w-[46rem] mx-auto">
             <Hero link={link} onChanged={reload} series={series} cur={cur} pos={pos} weeks={weeks} data={view.d} ins={view.ins} onPick={i => pick(weeks[i])} />
-            {/* A picture of my week or my season, ready for WhatsApp / Telegram. */}
-            <nav className="almanac mine-share" aria-label={t('Бөлүшүү')}>
-                <button disabled={!cur.submitted} onClick={() => setShare('week')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Аптамды бөлүшүү')}</span></button>
-                <button onClick={() => setShare('season')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Сезонумду бөлүшүү')}</span></button>
-            </nav>
-            <AgainstPlan w={cur} />
-            {weeks.length > 1 && <Path series={series} houseWeeks={view.ins.houses.get(link.houseId)?.weeks ?? []} cur={cur} onPick={pick} />}
-            <SeasonNumbers series={series} ins={view.ins} total={view.d.weeks.length} name={view.seasonName} onPick={pick} />
-            <Awards memberId={link.memberId} awards={view.awards} weeks={weeks} />
-            <MyJattoo data={view.d} memberId={link.memberId} onChanged={reload} />
-            {account}
+            <MineTabs tab={tab} onTab={setTab} hasAccount={!!account} awards={myAwards(view.awards, link.memberId).length} />
+            {tab === 'week' && <>
+                {/* A picture of my week or my season, ready for WhatsApp / Telegram. */}
+                <nav className="almanac mine-share" aria-label={t('Бөлүшүү')}>
+                    <button disabled={!cur.submitted} onClick={() => setShare('week')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Аптамды бөлүшүү')}</span></button>
+                    <button onClick={() => setShare('season')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Сезонумду бөлүшүү')}</span></button>
+                </nav>
+                <AgainstPlan w={cur} />
+            </>}
+            {tab === 'season' && <>
+                {weeks.length > 1 && <Path series={series} houseWeeks={view.ins.houses.get(link.houseId)?.weeks ?? []} cur={cur} onPick={i => { pick(i); setTab('week'); }} />}
+                <SeasonNumbers series={series} ins={view.ins} total={view.d.weeks.length} name={view.seasonName} onPick={i => { pick(i); setTab('week'); }} />
+                <Awards memberId={link.memberId} awards={view.awards} weeks={weeks} />
+            </>}
+            {tab === 'plans' && <MyJattoo data={view.d} memberId={link.memberId} onChanged={reload} />}
+            {tab === 'account' && account}
             <div className="text-center mt-10"><button className="btn btn-ghost" onClick={() => go('#/house')}>{t('Үйгө кайтуу')}</button></div>
             {share && (
                 <Suspense fallback={null}>

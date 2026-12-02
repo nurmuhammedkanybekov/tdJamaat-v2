@@ -4081,3 +4081,70 @@ img, svg { -webkit-user-drag: none; }
 .cal-agenda li[data-empty] .cal-agenda-day:hover { opacity: 1; }
 .pl-gutter b { overflow-wrap: normal; }
 .pl-gutter[data-any] b { font-size: .78rem; letter-spacing: -.01em; }
+
+/* ── Join the jamaat: the way into a house, three steps on a thread ─────── */
+.jj { max-width: 30rem; margin: 0 auto; padding: 1.6rem 0 2rem; text-align: center; }
+.jj-mark { display: inline-flex; color: var(--gold); padding: .9rem; border: 1px solid var(--gold-dim); transform: rotate(45deg); }
+.jj-mark > * { transform: rotate(-45deg); }
+.jj h2 { font-size: clamp(1.8rem, 6vw, 2.4rem); line-height: 1.1; margin-top: 1.6rem; color: var(--text-primary); }
+.jj-lead { margin-top: .8rem; color: var(--text-secondary); line-height: 1.6; font-size: .98rem; }
+.jj-steps { list-style: none; margin: 2rem 0 0; padding: 0; text-align: left; position: relative; }
+.jj-steps::before { content: ''; position: absolute; left: 1rem; top: 1.2rem; bottom: 1.2rem; width: 1px; background: var(--gold-dim); }
+.jj-steps li { position: relative; display: flex; align-items: center; gap: 1rem; padding: .75rem 0; color: var(--text-muted); font-size: .98rem; }
+.jj-steps li i { flex-shrink: 0; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; position: relative; color: var(--gold); }
+.jj-steps li i::before { content: ''; position: absolute; inset: .3rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); background: var(--page-plane); }
+.jj-steps li i > * { position: relative; }
+.jj-steps li i b { font-weight: 400; font-size: .8rem; }
+.jj-steps li[data-done] { color: var(--text-secondary); }
+.jj-steps li[data-done] i { color: var(--gold-ink); }
+.jj-steps li[data-done] i::before { background: var(--gold); border-color: var(--gold); }
+.jj-steps li[data-on] { color: var(--text-primary); font-family: var(--font-display); font-size: 1.15rem; }
+.jj-steps li[data-on] i::before { border-color: var(--gold); box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 14%, transparent); }
+.jj-act { margin-top: 1.8rem; padding-top: 1.6rem; border-top: 1px solid var(--gold); display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+.jj-act .eyebrow { color: var(--gold); }
+.jj-addr { display: flex; align-items: center; gap: .3rem; max-width: 100%; border-bottom: 1px solid var(--gold-dim); padding: .2rem 0 .35rem; }
+.jj-addr > span { font-family: var(--font-display); font-size: clamp(1.1rem, 5vw, 1.4rem); color: var(--text-primary); overflow-wrap: anywhere; padding-right: .4rem; }
+.jj-addr button { width: 2.2rem; height: 2.2rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); }
+.jj-addr button:hover { background: var(--gold-soft); }
+.jj-check { display: inline-flex; align-items: center; gap: .5rem; margin-top: .6rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); padding: .6rem .2rem; }
+.jj-check:disabled { opacity: .6; }
+.jj-small { font-size: .85rem; font-style: italic; color: var(--text-muted); line-height: 1.5; max-width: 26rem; }
+.jj-small button { color: var(--gold); text-decoration: underline; text-decoration-color: var(--gold-dim); text-underline-offset: 3px; font-style: normal; }
+
+/* ── The personal account ─────────────────────────────────────────────── */
+.acct-mail { margin-top: .35rem; font-size: .92rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.acct-join { display: flex; align-items: center; gap: 1rem; width: 100%; margin-top: 2.2rem; padding: 1.05rem .2rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--border); color: var(--gold); }
+.acct-join b { display: block; font-weight: 400; font-size: 1.2rem; color: var(--text-primary); }
+.acct-join small { display: block; margin-top: .2rem; font-size: .85rem; line-height: 1.45; color: var(--text-muted); }
+.acct-join-gem { width: .8rem; height: .8rem; flex-shrink: 0; transform: rotate(45deg); border: 1px solid var(--gold); box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px var(--gold-dim); margin: 0 .3rem; }
+.acct-set { margin-top: .2rem; }
+.acct-set-row { display: flex; align-items: center; gap: .8rem; min-height: 3.2rem; border-bottom: 1px solid var(--border); padding: 0 .2rem; }
+.acct-set-k { width: 4.6rem; flex-shrink: 0; font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
+.acct-set-v { flex: 1; min-width: 0; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-set-row > button, .acct-set-form button { width: 2.4rem; height: 2.4rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); }
+.acct-set-row > button:hover, .acct-set-form button:hover { background: var(--gold-soft); }
+.acct-set-form { flex: 1; min-width: 0; display: flex; align-items: center; gap: .3rem; }
+.acct-set-form.is-wide { padding: .5rem .2rem; border-bottom: 1px solid var(--border); }
+.acct-set-form input { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid var(--gold); padding: .4rem 0; color: var(--text-primary); outline: none; font-size: 1rem; }
+.acct-set-form button:disabled { opacity: .4; }
+.acct-set-msg { margin-top: .6rem; font-size: .85rem; color: var(--danger); text-align: center; }
+.acct-set-msg[data-ok] { color: var(--success); }
+.acct-held { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1.6rem; }
+.acct-held > div:nth-child(3n+1)::before { display: none; }
+@media (max-width: 480px) { .acct-held { grid-template-columns: repeat(3, minmax(0, 1fr)); } .acct-held > div:nth-child(3)::before { display: block; } .acct-held > div:nth-child(3n+1)::before { display: none; } .acct-held dd { font-size: 1.9rem; } }
+
+/* ── My page in four parts ─────────────────────────────────────────────── */
+.mine-tabs { position: sticky; top: 0; z-index: 20; display: flex; justify-content: center; gap: 0; margin: 2.2rem -1rem 0; padding: 0 1rem; background: var(--page-plane); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.mine-tabs::-webkit-scrollbar { display: none; }
+.mine-tabs button { position: relative; flex: 1 0 auto; padding: 1rem .9rem .95rem; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; transition: color .2s; }
+.mine-tabs button:hover { color: var(--text-primary); }
+.mine-tabs button[data-on] { color: var(--gold); }
+.mine-tabs button[data-on]::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; transform: translateX(-50%) rotate(45deg); background: var(--gold); box-shadow: 0 0 0 3px var(--page-plane); }
+.mine-tabs sup { margin-left: .3em; font-size: .85em; color: var(--gold); letter-spacing: 0; }
+.mine-tabs + * { margin-top: 2rem; }
+
+/* House language for the plans: flat, ruled, no rounded plates */
+.kind-tag { border-radius: 0; background: transparent; padding: 0; letter-spacing: .08em; text-transform: uppercase; font-size: .64rem; }
+.mem-tile { border-radius: 0; background: transparent; box-shadow: none; border-top: 2px solid var(--k); padding: .8rem .2rem .2rem; }
+.plan-acts > button.is-main { border-radius: 0; }
+.mine-tabs ~ #jattoo { border-top: 0 !important; padding-top: 0 !important; margin-top: 2rem !important; }

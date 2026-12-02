@@ -27,7 +27,7 @@ import { formatWeekRange } from '../utils/weekDates';
 import { TAZALYK_MAX } from '../utils/tazalyk';
 import type { MetricValues, MiniCard } from '../types';
 import { uploadMemberPhoto } from '../services/dataService';
-import { signInWithGoogle } from '../services/memberService';
+import { JoinJamaat } from './JoinJamaat';
 import { AppContext } from './context';
 import { go } from './route';
 
@@ -234,11 +234,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     if (!link) {
         return (
             <AppFrame page="house" title={t('Үйүм')} kicker={t('Мүчөлөр үчүн')} theme={theme} onToggleTheme={onToggleTheme}>
-                <div className="max-w-[40rem] mx-auto text-center pt-10">
-                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Үйүңүздүн жыйынтыктарын көрүү үчүн Google аккаунтуңуз менен кириңиз. Капитаныңыз Gmail дарегиңизди жазып койгон болушу керек.')}</p>
-                    <button className="btn btn-primary mt-6" onClick={() => { signInWithGoogle().catch(() => undefined); }}>{t('Google менен кирүү')}</button>
-                    <div className="hit mt-4"><button className="text-[0.75rem] tracking-[0.16em] uppercase" style={{ color: 'var(--text-muted)' }} onClick={() => go('#/overview')}>{t('Капитандар үчүн кирүү')}</button></div>
-                </div>
+                {ctx.member?.status === 'checking' ? <Waiting /> : <JoinJamaat what="house" />}
             </AppFrame>
         );
     }

@@ -42,7 +42,7 @@ export const signInWithGoogle = async (after = '#/today') => {
     if (error) throw error;
 };
 
-export interface GoogleUser { email: string; name: string; photo: string | null }
+export interface GoogleUser { email: string; name: string; photo: string | null; provider?: string }
 
 /** Whether this session is a Google account (no captain/admin role), and who. */
 export const googleSession = async (): Promise<GoogleUser | null> => {
@@ -51,10 +51,10 @@ export const googleSession = async (): Promise<GoogleUser | null> => {
     if (!user) return null;
     const role = (user.app_metadata as { role?: string } | undefined)?.role;
     if (role) return null;
-    const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string; avatar_url?: string; picture?: string };
+    const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string; display_name?: string; avatar_url?: string; picture?: string };
     const email = user.email ?? '';
     const photo = meta.avatar_url ?? meta.picture ?? null;
-    return { email, name: (meta.full_name ?? meta.name ?? email.split('@')[0]).trim(), photo: photo && /^https:\/\//.test(photo) ? photo : null };
+    return { email, name: (meta.display_name ?? meta.full_name ?? meta.name ?? email.split('@')[0]).trim(), photo: photo && /^https:\/\//.test(photo) ? photo : null, provider: (user.app_metadata as { provider?: string } | undefined)?.provider ?? '' };
 };
 
 /** Ties the signed-in Google account to its member (null: no member has this address). */

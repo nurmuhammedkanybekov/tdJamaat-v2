@@ -126,6 +126,12 @@ export const sendPasswordReset = async (email: string) => {
     if (error) throw error;
 };
 
+/** The name the app calls a personal account by (over the one Google gave). */
+export const setDisplayName = async (name: string) => {
+    const { error } = await supabase.auth.updateUser({ data: { display_name: name.trim().slice(0, 40) } });
+    if (error) throw error;
+};
+
 export const setNewPassword = async (password: string) => {
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;

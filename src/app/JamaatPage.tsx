@@ -12,7 +12,7 @@ import { AppContext } from './context';
 import { useSelf } from './self';
 import { useMemberData } from './memberData';
 import { fetchJamaatFile } from '../services/dataService';
-import { signInWithGoogle } from '../services/memberService';
+import { JoinJamaat } from './JoinJamaat';
 import { JamaatStory } from '../components/JamaatStory';
 import { buildInsights } from '../utils/insights';
 import { defaultSeasonId, seasonView } from '../utils/seasons';
@@ -37,10 +37,7 @@ export const JamaatPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> =
     return (
         <AppFrame page="jamaat" title={t('Жамаат')} kicker={t('Бирге')} theme={theme} onToggleTheme={onToggleTheme}>
             {!staff && !member ? (
-                <div className="max-w-[36rem] mx-auto text-center pt-8">
-                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Жамааттын жыйынтыгын көрүү үчүн Google аккаунтуңуз менен кириңиз.')}</p>
-                    <button className="btn btn-primary mt-6" onClick={() => { signInWithGoogle('#/jamaat').catch(() => undefined); }}>{t('Google менен кирүү')}</button>
-                </div>
+                ctx.member?.status === 'checking' ? <Waiting /> : <JoinJamaat what="jamaat" />
             ) : member && mine === null ? (
                 <p className="max-w-[34rem] mx-auto text-center pt-10 text-[0.95rem]" style={{ color: 'var(--text-muted)' }}>{t('Жамааттын жыйынтыгы мүчөлөр үчүн азырынча ачыла элек. Админ supabase/jamaat-view-2026-11.sql файлын иштетиши керек.')}</p>
             ) : !view ? <Waiting /> : (

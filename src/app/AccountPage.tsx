@@ -2,7 +2,7 @@
 // A guest's page is #/account; a member's account part sits at the end of
 // their own page (#/house/me).
 import React, { useContext, useEffect, useState, useSyncExternalStore } from 'react';
-import { Check, CloudOff, Loader2, LogOut, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowRight, Check, CloudOff, KeyRound, Loader2, LogOut, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -12,6 +12,8 @@ import { loadPractice } from './practice';
 import { loadMarks, loadLastRead } from './quranStore';
 import { loadZikr } from '../utils/zikr';
 import { loadCity } from '../utils/city';
+import { docsOf, loadCalendar } from './fasting';
+import { setDisplayName, setNewPassword } from '../services/authService';
 import { OrnamentDivider } from '../components/Ornament';
 import type { GoogleUser } from '../services/memberService';
 import { googleSession, signInWithGoogle, signOutMember } from '../services/memberService';
@@ -25,7 +27,9 @@ const useHeld = () => {
     const counts = Object.values(zikr.days).reduce((s, d) => s + Object.values(d).reduce((a, n) => a + n, 0), 0);
     const tasbihat = Object.values(practice.tasbihat).reduce((s, d) => s + d.length, 0);
     const pages = Object.values(practice.pages).reduce((s, d) => s + d.length, 0);
-    return { counts, tasbihat, pages, last, marks: loadMarks().length, city: loadCity().name };
+    const cal = loadCalendar();
+    const fasts = Object.values(cal.fasts).filter(f => f.s === 'kept').length;
+    return { counts, tasbihat, pages, last, marks: loadMarks().length, notes: docsOf(cal).length, fasts, city: loadCity().name };
 };
 
 /** What the account keeps and the way out. On the member's own page (#/house/me)
@@ -52,7 +56,7 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
         <section id="account" className="acct-section">
             <OrnamentDivider />
             <div className="text-center mt-8">
-                <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Аккаунт')}{email ? ` · ${email}` : ''}</div>
+                {email && <div className="eyebrow" style={{ color: 'var(--gold)' }}>{email}</div>}
                 <h3 className="font-display text-[2rem] mt-1" style={{ color: 'var(--text-primary)' }}>{t('Аккаунтта сакталат')}</h3>
                 <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 mt-1">
                     {statusLine && <span className="acct-status" data-state={status.state}>{statusLine}</span>}
@@ -64,6 +68,8 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
                 <div><dt>{t('Тасбихат')}</dt><dd className="tabular">{held.tasbihat}</dd></div>
                 <div><dt>{t('Куран, бет')}</dt><dd className="tabular">{held.pages}</dd></div>
                 <div><dt>{t('Белгилер')}</dt><dd className="tabular">{held.marks}</dd></div>
+                <div><dt>{t('Жазмалар')}</dt><dd className="tabular">{held.notes}</dd></div>
+                <div><dt>{t('Орозо')}</dt><dd className="tabular">{held.fasts}</dd></div>
             </dl>
             <p className="text-[0.88rem] mt-5 leading-relaxed text-center italic" style={{ color: 'var(--text-muted)' }}>
                 {held.last ? t('Куранда акыркы жолу: {0}, {1}-аят.', held.last.name, held.last.ayah) + ' ' : ''}{t('Шаар: {0}.', held.city)}
@@ -102,7 +108,7 @@ export const AccountPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     useEffect(() => { if (personal) googleSession().then(setWho).catch(() => undefined); }, [personal]);
 
     return (
-        <AppFrame page="account" title={t('Менин барагым')} kicker={t('Жеке аккаунт')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="account" title={t('Менин барагым')} kicker={t('Аккаунт')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[40rem] mx-auto pt-8">
                 {!personal ? (
                     <section className="acct-out text-center">
@@ -112,23 +118,68 @@ export const AccountPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                 ) : (
                     <>
                         <header className="acct-who">
-                            {who?.photo ? <img src={who.photo} alt="" referrerPolicy="no-referrer" className="acct-face" /> : <span className="acct-face acct-initial font-display" aria-hidden="true">{(who?.name ?? '·').slice(0, 1)}</span>}
+                            {who?.photo ? <img src={who.photo} alt="" referrerPolicy="no-referrer" className="acct-face" /> : <span className="acct-face acct-initial font-display" aria-hidden="true">{(who?.name ?? '·').slice(0, 1).toUpperCase()}</span>}
                             <div className="min-w-0">
-                                <h2 className="font-display text-[1.9rem] leading-tight truncate" style={{ color: 'var(--text-primary)' }}>{who?.name ?? ''}</h2>
-                                <div className="eyebrow mt-2" style={{ color: 'var(--gold)' }}>{t('Жеке аккаунт')}</div>
+                                <h2 className="font-display text-[2.1rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{who?.name ?? ''}</h2>
+                                <div className="acct-mail">{who?.email}</div>
                             </div>
                         </header>
-                        {who && (
-                            <section className="mt-10 acct-note">
-                                <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Жамааттын мүчөсүсүзбү?')}</div>
-                                <p className="mt-2 text-[0.95rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Капитаныңызга ушул даректи айтыңыз. Ал жазгандан кийин үйүңүз жана жыйынтыктарыңыз ушул эле аккаунтта ачылат.')}</p>
-                                <p className="font-display text-[1.25rem] mt-2 break-all" style={{ color: 'var(--text-primary)' }}>{who.email}</p>
-                            </section>
-                        )}
-                        <div className="mt-10"><AccountSection linked={false} email={who?.email} /></div>
+                        {/* Belonging to a house: one line, the steps are on "My house". */}
+                        <button type="button" className="acct-join row-link" onClick={() => go('#/house')}>
+                            <span className="acct-join-gem" aria-hidden="true" />
+                            <span className="flex-1 min-w-0 text-left">
+                                <b className="font-display">{t('Жамааттын мүчөсүсүзбү?')}</b>
+                                <small>{t('Капитаныңыз дарегиңизди жазса, үйүңүз жана жыйынтыктарыңыз ушул аккаунтта ачылат.')}</small>
+                            </span>
+                            <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                        </button>
+                        {who && <AccountSettings who={who} onName={name => setWho({ ...who, name })} />}
+                        <div className="mt-6"><AccountSection linked={false} /></div>
                     </>
                 )}
             </div>
         </AppFrame>
+    );
+};
+
+/** The few things a person may change about their account: the name the app
+ *  uses, and (for an email account) the password. */
+const AccountSettings: React.FC<{ who: GoogleUser; onName: (n: string) => void }> = ({ who, onName }) => {
+    const [open, setOpen] = useState<'' | 'name' | 'pass'>('');
+    const [name, setName] = useState(who.name);
+    const [pass, setPass] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+    const run = async (fn: () => Promise<void>, ok: string) => {
+        setBusy(true); setMsg(null);
+        try { await fn(); setMsg({ ok: true, text: ok }); setOpen(''); setPass(''); }
+        catch (e) { setMsg({ ok: false, text: (e as Error)?.message ?? String(e) }); }
+        setBusy(false);
+    };
+    const email = who.provider === 'email';
+    return (
+        <section className="acct-set" aria-label={t('Жөндөөлөр')}>
+            <div className="acct-set-row">
+                <span className="acct-set-k">{t('Аты')}</span>
+                {open === 'name' ? (
+                    <form className="acct-set-form" onSubmit={e => { e.preventDefault(); if (name.trim()) run(async () => { await setDisplayName(name); onName(name.trim()); }, t('Сакталды')); }}>
+                        <input value={name} onChange={e => setName(e.target.value)} maxLength={40} autoFocus aria-label={t('Аты')} />
+                        <button type="submit" disabled={busy || !name.trim()}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}</button>
+                    </form>
+                ) : <><span className="acct-set-v">{who.name}</span><button type="button" onClick={() => setOpen('name')} aria-label={t('Атты өзгөртүү')}><Pencil className="w-4 h-4" /></button></>}
+            </div>
+            <div className="acct-set-row">
+                <span className="acct-set-k">{t('Кирүү')}</span>
+                <span className="acct-set-v">{email ? t('Email жана сыр сөз') : 'Google'}</span>
+                {email && open !== 'pass' && <button type="button" onClick={() => setOpen('pass')} aria-label={t('Сыр сөздү өзгөртүү')} title={t('Сыр сөздү өзгөртүү')}><KeyRound className="w-4 h-4" /></button>}
+            </div>
+            {open === 'pass' && (
+                <form className="acct-set-form is-wide" onSubmit={e => { e.preventDefault(); if (pass.length >= 8) run(() => setNewPassword(pass), t('Жаңы сыр сөз сакталды')); }}>
+                    <input type="password" autoComplete="new-password" value={pass} onChange={e => setPass(e.target.value)} placeholder={t('Жаңы сыр сөз, кеминде 8 белги')} autoFocus aria-label={t('Жаңы сыр сөз')} />
+                    <button type="submit" disabled={busy || pass.length < 8}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}</button>
+                </form>
+            )}
+            {msg && <p className="acct-set-msg" data-ok={msg.ok || undefined} role="status">{msg.text}</p>}
+        </section>
     );
 };
