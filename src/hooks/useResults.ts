@@ -4,12 +4,12 @@ import { fetchDataFile, fetchHouses } from '../services/dataService';
 import { t } from '../i18n';
 import { clearResults, readResults, writeResults } from '../utils/resultsCache';
 
-const REFRESH_EVERY = 120_000;
-const MIN_GAP = 30_000;
+const REFRESH_EVERY = 600_000;
+const MIN_GAP = 120_000;
 
 /**
  * The results, loaded once someone is logged in and forgotten on logout.
- * Live: refreshed every 2 minutes while the page is visible and right away
+ * Live: refreshed every 10 minutes while the page is visible and right away
  * when someone comes back to it — a laptop left open in a meeting shows new
  * results as captains submit them. `paused()` holds the refresh back (while a
  * captain is typing results, fresh numbers would only get in the way).

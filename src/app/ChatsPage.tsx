@@ -15,13 +15,12 @@ import { useSelf } from './self';
 import { go } from './route';
 import { Reactions } from './Reactions';
 import { insertAt } from '../components/chatInsert';
-import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, TapHint, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
+import { Acts, ComposerBar, EditedMark, EmojiButton, TapHint, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
 
 import { DEFAULT_REACTION } from '../services/reactions';
 import { cacheGet, cacheSet, listGet, listSet } from '../services/chatCache';
-import { previewOf } from '../services/chatPhoto';
 import { useStaffPhotos } from './staffPhotos';
 import { Avatar } from '../components/Avatar';
 import { Mark } from '../components/Ornament';
@@ -144,15 +143,23 @@ const ChatList: React.FC<{ rooms: ChatRoom[]; onChanged: () => void }> = ({ room
         // selfKey stands for self
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [rooms, selfKey]);
-    useEffect(() => { loadRooms(); const id = window.setInterval(() => { if (document.visibilityState === 'visible') loadRooms(); }, 20000); return () => window.clearInterval(id); }, [loadRooms]);
+    useEffect(() => {
+        // The list asks again every 2 minutes and when the page comes back; an open chat is live on its own.
+        loadRooms();
+        let last = Date.now();
+        const id = window.setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - last > 120000) { last = Date.now(); loadRooms(); } }, 15000);
+        const wake = () => { if (document.visibilityState === 'visible' && Date.now() - last > 20000) { last = Date.now(); loadRooms(); } };
+        document.addEventListener('visibilitychange', wake);
+        return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', wake); };
+    }, [loadRooms]);
     // Private letters and the people one may write to.
     const loadDms = useCallback(() => { fetchDms().then(d => { if (d) { setDms(d); cacheSet('dms:all', d); } }).catch(() => undefined); }, []);
     useEffect(() => {
         let tries = 0;
         const ask = () => fetchDmPeople().then(setPeople).catch(() => { if (++tries < 4) window.setTimeout(ask, 1500 * tries); });
         ask(); loadDms();
-        return watchDms(loadDms);
-    }, [loadDms]);
+        return watchDms(loadDms, me);
+    }, [loadDms, me]);
 
     // One account per captain's house (an old password account and a new
     // email one would both read "Капитан"): the one already written to, else the first.
@@ -173,11 +180,11 @@ const ChatList: React.FC<{ rooms: ChatRoom[]; onChanged: () => void }> = ({ room
         const out: Entry[] = [];
         for (const r of rooms) {
             const l = sum.last[r.id];
-            out.push({ key: r.id, to: `#/chat/${r.id}`, title: r.name, sub: r.about || '', tag: r.audience === 'staff' ? t('Капитандарга') : r.audience === 'custom' ? t('Топ') : t('Баарына'), kind: r.audience === 'staff' ? 'staff' : r.audience === 'custom' ? 'group' : 'all', at: l?.createdAt ?? null, unread: sum.unread[r.id] ?? 0, last: l ? `${l.who ? `${l.who === 'Админ' ? t('Админ') : l.who}: ` : ''}${previewOf(l.body)}` : '', room: r });
+            out.push({ key: r.id, to: `#/chat/${r.id}`, title: r.name, sub: r.about || '', tag: r.audience === 'staff' ? t('Капитандарга') : r.audience === 'custom' ? t('Топ') : t('Баарына'), kind: r.audience === 'staff' ? 'staff' : r.audience === 'custom' ? 'group' : 'all', at: l?.createdAt ?? null, unread: sum.unread[r.id] ?? 0, last: l ? `${l.who ? `${l.who === 'Админ' ? t('Админ') : l.who}: ` : ''}${l.body}` : '', room: r });
         }
         if (self) {
             const l = sum.last['house:'];
-            out.push({ key: 'house:', to: '#/house/chat', title: t('Үйдүн чаты'), sub: self.houseName, tag: self.houseName, kind: 'house', at: l?.createdAt ?? null, unread: sum.unread['house:'] ?? 0, last: l ? previewOf(l.body) : '' });
+            out.push({ key: 'house:', to: '#/house/chat', title: t('Үйдүн чаты'), sub: self.houseName, tag: self.houseName, kind: 'house', at: l?.createdAt ?? null, unread: sum.unread['house:'] ?? 0, last: l ? l.body : '' });
         }
         if (access.isAdmin) for (const h of houses) out.push({ key: `house:${h.id}`, to: `#/house/chat/${h.id}`, title: h.name, sub: t('Үйдүн чаты'), tag: t('Үй'), kind: 'house', at: null, unread: 0, last: '' });
         if (dms && me) {
@@ -185,7 +192,7 @@ const ChatList: React.FC<{ rooms: ChatRoom[]; onChanged: () => void }> = ({ room
             for (const m of dms) {
                 const peer = m.sender === me ? m.recipient : m.sender;
                 const e = by.get(peer);
-                if (!e) { const p = find(peer); by.set(peer, { key: `dm:${peer}`, to: `#/chat/dm/${peer}`, title: personTitle(p), sub: '', tag: p?.role === 'member' ? p.houseName ?? '' : '', kind: 'dm', at: m.createdAt, unread: m.recipient === me && !m.readAt ? 1 : 0, last: `${m.sender === me ? `${t('Сиз')}: ` : ''}${previewOf(m.body)}`, person: p }); }
+                if (!e) { const p = find(peer); by.set(peer, { key: `dm:${peer}`, to: `#/chat/dm/${peer}`, title: personTitle(p), sub: '', tag: p?.role === 'member' ? p.houseName ?? '' : '', kind: 'dm', at: m.createdAt, unread: m.recipient === me && !m.readAt ? 1 : 0, last: `${m.sender === me ? `${t('Сиз')}: ` : ''}${m.body}`, person: p }); }
                 else if (m.recipient === me && !m.readAt) e.unread++;
             }
             out.push(...by.values());
@@ -550,7 +557,6 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                     {polling ? <PollForm onSend={sendAPoll} onCancel={() => setPolling(false)} /> : (
                     <form className="chat-compose max-w-[42rem] mx-auto flex items-end gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
                         {pollsReady() && !editing && <button type="button" onClick={() => setPolling(true)} aria-label={t('Сурамжылоо')} title={t('Сурамжылоо')} className="w-11 h-12 inline-flex items-center justify-center flex-shrink-0 transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}><ChartNoAxesColumn className="w-5 h-5" /></button>}
-                        {!editing && <PhotoButton onSend={b => { send(b); }} onError={setError} />}
                         <EmojiButton onPick={e => setText(x => insertAt(input.current, x, e))} />
                         <textarea
                             ref={input} rows={1} value={text} maxLength={2000}

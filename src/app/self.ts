@@ -29,7 +29,7 @@ export const useSelf = (): { self: Self | null; canChoose: boolean; choose: (s: 
     return { self: valid ? { ...valid, via: 'staff' } : null, canChoose: !!staffOk, choose };
 };
 
-/** New messages in my house's conversation since my last visit (checked each minute). */
+/** New messages in my house's conversation since my last visit (checked every few minutes and when the page comes back). */
 export const useUnread = (self: Self | null): number => {
     const [n, setN] = useState(0);
     useEffect(() => {
@@ -37,9 +37,14 @@ export const useUnread = (self: Self | null): number => {
         let alive = true;
         const check = () => { import('../services/chatService').then(m => m.countUnread(self.houseId, self.memberId)).then(c => { if (alive) setN(c); }).catch(() => undefined); };
         check();
-        const timer = window.setInterval(check, 60000);
+        // Every 5 minutes and when the page comes back (not each minute: each ask is a logged request).
+        let last = Date.now();
+        const tick = () => { if (document.visibilityState === 'visible' && Date.now() - last > 5 * 60000) { last = Date.now(); check(); } };
+        const wake = () => { if (document.visibilityState === 'visible' && Date.now() - last > 20000) { last = Date.now(); check(); } };
+        const timer = window.setInterval(tick, 30000);
         window.addEventListener('tdjamaat-chat-seen', check);
-        return () => { alive = false; window.clearInterval(timer); window.removeEventListener('tdjamaat-chat-seen', check); };
+        document.addEventListener('visibilitychange', wake);
+        return () => { alive = false; window.clearInterval(timer); window.removeEventListener('tdjamaat-chat-seen', check); document.removeEventListener('visibilitychange', wake); };
     }, [self?.houseId, self?.memberId]); // eslint-disable-line react-hooks/exhaustive-deps
     return n;
 };

@@ -195,8 +195,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     wrong tries in fifteen minutes); roles given by address need a confirmed
     address, now that anyone can sign up with an email. Safe to re-run.
 37. `supabase/chats-2026-12.sql` — one «Капитан» per house in the list of
-    people to write to (named after the captain), and photos in the chats
-    (a private storage bucket).
+    people to write to (named after the captain).
+38. `supabase/house-polls-2026-12.sql` — polls in each house's own chat, as
+    in the jamaat chats (text only). Safe to re-run.
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,

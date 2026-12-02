@@ -3,22 +3,57 @@
 // new messages at once (Supabase Realtime) — or within seconds, by asking
 // again, where Realtime is not available.
 import { supabase } from '../lib/supabase';
+import { liveWatch } from './live';
 import { selectWithReactions, setReaction, toReactions, type Reaction } from './reactions';
 import { isMissingSchema } from './dataService';
 import { selectWithEdits } from './editMessage';
+import type { Poll } from './jamaatChatService';
 
-export interface ChatMessage { id: number; houseId: string; /** Null for the admin, who is nobody's person. */ memberId: string | null; body: string; createdAt: string; editedAt: string | null; replyTo: number | null; authorRole: string | null; reactions: Reaction[] }
+export interface ChatMessage { id: number; houseId: string; /** Null for the admin, who is nobody's person. */ memberId: string | null; body: string; createdAt: string; editedAt: string | null; replyTo: number | null; authorRole: string | null; reactions: Reaction[]; /** A poll (supabase/house-polls-2026-12.sql): the text is its question. */ poll: Poll | null }
 
-type Row = { id: number; house_id: string; member_id: string | null; body: string; created_at: string; edited_at?: string | null; reply_to?: number | null; author_role: string | null; house_message_amins?: Array<{ member_id: string; emoji?: string }> };
-const toMessage = (r: Row): ChatMessage => ({ id: r.id, houseId: r.house_id, memberId: r.member_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? null, replyTo: r.reply_to ?? null, authorRole: r.author_role, reactions: toReactions(r.house_message_amins, 'member_id') });
+type Row = { id: number; house_id: string; member_id: string | null; body: string; created_at: string; edited_at?: string | null; reply_to?: number | null; author_role: string | null; poll?: { options?: unknown; multi?: boolean; closed?: boolean } | null; house_message_amins?: Array<{ member_id: string; emoji?: string }> };
+const toMessage = (r: Row): ChatMessage => ({ id: r.id, houseId: r.house_id, memberId: r.member_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? null, replyTo: r.reply_to ?? null, authorRole: r.author_role, reactions: toReactions(r.house_message_amins, 'member_id'), poll: r.poll && Array.isArray(r.poll.options) ? { options: r.poll.options.map(String), multi: !!r.poll.multi, closed: !!r.poll.closed, votes: [] } : null });
+
+/** Whether polls can be made in the house chat (house-polls-2026-12.sql has run). */
+let hasPolls: boolean | null = null;
+export const housePollsReady = () => hasPolls === true;
 
 /** The latest `limit` messages, oldest first (null: the chat is not set up yet). */
 export const fetchMessages = async (houseId: string, limit = 80): Promise<ChatMessage[] | null> => {
-    const { data, error } = await selectWithEdits(edits => selectWithReactions(withEmoji => supabase.from('house_messages')
-        .select(`id, house_id, member_id, body, created_at${edits ? ', edited_at, reply_to' : ''}, author_role, house_message_amins(member_id${withEmoji ? ', emoji' : ''})`)
+    const run = (polls: boolean) => selectWithEdits(edits => selectWithReactions(withEmoji => supabase.from('house_messages')
+        .select(`id, house_id, member_id, body, created_at${edits ? ', edited_at, reply_to' : ''}${polls ? ', poll' : ''}, author_role, house_message_amins(member_id${withEmoji ? ', emoji' : ''})`)
         .eq('house_id', houseId).order('created_at', { ascending: false }).limit(limit)));
+    let res = await run(hasPolls !== false);
+    if (res.error && hasPolls !== false && (res.error.code === '42703' || /poll/i.test(res.error.message ?? ''))) { hasPolls = false; res = await run(false); }
+    else if (!res.error) hasPolls = hasPolls ?? true;
+    const { data, error } = res;
     if (error) { if (isMissingSchema(error)) return null; throw error; }
-    return ((data ?? []) as unknown as Row[]).map(toMessage).reverse();
+    const list = ((data ?? []) as unknown as Row[]).map(toMessage).reverse();
+    const polls = list.filter(m => m.poll);
+    if (polls.length) {
+        const { data: votes } = await supabase.from('house_poll_votes').select('message_id, member_id, option').in('message_id', polls.map(m => m.id));
+        for (const v of (votes ?? []) as Array<{ message_id: number; member_id: string; option: number }>) polls.find(m => m.id === v.message_id)?.poll?.votes.push({ who: v.member_id, option: v.option });
+    }
+    return list;
+};
+
+export const sendHousePoll = async (houseId: string, memberId: string | null, question: string, options: string[], multi: boolean) => {
+    const clean = options.map(o => o.trim()).filter(Boolean).slice(0, 8);
+    const { error } = await supabase.from('house_messages').insert({ house_id: houseId, member_id: memberId, body: question.trim(), poll: { options: clean, multi } });
+    if (error) throw error;
+};
+
+/** Choose (or take back) an option, as this person. A one-choice poll drops the earlier choice in the database. */
+export const voteHousePoll = async (messageId: number, memberId: string, option: number, on: boolean) => {
+    const { error } = on
+        ? await supabase.from('house_poll_votes').insert({ message_id: messageId, member_id: memberId, option })
+        : await supabase.from('house_poll_votes').delete().eq('message_id', messageId).eq('member_id', memberId).eq('option', option);
+    if (error) throw error;
+};
+
+export const closeHousePoll = async (messageId: number) => {
+    const { error } = await supabase.rpc('close_house_poll', { m: messageId });
+    if (error) throw error;
 };
 
 export const sendMessage = async (houseId: string, memberId: string | null, body: string, replyTo: number | null = null) => {
@@ -34,19 +69,11 @@ export const deleteMessage = async (id: number) => {
 export const reactHouse = (messageId: number, memberId: string, emoji: string | null) => setReaction('house_message_amins', messageId, 'member_id', memberId, emoji);
 
 /** Calls `onChange` whenever the house's conversation changes. Returns the way to stop. */
-export const watchHouse = (houseId: string, onChange: () => void): (() => void) => {
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-    try {
-        channel = supabase.channel(`house-${houseId}-${Math.random().toString(36).slice(2, 8)}`)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'house_messages', filter: `house_id=eq.${houseId}` }, onChange)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'house_message_amins' }, onChange)
-            .subscribe();
-    } catch { channel = null; }
-    // Asking again every few seconds as well: cheap, and it covers a phone
-    // that woke from sleep or a network that blocks Realtime.
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') onChange(); }, 8000);
-    return () => { window.clearInterval(timer); if (channel) supabase.removeChannel(channel).catch(() => undefined); };
-};
+export const watchHouse = (houseId: string, onChange: () => void): (() => void) =>
+    liveWatch(`house-${houseId}`, (ch, fire) => ch
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'house_messages', filter: `house_id=eq.${houseId}` }, fire)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'house_message_amins' }, fire)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'house_poll_votes' }, fire), onChange);
 
 // ---------------------------------------------------------------------------
 // What has not been read yet (kept on this phone)

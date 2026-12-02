@@ -3,9 +3,9 @@
 // Messages arrive at once; a message can be answered with "Аамин".
 import { isAdminRole } from '../services/authService';
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Loader2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChartNoAxesColumn, Check, Loader2 } from 'lucide-react';
 import { insertAt } from '../components/chatInsert';
-import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, TapHint, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
+import { Acts, ComposerBar, EditedMark, EmojiButton, TapHint, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
 
@@ -16,7 +16,8 @@ import { Avatar } from '../components/Avatar';
 import { Mark } from '../components/Ornament';
 import type { ChatMessage } from '../services/chatService';
 import { cacheGet, cacheSet } from '../services/chatCache';
-import { deleteMessage, fetchMessages, markSeen, reactHouse, sendMessage, watchHouse } from '../services/chatService';
+import { closeHousePoll, deleteMessage, fetchMessages, housePollsReady, markSeen, reactHouse, sendHousePoll, sendMessage, voteHousePoll, watchHouse } from '../services/chatService';
+import { PollCard, PollForm } from './PollCard';
 import { Reactions } from './Reactions';
 import { DEFAULT_REACTION } from '../services/reactions';
 import type { Self } from './self';
@@ -150,6 +151,26 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
         try { await reactHouse(m.id, self.memberId, emoji); } catch { /* the reload below shows what is stored */ }
         finally { pending.current--; if (!pending.current) load(); }
     };
+    // Polls (house-polls-2026-12.sql): a vote is this person's, shown at once.
+    const [polling, setPolling] = useState(false);
+    const vote = async (m: ChatMessage, option: number, on: boolean) => {
+        if (asAdmin || !m.poll) return;
+        const me = self.memberId;
+        setMessages(cur => cur?.map(x => {
+            if (x.id !== m.id || !x.poll) return x;
+            let votes = x.poll.votes.filter(v => !(v.who === me && (v.option === option || (!x.poll!.multi && on))));
+            if (on) votes = [...votes, { who: me, option }];
+            return { ...x, poll: { ...x.poll, votes } };
+        }));
+        pending.current++;
+        try { await voteHousePoll(m.id, me, option, on); } catch (e) { setError((e as Error)?.message ?? ''); }
+        finally { pending.current--; if (!pending.current) load(); }
+    };
+    const sendAPoll = async (q: string, options: string[], multi: boolean) => {
+        setError('');
+        try { await sendHousePoll(self.houseId, asAdmin ? null : self.memberId, q, options, multi); setPolling(false); stick.current = true; load(); }
+        catch (e) { setError((e as Error)?.message ?? ''); }
+    };
     const remove = async (m: ChatMessage) => {
         if (!window.confirm(t('Бул билдирүүнү өчүрөсүзбү?'))) return;
         setMessages(cur => cur?.filter(x => x.id !== m.id));
@@ -211,14 +232,16 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
                                             : <div className="chat-name">{who?.name ?? t('Мүчө')}{m.authorRole === 'leader' && <span className="chat-tag">{t('капитан')}</span>}</div>
                                     )}
                                     {mine && byAdmin && !sameRun && <div className="chat-name is-admin justify-end">{t('Админ')}</div>}
-                                    <div className="chat-bubble" onDoubleClick={() => { if (!asAdmin && !m.reactions.some(r => r.who === self.memberId && r.emoji === DEFAULT_REACTION)) react(m, DEFAULT_REACTION); }}>
+                                    <div className={`chat-bubble${m.poll ? ' is-poll' : ''}`} onDoubleClick={() => { if (!asAdmin && !m.reactions.some(r => r.who === self.memberId && r.emoji === DEFAULT_REACTION)) react(m, DEFAULT_REACTION); }}>
                                         {m.replyTo && (() => { const q = messages.find(x => x.id === m.replyTo); return <Quote who={q ? whoName(q) : null} body={q?.body ?? null} onClick={q ? () => showMessage(q.id) : undefined} />; })()}
-                                        <MessageText text={m.body} />
+                                        {m.poll
+                                            ? <PollCard question={m.body} poll={m.poll} me={asAdmin ? null : self.memberId} canClose={mine || canModerate} onVote={(o, on) => vote(m, o, on)} onClose={() => { closeHousePoll(m.id).then(load).catch(e => setError((e as Error)?.message ?? '')); }} />
+                                            : <MessageText text={m.body} />}
                                         <span className="chat-stamp"><EditedMark at={m.editedAt} /><span className="tabular">{hm(at)}</span></span>
                                     </div>
                                     <Reactions list={m.reactions} me={asAdmin ? null : self.memberId} disabled={asAdmin} onPick={e => react(m, e)} align={mine ? 'end' : 'start'} />
                                     <div className="chat-meta">
-                                        <Acts text={m.body} onReply={() => startReply(m)} onEdit={mine && canEditAt(m.createdAt) ? () => startEdit(m) : undefined} onDelete={mine || canModerate ? () => remove(m) : undefined} />
+                                        <Acts text={m.body} onReply={() => startReply(m)} onEdit={mine && !m.poll && canEditAt(m.createdAt) ? () => startEdit(m) : undefined} onDelete={mine || canModerate ? () => remove(m) : undefined} />
                                     </div>
                                 </div>
                             </div>
@@ -238,10 +261,10 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
                         </button>
                     )}
                     {error && <p className="max-w-[42rem] mx-auto text-[0.82rem] mb-2" style={{ color: 'var(--danger)' }}>{error}</p>}
-                    <TapHint />
-                    <ComposerBar editing={editing} replying={replying} onCancel={stopEdit} />
+                    {!polling && <><TapHint /><ComposerBar editing={editing} replying={replying} onCancel={stopEdit} /></>}
+                    {polling ? <PollForm onSend={sendAPoll} onCancel={() => setPolling(false)} /> : (
                     <form className="chat-compose max-w-[42rem] mx-auto flex items-end gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
-                        {!editing && <PhotoButton onSend={b => { send(b); }} onError={setError} />}
+                        {housePollsReady() && !editing && <button type="button" onClick={() => { setReplying(null); setPolling(true); }} aria-label={t('Сурамжылоо')} title={t('Сурамжылоо')} className="w-11 h-12 inline-flex items-center justify-center flex-shrink-0 transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}><ChartNoAxesColumn className="w-5 h-5" /></button>}
                         <EmojiButton onPick={e => setText(x => insertAt(input.current, x, e))} />
                         <textarea
                             ref={input} rows={1} value={text} maxLength={2000}
@@ -255,6 +278,7 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
                             {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : editing ? <Check className="w-5 h-5" /> : <ArrowUp className="w-5 h-5" />}
                         </button>
                     </form>
+                    )}
                 </div>
             )}
         </AppFrame>

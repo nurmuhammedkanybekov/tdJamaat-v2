@@ -2,6 +2,7 @@
 // The database decides who may write to whom (dm_people) and lets only the
 // two people read a conversation.
 import { supabase } from '../lib/supabase';
+import { liveWatch } from './live';
 import { isMissingSchema } from './dataService';
 import { selectWithEdits } from './editMessage';
 import { personName } from '../utils/personName';
@@ -48,20 +49,20 @@ export const deleteDm = async (id: number) => {
     const { error } = await supabase.from('direct_messages').delete().eq('id', id);
     if (error) throw error;
 };
-export const markDmRead = async (peer: string) => { await supabase.rpc('mark_dm_read', { peer }); };
+export const markDmRead = async (peer: string) => { await supabase.rpc('mark_dm_read', { peer }); window.dispatchEvent(new Event('tdjamaat-dm-read')); };
 
 export const countDmUnread = async (me: string): Promise<number> => {
     const { count, error } = await supabase.from('direct_messages').select('id', { count: 'exact', head: true }).eq('recipient', me).is('read_at', null);
     return error ? 0 : count ?? 0;
 };
 
-/** Calls `onChange` when a message comes or goes. Returns the way to stop. */
-export const watchDms = (onChange: () => void): (() => void) => {
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-    try { channel = supabase.channel(`dm-${Math.random().toString(36).slice(2, 8)}`).on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages' }, onChange).subscribe(); } catch { channel = null; }
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') onChange(); }, 10000);
-    return () => { window.clearInterval(timer); if (channel) supabase.removeChannel(channel).catch(() => undefined); };
-};
+/** Calls `onChange` when a message to or from `me` comes or goes (without
+ *  `me`: any the account may see). Returns the way to stop. */
+export const watchDms = (onChange: () => void, me?: string | null): (() => void) =>
+    liveWatch('dm', (ch, fire) => (me
+        ? ch.on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: `recipient=eq.${me}` }, fire)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: `sender=eq.${me}` }, fire)
+        : ch.on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages' }, fire)), onChange);
 
 /** How a person is named in a list. */
 export const personLine = (p: DmPerson | undefined, labels: { captain: string; admin: string; sheikh: string }) =>

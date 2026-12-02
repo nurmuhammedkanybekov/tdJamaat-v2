@@ -4241,14 +4241,6 @@ img, svg { -webkit-user-drag: none; }
 .chat-emoji-tray { position: absolute; bottom: calc(100% + .5rem); left: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 2.4rem); gap: .1rem; padding: .5rem; background: var(--surface); border: 1px solid var(--gold-dim); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
 .chat-emoji-tray button { width: 2.4rem; height: 2.4rem; font-size: 1.35rem; display: inline-flex; align-items: center; justify-content: center; }
 .chat-emoji-tray button:hover { background: var(--gold-soft); }
-.chat-photo { display: block; margin: .15rem 0 .35rem; max-width: min(100%, 18rem); border: 1px solid var(--gold-dim); background: var(--surface); }
-.chat-photo img { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: cover; }
-.chat-photo-wait { display: flex; align-items: center; justify-content: center; width: 12rem; height: 9rem; color: var(--gold); }
-.chat-photo.is-gone { padding: .6rem; font-size: .8rem; font-style: italic; color: var(--text-muted); }
-.chat-photo-cap { display: block; }
-.chat-photo-big { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.9); display: flex; align-items: center; justify-content: center; padding: 1rem; }
-.chat-photo-big img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.chat-photo-big button { position: absolute; top: max(1rem, env(safe-area-inset-top)); right: 1rem; color: #fff; }
 .cl-filters > button { flex-shrink: 0; white-space: nowrap; } .cl-filters > button[role="tab"] { padding: .35rem .55rem; letter-spacing: .1em; }
 .oz2-quiet { font-size: clamp(1.15rem, 4.5vw, 1.45rem); line-height: 1.25; margin-top: .25rem; color: var(--text-primary); }
 .oz2-why { display: block; font-size: .78rem; font-style: italic; color: var(--gold); margin-top: .15rem; }

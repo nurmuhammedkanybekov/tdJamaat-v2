@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { ArrowUp, Check, ChevronRight, Loader2, Search, X } from 'lucide-react';
 import { latinName } from '../utils/personName';
 import { insertAt } from '../components/chatInsert';
-import { Acts, ComposerBar, EditedMark, EmojiButton, PhotoButton, TapHint, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
+import { Acts, ComposerBar, EditedMark, EmojiButton, TapHint, MessageText, Quote, type Editing, type Replying } from '../components/ChatEdit';
 import { showMessage } from '../components/chatScroll';
 import { canEditAt, editMessage } from '../services/editMessage';
 
@@ -191,9 +191,9 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
     useEffect(() => {
         load();
         let tm: number | undefined;
-        const stop = watchDms(() => { window.clearTimeout(tm); tm = window.setTimeout(load, 250); });
+        const stop = watchDms(() => { window.clearTimeout(tm); tm = window.setTimeout(load, 250); }, me);
         return () => { window.clearTimeout(tm); stop(); };
-    }, [load]);
+    }, [load, me]);
     // Down to the newest message when one comes (not when earlier ones are added above).
     const lastId = list?.[list.length - 1]?.id;
     useLayoutEffect(() => { window.scrollTo(0, document.documentElement.scrollHeight); }, [lastId]);
@@ -261,7 +261,6 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
                     <TapHint />
                     <ComposerBar editing={editing} replying={replying} onCancel={stopEdit} />
                     <form className="chat-compose max-w-[42rem] mx-auto flex items-end gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
-                        {!editing && <PhotoButton onSend={b => { send(b); }} onError={setError} />}
                         <EmojiButton onPick={e => setText(x => insertAt(input.current, x, e))} />
                         <textarea ref={input} rows={1} value={text} maxLength={2000} onChange={e => setText(e.target.value)}
                             onKeyDown={e => { if (e.key === 'Escape' && (editing || replying)) stopEdit(); if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); send(); } }}

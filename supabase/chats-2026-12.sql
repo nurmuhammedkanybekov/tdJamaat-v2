@@ -4,10 +4,8 @@
 --    two leader accounts (the old password one and a newer email one) and
 --    both read "Капитан". Now each house shows one: the account that signed
 --    in last, named after the house's captain ("Абдулазим", role Капитан).
--- 2. Photos in the chats: a private bucket. Anyone signed in may put a photo
---    in their own folder and see photos (each has a random name and is shown
---    through a link that lasts an hour). Photos are made small on the phone
---    (about 150 KB) before they are sent.
+-- (Photos in the chats were left out: on the free plan they would use up
+--    the storage and the downloads quickly. The chats stay text.)
 
 create or replace function dm_people() returns table (user_id uuid, name text, house_name text, role text)
 language sql stable security definer set search_path = public, auth as $$
@@ -50,20 +48,6 @@ language sql stable security definer set search_path = public, auth as $$
 $$;
 revoke all on function dm_people() from public, anon;
 grant execute on function dm_people() to authenticated;
-
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('chat-photos', 'chat-photos', false, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
-on conflict (id) do update set public = false, file_size_limit = 2097152, allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
-
-drop policy if exists "chat photos: own folder" on storage.objects;
-create policy "chat photos: own folder" on storage.objects for insert to authenticated
-  with check (bucket_id = 'chat-photos' and (storage.foldername(name))[1] = auth.uid()::text);
-drop policy if exists "chat photos: signed in see" on storage.objects;
-create policy "chat photos: signed in see" on storage.objects for select to authenticated
-  using (bucket_id = 'chat-photos');
-drop policy if exists "chat photos: own delete" on storage.objects;
-create policy "chat photos: own delete" on storage.objects for delete to authenticated
-  using (bucket_id = 'chat-photos' and ((storage.foldername(name))[1] = auth.uid()::text or is_admin()));
 
 notify pgrst, 'reload schema';
 

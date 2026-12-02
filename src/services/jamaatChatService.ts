@@ -3,6 +3,7 @@
 // and the admin; and any the admin opens, for one of those two audiences. The database fills in who wrote a message; the names travel
 // with it, since a member can read only their own house's people.
 import { supabase } from '../lib/supabase';
+import { liveWatch } from './live';
 import { selectWithEdits } from './editMessage';
 import { isMissingSchema } from './dataService';
 import { personName } from '../utils/personName';
@@ -155,19 +156,11 @@ export const deleteRoomMessage = async (id: number) => {
 export const reactRoom = (messageId: number, userId: string, emoji: string | null) => setReaction('jamaat_message_amins', messageId, 'user_id', userId, emoji);
 
 /** Calls `onChange` whenever the conversation changes. Returns the way to stop. */
-export const watchRoom = (room: Room, onChange: () => void): (() => void) => {
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-    try {
-        channel = supabase.channel(`room-${room}-${Math.random().toString(36).slice(2, 8)}`)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_messages', filter: `room=eq.${room}` }, onChange)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_message_amins' }, onChange)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_poll_votes' }, onChange)
-            .subscribe();
-    } catch { channel = null; }
-    // A safety net for a lost live update; the live channel does the real work.
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') onChange(); }, 15000);
-    return () => { window.clearInterval(timer); if (channel) supabase.removeChannel(channel).catch(() => undefined); };
-};
+export const watchRoom = (room: Room, onChange: () => void): (() => void) =>
+    liveWatch(`room-${room}`, (ch, fire) => ch
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_messages', filter: `room=eq.${room}` }, fire)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_message_amins' }, fire)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_poll_votes' }, fire), onChange);
 
 /** The signed-in account's id (for "mine" and "Аамин"). */
 export const myUserId = async (): Promise<string | null> => {

@@ -9,9 +9,16 @@ export const useDmUnread = (on: boolean) => {
     useEffect(() => {
         if (!on) return;
         let alive = true;
-        const run = () => { myUserId().then(me => (me ? countDmUnread(me) : 0)).then(x => { if (alive) setN(x); }).catch(() => undefined); };
-        run();
-        const stop = watchDms(run);
+        let stop = () => {};
+        myUserId().then(me => {
+            if (!alive || !me) return;
+            const run = () => { countDmUnread(me).then(x => { if (alive) setN(x); }).catch(() => undefined); };
+            run();
+            // Only my own letters: no reload for others' conversations.
+            stop = watchDms(run, me);
+            window.addEventListener('tdjamaat-dm-read', run);
+            const off = stop; stop = () => { off(); window.removeEventListener('tdjamaat-dm-read', run); };
+        }).catch(() => undefined);
         return () => { alive = false; stop(); };
     }, [on]);
     return n;

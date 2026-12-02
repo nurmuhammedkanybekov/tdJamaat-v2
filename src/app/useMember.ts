@@ -46,9 +46,15 @@ export const useCloudSync = (on: boolean) => {
     const timer = useRef(0);
     useEffect(() => {
         if (!on) return;
-        const now = () => { window.clearTimeout(timer.current); syncCloud().catch(() => undefined); };
-        const soon = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(now, 8000); };
-        const onShow = () => now();
+        // Each sync is a logged request: when hidden, only if something is waiting;
+        // when shown again, only after a couple of minutes away.
+        let dirty = false, last = 0;
+        const now = () => { window.clearTimeout(timer.current); dirty = false; last = Date.now(); syncCloud().catch(() => undefined); };
+        const soon = () => { dirty = true; window.clearTimeout(timer.current); timer.current = window.setTimeout(now, 8000); };
+        const onShow = () => {
+            if (document.visibilityState === 'hidden') { if (dirty) now(); }
+            else if (Date.now() - last > 2 * 60000) now();
+        };
         now();
         window.addEventListener(LOCAL_EVENT, soon);
         document.addEventListener('visibilitychange', onShow);
@@ -61,9 +67,10 @@ export const usePracticeSync = (memberId: string | null) => {
     const timer = useRef(0);
     useEffect(() => {
         if (!memberId) return;
-        const send = () => { window.clearTimeout(timer.current); syncPractice(memberId).catch(() => undefined); };
-        const soon = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(send, 15000); };
-        const onHide = () => { if (document.visibilityState === 'hidden') send(); };
+        let dirty = false;
+        const send = () => { window.clearTimeout(timer.current); dirty = false; syncPractice(memberId).catch(() => undefined); };
+        const soon = () => { dirty = true; window.clearTimeout(timer.current); timer.current = window.setTimeout(send, 15000); };
+        const onHide = () => { if (document.visibilityState === 'hidden' && dirty) send(); };
         send();
         window.addEventListener('tdjamaat-practice', soon);
         document.addEventListener('visibilitychange', onHide);
