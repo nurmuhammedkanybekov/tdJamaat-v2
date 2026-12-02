@@ -5,7 +5,7 @@
 // the way people here write: a day's journal, a lesson or khutbah, a book.
 // #/notes/<id> opens one note.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, ListChecks, Pin, PinOff, Plus, Search, Tag, Trash2, X, CalendarDays, BookOpen, Feather, Mic, FileText, CalendarPlus } from 'lucide-react';
+import { ArrowLeft, Check, ListChecks, Pin, PinOff, Plus, Search, Tag, Trash2, X, CalendarDays, BookOpen, Feather, Mic, FileText, CalendarPlus, MoreHorizontal, Copy, Share2 } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -25,6 +25,34 @@ const useStore = () => {
     return store;
 };
 const save = (fn: (s: CalendarStore) => CalendarStore) => saveCalendar(fn(loadCalendar()));
+
+/** What can be done to a note right from the list: pin, colour, copy, share, delete. */
+const NoteMenu: React.FC<{ doc: Doc }> = ({ doc }) => {
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!open) return;
+        const off = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+        document.addEventListener('mousedown', off);
+        return () => document.removeEventListener('mousedown', off);
+    }, [open]);
+    const act = (fn: () => void) => { fn(); setOpen(false); };
+    const text = `${doc.title}\n\n${doc.body}`.trim();
+    return (
+        <div className="note-menu" ref={ref}>
+            <button type="button" className="note-menu-b" onClick={() => setOpen(o => !o)} aria-label={t('Аракеттер')} aria-expanded={open}><MoreHorizontal className="w-4 h-4" /></button>
+            {open && (
+                <div className="note-menu-list pop-in" role="menu">
+                    <button role="menuitem" onClick={() => act(() => save(s => editDoc(s, doc.id, { pinned: !doc.pinned })))}>{doc.pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}{doc.pinned ? t('Бекитүүнү алуу') : t('Бекитүү')}</button>
+                    <div className="note-menu-colors">{DOC_COLORS.map(c => <button key={c} type="button" data-color={c} data-on={doc.color === c || undefined} aria-label={c} onClick={() => act(() => save(s => editDoc(s, doc.id, { color: c as DocColor })))} />)}</div>
+                    <button role="menuitem" onClick={() => act(() => save(s => newDoc(s, { title: doc.title ? `${doc.title} (${t('көчүрмө')})` : '', body: doc.body, color: doc.color, tags: doc.tags }).store))}><Copy className="w-4 h-4" />{t('Көчүрмөсүн жасоо')}</button>
+                    <button role="menuitem" onClick={() => act(() => { if (navigator.share) navigator.share({ text }).catch(() => undefined); else navigator.clipboard?.writeText(text).catch(() => undefined); })}><Share2 className="w-4 h-4" />{t('Бөлүшүү')}</button>
+                    <button role="menuitem" className="is-danger" onClick={() => act(() => { if (window.confirm(t('Бул жазманы өчүрөсүзбү?'))) save(s => removeDoc(s, doc.id)); })}><Trash2 className="w-4 h-4" />{t('Өчүрүү')}</button>
+                </div>
+            )}
+        </div>
+    );
+};
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const when = (ms: number) => {
@@ -126,7 +154,8 @@ const NotesList: React.FC<{ store: CalendarStore; theme: Theme; onToggleTheme: (
                             const c = docChecks(d.body);
                             const preview = d.body.split('\n').map(l => l.replace(CHECK, (_m, x: string, rest: string) => `${x.toLowerCase() === 'x' ? '☑' : '☐'} ${rest}`)).filter(l => l.trim()).slice(0, 6).join('\n');
                             return (
-                                <li key={d.id}>
+                                <li key={d.id} className="note-cell">
+                                    <NoteMenu doc={d} />
                                     <button type="button" className="note-card" data-color={d.color} onClick={() => go(`#/notes/${d.id}`)}>
                                         {d.pinned && <Pin className="note-card-pin w-3.5 h-3.5" />}
                                         <span className="note-card-t">{d.title || t('Аталышы жок')}</span>

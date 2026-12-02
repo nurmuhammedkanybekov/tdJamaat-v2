@@ -2072,4 +2072,7 @@ export const EN: Record<string, string> = {
     "Нафил орозо кармап жатам": "I am keeping a voluntary fast",
     "Орозо белгиленген жок": "No fast marked",
     "Каза карызыңыз жок. Мурунку жылдардан калса, төмөндө жазыңыз.": "You owe no make-up fasts. If some remain from earlier years, write them below.",
+    "Аракеттер": "Actions",
+    "көчүрмө": "copy",
+    "Көчүрмөсүн жасоо": "Make a copy",
 };

@@ -4282,3 +4282,17 @@ img, svg { -webkit-user-drag: none; }
 .dark .dayfield::before { opacity: .25; }
 .dayfield i { width: calc(2px * var(--s, 1)); height: calc(2px * var(--s, 1)); }
 @media (prefers-reduced-motion: reduce) { .dayfield::before { animation: none; } }
+.note-cell { position: relative; }
+.note-menu { position: absolute; top: .45rem; right: 0; z-index: 3; }
+.note-menu-b { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.note-menu-b:hover, .note-menu-b[aria-expanded="true"] { color: var(--gold); }
+.note-menu-list { position: absolute; right: 0; top: 2.1rem; min-width: 13rem; padding: .35rem 0; background: var(--surface); border: 1px solid var(--gold-dim); box-shadow: 0 14px 32px rgba(0,0,0,.18); }
+.note-menu-list > button { width: 100%; display: flex; align-items: center; gap: .65rem; padding: .6rem .9rem; font-size: .92rem; color: var(--text-secondary); text-align: left; }
+.note-menu-list > button:hover { background: var(--gold-soft); color: var(--text-primary); }
+.note-menu-list > button.is-danger { color: var(--danger); }
+.note-menu-colors { display: flex; gap: .45rem; padding: .5rem .9rem .6rem; border-bottom: 1px solid var(--border); margin-bottom: .2rem; }
+.note-menu-colors > button { width: 1.1rem; height: 1.1rem; transform: rotate(45deg); background: var(--note-ink); border: 1px solid var(--note-ink); }
+.note-menu-colors > button[data-color="plain"] { background: var(--page-plane); border-color: var(--border-strong); }
+.note-menu-colors > button[data-on] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--gold); }
+.note-card .note-card-t { padding-right: 2rem; }
+.note-card-pin { right: 2.4rem !important; }
