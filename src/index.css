@@ -4148,3 +4148,18 @@ img, svg { -webkit-user-drag: none; }
 .mem-tile { border-radius: 0; background: transparent; box-shadow: none; border-top: 2px solid var(--k); padding: .8rem .2rem .2rem; }
 .plan-acts > button.is-main { border-radius: 0; }
 .mine-tabs ~ #jattoo { border-top: 0 !important; padding-top: 0 !important; margin-top: 2rem !important; }
+
+/* ── Captain's form: who is where, and the "excused" mark ──────────────── */
+.entry-jump { position: sticky; top: -1.3rem; z-index: 5; display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; margin: .4rem -1rem .8rem; padding: .55rem 1rem; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.entry-jump::-webkit-scrollbar { display: none; }
+.entry-jump button { flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .55rem; font-size: .85rem; color: var(--text-secondary); white-space: nowrap; }
+.entry-jump button:hover { color: var(--gold); }
+.entry-jump i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
+.entry-jump button[data-done] i { background: var(--gold); border-color: var(--gold); }
+.entry-jump button[data-excused] i { background: var(--text-muted); border-color: var(--text-muted); }
+.entry-jump button:not([data-done]) { color: var(--text-primary); font-weight: 500; }
+.entry-excuse { width: 1.05rem; height: 1.05rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; position: relative; color: var(--gold-ink); }
+.entry-excuse::before { content: ''; position: absolute; inset: .1rem; transform: rotate(45deg); border: 1px solid var(--gold); transition: background .2s; }
+.entry-excuse[data-on]::before { background: var(--gold); }
+.entry-excuse > svg { position: relative; }
+@media (min-width: 640px) { .entry-jump { margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; top: -1.5rem; } }

@@ -1,7 +1,7 @@
 import { DEFAULT_TAZALYK_ITEMS } from '../utils/tazalyk';
 import { useModal } from '../hooks/useModal';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Save, AlertCircle, CheckCircle, X, Camera, Loader2, Lock, Plus, Download } from 'lucide-react';
+import { Save, AlertCircle, CheckCircle, X, Camera, Loader2, Lock, Plus, Download, Check } from 'lucide-react';
 import type { DataFile, House, Member, MetricValues, MiniCard } from '../types';
 import { seasonStartFor, weekLabel } from '../utils/seasons';
 import {
@@ -638,6 +638,21 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                         <p>{photoError}</p>
                                     </div>
                                 )}
+                                {/* Who is where, and who still waits: a tap goes to that person. */}
+                                {members.length > 3 && (
+                                    <nav className="entry-jump" aria-label={t('Мүчөлөр')}>
+                                        {members.map(m => {
+                                            const d = drafts[m.id];
+                                            const done = !!d && (d.excused || Object.values(d.actual).some(v => (v || 0) > 0));
+                                            return (
+                                                <button key={m.id} type="button" data-done={done || undefined} data-excused={d?.excused || undefined}
+                                                    onClick={() => document.getElementById(`entry-${m.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                                                    <i aria-hidden="true" />{m.name.split(' ')[0]}
+                                                </button>
+                                            );
+                                        })}
+                                    </nav>
+                                )}
                                 {!weekLocked && <AppNumbersBar memberIds={members.map(m => m.id)} start={weekDates?.startDate} end={weekDates?.endDate} onApply={applyAppNumbers} />}
                                 {members.length === 0 ? (
                                     <p className="text-sm p-4" style={{ color: 'var(--text-muted)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}>
@@ -650,7 +665,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                             const draft = drafts[member.id];
                                             if (!draft) return null;
                                             return (
-                                                <div key={member.id} className="entry-member" style={i > 0 ? { borderTop: '1px solid var(--border)' } : undefined}>
+                                                <div key={member.id} id={`entry-${member.id}`} className="entry-member" style={i > 0 ? { borderTop: '1px solid var(--border)' } : undefined}>
                                                     <div className="flex items-center gap-3 mb-3">
                                                         <label
                                                             className="relative flex-shrink-0 cursor-pointer group"
@@ -713,10 +728,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                                                 className="inline-flex items-center gap-2 text-sm disabled:opacity-60"
                                                                 style={{ color: draft.excused ? 'var(--gold)' : 'var(--text-secondary)' }}
                                                             >
-                                                                <span className="relative inline-block w-8 h-[18px] rounded-full transition-colors flex-shrink-0" style={{ backgroundColor: draft.excused ? 'var(--gold)' : 'var(--border-strong)' }}>
-                                                                    <span className="absolute top-[2px] w-[14px] h-[14px] rounded-full transition-all" style={{ left: draft.excused ? '16px' : '2px', backgroundColor: 'var(--surface)' }} />
-                                                                </span>
-                                                                
+                                                                <span className="entry-excuse" data-on={draft.excused || undefined} aria-hidden="true">{draft.excused && <Check className="w-3 h-3" strokeWidth={3} />}</span>
                                                                 {t('Себептүү (ооруп / сапарда)')}
                                                             </button>
                                                             {draft.excused && (
