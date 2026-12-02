@@ -1,78 +1,91 @@
-// "Алгачкы кадамдар" on My Day: a newcomer's five small steps, each ticked by
-// what they have already done (nothing to fill in), until all five are done
-// or they hide it.
+// "Алгачкы кадамдар" on My Day: a newcomer's path. Six steps on a gold
+// thread, one shown at a time with why it matters, "start" and "later".
+// Each step ticks itself from what the person has already done (nothing to
+// fill in); once all are done there is one word of thanks, then it is gone.
 import React, { useState } from 'react';
-import { BookOpen, CalendarDays, Check, CircleDot, Download, MapPin, X } from 'lucide-react';
+import { ArrowRight, Check, X } from 'lucide-react';
 import { t } from '../i18n';
 import { go } from './route';
 import { loadZikr } from '../utils/zikr';
 import { loadLastRead } from './quranStore';
 import { loadCalendar } from './fasting';
 import { INSTALLED, markInstallSeen } from './installSeen';
+import { Mark } from '../components/Ornament';
+import { roman } from '../utils/roman';
 
 const HIDE = 'tdjamaat-first-steps-hidden';
-// Steps once done stay done (a city cleared later, a plan finished), and
-// once all five are done the box never comes back.
+// Steps once done stay done (a city cleared later, a plan finished).
 const DONE = 'tdjamaat-first-steps-done';
-const loadDone = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(DONE) ?? '[]') as string[]); } catch { return new Set(); } };
-const saveDone = (s: Set<string>) => { try { localStorage.setItem(DONE, JSON.stringify([...s])); } catch { /* not critical */ } };
+const LATER = 'tdjamaat-first-steps-later';
+const loadSet = (k: string): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(k) ?? '[]') as string[]); } catch { return new Set(); } };
+const saveSet = (k: string, s: Set<string>) => { try { localStorage.setItem(k, JSON.stringify([...s])); } catch { /* not critical */ } };
 const has = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 const installed = () => has(INSTALLED) || (typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true));
+/** The sign-in page, on its personal door. */
+const toAccount = () => { try { localStorage.setItem('tdjamaat-login-mode', 'member'); } catch { /* not critical */ } go('#/overview'); };
 
-export const FirstSteps: React.FC<{ onCity: () => void }> = ({ onCity }) => {
+export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> = ({ onCity, hasAccount }) => {
     const [hidden, setHidden] = useState(() => has(HIDE));
-    const [cheer, setCheer] = useState(false);
-    if (hidden && !cheer) return null;
+    const [later, setLater] = useState(() => loadSet(LATER));
+    const [picked, setPicked] = useState<string | null>(null);
+    if (hidden) return null;
     const cal = loadCalendar();
     const steps = [
-        { key: 'city', icon: MapPin, label: t('Шаарыңызды тандаңыз'), sub: t('намаз убактысы ага жараша эсептелет'), done: has('tdjamaat-city'), go: onCity },
-        { key: 'zikr', icon: CircleDot, label: t('Зикир планын түзүңүз'), sub: t('апталык санды сайт күндөргө бөлүп берет'), done: Object.values(loadZikr().weekPlan ?? {}).some(n => n > 0), go: () => go('#/zikr') },
-        { key: 'quran', icon: BookOpen, label: t('Куранды ачыңыз'), sub: t('кайсы жерде калганыңызды сайт эстеп калат'), done: !!loadLastRead(), go: () => go('#/quran') },
-        { key: 'plan', icon: CalendarDays, label: t('Орозо же иш пландаңыз'), sub: t('календарга кошуңуз, «Менин күнүмдө» көрүнөт'), done: Object.keys(cal.tasks).length > 0 || Object.keys(cal.fasts).length > 0, go: () => go('#/calendar') },
-        { key: 'install', icon: Download, label: t('Колдонмону орнотуңуз'), sub: t('телефондун башкы экранына'), done: installed(), go: () => { markInstallSeen(); go('#/install'); } }
+        { key: 'account', label: t('Аккаунт ачыңыз'), why: t('Зикир, тасбихат, Куран жана пландарыңыз ар бир түзмөгүңүздө бирдей болот. Google же email менен, бир мүнөттө.'), cta: t('Аккаунт ачуу'), done: hasAccount, go: toAccount },
+        { key: 'city', label: t('Шаарыңызды тандаңыз'), why: t('Намаз убактылары, кыбла жана ифтар ушул шаарга жараша эсептелет.'), cta: t('Шаарды тандоо'), done: has('tdjamaat-city'), go: onCity },
+        { key: 'quran', label: t('Куранды ачыңыз'), why: t('Кайсы жерде калганыңызды сайт эстеп калат, окуганыңызды күн сайын белгилейсиз.'), cta: t('Куранга өтүү'), done: !!loadLastRead(), go: () => go('#/quran') },
+        { key: 'zikr', label: t('Зикир планын түзүңүз'), why: t('Апталык санды коюңуз: сайт аны күндөргө бөлүп, бүгүн канча калганын айтып турат.'), cta: t('План түзүү'), done: Object.values(loadZikr().weekPlan ?? {}).some(n => n > 0), go: () => go('#/zikr') },
+        { key: 'plan', label: t('Күнүңүздү пландаңыз'), why: t('Иштериңизди намаз убактылары боюнча жазыңыз, орозо күндөрүн белгилеңиз.'), cta: t('Календарды ачуу'), done: Object.keys(cal.tasks).length > 0 || Object.keys(cal.fasts).length > 0, go: () => go('#/calendar') },
+        { key: 'install', label: t('Колдонмону орнотуңуз'), why: t('Телефондун башкы экранында, бир басуу менен ачылат. Интернетсиз да иштейт.'), cta: t('Орнотуу'), done: installed(), go: () => { markInstallSeen(); go('#/install'); } }
     ];
-    const kept = loadDone();
+    const kept = loadSet(DONE);
     for (const s of steps) { if (s.done) kept.add(s.key); else if (kept.has(s.key)) s.done = true; }
-    saveDone(kept);
+    saveSet(DONE, kept);
     const done = steps.filter(s => s.done).length;
-    const hide = () => { try { localStorage.setItem(HIDE, '1'); } catch { /* not critical */ } setHidden(true); setCheer(false); };
-    // All five: one word of thanks, then never again.
-    if (done === steps.length || cheer) {
-        if (!cheer) { try { localStorage.setItem(HIDE, '1'); } catch { /* not critical */ } setTimeout(() => setCheer(true), 0); }
+    const hide = () => { try { localStorage.setItem(HIDE, '1'); } catch { /* not critical */ } setHidden(true); };
+    // The step shown: the one tapped, else the first not done and not put off (else the first not done).
+    const open = steps.filter(s => !s.done);
+    const current = steps.find(s => s.key === picked) ?? open.find(s => !later.has(s.key)) ?? open[0];
+
+    if (!current) {
         return (
-            <section className="first-steps is-done" aria-label={t('Алгачкы кадамдар')}>
-                <header>
-                    <div>
-                        <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Баары даяр')}</div>
-                        <h2 className="font-display">{t('Машаллах, беш кадам тең бүттү')}</h2>
-                    </div>
-                    <button onClick={hide} aria-label={t('Жабуу')} title={t('Жабуу')} className="first-steps-x"><X className="w-4 h-4" /></button>
-                </header>
-                <p className="first-steps-s">{t('Бул бөлүм мындан ары көрүнбөйт. Колдонмо сиз үчүн даяр.')}</p>
+            <section className="fs is-done" aria-label={t('Алгачкы кадамдар')}>
+                <Mark size={40} />
+                <h2 className="font-display">{t('Машаллах, баары даяр')}</h2>
+                <p>{t('Колдонмо сиз үчүн даяр. Бул бөлүм мындан ары көрүнбөйт.')}</p>
+                <button type="button" onClick={hide}>{t('Жабуу')}</button>
             </section>
         );
     }
+    const index = steps.indexOf(current);
     return (
-        <section className="first-steps" aria-label={t('Алгачкы кадамдар')}>
-            <header>
-                <div>
-                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Кош келиңиз')}</div>
-                    <h2 className="font-display">{t('Алгачкы кадамдар')}</h2>
-                </div>
-                <span className="first-steps-n tabular">{done} / {steps.length}</span>
-                <button onClick={hide} aria-label={t('Жашыруу')} title={t('Жашыруу')} className="first-steps-x"><X className="w-4 h-4" /></button>
+        <section className="fs" aria-label={t('Алгачкы кадамдар')}>
+            <header className="fs-head">
+                <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Кош келиңиз')}</span>
+                <span className="fs-n tabular">{done} / {steps.length}</span>
+                <button onClick={hide} aria-label={t('Жашыруу')} title={t('Жашыруу')} className="fs-x"><X className="w-4 h-4" /></button>
             </header>
-            <div className="first-steps-line" aria-hidden="true"><i style={{ width: `${(done / steps.length) * 100}%` }} /></div>
-            <ol>
-                {steps.map(s => (
-                    <li key={s.key} data-done={s.done || undefined}>
-                        <button onClick={s.go}>
-                            <span className="first-steps-gem" aria-hidden="true">{s.done ? <Check className="w-3.5 h-3.5" strokeWidth={2.6} /> : <s.icon className="w-3.5 h-3.5" strokeWidth={1.5} />}</span>
-                            <span className="min-w-0"><span className="first-steps-l">{s.label}</span><span className="first-steps-s">{s.sub}</span></span>
+            {/* The path: a thread with a diamond for each step, gold up to where you are. */}
+            <ol className="fs-path" style={{ ['--done' as string]: `${(done / (steps.length - 1)) * 100}%` }}>
+                {steps.map((s, i) => (
+                    <li key={s.key}>
+                        <button type="button" onClick={() => setPicked(s.key)} data-done={s.done || undefined} data-on={s === current || undefined} aria-label={s.label} title={s.label}>
+                            <i>{s.done ? <Check className="w-3 h-3" strokeWidth={3} /> : <b>{i + 1}</b>}</i>
                         </button>
                     </li>
                 ))}
             </ol>
+            <div className="fs-step" key={current.key}>
+                <span className="fs-roman font-display">{roman(index + 1)}</span>
+                <div className="min-w-0 flex-1">
+                    <h2 className="font-display">{current.label}</h2>
+                    <p>{current.why}</p>
+                    <div className="fs-acts">
+                        {current.done ? <span className="fs-ok"><Check className="w-4 h-4" />{t('Аткарылды')}</span> : <button type="button" className="fs-go" onClick={current.go}>{current.cta}<ArrowRight className="w-4 h-4" /></button>}
+                        {!current.done && <button type="button" className="fs-later" onClick={() => { const n = new Set(later); n.add(current.key); saveSet(LATER, n); setLater(n); setPicked(null); }}>{t('Кийинчерээк')}</button>}
+                    </div>
+                </div>
+            </div>
         </section>
     );
 };

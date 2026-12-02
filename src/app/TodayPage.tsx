@@ -4,7 +4,7 @@
 // a captain or the admin, how the houses stand.
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
 import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar } from 'lucide-react';
-import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
+import { Crown, Horn, Medallion, OrnamentDivider } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
@@ -32,7 +32,7 @@ import { loadLastRead, loadMode } from './quranStore';
 import { loadPractice, pagesOn, tasbihatDone } from './practice';
 import { CopyWeek } from './MyWeek';
 import { MemberSummary } from './MemberResults';
-import { signInWithGoogle, takeAuthError } from '../services/memberService';
+import { takeAuthError } from '../services/memberService';
 import { useWeekTotals } from './useWeekTotals';
 import { NewsTeaser } from './Community';
 import { DayCalendar } from './DayCalendar';
@@ -141,6 +141,39 @@ const Jamaat: React.FC = () => {
     );
 };
 
+/** The whole day as a ring: midnight below, noon above, the sky's colours
+ *  around it (night, dawn, day, dusk), each prayer a diamond at its hour,
+ *  the running prayer's time in gold, and the sun or the moon where we are. */
+const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey }> = ({ times, now, span, focus }) => {
+    const R = 94;
+    const mins = (d: Date) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+    const ang = (d: Date) => ((mins(d) / 1440) * 360 + 180) % 360;
+    const pt = (a: number, r = R) => { const rad = (a - 90) * Math.PI / 180; return [100 + r * Math.cos(rad), 100 + r * Math.sin(rad)]; };
+    const arc = (from: Date, to: Date, r = R) => {
+        const a0 = ang(from); let a1 = ang(to); if (a1 <= a0) a1 += 360;
+        const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
+        return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
+    };
+    const day = mins(now) >= mins(times.sunrise) && mins(now) < mins(times.maghrib);
+    const [sx, sy] = pt(ang(now));
+    const bands: Array<[Date, Date, string]> = [
+        [times.isha, times.fajr, 'is-night'], [times.fajr, times.sunrise, 'is-dawn'], [times.sunrise, times.maghrib, 'is-day'], [times.maghrib, times.isha, 'is-dusk']
+    ];
+    return (
+        <svg viewBox="0 0 200 200" className="dial-ring day-dial" aria-hidden="true">
+            {bands.map(([f, to, c]) => <path key={c} d={arc(f, to)} className={`dd-band ${c}`} />)}
+            {Array.from({ length: 24 }, (_, h) => <line key={h} x1="100" x2="100" y1={h % 6 === 0 ? 0.5 : 2.6} y2={h % 6 === 0 ? 9.5 : 7} transform={`rotate(${h * 15 + 180} 100 100)`} className={`dial-tick ${h % 6 === 0 ? 'is-major' : ''}`} />)}
+            {[['12', 0], ['18', 90], ['24', 180], ['6', 270]].map(([l, a]) => { const [x, y] = pt(a as number, 82); return <text key={l} x={x} y={y + 2} className="dd-hour">{l}</text>; })}
+            {span && <path d={arc(span[0], span[1], R)} className="dd-span" />}
+            {PRAYER_ORDER.map(k => { const [x, y] = pt(ang(times[k])); const big = k === focus; return <rect key={k} x={x - (big ? 4 : 2.6)} y={y - (big ? 4 : 2.6)} width={big ? 8 : 5.2} height={big ? 8 : 5.2} transform={`rotate(45 ${x} ${y})`} className={`dd-gem ${big ? 'is-focus' : ''} ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`} />; })}
+            <g className={`dd-body ${day ? 'is-sun' : 'is-moon'}`} transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`}>
+                <circle r="9" className="dd-halo" />
+                {day ? <circle r="4.6" className="dd-sun" /> : <path d="M2.6,-4.4 A5,5 0 1 0 2.6,4.4 A3.8,3.8 0 1 1 2.6,-4.4 Z" className="dd-moon" />}
+            </g>
+        </svg>
+    );
+};
+
 /** The day as a path: the six times on a line, the part already gone in gold,
  *  a light where we are now. */
 const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string; next: PrayerKey }> = ({ times, now, tz, next }) => {
@@ -197,9 +230,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const ramadan = isRamadan(hijri);
     const hour = prayerNow(city, now);
     const shown = hour.active ?? null;
-    // How much of the current stretch has passed: the running prayer's time,
-    // or (between sunrise and Dhuhr) the wait for Dhuhr.
-    const span = shown ? [shown.at.getTime(), shown.endsAt.getTime()] : [times.sunrise.getTime(), next.at.getTime()];
     // The next moment that matters: the end of the running prayer's time (the
     // next prayer, or sunrise after Fajr), or the next prayer if none runs.
     const goal = shown ? { key: shown.endsKey, at: shown.endsAt } : next;
@@ -210,7 +240,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const left = goal.at.getTime() - now.getTime();
     // The minutes left count only near the end: within two hours.
     const soon = left <= 2 * 3600000;
-    const elapsed = Math.min(1, Math.max(0, (now.getTime() - span[0]) / Math.max(1, span[1] - span[0])));
     const prayer = currentPrayer(city, now);
     const practice = loadPractice();
     const zikr = loadZikr();
@@ -236,14 +265,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
             <div className="dial mt-5" role="timer">
                 <span className="dial-medallion" aria-hidden="true"><Medallion size={430} className="spin-slow" /></span>
                 <span className="hero-glow" aria-hidden="true" />
-                <svg viewBox="0 0 200 200" className="dial-ring" aria-hidden="true">
-                    <circle cx="100" cy="100" r="94" className="dial-track" />
-                    {Array.from({ length: 60 }, (_, i) => <line key={i} x1="100" x2="100" y1={i % 5 === 0 ? 1 : 3} y2="6" transform={`rotate(${i * 6} 100 100)`} className="dial-tick" />)}
-                    <circle cx="100" cy="100" r="94" className="dial-arc" pathLength={100} strokeDasharray={`${elapsed * 100} 100`} transform="rotate(-90 100 100)" />
-                    {[90, 180, 270].map(a => <rect key={a} x="96.6" y="-3.4" width="6.8" height="6.8" transform={`rotate(${a} 100 100) rotate(45 100 0)`} className="dial-quarter" />)}
-                    {[45, 135, 225, 315].map(a => <circle key={a} cx="100" cy="-1" r="1.2" transform={`rotate(${a} 100 100)`} className="dial-dot" />)}
-                    <g transform={`rotate(${elapsed * 360} 100 100)`}><rect x="95.5" y="1.5" width="9" height="9" transform="rotate(45 100 6)" className="dial-gem" /></g>
-                </svg>
+                <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} />
                 <div className="dial-in">
                     {/* One thing, said plainly: the prayer whose time it is (or
                         the next one), its time, and the minutes left only
@@ -261,7 +283,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <MoonStar className="w-4 h-4" strokeWidth={1.4} aria-hidden="true" />
                 <span className="night-line-name">{t('Тахажжуд')}</span>
                 <span className="night-line-time tabular">{clock(tahajjud.from, city.tz)} – {clock(tahajjud.to, city.tz)}</span>
-                <span className="night-line-note">{tahajjud.running ? t('азыр түндүн акыркы үчтөн бири') : t('болжолдуу')}</span>
+                {tahajjud.running && <span className="night-line-note">{t('азыр түндүн акыркы үчтөн бири')}</span>}
             </button>
             {/* The almanac line: the day's times, the Qibla, the city, as one
                 engraved row rather than a pair of generic buttons. */}
@@ -307,23 +329,12 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 </Section>
 
                 {/* A newcomer's first steps (not for the staff logins). */}
-                {!signedIn && <FirstSteps onCity={() => setSheet(true)} />}
+                {!signedIn && <FirstSteps onCity={() => setSheet(true)} hasAccount={member?.status === 'linked' || member?.status === 'unlinked'} />}
 
                 {/* Today's fast and tasks, from the calendar. */}
                 <Section eyebrow={t('Бүгүнкү пландар')}>
                     <TodayPlans now={now} />
                 </Section>
-
-                {/* Not signed in: the way in, as part of the page rather than a wall in front of it. */}
-                {!linked && !signedIn && member?.status !== 'unlinked' && (
-                    <section className="welcome">
-                        <Mark size={44} />
-                        <h2 className="font-display">{t('Санагандарыңыз сакталып турсун')}</h2>
-                        <p className="welcome-p">{t('Google менен кирсеңиз, зикир, тасбихат жана Куран ар бир түзмөгүңүздө бирдей болот. Жамааттын мүчөлөрү ушул эле жол менен үйүнүн жыйынтыктарын көрүшөт.')}</p>
-                        <button onClick={() => { signInWithGoogle().catch(() => undefined); }} className="btn btn-primary"><span className="font-semibold text-[1.05rem]" aria-hidden="true">G</span>{t('Google менен кирүү')}</button>
-                        <button onClick={() => go('#/overview')} className="welcome-staff">{t('Капитан, icl же админ')}<ChevronRight className="w-3.5 h-3.5" /></button>
-                    </section>
-                )}
 
                 {(linked || signedIn) && (
                     <Section eyebrow={t('Жамааттан кабар')}>
