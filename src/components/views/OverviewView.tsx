@@ -8,6 +8,7 @@ import { Laureate, Podium } from '../Podium';
 import { HouseTable, PeopleTable } from './Standings';
 import { t } from '../../i18n';
 import { HornBand, StarField } from '../motion';
+import { WeekPulse } from './WeekPulse';
 
 interface OverviewViewProps {
     data: DataFile;
@@ -50,6 +51,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ data, weekIndex, ins
                     <HornBand className="stage-band" />
                 </section>
             )}
+            <WeekPulse data={data} insights={insights} weekIndex={weekIndex} onOpenProfile={onOpenProfile} />
             <HouseTable insights={insights} weekIndex={weekIndex} scope="week" week={week} />
             <PeopleTable insights={insights} weekIndex={weekIndex} scope="week" title={t('Бардык катышуучулар')} onOpenProfile={onOpenProfile} limit={12} columns />
         </div>

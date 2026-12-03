@@ -2186,4 +2186,8 @@ export const EN: Record<string, string> = {
     "Убада": "Keeping one's word",
     "Туруктуулук": "Steadiness",
     "Өзгөчө мөөрлөр": "Special seals",
+    "Аптанын окуясы": "The week's story",
+    "Ким алдыда экени эмес, эмне үчүн экени: ар бир иште ким мыкты болду, ким эң көп көтөрүлдү.": "Not only who is ahead, but why: who did each thing best, and who rose the most.",
+    "{0} / {1} адам планда": "{0} / {1} people on plan",
+    "Эң көп көтөрүлгөндөр": "Rose the most",
 };

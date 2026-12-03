@@ -4829,3 +4829,27 @@ img, svg { -webkit-user-drag: none; }
 .pj-path-row > li[data-open] > small { color: var(--gold); }
 .pj-path-row > li[data-open] .pj-medal-s { filter: drop-shadow(0 5px 14px color-mix(in oklab, var(--gold) 30%, transparent)); }
 .pj-paths .pj-path[data-got] .pj-path-h > span:last-child { color: var(--gold); }
+
+/* ================================================================ the week's story (Results)
+   Each counted thing on one ruled line: what, the house that did it best (its
+   colour as a diamond), its points against the plan and how many of its
+   people met it. Under it, the people who rose most, as three plain lines. */
+.wp-title { font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.1; margin-top: .35rem; color: var(--text-primary); }
+.wp-sub { margin-top: .45rem; font-size: .9rem; font-style: italic; color: var(--text-muted); max-width: 34rem; }
+.wp-lead { margin-top: 1.4rem; border-top: 1px solid var(--gold-dim); }
+.wp-lead > li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "m f" "h f"; align-items: center; column-gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--border); }
+@media (min-width: 640px) { .wp-lead > li { grid-template-columns: 14rem 1fr auto; grid-template-areas: "m h f"; } }
+.wp-metric { grid-area: m; font-family: var(--font-display); font-size: 1.12rem; color: var(--text-primary); }
+.wp-house { grid-area: h; display: inline-flex; align-items: center; gap: .5rem; font-size: .88rem; color: var(--text-secondary); }
+.wp-house > i { width: 8px; height: 8px; transform: rotate(45deg); flex-shrink: 0; }
+.wp-fig { grid-area: f; text-align: right; line-height: 1.15; }
+.wp-fig > b { font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; color: var(--gold); }
+.wp-fig > small { margin-left: .2rem; font-size: .78rem; color: var(--text-muted); }
+.wp-fig > em { display: block; font-style: normal; font-size: .72rem; color: var(--text-muted); }
+.wp-rise { margin-top: 2rem; }
+.wp-rise ul { margin-top: .5rem; border-top: 1px solid var(--border); }
+.wp-rise li > button { width: 100%; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "u n" "u s"; column-gap: .9rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--border); text-align: left; }
+.wp-rise li > button:hover b { color: var(--gold); }
+.wp-up { grid-area: u; display: inline-flex; align-items: center; gap: .15rem; min-width: 3.2rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--success); }
+.wp-rise b { grid-area: n; font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; color: var(--text-primary); transition: color .2s; }
+.wp-rise small { grid-area: s; font-size: .78rem; color: var(--text-muted); }
