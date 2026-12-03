@@ -218,28 +218,37 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
 /** The day as a path: the six times on a line, the part already gone in gold,
  *  a light where we are now. */
 const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string; next: PrayerKey }> = ({ times, now, tz, next }) => {
-    const start = times.fajr.getTime(), end = times.isha.getTime();
-    const at = (d: Date) => Math.min(1, Math.max(0, (d.getTime() - start) / (end - start)));
-    const here = at(now);
+    // Six stations at even steps, each diamond right above its name; the day
+    // runs between them by the clock, so "now" sits where it truly is
+    // between two prayers. The road gone is a fine gold line; ahead, a hairline.
+    const keys = PRAYER_ORDER;
+    const t0 = now.getTime();
+    let pos = 0;
+    for (let i = 0; i < keys.length - 1; i++) {
+        const a = times[keys[i]].getTime(), b = times[keys[i + 1]].getTime();
+        if (t0 >= b) pos = i + 1;
+        else if (t0 >= a) { pos = i + (t0 - a) / (b - a); break; }
+    }
+    const between = t0 > times[keys[0]].getTime() && t0 < times[keys[keys.length - 1]].getTime();
+    const pct = (pos / (keys.length - 1)) * 100;
     return (
-        <div className="day-path mx-auto w-full max-w-[40rem] mt-8 px-2" aria-label={t('Бүгүнкү намаз убактылары')}>
-            <div className="relative h-[3px] mx-3">
-                <span className="absolute inset-0" style={{ backgroundColor: 'var(--border-strong)' }} />
-                <span className="absolute left-0 top-0 bottom-0" style={{ width: `${here * 100}%`, backgroundColor: 'var(--gold)' }} />
-                {now.getTime() >= start && now.getTime() <= end && <span className="day-path-now" style={{ left: `${here * 100}%` }} />}
-                {PRAYER_ORDER.map(k => (
-                    <span key={k} className="absolute top-1/2 w-[9px] h-[9px] rotate-45 -translate-x-1/2 -translate-y-1/2" style={{ left: `${at(times[k]) * 100}%`, backgroundColor: times[k].getTime() <= now.getTime() ? 'var(--gold)' : 'var(--page-plane)', border: '1px solid var(--gold)' }} />
-                ))}
+        <div className="dp2" aria-label={t('Бүгүнкү намаз убактылары')}>
+            <div className="dp2-track" aria-hidden="true">
+                <span className="dp2-line"><i style={{ width: `${pct}%` }} /></span>
+                {between && <span className="dp2-now" style={{ left: `${pct}%` }} />}
             </div>
-            <ol className="grid grid-cols-6 mt-4 text-center">
-                {PRAYER_ORDER.map(k => (
-                    <li key={k} className="min-w-0">
-                        {/* A narrow phone gets the two long names on two lines rather than cut. */}
-                        <div className="day-path-name text-[0.72rem] sm:text-[0.8rem]" style={{ color: k === next ? 'var(--gold)' : 'var(--text-muted)' }}>{PRAYER_NAMES[k].includes(' ') ? <>{PRAYER_NAMES[k].split(' ')[0]}<span className="day-path-br"> </span>{PRAYER_NAMES[k].split(' ').slice(1).join(' ')}</> : PRAYER_NAMES[k]}</div>
-                        <div className="font-display tabular text-[1.05rem] sm:text-[1.25rem] mt-0.5" style={{ color: k === next ? 'var(--gold)' : k === 'sunrise' ? 'var(--text-muted)' : 'var(--text-primary)' }}>{clock(times[k], tz)}</div>
-                        {k === next && <i className="day-path-mark" aria-hidden="true" />}
-                    </li>
-                ))}
+            <ol className="dp2-stations">
+                {keys.map(k => {
+                    const past = times[k].getTime() <= t0;
+                    const isNext = k === next;
+                    return (
+                        <li key={k} data-past={past || undefined} data-next={isNext || undefined} data-rise={k === 'sunrise' || undefined}>
+                            <i className="dp2-gem" aria-hidden="true" />
+                            <span className="dp2-name">{PRAYER_NAMES[k]}</span>
+                            <span className="dp2-time font-display tabular">{clock(times[k], tz)}</span>
+                        </li>
+                    );
+                })}
             </ol>
         </div>
     );
