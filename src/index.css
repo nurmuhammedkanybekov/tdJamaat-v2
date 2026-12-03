@@ -4686,3 +4686,14 @@ img, svg { -webkit-user-drag: none; }
 .race-pin[data-own] i { box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px var(--gold); }
 .race-pin[data-own] small { color: var(--text-primary); }
 .race-ends { display: flex; justify-content: space-between; margin-top: .2rem; font-size: .6rem; letter-spacing: .1em; color: var(--text-muted); opacity: .8; }
+
+/* Notes by time: an engraved heading over each group */
+.notes-group + .notes-group { margin-top: 1.6rem; }
+.notes-group-h { display: flex; align-items: center; gap: .7rem; margin-bottom: .8rem; font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.notes-group-h i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dim), transparent); }
+.notes-group-h b { font-weight: 400; letter-spacing: .05em; color: var(--text-muted); }
+/* the notes bar fits a phone: search, then two square doors */
+.notes-bar { min-width: 0; }
+.notes-bar .dm-search { min-width: 0; }
+@media (max-width: 560px) { .notes-new span, .notes-journal span { display: none; } .notes-new, .notes-journal { width: 2.9rem; padding: 0; justify-content: center; flex-shrink: 0; } }
+.notes-tags + .notes-group, .notes-tags + * { margin-top: 1.4rem; }

@@ -2175,4 +2175,5 @@ export const EN: Record<string, string> = {
     "Жаттоо, Куран окуу, китептер": "Memorizing, Quran reading, books",
     "Бул бөлүмдөр кирбей эле ачылат": "These open without signing in",
     "604 бет": "604 pages",
+    "Мурда": "Earlier",
 };

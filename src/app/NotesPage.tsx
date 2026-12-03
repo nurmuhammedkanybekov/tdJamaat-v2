@@ -75,6 +75,21 @@ const TEMPLATES: Array<{ key: string; icon: React.ComponentType<{ className?: st
     { key: 'book', icon: BookOpen, label: () => t('Китептен'), sub: () => t('китеп, автор, ойлор, цитаталар'), make: () => ({ title: t('Китеп: '), color: 'violet', tags: [t('китеп')], body: `${t('Автору:')} \n${t('Бет:')} \n\n${t('Негизги ойлор:')}\n— \n\n${t('Жаккан саптар:')}\n«»` }) }
 ];
 
+/** The notes by time: pinned first, then today, the last seven days, earlier. */
+const groupsOf = <T extends { pinned: boolean; at: number }>(list: T[], byTime: boolean): Array<{ key: string; title: string; items: T[] }> => {
+    if (!byTime) return [{ key: 'all', title: '', items: list }];
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const day = start.getTime(), week = day - 6 * 864e5;
+    const out = [
+        { key: 'pin', title: t('Бекитилген'), items: list.filter(d => d.pinned) },
+        { key: 'today', title: t('Бүгүн'), items: list.filter(d => !d.pinned && d.at >= day) },
+        { key: 'week', title: t('Ушул апта'), items: list.filter(d => !d.pinned && d.at < day && d.at >= week) },
+        { key: 'older', title: t('Мурда'), items: list.filter(d => !d.pinned && d.at < week) }
+    ].filter(g => g.items.length);
+    // one group alone needs no heading
+    return out.length === 1 ? [{ ...out[0], title: '' }] : out;
+};
+
 export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg, theme, onToggleTheme }) => {
     const store = useStore();
     if (arg && store.docs[arg] && !store.docs[arg].gone) return <NoteEditor doc={store.docs[arg]} theme={theme} onToggleTheme={onToggleTheme} />;
@@ -149,8 +164,13 @@ const NotesList: React.FC<{ store: CalendarStore; theme: Theme; onToggleTheme: (
                 ) : shown.length === 0 ? (
                     <p className="py-10 text-center italic" style={{ color: 'var(--text-muted)' }}>{t('Эч нерсе табылган жок.')}</p>
                 ) : (
-                    <ul className="notes-grid">
-                        {shown.map(d => {
+                    <>
+                        {/* Without a search or a tag, the notes by time: pinned, today, this week, earlier. */}
+                        {groupsOf(shown, !tag && !q.trim()).map(g => (
+                            <section key={g.key} className="notes-group">
+                                {g.title && <h3 className="notes-group-h"><span>{g.title}</span><i /><b className="tabular">{g.items.length}</b></h3>}
+                                <ul className="notes-grid">
+                                    {g.items.map(d => {
                             const c = docChecks(d.body);
                             const preview = d.body.split('\n').map(l => l.replace(CHECK, (_m, x: string, rest: string) => `${x.toLowerCase() === 'x' ? '☑' : '☐'} ${rest}`)).filter(l => l.trim()).slice(0, 6).join('\n');
                             return (
@@ -169,7 +189,10 @@ const NotesList: React.FC<{ store: CalendarStore; theme: Theme; onToggleTheme: (
                                 </li>
                             );
                         })}
-                    </ul>
+                                </ul>
+                            </section>
+                        ))}
+                    </>
                 )}
                 <p className="text-[0.78rem] italic text-center mt-10" style={{ color: 'var(--text-muted)' }}>{t('Жазмалар ушул түзмөктө сакталат. Аккаунтка кирсеңиз, ар бир түзмөгүңүздө бирдей болот.')}</p>
             </div>
