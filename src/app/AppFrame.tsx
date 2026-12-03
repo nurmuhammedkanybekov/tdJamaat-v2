@@ -171,10 +171,11 @@ export const AppFrame: React.FC<{
     );
 };
 
-/** A section of an everyday page: a gold eyebrow and a hairline, nothing boxed. */
+/** A section of an everyday page: a gold eyebrow after a small diamond, and an
+ *  engraved hairline (gold fading to grey, an open diamond at its end); nothing boxed. */
 export const Section: React.FC<{ eyebrow: string; action?: React.ReactNode; children: React.ReactNode; className?: string }> = ({ eyebrow, action, children, className = '' }) => (
     <section className={`pt-8 ${className}`}>
-        <div className="flex items-baseline justify-between gap-3 pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
+        <div className="app-sec-h flex items-baseline justify-between gap-3 pb-3">
             <h2 className="eyebrow" style={{ color: 'var(--gold)' }}>{eyebrow}</h2>
             {action}
         </div>

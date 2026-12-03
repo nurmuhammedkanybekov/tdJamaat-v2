@@ -4729,3 +4729,11 @@ img, svg { -webkit-user-drag: none; }
 .cal-sum-holy button::before { content: ''; width: 5px; height: 5px; transform: rotate(45deg) translateY(-2px); background: var(--gold); }
 .cal-sum-holy b { font-style: normal; font-weight: 400; font-family: var(--font-display); }
 .cal-sum-holy button:hover { color: var(--text-primary); }
+
+/* Every everyday page's section heading, engraved */
+.app-sec-h { position: relative; }
+.app-sec-h::after { content: ''; position: absolute; left: 0; right: 7px; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--gold-dim), var(--border) 45%); }
+.app-sec-h::before { content: ''; position: absolute; right: 0; bottom: -3px; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--gold-dim); background: var(--page-plane); }
+.app-sec-h > .eyebrow { display: inline-flex; align-items: center; gap: .55rem; }
+.app-sec-h > .eyebrow::before { content: ''; width: 5px; height: 5px; flex-shrink: 0; transform: rotate(45deg); background: var(--gold); }
+.wk7-days { margin-top: .9rem !important; }
