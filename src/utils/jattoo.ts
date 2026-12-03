@@ -142,20 +142,3 @@ export const goalProgress = (goal: JattooGoal, records: JattooRecord[], today: s
     return { done, target, pct, status, perWeek };
 };
 
-export interface JattooBadge { id: string; name: string; rule: string; tier: 'bronze' | 'silver' | 'gold' | 'seal' }
-
-/** Badges for memorization (no points). */
-export const jattooBadges = (s: JattooSummary): JattooBadge[] => {
-    const out: JattooBadge[] = [];
-    const hadith = s.counts.hadith, duas = s.counts.dua;
-    if (s.records > 0) out.push({ id: 'j-first', name: t('Жаттоо жолунда'), rule: t('Биринчи жатталган нерсе жазылды'), tier: 'bronze' });
-    if (s.surahsComplete.length >= 1) out.push({ id: 'j-surah', name: t('Сүрө жатталды'), rule: t('Бир сүрөнү толук жаттады'), tier: 'silver' });
-    if (s.surahsComplete.length >= 10) out.push({ id: 'j-surah10', name: t('Он сүрө'), rule: t('10 сүрөнү толук жаттады'), tier: 'gold' });
-    if (s.ayahs >= 100) out.push({ id: 'j-100', name: t('Жүз аят'), rule: t('100 аят жаттады'), tier: 'gold' });
-    if (s.ayahs >= 1000) out.push({ id: 'j-1000', name: t('Миң аят'), rule: t('1000 аят жаттады'), tier: 'seal' });
-    if (hadith >= 10) out.push({ id: 'j-hadith10', name: t('Хадис сактоочу'), rule: t('10 хадис жаттады'), tier: 'silver' });
-    if (hadith >= 40) out.push({ id: 'j-hadith40', name: t('Кырк хадис'), rule: t('40 хадис жаттады'), tier: 'gold' });
-    if (duas >= 10) out.push({ id: 'j-dua10', name: t('Дуба китеби'), rule: t('10 дуба жаттады'), tier: 'silver' });
-    if (s.counts.names >= 99) out.push({ id: 'j-names', name: t('Асмаул Хусна'), rule: t('Аллахтын 99 ысымын жаттады'), tier: 'seal' });
-    return out;
-};

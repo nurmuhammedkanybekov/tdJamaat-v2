@@ -7,7 +7,10 @@ import type { DataFile } from '../types';
 import { Sheet, SectionHeader } from './ui';
 import { addJattooGoal, addJattooRecord, deleteJattooGoal, deleteJattooRecord, updateJattooRecord } from '../services/dataService';
 import type { JattooCategory, JattooGoal, JattooRecord } from '../utils/jattoo';
-import { CATEGORIES, CATEGORY_LABEL, goalProgress, jattooBadges, summarize, unitLabel } from '../utils/jattoo';
+import { CATEGORIES, CATEGORY_LABEL, goalProgress, summarize, unitLabel } from '../utils/jattoo';
+import { journeyOf, type Seal } from '../utils/planGame';
+import { BadgeMedal, PlanEmblemArt } from './BadgeMedal';
+import { TIER_LABEL } from '../utils/badges';
 import { SURAHS, surah as surahOf } from '../utils/quranMeta';
 import { isoDay } from '../utils/weekDates';
 import { Avatar } from './Avatar';
@@ -296,15 +299,20 @@ export const JattooSheet: React.FC<{
 };
 
 // ---------------------------------------------------------------- display
-const BadgeRow: React.FC<{ records: JattooRecord[] }> = ({ records }) => {
-    const badges = jattooBadges(summarize(records));
-    if (!badges.length) return null;
+/** The plan seals this person has opened, as small struck medals (the same
+ *  set and drawing as on My plans). */
+const BadgeRow: React.FC<{ data: DataFile; memberId: string }> = ({ data, memberId }) => {
+    const seals = useMemo(() => journeyOf(data.jattoo, memberId, today()).seals.filter(x => x.open), [data.jattoo, memberId]);
+    if (!seals.length) return null;
     return (
-        <div className="flex flex-wrap gap-2 mt-4">
-            {badges.map(b => (
-                <span key={b.id} title={b.rule} className="jattoo-badge" data-tier={b.tier}><span className="jattoo-badge-dot" aria-hidden="true" />{b.name}</span>
+        <ul className="mem-medals">
+            {seals.map(x => (
+                <li key={x.id} title={`${x.name()} — ${x.rule()}`}>
+                    <BadgeMedal icon="star" tier={x.tier} size={64} label={x.name()} under={TIER_LABEL[x.tier]} ornate emblem={<PlanEmblemArt kind={x.emblem} n={x.emblem === 'khatm' || x.need <= 1 ? undefined : String(x.need)} />} />
+                    <small>{x.name()}</small>
+                </li>
             ))}
-        </div>
+        </ul>
     );
 };
 
@@ -352,7 +360,7 @@ export const JattooProfile: React.FC<{
                 </div>
             )}
             {s.surahsComplete.length > 0 && <p className="text-[0.88rem] mt-3" style={{ color: 'var(--text-secondary)' }}>{t('Толук жатталган сүрөлөр: {0}', s.surahsComplete.map(n => surahOf(n)!.name).join(', '))}</p>}
-            <BadgeRow records={records} />
+            {!hideGoals && <BadgeRow data={data} memberId={memberId} />}
             {views.length > 0 && (
                 <div className="mt-7">
                     <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Пландар')}</div>
@@ -456,30 +464,35 @@ export const JattooCommunity: React.FC<{ data: DataFile }> = ({ data }) => {
     );
 };
 
-/** Awards tab: who has which memorization badge. */
+/** Awards tab: who has opened which plan seal, each seal as its medal. */
 export const JattooAwards: React.FC<{ data: DataFile; onOpenProfile: (id: string) => void }> = ({ data, onOpenProfile }) => {
     const names = useMemo(() => namesOf(data), [data]);
-    if (!data.jattoo || !data.jattoo.records.length) return null;
-    const byPerson = new Map<string, JattooRecord[]>();
-    data.jattoo.records.forEach(r => byPerson.set(r.memberId, [...(byPerson.get(r.memberId) ?? []), r]));
-    const groups = new Map<string, { name: string; rule: string; tier: string; people: string[] }>();
-    byPerson.forEach((list, id) => jattooBadges(summarize(list)).forEach(b => {
-        const g = groups.get(b.id) ?? { name: b.name, rule: b.rule, tier: b.tier, people: [] };
-        g.people.push(id); groups.set(b.id, g);
-    }));
-    if (!groups.size) return null;
+    const groups = useMemo(() => {
+        const out = new Map<string, { seal: Seal; people: string[] }>();
+        if (!data.jattoo) return [];
+        const ids = new Set([...data.jattoo.records.map(r => r.memberId), ...data.jattoo.goals.map(g => g.memberId), ...(data.jattoo.log ?? []).map(e => e.memberId)]);
+        const day = today();
+        ids.forEach(id => journeyOf(data.jattoo, id, day).seals.filter(x => x.open).forEach(x => {
+            const g = out.get(x.id) ?? { seal: x, people: [] };
+            g.people.push(id); out.set(x.id, g);
+        }));
+        const rank = { gold: 0, silver: 1, bronze: 2 } as const;
+        return [...out.values()].sort((a, b) => rank[a.seal.tier] - rank[b.seal.tier] || a.people.length - b.people.length);
+    }, [data.jattoo]);
+    if (!groups.length) return null;
     return (
         <section>
-            <SectionHeader eyebrow={t('Упай үчүн эмес')} title={t('Жаттоо сыйлыктары')} />
+            <SectionHeader eyebrow={t('Упай үчүн эмес')} title={t('Пландардын мөөрлөрү')} sub={t('Ар бири чыныгы эмгек менен ачылат: угулган жаттоо, окулган бет, бүткөн план, үзгүлтүксүз жумалар.')} />
             <ul>
-                {[...groups.values()].map((g, i) => (
-                    <li key={g.name} className="py-3.5" style={{ borderTop: i ? '1px solid var(--border)' : undefined }}>
-                        <div className="flex items-baseline gap-3">
-                            <span className="jattoo-badge" data-tier={g.tier}><span className="jattoo-badge-dot" aria-hidden="true" />{g.name}</span>
-                            <span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{g.rule}</span>
-                        </div>
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
-                            {g.people.map(id => <button key={id} type="button" onClick={() => onOpenProfile(id)} className="text-[0.95rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-primary)' }}>{names.get(id) ?? '—'}</button>)}
+                {groups.map(({ seal: x, people }, i) => (
+                    <li key={x.id} className="flex items-center gap-4 py-4" style={{ borderTop: i ? '1px solid var(--border)' : undefined }}>
+                        <BadgeMedal icon="star" tier={x.tier} size={72} label={x.name()} under={TIER_LABEL[x.tier]} ornate emblem={<PlanEmblemArt kind={x.emblem} n={x.emblem === 'khatm' || x.need <= 1 ? undefined : String(x.need)} />} />
+                        <div className="min-w-0 flex-1">
+                            <div className="font-display text-[1.2rem]" style={{ color: 'var(--text-primary)' }}>{x.name()}</div>
+                            <div className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{x.rule()}</div>
+                            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
+                                {people.map(id => <button key={id} type="button" onClick={() => onOpenProfile(id)} className="text-[0.95rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-primary)' }}>{names.get(id) ?? '—'}</button>)}
+                            </div>
                         </div>
                     </li>
                 ))}
@@ -487,3 +500,4 @@ export const JattooAwards: React.FC<{ data: DataFile; onOpenProfile: (id: string
         </section>
     );
 };
+

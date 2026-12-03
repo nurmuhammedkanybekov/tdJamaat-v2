@@ -1,9 +1,9 @@
 // The plans as a journey: the level and its light, the next seal to open,
 // and the seals themselves, open or still locked.
-import React, { useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import React, { useMemo } from 'react';
 import { BadgeMedal, PlanEmblemArt } from './BadgeMedal';
 import type { Seal } from '../utils/planGame';
+import { SEAL_PATHS } from '../utils/planGame';
 import { TIER_LABEL } from '../utils/badges';
 import type { DataFile } from '../types';
 import { t } from '../i18n';
@@ -16,15 +16,13 @@ import { isoDay } from '../utils/weekDates';
 const SealMedal: React.FC<{ s: Seal; size: number }> = ({ s, size }) => (
     <BadgeMedal icon="star" tier={s.tier} size={size} label={s.name()} under={TIER_LABEL[s.tier]} locked={!s.open} progress={s.open ? undefined : s.have / s.need}
         title={`${s.name()} — ${s.rule()}`}
-        emblem={<PlanEmblemArt kind={s.emblem} n={s.emblem === 'khatm' || s.need <= 1 ? undefined : String(s.need)} />} />
+        ornate emblem={<PlanEmblemArt kind={s.emblem} n={s.emblem === 'khatm' || s.need <= 1 ? undefined : String(s.need)} />} />
 );
 
 export const PlanJourney: React.FC<{ data: DataFile; memberId: string }> = ({ data, memberId }) => {
     const j = useMemo(() => journeyOf(data.jattoo, memberId, isoDay(new Date())), [data.jattoo, memberId]);
-    const [all, setAll] = useState(false);
     const part = Math.min(1, (j.xp - j.from) / Math.max(1, j.to - j.from));
     const opened = j.seals.filter(s => s.open).length;
-    const list = all ? j.seals : [...j.seals.filter(s => s.open), ...j.seals.filter(s => !s.open)].slice(0, 6);
     return (
         <section className="pj" aria-label={t('Жолуңуз')}>
             <div className="pj-top">
@@ -47,16 +45,29 @@ export const PlanJourney: React.FC<{ data: DataFile; memberId: string }> = ({ da
                 </div>
             )}
             <div className="pj-seals-h"><span className="eyebrow">{t('Мөөрлөр')}</span><span className="tabular">{opened}/{j.seals.length}</span></div>
-            <ul className="pj-seals">
-                {list.map(s => (
-                    <li key={s.id} data-open={s.open || undefined} data-tier={s.tier} title={s.rule()}>
-                        <span className="pj-medal-s" aria-hidden="true"><SealMedal s={s} size={84} /></span>
-                        <b>{s.name()}</b>
-                        <small className="tabular">{s.open ? t('ачылды') : `${s.have} / ${s.need}`}</small>
-                    </li>
-                ))}
-            </ul>
-            {j.seals.length > 6 && <button type="button" className="pj-all" onClick={() => setAll(a => !a)} aria-expanded={all}>{all ? t('Азыраак') : t('Бардык мөөрлөр')}<ChevronDown className="w-4 h-4" style={{ transform: all ? 'rotate(180deg)' : undefined }} /></button>}
+            {/* Each path: its medals from bronze to gold on one line, gold up to the last one opened. */}
+            <ol className="pj-paths">
+                {SEAL_PATHS.map(p => {
+                    const row = j.seals.filter(x => x.path === p.id);
+                    if (!row.length) return null;
+                    const got = row.filter(x => x.open).length;
+                    return (
+                        <li key={p.id} className="pj-path" data-got={got || undefined}>
+                            <div className="pj-path-h"><span>{p.name()}</span><span className="tabular">{got} / {row.length}</span></div>
+                            <ul className="pj-path-row" style={{ ['--n' as string]: row.length, ['--got' as string]: got }}>
+                                <span className="pj-path-line" aria-hidden="true"><i /></span>
+                                {row.map(x => (
+                                    <li key={x.id} data-open={x.open || undefined} title={`${x.name()} — ${x.rule()}`}>
+                                        <span className="pj-medal-s" aria-hidden="true"><SealMedal s={x} size={92} /></span>
+                                        <b>{x.name()}</b>
+                                        <small className="tabular">{x.open ? t('ачылды') : `${x.have} / ${x.need}`}</small>
+                                    </li>
+                                ))}
+                            </ul>
+                        </li>
+                    );
+                })}
+            </ol>
             <p className="pj-how">{t('Нур: угулган ар бир аят 3, хадис 15, дуба 10; окулган ар бир бет 1; бүткөн план 50.')}</p>
         </section>
     );
