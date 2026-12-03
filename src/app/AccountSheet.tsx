@@ -106,22 +106,8 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
 
     // The places one goes to, each with a line saying plainly what it is
     // (and, where it helps, what is there now).
-    const groups: Array<{ title: string; grid?: boolean; items: Array<Item & { badge?: number }> }> = [
+    const groups: Array<{ title: string; items: Array<Item & { badge?: number }> }> = [
         ...(tools?.groups ?? []).filter(g => g.items.length),
-        {
-            // The day's places as a compact grid of two; a line under a name only where it says something now.
-            title: t('Күн сайын'), grid: true, items: [
-                { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: '', to: '#/today' },
-                { key: 'namaz', icon: Clock3, label: t('Намаз'), sub: `${PRAYER_NAMES[next.key]} ${clock(next.at, city.tz)}`, to: '#/namaz' },
-                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: '', to: '#/quran' },
-                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: '', to: '#/tasbihat' },
-                { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: '', to: '#/zikr' },
-                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: '', to: '#/calendar' },
-                { key: 'orozo', icon: Moon, label: t('Орозо'), sub: '', to: '#/orozo' },
-                { key: 'notes', icon: NotebookPen, label: t('Жазмалар'), sub: '', to: '#/notes' },
-                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: `${qibla}° · ${city.name}`, to: '#/qibla' }
-            ]
-        },
         ...(person ? [{
             title: t('Мен'), items: [
                 { key: 'me', icon: ChartNoAxesColumn, label: t('Менин барагым'), sub: t('Жыйынтыгым, сүрөтүм, аккаунтум'), to: '#/house/me' },
@@ -131,12 +117,26 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         }] : guest ? [{ title: t('Мен'), items: [{ key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Сакталганы, чыгуу жана өчүрүү'), to: '#/account' }] }] : []),
         ...(ctx.signedIn || linked ? [{
             title: t('Жамаат'), items: [
+                { key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: unread > 0 ? t('{0} жаңы жеке кат', unread) : t('Жамааттын, капитандардын жана үйдүн чаты'), to: '#/chat', badge: unread },
                 ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: t('Апта, үйлөр жана сезондун жыйынтыгы'), to: '#/overview' }] : []),
                 ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдү баалоо'), to: '#/overview' }] : []),
                 ...(role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамааттын жыйынтыгы'), sub: t('Үйлөрдүн жарышы жана бирге окулган Куран'), to: '#/jamaat' }] : []),
                 ...(isAdminRole(role) ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үй жана анын чаты'), to: '#/house' }] : []),
             ]
-        }] : [])
+        }] : []),
+        {
+            title: t('Күн сайын'), items: [
+                { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
+                { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки: {0} {1} · бүгүн жана бул апта', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
+                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' },
+                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
+                { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
+                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Күндүн планы, майрамдар'), to: '#/calendar' },
+                { key: 'orozo', icon: Moon, label: t('Орозо'), sub: t('Сухур, ифтар, каза жана сүннөт орозолор'), to: '#/orozo' },
+                { key: 'notes', icon: NotebookPen, label: t('Жазмалар'), sub: t('Ойлор, тизмелер, сабактар'), to: '#/notes' },
+                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба кайсы тарапта: {0}° · {1}', qibla, city.name), to: '#/qibla' }
+            ]
+        }
     ];
     // Everything else, as a short list.
     const more: Item[] = [
@@ -144,12 +144,6 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         { key: 'install', icon: Download, label: t('Колдонмону орнотуу'), sub: '', to: '#/install' },
         { key: 'help', icon: CircleHelp, label: t('Кантип колдонуу керек'), sub: '', to: '#/help' },
         ...(isAdminRole(role) ? [{ key: 'check', icon: Settings2, label: t('Кирүүнү текшерүү'), sub: '', to: '#/kiruu' }] : [])
-    ];
-    // The three places one goes most, first and within reach of a thumb.
-    const quick: Array<Item & { badge?: number }> = [
-        ...(ctx.signedIn || linked ? [{ key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: '', to: '#/chat', badge: unread }] : []),
-        ...(myPage ? [{ key: 'mine', icon: ChartNoAxesColumn, label: t('Барагым'), sub: '', to: myPage }] : []),
-        ...(person ? [{ key: 'home', icon: Home, label: t('Үйүм'), sub: '', to: '#/house' }] : ctx.signedIn && role !== 'inspector' ? [{ key: 'res', icon: Trophy, label: t('Жыйынтыктар'), sub: '', to: '#/overview' }] : [])
     ];
     const act = (it: Item) => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); };
 
@@ -223,22 +217,10 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
 
                 {staffAcct && <div className="px-4 pt-1"><EmailLink /></div>}
                 <nav className="nav-body">
-                    {quick.length > 1 && (
-                        <ul className="nav-quick" style={{ gridTemplateColumns: `repeat(${quick.length}, minmax(0, 1fr))` }}>
-                            {quick.map(it => (
-                                <li key={it.key}>
-                                    <button onClick={() => act(it)} aria-current={it.to && it.to === here ? 'page' : undefined}>
-                                        <span className="nav-quick-i"><it.icon className="w-[1.2rem] h-[1.2rem]" strokeWidth={1.4} />{it.badge ? <b className="tabular">{it.badge > 99 ? '99+' : it.badge}</b> : null}</span>
-                                        <span>{it.label}</span>
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
                     {groups.map(g => (
                         <section key={g.title}>
                             <h3 className="nav-group">{g.title}</h3>
-                            <ul className={g.grid ? 'nav-grid' : undefined}>{g.items.map(it => row(it))}</ul>
+                            <ul>{g.items.map(it => row(it))}</ul>
                         </section>
                     ))}
                     {more.length > 0 && <>
