@@ -1691,11 +1691,21 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 
 /* ---------------------------------------------------------------- language */
 .lang-switch { position: relative; display: inline-flex; }
-.lang-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 11rem; padding: .35rem 0; background: var(--page-plane); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lift); display: flex; flex-direction: column; }
-.lang-menu > button { display: flex; align-items: center; gap: .8rem; padding: .65rem 1rem; text-align: left; font-size: .95rem; color: var(--text-primary); }
-.lang-menu > button > span { width: 2.2rem; font-size: .68rem; letter-spacing: .16em; color: var(--text-muted); }
-.lang-menu > button:hover, .lang-menu > button[data-on] { color: var(--gold); }
-.lang-menu > button[data-on] > span { color: var(--gold); }
+.lang-btn { position: relative; gap: .3rem; }
+.lang-btn > i { display: block; width: 4px; height: 4px; transform: rotate(45deg); background: var(--gold); opacity: .8; transition: transform .2s; }
+.lang-btn[aria-expanded="true"] > i { transform: rotate(45deg) scale(1.5); opacity: 1; }
+.lang-menu { position: absolute; top: calc(100% + 10px); right: -.4rem; z-index: 60; min-width: 15.5rem; padding: 1.15rem 0 .5rem; background: var(--page-plane); border: 1px solid var(--border-strong); border-top: 1px solid var(--gold); box-shadow: var(--shadow-lift); display: flex; flex-direction: column; text-transform: none; letter-spacing: normal; }
+.lang-menu::before { content: ''; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; transform: rotate(45deg); background: var(--page-plane); border: 1px solid var(--gold); }
+.lang-head { display: block; padding: 0 1.2rem .7rem; text-align: center; font-size: .58rem; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+.lang-menu > button { display: flex; align-items: center; gap: .9rem; padding: .7rem 1.2rem; text-align: left; border-top: 1px solid var(--border); transition: background .15s; font-weight: 400; }
+.lang-menu > button:hover { background: color-mix(in oklab, var(--gold) 6%, transparent); }
+.lang-mark { flex-shrink: 0; width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--gold-dim); transition: background .2s, border-color .2s; }
+.lang-menu > button[data-on] .lang-mark { background: var(--gold); border-color: var(--gold); }
+.lang-name { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.lang-name b { font-weight: 400; font-size: 1.2rem; color: var(--text-primary); }
+.lang-name small { margin-top: .15rem; font-size: .74rem; font-style: italic; color: var(--text-muted); }
+.lang-menu > button[data-on] .lang-name b, .lang-menu > button:hover .lang-name b { color: var(--gold); }
+.lang-code { font-size: .6rem; letter-spacing: .18em; color: var(--text-muted); }
 
 /* ================================================================ the new pages, in the house style
    Words, not boxes: choices are written like the almanac line (small capitals
@@ -4528,3 +4538,4 @@ img, svg { -webkit-user-drag: none; }
 .js-share { border-radius: 0; height: 10px; }
 .js-share-legend i { border-radius: 0; transform: rotate(45deg) scale(.8); }
 .js-race-track, .js-race-track > span { border-radius: 0 !important; }
+.lang-menu::before { left: auto; right: 1.35rem; margin-left: 0; }
