@@ -5142,3 +5142,16 @@ img, svg { -webkit-user-drag: none; }
 .nt-row[data-on]::before { display: none; }
 .notes-home > .notes-group:first-of-type, .notes-home > .notes-tags + .notes-group { margin-top: 1.6rem; }
 .note-top .note-back { display: none; }
+
+/* Calendar · Fasting · Notes: one family, three tabs under the page's name. */
+.fam-tabs { display: flex; justify-content: center; gap: clamp(1.2rem, 6vw, 3rem); padding-top: .4rem; padding-bottom: .2rem; border-bottom: 1px solid var(--border); }
+.fam-tabs > button { position: relative; display: inline-flex; align-items: center; gap: .45rem; padding: .8rem .1rem .9rem; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); transition: color .2s; }
+.fam-tabs > button:hover { color: var(--text-primary); }
+.fam-tabs > button[data-on] { color: var(--gold); }
+.fam-tabs > button[data-on]::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); background: var(--gold); box-shadow: 0 0 0 3px var(--page-plane); }
+@media (max-width: 639px) { .fam-tabs > button { font-size: .64rem; letter-spacing: .14em; } .fam-tabs svg { display: none; } }
+.cal-agenda > li[data-today] .cal-next-date b { color: var(--gold); }
+.cal-agenda > li[data-friday] { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 6%, transparent), transparent 70%); }
+.cal-agenda-more { display: block; font-size: .76rem; font-style: italic; color: var(--text-muted); }
+.cal-agenda-bar { display: block; width: 5rem; height: 2px; margin-top: .45rem; background: var(--border); }
+.cal-agenda-bar > i { display: block; height: 100%; background: var(--gold); }

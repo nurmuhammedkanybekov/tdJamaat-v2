@@ -105,8 +105,10 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                             <div className="oz2-count font-display">{t('Кармалды')}</div>
                             <div className="oz2-state">{t('Бүгүнкү орозо кармалды. Аллах кабыл кылсын.')}</div>
                         </>) : (<>
-                            <div className="eyebrow">{noFast(h) ? t('Бүгүн орозо кармалбайт') : t('Бүгүн')}</div>
-                            <div className="oz2-quiet font-display">{sunnahToday && !noFast(h) ? t('Сүннөт орозо күнү') : nextSunnah ? t('Кийинки сүннөт орозо: {0}', nextSunnah) : t('Орозо белгиленген жок')}</div>
+                            <div className="eyebrow">{noFast(h) ? t('Бүгүн орозо кармалбайт') : sunnahToday && during ? t('Ифтарга чейин') : t('Бүгүн')}</div>
+                            {sunnahToday && !noFast(h) && during
+                                ? <div className="oz2-count font-display tabular">{untilText(magT - now.getTime())}</div>
+                                : <div className="oz2-quiet font-display">{nextSunnah ? t('Кийинки сүннөт орозо: {0}', nextSunnah) : t('Орозо белгиленген жок')}</div>}
                         </>)}
                     </div>
                 </section>
@@ -117,14 +119,15 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         {!fast || fast.s === 'off' ? (inRamadan || sunnahToday ? (<>
                             <span className="oz2-q">{inRamadan ? t('Рамазандын {0}-күнү', h?.day ?? '') : <><b>{t('Бүгүн сүннөт орозо күнү')}</b><small className="oz2-why">{sunnahToday}</small></>}</span>
                             <span className="oz2-btns">
-                                <button type="button" className="is-main" onClick={() => set(kindToday, 'plan')}>{t('Кармап жатам')}</button>
+                                {/* After iftar the day is over: it is recorded as kept, not intended. */}
+                                <button type="button" className="is-main" onClick={() => set(kindToday, now.getTime() > magT ? 'kept' : 'plan')}>{now.getTime() > magT ? t('Кармадым') : t('Кармап жатам')}</button>
                                 {!inRamadan && ledger.left > 0 && <button type="button" onClick={() => set('qaza', 'plan')}>{t('Каза катары')}</button>}
                                 {inRamadan && <button type="button" onClick={() => set('ramadan', 'excused')}>{t('Себептүүмүн')}</button>}
                             </span>
                         </>) : (<>
                             <span className="oz2-q is-quiet">{t('Бүгүн кадимки күн.')}</span>
                             <span className="oz2-btns">
-                                <button type="button" onClick={() => set('nafl', 'plan')}>{t('Нафил орозо кармап жатам')}</button>
+                                <button type="button" onClick={() => set('nafl', now.getTime() > magT ? 'kept' : 'plan')}>{now.getTime() > magT ? t('Нафил орозо кармадым') : t('Нафил орозо кармап жатам')}</button>
                                 {ledger.left > 0 && <button type="button" onClick={() => set('qaza', 'plan')}>{t('Каза кармап жатам')}</button>}
                             </span>
                         </>)) : fast.s === 'plan' ? (<>

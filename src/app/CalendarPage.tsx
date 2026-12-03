@@ -11,7 +11,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Planner } from './Planner';
 import { WeekPlanner } from './WeekPlanner';
-import { Check, ChevronLeft, ChevronRight, Minus, Moon, NotebookPen, Plus, Undo2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Minus, Moon, Plus, Undo2 } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -157,19 +157,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
 
                 {/* Below: the week ahead, the fasts, the year */}
                 <div className="max-w-[46rem] mx-auto mt-8">
-                    {/* Fasting and notes have pages of their own. */}
-                    <div className="cal-doors">
-                        <a href="#/orozo" className="cal-door is-orozo">
-                            <Moon className="w-5 h-5" aria-hidden="true" />
-                            <span><b>{t('Орозо')}</b><small>{qazaLedger(store).left ? t('{0} каза калды', qazaLedger(store).left) : t('Сухур, ифтар, сүннөт орозолор, Рамазан')}</small></span>
-                            <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                        </a>
-                        <a href="#/notes" className="cal-door is-notes">
-                            <NotebookPen className="w-5 h-5" aria-hidden="true" />
-                            <span><b>{t('Жазмалар')}</b><small>{(() => { const n = Object.values(store.docs ?? {}).filter(d => !d.gone).length; return n ? t('{0|жазма|жазма}', n) : t('Ойлор, тизмелер, сабактар'); })()}</small></span>
-                            <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                        </a>
-                    </div>
                     <nav className="cal-kinds cal-tabs" role="tablist">
                         {([['week', t('Жума ичинде')], ['year', t('Майрамдар')]] as Array<[Tab, string]>).map(([k, l]) => (
                             <button key={k} role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => setTab(k)}>{l}</button>
@@ -372,10 +359,12 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
                 const fast = fastOn(store, d);
                 const sunnah = sunnahFast(d, hd);
                 const tasks = tasksOn(store, d);
+                const friday = d.getDay() === 5;
+                const doneN = tasks.filter(x => isDone(x, d)).length;
                 // A day with nothing on it is a quiet one-line row, not "nothing yet" seven times.
-                const empty = !holy.length && !fast && !tasks.length && !sunnah;
+                const empty = !holy.length && !fast && !tasks.length && !sunnah && !friday;
                 return (
-                    <li key={i} data-empty={empty || undefined}>
+                    <li key={i} data-empty={empty || undefined} data-today={i === 0 || undefined} data-friday={friday || undefined}>
                         <button className="cal-agenda-day row-link" onClick={() => onOpen(d)}>
                             <span className="cal-next-date" aria-hidden="true"><b className="tabular">{d.getDate()}</b><small>{monthShort(d)}</small></span>
                             <span className="flex-1 min-w-0 text-left">
@@ -383,7 +372,10 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
                                 {holy.map(x => <span key={x.key} className="block text-[0.88rem]" style={{ color: 'var(--gold)' }}>{x.name()}</span>)}
                                 {fast ? <span className="block text-[0.88rem]" style={{ color: fast.s === 'kept' ? 'var(--success)' : 'var(--gold)' }}>{KIND_FULL[fast.k]()} · {STATE_NAME[fast.s as Exclude<FastState, 'off'>]().toLowerCase()}</span>
                                     : sunnah && <span className="block text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>{t('сүннөт орозо күнү')}</span>}
-                                {tasks.map(x => <span key={x.id} className="cal-agenda-task" data-done={isDone(x, d) || undefined}>{x.when && <small>{whenName(x.when)}</small>}{x.text}</span>)}
+                                {friday && <span className="block text-[0.85rem] italic" style={{ color: 'var(--gold)' }}>{t('Жума намазы · Кахф сүрөсү · көп салават')}</span>}
+                                {tasks.slice(0, 3).map(x => <span key={x.id} className="cal-agenda-task" data-done={isDone(x, d) || undefined}>{x.when && <small>{whenName(x.when)}</small>}{x.text}</span>)}
+                                {tasks.length > 3 && <span className="cal-agenda-more tabular">{t('дагы {0} иш', tasks.length - 3)}</span>}
+                                {tasks.length > 0 && <span className="cal-agenda-bar" aria-label={t('{0} / {1} аткарылды', doneN, tasks.length)}><i style={{ width: `${(doneN / tasks.length) * 100}%` }} /></span>}
                             </span>
                             <ChevronRight className="w-4 h-4 flex-shrink-0 mt-2" style={{ color: 'var(--gold)' }} />
                         </button>
