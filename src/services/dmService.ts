@@ -1,6 +1,7 @@
 // Private messages between two accounts (supabase/polls-dm-2026-11.sql).
 // The database decides who may write to whom (dm_people) and lets only the
 // two people read a conversation.
+import { noColumn } from './noColumn';
 import { supabase } from '../lib/supabase';
 import { liveWatch } from './live';
 import { isMissingSchema } from './dataService';
@@ -18,7 +19,7 @@ const DM_COLS = (edits: boolean) => `id, sender, recipient, body, created_at, re
 /** Reads once with the reactions column and, where the SQL has not run, without it. */
 const withReacts = async <T extends { error: { code?: string; message?: string } | null }>(run: () => PromiseLike<T>): Promise<T> => {
     const res = await run();
-    if (res.error && hasReacts !== false && /\breacts\b/i.test(res.error.message ?? '')) { hasReacts = false; return run(); }
+    if (res.error && hasReacts !== false && noColumn(res.error, 'reacts')) { hasReacts = false; return run(); }
     if (!res.error && hasReacts === null) hasReacts = true;
     return res;
 };

@@ -2,6 +2,7 @@
 // latest messages, write under one's own name, answer with "Аамин", and hear
 // new messages at once (Supabase Realtime) — or within seconds, by asking
 // again, where Realtime is not available.
+import { noColumn } from './noColumn';
 import { supabase } from '../lib/supabase';
 import { liveWatch } from './live';
 import { selectWithReactions, setReaction, toReactions, type Reaction } from './reactions';
@@ -24,7 +25,7 @@ export const fetchMessages = async (houseId: string, limit = 80): Promise<ChatMe
         .select(`id, house_id, member_id, body, created_at${edits ? ', edited_at, reply_to' : ''}${polls ? ', poll' : ''}, author_role, house_message_amins(member_id${withEmoji ? ', emoji' : ''})`)
         .eq('house_id', houseId).order('created_at', { ascending: false }).limit(limit)));
     let res = await run(hasPolls !== false);
-    if (res.error && hasPolls !== false && /\bpoll\b/i.test(res.error.message ?? '')) { hasPolls = false; res = await run(false); }
+    if (res.error && hasPolls !== false && noColumn(res.error, 'poll')) { hasPolls = false; res = await run(false); }
     else if (!res.error) hasPolls = hasPolls ?? true;
     const { data, error } = res;
     if (error) { if (isMissingSchema(error)) return null; throw error; }
