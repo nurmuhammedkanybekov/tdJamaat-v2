@@ -150,7 +150,7 @@ export const Sparks: React.FC<{ count?: number }> = ({ count = 22 }) => (
 export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress?: number }> = ({ phase, body, progress = 0.5 }) => (
     <div className={`sky sky-${phase}`} aria-hidden="true">
         {body && (
-            <span className={`sky-body sky-${body}`} style={{ left: `calc(var(--sky-l0) + var(--sky-lw) * ${progress.toFixed(3)})`, top: `calc(5rem - ${(Math.sin(progress * Math.PI) * 1.5).toFixed(2)}rem)` }}>
+            <span className={`sky-body sky-${body}`} style={{ ['--p' as string]: progress.toFixed(3), ['--arc' as string]: Math.sin(progress * Math.PI).toFixed(3) } as React.CSSProperties}>
                 {/* By day the sun turns its rays, slowly. */}
                 {/* Soft shafts of light falling from the sun, uneven, swaying slowly. */}
                 {body === 'sun' && <i className="sun-shafts" />}

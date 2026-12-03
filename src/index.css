@@ -514,9 +514,12 @@ html.screen .nav-short { display: inline !important; }
 .dark .sky { --sky-o: 0.42; }
 .dark .sky-night { --sky-o: 0.6; }
 
-.sky { --sky-l0: 45%; --sky-lw: 10%; }
-@media (min-width: 640px) { .sky { --sky-l0: 26%; --sky-lw: 28%; } }
-.sky-body { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); transition: left 60s linear, top 60s linear; }
+/* The sun (and the moon) cross the whole sky through the day: low at one edge
+   when it rises, highest at noon, low at the other edge when it sets; its
+   light goes with it. --p: how far through its time (0..1), --arc: sin(pi*p). */
+.sky { --sky-l0: 8%; --sky-lw: 84%; --sky-base: 8.5rem; --sky-rise: 4rem; }
+.sky-body { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); transition: left 60s linear, top 60s linear;
+  left: calc(var(--sky-l0) + var(--sky-lw) * var(--p, .5)); top: calc(var(--sky-base) - var(--sky-rise) * var(--arc, 1)); }
 .sky-sun { border-radius: 50%; background: radial-gradient(circle, #fff3c9 0%, #f7d06a 45%, rgba(247, 208, 106, 0) 72%); box-shadow: 0 0 70px 26px rgba(247, 200, 90, 0.28); animation: sun-breathe 6s ease-in-out infinite; }
 .sky-moon { width: 34px; height: 34px; color: var(--gold-bright); filter: drop-shadow(0 0 14px color-mix(in oklab, var(--gold) 60%, transparent)); }
 :root:not(.dark) .sky-moon { color: var(--gold); }
@@ -1312,7 +1315,7 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 /* Phones: the sun or moon would sit in the top bar beside the buttons and
    read as one of them, so it moves down into the sky beside the crown,
    smaller, still travelling with the hour. */
-@media (max-width: 639px) { .sky { --sky-l0: 76%; --sky-lw: 14%; } .sky-body { width: 30px; height: 30px; top: calc(6.6rem + env(safe-area-inset-top, 0px)) !important; } }
+@media (max-width: 639px) { .sky { --sky-l0: 9%; --sky-lw: 82%; --sky-base: calc(8.4rem + env(safe-area-inset-top, 0px)); --sky-rise: 3.8rem; } .sky-body { width: 30px; height: 30px; } }
 
 /* ---------------------------------------------------------------- open pages, not boxes */
 /* My house: the number stands on the page under a gold rule with a diamond,
