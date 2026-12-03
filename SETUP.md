@@ -214,6 +214,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
 44. `supabase/house-reactions-fix-2026-12.sql` — reactions and poll votes
     in a house chat work on everyone's messages (the rule checked the writer
     of the message instead of the person reacting). Safe to re-run.
+45. `supabase/notes-ink-2026-12.sql` — handwritten pages in the notes book
+    (iPad and pencil) follow a personal account to every device; they are
+    kept apart from the text notes (up to 4 MB). Safe to re-run.
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,
