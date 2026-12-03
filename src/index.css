@@ -4976,3 +4976,7 @@ img, svg { -webkit-user-drag: none; }
   .lg-note { display: none; }
   .login-sky .draw-in { display: none; }
 }
+
+/* The dial: the sun (or moon) leaves its road behind it, nothing ahead. */
+.dd-trail { fill: none; stroke: var(--gold); stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(0 0 2.5px color-mix(in oklab, var(--gold) 55%, transparent)); }
+.dd-trail.is-moon { stroke-width: 2; opacity: .85; }
