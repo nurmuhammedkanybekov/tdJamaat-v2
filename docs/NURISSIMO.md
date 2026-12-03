@@ -1,0 +1,58 @@
+# Nurissimo — the design of tdJamaat
+
+*Nur* is light. Nurissimo is the way tdJamaat is drawn: an engraved page in
+gold, lit from one place, where every ornament means something and nothing is
+there only to fill space.
+
+## The light
+
+- **One source.** A page has one light at most: the sun on My Day, a soft
+  glow behind a medallion, a halo around the one thing that matters now.
+  Light moves with meaning — the sun crosses the sky by the hour and leaves
+  its road on the dial behind it; the moon does the same by night. Nothing
+  is lit ahead of where we are.
+- **Gold is earned.** Gold marks what is now, what is chosen, what is done.
+  Everything else is ink and paper.
+- **Shafts, not beams.** Light falls in soft, uneven shafts that sway
+  slowly; never hard straight lines.
+
+## The page
+
+- **Flat ruled leaves.** No rounded cards, no pills, no drop shadows on
+  everything. Content sits on the page, separated by hairlines.
+- **Gold hairlines.** A rule is 1px, gold or ink at low strength, often
+  fading at both ends. A section begins with a gold rule ending in a diamond.
+- **Diamonds.** The one shape: a square turned 45°. A diamond is a bullet,
+  a checkbox, the mark under the current tab, a prayer on the dial, the
+  frame around a language code. Filled = done/now; outlined = not yet.
+- **Engraving.** Medallions, ram's-horn bands, arches — drawn as thin lines
+  at low strength, behind the content, turning very slowly if at all.
+- **Paper.** Light mode is warm paper (cream), dark mode is warm night
+  (never pure black, never blue-grey).
+
+## Type
+
+- **Display** (the serif) for names: a page's title, a prayer, a house, a
+  number that is the point of the screen.
+- **Text** for reading. Small caps with wide letter-spacing for labels
+  (eyebrows), never for sentences.
+- Numbers are tabular wherever they line up.
+
+## Motion
+
+- Slow and few: a sun that drifts, stars that breathe, a diamond that turns
+  when opened. Everything stops for people who ask for reduced motion.
+
+## Words
+
+- Plain and warm, in the person's language (see WRITING.md).
+- **Privacy first.** Anything a visitor can see speaks of the app only —
+  never of the jamaat, its houses, its people or how it is run.
+
+## Checklist for a new screen
+
+1. Is there exactly one thing in gold that says "here, now"?
+2. Are the separations hairlines, not boxes?
+3. Is every ornament engraved (thin, faint) and meaningful?
+4. Does it fit a phone without sideways scrolling, in both themes?
+5. Would a stranger learn anything private from it?
