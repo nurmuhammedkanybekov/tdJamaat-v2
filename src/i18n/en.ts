@@ -2261,4 +2261,5 @@ export const EN: Record<string, string> = {
     "дагы {0} иш": "{0} more",
     "{0} / {1} аткарылды": "{0} of {1} done",
     "Нафил орозо кармадым": "I kept a voluntary fast",
+    "баары аткарылды": "all done",
 };
