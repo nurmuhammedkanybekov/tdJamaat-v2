@@ -17,6 +17,7 @@ import { SELF_CONTAINED, houseOnly, myAwards, nextGoals, STRONG_METRICS } from '
 import { JattooProfile } from '../components/Jattoo';
 import { PlanList } from '../components/Plans';
 import { PlanJourney } from '../components/PlanJourney';
+import { PlanFocus } from '../components/PlanFocus';
 import { Avatar } from '../components/Avatar';
 import { BadgeMedal } from '../components/BadgeMedal';
 import { PlanRows } from '../components/PlanRows';
@@ -387,6 +388,18 @@ const Awards: React.FC<{ memberId: string; awards: ReturnType<typeof computeAwar
 
 /* ── Жаттоо: what I have memorized, and my plans ─────────────────────────── */
 
+const SealsFold: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const [open, setOpen] = useState(false);
+    return (
+        <div className="mt-12">
+            <button type="button" className="seals-fold" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+                <span>{open ? t('Мөөрлөрдү жыйуу') : t('Бардык мөөрлөрдү көрүү')}</span><ChevronDown className="w-4 h-4" style={{ transform: open ? 'rotate(180deg)' : undefined }} />
+            </button>
+            {open && children}
+        </div>
+    );
+};
+
 const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; memberId: string; onChanged: () => void }> = ({ data, memberId, onChanged }) => {
     const ctx = useContext(AppContext);
     // The captain and the admin correct any note; a member, theirs until it is heard.
@@ -398,9 +411,11 @@ const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; me
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Жаттоо, Куран, китептер')}</div>
             <h2 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Пландарым')}</h2>
             <PlanJourney data={data} memberId={memberId} show="head" />
+            {/* What this week asks of each running plan, before the plans themselves. */}
+            <PlanFocus jattoo={data.jattoo} memberId={memberId} />
             <PlanList data={data} memberId={memberId} onChanged={onChanged} />
-            {/* The seals after the work they come from. */}
-            <div className="mt-12"><PlanJourney data={data} memberId={memberId} show="seals" /></div>
+            {/* The seals after the work they come from: folded until asked for. */}
+            <SealsFold><PlanJourney data={data} memberId={memberId} show="seals" /></SealsFold>
             {/* What has been heard and confirmed so far, with its badges. */}
             {has && <div className="mt-12"><JattooProfile data={data} memberId={memberId} hideGoals manage={{ staff, onChanged }} /></div>}
         </div>

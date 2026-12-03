@@ -5234,3 +5234,21 @@ img, svg { -webkit-user-drag: none; }
 .zp-ar.is-long { font-size: 1.05rem; line-height: 1.6; }
 .zp-read { display: block; font-size: .78rem; letter-spacing: .04em; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zp-row:hover .zp-read { color: var(--gold); }
+
+/* My plans: this week first. */
+.pf { margin-top: 2rem; }
+.pf-h { display: flex; align-items: center; gap: .8rem; }
+.pf-h i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dim), transparent); }
+.pf ul { list-style: none; margin: .6rem 0 0; padding: 0; }
+.pf li { position: relative; display: flex; align-items: center; gap: .8rem; padding: .85rem 0 1rem; border-bottom: 1px solid var(--border); }
+.pf-gem { flex-shrink: 0; width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--gold); }
+.pf li[data-state="ontrack"] .pf-gem { background: var(--gold); }
+.pf li[data-state="behind"] .pf-gem, .pf li[data-state="overdue"] .pf-gem { border-color: var(--danger); }
+.pf b.font-display { display: block; font-weight: 400; font-size: 1.15rem; line-height: 1.2; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf li small { display: block; font-size: .74rem; color: var(--text-muted); }
+.pf li[data-state="behind"] .min-w-0 small, .pf li[data-state="overdue"] .min-w-0 small { color: var(--danger); }
+.pf-share { flex-shrink: 0; text-align: right; }
+.pf-share b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; color: var(--gold); }
+.pf-bar { position: absolute; left: 1.3rem; right: 0; bottom: -1px; height: 1px; }
+.pf-bar i { display: block; height: 100%; background: var(--gold); }
+.seals-fold { display: flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; padding: .9rem 0; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
