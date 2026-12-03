@@ -4758,3 +4758,6 @@ img, svg { -webkit-user-drag: none; }
 .dark .dayfield i { opacity: 0; animation-name: mote-rise-dark; }
 @keyframes mote-rise-dark { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 25% { opacity: .9; } 75% { opacity: .65; } 100% { opacity: 0; transform: translate3d(14px, -80px, 0); } }
 @media (prefers-reduced-motion: reduce) { .sun-crown, .glint { animation: none; } .glint { opacity: .55; transform: rotate(45deg); } }
+
+/* The long straight beams across the day's sky are gone: the sun alone gives the light. */
+.dayfield::before { display: none; }
