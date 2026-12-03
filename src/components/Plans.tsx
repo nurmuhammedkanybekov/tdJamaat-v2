@@ -2,7 +2,7 @@
 // The same list serves the member (their own plans) and the captain or the
 // admin (anyone's), who also confirm recitations they have listened to.
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Ear, MessageCircleWarning, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Eye, Check, ChevronDown, Ear, MessageCircleWarning, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Avatar } from './Avatar';
 import type { DataFile } from '../types';
 import { t } from '../i18n';
@@ -77,13 +77,15 @@ const entriesOf = (v: PlanView, records: JattooRecord[], log: StudyEntry[], staf
     })).sort((a, b) => b.day.localeCompare(a.day));
 };
 
-const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; staff: boolean; onChanged: () => void }> = ({ v, events, entries, staff, onChanged }) => {
+const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; staff: boolean; readOnly?: boolean; onChanged: () => void }> = ({ v, events, entries, staff, readOnly = false, onChanged }) => {
     const [open, setOpen] = useState<null | 'log' | 'extend' | 'history' | 'edit'>(null);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const g = v.plan;
     const st = PLAN_STATE[v.state];
-    const live = v.state !== 'done' && v.state !== 'dropped';
+    // Looking at another house's plans: everything can be read, nothing changed.
+    const live = !readOnly && v.state !== 'done' && v.state !== 'dropped';
+    const closed = !readOnly && !live;
     const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn(); setOpen(null); onChanged(); } catch (e) { setErr((e as Error)?.message ?? String(e)); } finally { setBusy(false); } };
     const s = g.surah ? surahOf(g.surah) : null;
 
@@ -117,9 +119,9 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; s
                 {live && <button onClick={() => setOpen(open === 'extend' ? null : 'extend')} className={open === 'extend' ? 'is-on' : ''}>{g.dueDate ? t('Мөөнөт') : t('Мөөнөт коюу')}</button>}
                 {live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: v.state === 'paused' ? 'active' : 'paused' }))}>{v.state === 'paused' ? t('Улантуу') : t('Тындыруу')}</button>}
                 {live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: 'done' }))}>{t('Бүттү')}</button>}
-                {!live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: 'active' }))}>{t('Кайра ачуу')}</button>}
+                {closed && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: 'active' }))}>{t('Кайра ачуу')}</button>}
                 {live && <button disabled={busy} onClick={() => { if (window.confirm(t('Бул планды таштайсызбы? Тарыхы сакталат.'))) run(() => updatePlan(g.id, { status: 'dropped' })); }}>{t('Таштоо')}</button>}
-                <button onClick={() => setOpen(open === 'edit' ? null : 'edit')} className={open === 'edit' ? 'is-on' : ''} aria-label={t('Өзгөртүү')} title={t('Өзгөртүү')}><Pencil className="w-3.5 h-3.5" /></button>
+                {!readOnly && <button onClick={() => setOpen(open === 'edit' ? null : 'edit')} className={open === 'edit' ? 'is-on' : ''} aria-label={t('Өзгөртүү')} title={t('Өзгөртүү')}><Pencil className="w-3.5 h-3.5" /></button>}
                 <button onClick={() => setOpen(open === 'history' ? null : 'history')} className={`ml-auto ${open === 'history' ? 'is-on' : ''}`} aria-expanded={open === 'history'}>{t('Тарых')}<ChevronDown className="w-3.5 h-3.5" /></button>
             </div>
 
@@ -133,7 +135,7 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; s
                         <li key={e.key}>
                             <span className="tabular" style={{ color: 'var(--text-muted)' }}>{dateLabel(e.day)}</span>
                             <span className="flex-1 min-w-0">{e.what}{e.heard === false && <em> · {t('угула элек')}</em>}</span>
-                            {e.remove && <button type="button" disabled={busy} aria-label={t('Өчүрүү')} className="plan-entry-x"
+                            {e.remove && !readOnly && <button type="button" disabled={busy} aria-label={t('Өчүрүү')} className="plan-entry-x"
                                 onClick={() => { if (window.confirm(t('Бул жазууну өчүрөсүзбү?'))) run(e.remove!); }}><Trash2 className="w-3.5 h-3.5" /></button>}
                         </li>
                     ))}
@@ -297,7 +299,7 @@ const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void
 };
 
 // ---------------------------------------------------------------- one person's plans
-export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: boolean; onChanged: () => void }> = ({ data, memberId, staff = false, onChanged }) => {
+export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: boolean; readOnly?: boolean; onChanged: () => void }> = ({ data, memberId, staff = false, readOnly = false, onChanged }) => {
     const j = data.jattoo;
     const [track, setTrack] = useState<PlanTrack>('hifz');
     const [adding, setAdding] = useState(false);
@@ -319,11 +321,11 @@ export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: bool
                         return <button key={tr.key} role="tab" aria-selected={track === tr.key} data-on={track === tr.key || undefined} data-kind={tr.kind} onClick={() => { setTrack(tr.key); setAdding(false); }}><KindIcon kind={tr.kind} size="sm" />{tr.label()}{n > 0 && <span className="tabular">{n}</span>}</button>;
                     })}
                 </div>
-                <button className="plans-add" onClick={() => setAdding(a => !a)} aria-expanded={adding}>{adding ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}{t('Жаңы план')}</button>
+                {!readOnly && <button className="plans-add" onClick={() => setAdding(a => !a)} aria-expanded={adding}>{adding ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}{t('Жаңы план')}</button>}
             </div>
 
             {/* Recitations the person noted that no one has heard yet. */}
-            {staff && pendingRecs.length > 0 && track === 'hifz' && (
+            {staff && !readOnly && pendingRecs.length > 0 && track === 'hifz' && (
                 <div className="plans-wait">
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Угуп бериңиз')}</div>
                     {pendingRecs.map(r => (
@@ -337,11 +339,11 @@ export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: bool
 
             {adding && <NewPlan memberId={memberId} track={track} onDone={() => { setAdding(false); onChanged(); }} />}
             {open.length === 0 && !adding && <p className="plans-empty">{track === 'hifz' ? t('Жаттоо планы жок. Кайсы сүрөнү же хадисти жаттайсыз?') : track === 'reading' ? t('Куран окуу планы жок. Мисалы, бир айда бир хатм же жумасына бир пара.') : t('Китеп планы жок. Азыр эмне окуп жатасыз?')}</p>}
-            <ul>{open.map(v => <PlanCard key={v.plan.id} v={v} events={events(v.plan.id)} entries={entries(v)} staff={staff} onChanged={onChanged} />)}</ul>
+            <ul>{open.map(v => <PlanCard key={v.plan.id} v={v} events={events(v.plan.id)} entries={entries(v)} staff={staff} readOnly={readOnly} onChanged={onChanged} />)}</ul>
             {closed.length > 0 && (
                 <>
                     <button className="plans-closed" onClick={() => setShowClosed(s => !s)} aria-expanded={showClosed}>{t('Бүткөн жана ташталган · {0}', closed.length)}<ChevronDown className="w-3.5 h-3.5" /></button>
-                    {showClosed && <ul>{closed.map(v => <PlanCard key={v.plan.id} v={v} events={events(v.plan.id)} entries={entries(v)} staff={staff} onChanged={onChanged} />)}</ul>}
+                    {showClosed && <ul>{closed.map(v => <PlanCard key={v.plan.id} v={v} events={events(v.plan.id)} entries={entries(v)} staff={staff} readOnly={readOnly} onChanged={onChanged} />)}</ul>}
                 </>
             )}
         </div>
@@ -351,13 +353,16 @@ export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: bool
 // ---------------------------------------------------------------- the captain's and admin's overview
 /** The house's plans as a desk: what to do now (recitations to hear, plans
  *  that need a word), then everyone as a card with their plans as bars. A
- *  tap opens that person's plans. The admin switches houses; a captain sees
- *  their own. */
+ *  tap opens that person's plans. Everyone at the desk can look through every
+ *  house; a captain acts (hears a recitation, changes a plan) only in their
+ *  own, the admin in any. The database holds the same rule. */
 type Lens = 'all' | 'attention' | 'waiting' | 'none';
-export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onChanged: () => void; onRecord: () => void; onClose: () => void }> = ({ data, houseId, onChanged, onRecord, onClose }) => {
+export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onChanged: () => void; onRecord: () => void; onClose: () => void }> = ({ data, houseId: own, onChanged, onRecord, onClose }) => {
     const latest = data.weeks[data.weeks.length - 1];
-    const houses = useMemo(() => (latest ? latest.teams.filter(tm => !houseId || tm.id === houseId) : []), [latest, houseId]);
-    const [house, setHouse] = useState(houses[0]?.id ?? '');
+    // My own house first, then the others.
+    const houses = useMemo(() => (latest ? [...latest.teams].sort((a, b) => Number(b.id === own) - Number(a.id === own)) : []), [latest, own]);
+    const [house, setHouse] = useState(own ?? houses[0]?.id ?? '');
+    const canAct = !own || house === own;
     const [openId, setOpenId] = useState<string | null>(null);
     const [lens, setLens] = useState<Lens>('all');
     const [busy, setBusy] = useState<number | null>(null);
@@ -383,9 +388,10 @@ export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onCh
             <div className="pb px-4 sm:px-7 py-5">
                 {houses.length > 1 && (
                     <div className="pb-houses" role="tablist">
-                        {houses.map(h => <button key={h.id} role="tab" aria-selected={house === h.id} data-on={house === h.id || undefined} onClick={() => { setHouse(h.id); setOpenId(null); setLens('all'); }}>{h.name}</button>)}
+                        {houses.map(h => <button key={h.id} role="tab" aria-selected={house === h.id} data-on={house === h.id || undefined} data-own={h.id === own || undefined} onClick={() => { setHouse(h.id); setOpenId(null); setLens('all'); }}>{h.name}</button>)}
                     </div>
                 )}
+                {!canAct && <p className="pb-look"><Eye className="w-4 h-4" />{t('Башка үйдүн пландары: көрүү үчүн гана. Угуу жана өзгөртүү ал үйдүн капитанында.')}</p>}
 
                 {/* The house in four numbers, each one a filter. */}
                 <div className="pb-figs">
@@ -407,7 +413,8 @@ export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onCh
                                         <li key={r.id}>
                                             <KindIcon kind={r.category} size="sm" />
                                             <span className="min-w-0 flex-1"><b>{nameOf(r.memberId)}</b><small>{r.category === 'quran' ? `${r.title} ${r.ayahFrom}–${r.ayahTo}` : r.title} · {dateLabel(r.recitedOn)}</small></span>
-                                            <button type="button" className="pb-heard" disabled={busy === r.id} onClick={() => hear(r.id)}><Check className="w-4 h-4" />{t('Угулду')}</button>
+                                            {canAct ? <button type="button" className="pb-heard" disabled={busy === r.id} onClick={() => hear(r.id)}><Check className="w-4 h-4" />{t('Угулду')}</button>
+                                                : <span className="pb-pct">{t('угула элек')}</span>}
                                         </li>
                                     ))}
                                 </ul>
@@ -465,12 +472,12 @@ export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onCh
                                         {views.length > 3 && <li className="pb-bars-more">{t('+{0} план', views.length - 3)}</li>}
                                     </ul>
                                 )}
-                                {isOpen && <div className="board-open"><PlanList data={data} memberId={m.id} staff onChanged={onChanged} /></div>}
+                                {isOpen && <div className="board-open"><PlanList data={data} memberId={m.id} staff readOnly={!canAct} onChanged={onChanged} /></div>}
                             </li>
                         );
                     })}
                 </ul>
-                <button className="pb-record" onClick={onRecord}><Plus className="w-4 h-4" />{t('Пландан тышкары жатка айтып бергенин жазуу')}</button>
+                {canAct && <button className="pb-record" onClick={onRecord}><Plus className="w-4 h-4" />{t('Пландан тышкары жатка айтып бергенин жазуу')}</button>}
             </div>
         </Sheet>
     );

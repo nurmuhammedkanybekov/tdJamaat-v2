@@ -5382,3 +5382,6 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .sthread-key { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .9rem; font-size: .72rem; color: var(--text-muted); }
 .sthread-key span { display: inline-flex; align-items: center; gap: .4rem; }
 .sthread-key i { display: inline-block; width: .45rem; height: .45rem; transform: rotate(45deg); border: 1px solid; }
+.pb-look { display: flex; align-items: center; gap: .55rem; margin: .2rem 0 1rem; padding: .6rem .2rem; font-size: .85rem; font-style: italic; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+.pb-look svg { flex-shrink: 0; color: var(--gold); }
+.pb-houses button[data-own]::before { content: ''; display: inline-block; width: 4px; height: 4px; margin: 0 .45rem .15rem 0; transform: rotate(45deg); background: var(--gold); vertical-align: middle; }

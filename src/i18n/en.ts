@@ -2308,4 +2308,5 @@ export const EN: Record<string, string> = {
     "{0} планда": "{0} at plan",
     "{0} толук": "{0} full",
     "Сандар менен": "In numbers",
+    "Башка үйдүн пландары: көрүү үчүн гана. Угуу жана өзгөртүү ал үйдүн капитанында.": "Another house's plans: to look at only. Hearing recitations and changing plans is for that house's captain.",
 };
