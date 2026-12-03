@@ -37,7 +37,9 @@ export const TASK_TAGS: TaskTag[] = ['ibadah', 'family', 'work', 'study', 'healt
 export interface Note { v: string; at: number }
 
 /** A note of the notes book (not tied to a day): a title, its text (lines
- *  starting "[ ] " / "[x] " are a checklist), a colour, pinned or not. */
+ *  starting "[ ] " / "[x] " are a checklist), a colour, pinned or not.
+ *  Everything is a file: a doc is a page, a folder, or a handwritten page,
+ *  and may live inside a folder or another page (`parent`). */
 export interface Doc {
     id: string;
     title: string;
@@ -48,7 +50,18 @@ export interface Doc {
     created: number;
     at: number;
     gone?: boolean;
+    /** 'page' (text, the default), 'folder', or 'ink' (written by hand; the strokes are kept apart, utils/ink.ts) */
+    kind?: DocKind;
+    /** the folder or page it lives in; none: the top */
+    parent?: string;
+    /** one emoji or symbol, shown before the title */
+    icon?: string;
+    /** a handwritten page's paper */
+    paper?: Paper;
 }
+export type DocKind = 'page' | 'folder' | 'ink';
+export type Paper = 'plain' | 'lined' | 'grid' | 'dots';
+export const PAPERS: Paper[] = ['plain', 'lined', 'grid', 'dots'];
 export type DocColor = 'plain' | 'gold' | 'green' | 'blue' | 'rose' | 'violet';
 export const DOC_COLORS: DocColor[] = ['plain', 'gold', 'green', 'blue', 'rose', 'violet'];
 
@@ -113,7 +126,11 @@ export const normalizeCalendar = (raw: unknown): CalendarStore => {
             id, title: typeof v.title === 'string' ? v.title.slice(0, 200) : '', body: typeof v.body === 'string' ? v.body.slice(0, 20000) : '',
             color: DOC_COLORS.includes(v.color as DocColor) ? v.color as DocColor : 'plain', pinned: v.pinned === true,
             tags: Array.isArray(v.tags) ? v.tags.filter((x): x is string => typeof x === 'string').slice(0, 8) : [],
-            created: num(v.created, num(v.at)), at: num(v.at), gone: v.gone === true || undefined
+            created: num(v.created, num(v.at)), at: num(v.at), gone: v.gone === true || undefined,
+            ...(v.kind === 'folder' || v.kind === 'ink' ? { kind: v.kind } : {}),
+            ...(typeof v.parent === 'string' && v.parent && v.parent !== id ? { parent: v.parent.slice(0, 40) } : {}),
+            ...(typeof v.icon === 'string' && v.icon ? { icon: [...v.icon].slice(0, 2).join('') } : {}),
+            ...(PAPERS.includes(v.paper as Paper) ? { paper: v.paper as Paper } : {})
         };
     }
     return { fasts, tasks, notes, docs, qazaOwed: Math.max(0, Math.min(9999, Math.round(num(s.qazaOwed)))), offset: Math.max(-2, Math.min(2, Math.round(num(s.offset)))) };

@@ -17,7 +17,8 @@ const LOCAL: Record<CloudKey, string> = {
     tasbihat: 'tdjamaat-tasbihat-v1',
     city: 'tdjamaat-city',
     calendar: 'tdjamaat-calendar-v1',
-    prefs: 'tdjamaat-prefs-v1'
+    prefs: 'tdjamaat-prefs-v1',
+    ink: 'tdjamaat-ink-v1'
 };
 // The city is kept as a bare id, everything else as JSON.
 const RAW = new Set<CloudKey>(['city']);
@@ -57,8 +58,10 @@ export const onCloudStatus = (f: () => void) => { listeners.add(f); return () =>
 
 let running: Promise<void> | null = null;
 
-/** The database refused the 'prefs' key (its SQL has not run): not asked again this session. */
-let prefsRefused = false;
+/** Keys added later go on their own: the database may not take them yet
+ *  (their SQL has not run), and then they are not asked again this session. */
+const LATER: CloudKey[] = ['prefs', 'ink'];
+const refused = new Set<CloudKey>();
 /** Asked for while a round was already reading: one more round right after it. */
 let again: Promise<void> | null = null;
 
@@ -98,13 +101,15 @@ export const syncCloud = (): Promise<void> => {
             if (text !== state.sent[k] || !remote) rows.push({ key: k, value: next });
             state.sent[k] = text;
         }
-        // The small choices go on their own: a database without the newer key
-        // (supabase/prefs-2026-12.sql not run) must not hold back the rest.
-        const extra = rows.filter(r => r.key === 'prefs');
-        rows.splice(0, rows.length, ...rows.filter(r => r.key !== 'prefs'));
-        if (extra.length && !prefsRefused) {
-            const { data: b2, error: e2 } = await supabase.from('user_store').upsert(extra, { onConflict: 'user_id,key' }).select('key, updated_at');
-            if (e2) { delete state.sent.prefs; if (e2.code === '23514') prefsRefused = true; }
+        // The keys added later go one by one: a database without one of them
+        // (supabase/prefs-2026-12.sql, notes-ink-2026-12.sql not run) must not
+        // hold back the rest.
+        const extra = rows.filter(r => LATER.includes(r.key));
+        rows.splice(0, rows.length, ...rows.filter(r => !LATER.includes(r.key)));
+        for (const one of extra) {
+            if (refused.has(one.key)) { delete state.sent[one.key]; continue; }
+            const { data: b2, error: e2 } = await supabase.from('user_store').upsert([one], { onConflict: 'user_id,key' }).select('key, updated_at');
+            if (e2) { delete state.sent[one.key]; if (e2.code === '23514') refused.add(one.key); }
             else for (const r of b2 ?? []) state.seen[r.key as CloudKey] = r.updated_at as string;
         }
         if (rows.length) {
@@ -124,6 +129,7 @@ export const syncCloud = (): Promise<void> => {
         if (changedHere) {
             window.dispatchEvent(new Event('tdjamaat-practice'));
             window.dispatchEvent(new Event('tdjamaat-cloud'));
+            window.dispatchEvent(new Event('tdjamaat-ink'));
             // A chat read on another device: its counts here go down too.
             window.dispatchEvent(new Event('tdjamaat-chat-seen'));
         }

@@ -10,7 +10,7 @@ import { localChanged } from '../utils/localEvent';
 
 import type { CalendarStore, Doc, FastKind, FastState, Repeat, Task, TaskTag, When, Fast } from '../utils/calendarStore';
 import { emptyCalendar, normalizeCalendar } from '../utils/calendarStore';
-export type { CalendarStore, Doc, DocColor, FastKind, FastState, Repeat, Task, TaskTag, When, Fast, Note } from '../utils/calendarStore';
+export type { CalendarStore, Doc, DocColor, DocKind, Paper, FastKind, FastState, Repeat, Task, TaskTag, When, Fast, Note } from '../utils/calendarStore';
 export { emptyCalendar, normalizeCalendar, mergeCalendarStores } from '../utils/calendarStore';
 
 const KEY = 'tdjamaat-calendar-v1';
@@ -133,22 +133,59 @@ export const removeTask = (s: CalendarStore, id: string, from: Date): CalendarSt
 /* ── the notes book ───────────────────────────────────────────────────── */
 
 export const docsOf = (s: CalendarStore) => Object.values(s.docs).filter(d => !d.gone);
-export const newDoc = (s: CalendarStore, init: Partial<Pick<Doc, 'title' | 'body' | 'color' | 'tags'>> = {}): { store: CalendarStore; id: string } => {
+export const newDoc = (s: CalendarStore, init: Partial<Pick<Doc, 'title' | 'body' | 'color' | 'tags' | 'kind' | 'parent' | 'icon' | 'paper'>> = {}): { store: CalendarStore; id: string } => {
     const id = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const now = Date.now();
-    const doc: Doc = { id, title: init.title ?? '', body: init.body ?? '', color: init.color ?? 'plain', pinned: false, tags: init.tags ?? [], created: now, at: now };
+    const doc: Doc = {
+        id, title: init.title ?? '', body: init.body ?? '', color: init.color ?? 'plain', pinned: false, tags: init.tags ?? [], created: now, at: now,
+        ...(init.kind && init.kind !== 'page' ? { kind: init.kind } : {}),
+        ...(init.parent ? { parent: init.parent } : {}),
+        ...(init.icon ? { icon: init.icon } : {}),
+        ...(init.paper ? { paper: init.paper } : {})
+    };
     return { store: { ...s, docs: { ...s.docs, [id]: doc } }, id };
 };
-export const editDoc = (s: CalendarStore, id: string, change: Partial<Pick<Doc, 'title' | 'body' | 'color' | 'pinned' | 'tags'>>): CalendarStore => {
+export const editDoc = (s: CalendarStore, id: string, change: Partial<Pick<Doc, 'title' | 'body' | 'color' | 'pinned' | 'tags' | 'parent' | 'icon' | 'paper'>>): CalendarStore => {
     const d = s.docs[id];
     if (!d) return s;
     return { ...s, docs: { ...s.docs, [id]: { ...d, ...change, at: Date.now() } } };
 };
-/** Removed, but kept as a marker so another device's copy does not bring it back. */
+/** Removed, but kept as a marker so another device's copy does not bring it back.
+ *  A folder or page takes everything inside it along. */
 export const removeDoc = (s: CalendarStore, id: string): CalendarStore => {
+    if (!s.docs[id]) return s;
+    const gone = new Set([id, ...descendantsOf(s, id)]);
+    const now = Date.now();
+    const docs = { ...s.docs };
+    for (const k of gone) { const d = docs[k]; if (d) docs[k] = { ...d, title: '', body: '', tags: [], gone: true, at: now }; }
+    return { ...s, docs };
+};
+/** What lives directly inside a folder or page (none: the top), folders first, then by name. */
+export const childrenOf = (s: CalendarStore, parent: string | null) => docsOf(s)
+    .filter(d => (parent ? d.parent === parent : !d.parent || !s.docs[d.parent] || s.docs[d.parent].gone))
+    .sort((a, b) => Number(b.kind === 'folder') - Number(a.kind === 'folder') || Number(b.pinned) - Number(a.pinned) || a.title.localeCompare(b.title) || b.at - a.at);
+/** Everything inside, at any depth. */
+export const descendantsOf = (s: CalendarStore, id: string): string[] => {
+    const out: string[] = [];
+    const walk = (p: string) => { for (const d of Object.values(s.docs)) if (d.parent === p && !d.gone && !out.includes(d.id)) { out.push(d.id); walk(d.id); } };
+    walk(id);
+    return out;
+};
+/** The way from the top to a doc: its folders and pages, outermost first. */
+export const pathOf = (s: CalendarStore, id: string): Doc[] => {
+    const out: Doc[] = [];
+    let cur = s.docs[id]?.parent;
+    const seen = new Set<string>();
+    while (cur && s.docs[cur] && !s.docs[cur].gone && !seen.has(cur)) { seen.add(cur); out.unshift(s.docs[cur]); cur = s.docs[cur].parent; }
+    return out;
+};
+/** Move a doc into a folder or page (or to the top); never into itself or what is inside it. */
+export const moveDoc = (s: CalendarStore, id: string, parent: string | null): CalendarStore => {
+    if (parent && (parent === id || descendantsOf(s, id).includes(parent))) return s;
     const d = s.docs[id];
     if (!d) return s;
-    return { ...s, docs: { ...s.docs, [id]: { ...d, title: '', body: '', tags: [], gone: true, at: Date.now() } } };
+    const { parent: _old, ...rest } = d; void _old;
+    return { ...s, docs: { ...s.docs, [id]: { ...rest, ...(parent ? { parent } : {}), at: Date.now() } } };
 };
 /** A checklist line: "[ ] text" / "[x] text". */
 export const CHECK = /^\[( |x)\] ?(.*)$/i;

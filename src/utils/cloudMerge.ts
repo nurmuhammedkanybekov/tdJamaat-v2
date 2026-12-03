@@ -4,11 +4,12 @@
 // wins over the saved one. Pure functions; src/services/cloudStore.ts does
 // the reading and writing.
 
-export type CloudKey = 'zikr' | 'practice' | 'quran' | 'tasbihat' | 'city' | 'calendar' | 'prefs';
-export const CLOUD_KEYS: CloudKey[] = ['zikr', 'practice', 'quran', 'tasbihat', 'city', 'calendar', 'prefs'];
+export type CloudKey = 'zikr' | 'practice' | 'quran' | 'tasbihat' | 'city' | 'calendar' | 'prefs' | 'ink';
+export const CLOUD_KEYS: CloudKey[] = ['zikr', 'practice', 'quran', 'tasbihat', 'city', 'calendar', 'prefs', 'ink'];
 
 import { mergeCalendarStores } from './calendarStore';
 import { mergeMarks } from './chatSeen';
+import { mergeInk } from './ink';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -112,7 +113,8 @@ export const MERGE: Record<CloudKey, (local: unknown, saved: unknown) => unknown
     tasbihat: mergeSettings,
     city: (local, saved) => local ?? saved,
     calendar: mergeCalendar,
-    prefs: (local, saved) => mergePrefs(local, saved)
+    prefs: (local, saved) => mergePrefs(local, saved),
+    ink: (local, saved) => mergeInk(local, saved)
 };
 
 /** Small choices that must follow the person (src/utils/prefs.ts): a step
