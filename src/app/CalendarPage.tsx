@@ -215,6 +215,22 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
                 </div>
                 <button onClick={() => go(1)} aria-label={t('Кийинки ай')} className="cal-nav"><ChevronRight className="w-5 h-5" /></button>
             </div>
+            {/* The month in three figures, and its holy days in a line. */}
+            {(() => {
+                const ds = cells.filter((d): d is Date => !!d);
+                const sun = ds.filter(d => { const hd = hijriOf(d, off); return markedSunnah(d, hd) && !noFast(hd); }).length;
+                const kept = ds.filter(d => fastOn(store, d)?.s === 'kept').length;
+                const tasks = ds.flatMap(d => tasksOn(store, d).map(x => isDone(x, d)));
+                const holyList = ds.flatMap(d => holyDaysOf(hijriOf(d, off)).map(x => ({ d, name: x.name() })));
+                return (<>
+                    <div className="cal-sum">
+                        <span><b className="font-display tabular">{sun}</b><small>{t('сүннөт күн')}</small></span>
+                        <span><b className="font-display tabular">{kept}</b><small>{t('орозо кармалды')}</small></span>
+                        <span><b className="font-display tabular">{tasks.filter(Boolean).length}{tasks.length > 0 && <i>/{tasks.length}</i>}</b><small>{t('иш аткарылды')}</small></span>
+                    </div>
+                    {holyList.length > 0 && <p className="cal-sum-holy">{holyList.map((x, i) => <button key={i} type="button" onClick={() => onPick(x.d)}><b className="tabular">{x.d.getDate()}</b>{x.name}</button>)}</p>}
+                </>);
+            })()}
             <div className="cal-grid mt-4" role="grid">
                 {WEEK().map((w, i) => <span key={w} className="cal-wd" data-sun={i === 0 || i === 3 ? '' : undefined}>{w}</span>)}
                 {cells.map((d, i) => {

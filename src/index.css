@@ -4716,3 +4716,16 @@ img, svg { -webkit-user-drag: none; }
 .nav-row[aria-current="page"] .nav-ico { color: var(--page-plane); }
 .nav-row.is-small .nav-row-l { font-family: var(--font-serif); font-size: .88rem; }
 .nav-badge { border-radius: 0; transform: rotate(0); min-width: 1.5rem; height: 1.5rem; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); padding: 0 .2rem; font-size: .64rem; }
+
+/* Calendar: the month in three figures, and its holy days in one line */
+.cal-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.1rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.cal-sum > span { display: flex; flex-direction: column; align-items: center; padding: .7rem .3rem .6rem; text-align: center; }
+.cal-sum > span + span { border-left: 1px solid var(--border); }
+.cal-sum b { font-weight: 400; font-size: 1.6rem; line-height: 1; color: var(--text-primary); }
+.cal-sum b i { font-style: normal; font-size: .9rem; color: var(--text-muted); }
+.cal-sum small { margin-top: .3rem; font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.cal-sum-holy { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1rem; margin-top: .7rem; font-size: .82rem; font-style: italic; color: var(--gold); }
+.cal-sum-holy button { display: inline-flex; align-items: baseline; gap: .35rem; color: inherit; }
+.cal-sum-holy button::before { content: ''; width: 5px; height: 5px; transform: rotate(45deg) translateY(-2px); background: var(--gold); }
+.cal-sum-holy b { font-style: normal; font-weight: 400; font-family: var(--font-display); }
+.cal-sum-holy button:hover { color: var(--text-primary); }

@@ -2187,4 +2187,7 @@ export const EN: Record<string, string> = {
     "Бүгүн жана бул апта, {0}": "Today and this week, {0}",
     "Кааба кайсы тарапта": "Where the Kaaba is",
     "{0} иш": "{0} tasks",
+    "орозо кармалды": "fasts kept",
+    "иш аткарылды": "tasks done",
+    "сүннөт күн": "sunnah days",
 };
