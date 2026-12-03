@@ -5228,3 +5228,9 @@ img, svg { -webkit-user-drag: none; }
 .kp2-done { margin: .8rem 0; font-size: 1.4rem; color: var(--gold); text-align: center; }
 .kp2 .kp-x { display: block; margin-top: .8rem; }
 .kp2-tabs > button { text-transform: uppercase; }
+/* The dhikr plan: each line in Arabic, its reading under it. */
+.zp-name { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.zp-ar { display: block; font-size: 1.45rem; line-height: 1.55; color: var(--text-primary); text-align: left; direction: rtl; unicode-bidi: plaintext; }
+.zp-ar.is-long { font-size: 1.05rem; line-height: 1.6; }
+.zp-read { display: block; font-size: .78rem; letter-spacing: .04em; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zp-row:hover .zp-read { color: var(--gold); }
