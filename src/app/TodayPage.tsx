@@ -343,7 +343,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
             </div>
             {/* The hour as a dial: the шырдак medallion turning behind it, a gold
                 ring that fills as the prayer's time passes, the prayer inside. */}
-            <div className="dial mt-5" role="timer">
+            <div className="dial mt-5" role="timer" data-sky-cover>
                 <span className="dial-medallion" aria-hidden="true"><Medallion size={430} className="spin-slow" /></span>
                 <span className="hero-glow" aria-hidden="true" />
                 <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} nextAt={next.at} night={tahajjud} />
