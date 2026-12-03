@@ -286,6 +286,10 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .btn-primary, .btn-gold { border: 1px solid var(--gold); background: var(--gold); color: var(--gold-ink); }
 .btn-primary:hover, .btn-gold:hover { background: var(--gold-bright); border-color: var(--gold-bright); }
 .btn-icon { width: 2.5rem; padding: 0; letter-spacing: 0; }
+/* A button that cannot be pressed yet looks so: faded, no hover, no pointer. */
+.btn:disabled { opacity: .42; cursor: default; filter: saturate(.6); }
+.btn-primary:disabled:hover, .btn-gold:disabled:hover { background: var(--gold); border-color: var(--gold); }
+.btn-ghost:disabled:hover, .btn-hero:disabled:hover { border-color: var(--border-strong); color: var(--text-secondary); }
 
 .hero { position: relative; color: var(--text-primary); background: var(--page-plane); isolation: isolate; overflow-x: clip; /* the glow and stars never widen the page */ }
 .hero:has([role="menu"]) { z-index: 35; }
@@ -4917,3 +4921,4 @@ img, svg { -webkit-user-drag: none; }
 .js-race-note{display:flex;flex-wrap:wrap;column-gap:.5rem;row-gap:.1rem}
 .js-race-note>span{white-space:nowrap}
 .js-race-note>span+span::before{content:'·';margin-right:.5rem;color:var(--gold)}
+.desk-edit:disabled { opacity: .4; cursor: default; }
