@@ -18,6 +18,15 @@ import { kindOfGoal, kindUnit } from '../utils/planKind';
 import { PLAN_STATE } from '../utils/planState';
 import { addJattooRecord, addPlan, addStudyEntry, deleteJattooRecord, deletePlan, deleteStudyEntry, updatePlan, verifyRecitation } from '../services/dataService';
 
+/** What each kind of memorizing is, in a few words: so a hadith is never taken for an ayah. */
+const KIND_HINT: Record<JattooCategory, () => string> = {
+    quran: () => t('сүрө же анын аяттары'),
+    hadith: () => t('мис. Нававинин 40 хадиси'),
+    dua: () => t('таңкы, кечки, күндөлүк дубалар'),
+    zikr: () => t('зикир, тасбих сөздөрү'),
+    names: () => t('Асмаул Хусна'),
+    other: () => t('башка жаттаганыңыз')
+};
 const today = () => isoDay(new Date());
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const dateLabel = (iso: string) => { const [, m, d] = iso.slice(0, 10).split('-').map(Number); return `${d}-${KY_MONTHS[m - 1]}`; };
@@ -261,8 +270,8 @@ const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void
     return (
         <div className="plan-new pop-in">
             {track === 'hifz' && (
-                <div className="jattoo-kinds" role="radiogroup">
-                    {(['quran', 'hadith', 'dua', 'zikr', 'names', 'other'] as JattooCategory[]).map(c => <button key={c} type="button" role="radio" aria-checked={category === c} data-on={category === c || undefined} data-kind={c} onClick={() => setCategory(c)}><KindIcon kind={c} size="sm" />{CATEGORY_LABEL[c]}</button>)}
+                <div className="jattoo-kinds is-grid" role="radiogroup" aria-label={t('Эмнени жаттайсыз?')}>
+                    {(['quran', 'hadith', 'dua', 'zikr', 'names', 'other'] as JattooCategory[]).map(c => <button key={c} type="button" role="radio" aria-checked={category === c} data-on={category === c || undefined} data-kind={c} onClick={() => setCategory(c)}><KindIcon kind={c} size="sm" /><span><b>{CATEGORY_LABEL[c]}</b><small>{KIND_HINT[c]()}</small></span></button>)}
                 </div>
             )}
             <div className="plan-form">

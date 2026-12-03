@@ -2176,4 +2176,9 @@ export const EN: Record<string, string> = {
     "Идгам ганнасыз": "Idgham without ghunnah",
     "Окулбаган тамга": "Silent letter",
     "Тажвид түстөрү": "Tajweed colours",
+    "Эмнени жаттайсыз?": "What will you memorize?",
+    "сүрө же анын аяттары": "a surah or some of its ayahs",
+    "таңкы, кечки, күндөлүк дубалар": "morning, evening and daily duas",
+    "зикир, тасбих сөздөрү": "words of dhikr and tasbih",
+    "башка жаттаганыңыз": "anything else you learn by heart",
 };

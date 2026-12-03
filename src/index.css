@@ -4623,3 +4623,29 @@ img, svg { -webkit-user-drag: none; }
 .zp-n, .zp-today { text-align: right; justify-self: end; }
 .zp-today { line-height: 1.2; }
 @media (max-width: 380px) { .zp-row { grid-template-columns: minmax(0, 1fr) 8.5rem; } .zp-today { font-size: .74rem; } }
+
+/* Plans: what to memorize, as a grid where each kind says what it is */
+.jattoo-kinds.is-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; overflow: visible; border-top: 1px solid var(--border); border-bottom: 0; margin-bottom: 1rem; }
+.jattoo-kinds.is-grid button { display: flex; align-items: flex-start; gap: .55rem; padding: .8rem .7rem .8rem 0; white-space: normal; text-align: left; border-bottom: 1px solid var(--border); font-size: inherit; }
+.jattoo-kinds.is-grid button + button { padding-left: .7rem; }
+.jattoo-kinds.is-grid button:nth-child(3n + 1) { padding-left: 0; }
+.jattoo-kinds.is-grid button:not(:nth-child(3n + 1)) { border-left: 1px solid var(--border); }
+.jattoo-kinds.is-grid button > span { display: flex; flex-direction: column; min-width: 0; }
+.jattoo-kinds.is-grid b { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; line-height: 1.15; color: var(--text-secondary); }
+.jattoo-kinds.is-grid small { margin-top: .2rem; font-size: .7rem; line-height: 1.25; font-style: italic; color: var(--text-muted); }
+.jattoo-kinds.is-grid button[data-on] b { color: var(--gold); }
+.jattoo-kinds.is-grid button[data-on]::after { left: 0; right: .7rem; }
+@media (max-width: 520px) {
+    .jattoo-kinds.is-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .jattoo-kinds.is-grid button:not(:nth-child(3n + 1)) { border-left: 0; }
+    .jattoo-kinds.is-grid button:nth-child(3n + 1) { padding-left: .7rem; }
+    .jattoo-kinds.is-grid button:nth-child(odd) { padding-left: 0; }
+    .jattoo-kinds.is-grid button:nth-child(even) { border-left: 1px solid var(--border); padding-left: .7rem; }
+}
+/* the three kinds of plan fit on a phone, side by side */
+@media (max-width: 520px) {
+    .plans-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; width: 100%; }
+    .plans-tabs > button[role="tab"] { font-size: .98rem !important; justify-content: center; white-space: normal; text-align: center; line-height: 1.15; gap: .3rem; }
+    .plans-tabs > button[role="tab"] svg, .plans-tabs > button[role="tab"] .kind-icon { display: none; }
+    .plans-head { flex-wrap: wrap; }
+}
