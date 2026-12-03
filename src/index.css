@@ -4761,3 +4761,33 @@ img, svg { -webkit-user-drag: none; }
 
 /* The long straight beams across the day's sky are gone: the sun alone gives the light. */
 .dayfield::before { display: none; }
+
+/* ================================================================ light falling from the sun
+   A few broad shafts that start at the sun and fan down over the page, each
+   a different width and strength, blurred and fading as they go. Two layers
+   sway against each other very slowly, so the light seems to move through air. */
+.sun-shafts { position: absolute; left: 50%; top: 50%; width: 1500px; height: 1500px; margin: -750px 0 0 -750px; pointer-events: none; z-index: -1;
+    --shaft: 255, 228, 165;
+    background: conic-gradient(from 150deg,
+        transparent 0deg 8deg,
+        rgba(var(--shaft), .00) 8deg, rgba(var(--shaft), .38) 15deg, rgba(var(--shaft), .00) 24deg,
+        transparent 24deg 34deg,
+        rgba(var(--shaft), .00) 34deg, rgba(var(--shaft), .55) 43deg, rgba(var(--shaft), .22) 50deg, rgba(var(--shaft), .00) 58deg,
+        transparent 58deg 68deg,
+        rgba(var(--shaft), .00) 68deg, rgba(var(--shaft), .32) 73deg, rgba(var(--shaft), .00) 79deg,
+        transparent 79deg 90deg,
+        rgba(var(--shaft), .00) 90deg, rgba(var(--shaft), .46) 99deg, rgba(var(--shaft), .00) 111deg,
+        transparent 111deg 122deg,
+        rgba(var(--shaft), .00) 122deg, rgba(var(--shaft), .24) 127deg, rgba(var(--shaft), .00) 134deg,
+        transparent 134deg 360deg);
+    -webkit-mask: radial-gradient(circle, transparent 1.8%, #000 4%, rgba(0,0,0,.6) 20%, transparent 44%);
+    mask: radial-gradient(circle, transparent 1.8%, #000 4%, rgba(0,0,0,.6) 20%, transparent 44%);
+    filter: blur(5px); animation: shafts-sway 22s ease-in-out infinite alternate; }
+.sun-shafts.is-b { transform: rotate(9deg) scale(.86); opacity: .7; animation-duration: 31s; animation-direction: alternate-reverse; }
+.dark .sun-shafts { --shaft: 230, 190, 110; opacity: .62; }
+.dark .sun-shafts.is-b { opacity: .5; }
+@keyframes shafts-sway { from { rotate: -4deg; } to { rotate: 5deg; } }
+@media (max-width: 639px) { .sun-shafts { width: 1000px; height: 1000px; margin: -500px 0 0 -500px; } }
+@media (prefers-reduced-motion: reduce) { .sun-shafts { animation: none; } }
+:root:not(.dark) .sun-shafts { --shaft: 232, 178, 80; opacity: .5; }
+:root:not(.dark) .sun-shafts.is-b { opacity: .35; }
