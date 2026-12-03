@@ -2184,10 +2184,10 @@ export const EN: Record<string, string> = {
     "Жамааттын, капитандардын жана үйдүн чаты": "The jamaat's, the captains' and your house's chats",
     "Күндүн планы, майрамдар": "Day plan, holy days",
     "Сухур, ифтар, каза жана сүннөт орозолор": "Suhoor, iftar, missed and sunnah fasts",
-    "Бүгүн жана бул апта, {0}": "Today and this week, {0}",
-    "Кааба кайсы тарапта": "Where the Kaaba is",
-    "{0} иш": "{0} tasks",
     "орозо кармалды": "fasts kept",
     "иш аткарылды": "tasks done",
     "сүннөт күн": "sunnah days",
+    "Кийинки: {0} {1} · бүгүн жана бул апта": "Next: {0} {1} · today and this week",
+    "Кааба кайсы тарапта: {0}° · {1}": "Which way the Kaaba is: {0}° · {1}",
+    "Реакция сакталган жок: {0}": "The reaction was not saved: {0}",
 };

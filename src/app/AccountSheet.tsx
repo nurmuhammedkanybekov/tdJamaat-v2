@@ -10,11 +10,6 @@ import { Mark } from '../components/Ornament';
 import { LangSwitch } from '../components/LangSwitch';
 import { loadCity } from '../utils/city';
 import { PRAYER_NAMES, clock, nextPrayer } from '../utils/prayer';
-import { loadZikr, todayTotal } from '../utils/zikr';
-import { loadPractice, tasbihatDone } from './practice';
-import { TASBIHAT_ORDER } from './tasbihat';
-import { loadLastRead } from './quranStore';
-import { isDone, loadCalendar, tasksOn } from './fasting';
 import { useModal } from '../hooks/useModal';
 import { useBackCloses } from '../hooks/useBackCloses';
 import { AppContext } from './context';
@@ -72,7 +67,7 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     );
 };
 
-type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to?: string; onClick?: () => void; dot?: boolean; short?: string; /** a figure from the day, on the right (the next prayer, today's dhikr…) */ live?: string };
+type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to?: string; onClick?: () => void; dot?: boolean; short?: string };
 /** A tool opens its own sheet only after the menu's history step is gone
  *  (otherwise that step, taken back late, would close the new sheet). */
 const runAfterClose = (run: () => void, close: () => void) => {
@@ -108,14 +103,6 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const next = nextPrayer(city, now);
     const qibla = Math.round(Qibla(new Coordinates(city.lat, city.lng)));
     const myPage = person ? '#/house/me' : guest ? '#/account' : null;
-    // The day in figures, beside the places they belong to.
-    const zikrToday = todayTotal(loadZikr());
-    const practice = loadPractice();
-    const tasbihatToday = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, now)).length;
-    const lastRead = loadLastRead();
-    const cal = loadCalendar();
-    const openTasks = tasksOn(cal, now).filter(x => !isDone(x, now)).length;
-    const notesCount = Object.values(cal.docs ?? {}).filter(d => !(d as { gone?: boolean }).gone).length;
 
     // The places one goes to, each with a line saying plainly what it is
     // (and, where it helps, what is there now).
@@ -140,14 +127,14 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         {
             title: t('Күн сайын'), items: [
                 { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
-                { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Бүгүн жана бул апта, {0}', city.name), to: '#/namaz', live: `${PRAYER_NAMES[next.key]} ${clock(next.at, city.tz)}` },
-                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran', live: lastRead ? `${lastRead.name} ${lastRead.ayah}` : undefined },
-                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat', live: `${tasbihatToday} / 5` },
-                { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr', live: zikrToday > 0 ? zikrToday.toLocaleString() : undefined },
-                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Күндүн планы, майрамдар'), to: '#/calendar', live: openTasks > 0 ? t('{0} иш', openTasks) : undefined },
+                { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки: {0} {1} · бүгүн жана бул апта', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
+                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' },
+                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
+                { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
+                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Күндүн планы, майрамдар'), to: '#/calendar' },
                 { key: 'orozo', icon: Moon, label: t('Орозо'), sub: t('Сухур, ифтар, каза жана сүннөт орозолор'), to: '#/orozo' },
-                { key: 'notes', icon: NotebookPen, label: t('Жазмалар'), sub: t('Ойлор, тизмелер, сабактар'), to: '#/notes', live: notesCount > 0 ? String(notesCount) : undefined },
-                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба кайсы тарапта'), to: '#/qibla', live: `${qibla}°` }
+                { key: 'notes', icon: NotebookPen, label: t('Жазмалар'), sub: t('Ойлор, тизмелер, сабактар'), to: '#/notes' },
+                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба кайсы тарапта: {0}° · {1}', qibla, city.name), to: '#/qibla' }
             ]
         }
     ];
@@ -183,12 +170,12 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const row = (it: Item & { badge?: number }, small = false) => (
         <li key={it.key}>
             <button onClick={() => act(it)} className={`nav-row ${small ? 'is-small' : ''}`} aria-current={it.to && it.to === here ? 'page' : undefined}>
-                {small ? <it.icon className="w-4 h-4" strokeWidth={1.5} /> : <span className="nav-ico" aria-hidden="true"><it.icon className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /></span>}
+                <it.icon className={small ? 'w-4 h-4' : 'w-[1.15rem] h-[1.15rem]'} strokeWidth={1.5} />
                 <span className="min-w-0 flex-1">
                     <span className="nav-row-l">{it.label}</span>
                     {!small && it.sub && <span className="nav-row-s">{it.sub}</span>}
                 </span>
-                {it.badge ? <b className="nav-badge tabular">{it.badge}</b> : it.live ? <span className="nav-live tabular">{it.live}</span> : null}
+                {it.badge ? <b className="nav-badge tabular">{it.badge}</b> : null}
             </button>
         </li>
     );
@@ -232,12 +219,12 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 <nav className="nav-body">
                     {groups.map(g => (
                         <section key={g.title}>
-                            <h3 className="nav-group"><span>{g.title}</span><i aria-hidden="true" /></h3>
+                            <h3 className="nav-group">{g.title}</h3>
                             <ul>{g.items.map(it => row(it))}</ul>
                         </section>
                     ))}
                     {more.length > 0 && <>
-                        <h3 className="nav-group"><span>{t('Дагы')}</span><i aria-hidden="true" /></h3>
+                        <h3 className="nav-group">{t('Дагы')}</h3>
                         <ul>{more.map(it => row(it, true))}</ul>
                     </>}
                 </nav>
