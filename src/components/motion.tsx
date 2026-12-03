@@ -150,9 +150,19 @@ export const Sparks: React.FC<{ count?: number }> = ({ count = 22 }) => (
 export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress?: number }> = ({ phase, body, progress = 0.5 }) => (
     <div className={`sky sky-${phase}`} aria-hidden="true">
         {body && (
-            <span className={`sky-body sky-${body}`} style={{ left: `calc(var(--sky-l0) + var(--sky-lw) * ${progress.toFixed(3)})`, top: `calc(2.7rem - ${(Math.sin(progress * Math.PI) * 0.9).toFixed(2)}rem)` }}>
+            <span className={`sky-body sky-${body}`} style={{ left: `calc(var(--sky-l0) + var(--sky-lw) * ${progress.toFixed(3)})`, top: `calc(5rem - ${(Math.sin(progress * Math.PI) * 1.5).toFixed(2)}rem)` }}>
                 {/* By day the sun turns its rays, slowly. */}
                 {body === 'sun' && <i className="sun-rays" />}
+                {/* An engraved sun: a hairline ring and eight diamond rays, turning slowly. */}
+                {body === 'sun' && (
+                    <svg className="sun-crown" viewBox="-50 -50 100 100" aria-hidden="true">
+                        <circle r="27" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.7" />
+                        <circle r="35" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="1 3.2" opacity="0.55" />
+                        {Array.from({ length: 8 }, (_, k) => (
+                            <path key={k} transform={`rotate(${k * 45})`} d={k % 2 ? 'M0 -41 L2 -37.5 L0 -34 L-2 -37.5 Z' : 'M0 -46 L2.6 -41 L0 -36 L-2.6 -41 Z'} fill="currentColor" opacity={k % 2 ? 0.6 : 0.9} />
+                        ))}
+                    </svg>
+                )}
                 {body === 'moon' && (
                     <svg viewBox="0 0 40 40" width="100%" height="100%"><defs><mask id="sky-moon"><rect width="40" height="40" fill="#fff" /><circle cx="26" cy="15" r="13" fill="#000" /></mask></defs><circle cx="20" cy="20" r="15" fill="currentColor" mask="url(#sky-moon)" /></svg>
                 )}
@@ -163,9 +173,20 @@ export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress
 
 /** The day's own life over the header, as the stars are the night's: soft
  *  clouds crossing slowly and fine gold motes rising in the light. */
-export const DayField: React.FC<{ count?: number }> = ({ count = 22 }) => (
+export const DayField: React.FC<{ count?: number }> = ({ count = 30 }) => (
     <div className="dayfield" aria-hidden="true">
+        <span className="day-haze" />
         <span className="cloud c1" /><span className="cloud c2" /><span className="cloud c3" />
+        {/* The day's own stars: four-pointed glints that catch the light now and then. */}
+        {Array.from({ length: 16 }, (_, i) => (
+            <b key={`g${i}`} className="glint" style={{
+                left: `${(4 + rand(i + 501) * 92).toFixed(2)}%`,
+                top: `${(3 + rand(i + 533) * 30).toFixed(2)}%`,
+                ['--d' as string]: `${(4 + rand(i + 557) * 5).toFixed(2)}s`,
+                ['--delay' as string]: `${(rand(i + 589) * 7).toFixed(2)}s`,
+                ['--s' as string]: (0.55 + rand(i + 613) * 0.9).toFixed(2)
+            }} />
+        ))}
         {Array.from({ length: count }, (_, i) => (
             <i key={i} style={{
                 left: `${(rand(i + 3) * 100).toFixed(2)}%`,
