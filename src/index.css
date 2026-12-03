@@ -4277,10 +4277,7 @@ img, svg { -webkit-user-drag: none; }
     clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
     filter: drop-shadow(0 0 4px color-mix(in oklab, var(--gold) 80%, transparent)); animation-name: star-glint; }
 @keyframes star-glint { 0%, 100% { opacity: calc(var(--o, .7) * .35); transform: scale(.7) rotate(0deg); } 50% { opacity: var(--o, .7); transform: scale(1) rotate(45deg); } }
-.starfield .shooting { position: absolute; top: 12%; left: -10%; width: 90px; height: 1px; background: linear-gradient(90deg, transparent, #fff4d6 70%, transparent);
-    transform: rotate(-14deg); opacity: 0; animation: shoot 19s ease-in 6s infinite; }
-@keyframes shoot { 0%, 93% { opacity: 0; transform: translate(0, 0) rotate(-14deg); } 94% { opacity: .9; } 100% { opacity: 0; transform: translate(60vw, -16vh) rotate(-14deg); } }
-@media (prefers-reduced-motion: reduce) { .starfield .shooting { display: none; } .starfield i { animation: none; opacity: calc(var(--o, .6) * .8); } }
+@media (prefers-reduced-motion: reduce) { .starfield i { animation: none; opacity: calc(var(--o, .6) * .8); } }
 
 /* ── The day: light, not blobs. Long soft beams from the sun, fewer and finer motes. ── */
 .dayfield .cloud { filter: blur(22px); opacity: .32; }
@@ -4571,17 +4568,31 @@ img, svg { -webkit-user-drag: none; }
     filter: blur(6px); opacity: .7; }
 .starfield .urkor { position: absolute; left: 13%; top: 7%; width: 30px; height: 22px; }
 .starfield .urkor i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff8e8; box-shadow: 0 0 4px #fff4d6; opacity: .85; animation: twinkle 6s ease-in-out var(--delay) infinite; --o: .95; }
-.starfield .meteor { position: absolute; height: 1px; border-radius: 1px; opacity: 0; transform-origin: right center;
-    background: linear-gradient(90deg, transparent, color-mix(in oklab, #fff4d6 55%, transparent) 60%, #fffaf0);
-    transform: rotate(var(--rot)); animation: meteor var(--t) cubic-bezier(.3, .1, .6, 1) forwards; }
-.starfield .meteor::after { content: ''; position: absolute; right: -1px; top: -1px; width: 3px; height: 3px; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 6px 1px #fff4d6; }
-.starfield .meteor.is-gold { height: 1.6px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold-bright) 50%, transparent) 55%, #fff6dc); filter: drop-shadow(0 0 4px color-mix(in oklab, var(--gold) 80%, transparent)); }
-.starfield .meteor.is-gold::after { width: 4px; height: 4px; top: -1.2px; box-shadow: 0 0 10px 2px var(--gold-bright); }
-@keyframes meteor {
-    0% { opacity: 0; transform: translate(0, 0) rotate(var(--rot)) scaleX(.3); }
-    12% { opacity: 1; }
-    70% { opacity: .9; }
-    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scaleX(1); }
+.starfield .meteor { position: absolute; width: 0; height: 0; transform: rotate(var(--rot)); }
+.starfield .meteor > span { position: absolute; top: 0; left: 0; opacity: 0; animation-duration: var(--t); animation-delay: var(--wait, 0ms); animation-timing-function: cubic-bezier(.32, .08, .55, 1); animation-fill-mode: both; }
+/* the tail: drawn back from the head, longest in mid-flight, thinning out at the end */
+.starfield .meteor .m-tail { width: var(--len); height: 1.4px; margin: -.7px 0 0 calc(-1 * var(--len)); border-radius: 2px; transform-origin: right center;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, #fff4d6 22%, transparent) 45%, color-mix(in oklab, #fff4d6 70%, transparent) 85%, #fffaf0);
+    animation-name: meteor-tail; }
+/* the head: a hot point that brightens as it burns, then goes out */
+.starfield .meteor .m-head { width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: #fffdf6;
+    box-shadow: 0 0 4px 1px #fff4d6, 0 0 12px 3px color-mix(in oklab, #fff4d6 45%, transparent);
+    animation-name: meteor-head; }
+.starfield .meteor.is-gold .m-tail { height: 2px; margin-top: -1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold-bright) 28%, transparent) 40%, color-mix(in oklab, var(--gold-bright) 80%, transparent) 85%, #fff6dc);
+    filter: drop-shadow(0 0 3px color-mix(in oklab, var(--gold) 70%, transparent)); }
+.starfield .meteor.is-gold .m-head { width: 4px; height: 4px; margin: -2px 0 0 -2px; box-shadow: 0 0 6px 2px var(--gold-bright), 0 0 20px 6px color-mix(in oklab, var(--gold) 50%, transparent); }
+@keyframes meteor-tail {
+    0% { opacity: 0; transform: translateX(0) scaleX(.05); }
+    10% { opacity: 1; }
+    55% { opacity: 1; transform: translateX(calc(var(--dist) * .55)) scaleX(1); }
+    100% { opacity: 0; transform: translateX(var(--dist)) scaleX(.35); }
+}
+@keyframes meteor-head {
+    0% { opacity: 0; transform: translateX(0) scale(.4); }
+    10% { opacity: .9; transform: translateX(calc(var(--dist) * .1)) scale(.8); }
+    72% { opacity: 1; transform: translateX(calc(var(--dist) * .72)) scale(1.5); }
+    84% { opacity: 1; transform: translateX(calc(var(--dist) * .84)) scale(2.1); }
+    100% { opacity: 0; transform: translateX(var(--dist)) scale(.3); }
 }
 @media (prefers-reduced-motion: reduce) { .starfield .meteor { display: none; } }
 .starfield.is-rich { -webkit-mask: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%); mask: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%); }
