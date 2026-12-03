@@ -30,10 +30,6 @@ import type { ShareTarget } from './components/ShareSheet';
 import type { CompareInit } from './components/CompareSheet';
 import { AdminDeskPanel, CaptainDesk } from './components/Desk';
 import { setWeekLocked } from './services/dataService';
-import { OverviewView } from './components/views/OverviewView';
-import { TeamsView } from './components/views/TeamsView';
-import { AwardsView } from './components/views/AwardsView';
-import { CommunityView } from './components/views/CommunityView';
 import { OrnamentDivider, SunMark } from './components/Ornament';
 import { LoadingScreen, Sheet, StateCard } from './components/ui';
 import { t } from './i18n';
@@ -46,6 +42,11 @@ import { prefetch, withReload } from './lazyLoad';
 const loadSeason = withReload(() => import('./components/views/SeasonView'));
 const loadProfile = withReload(() => import('./components/ProfileSheet'));
 const loadCompare = withReload(() => import('./components/CompareSheet'));
+// The results tabs load when the results are opened (most people start on My Day).
+const OverviewView = lazy(() => withReload(() => import('./components/views/OverviewView'))().then(m => ({ default: m.OverviewView })));
+const TeamsView = lazy(() => withReload(() => import('./components/views/TeamsView'))().then(m => ({ default: m.TeamsView })));
+const AwardsView = lazy(() => withReload(() => import('./components/views/AwardsView'))().then(m => ({ default: m.AwardsView })));
+const CommunityView = lazy(() => withReload(() => import('./components/views/CommunityView'))().then(m => ({ default: m.CommunityView })));
 const SeasonView = lazy(() => loadSeason().then(m => ({ default: m.SeasonView })));
 const ProfileSheet = lazy(() => loadProfile().then(m => ({ default: m.ProfileSheet })));
 const CompareSheet = lazy(() => loadCompare().then(m => ({ default: m.CompareSheet })));
@@ -314,6 +315,7 @@ const TeamPerformanceTracker: React.FC = () => {
 
             <main className="page-gutter">
                 <div key={activeView} ref={viewRef} className={`app-container animate-view-in ${activeView === 'overview' ? 'pt-0 md:pt-8' : 'pt-6 sm:pt-8'}`}>
+                    <Suspense fallback={<SectionLoading />}>
                     {activeView === 'overview' && (
                         <OverviewView data={data} weekIndex={weekIndex} insights={insights} onOpenProfile={openProfile} desk={desk || undefined} />
                     )}
@@ -328,11 +330,10 @@ const TeamPerformanceTracker: React.FC = () => {
                             onOpenProfile={openProfile}
                         />
                     )}
-                    <Suspense fallback={<SectionLoading />}>
                         {activeView === 'season' && <SeasonView data={data} insights={insights} selectedPeriod={periodIndex} setSelectedPeriod={setSelectedPeriod} onOpenProfile={openProfile} onCompare={kind => openCompare({ kind })} />}
-                    </Suspense>
                     {activeView === 'awards' && <AwardsView data={data} weekIndex={weekIndex} awards={awards} insights={insights} onOpenProfile={openProfile} />}
                     {activeView === 'community' && <CommunityView data={data} allData={allData} insights={insights} awards={awards} seasonName={season.name} onOpenProfile={openProfile} onShareWeek={i => { setShareTarget({ type: 'week', card: 'jamaat', weekIndex: i }); setModal('share'); }} onShareSeason={() => { setShareTarget({ type: 'week', card: 'jamaat-season' }); setModal('share'); }} />}
+                    </Suspense>
 
                     <footer className="mt-14">
                         <OrnamentDivider className="mb-5" />

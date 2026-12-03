@@ -194,7 +194,7 @@ const RecordEdit: React.FC<{ r: JattooRecord; onSave: (patch: Parameters<typeof 
 };
 
 /** Who may change a note: anyone given `canEdit` for it (the captain and the
- *  admin: any note; a member: their own, until a captain has heard it). */
+ *  admin: any note; a member: any of their own; a changed heard note goes back to the captain). */
 const RecordList: React.FC<{ records: JattooRecord[]; onDelete?: (id: number) => void; onSave?: (id: number, patch: Parameters<typeof updateJattooRecord>[1]) => Promise<void>; canEdit?: (r: JattooRecord) => boolean; limit?: number }> = ({ records, onDelete, onSave, canEdit = () => true, limit }) => {
     const [editing, setEditing] = useState<number | null>(null);
     const list = [...records].sort((a, b) => (b.recitedOn > a.recitedOn ? 1 : b.recitedOn < a.recitedOn ? -1 : b.id - a.id)).slice(0, limit);
