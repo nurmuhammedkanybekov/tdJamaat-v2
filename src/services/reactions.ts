@@ -10,7 +10,7 @@ export const DEFAULT_REACTION = '❤️';
 export interface Reaction { who: string; emoji: string }
 
 let hasEmoji: boolean | null = null;
-const missing = (e: { message?: string; code?: string } | null) => !!e && (e.code === '42703' || /emoji/i.test(e.message ?? ''));
+const missing = (e: { message?: string; code?: string } | null) => !!e && /emoji/i.test(e.message ?? '');
 
 /** Runs a select with the emoji column, or without it if the SQL has not run yet. */
 export const selectWithReactions = async <T,>(run: (withEmoji: boolean) => PromiseLike<{ data: T | null; error: { message?: string; code?: string } | null }>) => {

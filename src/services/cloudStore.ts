@@ -57,12 +57,17 @@ export const onCloudStatus = (f: () => void) => { listeners.add(f); return () =>
 
 let running: Promise<void> | null = null;
 
-/** One round: receive what is newer, merge, send what changed. */
 /** The database refused the 'prefs' key (its SQL has not run): not asked again this session. */
 let prefsRefused = false;
+/** Asked for while a round was already reading: one more round right after it. */
+let again: Promise<void> | null = null;
 
+/** One round: receive what is newer, merge, send what changed. Asked for while a
+ *  round runs, it answers with a round that starts after it (so a change made
+ *  meanwhile is never taken as sent). */
 export const syncCloud = (): Promise<void> => {
-    running ??= (async () => {
+    if (running) return (again ??= running.then(() => { again = null; return syncCloud(); }));
+    running = (async () => {
         const { data: auth } = await supabase.auth.getSession();
         const user = auth.session?.user;
         if (!user) { setStatus({ state: 'idle', at: null }); return; }

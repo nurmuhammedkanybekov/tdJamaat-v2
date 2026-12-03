@@ -90,6 +90,7 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
     // or racing load can no longer take either off the screen.
     const myReacts = useRef(new Map<number, { emoji: string | null; at: number }>());
     const outbox = useRef<ChatMessage[]>([]);
+    const sentAfter = useRef(new Map<number, number>());
     const withMine = useCallback((list: ChatMessage[]) => {
         const now = Date.now();
         for (const [id, r] of myReacts.current) if (now - r.at > 12000) myReacts.current.delete(id);
@@ -99,8 +100,17 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
             const others = x.reactions.filter(z => z.who !== self.memberId);
             return { ...x, reactions: r.emoji ? [...others, { who: self.memberId, emoji: r.emoji }] : others };
         });
-        outbox.current = outbox.current.filter(tm => now - new Date(tm.createdAt).getTime() < 60000
-            && !list.some(x => x.memberId === tm.memberId && x.body === tm.body && new Date(x.createdAt).getTime() >= new Date(tm.createdAt).getTime() - 120000));
+        // A message the server has is its temp's: each server message answers one
+        // temp only, and only one newer than what was on screen when it was sent.
+        const used = new Set<number>();
+        outbox.current = outbox.current.filter(tm => {
+            if (now - new Date(tm.createdAt).getTime() > 60000) return false;
+            const after = sentAfter.current.get(tm.id) ?? 0;
+            const got = list.find(x => x.id > after && !used.has(x.id) && x.memberId === tm.memberId && x.body === tm.body);
+            if (got) { used.add(got.id); return false; }
+            return true;
+        });
+        for (const id of sentAfter.current.keys()) if (!outbox.current.some(x => x.id === id)) sentAfter.current.delete(id);
         if (outbox.current.length) out = [...out, ...outbox.current];
         return out;
     }, [self.memberId]);
@@ -162,6 +172,7 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
         const reply = replying?.id ?? null;
         const temp: ChatMessage = { id: -Date.now(), houseId: self.houseId, memberId: asAdmin ? null : self.memberId, body: clean, createdAt: new Date().toISOString(), editedAt: null, replyTo: reply, authorRole: asAdmin ? 'admin' : null, reactions: [], poll: null };
         outbox.current = [...outbox.current, temp];
+        sentAfter.current.set(temp.id, messages?.reduce((a, x) => Math.max(a, x.id), 0) ?? 0);
         setMessages(cur => [...(cur ?? []), temp]);
         setText(''); setReplying(null); stick.current = true; input.current?.focus();
         pending.current++;

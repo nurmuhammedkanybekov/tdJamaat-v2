@@ -18,7 +18,7 @@ const DM_COLS = (edits: boolean) => `id, sender, recipient, body, created_at, re
 /** Reads once with the reactions column and, where the SQL has not run, without it. */
 const withReacts = async <T extends { error: { code?: string; message?: string } | null }>(run: () => PromiseLike<T>): Promise<T> => {
     const res = await run();
-    if (res.error && hasReacts !== false && (res.error.code === '42703' || /reacts/i.test(res.error.message ?? ''))) { hasReacts = false; return run(); }
+    if (res.error && hasReacts !== false && /\breacts\b/i.test(res.error.message ?? '')) { hasReacts = false; return run(); }
     if (!res.error && hasReacts === null) hasReacts = true;
     return res;
 };
@@ -76,6 +76,8 @@ export const watchDms = (onChange: () => void, me?: string | null): (() => void)
     liveWatch('dm', (ch, fire) => (me
         ? ch.on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: `recipient=eq.${me}` }, fire)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: `sender=eq.${me}` }, fire)
+            // Realtime cannot filter deletes: a letter taken back is heard unfiltered (the reload sees only mine).
+            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'direct_messages' }, fire)
         : ch.on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages' }, fire)), onChange);
 
 /** How a person is named in a list. */

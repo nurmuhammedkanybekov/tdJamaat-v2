@@ -185,11 +185,33 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
     // Only the newest load may change the screen (an older one arriving late
     // would take messages away), and a burst of changes is one load.
     const seq = useRef(0);
+    // What I just did, kept over a load that does not have it yet: my reaction
+    // for a few seconds, my letter until the server has it.
+    const myReacts = useRef(new Map<number, { emoji: string | null; at: number }>());
+    const outbox = useRef<Array<{ temp: Dm; after: number }>>([]);
+    const withMine = useCallback((l: Dm[]) => {
+        const now = Date.now();
+        for (const [id, r] of myReacts.current) if (now - r.at > 12000) myReacts.current.delete(id);
+        const out = l.map(x => {
+            const r = myReacts.current.get(x.id);
+            if (!r || !me) return x;
+            const others = x.reactions.filter(z => z.who !== me);
+            return { ...x, reactions: r.emoji ? [...others, { who: me, emoji: r.emoji }] : others };
+        });
+        const used = new Set<number>();
+        outbox.current = outbox.current.filter(({ temp, after }) => {
+            if (now - new Date(temp.createdAt).getTime() > 60000) return false;
+            const got = l.find(x => x.id > after && !used.has(x.id) && x.sender === temp.sender && x.body === temp.body);
+            if (got) { used.add(got.id); return false; }
+            return true;
+        });
+        return outbox.current.length ? [...out, ...outbox.current.map(o => o.temp)] : out;
+    }, [me]);
     const load = useCallback(() => {
         if (!me) return;
         const mine = ++seq.current;
-        fetchThread(me, peer, limit).then(l => { if (mine !== seq.current) return; setList(prev => (l === null && prev ? prev : l)); if (l?.some(m => m.recipient === me && !m.readAt)) markDmRead(peer).catch(() => undefined); }).catch(() => undefined);
-    }, [me, peer, limit, setList]);
+        fetchThread(me, peer, limit).then(l => { if (mine !== seq.current) return; setList(prev => (l === null && prev ? prev : l ? withMine(l) : l)); if (l?.some(m => m.recipient === me && !m.readAt)) markDmRead(peer).catch(() => undefined); }).catch(() => undefined);
+    }, [me, peer, limit, setList, withMine]);
     useEffect(() => {
         load();
         let tm: number | undefined;
@@ -224,10 +246,12 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
         setError('');
         const reply = replying?.id ?? null;
         const temp: Dm = { id: -Date.now(), sender: me ?? '', recipient: peer, body: clean, createdAt: new Date().toISOString(), readAt: null, editedAt: null, replyTo: reply, reactions: [] };
+        outbox.current = [...outbox.current, { temp, after: list?.reduce((a, x) => Math.max(a, x.id), 0) ?? 0 }];
         setList(cur => [...(cur ?? []), temp]);
         setText(''); setReplying(null); input.current?.focus();
         try { await sendDm(peer, clean, reply); load(); }
         catch (e) {
+            outbox.current = outbox.current.filter(o => o.temp.id !== temp.id);
             setList(cur => cur?.filter(x => x.id !== temp.id)); setText(clean);
             const msg = (e as Error)?.message ?? ''; setError(/row-level security/i.test(msg) ? t('Бул адамга жеке кат жазууга болбойт.') : msg || t('Жөнөтүлгөн жок'));
         }
@@ -236,7 +260,8 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
     const react = (m: Dm, emoji: string | null) => {
         if (!me || m.id < 0) return;
         setList(cur => cur?.map(x => (x.id === m.id ? { ...x, reactions: [...x.reactions.filter(r => r.who !== me), ...(emoji ? [{ who: me, emoji }] : [])] } : x)));
-        reactDm(m.id, emoji).catch(e => { setError((e as Error)?.message ?? ''); load(); });
+        myReacts.current.set(m.id, { emoji, at: Date.now() });
+        reactDm(m.id, emoji).catch(e => { myReacts.current.delete(m.id); setError(t('Реакция сакталган жок: {0}', (e as Error)?.message ?? '')); load(); });
     };
     const canReact = dmReactsReady();
     // The letters are drawn again only when they (or the selection) change, not on each letter typed.

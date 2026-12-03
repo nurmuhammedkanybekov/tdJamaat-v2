@@ -4719,3 +4719,4 @@ img, svg { -webkit-user-drag: none; }
 .app-sec-h > .eyebrow { display: inline-flex; align-items: center; gap: .55rem; }
 .app-sec-h > .eyebrow::before { content: ''; width: 5px; height: 5px; flex-shrink: 0; transform: rotate(45deg); background: var(--gold); }
 .wk7-days { margin-top: .9rem !important; }
+.chat-photo-gone { font-style: italic; color: var(--text-muted); }
