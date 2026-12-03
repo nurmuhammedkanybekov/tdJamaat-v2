@@ -152,6 +152,9 @@ export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress
         {body && (
             <span className={`sky-body sky-${body}`} style={{ left: `calc(var(--sky-l0) + var(--sky-lw) * ${progress.toFixed(3)})`, top: `calc(5rem - ${(Math.sin(progress * Math.PI) * 1.5).toFixed(2)}rem)` }}>
                 {/* By day the sun turns its rays, slowly. */}
+                {/* Soft shafts of light falling from the sun, uneven, swaying slowly. */}
+                {body === 'sun' && <i className="sun-shafts" />}
+                {body === 'sun' && <i className="sun-shafts is-b" />}
                 {body === 'sun' && <i className="sun-rays" />}
                 {/* An engraved sun: a hairline ring and eight diamond rays, turning slowly. */}
                 {body === 'sun' && (
