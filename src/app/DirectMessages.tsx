@@ -17,7 +17,9 @@ import { go } from './route';
 import { Mark } from '../components/Ornament';
 import type { Dm, DmPerson } from '../services/dmService';
 import { cacheGet, cacheSet } from '../services/chatCache';
-import { deleteDm, fetchDmPeople, fetchDms, fetchThread, markDmRead, personLine, sendDm, watchDms } from '../services/dmService';
+import { deleteDm, dmReactsReady, fetchDmPeople, fetchDms, fetchThread, markDmRead, personLine, reactDm, sendDm, watchDms } from '../services/dmService';
+import { Reactions } from './Reactions';
+import { DEFAULT_REACTION } from '../services/reactions';
 import { myUserId } from '../services/jamaatChatService';
 
 const KY_MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -218,11 +220,47 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
             finally { setSending(false); }
             return;
         }
-        setSending(true); setError('');
-        try { await sendDm(peer, clean, replying?.id ?? null); setText(''); setReplying(null); load(); input.current?.focus(); }
-        catch (e) { const msg = (e as Error)?.message ?? ''; setError(/row-level security/i.test(msg) ? t('Бул адамга жеке кат жазууга болбойт.') : msg || t('Жөнөтүлгөн жок')); }
-        finally { setSending(false); }
+        // On screen at once; the database a moment later (and the reload puts the real one in its place).
+        setError('');
+        const reply = replying?.id ?? null;
+        const temp: Dm = { id: -Date.now(), sender: me ?? '', recipient: peer, body: clean, createdAt: new Date().toISOString(), readAt: null, editedAt: null, replyTo: reply, reactions: [] };
+        setList(cur => [...(cur ?? []), temp]);
+        setText(''); setReplying(null); input.current?.focus();
+        try { await sendDm(peer, clean, reply); load(); }
+        catch (e) {
+            setList(cur => cur?.filter(x => x.id !== temp.id)); setText(clean);
+            const msg = (e as Error)?.message ?? ''; setError(/row-level security/i.test(msg) ? t('Бул адамга жеке кат жазууга болбойт.') : msg || t('Жөнөтүлгөн жок'));
+        }
     };
+    // One reaction each: at once on screen, the database a moment later.
+    const react = (m: Dm, emoji: string | null) => {
+        if (!me || m.id < 0) return;
+        setList(cur => cur?.map(x => (x.id === m.id ? { ...x, reactions: [...x.reactions.filter(r => r.who !== me), ...(emoji ? [{ who: me, emoji }] : [])] } : x)));
+        reactDm(m.id, emoji).catch(e => { setError((e as Error)?.message ?? ''); load(); });
+    };
+    const canReact = dmReactsReady();
+    // The letters are drawn again only when they (or the selection) change, not on each letter typed.
+    const listEls = useMemo(() => (list && list.map((m, i) => {
+                    const mine = m.sender === me;
+                    const prev = list[i - 1];
+                    const run = prev && prev.sender === m.sender && new Date(m.createdAt).getTime() - new Date(prev.createdAt).getTime() < 5 * 60000;
+                    return (
+                        <div key={m.id} id={`m-${m.id}`} data-sel={sel === m.id || undefined} onClick={() => setSel(s => (s === m.id ? null : m.id))} className={`chat-row ${mine ? 'is-mine' : ''} ${run ? 'is-run' : ''}`}>
+                            <div className="chat-body">
+                                <div className="chat-bubble" onDoubleClick={() => { if (canReact && !m.reactions.some(r => r.who === me && r.emoji === DEFAULT_REACTION)) react(m, DEFAULT_REACTION); }}>
+                                    {m.replyTo && (() => { const q = list.find(x => x.id === m.replyTo); return <Quote who={q ? (q.sender === me ? t('Сиз') : name) : null} body={q?.body ?? null} onClick={q ? () => showMessage(q.id) : undefined} />; })()}
+                                    <MessageText text={m.body} />
+                                        <span className="chat-stamp"><EditedMark at={m.editedAt} /><span className="tabular">{when(m.createdAt)}</span>{mine && <span className="chat-tick" data-read={m.readAt ? '' : undefined} aria-label={m.readAt ? t('окулду') : t('жөнөтүлдү')}>{m.readAt ? '✓✓' : '✓'}</span>}</span>
+                                </div>
+                                {canReact && <Reactions list={m.reactions} me={me} disabled={!me || m.id < 0} onPick={e => react(m, e)} align={mine ? 'end' : 'start'} />}
+                                <div className="chat-meta">
+                                    <Acts text={m.body} onReply={() => startReply(m)} onEdit={mine && canEditAt(m.createdAt) ? () => startEdit(m) : undefined} onDelete={mine ? () => { if (window.confirm(t('Бул катты өчүрөсүзбү?'))) deleteDm(m.id).then(load).catch(e => setError((e as Error)?.message ?? '')); } : undefined} />
+                                </div>
+                            </div>
+                        </div>
+                    );
+                    // eslint-disable-next-line react-hooks/exhaustive-deps
+                })), [list, sel, me, name, canReact, load]);
     return (
         <AppFrame page="chat" title={name} back="#/chat" theme={theme} onToggleTheme={onToggleTheme} ownBar>
             <div className="max-w-[42rem] mx-auto pt-2 pb-6">
@@ -235,25 +273,7 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
                 {list === null && <p className="mt-6 text-[0.9rem]" style={{ color: 'var(--text-muted)' }}>{t('Жеке каттар азырынча ачыла элек.')}</p>}
                 {list && list.length === 0 && <p className="text-center font-display text-[1.3rem] pt-8" style={{ color: 'var(--text-primary)' }}>{t('Биринчи кат сизден болсун')}</p>}
                 {list && list.length >= limit && <div className="text-center"><button className="chat-earlier" onClick={() => setLimit(l => l + 100)}>{t('Мурунку билдирүүлөр')}</button></div>}
-                {list && list.map((m, i) => {
-                    const mine = m.sender === me;
-                    const prev = list[i - 1];
-                    const run = prev && prev.sender === m.sender && new Date(m.createdAt).getTime() - new Date(prev.createdAt).getTime() < 5 * 60000;
-                    return (
-                        <div key={m.id} id={`m-${m.id}`} data-sel={sel === m.id || undefined} onClick={() => setSel(s => (s === m.id ? null : m.id))} className={`chat-row ${mine ? 'is-mine' : ''} ${run ? 'is-run' : ''}`}>
-                            <div className="chat-body">
-                                <div className="chat-bubble">
-                                    {m.replyTo && (() => { const q = list.find(x => x.id === m.replyTo); return <Quote who={q ? (q.sender === me ? t('Сиз') : name) : null} body={q?.body ?? null} onClick={q ? () => showMessage(q.id) : undefined} />; })()}
-                                    <MessageText text={m.body} />
-                                        <span className="chat-stamp"><EditedMark at={m.editedAt} /><span className="tabular">{when(m.createdAt)}</span>{mine && <span className="chat-tick" data-read={m.readAt ? '' : undefined} aria-label={m.readAt ? t('окулду') : t('жөнөтүлдү')}>{m.readAt ? '✓✓' : '✓'}</span>}</span>
-                                </div>
-                                <div className="chat-meta">
-                                    <Acts text={m.body} onReply={() => startReply(m)} onEdit={mine && canEditAt(m.createdAt) ? () => startEdit(m) : undefined} onDelete={mine ? () => { if (window.confirm(t('Бул катты өчүрөсүзбү?'))) deleteDm(m.id).then(load).catch(e => setError((e as Error)?.message ?? '')); } : undefined} />
-                                </div>
-                            </div>
-                        </div>
-                    );
-                })}
+                {listEls}
             </div>
             {list !== null && (person !== null || !!list?.some(m => m.sender === peer)) && (
                 <div className="fixed left-0 right-0 bottom-0 z-30 page-gutter" style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))', paddingTop: '0.6rem', backgroundColor: 'color-mix(in oklab, var(--page-plane) 94%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)' }}>

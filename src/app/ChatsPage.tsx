@@ -466,6 +466,42 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
         try { await deleteRoomMessage(m.id); load(); } catch (e) { setError((e as Error)?.message ?? ''); }
     };
 
+    // The messages are drawn again only when they (or the selection) change, not on each letter typed.
+    const listEls = useMemo(() => (messages && messages.map((m, i) => {
+                    const at = new Date(m.createdAt);
+                    const prev = messages[i - 1];
+                    const newDay = !prev || new Date(prev.createdAt).toDateString() !== at.toDateString();
+                    const sameRun = !newDay && prev && prev.userId === m.userId && prev.memberId === m.memberId && at.getTime() - new Date(prev.createdAt).getTime() < 5 * 60000;
+                    const mine = !!me && m.userId === me;
+                    const who = authorOf(m);
+                    return (
+                        <React.Fragment key={m.id}>
+                            {newDay && <div className="chat-day"><span>{dayLabel(at)}</span></div>}
+                            <div id={`m-${m.id}`} data-sel={sel === m.id || undefined} onClick={() => { if (m.id > 0) setSel(s => (s === m.id ? null : m.id)); }} className={`chat-row ${m.id < 0 ? 'is-sending' : ''} ${mine ? 'is-mine' : ''} ${sameRun ? 'is-run' : ''} ${who.seal === 'admin' ? 'is-admin' : ''}`}>
+                                {!mine && <div className="w-9 flex-shrink-0">{!sameRun && (staffPhotos.get(m.userId) ? <img src={staffPhotos.get(m.userId)} alt="" className="chat-staff-face" /> : who.seal ? <Seal kind={who.seal} /> : <Avatar name={who.name} role={m.authorRole === 'leader' ? 'imam' : 'member'} photoUrl={null} size="sm" />)}</div>}
+                                <div className="chat-body">
+                                    {!sameRun && !mine && (
+                                        <div className={`chat-name ${who.seal === 'admin' ? 'is-admin' : ''}`}>{who.name}{who.tag && <span className="chat-tag">{who.tag}</span>}</div>
+                                    )}
+                                    {m.poll
+                                        ? <div className="chat-bubble is-poll"><PollCard question={m.body} poll={m.poll} me={me} canClose={mine || access.isAdmin} onVote={(o, on) => vote(m, o, on)} onClose={() => { closePoll(m.id).then(load).catch(e => setError((e as Error)?.message ?? '')); }} /></div>
+                                        : <div className="chat-bubble" onDoubleClick={() => { if (me && !m.reactions.some(r => r.who === me && r.emoji === DEFAULT_REACTION)) react(m, DEFAULT_REACTION); }}>
+                                            {m.replyTo && (() => { const q = messages.find(x => x.id === m.replyTo); return <Quote who={q ? whoName(q) : null} body={q?.body ?? null} onClick={q ? () => showMessage(q.id) : undefined} />; })()}
+                                            <MessageText text={m.body} />
+                                        <span className="chat-stamp"><EditedMark at={m.editedAt} /><span className="tabular">{hm(at)}</span></span>
+                                        </div>}
+                                    <Reactions list={m.reactions} me={me} disabled={!me} onPick={e => react(m, e)} align={mine ? 'end' : 'start'} />
+                                    <div className="chat-meta">
+                                        {m.poll && <span className="tabular">{hm(at)}</span>}
+                                        <Acts text={m.body} onReply={() => startReply(m)} onEdit={mine && !m.poll && canEditAt(m.createdAt) ? () => startEdit(m) : undefined} onDelete={mine || access.isAdmin ? () => remove(m) : undefined} />
+                                    </div>
+                                </div>
+                            </div>
+                        </React.Fragment>
+                    );
+                    // eslint-disable-next-line react-hooks/exhaustive-deps
+                })), [messages, sel, me, access, staffPhotos, sending, load]);
+
     return (
         <AppFrame page="chat" title={info.name} back="#/chat" theme={theme} onToggleTheme={onToggleTheme} ownBar>
             <div className="max-w-[42rem] mx-auto pt-2 pb-6">
@@ -508,39 +544,7 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                 )}
 
                 {messages && messages.length >= limit && <div className="text-center"><button className="chat-earlier" onClick={() => { stick.current = false; setLimit(l => l + 100); }}>{t('Мурунку билдирүүлөр')}</button></div>}
-                {messages && messages.map((m, i) => {
-                    const at = new Date(m.createdAt);
-                    const prev = messages[i - 1];
-                    const newDay = !prev || new Date(prev.createdAt).toDateString() !== at.toDateString();
-                    const sameRun = !newDay && prev && prev.userId === m.userId && prev.memberId === m.memberId && at.getTime() - new Date(prev.createdAt).getTime() < 5 * 60000;
-                    const mine = !!me && m.userId === me;
-                    const who = authorOf(m);
-                    return (
-                        <React.Fragment key={m.id}>
-                            {newDay && <div className="chat-day"><span>{dayLabel(at)}</span></div>}
-                            <div id={`m-${m.id}`} data-sel={sel === m.id || undefined} onClick={() => { if (m.id > 0) setSel(s => (s === m.id ? null : m.id)); }} className={`chat-row ${m.id < 0 ? 'is-sending' : ''} ${mine ? 'is-mine' : ''} ${sameRun ? 'is-run' : ''} ${who.seal === 'admin' ? 'is-admin' : ''}`}>
-                                {!mine && <div className="w-9 flex-shrink-0">{!sameRun && (staffPhotos.get(m.userId) ? <img src={staffPhotos.get(m.userId)} alt="" className="chat-staff-face" /> : who.seal ? <Seal kind={who.seal} /> : <Avatar name={who.name} role={m.authorRole === 'leader' ? 'imam' : 'member'} photoUrl={null} size="sm" />)}</div>}
-                                <div className="chat-body">
-                                    {!sameRun && !mine && (
-                                        <div className={`chat-name ${who.seal === 'admin' ? 'is-admin' : ''}`}>{who.name}{who.tag && <span className="chat-tag">{who.tag}</span>}</div>
-                                    )}
-                                    {m.poll
-                                        ? <div className="chat-bubble is-poll"><PollCard question={m.body} poll={m.poll} me={me} canClose={mine || access.isAdmin} onVote={(o, on) => vote(m, o, on)} onClose={() => { closePoll(m.id).then(load).catch(e => setError((e as Error)?.message ?? '')); }} /></div>
-                                        : <div className="chat-bubble" onDoubleClick={() => { if (me && !m.reactions.some(r => r.who === me && r.emoji === DEFAULT_REACTION)) react(m, DEFAULT_REACTION); }}>
-                                            {m.replyTo && (() => { const q = messages.find(x => x.id === m.replyTo); return <Quote who={q ? whoName(q) : null} body={q?.body ?? null} onClick={q ? () => showMessage(q.id) : undefined} />; })()}
-                                            <MessageText text={m.body} />
-                                        <span className="chat-stamp"><EditedMark at={m.editedAt} /><span className="tabular">{hm(at)}</span></span>
-                                        </div>}
-                                    <Reactions list={m.reactions} me={me} disabled={!me} onPick={e => react(m, e)} align={mine ? 'end' : 'start'} />
-                                    <div className="chat-meta">
-                                        {m.poll && <span className="tabular">{hm(at)}</span>}
-                                        <Acts text={m.body} onReply={() => startReply(m)} onEdit={mine && !m.poll && canEditAt(m.createdAt) ? () => startEdit(m) : undefined} onDelete={mine || access.isAdmin ? () => remove(m) : undefined} />
-                                    </div>
-                                </div>
-                            </div>
-                        </React.Fragment>
-                    );
-                })}
+                {listEls}
             </div>
 
             {messages !== null && (

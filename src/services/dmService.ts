@@ -8,12 +8,26 @@ import { selectWithEdits } from './editMessage';
 import { personName } from '../utils/personName';
 
 export interface DmPerson { userId: string; name: string; houseName: string | null; role: 'member' | 'leader' | 'inspector' | 'admin2' | 'admin' }
-export interface Dm { id: number; sender: string; recipient: string; body: string; createdAt: string; readAt: string | null; editedAt: string | null; replyTo: number | null }
+export interface Dm { id: number; sender: string; recipient: string; body: string; createdAt: string; readAt: string | null; editedAt: string | null; replyTo: number | null; /** One emoji per person (supabase/dm-reactions-2026-12.sql). */ reactions: Array<{ who: string; emoji: string }> }
 
-type DmRow = { id: number; sender: string; recipient: string; body: string; created_at: string; read_at: string | null; edited_at?: string | null; reply_to?: number | null };
+type DmRow = { id: number; sender: string; recipient: string; body: string; created_at: string; read_at: string | null; edited_at?: string | null; reply_to?: number | null; reacts?: Record<string, string> | null };
 const toDm = (r: DmRow): Dm =>
-    ({ id: r.id, sender: r.sender, recipient: r.recipient, body: r.body, createdAt: r.created_at, readAt: r.read_at, editedAt: r.edited_at ?? null, replyTo: r.reply_to ?? null });
-const DM_COLS = (edits: boolean) => `id, sender, recipient, body, created_at, read_at${edits ? ', edited_at, reply_to' : ''}`;
+    ({ id: r.id, sender: r.sender, recipient: r.recipient, body: r.body, createdAt: r.created_at, readAt: r.read_at, editedAt: r.edited_at ?? null, replyTo: r.reply_to ?? null, reactions: Object.entries(r.reacts ?? {}).map(([who, emoji]) => ({ who, emoji: String(emoji) })) });
+let hasReacts: boolean | null = null;
+const DM_COLS = (edits: boolean) => `id, sender, recipient, body, created_at, read_at${edits ? ', edited_at, reply_to' : ''}${hasReacts !== false ? ', reacts' : ''}`;
+/** Reads once with the reactions column and, where the SQL has not run, without it. */
+const withReacts = async <T extends { error: { code?: string; message?: string } | null }>(run: () => PromiseLike<T>): Promise<T> => {
+    const res = await run();
+    if (res.error && hasReacts !== false && (res.error.code === '42703' || /reacts/i.test(res.error.message ?? ''))) { hasReacts = false; return run(); }
+    if (!res.error && hasReacts === null) hasReacts = true;
+    return res;
+};
+/** Whether reactions can be set here (the SQL has run). */
+export const dmReactsReady = () => hasReacts === true;
+export const reactDm = async (id: number, emoji: string | null) => {
+    const { error } = await supabase.rpc('react_dm', { m: id, e: emoji });
+    if (error) throw error;
+};
 
 /** Whom this account may write to (null: not set up yet). */
 export const fetchDmPeople = async (): Promise<DmPerson[] | null> => {
@@ -27,16 +41,16 @@ export const fetchDmPeople = async (): Promise<DmPerson[] | null> => {
 
 /** The latest messages of every conversation of this account, newest first. */
 export const fetchDms = async (limit = 300): Promise<Dm[] | null> => {
-    const { data, error } = await selectWithEdits(e => supabase.from('direct_messages').select(DM_COLS(e)).order('created_at', { ascending: false }).limit(limit));
+    const { data, error } = await withReacts(() => selectWithEdits(e => supabase.from('direct_messages').select(DM_COLS(e)).order('created_at', { ascending: false }).limit(limit)));
     if (error) { if (isMissingSchema(error)) return null; throw error; }
     return ((data ?? []) as unknown as DmRow[]).map(toDm);
 };
 
 /** One conversation, oldest first. */
 export const fetchThread = async (me: string, peer: string, limit = 100): Promise<Dm[] | null> => {
-    const { data, error } = await selectWithEdits(e => supabase.from('direct_messages').select(DM_COLS(e))
+    const { data, error } = await withReacts(() => selectWithEdits(e => supabase.from('direct_messages').select(DM_COLS(e))
         .or(`and(sender.eq.${me},recipient.eq.${peer}),and(sender.eq.${peer},recipient.eq.${me})`)
-        .order('created_at', { ascending: false }).limit(limit));
+        .order('created_at', { ascending: false }).limit(limit)));
     if (error) { if (isMissingSchema(error)) return null; throw error; }
     return ((data ?? []) as unknown as DmRow[]).map(toDm).reverse();
 };

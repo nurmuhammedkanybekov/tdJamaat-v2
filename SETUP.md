@@ -198,6 +198,8 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     people to write to (named after the captain).
 38. `supabase/house-polls-2026-12.sql` — polls in each house's own chat, as
     in the jamaat chats (text only). Safe to re-run.
+39. `supabase/dm-reactions-2026-12.sql` — reactions (one emoji each) in
+    private messages, kept in the message itself. Safe to re-run.
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,

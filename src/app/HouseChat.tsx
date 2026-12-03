@@ -138,14 +138,23 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
             finally { setSending(false); }
             return;
         }
-        setSending(true); setError('');
-        try { await sendMessage(self.houseId, asAdmin ? null : self.memberId, clean, replying?.id ?? null); setText(''); setReplying(null); stick.current = true; load(); input.current?.focus(); }
-        catch (e) { const msg = (e as Error)?.message ?? ''; setError(asAdmin && /row-level security|violates|null value/i.test(msg) ? t('«Админ» катары жазуу үчүн supabase/admin-chat-2026-11.sql файлын иштетүү керек.') : msg || t('Жөнөтүлгөн жок')); }
-        finally { setSending(false); }
+        // On screen at once; the database a moment later (the reload puts the real one in its place).
+        setError('');
+        const reply = replying?.id ?? null;
+        const temp: ChatMessage = { id: -Date.now(), houseId: self.houseId, memberId: asAdmin ? null : self.memberId, body: clean, createdAt: new Date().toISOString(), editedAt: null, replyTo: reply, authorRole: asAdmin ? 'admin' : null, reactions: [], poll: null };
+        setMessages(cur => [...(cur ?? []), temp]);
+        setText(''); setReplying(null); stick.current = true; input.current?.focus();
+        pending.current++;
+        try { await sendMessage(self.houseId, asAdmin ? null : self.memberId, clean, reply); }
+        catch (e) {
+            setMessages(cur => cur?.filter(x => x.id !== temp.id)); setText(clean);
+            const msg = (e as Error)?.message ?? ''; setError(asAdmin && /row-level security|violates|null value/i.test(msg) ? t('«Админ» катары жазуу үчүн supabase/admin-chat-2026-11.sql файлын иштетүү керек.') : msg || t('Жөнөтүлгөн жок'));
+        }
+        finally { pending.current--; if (!pending.current) load(); }
     };
     // One reaction per person: at once on screen, the database a moment later.
     const react = async (m: ChatMessage, emoji: string | null) => {
-        if (asAdmin) return;
+        if (asAdmin || m.id < 0) return;
         setMessages(cur => cur?.map(x => (x.id === m.id ? { ...x, reactions: [...x.reactions.filter(r => r.who !== self.memberId), ...(emoji ? [{ who: self.memberId, emoji }] : [])] } : x)));
         pending.current++;
         try { await reactHouse(m.id, self.memberId, emoji); } catch { /* the reload below shows what is stored */ }
@@ -185,33 +194,8 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
         el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
     }, [text]);
 
-    return (
-        <AppFrame page="house" title={self.memberId ? t('Үйдүн чаты') : self.houseName} back={back} theme={theme} onToggleTheme={onToggleTheme} ownBar>
-            <div ref={list} className="max-w-[42rem] mx-auto pt-2 pb-6">
-                <header className="text-center pt-2 pb-1">
-                    <Mark size={30} className="mx-auto" style={{ color: 'var(--gold)' }} />
-                    <div className="eyebrow mt-2" style={{ color: 'var(--gold)' }}>{t('Үйдүн чаты')}</div>
-                    <h1 className="font-display text-[1.65rem] sm:text-[2rem] leading-tight mt-0.5" style={{ color: 'var(--text-primary)' }}>{self.houseName}</h1>
-                    <p className="text-[0.8rem] mt-1" style={{ color: 'var(--text-muted)' }}>{asAdmin ? t('Бул жерде «Админ» болуп жазасыз. Билдирүүлөрдү өчүрө аласыз.') : t('Үйдүн адамдары, капитан жана админ гана көрөт.')}</p>
-                    <div className="mt-2"><NotifyToggle /></div>
-                </header>
-                <GoalBanner houseId={self.houseId} week={week} canEdit={canModerate} />
-
-                {messages === undefined && <Waiting />}
-                {messages === null && (
-                    <p className="mt-8 px-4 py-3 text-[0.9rem]" style={{ borderLeft: '2px solid var(--gold)', color: 'var(--text-secondary)' }}>{t('Үйдүн чаты азырынча ачыла элек. Админ supabase/house-chat-2026-11.sql файлын иштетиши керек.')}</p>
-                )}
-                {messages && messages.length === 0 && (
-                    <div className="text-center pt-10">
-                        <p className="font-display text-[1.4rem]" style={{ color: 'var(--text-primary)' }}>{t('Биринчи билдирүү сизден болсун')}</p>
-                        <div className="flex flex-wrap justify-center gap-2 mt-5">
-                            {STARTERS.map((s, i) => <button key={i} onClick={() => send(s())} className="px-3 py-2 text-[0.88rem] transition-colors hover:text-[var(--gold)]" style={{ border: '1px solid var(--border-strong)', color: 'var(--text-secondary)' }}>{s()}</button>)}
-                        </div>
-                    </div>
-                )}
-
-                {messages && messages.length >= limit && <div className="text-center"><button className="chat-earlier" onClick={() => { stick.current = false; setLimit(l => l + 100); }}>{t('Мурунку билдирүүлөр')}</button></div>}
-                {messages && messages.map((m, i) => {
+    // The messages are drawn again only when they (or the selection) change, not on each letter typed.
+    const listEls = useMemo(() => (messages && messages.map((m, i) => {
                     const at = new Date(m.createdAt);
                     const prev = messages[i - 1];
                     const newDay = !prev || new Date(prev.createdAt).toDateString() !== at.toDateString();
@@ -247,7 +231,36 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
                             </div>
                         </React.Fragment>
                     );
-                })}
+                    // eslint-disable-next-line react-hooks/exhaustive-deps
+                })), [messages, sel, people, asAdmin, self, canModerate, load]);
+
+    return (
+        <AppFrame page="house" title={self.memberId ? t('Үйдүн чаты') : self.houseName} back={back} theme={theme} onToggleTheme={onToggleTheme} ownBar>
+            <div ref={list} className="max-w-[42rem] mx-auto pt-2 pb-6">
+                <header className="text-center pt-2 pb-1">
+                    <Mark size={30} className="mx-auto" style={{ color: 'var(--gold)' }} />
+                    <div className="eyebrow mt-2" style={{ color: 'var(--gold)' }}>{t('Үйдүн чаты')}</div>
+                    <h1 className="font-display text-[1.65rem] sm:text-[2rem] leading-tight mt-0.5" style={{ color: 'var(--text-primary)' }}>{self.houseName}</h1>
+                    <p className="text-[0.8rem] mt-1" style={{ color: 'var(--text-muted)' }}>{asAdmin ? t('Бул жерде «Админ» болуп жазасыз. Билдирүүлөрдү өчүрө аласыз.') : t('Үйдүн адамдары, капитан жана админ гана көрөт.')}</p>
+                    <div className="mt-2"><NotifyToggle /></div>
+                </header>
+                <GoalBanner houseId={self.houseId} week={week} canEdit={canModerate} />
+
+                {messages === undefined && <Waiting />}
+                {messages === null && (
+                    <p className="mt-8 px-4 py-3 text-[0.9rem]" style={{ borderLeft: '2px solid var(--gold)', color: 'var(--text-secondary)' }}>{t('Үйдүн чаты азырынча ачыла элек. Админ supabase/house-chat-2026-11.sql файлын иштетиши керек.')}</p>
+                )}
+                {messages && messages.length === 0 && (
+                    <div className="text-center pt-10">
+                        <p className="font-display text-[1.4rem]" style={{ color: 'var(--text-primary)' }}>{t('Биринчи билдирүү сизден болсун')}</p>
+                        <div className="flex flex-wrap justify-center gap-2 mt-5">
+                            {STARTERS.map((s, i) => <button key={i} onClick={() => send(s())} className="px-3 py-2 text-[0.88rem] transition-colors hover:text-[var(--gold)]" style={{ border: '1px solid var(--border-strong)', color: 'var(--text-secondary)' }}>{s()}</button>)}
+                        </div>
+                    </div>
+                )}
+
+                {messages && messages.length >= limit && <div className="text-center"><button className="chat-earlier" onClick={() => { stick.current = false; setLimit(l => l + 100); }}>{t('Мурунку билдирүүлөр')}</button></div>}
+                {listEls}
             </div>
 
             {/* Writing, at the bottom within thumb reach. */}
