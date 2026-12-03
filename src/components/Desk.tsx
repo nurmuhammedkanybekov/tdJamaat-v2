@@ -128,8 +128,8 @@ const ReminderButton: React.FC<{ weekNumber: number; houses: string[] }> = ({ we
         } catch { window.prompt(t('Көчүрүп алыңыз:'), text); }
     };
     return (
-        <button onClick={send} className="btn btn-ghost" aria-label={copied ? t('Көчүрүлдү') : t('Эскертүү жөнөтүү')} title={t('Эскертүү жөнөтүү')}>
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5" />}
+        <button onClick={send} className="desk-edit" aria-label={copied ? t('Көчүрүлдү') : t('Эскертүү жөнөтүү')} title={t('Эскертүү жөнөтүү')}>
+            {copied ? <Check className="w-4 h-4" /> : <Send className="w-4 h-4" />}
             <span>{copied ? t('Көчүрүлдү') : t('Эскертүү')}</span>
         </button>
     );
@@ -162,13 +162,7 @@ export const AdminDeskPanel: React.FC<{
     const share = desk.total ? desk.entered / desk.total : 0;
     return (
         <section className="desk-line animate-view-in" aria-label={t('Админ')}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Админ · {0}-апта', desk.weekNumber)}</div>
-                <div className="flex items-center gap-2">
-                    {waiting && <ReminderButton weekNumber={desk.weekNumber} houses={desk.waiting.map(h => h.name)} />}
-                    <button onClick={onAdmin} className={`btn ${allIn ? 'btn-primary' : 'btn-ghost'}`}><Settings className="w-3.5 h-3.5" />{t('Админ панели')}</button>
-                </div>
-            </div>
+            <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Админ · {0}-апта', desk.weekNumber)}</div>
             <h2 className="font-display text-[1.7rem] sm:text-[2.1rem] leading-tight mt-3" style={{ color: 'var(--text-primary)' }}>
                 {desk.locked
                     ? <span className="inline-flex items-center gap-2"><Lock className="w-5 h-5" style={{ color: 'var(--gold)' }} />{t('Апта бекитилген')}</span>
@@ -208,6 +202,11 @@ export const AdminDeskPanel: React.FC<{
                         );
                     })}
                 </ol>
+            </div>
+            {/* The desk's two doors, as engraved text under the line (no pills). */}
+            <div className="desk-acts">
+                {waiting && <ReminderButton weekNumber={desk.weekNumber} houses={desk.waiting.map(h => h.name)} />}
+                <button onClick={onAdmin} className="desk-edit"><Settings className="w-4 h-4" />{t('Админ панели')}</button>
             </div>
         </section>
     );
