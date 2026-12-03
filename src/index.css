@@ -4539,3 +4539,17 @@ img, svg { -webkit-user-drag: none; }
 .js-share-legend i { border-radius: 0; transform: rotate(45deg) scale(.8); }
 .js-race-track, .js-race-track > span { border-radius: 0 !important; }
 .lang-menu::before { left: auto; right: 1.35rem; margin-left: 0; }
+
+/* The dial's night: Tahajjud on an inner track, set with stars */
+.dd-night-line { fill: none; stroke: var(--gold); stroke-width: .45; opacity: .55; }
+.dd-star { fill: var(--gold); opacity: .55; }
+.dd-star.is-first { opacity: .95; }
+.dd-night-name { font-family: var(--font-display); font-size: 3.4px; letter-spacing: .22em; text-transform: uppercase; fill: var(--gold); opacity: .8; }
+.dd-midnight { fill: var(--page-plane); stroke: var(--gold-dim); stroke-width: .45; }
+.dd-night.is-running .dd-night-line { stroke-width: .9; opacity: .95; filter: drop-shadow(0 0 2px color-mix(in oklab, var(--gold) 70%, transparent)); }
+.dd-night.is-running .dd-star { opacity: .9; animation: dd-twinkle 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes dd-twinkle { 0%, 100% { opacity: .35; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .dd-night.is-running .dd-star { animation: none; } }
+.dd-rise circle { fill: var(--page-plane); stroke: var(--gold); stroke-width: .6; }
+.dd-rise line { stroke: var(--gold); stroke-width: .5; stroke-linecap: round; }
+.dd-rise.is-past circle { fill: var(--gold); }

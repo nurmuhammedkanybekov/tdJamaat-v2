@@ -145,7 +145,7 @@ const Jamaat: React.FC = () => {
 /** The whole day as a ring: midnight below, noon above, the sky's colours
  *  around it (night, dawn, day, dusk), each prayer a diamond at its hour,
  *  the running prayer's time in gold, and the sun or the moon where we are. */
-const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; nextAt: Date }> = ({ times, now, span, focus, nextAt }) => {
+const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; nextAt: Date; night: { from: Date; to: Date; midnight: Date; running: boolean } }> = ({ times, now, span, focus, nextAt, night }) => {
     const R = 94;
     const mins = (d: Date) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
     const ang = (d: Date) => ((mins(d) / 1440) * 360 + 180) % 360;
@@ -163,12 +163,31 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
         [times.isha, times.fajr, 'is-night'], [times.fajr, times.sunrise, 'is-twilight'], [times.sunrise, times.maghrib, 'is-day'], [times.maghrib, times.isha, 'is-twilight']
     ];
     const rays = Array.from({ length: 8 }, (_, i) => i * 45);
+    // Tahajjud on an inner track: the last third of the night as a fine line
+    // set with small stars, its name written along it, glowing while it runs.
+    const RN = 86;
+    const n0 = ang(night.from); let n1 = ang(night.to); if (n1 <= n0) n1 += 360;
+    const nStars = Math.max(2, Math.round((n1 - n0) / 7)) + 1;
+    const stars = Array.from({ length: nStars }, (_, i) => n0 + ((n1 - n0) * i) / (nStars - 1));
+    const star = (a: number, r: number, s: number) => { const [x, y] = pt(a, r); return `M${x},${y - s} L${x + s * .28},${y - s * .28} L${x + s},${y} L${x + s * .28},${y + s * .28} L${x},${y + s} L${x - s * .28},${y + s * .28} L${x - s},${y} L${x - s * .28},${y - s * .28} Z`; };
+    const [mx, my] = pt(ang(night.midnight), RN);
+    // The name along the arc, upright: in the lower half the path runs backwards.
+    const mid = ((n0 + n1) / 2) % 360, low = mid > 90 && mid < 270, rt = RN - 4.2;
+    const [tx0, ty0] = pt(low ? n1 : n0, low ? rt + 2.4 : rt), [tx1, ty1] = pt(low ? n0 : n1, low ? rt + 2.4 : rt);
+    const namePath = `M${tx0.toFixed(2)},${ty0.toFixed(2)} A${low ? rt + 2.4 : rt},${low ? rt + 2.4 : rt} 0 ${n1 - n0 > 180 ? 1 : 0} ${low ? 0 : 1} ${tx1.toFixed(2)},${ty1.toFixed(2)}`;
     return (
         <svg viewBox="0 0 200 200" className="dial-ring day-dial" aria-hidden="true">
             <circle cx="100" cy="100" r={R + 5.5} className="dd-frame" />
             {bands.map(([f, to, c], i) => <path key={i} d={arc(f, to)} className={`dd-band ${c}`} />)}
             {Array.from({ length: 24 }, (_, h) => h % 6 === 0 ? null : <line key={h} x1="100" x2="100" y1={100 - R - 5.5} y2={100 - R - 3.6} transform={`rotate(${h * 15 + 180} 100 100)`} className="dd-tick" />)}
-            {[['12', 0], ['18', 90], ['24', 180], ['6', 270]].map(([l, a]) => { const [x, y] = pt(a as number, 84); return <text key={l} x={x} y={y + 1.9} className="dd-hour">{l}</text>; })}
+            {[['12', 0], ['18', 90], ['24', 180], ['6', 270]].map(([l, a]) => { const [x, y] = pt(a as number, 77); return <text key={l} x={x} y={y + 1.9} className="dd-hour">{l}</text>; })}
+            <g className={`dd-night ${night.running ? 'is-running' : ''}`}>
+                <path id="dd-night-arc" d={arc(night.from, night.to, RN)} className="dd-night-line" />
+                <path id="dd-night-text" d={namePath} fill="none" stroke="none" />
+                {stars.map((a, i) => <path key={i} d={star(a, RN, i === 0 ? 2.1 : 1.1)} className={`dd-star ${i === 0 ? 'is-first' : ''}`} style={{ animationDelay: `${i * 0.35}s` }} />)}
+                {n1 - n0 > 24 && <text className="dd-night-name"><textPath href="#dd-night-text" startOffset="50%" textAnchor="middle">{t('тахажжуд')}</textPath></text>}
+                <g transform={`rotate(45 ${mx} ${my})`}><rect x={mx - 1.3} y={my - 1.3} width="2.6" height="2.6" className="dd-midnight" /></g>
+            </g>
             {/* The running prayer's time: the part already passed drawn bold up to
                 the sun or moon, the part still to come as a thin line to the
                 next diamond; a small tick marks where it ends. */}
@@ -177,6 +196,8 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
             {!span && <path d={arc(now, nextAt, R)} className="dd-wait" />}
             {PRAYER_ORDER.map(k => {
                 const [x, y] = pt(ang(times[k])); const big = k === focus; const s2 = big ? 4.2 : 2.5;
+                // Sunrise is not a prayer: a small sun, not a diamond.
+                if (k === 'sunrise' && !big) return <g key={k} className={`dd-rise ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`}><circle cx={x} cy={y} r="1.9" />{[0, 60, 120, 180, 240, 300].map(r => <line key={r} x1={x} y1={y - 2.9} x2={x} y2={y - 3.9} transform={`rotate(${r} ${x} ${y})`} />)}</g>;
                 return (
                     <g key={k} transform={`rotate(45 ${x} ${y})`} className={`dd-gem ${big ? 'is-focus' : ''} ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`}>
                         {big && <rect x={x - s2 - 2.2} y={y - s2 - 2.2} width={(s2 + 2.2) * 2} height={(s2 + 2.2) * 2} className="dd-gem-ring" />}
@@ -326,7 +347,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
             <div className="dial mt-5" role="timer">
                 <span className="dial-medallion" aria-hidden="true"><Medallion size={430} className="spin-slow" /></span>
                 <span className="hero-glow" aria-hidden="true" />
-                <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} nextAt={next.at} />
+                <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} nextAt={next.at} night={tahajjud} />
                 <div className="dial-in">
                     {/* One thing, said plainly: the prayer whose time it is (or
                         the next one), its time, and the minutes left only
