@@ -4737,3 +4737,24 @@ img, svg { -webkit-user-drag: none; }
 @media (max-width: 639px) { .sun-rays { width: 150px; height: 150px; margin: -75px 0 0 -75px; } }
 /* The admin desk's actions: two engraved text doors under the houses' line. */
 .desk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 2rem; margin-top: 1.5rem; }
+
+/* ================================================================ the day's sky, engraved
+   The sun carries a hairline ring and eight diamond rays (as on a шырдак),
+   turning once in four minutes; small four-pointed glints catch the light
+   across the sky; a warm haze lies along the sun's path. */
+.sun-crown { position: absolute; left: 50%; top: 50%; width: 100px; height: 100px; margin: -50px 0 0 -50px; color: var(--gold); pointer-events: none; animation: rays-turn 240s linear infinite; opacity: .75; }
+:root:not(.dark) .sun-crown { color: #c9963a; opacity: .55; }
+@media (max-width: 639px) { .sun-crown { width: 80px; height: 80px; margin: -40px 0 0 -40px; } }
+.glint { position: absolute; width: calc(14px * var(--s, 1)); height: calc(14px * var(--s, 1)); opacity: 0; animation: glint var(--d, 6s) ease-in-out var(--delay, 0s) infinite; }
+.glint::before, .glint::after { content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: 1px; margin: -.5px 0 0 -50%; border-radius: 1px;
+    background: linear-gradient(90deg, transparent, #fff1c4 45%, #fff8e2 50%, #fff1c4 55%, transparent); }
+.glint::after { transform: rotate(90deg); }
+.dark .glint::before, .dark .glint::after { background: linear-gradient(90deg, transparent, var(--gold) 42%, #f6e3a8 50%, var(--gold) 58%, transparent); }
+:root:not(.dark) .glint::before, :root:not(.dark) .glint::after { background: linear-gradient(90deg, transparent, #d9a948 42%, #fff4cf 50%, #d9a948 58%, transparent); }
+@keyframes glint { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 45% { opacity: .95; transform: scale(1) rotate(45deg); } 60% { opacity: .5; transform: scale(.8) rotate(60deg); } }
+.day-haze { position: absolute; left: -10%; right: -10%; top: 6%; height: 46%; border-radius: 50%; filter: blur(30px);
+    background: radial-gradient(60% 50% at 70% 40%, rgba(217, 173, 82, .16), transparent 70%), radial-gradient(45% 45% at 25% 55%, rgba(217, 173, 82, .07), transparent 70%); }
+:root:not(.dark) .day-haze { opacity: .6; }
+.dark .dayfield i { opacity: 0; animation-name: mote-rise-dark; }
+@keyframes mote-rise-dark { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 25% { opacity: .9; } 75% { opacity: .65; } 100% { opacity: 0; transform: translate3d(14px, -80px, 0); } }
+@media (prefers-reduced-motion: reduce) { .sun-crown, .glint { animation: none; } .glint { opacity: .55; transform: rotate(45deg); } }
