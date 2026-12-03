@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowLeft, BookOpen, Check, CircleDot, Eye, EyeOff, Loader2, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
-import { fetchHouses } from '../services/dataService';
 import { resendConfirmation, sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
-import type { House } from '../types';
 import type { Theme } from '../theme';
 import { Corners, Crown, Horn, Mark, Medallion, Tunduk } from './Ornament';
 import { signInWithGoogle } from '../services/memberService';
@@ -14,9 +12,9 @@ import { Arch } from './Arch';
 import { t } from '../i18n';
 import { LangSwitch } from './LangSwitch';
 
-// The site is private: nothing is shown until a captain or the admin logs in.
-// The database enforces it too (supabase/private-site-2026-11.sql) — before
-// logging in, only the house names can be read, for the picker below.
+// The site is private, and so is this page: it says nothing about the
+// jamaat, its houses or who keeps it. Anyone can make a personal account; a
+// jamaat account is signed in with the login (or email) given to its owner.
 type Mode = 'member' | 'staff';
 const MODE_KEY = 'tdjamaat-login-mode';
 const LAST_LOGIN = 'tdjamaat-login-name';
@@ -45,7 +43,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         return 'member';
     });
     const sky = skyAt(loadCity(), new Date());
-    const [houses, setHouses] = useState<House[]>([]);
     const [login, setLogin] = useState(readLastLogin);
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -57,14 +54,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const [email, setEmail] = useState(() => { const l = readLastLogin(); return l.includes('@') ? l : ''; });
     const [notice, setNotice] = useState('');
 
-    useEffect(() => {
-        fetchHouses().then(list => {
-            setHouses(list);
-        }).catch(() => {
-            // Non-fatal: the house list stays empty, the admin tab still works.
-        });
-    }, []);
-
     const switchMode = (next: Mode) => { setMode(next); setError(''); setNotice(''); try { localStorage.setItem(MODE_KEY, next); } catch { /* not critical */ } };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -75,7 +64,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         if (!password) { setError(t('Сыр сөздү жазыңыз')); return; }
         setLoading(true);
         try {
-            await signInStaff(login, password, houses);
+            await signInStaff(login, password, []);
             try { localStorage.setItem(LAST_LOGIN, login.trim()); } catch { /* not critical */ }
             // The auth listener in the app shell takes it from here.
         } catch (err) {
@@ -112,7 +101,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         if (step === 'in' && addr && !addr.includes('@')) {
             if (!password) { setError(t('Сыр сөздү жазыңыз')); return; }
             setLoading(true);
-            try { await signInStaff(addr, password, houses); try { localStorage.setItem(LAST_LOGIN, addr); localStorage.setItem(MODE_KEY, 'staff'); } catch { /* not critical */ } }
+            try { await signInStaff(addr, password, []); try { localStorage.setItem(LAST_LOGIN, addr); localStorage.setItem(MODE_KEY, 'staff'); } catch { /* not critical */ } }
             catch (err) { setError(/invalid login credentials/i.test(err instanceof Error ? err.message : '') ? t('Email, логин же сыр сөз туура эмес') : failText(err)); setLoading(false); }
             return;
         }
@@ -155,11 +144,11 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const iconBtn = 'w-10 h-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]';
 
     return (
-        <main className="hero login-sky min-h-[100dvh] flex flex-col page-gutter overflow-hidden" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
+        <main className="hero login-sky min-h-[100dvh] flex flex-col page-gutter overflow-hidden" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
             {/* The same sky as the day page: tinted by the hour, stars at night. */}
             <SkyLayer phase={sky.phase} progress={sky.progress} />
             <StarField count={120} />
-            <div className="flex items-center h-14 gap-1" style={{ color: 'var(--text-secondary)' }}>
+            <div className="flex items-center h-12 sm:h-14 gap-1" style={{ color: 'var(--text-secondary)' }}>
                 <a href="#/today" className="flex-1 inline-flex items-center gap-2 text-[0.7rem] tracking-[0.2em] uppercase transition-colors hover:text-[var(--gold)]">
                     <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />{t('Менин күнүм')}
                 </a>
@@ -173,20 +162,18 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                 <div className="w-full max-w-[25rem] flex-1 sm:flex-none flex flex-col animate-fade-up">
                     <div className="relative flex flex-col items-center text-center">
                         {/* A large ornament turning very slowly behind the mark, and a soft light. */}
-                        <span aria-hidden="true" className="absolute left-1/2 top-[4.6rem] -translate-x-1/2 -translate-y-1/2 -z-10 pointer-events-none">
-                            <Medallion size={460} className="spin-slow" style={{ color: 'var(--gold)', opacity: 0.13 }} />
+                        <span aria-hidden="true" className="absolute left-1/2 top-[3.6rem] -translate-x-1/2 -translate-y-1/2 -z-10 pointer-events-none">
+                            <Medallion size={400} className="spin-slow" style={{ color: 'var(--gold)', opacity: 0.13 }} />
                         </span>
-                        <span className="hero-glow" aria-hidden="true" style={{ top: '4.6rem', width: '26rem' }} />
-                        <Mark size={76} className="pop-in" style={{ color: 'var(--gold)' }} />
-                        <div className="font-display text-[3rem] sm:text-[3.4rem] leading-none mt-4 gold-sheen">tdJamaat</div>
-                        <Crown className="draw-in w-[min(13rem,60%)] h-auto mt-4" style={{ color: 'var(--gold)' }} />
-                        <p className="eyebrow mt-4 inline-flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
-                            {t('Жамааттын апталык жыйынтыктары')}
-                        </p>
+                        <span className="hero-glow" aria-hidden="true" style={{ top: '3.6rem', width: '26rem' }} />
+                        <Mark size={50} className="pop-in" style={{ color: 'var(--gold)' }} />
+                        <div className="font-display text-[2.3rem] sm:text-[3.2rem] leading-none mt-2 sm:mt-3 gold-sheen">tdJamaat</div>
+                        <Crown className="draw-in w-[min(10rem,50%)] h-auto mt-3 max-sm:hidden" style={{ color: 'var(--gold)' }} />
+                        <p className="lg-tag eyebrow">{t('Күн сайын жакыныраак')}</p>
                     </div>
 
-                    {/* One card, two doors: the personal one (anyone) and the jamaat's (captains, icl, admin). */}
-                    <section className="relative mt-auto sm:mt-8 mb-0 card card-pad pb-10! login-card lg-card" style={{ boxShadow: 'var(--shadow-lift)' }}>
+                    {/* One card, two doors: the personal one (anyone) and the jamaat's (its own logins). */}
+                    <section className="relative mt-5 sm:mt-8 mb-0 card card-pad login-card lg-card" style={{ boxShadow: 'var(--shadow-lift)' }}>
                         <Corners inset={6} size={22} />
                         {/* An embroidered hem, a medallion watermark and a light that crosses once. */}
                         <span className="lg-hem" aria-hidden="true"><HornBand /></span>
@@ -201,7 +188,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                             <i aria-hidden="true" />
                             <button type="button" role="tab" aria-selected={mode === 'staff'} data-on={mode === 'staff' || undefined} onClick={() => switchMode('staff')}>
                                 <span className="lg-crest"><Mark size={34} /></span>
-                                <b className="font-display">{t('Жамаат')}</b><small>{t('капитан · icl · админ')}</small>
+                                <b className="font-display">{t('Жамаат')}</b><small>{t('жамааттын аккаунту')}</small>
                                 <span className="lg-horn"><Horn size={30} strokeWidth={3.4} /></span>
                             </button>
                         </div>
@@ -240,20 +227,14 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                         <button type="button" onClick={() => { setStep('forgot'); setError(''); setNotice(''); setFollow(''); }}>{t('Сыр сөздү унуттуңузбу?')}</button>
                                     </> : <button type="button" onClick={() => { setStep('in'); setError(''); setNotice(''); setFollow(''); }}>{t('Аккаунтум бар: кирүү')}</button>}
                                 </div>
-                                <p className="lg-note">{t('Зикир, тасбихат, Куран жана календарыңыз аккаунтуңузда сакталат. Жамааттын мүчөсү болсоңуз, капитаныңыз email дарегиңизди жазып коёт, анан үйүңүз да ушул жерде ачылат.')}</p>
+                                <p className="lg-note">{t('Зикир, Куран жана календарыңыз аккаунтта сакталып, ар бир түзмөктө бирдей болот.')}</p>
                             </form>
                         ) : (
                             <form onSubmit={handleSubmit} noValidate className="lg-form">
                                 <label className="lg-field">
                                     <span>{t('Email же логин')}</span>
-                                    <input type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} list="login-names"
-                                        value={login} onChange={e => { setLogin(e.target.value); setError(''); }} placeholder={t('мис. siz@gmail.com же mester')} />
-                                    <datalist id="login-names">
-                                        {houses.map(h => <option key={h.id} value={h.slug}>{h.name}</option>)}
-                                        <option value="icl">icl</option>
-                                        <option value="admin">{t('Админ')}</option>
-                                        <option value="baike">{t('Байке')}</option>
-                                    </datalist>
+                                    <input type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false}
+                                        value={login} onChange={e => { setLogin(e.target.value); setError(''); }} placeholder="siz@gmail.com" />
                                 </label>
                                 <label className="lg-field">
                                     <span>{t('Сыр сөз')}</span>
@@ -268,15 +249,14 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                     {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                                     {loading ? t('Кирүүдө…') : t('Кирүү')}
                                 </button>
-                                <p className="lg-note">{t('Логин: үйүңүздүн аты (мис. mester), icl, admin же baike. Өз email\'иңизди байлаган болсоңуз, ошол email же ошол эле логин менен киресиз.')}</p>
+                                <p className="lg-note">{t('Сизге берилген логин же email жана сыр сөз менен кириңиз.')}</p>
                             </form>
                         )}
                     </section>
 
                     {/* The everyday pages need no account. */}
-                    <nav className="login-open-band mt-auto sm:mt-6 pt-5 text-center" aria-label={t('Баарына ачык')}>
-                        <div className="eyebrow">{t('Баарына ачык')}</div>
-                        <p className="login-open-say">{t('Бул бөлүмдөр кирбей эле ачылат')}</p>
+                    <nav className="login-open-band mt-auto pt-5 text-center" aria-label={t('Баарына ачык')}>
+                        <div className="open-head"><i aria-hidden="true" /><span>{t('Кирбей эле ачылат')}</span><i aria-hidden="true" /></div>
                         {/* Four doors, as at the end of My Day: each an engraved arch with
                             its medallion and a line that is true right now. */}
                         <div className="dg-row login-gates">

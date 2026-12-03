@@ -4922,3 +4922,57 @@ img, svg { -webkit-user-drag: none; }
 .js-race-note>span{white-space:nowrap}
 .js-race-note>span+span::before{content:'·';margin-right:.5rem;color:var(--gold)}
 .desk-edit:disabled { opacity: .4; cursor: default; }
+
+/* ── Login on one screen (2026-12) ─────────────────────────────────────── */
+.lg-tag { margin-top: .7rem; color: var(--text-muted); letter-spacing: .32em; }
+.lg-card { margin-top: 1.25rem; padding-top: 2.2rem !important; padding-bottom: 1.6rem !important; }
+.lg-card .lg-doors { margin-bottom: 1.1rem; }
+.lg-form { gap: .8rem; }
+@media (max-width: 639px) {
+  .lg-crest { display: none; }
+  .lg-doors > button { padding-bottom: .85rem; }
+  .lg-doors > button b { font-size: 1.5rem; }
+  .lg-note { padding-top: 0; }
+}
+
+/* ── Open doors, quieter (login and the end of My Day) ─────────────────────
+   No arches: a hairline row, each door a small engraved diamond with its
+   name and what is there now; thin gold seams between them. */
+.open-head { display: flex; align-items: center; justify-content: center; gap: .7rem; font-size: .64rem; letter-spacing: .26em; text-transform: uppercase; color: var(--text-muted); }
+.open-head i { display: block; width: 2.6rem; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); }
+.open-head i:last-child { background: linear-gradient(270deg, transparent, var(--gold-dim)); }
+.dg-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: .9rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.dg-row .dg-arch { display: none; }
+.dg-row .dg-gate { max-width: none; padding: 1rem .25rem .9rem; }
+.dg-row .dg-gate::before { top: -4px; width: 6px; height: 6px; margin-left: -3px; background: var(--page-plane); border: 1px solid var(--gold-dim); transition: background .2s, border-color .2s; }
+.dg-row .dg-gate:hover::before, .dg-row .dg-gate:focus-visible::before { background: var(--gold); border-color: var(--gold); }
+.dg-row .dg-gate + .dg-gate::after { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: linear-gradient(180deg, transparent, var(--gold-dim), transparent); }
+.dg-row .dg-med { width: 2.1rem; height: 2.1rem; }
+.dg-row .dg-med::before { transform: rotate(45deg) scale(.78); }
+.dg-row .dg-name { margin-top: .55rem; font-size: clamp(.98rem, 3.6vw, 1.15rem); }
+.dg-row .dg-gate small { margin-top: .15rem; font-size: .7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.dg-row .dg-gate:active { transform: scale(.97); }
+@media (max-width: 639px) {
+  .lg-horn { display: none; }
+  .lg-card { margin-top: 1rem; padding-top: 1.9rem !important; padding-bottom: 1.3rem !important; }
+  .lg-card .lg-doors { margin-bottom: .9rem; }
+  .lg-tag { margin-top: .5rem; }
+  .lg-note { font-size: .72rem; }
+  .login-open-band { padding-top: .9rem; }
+  .login-open-band .dg-row .dg-gate { padding: .8rem .2rem .7rem; }
+}
+@media (max-width: 639px) and (max-height: 880px) {
+  .lg-note { display: none; }
+}
+@media (max-width: 639px) {
+  .lg-form { gap: .7rem; }
+  .lg-form .gsi-btn { min-height: 2.75rem; }
+  .lg-field input { padding-top: .35rem; padding-bottom: .45rem; }
+}
+@media (max-height: 1000px) {
+  .lg-horn { display: none; }
+  .lg-crest svg { width: 26px; height: 26px; }
+  .lg-card { margin-top: 1rem; padding-top: 2rem !important; padding-bottom: 1.3rem !important; }
+  .lg-note { display: none; }
+  .login-sky .draw-in { display: none; }
+}

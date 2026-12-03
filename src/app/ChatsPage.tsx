@@ -94,7 +94,7 @@ export const ChatsPage: React.FC<{ arg?: string | null; sub?: string | null; the
         <AppFrame page="chat" title={t('Чаттар')} kicker={t('Чат')} theme={theme} onToggleTheme={onToggleTheme}>
             {!access.all ? (
                 <div className="max-w-[36rem] mx-auto text-center pt-8">
-                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Жамааттын чатына кирүү үчүн Google аккаунтуңуз менен кириңиз. Капитаныңыз Gmail дарегиңизди жазып койгон болушу керек.')}</p>
+                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Чаттар жамааттын мүчөлөрү үчүн. Мүчө болсоңуз, аккаунтуңуз менен кириңиз.')}</p>
                     <button className="btn btn-primary mt-6" onClick={() => { signInWithGoogle('#/chat').catch(() => undefined); }}>{t('Google менен кирүү')}</button>
                 </div>
             ) : rooms ? <ChatList rooms={rooms} onChanged={reload} /> : <Waiting />}
