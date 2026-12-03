@@ -48,14 +48,18 @@ export const Reveal: React.FC<React.HTMLAttributes<HTMLElement> & { as?: 'sectio
 // Deterministic "random" so the sky is the same on every render.
 const rand = (i: number) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 
-/** Faint twinkling stars (dark theme only; hidden by CSS in the light one). */
-export const StarField: React.FC<{ count?: number; className?: string }> = ({ count = 46, className = '' }) => (
-    <div className={`starfield ${className}`} aria-hidden="true">
+/** Faint twinkling stars (dark theme only; hidden by CSS in the light one).
+ *  `rich`: the night of My Day — three depths of stars, a faint band of the
+ *  Milky Way, Үркөр (the Pleiades, by which the Kyrgyz kept their year) and
+ *  meteors that come from anywhere, now and then. */
+export const StarField: React.FC<{ count?: number; className?: string; rich?: boolean }> = ({ count = 46, className = '', rich = false }) => (
+    <div className={`starfield ${rich ? 'is-rich' : ''} ${className}`} aria-hidden="true">
+        {rich && <span className="milky" />}
         {Array.from({ length: count }, (_, i) => {
             // More stars high up, fewer toward the page; one in nine a four-pointed
             // star (the шырдак's star), the rest fine points of three sizes.
             const y = Math.pow(rand(i + 101), 1.7) * 100;
-            const kind = rand(i + 7) > 0.89 ? 'spark' : rand(i + 9) > 0.7 ? 'mid' : undefined;
+            const kind = rand(i + 7) > 0.89 ? 'spark' : rand(i + 9) > 0.7 ? 'mid' : rich && rand(i + 13) > 0.45 ? 'far' : undefined;
             return (
                 <i key={i} className={kind}
                     style={{
@@ -68,9 +72,57 @@ export const StarField: React.FC<{ count?: number; className?: string }> = ({ co
                 />
             );
         })}
-        <b className="shooting" />
+        {rich && Array.from({ length: 34 }, (_, i) => {
+            // The Milky Way's dust: small, close, along one slanted band.
+            const tt = rand(i + 500), w = (rand(i + 600) - 0.5) * 14;
+            return <i key={`m${i}`} className="dust" style={{ left: `${(tt * 110 - 5).toFixed(2)}%`, top: `${(8 + tt * 34 + w).toFixed(2)}%`, ['--d' as string]: `${(5 + rand(i + 700) * 5).toFixed(2)}s`, ['--delay' as string]: `${(rand(i + 800) * 6).toFixed(2)}s`, ['--o' as string]: (0.25 + rand(i + 900) * 0.35).toFixed(2) }} />;
+        })}
+        {rich && <span className="urkor">{[[0, 0], [9, -3], [15, 3], [6, 8], [20, -6], [25, 2], [13, 12]].map(([x, y], i) => <i key={i} style={{ left: x, top: y, ['--delay' as string]: `${i * 0.6}s` }} />)}</span>}
+        {rich ? <Meteors /> : <b className="shooting" />}
     </div>
 );
+
+/** Meteors from anywhere: each from a different edge, angle, speed and length;
+ *  now and then two together, and rarely a long golden one. Only while the
+ *  page is seen; none when motion is reduced. */
+const Meteors: React.FC = () => {
+    const [list, setList] = useState<Array<{ id: number; style: React.CSSProperties; gold: boolean }>>([]);
+    useEffect(() => {
+        if (reduced()) return;
+        let id = 0, tm = 0;
+        const one = (delay = 0) => {
+            const fromLeft = Math.random() < 0.5;
+            const angle = 14 + Math.random() * 34;               // degrees below the horizon
+            const gold = Math.random() < 0.12;
+            const len = gold ? 170 + Math.random() * 90 : 70 + Math.random() * 90;
+            const dist = (gold ? 55 : 30) + Math.random() * 30;   // vw travelled
+            const rad = angle * Math.PI / 180;
+            const dx = (fromLeft ? 1 : -1) * Math.cos(rad) * dist, dy = Math.sin(rad) * dist;
+            const style = {
+                left: `${fromLeft ? -5 + Math.random() * 60 : 45 + Math.random() * 60}%`,
+                top: `${Math.random() * 38}%`,
+                width: `${len}px`,
+                ['--rot' as string]: `${fromLeft ? angle : 180 - angle}deg`,
+                ['--dx' as string]: `${dx.toFixed(1)}vw`,
+                ['--dy' as string]: `${dy.toFixed(1)}vw`,
+                ['--t' as string]: `${(gold ? 1.9 : 0.9 + Math.random() * 0.7).toFixed(2)}s`,
+                animationDelay: `${delay}ms`
+            } as React.CSSProperties;
+            const me = ++id;
+            setList(l => [...l.slice(-4), { id: me, style, gold }]);
+            window.setTimeout(() => setList(l => l.filter(x => x.id !== me)), 3200 + delay);
+        };
+        const next = () => {
+            tm = window.setTimeout(() => {
+                if (document.visibilityState === 'visible') { one(); if (Math.random() < 0.18) one(250 + Math.random() * 500); }
+                next();
+            }, 6000 + Math.random() * 11000);
+        };
+        tm = window.setTimeout(() => { one(); next(); }, 1800);
+        return () => window.clearTimeout(tm);
+    }, []);
+    return <>{list.map(m => <b key={m.id} className={`meteor ${m.gold ? 'is-gold' : ''}`} style={m.style} />)}</>;
+};
 
 /** Gold sparks bursting once from the centre (a week that is complete). */
 export const Sparks: React.FC<{ count?: number }> = ({ count = 22 }) => (

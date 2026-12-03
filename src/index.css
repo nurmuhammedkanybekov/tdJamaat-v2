@@ -4553,3 +4553,32 @@ img, svg { -webkit-user-drag: none; }
 .dd-rise circle { fill: var(--page-plane); stroke: var(--gold); stroke-width: .6; }
 .dd-rise line { stroke: var(--gold); stroke-width: .5; stroke-linecap: round; }
 .dd-rise.is-past circle { fill: var(--gold); }
+
+/* The night of My Day: depth, the Milky Way, Үркөр, meteors from anywhere */
+.starfield i.far { width: 1px; height: 1px; background: #fff8e8; --o: .35; }
+.starfield i.dust { width: 1px; height: 1px; background: #fff4d6; }
+.starfield .milky { position: absolute; left: -20%; top: 2%; width: 140%; height: 34%; transform: rotate(14deg); transform-origin: left top;
+    background: radial-gradient(ellipse 50% 30% at 50% 50%, color-mix(in oklab, #fff4d6 9%, transparent), transparent 70%);
+    filter: blur(6px); opacity: .7; }
+.starfield .urkor { position: absolute; left: 13%; top: 7%; width: 30px; height: 22px; }
+.starfield .urkor i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff8e8; box-shadow: 0 0 4px #fff4d6; opacity: .85; animation: twinkle 6s ease-in-out var(--delay) infinite; --o: .95; }
+.starfield .meteor { position: absolute; height: 1px; border-radius: 1px; opacity: 0; transform-origin: right center;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, #fff4d6 55%, transparent) 60%, #fffaf0);
+    transform: rotate(var(--rot)); animation: meteor var(--t) cubic-bezier(.3, .1, .6, 1) forwards; }
+.starfield .meteor::after { content: ''; position: absolute; right: -1px; top: -1px; width: 3px; height: 3px; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 6px 1px #fff4d6; }
+.starfield .meteor.is-gold { height: 1.6px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold-bright) 50%, transparent) 55%, #fff6dc); filter: drop-shadow(0 0 4px color-mix(in oklab, var(--gold) 80%, transparent)); }
+.starfield .meteor.is-gold::after { width: 4px; height: 4px; top: -1.2px; box-shadow: 0 0 10px 2px var(--gold-bright); }
+@keyframes meteor {
+    0% { opacity: 0; transform: translate(0, 0) rotate(var(--rot)) scaleX(.3); }
+    12% { opacity: 1; }
+    70% { opacity: .9; }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) { .starfield .meteor { display: none; } }
+.starfield.is-rich { -webkit-mask: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%); mask: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%); }
+/* On My Day's night the stars never go out: they breathe between dim and bright. */
+.starfield.is-rich i:not(.spark) { animation-name: twinkle-soft; }
+@keyframes twinkle-soft { 0%, 100% { opacity: calc(var(--o, .6) * .4); transform: scale(.8); } 50% { opacity: calc(var(--o, .6) * 1.15); transform: scale(1); } }
+.starfield.is-rich i.far { width: 1.2px; height: 1.2px; }
+.starfield .urkor { left: 6% !important; top: 23% !important; }
+@media (prefers-reduced-motion: reduce) { .starfield.is-rich i { opacity: calc(var(--o, .6) * .85); } }

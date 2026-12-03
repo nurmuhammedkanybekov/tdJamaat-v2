@@ -76,7 +76,7 @@ export const AppFrame: React.FC<{
             <header className={`hero page-gutter ${hero ? 'app-hero' : ''}`} style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
                 {/* The same sky as the results: tinted by the hour, stars at night. */}
                 <SkyLayer phase={sky.phase} body={hero ? sky.body : undefined} progress={sky.progress} />
-                {hero ? (sky.phase === 'night' || sky.phase === 'sunset' || sky.phase === 'dawn') && <StarField /> : <StarField count={60} />}
+                {hero ? (sky.phase === 'night' || sky.phase === 'sunset' || sky.phase === 'dawn') && <StarField count={sky.phase === 'night' ? 160 : 60} rich={sky.phase === 'night'} /> : <StarField count={60} />}
                 {hero && sky.phase !== 'night' && <DayField />}
                 <div className="app-container">
                     <div className="flex items-center gap-2 h-16">
