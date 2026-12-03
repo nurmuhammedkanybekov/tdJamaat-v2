@@ -438,6 +438,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
     const [where, setWhere] = useState<{ ayah: number; page: number; juz: number }>({ ayah: 1, page: 0, juz: 0 });
     const [goto, setGoto] = useState(false);
     const startAt = useRef<number | null>(at ?? (loadLastRead()?.surah === n ? loadLastRead()!.ayah : null));
+    const placed = useRef<number | null>(null);
     useWakeLock();
     useFollowVoice(useCallback(() => n, [n]));
 
@@ -457,9 +458,13 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
     const ready = !!ayahs && !!surah;
     useEffect(() => {
         if (!ready) return;
-        const resume = startAt.current;
-        startAt.current = null;
-        window.scrollTo(0, 0);
+        // The jump happens once per surah: a later run of this effect (the
+        // surah's data arriving again) must not throw the reader back to the top.
+        const first = placed.current !== n;
+        placed.current = n;
+        const resume = first ? startAt.current : null;
+        if (first) startAt.current = null;
+        if (first) window.scrollTo(0, 0);
         if (resume && resume > 1) {
             const jump = () => {
                 const el = document.getElementById(`a${resume}`);
@@ -479,9 +484,11 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                 saveLastRead({ surah: n, ayah, name: surah!.name });
             }, 300);
         };
-        const first = ayahs![(resume ?? 1) - 1];
-        setWhere({ ayah: resume ?? 1, page: first?.[1] ?? 0, juz: first?.[2] ?? 0 });
-        saveLastRead({ surah: n, ayah: resume ?? 1, name: surah!.name });
+        if (first) {
+            const a = ayahs![(resume ?? 1) - 1];
+            setWhere({ ayah: resume ?? 1, page: a?.[1] ?? 0, juz: a?.[2] ?? 0 });
+            saveLastRead({ surah: n, ayah: resume ?? 1, name: surah!.name });
+        }
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => { window.removeEventListener('scroll', onScroll); window.clearTimeout(timer); };
     }, [ready, n, surah, at, ayahs]);
@@ -823,7 +830,8 @@ export const QuranPage: React.FC<{ arg: string | null; sub?: string | null; them
         const p = Number(sub);
         return <PagesReader key={Number.isInteger(p) && p >= 1 && p <= 604 ? p : 1} start={Number.isInteger(p) && p >= 1 && p <= 604 ? p : 1} theme={theme} onToggleTheme={onToggleTheme} />;
     }
-    const ref = arg ? parseRef(arg.replace(':', ' ')) : null;
+    // #/quran/2:255, and the same written #/quran/2/255.
+    const ref = arg ? parseRef(`${arg.replace(':', ' ')}${sub && /^\d+$/.test(sub) && !arg.includes(':') ? ` ${sub}` : ''}`) : null;
     return ref
         ? <Reader key={`${ref.surah}:${ref.ayah ?? ''}`} n={ref.surah} at={ref.ayah} theme={theme} onToggleTheme={onToggleTheme} />
         : <Contents theme={theme} onToggleTheme={onToggleTheme} />;
