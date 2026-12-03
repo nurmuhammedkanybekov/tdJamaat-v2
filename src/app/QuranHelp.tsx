@@ -3,10 +3,11 @@
 // day finish the mushaf by a chosen time, with today's share.
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { t } from '../i18n';
+import { dateLocale, t } from '../i18n';
 import { Sheet } from '../components/ui';
 import { loadPractice } from './practice';
 import { dayKey } from '../utils/zikr';
+import { loadPref, savePref } from '../utils/prefs';
 
 type Rule = { name: string; when: () => string; how: () => string };
 const RULES: Array<{ group: () => string; rules: Rule[] }> = [
@@ -74,40 +75,105 @@ export const TajweedSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
 );
 
 /* ── The khatm plan ─────────────────────────────────────────────────────── */
+// Reading the whole mushaf by a chosen day. Set by days, by pages a day or
+// by a date (a preview says what each means before it is kept); then the
+// thirty juz as a row of diamonds, where the plan says one should be today
+// and where one is, today's share, and when the khatm ends at the pace kept
+// so far. Kept with the person's choices, on every device.
 const PLAN_KEY = 'tdjamaat-khatm-plan';
 type Plan = { days: number; from: string; start: number };
-const loadPlan = (): Plan | null => { try { return JSON.parse(localStorage.getItem(PLAN_KEY) ?? 'null') as Plan | null; } catch { return null; } };
-const CHOICES = [30, 60, 90, 120, 180, 365];
+const legacy = (): Plan | null => { try { return JSON.parse(localStorage.getItem(PLAN_KEY) ?? 'null') as Plan | null; } catch { return null; } };
+const loadPlan = (): Plan | null => loadPref<Plan>('khatm') ?? legacy();
+const DAY = 864e5;
+const PAGES = 604;
+const dayOf = (d: Date) => new Date(dayKey(d)).getTime();
+const addDays = (from: string, n: number) => { const d = new Date(from); d.setDate(d.getDate() + n); return d; };
+const shortDate = (d: Date) => dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`;
+const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+type Mode = 'days' | 'pages' | 'date';
 
-/** One line on the Quran home: how many pages a day to finish by the chosen day, and today's share. */
 export const KhatmPlan: React.FC<{ page: number }> = ({ page }) => {
     const [plan, setPlan] = useState<Plan | null>(loadPlan);
     const [open, setOpen] = useState(false);
-    const save = (p: Plan | null) => { try { if (p) localStorage.setItem(PLAN_KEY, JSON.stringify(p)); else localStorage.removeItem(PLAN_KEY); } catch { /* not critical */ } setPlan(p); setOpen(false); };
+    const [mode, setMode] = useState<Mode>('days');
+    const [days, setDays] = useState(30);
+    const [perDayPick, setPerDayPick] = useState(20);
+    const [until, setUntil] = useState(() => dayKey(new Date(Date.now() + 60 * DAY)));
+    const from = page || 0;
+    const left0 = Math.max(1, PAGES - from);
+    const chosenDays = mode === 'days' ? days : mode === 'pages' ? Math.ceil(left0 / perDayPick) : Math.max(1, Math.round((dayOf(new Date(until)) - dayOf(new Date())) / DAY));
+    const keep = (p: Plan | null) => { savePref('khatm', p); try { localStorage.removeItem(PLAN_KEY); } catch { /* not critical */ } setPlan(p); setOpen(false); };
     const todayRead = (loadPractice().pages[dayKey(new Date())] ?? []).length;
-    if (!plan) return (
-        <div className="kp">
-            {!open ? <button type="button" className="kp-start" onClick={() => setOpen(true)}>{t('Хатм планын коюу')}</button> : (
-                <div className="kp-pick">
-                    <span>{t('Канча күндө?')}</span>
-                    {CHOICES.map(d => <button key={d} type="button" onClick={() => save({ days: d, from: dayKey(new Date()), start: page || 0 })}>{d}</button>)}
+
+    if (!plan || open) return (
+        <section className="kp2">
+            {!open ? (
+                <button type="button" className="kp2-start" onClick={() => setOpen(true)}>
+                    <span className="kp2-gem" aria-hidden="true" />
+                    <span className="min-w-0 text-left"><b className="font-display">{t('Хатм планы')}</b><small>{t('Куранды качанга чейин бүтүрөсүз? Күнүнө канча бет экенин эсептеп берем.')}</small></span>
+                </button>
+            ) : (
+                <div className="kp2-set">
+                    <div className="kp2-tabs" role="tablist">
+                        {([['days', t('Күн менен')], ['pages', t('Бет менен')], ['date', t('Күнү менен')]] as Array<[Mode, string]>).map(([k, l]) => (
+                            <button key={k} type="button" role="tab" aria-selected={mode === k} data-on={mode === k || undefined} onClick={() => setMode(k)}>{l}</button>
+                        ))}
+                    </div>
+                    {mode === 'days' && <div className="kp2-choices">{[7, 15, 30, 40, 60, 90, 180, 365].map(d => <button key={d} type="button" data-on={days === d || undefined} onClick={() => setDays(d)}><b className="tabular">{d}</b><small>{d === 30 ? t('күнүнө бир пара') : t('күн')}</small></button>)}</div>}
+                    {mode === 'pages' && <div className="kp2-choices">{[2, 4, 5, 10, 20, 40].map(n => <button key={n} type="button" data-on={perDayPick === n || undefined} onClick={() => setPerDayPick(n)}><b className="tabular">{n}</b><small>{n === 20 ? t('бет · бир пара') : t('бет күнүнө')}</small></button>)}</div>}
+                    {mode === 'date' && <label className="kp2-date"><span>{t('Бүтүрө турган күн')}</span><input type="date" value={until} min={dayKey(new Date(Date.now() + DAY))} onChange={e => setUntil(e.target.value)} /></label>}
+                    <p className="kp2-preview">
+                        {from > 0 && <span>{t('{0}-беттен баштап', from + 1)} · </span>}
+                        <b className="tabular">{Math.ceil(left0 / chosenDays)}</b> {t('бет күнүнө')} · <b className="tabular">{chosenDays}</b> {t('күн')} · {t('{0} чейин', shortDate(addDays(dayKey(new Date()), chosenDays)))}
+                    </p>
+                    <div className="kp2-acts">
+                        <button type="button" className="btn btn-primary" onClick={() => keep({ days: chosenDays, from: dayKey(new Date()), start: from })}>{plan ? t('Планды жаңылоо') : t('Планды баштоо')}</button>
+                        <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>{t('Жокко чыгаруу')}</button>
+                    </div>
                 </div>
             )}
-        </div>
+        </section>
     );
-    const passed = Math.max(0, Math.round((new Date(dayKey(new Date())).getTime() - new Date(plan.from).getTime()) / 864e5));
+
+    const passed = Math.max(0, Math.round((dayOf(new Date()) - dayOf(new Date(plan.from))) / DAY));
     const daysLeft = Math.max(1, plan.days - passed);
-    const pagesLeft = Math.max(0, 604 - (page || plan.start));
+    const at = Math.max(page || 0, plan.start);
+    const pagesLeft = Math.max(0, PAGES - at);
     const perDay = Math.ceil(pagesLeft / daysLeft);
     const ahead = perDay - todayRead;
+    // Where the plan says one should be at the start of today (today's share is
+    // shown on its own), and the pace so far.
+    const should = Math.min(PAGES, plan.start + Math.round(((PAGES - plan.start) / plan.days) * Math.min(plan.days, passed)));
+    const gap = at - should;
+    const pace = passed > 0 ? (at - plan.start) / passed : 0;
+    const endsAt = pace > 0 && pagesLeft > 0 ? new Date(Date.now() + Math.ceil(pagesLeft / pace) * DAY) : null;
+    const juz = Array.from({ length: 30 }, (_, i) => i);
+    const juzAt = (p: number) => Math.min(30, p / (PAGES / 30));
     return (
-        <div className="kp">
-            <span className="kp-line">
-                <b className="font-display tabular">{perDay}</b> {t('бет күнүнө')}
-                <em>· {pagesLeft ? t('{0} күн калды', daysLeft) : t('хатм бүттү. Машаллах!')}</em>
-                {pagesLeft > 0 && <em className={ahead <= 0 ? 'is-ok' : ''}>· {ahead <= 0 ? t('бүгүнкү үлүш аткарылды') : t('бүгүн дагы {0} бет', ahead)}</em>}
-            </span>
-            <button type="button" className="kp-x" onClick={() => save(null)}>{t('Алып салуу')}</button>
-        </div>
+        <section className="kp2 is-on">
+            <div className="kp2-head">
+                <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Хатм планы')}</div>
+                <button type="button" className="kp2-edit" onClick={() => setOpen(true)}>{t('Өзгөртүү')}</button>
+            </div>
+            {pagesLeft === 0 ? (
+                <p className="kp2-done font-display">{t('Хатм бүттү. Машаллах! Аллах кабыл кылсын.')}</p>
+            ) : (<>
+                <div className="kp2-big">
+                    <span><b className="font-display tabular">{Math.max(0, ahead)}</b><small>{ahead <= 0 ? t('бүгүнкү үлүш аткарылды') : t('бет бүгүн калды')}</small></span>
+                    <span><b className="font-display tabular">{perDay}</b><small>{t('бет күнүнө')}</small></span>
+                    <span><b className="font-display tabular">{daysLeft}</b><small>{t('күн калды')}</small></span>
+                </div>
+                {/* The thirty juz: done filled, the plan's mark where one should be. */}
+                <div className="kp2-juz" aria-label={t('{0}-бет, 604 беттен', at)}>
+                    {juz.map(i => <i key={i} data-done={juzAt(at) >= i + 1 || undefined} data-now={Math.floor(juzAt(at)) === i || undefined} />)}
+                    <b className="kp2-should" style={{ left: `${(should / PAGES) * 100}%` }} title={t('План боюнча: {0}-бет', should)} />
+                </div>
+                <p className="kp2-say">
+                    {gap >= 0 ? <span className="is-ok">{gap > 0 ? t('Пландан {0} бет алдыдасыз', gap) : t('Так план боюнча')}</span> : <span className="is-behind">{t('Пландан {0} бет артта', -gap)}</span>}
+                    {endsAt && <span> · {t('ушул ылдамдык менен {0} бүтөт', shortDate(endsAt))}</span>}
+                </p>
+            </>)}
+            <button type="button" className="kp-x" onClick={() => { if (window.confirm(t('Хатм планын алып саласызбы?'))) keep(null); }}>{t('Планды алып салуу')}</button>
+        </section>
     );
 };
