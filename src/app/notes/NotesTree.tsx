@@ -30,15 +30,15 @@ export const NotesTree: React.FC<{ store: CalendarStore; current: string | null;
         const isOpen = open.includes(d.id) || lit.has(d.id);
         return (
             <li key={d.id}>
-                <div className="nt-row" data-on={current === d.id || undefined} style={{ paddingLeft: `${0.35 + depth * 0.95}rem` }}>
+                <div className="nt-row" data-on={current === d.id || undefined} data-doc-id={d.id} data-doc-kind={d.kind ?? 'page'} data-doc-axis="y" style={{ paddingLeft: `${0.35 + depth * 0.95}rem` }}>
                     <button type="button" className="nt-fold" aria-label={isOpen ? t('Жыйуу') : t('Ачуу')} aria-expanded={isOpen} disabled={!kids.length} onClick={() => toggle(d.id)}>
                         {kids.length > 0 && <ChevronRight className="w-3.5 h-3.5" style={{ transform: isOpen ? 'rotate(90deg)' : undefined }} />}
                     </button>
                     <button type="button" className="nt-name" onClick={() => go(`#/notes/${d.id}`)}>
                         <DocMark doc={d} open={isOpen && d.kind === 'folder'} />
-                        <span>{d.title || (d.kind === 'folder' ? t('Аты жок папка') : t('Аталышы жок'))}</span>
+                        <span data-doc-label>{d.title || (d.kind === 'folder' ? t('Аты жок папка') : t('Аталышы жок'))}</span>
                     </button>
-                    {d.kind !== 'ink' && <button type="button" className="nt-add" aria-label={t('Ичине барак кошуу')} title={t('Ичине барак кошуу')} onClick={() => onAdd(d.id)}><Plus className="w-3.5 h-3.5" /></button>}
+                    {d.kind !== 'ink' && <button type="button" data-no-drag className="nt-add" aria-label={t('Ичине барак кошуу')} title={t('Ичине барак кошуу')} onClick={() => onAdd(d.id)}><Plus className="w-3.5 h-3.5" /></button>}
                 </div>
                 {isOpen && kids.length > 0 && <ul>{kids.map(k => row(k, depth + 1))}</ul>}
             </li>
@@ -47,7 +47,7 @@ export const NotesTree: React.FC<{ store: CalendarStore; current: string | null;
     const top = childrenOf(store, null);
     return (
         <nav className="nt" aria-label={t('Жазмалардын дарагы')}>
-            <button type="button" className="nt-home" data-on={!current || undefined} onClick={() => go('#/notes')}>{t('Бардык жазмалар')}</button>
+            <button type="button" className="nt-home" data-drop-parent="" data-on={!current || undefined} onClick={() => go('#/notes')}>{t('Бардык жазмалар')}</button>
             <ul>{top.map(d => row(d, 0))}</ul>
         </nav>
     );

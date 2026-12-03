@@ -10,7 +10,9 @@ import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
 import { go } from './route';
 import type { CalendarStore, Doc, DocColor, Paper } from './fasting';
-import { CHECK, addTask, childrenOf, descendantsOf, docChecks, docsOf, editDoc, loadCalendar, moveDoc, newDoc, pathOf, removeDoc, saveCalendar } from './fasting';
+import { CHECK, addTask, childrenOf, descendantsOf, docChecks, docsOf, editDoc, loadCalendar, moveDoc, newDoc, pathOf, placeDoc, removeDoc, saveCalendar } from './fasting';
+import type { DropAt } from './notes/drag';
+import { useDocDrag } from './notes/drag';
 import { DOC_COLORS, PAPERS } from '../utils/calendarStore';
 import { dropInk, inkOf } from '../utils/ink';
 import { BlockEditor } from './notes/BlockEditor';
@@ -31,6 +33,16 @@ const useStore = () => {
     return store;
 };
 const save = (fn: (s: CalendarStore) => CalendarStore) => saveCalendar(fn(loadCalendar()));
+/** Where a note was dropped: before or after another, or inside it. */
+const dropDoc = ({ id, target, zone }: DropAt) => save(s => {
+    if (zone === 'into') return placeDoc(s, id, target, Number.MAX_SAFE_INTEGER);
+    const near = target ? s.docs[target] : null;
+    if (!near) return s;
+    const parent = near.parent && s.docs[near.parent] && !s.docs[near.parent].gone ? near.parent : null;
+    const row = childrenOf(s, parent).filter(x => x.id !== id);
+    const i = row.findIndex(x => x.id === near.id);
+    return placeDoc(s, id, parent, zone === 'after' ? i + 1 : i);
+});
 const removeWithAll = (id: string) => { const s = loadCalendar(); dropInk([id, ...descendantsOf(s, id)]); saveCalendar(removeDoc(s, id)); };
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -65,9 +77,11 @@ export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
     const store = useStore();
     const doc = arg && store.docs[arg] && !store.docs[arg].gone ? store.docs[arg] : null;
     const title = doc ? (doc.title || (doc.kind === 'folder' ? t('Папка') : t('Жазма'))) : t('Жазмалар');
+    const shell = useRef<HTMLDivElement>(null);
+    useDocDrag(shell, dropDoc);
     return (
         <AppFrame page="notes" title={title} kicker={doc ? undefined : t('Өз дептериңиз')} back={doc ? (doc.parent ? `#/notes/${doc.parent}` : '#/notes') : undefined} theme={theme} onToggleTheme={onToggleTheme} ownBar={!!doc}>
-            <div className="notes-shell">
+            <div className="notes-shell" ref={shell}>
                 <aside className="notes-side">
                     <NotesTree store={store} current={doc?.id ?? null} onAdd={parent => create({ parent })} />
                 </aside>
@@ -89,8 +103,8 @@ const Crumbs: React.FC<{ store: CalendarStore; doc: Doc | null }> = ({ store, do
     const path = doc ? pathOf(store, doc.id) : [];
     return (
         <nav className="notes-crumbs" aria-label={t('Жол')}>
-            <button type="button" onClick={() => go('#/notes')}>{t('Жазмалар')}</button>
-            {path.map(p => <React.Fragment key={p.id}><ChevronRight className="w-3 h-3" aria-hidden="true" /><button type="button" onClick={() => go(`#/notes/${p.id}`)}>{p.title || t('Аталышы жок')}</button></React.Fragment>)}
+            <button type="button" data-drop-parent="" onClick={() => go('#/notes')}>{t('Жазмалар')}</button>
+            {path.map(p => <React.Fragment key={p.id}><ChevronRight className="w-3 h-3" aria-hidden="true" /><button type="button" data-drop-parent={p.id} onClick={() => go(`#/notes/${p.id}`)}>{p.title || t('Аталышы жок')}</button></React.Fragment>)}
             {doc && <><ChevronRight className="w-3 h-3" aria-hidden="true" /><span>{doc.title || t('Аталышы жок')}</span></>}
         </nav>
     );
@@ -126,7 +140,7 @@ const NewMenu: React.FC<{ parent: string | null }> = ({ parent }) => {
     );
 };
 
-const DocCard: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean }> = ({ store, d, showPath }) => {
+const DocCard: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag?: boolean }> = ({ store, d, showPath, drag }) => {
     const c = docChecks(d.body);
     const preview = d.kind === 'ink'
         ? ''
@@ -135,10 +149,10 @@ const DocCard: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean }> = 
     const ink = d.kind === 'ink' ? inkOf(d.id) : null;
     const path = showPath ? pathOf(store, d.id).map(p => p.title || '…').join(' / ') : '';
     return (
-        <li className="note-cell">
+        <li className="note-cell" {...(drag ? { 'data-doc-id': d.id, 'data-doc-kind': d.kind ?? 'page', 'data-doc-axis': 'x' } : {})}>
             <button type="button" className="note-card" data-color={d.color} data-kind={d.kind ?? 'page'} onClick={() => go(`#/notes/${d.id}`)}>
                 {d.pinned && <Pin className="note-card-pin w-3.5 h-3.5" />}
-                <span className="note-card-t"><DocMark doc={d} className="w-4 h-4 inline -mt-0.5 mr-1.5 opacity-60" />{d.title || t('Аталышы жок')}</span>
+                <span className="note-card-t"><DocMark doc={d} className="w-4 h-4 inline -mt-0.5 mr-1.5 opacity-60" /><span data-doc-label>{d.title || t('Аталышы жок')}</span></span>
                 {path && <span className="note-card-path">{path}</span>}
                 {preview && <span className="note-card-b">{preview}</span>}
                 {ink && <span className="note-card-ink">{t('{0} бет · {1} сызык', ink.pages, ink.strokes.length)}</span>}
@@ -167,7 +181,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
         .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.at - a.at) : [];
     const here = childrenOf(store, folder?.id ?? null);
     const folders = here.filter(d => d.kind === 'folder');
-    const pages = here.filter(d => d.kind !== 'folder').sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.at - a.at);
+    const pages = here.filter(d => d.kind !== 'folder');
     const recent = !folder ? docs.filter(d => d.kind !== 'folder' && d.parent).sort((a, b) => b.at - a.at).slice(0, 4) : [];
     const journal = () => {
         const title = todayLine();
@@ -229,7 +243,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                             <ul className="notes-folders">
                                 {folders.map(f => {
                                     const n = descendantsOf(store, f.id).length;
-                                    return <li key={f.id}><button type="button" onClick={() => go(`#/notes/${f.id}`)}><DocMark doc={f} className="w-5 h-5" /><b>{f.title || t('Аты жок папка')}</b><small className="tabular">{n ? t('{0} жазма', n) : t('бош')}</small><ChevronRight className="w-4 h-4" /></button></li>;
+                                    return <li key={f.id} data-doc-id={f.id} data-doc-kind="folder" data-doc-axis="y"><button type="button" onClick={() => go(`#/notes/${f.id}`)}><DocMark doc={f} className="w-5 h-5" /><b data-doc-label>{f.title || t('Аты жок папка')}</b><small className="tabular">{n ? t('{0} жазма', n) : t('бош')}</small><ChevronRight className="w-4 h-4" /></button></li>;
                                 })}
                             </ul>
                         </section>
@@ -237,7 +251,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                     {pages.length > 0 && (
                         <section className="notes-group">
                             {(folders.length > 0 || recent.length > 0) && <h3 className="notes-group-h"><span>{folder ? t('Ичиндеги жазмалар') : t('Жазмалар')}</span><i /><b className="tabular">{pages.length}</b></h3>}
-                            <ul className="notes-grid">{pages.map(d => <DocCard key={d.id} store={store} d={d} />)}</ul>
+                            <ul className="notes-grid">{pages.map(d => <DocCard key={d.id} store={store} d={d} drag />)}</ul>
                         </section>
                     )}
                     {folder && here.length === 0 && <p className="py-8 text-center italic" style={{ color: 'var(--text-muted)' }}>{t('Папка бош. «Жаңы» менен ушул жерге жазма кошуңуз.')}</p>}
@@ -250,6 +264,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                 </>
             )}
             {moving && folder && <MovePicker store={store} doc={folder} onClose={() => setMoving(false)} onPick={p => { save(s => moveDoc(s, folder.id, p)); setMoving(false); }} />}
+            {docs.length > 1 && !searching && <p className="notes-hint">{t('Ордун алмаштыруу үчүн жазманы сүйрөңүз; телефондо бир аз басып туруп сүйрөңүз. Папканын же барактын ортосуна таштасаңыз, ичине кирет.')}</p>}
             <p className="text-[0.78rem] italic text-center mt-10" style={{ color: 'var(--text-muted)' }}>{t('Жазмалар ушул түзмөктө сакталат. Аккаунтка кирсеңиз, ар бир түзмөгүңүздө бирдей болот.')}</p>
         </div>
     );
@@ -313,6 +328,7 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
     const [savedAt, setSavedAt] = useState(doc.at);
     const [moving, setMoving] = useState(false);
     const [tagText, setTagText] = useState('');
+    const [details, setDetails] = useState(false);
     const [sent, setSent] = useState(0);
     const fresh = useRef(Date.now() - doc.created < 15000);
     // Saves itself a moment after each change.
@@ -357,7 +373,10 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
                         {c.all > 0 && <span className="tabular">{t('{0} / {1} белгиленди', c.done, c.all)}</span>}
                         <span className="tabular">{t('{0} сөз', words)}</span>
                         {doc.pinned && <span><Pin className="w-3 h-3 inline -mt-0.5" /> {t('Бекитилген')}</span>}
+                        {!details && doc.tags.map(x => <span key={x} className="note-tag-q">#{x}</span>)}
+                        <button type="button" className="note-details" aria-expanded={details} onClick={() => setDetails(o => !o)}><Tag className="w-3 h-3" />{details ? t('Жабуу') : t('Белги жана түс')}</button>
                     </span>
+                    {details && <>
                     <span className="note-tagline">
                         <Tag className="w-3.5 h-3.5 flex-shrink-0" />
                         {doc.tags.map(x => <button key={x} type="button" className="note-tag" onClick={() => save(s => editDoc(s, doc.id, { tags: doc.tags.filter(y => y !== x) }))} title={t('Алып салуу')}>#{x}<X className="w-3 h-3" /></button>)}
@@ -366,6 +385,7 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
                     <span className="note-colors" role="radiogroup" aria-label={t('Түсү')}>
                         {DOC_COLORS.map(cl => <button key={cl} type="button" role="radio" aria-checked={doc.color === cl} data-color={cl} data-on={doc.color === cl || undefined} title={COLOR_NAME[cl]()} aria-label={COLOR_NAME[cl]()} onClick={() => save(s => editDoc(s, doc.id, { color: cl }))} />)}
                     </span>
+                    </>}
                 </div>
                 <BlockEditor body={body} onChange={setBody} autoFocus={fresh.current && !!doc.title && !doc.body} />
             </article>
@@ -375,7 +395,7 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
                 <h3 className="notes-group-h"><span>{t('Ичиндеги барактар')}</span><i />{kids.length > 0 && <b className="tabular">{kids.length}</b>}</h3>
                 {kids.length > 0 && (
                     <ul className="note-kids-list">
-                        {kids.map(k => <li key={k.id}><button type="button" onClick={() => go(`#/notes/${k.id}`)}><DocMark doc={k} /><span>{k.title || t('Аталышы жок')}</span><ChevronRight className="w-4 h-4" /></button></li>)}
+                        {kids.map(k => <li key={k.id} data-doc-id={k.id} data-doc-kind={k.kind ?? 'page'} data-doc-axis="y"><button type="button" onClick={() => go(`#/notes/${k.id}`)}><DocMark doc={k} /><span data-doc-label>{k.title || t('Аталышы жок')}</span><ChevronRight className="w-4 h-4" /></button></li>)}
                     </ul>
                 )}
                 <div className="note-kids-add">

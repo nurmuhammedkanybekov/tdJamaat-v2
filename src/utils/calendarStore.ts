@@ -58,6 +58,8 @@ export interface Doc {
     icon?: string;
     /** a handwritten page's paper */
     paper?: Paper;
+    /** its place among its neighbours, when the person has arranged them by hand */
+    order?: number;
 }
 export type DocKind = 'page' | 'folder' | 'ink';
 export type Paper = 'plain' | 'lined' | 'grid' | 'dots';
@@ -130,7 +132,8 @@ export const normalizeCalendar = (raw: unknown): CalendarStore => {
             ...(v.kind === 'folder' || v.kind === 'ink' ? { kind: v.kind } : {}),
             ...(typeof v.parent === 'string' && v.parent && v.parent !== id ? { parent: v.parent.slice(0, 40) } : {}),
             ...(typeof v.icon === 'string' && v.icon ? { icon: [...v.icon].slice(0, 2).join('') } : {}),
-            ...(PAPERS.includes(v.paper as Paper) ? { paper: v.paper as Paper } : {})
+            ...(PAPERS.includes(v.paper as Paper) ? { paper: v.paper as Paper } : {}),
+            ...(typeof v.order === 'number' && Number.isFinite(v.order) ? { order: Math.max(-1e6, Math.min(1e6, Math.round(v.order))) } : {})
         };
     }
     return { fasts, tasks, notes, docs, qazaOwed: Math.max(0, Math.min(9999, Math.round(num(s.qazaOwed)))), offset: Math.max(-2, Math.min(2, Math.round(num(s.offset)))) };

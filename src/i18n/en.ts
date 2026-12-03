@@ -2289,4 +2289,6 @@ export const EN: Record<string, string> = {
     "{0} / {1}": "{0} / {1}",
     "Мөөрлөрдү жыйуу": "Fold the seals",
     "Бардык мөөрлөрдү көрүү": "See all seals",
+    "Ордун алмаштыруу үчүн жазманы сүйрөңүз; телефондо бир аз басып туруп сүйрөңүз. Папканын же барактын ортосуна таштасаңыз, ичине кирет.": "Drag a note to change its place; on a phone, hold it for a moment first. Drop it on the middle of a folder or page to put it inside.",
+    "Белги жана түс": "Tags and colour",
 };

@@ -5,7 +5,7 @@
 // blocks, "/" on an empty line opens the list of kinds, and "# ", "[ ] ",
 // "- ", "1. ", "> ", "---" typed at the start turn the line into that kind.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, CheckSquare, Heading1, Heading2, List, ListOrdered, Minus, Quote, Type } from 'lucide-react';
+import { Check, CheckSquare, ChevronDown, Heading1, Heading2, List, ListOrdered, Minus, Quote, Type } from 'lucide-react';
 import { t } from '../../i18n';
 import type { Block, BlockKind } from './blocks';
 import { blockId, nextKind, parseBlocks, serializeBlocks, shortcutOf } from './blocks';
@@ -28,6 +28,9 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
     const refs = useRef(new Map<string, HTMLTextAreaElement | HTMLButtonElement>());
     const focusNext = useRef<Focus | null>(autoFocus ? { id: '', at: 'end' } : null);
     const [slash, setSlash] = useState<{ id: string; q: string; i: number } | null>(null);
+    // The block the caret is in (or was last): the bar above acts on it.
+    const [cur, setCur] = useState<string | null>(null);
+    const [typing, setTyping] = useState(false);
     const last = useRef(body);
 
     // Another device (or the list) changed the note: take its text.
@@ -95,6 +98,32 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         } else replace(i, { ...b, kind, text: '', done: kind === 'todo' ? false : undefined }, { id: b.id, at: 0 });
     };
 
+    /** From the bar: the line the caret is in becomes this kind (again: plain text). */
+    const apply = (kind: BlockKind) => {
+        const id = cur && blocks.some(b => b.id === cur) ? cur : blocks[blocks.length - 1]?.id;
+        const i = id ? at(id) : -1;
+        if (i < 0) return;
+        const b = blocks[i];
+        const el = refs.current.get(b.id);
+        const caret = el instanceof HTMLTextAreaElement ? el.selectionStart : b.text.length;
+        if (kind === 'rule') {
+            const fresh: Block = { id: blockId(), kind: 'text', text: '' };
+            const rule: Block = { id: blockId(), kind: 'rule', text: '' };
+            // An empty line turns into the rule; otherwise it goes below.
+            if (!b.text && b.kind === 'text') commit([...blocks.slice(0, i), { ...b, kind: 'rule' }, fresh, ...blocks.slice(i + 1)], { id: fresh.id, at: 0 });
+            else commit([...blocks.slice(0, i + 1), rule, fresh, ...blocks.slice(i + 1)], { id: fresh.id, at: 0 });
+            return;
+        }
+        if (b.kind === 'rule') {
+            const fresh: Block = { id: blockId(), kind, text: '', done: kind === 'todo' ? false : undefined };
+            commit([...blocks.slice(0, i + 1), fresh, ...blocks.slice(i + 1)], { id: fresh.id, at: 0 });
+            return;
+        }
+        const next = b.kind === kind ? 'text' : kind;
+        replace(i, { ...b, kind: next, done: next === 'todo' ? !!b.done : undefined }, { id: b.id, at: caret });
+    };
+    const curKind = blocks.find(b => b.id === cur)?.kind ?? null;
+
     const onKey = (b: Block, e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         const el = e.currentTarget;
         const i = at(b.id);
@@ -154,6 +183,14 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
     let n = 0;
     return (
         <div className="blk">
+            <div className="blk-bar" role="toolbar" aria-label={t('Блоктун түрү')} data-typing={typing || undefined} onMouseDown={e => e.preventDefault()}>
+                {KINDS.map(k => (
+                    <button key={k.kind} type="button" title={k.hint ? `${k.label()}  ${k.hint}` : k.label()} aria-label={k.label()}
+                        aria-pressed={k.kind !== 'rule' && curKind === k.kind} data-on={(k.kind !== 'rule' && curKind === k.kind) || undefined}
+                        onClick={() => apply(k.kind)}><k.icon className="w-[1.05rem] h-[1.05rem]" /></button>
+                ))}
+                {typing && <button type="button" className="blk-done" onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); setTyping(false); }}><ChevronDown className="w-4 h-4" />{t('Даяр')}</button>}
+            </div>
             {blocks.map((b, idx) => {
                 n = b.kind === 'num' ? n + 1 : 0;
                 if (b.kind === 'rule') return (
@@ -183,7 +220,8 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
                             onChange={e => { setText(b, e.target.value); grow(e.target); }}
                             onKeyDown={e => onKey(b, e)}
                             onPaste={e => onPaste(b, e)}
-                            onBlur={() => window.setTimeout(() => setSlash(s => (s && s.id === b.id ? null : s)), 150)}
+                            onFocus={() => { setCur(b.id); setTyping(true); }}
+                            onBlur={() => { window.setTimeout(() => setSlash(s => (s && s.id === b.id ? null : s)), 150); window.setTimeout(() => { if (!(document.activeElement instanceof HTMLTextAreaElement)) setTyping(false); }, 120); }}
                         />
                         {slash && slash.id === b.id && options.length > 0 && (
                             <div className="blk-slash pop-in" role="listbox" aria-label={t('Блоктун түрү')}>
