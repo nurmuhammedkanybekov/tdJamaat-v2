@@ -9,7 +9,7 @@ import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
 import { go } from './route';
 import { METRICS } from '../utils/insights';
-import { metricName } from '../utils/metrics';
+import { metricLabel, metricName } from '../utils/metrics';
 
 type Who = 'member' | 'leader' | 'inspector';
 type Step = { title: string; body: string; where?: string; to?: string };
@@ -94,7 +94,7 @@ export const HelpPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                         <p className="font-display text-[1.4rem] sm:text-[1.6rem] leading-snug mt-2" style={{ color: 'var(--text-primary)' }}>{t('Жумалык план ушул сегиз амалдан турат. План толук аткарылса 220 упай.')}</p>
                         <dl className="help-metrics mt-6">
                             {METRICS.map(m => (
-                                <div key={m}><dt className="tabular">{m}</dt><dd>{metricName(m)}</dd></div>
+                                <div key={m}><dt className="tabular">{metricLabel(m)}</dt><dd>{metricName(m)}</dd></div>
                             ))}
                         </dl>
                     </section>
