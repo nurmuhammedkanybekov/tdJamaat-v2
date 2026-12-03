@@ -39,10 +39,10 @@ export const WeekPulse: React.FC<{ data: DataFile; insights: Insights; weekIndex
     if (!leaders.length && !risers.length) return null;
     const colorOf = (id: string) => TEAM_COLORS[(insights.houses.get(id)?.colorIndex ?? 0) % TEAM_COLORS.length];
     return (
-        <section className="wp" aria-label={t('Аптанын окуясы')}>
+        <section className="wp" aria-label={t('Ар бир иштин алдыңкысы')}>
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта', week.weekNumber)}</div>
-            <h2 className="font-display wp-title">{t('Аптанын окуясы')}</h2>
-            <p className="wp-sub">{t('Ким алдыда экени эмес, эмне үчүн экени: ар бир иште ким мыкты болду, ким эң көп көтөрүлдү.')}</p>
+            <h2 className="font-display wp-title">{t('Ар бир иштин алдыңкысы')}</h2>
+            <p className="wp-sub">{t('Ар бир иште кайсы үй мыкты болду, анан кимдер эң көп көтөрүлдү.')}</p>
             {leaders.length > 0 && (
                 <ol className="wp-lead">
                     {leaders.map(({ metric, first, gap }) => (

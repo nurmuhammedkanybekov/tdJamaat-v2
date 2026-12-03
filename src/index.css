@@ -4864,3 +4864,25 @@ img, svg { -webkit-user-drag: none; }
 .plan-state { letter-spacing: .1em; max-width: none !important; white-space: nowrap; }
 @media (max-width: 520px) { .plan-state { font-size: .6rem; letter-spacing: .08em; } }
 .pj.is-head .pj-next { border-bottom: 0; }
+
+/* ================================================================ the levels: stations on the path
+   The level is a struck medal like the seals (its station's emblem, its
+   name on the rim), with what the station means beside it; the whole ladder
+   of eight opens under it, the stations behind in their metal, the ones
+   ahead muted, this one marked. */
+.pj-top { align-items: center; gap: 1rem; }
+.pj-lv-medal { flex-shrink: 0; display: inline-flex; filter: drop-shadow(0 6px 16px color-mix(in oklab, var(--gold) 26%, transparent)); }
+.pj-meaning { margin-top: .25rem; font-size: .84rem; font-style: italic; line-height: 1.35; color: var(--text-secondary); }
+.pj-bar { height: 2px; border-radius: 0; margin-top: .7rem; }
+.pj-bar > i { border-radius: 0; }
+.pj-xp { margin-top: .4rem; font-size: .76rem; color: var(--text-muted); }
+.pj-ladder-b { display: inline-flex; align-items: center; gap: .35rem; margin-top: .9rem; padding: .3rem 0; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--gold-dim); }
+.pj-ladder { margin-top: .8rem; border-top: 1px solid var(--gold-dim); }
+.pj-ladder > li { display: flex; align-items: center; gap: .85rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+.pj-ladder > li b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; color: var(--text-muted); }
+.pj-ladder > li small { display: block; font-size: .76rem; line-height: 1.3; color: var(--text-muted); }
+.pj-ladder > li[data-past] b { color: var(--text-secondary); }
+.pj-ladder > li[data-here] { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 10%, transparent), transparent 80%); }
+.pj-ladder > li[data-here] b { color: var(--gold); }
+.pj-ladder-at { flex-shrink: 0; font-size: .74rem; color: var(--text-muted); }
+@media (max-width: 420px) { .pj-lv-medal svg { width: 92px; height: 92px; } }
