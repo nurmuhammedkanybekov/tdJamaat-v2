@@ -297,7 +297,11 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                         return (
                             <li key={r.id}>
                                 <button onClick={() => go(`#/zikr/${r.id}`)} className="zp-row" data-met={met || undefined}>
-                                    <span className="zp-name" title={name(r.id)}>{name(r.id)}</span>
+                                    <span className="zp-name" title={name(r.id)}>
+                                        {/* The words in Arabic (as kept with each dhikr), the reading under them. */}
+                                        {every.find(z => z.id === r.id)?.arabic && <span className={`zp-ar quran-text${r.id === 'salawat' ? ' is-long' : ''}`} lang="ar" dir="rtl">{every.find(z => z.id === r.id)!.arabic}</span>}
+                                        <span className="zp-read">{name(r.id)}</span>
+                                    </span>
                                     <span className="zp-n tabular">{r.done.toLocaleString()}<small> / {r.target.toLocaleString()}</small></span>
                                     <span className="zp-thread" aria-hidden="true">
                                         <i className="zp-fill" style={{ width: `${fill * 100}%` }} />
@@ -318,7 +322,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                         const v = store.weekPlan?.[z.id] ?? 0;
                         return (
                             <li key={z.id} data-on={v > 0 || undefined}>
-                                <span className="zp-name">{z.id === 'salawat' ? t('Салават') : z.reading}</span>
+                                <span className="zp-name">{z.arabic && <span className={`zp-ar quran-text${z.id === 'salawat' ? ' is-long' : ''}`} lang="ar" dir="rtl">{z.arabic}</span>}<span className="zp-read">{z.id === 'salawat' ? t('Салават') : z.reading}</span></span>
                                 <span className="zp-step">
                                     <button type="button" onClick={() => step(z, -100)} aria-label="−100" disabled={v === 0}><Minus className="w-3.5 h-3.5" /></button>
                                     <input type="number" inputMode="numeric" min={0} value={v || ''} placeholder="0" onChange={e => update(s => setPlan(s, z.id, Number(e.target.value)))} aria-label={t('{0}: апталык сан', z.reading)} className="tabular font-display" />
