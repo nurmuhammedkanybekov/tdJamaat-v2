@@ -592,7 +592,6 @@ export const EN: Record<string, string> = {
     "{0}-аптаны киргизүү": "Enter week {0}",
     "Сиздин үй": "Your house",
     "Сиздин үй · {0}-апта": "Your house · week {0}",
-    "{0} үйдөн": "of {0}",
     "Алдыңкы орунга чейин": "To the next place",
     "{0} үйүнө жетиш үчүн": "to catch up with {0}",
     "Биринчи орун": "First place",

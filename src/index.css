@@ -4722,3 +4722,6 @@ img, svg { -webkit-user-drag: none; }
 .app-sec-h > .eyebrow::before { content: ''; width: 5px; height: 5px; flex-shrink: 0; transform: rotate(45deg); background: var(--gold); }
 .wk7-days { margin-top: .9rem !important; }
 .chat-photo-gone { font-style: italic; color: var(--text-muted); }
+/* The house's full report: on the same edge as the facts above it. */
+.desk-report { padding-left: 0; padding-right: 0; }
+.desk-report:hover { padding-left: .5rem; padding-right: 0; transition: padding .2s; }
