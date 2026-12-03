@@ -4735,3 +4735,5 @@ img, svg { -webkit-user-drag: none; }
 .dark .sky-morning { --sky-a: #6f5f3c; --sky-b: #4f4a3a; --sky-c: #7a6440; }
 .dark .sky-noon { --sky-b: #6a5a3a; }
 @media (max-width: 639px) { .sun-rays { width: 150px; height: 150px; margin: -75px 0 0 -75px; } }
+/* The admin desk's actions: two engraved text doors under the houses' line. */
+.desk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 2rem; margin-top: 1.5rem; }
