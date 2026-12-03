@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CalendarDays, CalendarPlus, CheckCircle2, Download, Loader2, Lock, LockOpen, Plus, Save, Sparkles, Target, Trash2, X } from 'lucide-react';
+import { TazalykItems } from './TazalykItems';
+import { AlertCircle, CalendarDays, CalendarPlus, CheckCircle2, Download, Loader2, Lock, LockOpen, Save, Sparkles, Target, Trash2 } from 'lucide-react';
 import type { DataFile, MetricValues, MiniCard, Role } from '../types';
 import type { SeasonSettings } from '../services/dataService';
-import { applyTargetsFromWeek, deleteWeek, exportBackup, fetchSeasonSettings, openWeek, saveSeasonSettings, saveTazalykItems, setWeekDates, setWeekLocked, setWeekTazalyk, DEFAULT_MINICARD, DEFAULT_TARGETS } from '../services/dataService';
+import { applyTargetsFromWeek, deleteWeek, exportBackup, fetchSeasonSettings, openWeek, saveSeasonSettings, setWeekDates, setWeekLocked, setWeekTazalyk, DEFAULT_MINICARD, DEFAULT_TARGETS } from '../services/dataService';
 import { formatWeekRange, isThursday, thursdayOf } from '../utils/weekDates';
 import { TAZALYK_MAX } from '../utils/tazalyk';
 import { requireActiveSession } from '../services/authService';
@@ -50,7 +51,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ data, onClose, onChanged
     const firstWeekData = data.weeks.find(w => w.globalWeek === seasonFirst);
     const [firstThursday, setFirstThursday] = useState<string>(firstWeekData?.startDate ?? thursdayOf(new Date()));
     const [items, setItems] = useState<string[]>([]);
-    const [newItem, setNewItem] = useState('');
 
     useEffect(() => {
         fetchSeasonSettings().then(s => {
@@ -198,22 +198,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ data, onClose, onChanged
                                 {t('Сезондун минималдуу пландары. Жаңы мүчөлөр жана жаңы апталар ушул пландардан башталат.')}
                             </p>
                             <h3 className="font-display text-[1.3rem] mb-1" style={{ color: 'var(--text-primary)' }}>{t('Тазалык пункттары')}</h3>
-                            <p className="text-[0.8rem] mb-3" style={{ color: 'var(--text-muted)' }}>{t('Ар бир пункт 0дөн 5ке чейин бааланат. Баары кошулуп эң көп {0} упай болот. Пункттун атын өзгөртсөңүз, анын мурунку баалары эсептелбей калат.', TAZALYK_MAX)}</p>
-                            <ul className="card mb-3">
-                                {items.map((item, i) => (
-                                    <li key={i} className="flex items-center gap-2 px-3 py-2" style={{ borderTop: i ? '1px solid var(--border)' : undefined }}>
-                                        <input value={item} onChange={e => setItems(list => list.map((x, k) => (k === i ? e.target.value : x)))} className="flex-1 min-w-0 px-2 py-1.5 text-[0.95rem]" style={inputStyle} aria-label={t('Пункт {0}', i + 1)} />
-                                        <button className="btn btn-ghost btn-icon" disabled={items.length <= 1} onClick={() => setItems(list => list.filter((_, k) => k !== i))} aria-label={t('Өчүрүү')}><X className="w-4 h-4" /></button>
-                                    </li>
-                                ))}
-                            </ul>
-                            <div className="flex flex-wrap items-center gap-2 mb-8">
-                                <input value={newItem} onChange={e => setNewItem(e.target.value)} placeholder={t('Жаңы пункт')} className="flex-1 min-w-[10rem] px-3 py-2 text-[0.95rem]" style={inputStyle} />
-                                <button className="btn btn-ghost" disabled={!newItem.trim()} onClick={() => { setItems(list => [...list, newItem.trim()]); setNewItem(''); }}><Plus className="w-4 h-4" />{t('Кошуу')}</button>
-                                <button className="btn btn-primary" disabled={busy === 'items'} onClick={() => run('items', async () => { await saveTazalykItems(items); onChanged(); return t('Тазалык пункттары сакталды.'); })}>
-                                    {busy === 'items' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}{t('Сактоо')}
-                                </button>
-                            </div>
+                            <div className="mb-8">{items.length > 0 && <TazalykItems key={items.join('|')} items={items} onSaved={() => { fetchSeasonSettings().then(x => setItems(x.tazalykItems)).catch(() => undefined); onChanged(); }} />}</div>
                             <h3 className="font-display text-[1.3rem] mb-2" style={{ color: 'var(--text-primary)' }}>{t('Ролдор боюнча (жеке)')}</h3>
                             <div className="card overflow-x-auto mb-6">
                                 <table className="data-table" style={{ minWidth: 560 }}>

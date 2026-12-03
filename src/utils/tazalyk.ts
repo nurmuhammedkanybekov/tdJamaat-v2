@@ -50,3 +50,11 @@ export const normalizeScores = (value: unknown, items: string[]): TazalykScores 
 
 /** Every item rated? (Only then is the score shown as final.) */
 export const isComplete = (scores: TazalykScores, items: string[]) => items.every(i => scores[i] !== undefined);
+
+/** The checklist a saved rating was given under (supabase/tazalyk-items-2026-12.sql
+ *  keeps it with each rating); before that file, or when missing, the current one.
+ *  So adding or removing an item later never changes a past week's points. */
+export const itemsOfRating = (stored: unknown, current: string[]): string[] => {
+    const list = Array.isArray(stored) ? stored.map(v => String(v ?? '').trim()).filter(Boolean) : [];
+    return list.length ? [...new Set(list)] : current;
+};

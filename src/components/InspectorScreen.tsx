@@ -49,7 +49,7 @@ export const InspectorScreen: React.FC<{ theme: Theme; onToggleTheme: () => void
                     <p className="text-[0.92rem] mt-2 max-w-[28rem] mx-auto" style={{ color: 'var(--text-muted)' }}>{t('Ар бир пунктту 0дөн 5ке чейин баалаңыз. Үй эң көп 25 упай алат.')}</p>
                 </div>
                 <HornBand className="my-4 sm:my-6" />
-                <TazalykPanel canEdit isAdmin={false} wide />
+                <TazalykPanel canEdit isAdmin={false} wide canEditItems />
             </div>
         </div>
     );

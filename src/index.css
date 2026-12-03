@@ -4886,3 +4886,26 @@ img, svg { -webkit-user-drag: none; }
 .pj-ladder > li[data-here] b { color: var(--gold); }
 .pj-ladder-at { flex-shrink: 0; font-size: .74rem; color: var(--text-muted); }
 @media (max-width: 420px) { .pj-lv-medal svg { width: 92px; height: 92px; } }
+
+/* ================================================================ the icl's checklist
+   A ruled list: the number, the name to edit (and what it was, if renamed),
+   up / down / remove as quiet icons; a line to add one; one save. */
+.taz-items-wrap { margin-top: 1.6rem; border-top: 1px solid var(--gold-dim); padding-top: .9rem; }
+.taz-items-toggle { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem 0; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.taz-items { margin-top: .8rem; }
+.taz-items-how { font-size: .82rem; line-height: 1.45; font-style: italic; color: var(--text-muted); }
+.taz-items-list { margin-top: .8rem; border-top: 1px solid var(--border); }
+.taz-items-list > li { display: grid; grid-template-columns: 1.4rem 1fr auto; grid-template-areas: "n f a" ". w a"; align-items: center; column-gap: .6rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }
+.taz-items-n { grid-area: n; font-family: var(--font-display); font-size: 1rem; color: var(--gold); }
+.taz-items-list input { grid-area: f; min-width: 0; padding: .5rem .7rem; font-size: .95rem; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-primary); }
+.taz-items-was { grid-area: w; font-size: .7rem; color: var(--text-muted); margin-top: .2rem; }
+.taz-items-acts { grid-area: a; display: inline-flex; gap: .1rem; }
+.taz-items-acts > button { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.taz-items-acts > button:hover:not(:disabled) { color: var(--gold); }
+.taz-items-acts > button.is-danger:hover:not(:disabled) { color: var(--danger); }
+.taz-items-acts > button:disabled { opacity: .3; }
+.taz-items-add { display: flex; align-items: center; gap: .8rem; margin-top: .8rem; }
+.taz-items-add input { flex: 1; min-width: 0; padding: .5rem .7rem; font-size: .95rem; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-primary); }
+.taz-items-err { margin-top: .6rem; font-size: .82rem; color: var(--danger); }
+.taz-items-save { display: flex; align-items: center; gap: .9rem; margin-top: 1rem; }
+.taz-items-ok { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; color: var(--success); }
