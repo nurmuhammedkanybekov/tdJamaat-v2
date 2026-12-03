@@ -221,7 +221,18 @@ export const parseQuickTask = (raw: string): { text: string; when: When; repeat:
     let when: When = '';
     const clockM = /(?:саат\s*)?(?<!\d)([01]?\d|2[0-3])[:.]([0-5]\d)\b/u.exec(text);
     if (clockM) { when = `${clockM[1].padStart(2, '0')}:${clockM[2]}` as When; text = text.replace(clockM[0], ' '); }
-    else for (const [re, w] of PRAYER_WORDS) if (re.test(text)) { when = w; break; }
+    else for (const [re, w] of PRAYER_WORDS) {
+        const m = re.exec(text);
+        if (!m) continue;
+        when = w;
+        // "бешимден кийин" / "after dhuhr" / "после зухра": the time says it now, the text need not.
+        const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
+        const tail = /^\s+(кийин|after|после)(?!\p{L})/iu.exec(after);
+        const head = /(?<!\p{L})(after|после)\s+$/iu.exec(before);
+        if (tail) text = `${before} ${after.slice(tail[0].length)}`;
+        else if (head) text = `${before.slice(0, head.index)} ${after}`;
+        break;
+    }
     let repeat: Repeat = 'none';
     if (/(?<!\p{L})(ар\s+күн\S*|күн\s+сайын|every\s+day|каждый\s+день)/iu.test(text)) { repeat = 'daily'; text = text.replace(/(?<!\p{L})(ар\s+күн\S*|күн\s+сайын|every\s+day|каждый\s+день)/iu, ' '); }
     else if (/(?<!\p{L})(ар\s+жума\S*|жума\s+сайын|every\s+week|каждую\s+неделю)/iu.test(text)) { repeat = 'weekly'; text = text.replace(/(?<!\p{L})(ар\s+жума\S*|жума\s+сайын|every\s+week|каждую\s+неделю)/iu, ' '); }

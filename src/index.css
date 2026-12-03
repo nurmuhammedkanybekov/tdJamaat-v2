@@ -5155,3 +5155,31 @@ img, svg { -webkit-user-drag: none; }
 .cal-agenda-more { display: block; font-size: .76rem; font-style: italic; color: var(--text-muted); }
 .cal-agenda-bar { display: block; width: 5rem; height: 2px; margin-top: .45rem; background: var(--border); }
 .cal-agenda-bar > i { display: block; height: 100%; background: var(--gold); }
+
+/* ── Top bar, Nurissimo (2026-12): two settings as one pair, the menu without a pill ── */
+.bar-tools { display: inline-flex; align-items: center; margin-right: .35rem; }
+.bar-tools > i { display: block; width: 1px; height: 14px; background: linear-gradient(180deg, transparent, var(--gold-dim), transparent); }
+.lang-btn { position: relative; gap: 0; }
+.lang-btn > i { display: none; }
+.lang-gem { position: absolute; left: 50%; top: 50%; width: 1.42rem; height: 1.42rem; margin: -.71rem 0 0 -.71rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); transition: border-color .2s, background .2s, transform .3s; }
+.lang-btn:hover .lang-gem, .lang-btn[aria-expanded="true"] .lang-gem { border-color: var(--gold); }
+.lang-btn[aria-expanded="true"] .lang-gem { transform: rotate(135deg); background: color-mix(in oklab, var(--gold) 10%, transparent); }
+.lang-code-now { position: relative; font-size: .54rem; font-weight: 600; letter-spacing: .08em; line-height: 1; }
+.lang-menu { min-width: 12rem; padding: .35rem 0; }
+.lang-menu > button:first-of-type { border-top: 0; }
+.lang-name b { font-size: 1.08rem; }
+.menu-pill { border: 0; border-radius: 0; background: none; padding: 0 0 0 .35rem; gap: .55rem; height: 2.75rem; }
+.menu-pill > .face, .menu-pill > span:last-child:not(.menu-lines) { box-shadow: 0 0 0 1px var(--page-plane), 0 0 0 2px var(--gold-dim); border-radius: 50%; }
+.menu-pill:hover .menu-lines, .menu-pill:focus-visible .menu-lines { color: var(--gold); }
+.menu-pill > .menu-dot { top: 50%; left: -.35rem; width: 6px; height: 6px; margin-top: -3px; }
+.bar-tools { margin-right: 0; }
+/* The day's six times on one baseline, whether a name takes one line or two. */
+.day-path-name { display: flex; align-items: flex-end; justify-content: center; min-height: 2.35em; line-height: 1.15; }
+@media (min-width: 640px) { .day-path-name { min-height: 0; } }
+.day-path-mark { display: block; width: 5px; height: 5px; margin: .4rem auto 0; transform: rotate(45deg); background: var(--gold); box-shadow: 0 0 6px color-mix(in oklab, var(--gold) 70%, transparent); }
+/* Today's plan: a quiet line of progress, the count told in words after it. */
+.tp-head { gap: .8rem; margin-top: 1.1rem; }
+.tp-count { flex-shrink: 0; font-family: inherit; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+.tp-head .tp-bar { flex: 1; }
+.tp-list { padding-left: .35rem; }
+.tp-invite b { font-size: 1.2rem; line-height: 1.2; }

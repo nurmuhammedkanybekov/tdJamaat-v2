@@ -90,8 +90,8 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
 
             {tasks.length > 0 && (
                 <div className="tp-head">
-                    <span className="tp-count font-display tabular">{done}<small>/{tasks.length}</small></span>
                     <span className="tp-bar"><i style={{ width: `${(done / tasks.length) * 100}%` }} /></span>
+                    <span className="tp-count tabular">{done === tasks.length ? t('баары аткарылды') : t('{0} / {1} аткарылды', done, tasks.length)}</span>
                 </div>
             )}
             {tasks.length > 0 && (

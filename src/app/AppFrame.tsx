@@ -115,10 +115,14 @@ export const AppFrame: React.FC<{
                                 <UserRound className="w-4 h-4" strokeWidth={1.5} /><span>{t('Кирүү')}</span>
                             </button>
                         )}
-                        <LangSwitch className={`h-10 min-w-10 px-1.5 inline-flex items-center justify-center text-[0.72rem] font-semibold tracking-[0.16em] ${quiet}`} style={{ color: 'var(--text-secondary)' }} />
-                        <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className={`w-10 h-10 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
-                            <ThemeIcon className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} />
-                        </button>
+                        {/* The two settings, as one quiet pair. */}
+                        <span className="bar-tools">
+                            <LangSwitch className={`h-10 w-10 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }} />
+                            <i aria-hidden="true" />
+                            <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} title={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className={`w-10 h-10 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
+                                <ThemeIcon className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.5} />
+                            </button>
+                        </span>
                         {/* The menu: three lines and the person's face. Every page, named plainly. */}
                         <AccountMark onClick={() => setAccount(true)} />
                     </div>
