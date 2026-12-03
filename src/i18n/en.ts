@@ -2173,4 +2173,6 @@ export const EN: Record<string, string> = {
     "зикир, тасбих сөздөрү": "words of dhikr and tasbih",
     "башка жаттаганыңыз": "anything else you learn by heart",
     "Жаттоо, Куран окуу, китептер": "Memorizing, Quran reading, books",
+    "Бул бөлүмдөр кирбей эле ачылат": "These open without signing in",
+    "604 бет": "604 pages",
 };

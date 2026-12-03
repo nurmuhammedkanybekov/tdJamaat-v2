@@ -9,6 +9,8 @@ import { signInWithGoogle } from '../services/memberService';
 import { HornBand, SkyLayer, StarField } from './motion';
 import { skyAt } from '../utils/sky';
 import { loadCity } from '../utils/city';
+import { PRAYER_NAMES, clock, nextPrayer, prayerTimes } from '../utils/prayer';
+import { Arch } from './Arch';
 import { t } from '../i18n';
 import { LangSwitch } from './LangSwitch';
 
@@ -20,6 +22,21 @@ const MODE_KEY = 'tdjamaat-login-mode';
 const LAST_LOGIN = 'tdjamaat-login-name';
 
 const readLastLogin = () => { try { return localStorage.getItem(LAST_LOGIN) ?? localStorage.getItem('tdjamaat-login-house') ?? ''; } catch { return ''; } };
+
+/** The four doors open to anyone, each with what is there now. */
+const OPEN_DOORS = () => {
+    const city = loadCity(), now = new Date();
+    const next = nextPrayer(city, now);
+    // the prayer whose tasbihat is read now: the latest begun (before Fajr, last night's Isha)
+    const times = prayerTimes(city, now);
+    const said = (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).filter(k => times[k] <= now).pop() ?? 'isha';
+    return [
+        { href: '#/today', label: t('Күнүм'), Icon: SunMedium, line: `${PRAYER_NAMES[next.key]} ${clock(next.at, city.tz)}` },
+        { href: '#/quran', label: t('Куран'), Icon: BookOpen, line: t('604 бет') },
+        { href: '#/tasbihat', label: t('Тасбихат'), Icon: ScrollText, line: PRAYER_NAMES[said] },
+        { href: '#/zikr', label: t('Зикир'), Icon: CircleDot, line: '33 · 33 · 34' }
+    ];
+};
 
 export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const [mode, setMode] = useState<Mode>(() => {
@@ -257,12 +274,19 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                     </section>
 
                     {/* The everyday pages need no account. */}
-                    <nav className="mt-auto sm:mt-6 pt-5 text-center" style={{ borderTop: '1px solid var(--border)' }} aria-label={t('Баарына ачык')}>
+                    <nav className="login-open-band mt-auto sm:mt-6 pt-5 text-center" aria-label={t('Баарына ачык')}>
                         <div className="eyebrow">{t('Баарына ачык')}</div>
-                        {/* Four doors, each with its sign: open to anyone, no account needed. */}
-                        <div className="login-open">
-                            {([['#/today', t('Күнүм'), SunMedium], ['#/quran', t('Куран'), BookOpen], ['#/tasbihat', t('Тасбихат'), ScrollText], ['#/zikr', t('Зикир'), CircleDot]] as const).map(([href, label, Icon]) => (
-                                <a key={href} href={href}><Icon className="w-5 h-5" strokeWidth={1.3} aria-hidden="true" /><span>{label}</span></a>
+                        <p className="login-open-say">{t('Бул бөлүмдөр кирбей эле ачылат')}</p>
+                        {/* Four doors, as at the end of My Day: each an engraved arch with
+                            its medallion and a line that is true right now. */}
+                        <div className="dg-row login-gates">
+                            {OPEN_DOORS().map(d => (
+                                <a key={d.href} href={d.href} className="dg-gate">
+                                    <Arch />
+                                    <span className="dg-med"><d.Icon className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /></span>
+                                    <b className="dg-name font-display">{d.label}</b>
+                                    <small className="tabular">{d.line}</small>
+                                </a>
                             ))}
                         </div>
                     </nav>

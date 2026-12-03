@@ -4661,3 +4661,13 @@ img, svg { -webkit-user-drag: none; }
 .nav-grid .nav-row { padding: .55rem .6rem; gap: .65rem; }
 .nav-grid .nav-row-l { font-size: .92rem; }
 .nav-grid .nav-row-s { font-size: .72rem; }
+
+/* Sign-in: the doors open to anyone, as engraved arches */
+.login-open-band { border-top: 1px solid var(--border); }
+.login-open-say { margin-top: .3rem; font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.login-gates { margin-top: 1.4rem; gap: clamp(.4rem, 2vw, 1rem); border-bottom: 1px solid var(--gold); }
+.login-gates .dg-gate { padding: 1.7rem .25rem 1rem; text-decoration: none; }
+.login-gates .dg-name { margin-top: .9rem; font-size: clamp(.95rem, 3.6vw, 1.15rem); }
+.login-gates .dg-gate small { font-size: .62rem; letter-spacing: .04em; }
+.login-gates .dg-med { width: 2.3rem; height: 2.3rem; }
+@media (max-width: 440px) { .login-gates .dg-name { font-size: .92rem; } .login-gates .dg-gate small { font-size: .58rem; letter-spacing: 0; } .login-gates .dg-gate { padding-left: .1rem; padding-right: .1rem; } }

@@ -5,6 +5,7 @@
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
 import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar } from 'lucide-react';
 import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
+import { Arch } from '../components/Arch';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
@@ -248,13 +249,6 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
 // Three engraved arches side by side, each a door with its own medallion and
 // a line that is alive: my page (my initial, my house), the jamaat (where my
 // house stands this week), the chats (how many messages wait).
-const Arch: React.FC = () => (
-    <svg className="dg-arch" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-        <path className="dg-fill" d="M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140Z" />
-        <path className="dg-out" d="M3 140V58C3 30 26 12 50 3C74 12 97 30 97 58V140" vectorEffect="non-scaling-stroke" />
-        <path className="dg-in" d="M10 140V60C10 36 29 21 50 12C71 21 90 36 90 60V140" vectorEffect="non-scaling-stroke" />
-    </svg>
-);
 
 const DayGates: React.FC<{ name: string | null; houseName: string | null; chatNew: number; mine: boolean; foot: string }> = ({ name, houseName, chatNew, mine, foot }) => {
     const { data, houseId } = useContext(AppContext);
