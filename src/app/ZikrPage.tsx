@@ -237,7 +237,8 @@ const PRESETS = [100, 300, 700, 1000, 3000];
 const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => ZikrStore) => ZikrStore; every: Zikr[]; jamaat: { salawat: number; zikr: number } | null }> = ({ store, update, every, jamaat }) => {
     const [editing, setEditing] = useState(false);
     const rows = planRows(store);
-    const name = (id: string) => every.find(z => z.id === id)?.reading ?? id;
+    // The long salawat reads by its short name here; the rest by their reading.
+    const name = (id: string) => (id === 'salawat' ? t('Салават') : every.find(z => z.id === id)?.reading ?? id);
     const total = rows.reduce((n, r) => n + r.target, 0), done = rows.reduce((n, r) => n + Math.min(r.done, r.target), 0);
     const left = rows[0]?.daysLeft ?? 7 - ((new Date().getDay() + 3) % 7);
     const todayLeft = rows.reduce((n, r) => n + r.todayPace, 0);
@@ -289,13 +290,20 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                 <ul className="zp-rows">
                     {rows.map(r => {
                         const met = r.done >= r.target;
-                        const beads = Math.min(10, Math.floor((r.done / r.target) * 10));
+                        // A thread: what is said in gold, and a small open diamond where
+                        // the plan would have me by tonight — ahead of it, or behind.
+                        const fill = Math.min(1, r.done / r.target);
+                        const due = Math.min(1, (r.done + r.todayPace) / r.target);
                         return (
                             <li key={r.id}>
                                 <button onClick={() => go(`#/zikr/${r.id}`)} className="zp-row" data-met={met || undefined}>
-                                    <span className="zp-name font-display">{name(r.id)}</span>
-                                    <span className="zp-n tabular">{r.done}<small> / {r.target}</small></span>
-                                    <span className="zp-beads" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} data-on={i < beads || undefined} />)}<b /></span>
+                                    <span className="zp-name" title={name(r.id)}>{name(r.id)}</span>
+                                    <span className="zp-n tabular">{r.done.toLocaleString()}<small> / {r.target.toLocaleString()}</small></span>
+                                    <span className="zp-thread" aria-hidden="true">
+                                        <i className="zp-fill" style={{ width: `${fill * 100}%` }} />
+                                        {!met && <i className="zp-due" style={{ left: `${due * 100}%` }} />}
+                                        <i className="zp-bead" style={{ left: `${fill * 100}%` }} />
+                                    </span>
                                     <span className="zp-today">{met ? t('аткарылды') : r.todayPace > 0 ? t('бүгүн дагы {0}', r.todayPace) : t('бүгүнкү үлүшү аткарылды')}</span>
                                 </button>
                             </li>
@@ -310,7 +318,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                         const v = store.weekPlan?.[z.id] ?? 0;
                         return (
                             <li key={z.id} data-on={v > 0 || undefined}>
-                                <span className="zp-name font-display">{z.reading}</span>
+                                <span className="zp-name">{z.id === 'salawat' ? t('Салават') : z.reading}</span>
                                 <span className="zp-step">
                                     <button type="button" onClick={() => step(z, -100)} aria-label="−100" disabled={v === 0}><Minus className="w-3.5 h-3.5" /></button>
                                     <input type="number" inputMode="numeric" min={0} value={v || ''} placeholder="0" onChange={e => update(s => setPlan(s, z.id, Number(e.target.value)))} aria-label={t('{0}: апталык сан', z.reading)} className="tabular font-display" />
