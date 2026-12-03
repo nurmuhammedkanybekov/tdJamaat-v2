@@ -78,3 +78,16 @@ export const linesOf = (parts: Part[]): Line[] => {
     });
     return out;
 };
+
+/** Which dhikr of the Dhikr page a counted line of the tasbihat is, by its
+ *  reading («Субхааналлоох (33 жолу)» → subhanallah), so the taps there count
+ *  in the day's dhikr too. Null: a line that is not one of them. */
+export const zikrIdOf = (line: Line): string | null => {
+    const said = line.parts.filter(([k]) => k !== 1).map(([, v]) => v).join(' ').replace(/[«»"“”]/g, '').trim().toLowerCase();
+    if (/^субх[аa]+наллоо?х(?![а-яё])(?!.*би?хамд)/.test(said)) return 'subhanallah';
+    if (/^алхамду/.test(said)) return 'alhamdulillah';
+    if (/^аллоо?ху акбар/.test(said)) return 'allahuakbar';
+    if (/^лаа илааха иллаллоо?х/.test(said)) return 'tahlil';
+    if (/^астагфирулл/.test(said)) return 'istighfar';
+    return null;
+};

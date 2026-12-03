@@ -57,3 +57,13 @@ describe('Latin letters', () => {
         expect(toLatin('ва илайхил-масыйр')).toBe('va ilayhil-masir');
     });
 });
+
+import { zikrIdOf } from './index';
+describe('zikrIdOf', () => {
+    it('knows the counted dhikr of the tasbihat by their reading', () => {
+        expect(zikrIdOf({ parts: [[0, 'Субхааналлоох '], [1, '(33 жолу),']], repeat: 33 })).toBe('subhanallah');
+        expect(zikrIdOf({ parts: [[0, 'Алхамду лиллаах '], [1, '(33 жолу),']], repeat: 33 })).toBe('alhamdulillah');
+        expect(zikrIdOf({ parts: [[0, 'Аллооху акбар '], [1, '(33 жолу),']], repeat: 33 })).toBe('allahuakbar');
+        expect(zikrIdOf({ parts: [[0, 'Фа‘лам аннаху']], repeat: null })).toBe(null);
+    });
+});

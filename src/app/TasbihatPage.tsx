@@ -18,11 +18,11 @@ import { Medallion } from '../components/Ornament';
 import { go } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Block, Line, Part, Tasbihat, TasbihatId } from './tasbihat';
-import { NAARIA, TASBIHAT_ORDER, currentPrayer, isTasbihat, linesOf, loadTasbihat } from './tasbihat';
+import { NAARIA, TASBIHAT_ORDER, currentPrayer, isTasbihat, linesOf, loadTasbihat, zikrIdOf } from './tasbihat';
 import type { Ayah } from './quranData';
 import { loadSurah, loadTranslation, translationLang } from './quranData';
 import { loadPractice, markTasbihat, savePractice, tasbihatDone } from './practice';
-import { dayKey } from '../utils/zikr';
+import { addCount, dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import { localChanged } from '../utils/localEvent';
 
 /** «ХАШР» СҮРӨСҮ → «Хашр» сүрөсү: the source's capitals, as a title. */
@@ -189,10 +189,14 @@ const Repeated: React.FC<{ line: Line; centred: boolean }> = ({ line, centred })
     const target = line.repeat!;
     const [count, setCount] = useState(0);
     const done = count >= target;
+    // A dhikr of the Dhikr page (subhanallah, alhamdulillah…) counts there too,
+    // in the day's total and the week: said here, it was said.
+    const zid = zikrIdOf(line);
     const tap = () => {
         if (done) return;
         const next = count + 1;
         setCount(next);
+        if (zid) saveZikr(addCount(loadZikr(), zid, 1, new Date(), `tasbihat:${zid}`));
         buzz(next >= target ? [40, 60, 120] : 10);
     };
     return (
@@ -297,7 +301,12 @@ const Paragraph: React.FC<{ block: Block; all: boolean }> = ({ block, all }) => 
 // The Naaria salawat is counted without an end: a counter that stays.
 const OpenCounter: React.FC = () => {
     const [count, setCount] = useState(() => read().naaria ?? 0);
-    const set = (n: number) => { setCount(n); write({ naaria: n }); };
+    // Each salawat counted here is a salawat in the day's dhikr too (taken back with «бирди артка»; a reset keeps what was said).
+    const set = (n: number) => {
+        const d = n - count;
+        if (d !== 0 && n !== 0) saveZikr(addCount(loadZikr(), 'salawat', d, new Date(), 'tasbihat:naaria'));
+        setCount(n); write({ naaria: n });
+    };
     return (
         <div className="text-center mt-8 pt-8" style={{ borderTop: '1px solid var(--border)' }}>
             <button type="button" onClick={() => { set(count + 1); buzz(12); }} className="zikr-tap mx-auto w-44 h-44 rounded-full inline-flex flex-col items-center justify-center" style={{ border: '1px solid var(--gold)' }} aria-label={t('Саноо: {0}', count)}>
