@@ -4697,3 +4697,22 @@ img, svg { -webkit-user-drag: none; }
 .notes-bar .dm-search { min-width: 0; }
 @media (max-width: 560px) { .notes-new span, .notes-journal span { display: none; } .notes-new, .notes-journal { width: 2.9rem; padding: 0; justify-content: center; flex-shrink: 0; } }
 .notes-tags + .notes-group, .notes-tags + * { margin-top: 1.4rem; }
+
+/* The menu, engraved: each place's sign in a small diamond, its name in the
+   display serif, a figure from the day on the right; the page one is on
+   marked with a gold rule, not a pill. */
+.nav-group { display: flex; align-items: center; gap: .7rem; padding: 1.25rem .75rem .4rem; color: var(--gold); letter-spacing: .2em; font-size: .62rem; }
+.nav-group i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dim), transparent); }
+.nav-row { position: relative; border-radius: 0; padding: .6rem .75rem; gap: .9rem; }
+.nav-ico { position: relative; flex-shrink: 0; width: 2.1rem; height: 2.1rem; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); isolation: isolate; }
+.nav-ico::before { content: ''; position: absolute; inset: 0; transform: rotate(45deg) scale(.72); border: 1px solid var(--gold-dim); background: var(--page-plane); z-index: -1; transition: background .2s, border-color .2s; }
+.nav-row-l { font-family: var(--font-display); font-size: 1.05rem; line-height: 1.2; }
+.nav-row-s { font-size: .72rem; font-style: italic; }
+.nav-live { flex-shrink: 0; max-width: 8.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .74rem; color: var(--gold); }
+@media (hover: hover) { .nav-row:hover { background: color-mix(in oklab, var(--gold) 5%, transparent); } .nav-row:hover .nav-ico::before { border-color: var(--gold); } }
+.nav-row[aria-current="page"] { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 10%, transparent), transparent 85%); }
+.nav-row[aria-current="page"]::before { content: ''; position: absolute; left: 0; top: .5rem; bottom: .5rem; width: 2px; background: var(--gold); }
+.nav-row[aria-current="page"] .nav-ico::before { background: var(--gold); border-color: var(--gold); }
+.nav-row[aria-current="page"] .nav-ico { color: var(--page-plane); }
+.nav-row.is-small .nav-row-l { font-family: var(--font-serif); font-size: .88rem; }
+.nav-badge { border-radius: 0; transform: rotate(0); min-width: 1.5rem; height: 1.5rem; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); padding: 0 .2rem; font-size: .64rem; }
