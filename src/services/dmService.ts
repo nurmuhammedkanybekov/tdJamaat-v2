@@ -1,6 +1,7 @@
 // Private messages between two accounts (supabase/polls-dm-2026-11.sql).
 // The database decides who may write to whom (dm_people) and lets only the
 // two people read a conversation.
+import { baikeName } from '../utils/personName';
 import { noColumn } from './noColumn';
 import { supabase } from '../lib/supabase';
 import { liveWatch } from './live';
@@ -83,4 +84,4 @@ export const watchDms = (onChange: () => void, me?: string | null): (() => void)
 
 /** How a person is named in a list. */
 export const personLine = (p: DmPerson | undefined, labels: { captain: string; admin: string; sheikh: string }) =>
-    !p ? '' : p.role === 'admin2' ? (p.name && p.name !== 'Админ' ? `${p.name} ${labels.sheikh}` : labels.sheikh) : p.role === 'admin' ? labels.admin : p.role === 'inspector' ? 'icl' : p.role === 'leader' ? `${labels.captain}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '';
+    !p ? '' : p.role === 'admin2' ? baikeName(p.name, labels.sheikh) : p.role === 'admin' ? labels.admin : p.role === 'inspector' ? 'icl' : p.role === 'leader' ? `${labels.captain}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '';

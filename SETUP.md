@@ -202,6 +202,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     private messages, kept in the message itself. Safe to re-run.
 40. `supabase/prefs-2026-12.sql` — the account also keeps small choices
     (the first steps on My Day closed for good, on every device).
+41. `supabase/own-records-2026-12.sql` — a member corrects or takes back
+    any of their own memorization notes; a changed note goes back to "not
+    heard yet" for the captain to confirm again. Safe to re-run.
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,

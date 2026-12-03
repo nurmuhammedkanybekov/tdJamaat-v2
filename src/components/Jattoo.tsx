@@ -185,7 +185,7 @@ const RecordEdit: React.FC<{ r: JattooRecord; onSave: (patch: Parameters<typeof 
                 <button type="button" className="btn btn-primary" disabled={busy || !ok} onClick={save}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('Сактоо')}</button>
                 <button type="button" className="btn btn-ghost btn-icon" onClick={onCancel} aria-label={t('Жабуу')}><X className="w-4 h-4" /></button>
             </span>
-            {err && <p role="alert" className="basis-full text-[0.82rem]" style={{ color: 'var(--danger)' }}>{/policy|permission/i.test(err) ? t('Бул үчүн админ supabase/edits-2026-12.sql файлын иштетиши керек.') : err}</p>}
+            {err && <p role="alert" className="basis-full text-[0.82rem]" style={{ color: 'var(--danger)' }}>{/policy|permission/i.test(err) ? t('Бул үчүн админ supabase/own-records-2026-12.sql файлын иштетиши керек.') : err}</p>}
         </div>
     );
 };
@@ -319,7 +319,7 @@ export const JattooProfile: React.FC<{
     const notes = (data.jattoo?.records ?? []).filter(r => r.memberId === memberId);
     const log = (data.jattoo?.log ?? []).filter(e => e.memberId === memberId);
     const [err, setErr] = useState('');
-    const act = async (fn: () => Promise<void>) => { setErr(''); try { await fn(); manage?.onChanged(); } catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/policy|permission/i.test(m) ? t('Бул үчүн админ supabase/edits-2026-12.sql файлын иштетиши керек.') : m); throw e; } };
+    const act = async (fn: () => Promise<void>) => { setErr(''); try { await fn(); manage?.onChanged(); } catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/policy|permission/i.test(m) ? t('Бул үчүн админ supabase/own-records-2026-12.sql файлын иштетиши керек.') : m); throw e; } };
     const goals = hideGoals ? [] : (data.jattoo?.goals ?? []).filter(g => g.memberId === memberId);
     // Plans the way the plans page sees them: a book in pages, the Quran in ayahs.
     const views = goals.map(g => planView(g, data.jattoo?.records ?? [], data.jattoo?.log ?? [], today()))
@@ -363,10 +363,15 @@ export const JattooProfile: React.FC<{
             {manage && notes.length > 0 && (
                 <div className="mt-7">
                     <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Жазуулар')}</div>
-                    <RecordList records={notes} canEdit={r => manage.staff || r.verified === false}
-                        onSave={(id, p) => act(() => updateJattooRecord(id, p))}
+                    <RecordList records={notes}
+                        onSave={async (id, p) => {
+                            // A member changing a note the captain heard: it goes back to be heard again.
+                            const r = notes.find(x => x.id === id);
+                            if (!manage.staff && r && r.verified !== false && !window.confirm(t('Капитан уккан жазуу өзгөрсө, ал кайра «угула элек» болот, капитан дагы бир жолу угат. Өзгөртөсүзбү?'))) return;
+                            await act(() => updateJattooRecord(id, p));
+                        }}
                         onDelete={id => { act(() => deleteJattooRecord(id)).catch(() => undefined); }} />
-                    {!manage.staff && notes.some(r => r.verified !== false) && <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Капитан уккан жазууну капитан же админ гана оңдойт.')}</p>}
+                    {!manage.staff && notes.some(r => r.verified !== false) && <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Өз жазууңузду оңдой же өчүрө аласыз; капитан уккан жазуу өзгөрсө, капитан аны кайра угат.')}</p>}
                     {err && <p role="alert" className="text-[0.82rem] mt-2" style={{ color: 'var(--danger)' }}>{err}</p>}
                 </div>
             )}

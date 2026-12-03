@@ -252,7 +252,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                         {houses.map(h => <option key={h.id} value={h.slug}>{h.name}</option>)}
                                         <option value="icl">icl</option>
                                         <option value="admin">{t('Админ')}</option>
-                                        <option value="sheikh">{t('Байке')}</option>
+                                        <option value="baike">{t('Байке')}</option>
                                     </datalist>
                                 </label>
                                 <label className="lg-field">
@@ -268,7 +268,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                     {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                                     {loading ? t('Кирүүдө…') : t('Кирүү')}
                                 </button>
-                                <p className="lg-note">{t('Логин: үйүңүздүн аты (мис. mester), icl, admin же sheikh. Өз email\'иңизди байлаган болсоңуз, ошол email же ошол эле логин менен киресиз.')}</p>
+                                <p className="lg-note">{t('Логин: үйүңүздүн аты (мис. mester), icl, admin же baike. Өз email\'иңизди байлаган болсоңуз, ошол email же ошол эле логин менен киресиз.')}</p>
                             </form>
                         )}
                     </section>

@@ -3,6 +3,7 @@
 //   #/chat/staff — Капитандар: the captains, icl and the admin;
 // and each house's own conversation (Үйдүн сөзү, under Үйүм).
 // The database says who wrote what (supabase/jamaat-chat-2026-11.sql).
+import { baikeName } from '../utils/personName';
 import { isAdminRole } from '../services/authService';
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, MessageCircle, MessagesSquare, Pencil, Plus, Search, Shield, Trash2, X } from 'lucide-react';
@@ -68,7 +69,7 @@ const useAccess = () => {
 
 /** How an author is shown: the admin and icl have their own seals. */
 const authorOf = (m: RoomMessage): { name: string; tag: string; seal: 'admin' | 'cl' | null } => {
-    if (m.authorRole === 'admin2') return { name: m.authorName || t('Байке'), tag: m.authorName ? t('Байке') : '', seal: 'admin' };
+    if (m.authorRole === 'admin2') return { name: baikeName(m.authorName, t('Байке')), tag: '', seal: 'admin' };
     if (m.authorRole === 'admin' || m.authorRole === 'admin2') return { name: m.authorName || t('Админ'), tag: t('жамааттын админи'), seal: 'admin' };
     if (m.authorRole === 'inspector') return { name: m.authorName || 'icl', tag: m.authorName ? t('icl · Тазалык') : t('Тазалык'), seal: 'cl' };
     if (m.authorRole === 'leader') return { name: m.authorName ?? t('{0} капитаны', m.houseName ?? ''), tag: `${t('капитан')}${m.houseName ? ` · ${m.houseName}` : ''}`, seal: null };

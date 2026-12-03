@@ -1,6 +1,7 @@
 // A group of chosen people (supabase/group-chats-2026-11.sql): the admin or
 // a captain names it and picks its people from everyone in the jamaat with an
 // account; later renames it, changes who is in it, or closes it.
+import { baikeName } from '../utils/personName';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Loader2, Search, Trash2, X } from 'lucide-react';
 import { t } from '../i18n';
@@ -10,7 +11,7 @@ import type { DmPerson } from '../services/dmService';
 import { fetchDmPeople } from '../services/dmService';
 
 const ORDER: Record<DmPerson['role'], number> = { admin: 0, admin2: 0, inspector: 1, leader: 2, member: 3 };
-const line = (p: DmPerson) => (p.role === 'admin2' ? (p.name && p.name !== 'Админ' ? `${p.name} · ${t('Байке')}` : t('Байке')) : p.role === 'admin' ? t('Жамааттын админи') : p.role === 'inspector' ? 'icl' : p.role === 'leader' ? `${t('Капитан')}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '');
+const line = (p: DmPerson) => (p.role === 'admin2' ? baikeName(p.name, t('Байке')) : p.role === 'admin' ? t('Жамааттын админи') : p.role === 'inspector' ? 'icl' : p.role === 'leader' ? `${t('Капитан')}${p.houseName ? ` · ${p.houseName}` : ''}` : p.houseName ?? '');
 
 export const GroupEditor: React.FC<{ room?: ChatRoom; me: string | null; onDone: (opened?: string) => void }> = ({ room, me, onDone }) => {
     const [name, setName] = useState(room?.name ?? '');

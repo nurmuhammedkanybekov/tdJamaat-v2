@@ -49,10 +49,13 @@ export const signInAsAdmin = async (password: string) => {
 };
 
 /** A staff sign-in by email or by a short login: an email as typed; else
- *  "admin" (either admin account, by the password), "icl", "sheikh", or a
+ *  "admin" (either admin account, by the password), "icl", "baike" (or the older
+ *  "sheikh"), or a
  *  house's name or slug (its captain). `houses` maps names to slugs. */
 export const signInStaff = async (login: string, password: string, houses: Array<{ slug: string; name: string }>) => {
-    const raw = login.trim();
+    // Daniel's title is Байке: "baike" / "байке" is the same login as the older "sheikh".
+    const typed = login.trim();
+    const raw = /^(baike|байке|bayke)$/i.test(typed.replace(/\s+/g, '')) ? 'sheikh' : typed;
     if (raw.includes('@')) {
         const { data, error } = await supabase.auth.signInWithPassword({ email: raw.toLowerCase(), password });
         if (error) throw error;
