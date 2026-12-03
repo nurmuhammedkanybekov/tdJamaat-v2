@@ -5183,3 +5183,6 @@ img, svg { -webkit-user-drag: none; }
 .tp-head .tp-bar { flex: 1; }
 .tp-list { padding-left: .35rem; }
 .tp-invite b { font-size: 1.2rem; line-height: 1.2; }
+.hp-people.is-private { list-style: none; }
+.hp-people.is-private > li { grid-template-columns: auto 1fr auto; }
+.hp-private-note { margin-top: .9rem; font-size: .78rem; font-style: italic; color: var(--text-muted); }

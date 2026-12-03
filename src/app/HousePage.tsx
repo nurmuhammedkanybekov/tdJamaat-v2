@@ -164,6 +164,8 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     const { self, canChoose, choose } = useSelf();
     const { data, failed, reload } = useMemberData();
     const adminView = ctx.signedIn && isAdminRole(ctx.role);
+    // A member (signed in with their own account) sees the house's results and their own only.
+    const privateView = !ctx.signedIn;
     // The admin looks at a house as the admin (no "me" in it).
     const adminHouse = adminView && arg === 'h' && sub ? data?.weeks[data.weeks.length - 1]?.teams.find(tm => tm.id === sub) : undefined;
     const link: Self | null = adminHouse ? { memberId: '', name: t('Админ'), houseId: adminHouse.id, houseName: adminHouse.name, via: 'staff' } : self;
@@ -316,12 +318,14 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                         </section>
 
                         <GoalBanner houseId={link.houseId} week={latest?.week.globalWeek ?? null} canEdit={isAdminRole(ctx.role) || (ctx.role === 'leader' && ctx.houseId === link.houseId)} />
+                        {/* A member sees the house's results and their own; another
+                            person's score is theirs and their captain's to see. */}
                         {/* The week at a glance. */}
-                        {team.submitted && (strong || riser || cardWeak) && (
+                        {team.submitted && (strong || (riser && !privateView) || cardWeak) && (
                             <section className="hp-glance">
                                 {strong && <div className="is-strong"><Flame className="w-4 h-4" /><small>{t('Күчтүү жагыбыз')}</small><b>{metricName(strong.k)}</b><span className="tabular">{Math.round(strong.pct)}%</span></div>}
                                 {weak && weak.k !== strong?.k && <div className="is-weak"><Sprout className="w-4 h-4" /><small>{t('Өсүү керек')}</small><b>{metricName(weak.k)}</b><span className="tabular">{Math.round(weak.pct)}%</span></div>}
-                                {riser && <div className="is-rise"><TrendingUp className="w-4 h-4" /><small>{t('Эң көп өскөн')}</small><b>{riser.m.name}</b><span className="tabular">+{fmt(riser.delta ?? 0)}</span></div>}
+                                {riser && !privateView && <div className="is-rise"><TrendingUp className="w-4 h-4" /><small>{t('Эң көп өскөн')}</small><b>{riser.m.name}</b><span className="tabular">+{fmt(riser.delta ?? 0)}</span></div>}
                                 {cardWeak && cardWeak.v.actual < cardWeak.v.target && <div className="is-card"><Target className="w-4 h-4" /><small>{t('Мини-картада')}</small><b>{cardName(cardWeak.k)}</b><span className="tabular">{cardWeak.v.actual}/{cardWeak.v.target}</span></div>}
                             </section>
                         )}
@@ -350,6 +354,23 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                         </section>}
 
 
+                        {privateView ? (
+                        <Section eyebrow={t('Үйдүн адамдары')}>
+                            <ul className="hp-people is-private">
+                                {[...people].sort((a, b) => Number(b.m.id === link.memberId) - Number(a.m.id === link.memberId) || a.m.name.localeCompare(b.m.name)).map(({ m, score }) => {
+                                    const mine = m.id === link.memberId;
+                                    return (
+                                        <li key={m.id} data-me={mine || undefined}>
+                                            <Avatar name={m.name} role={m.role} photoUrl={m.photoUrl} size="sm" />
+                                            <span className="flex-1 min-w-0"><span className="hp-name font-display">{m.name}{mine && <span className="eyebrow ml-2" style={{ color: 'var(--gold)' }}>{t('сиз')}</span>}</span></span>
+                                            {mine && score !== null && <span className="font-display text-[1.3rem] tabular" style={{ color: 'var(--gold)' }}>{fmt(score)}</span>}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                            <p className="hp-private-note">{t('Ар бир адамдын жыйынтыгы өзүнө жана капитанына гана көрүнөт.')}</p>
+                        </Section>
+                        ) : (
                         <Section eyebrow={t('Үйдүн адамдары')}>
                             {podium.length === 3 && (
                                 <div className="hp-podium">
@@ -381,6 +402,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                                 })}
                             </ol>
                         </Section>
+                        )}
 
                         {team.submitted && (
                             <Section eyebrow={t('Мини-карта')}>

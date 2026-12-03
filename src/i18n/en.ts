@@ -2262,4 +2262,5 @@ export const EN: Record<string, string> = {
     "{0} / {1} аткарылды": "{0} of {1} done",
     "Нафил орозо кармадым": "I kept a voluntary fast",
     "баары аткарылды": "all done",
+    "Ар бир адамдын жыйынтыгы өзүнө жана капитанына гана көрүнөт.": "Each person's results are seen only by them and their captain.",
 };
