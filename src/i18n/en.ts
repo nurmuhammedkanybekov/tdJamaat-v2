@@ -2167,4 +2167,13 @@ export const EN: Record<string, string> = {
     "{0} алдыда, айырма {1}": "{0} is ahead by {1}",
     "жамаатта биринчи, {0} упай алдыда": "first in the jamaat, {0} points ahead",
     "жамаатта биринчи": "first in the jamaat",
+    "Мадд лазим · 6 харакат": "Madd lazim · 6 counts",
+    "Мадд муттасил · 4–5 харакат": "Madd muttasil · 4–5 counts",
+    "Мадд жаиз · 2, 4 же 6": "Madd jaiz · 2, 4 or 6",
+    "Мадд табиъи · 2 харакат": "Natural madd · 2 counts",
+    "Ганна: ихфа, идгам, иклаб": "Ghunnah: ikhfa, idgham, iqlab",
+    "Калкала": "Qalqalah",
+    "Идгам ганнасыз": "Idgham without ghunnah",
+    "Окулбаган тамга": "Silent letter",
+    "Тажвид түстөрү": "Tajweed colours",
 };

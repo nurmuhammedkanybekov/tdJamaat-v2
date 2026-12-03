@@ -4582,3 +4582,23 @@ img, svg { -webkit-user-drag: none; }
 .starfield.is-rich i.far { width: 1.2px; height: 1.2px; }
 .starfield .urkor { left: 6% !important; top: 23% !important; }
 @media (prefers-reduced-motion: reduce) { .starfield.is-rich i { opacity: calc(var(--o, .6) * .85); } }
+
+/* Tajweed in colour (as in a tajweed mushaf), a shade softer in the dark */
+:root { --tj-m6: #a8182a; --tj-m4: #d8392b; --tj-m2: #e07b1f; --tj-m1: #b8892a; --tj-gh: #2f8a46; --tj-qq: #2a64b8; --tj-id: #8a8f98; --tj-sl: #9a9a9a; }
+.dark { --tj-m6: #ff5b6b; --tj-m4: #ff7a5c; --tj-m2: #ffa04d; --tj-m1: #e2c06a; --tj-gh: #5fcf7c; --tj-qq: #6aa6ff; --tj-id: #a9afb8; --tj-sl: #7d7d7d; }
+.tj-c { transition: color .2s; }
+.tj-m6 { color: var(--tj-m6); } .tj-m4 { color: var(--tj-m4); } .tj-m2 { color: var(--tj-m2); } .tj-m1 { color: var(--tj-m1); }
+.tj-gh { color: var(--tj-gh); } .tj-qq { color: var(--tj-qq); } .tj-id { color: var(--tj-id); } .tj-sl { color: var(--tj-sl); }
+.tj-key { display: inline-block; width: 8px; height: 8px; transform: rotate(45deg); background: currentColor; flex-shrink: 0; }
+.tj-legend { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem 1rem; margin-top: .8rem; font-size: .74rem; color: var(--text-secondary); }
+.tj-legend li { display: flex; align-items: center; gap: .55rem; line-height: 1.25; }
+.tj-legend.is-compact { padding-top: .7rem; border-top: 1px solid var(--border); }
+.tj-switch { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--border); }
+.tj-toggle { width: 100%; display: flex; align-items: center; gap: .7rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); }
+.tj-toggle[data-on] { color: var(--gold); }
+.tj-dots { display: inline-flex; gap: 4px; }
+.tj-dots .tj-key { width: 6px; height: 6px; }
+.tj-knob { position: relative; width: 2.1rem; height: 1.1rem; border: 1px solid var(--border-strong); transition: border-color .2s; }
+.tj-knob i { position: absolute; top: 50%; left: .35rem; width: 7px; height: 7px; margin-top: -3.5px; transform: rotate(45deg); background: var(--text-muted); transition: left .2s, background .2s; }
+.tj-toggle[data-on] .tj-knob { border-color: var(--gold); }
+.tj-toggle[data-on] .tj-knob i { left: calc(100% - .35rem - 7px); background: var(--gold); }

@@ -13,7 +13,9 @@ import { go } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Ayah, Rendering, Surah } from './quranData';
 import { QuranGoTo } from './QuranGoTo';
-import { basmalaOf, cachedIndex, cachedSurah, loadIndex, loadJuz, loadSurah, loadTranslation, sourceNote, translationLang, withoutNumber } from './quranData';
+import { basmalaOf, cachedIndex, cachedSurah, cachedTajweed, loadIndex, loadJuz, loadSurah, loadTajweed, loadTranslation, sourceNote, translationLang, withoutNumber, type TajweedRanges } from './quranData';
+import { TajweedSwitch, TajweedVerse } from './QuranTajweed';
+import { useTajweed } from './useTajweed';
 import type { PageFlow, ReadMode } from './quranStore';
 import { isMarked, loadFlow, loadLastRead, loadMarks, loadMode, loadSize, saveFlow, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
 import { juzOf, juzPages } from './quranPages';
@@ -259,6 +261,7 @@ const Settings: React.FC<{ size: number; onResize: (by: number) => void; onClose
                         </div>
                     </>
                 )}
+                <TajweedSwitch />
                 <div className="eyebrow mt-5">{t('Кари')}</div>
                 <div className="mt-2">
                     {RECITERS.map(r => (
@@ -420,6 +423,11 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
     const { index } = useIndex();
     const surah = index?.find(s => s.n === n);
     const [ayahs, setAyahs] = useState<Ayah[] | null>(cachedSurah(n));
+    // Tajweed in colour: the marked verses, loaded only when asked for.
+    const [taj] = useTajweed();
+    const [tajRows, setTajRows] = useState(cachedTajweed(n));
+    useEffect(() => { if (!taj) return; let on = true; loadTajweed(n).then(r => { if (on) setTajRows(r); }).catch(() => undefined); return () => { on = false; }; }, [taj, n]);
+    const verse = (i: number, text: string) => (taj && tajRows?.[i] ? <TajweedVerse text={text} ranges={tajRows[i]} /> : text);
     const [meaning, setMeaning] = useState<Rendering[] | null>(null);
     const [basmala, setBasmala] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
@@ -516,7 +524,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                                         <div className="py-5" style={{ borderBottom: '1px solid var(--border)' }}>
                                             <div className="flex items-start gap-3">
                                                 <button onClick={() => pick(i)} aria-label={t('{0}-аят: угуу, сактоо, көчүрүү', i + 1)} aria-expanded={picked === i} className="mt-1"><Diamond n={i + 1} size={28} /></button>
-                                                <p dir="rtl" lang="ar" className="quran-text flex-1 leading-[2.15]" style={{ fontSize: `${size}rem`, color: 'var(--text-primary)' }}>{text}</p>
+                                                <p dir="rtl" lang="ar" className="quran-text flex-1 leading-[2.15]" style={{ fontSize: `${size}rem`, color: 'var(--text-primary)' }}>{verse(i, text)}</p>
                                             </div>
                                             {sajda ? <div className="sajda-line"><b>۩</b>{t('Тиловат саждасы: бул аятты окуган же уккан адамга бир сажда вожиб.')}</div> : null}
                                             {m && (
@@ -535,7 +543,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                             {ayahs.map(([text, page, juz, sajda], i) => (
                                 <React.Fragment key={i}>
                                     {i > 0 && ayahs[i - 1][1] !== page && <span className="quran-page" dir="ltr" lang="ky">{i > 0 && ayahs[i - 1][2] !== juz ? t('{0}-пара', juz) + ' · ' : ''}{t('{0}-бет', page)}</span>}
-                                    <span id={`a${i + 1}`} data-ayah={i + 1} data-page={page} onClick={() => pick(i)} className={`mushaf-ayah ${picked === i ? 'is-picked' : ''}`}>{text} </span>
+                                    <span id={`a${i + 1}`} data-ayah={i + 1} data-page={page} onClick={() => pick(i)} className={`mushaf-ayah ${picked === i ? 'is-picked' : ''}`}>{verse(i, text)} </span>
                                     {sajda ? <span className="sajda-mark" dir="ltr" lang="ky" title={t('Тиловат саждасы')}>۩ {t('сажда')}</span> : null}
                                 </React.Fragment>
                             ))}
@@ -609,6 +617,15 @@ const pageContent = async (p: number): Promise<PageLine[]> => {
 
 const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basmala: string | null; size: number; onPick: (l: PageLine) => void; leaf?: 'next' | 'prev' | 'still' }> = ({ p, lines, index, basmala, size, onPick, leaf }) => {
     const first = lines[0];
+    const [taj] = useTajweed();
+    const surahs = [...new Set(lines.map(l => l.surah))].join(',');
+    const [taRows, setTaRows] = useState<Record<number, TajweedRanges[]>>({});
+    useEffect(() => {
+        if (!taj) return;
+        let on = true;
+        surahs.split(',').map(Number).forEach(sn => loadTajweed(sn).then(r => { if (on) setTaRows(x => ({ ...x, [sn]: r })); }).catch(() => undefined));
+        return () => { on = false; };
+    }, [taj, surahs]);
     return (
         <section className={`mushaf-sheet ${leaf ? `is-leaf turn-${leaf}` : ''}`} data-sheet={p} aria-label={t('{0}-бет', p)}>
             <div className="flex items-center justify-between text-[0.72rem] pb-2 mb-3" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--gold-dim)' }}>
@@ -619,7 +636,7 @@ const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basma
                 {lines.map(l => (
                     <React.Fragment key={`${l.surah}:${l.ayah}`}>
                         {l.ayah === 1 && <span className="block" dir="ltr"><SurahHead surah={index[l.surah - 1]} basmala={index[l.surah - 1].basmala ? basmala : null} size={size} compact /></span>}
-                        <span data-ayah={l.ayah} data-surah={l.surah} data-page={p} onClick={() => onPick(l)} className="mushaf-ayah">{l.text} </span>
+                        <span data-ayah={l.ayah} data-surah={l.surah} data-page={p} onClick={() => onPick(l)} className="mushaf-ayah">{taj && taRows[l.surah]?.[l.ayah - 1] ? <TajweedVerse text={l.text} ranges={taRows[l.surah][l.ayah - 1]} /> : l.text} </span>
                     </React.Fragment>
                 ))}
             </div>

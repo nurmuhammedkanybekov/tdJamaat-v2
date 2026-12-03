@@ -76,3 +76,16 @@ export const sourceNote = () => `${t('Текст: Мадина мусхафы (�
     : translationLang() === 'ru'
         ? 'Смысл: Эльмир Кулиев (Quran.com).'
         : t('Мааниси: Шамсуддин Хакимов, «Руввад» котормо борборунун көзөмөлүндө (QuranEnc.com).')}`;
+
+/** Where the tajweed rules fall in each verse of our own text: per verse a
+ *  list [from, to, rule] (scripts/build-tajweed.mjs; the text is not changed). */
+export type TajweedRanges = Array<[number, number, string]>;
+const tajCache = new Map<number, TajweedRanges[]>();
+export const cachedTajweed = (n: number) => tajCache.get(n) ?? null;
+export const loadTajweed = async (n: number): Promise<TajweedRanges[]> => {
+    const hit = tajCache.get(n);
+    if (hit) return hit;
+    const rows = await json<TajweedRanges[]>(`/quran/tajweed/${n}.json`);
+    tajCache.set(n, rows);
+    return rows;
+};

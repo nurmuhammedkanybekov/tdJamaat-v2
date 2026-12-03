@@ -26,3 +26,13 @@ opens with the basmala.
 `juz.json` — where each of the 30 juz begins: `[surah, ayah]` (derived from
 the verse files).
 `ky/<n>.json`, `en/<n>.json`, `ru/<n>.json` — `[translation, footnotes?]` per verse.
+
+`tajweed/<n>.json` — where the tajweed rules fall in our own text: per verse a
+list `[from, to, rule]` of positions in the verse string above (the text itself
+is never changed). Built by `scripts/build-tajweed.mjs` from the quran.com
+API's tajweed-marked text (`text_uthmani_tajweed`): the two are lined up by
+their base letters (99.9% of letters match) and only which letters carry a
+rule is kept. Rules are grouped as a tajweed mushaf colours them: `m6` madd
+lazim, `m4` madd muttasil, `m2` madd jaiz, `m1` natural madd, `gh` ghunnah
+(ikhfa, idgham with ghunnah, iqlab), `qq` qalqalah, `id` idgham without
+ghunnah, `sl` letters not pronounced.
