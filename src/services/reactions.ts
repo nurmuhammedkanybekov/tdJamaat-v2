@@ -1,6 +1,7 @@
 // Reactions on chat messages (house chat and the jamaat's chats). Stored in the
 // old "amin" tables; supabase/reactions-2026-11.sql adds the emoji. Until that
 // file has run, everything still works with one reaction, 🤲.
+import { noColumn } from './noColumn';
 import { supabase } from '../lib/supabase';
 
 export const REACTIONS = ['❤️', '🤲', '🤝', '👍', '🙏', '😊', '🔥', '😁', '😂', '👏', '🎉', '💯', '✅', '🌙', '🤍', '💚', '🤔', '😢', '😮', '🌹', '⭐', '💪', '📿', '🕌'] as const;
@@ -10,7 +11,7 @@ export const DEFAULT_REACTION = '❤️';
 export interface Reaction { who: string; emoji: string }
 
 let hasEmoji: boolean | null = null;
-const missing = (e: { message?: string; code?: string } | null) => !!e && /emoji/i.test(e.message ?? '');
+const missing = (e: { message?: string; code?: string } | null) => noColumn(e, 'emoji');
 
 /** Runs a select with the emoji column, or without it if the SQL has not run yet. */
 export const selectWithReactions = async <T,>(run: (withEmoji: boolean) => PromiseLike<{ data: T | null; error: { message?: string; code?: string } | null }>) => {
