@@ -231,7 +231,10 @@ const TeamPerformanceTracker: React.FC = () => {
         // The drama of the week: by how much, and over whom.
         lead: leaderWeek && runnerUp ? t('{0} упай алдыда · {1}', fmt(leaderWeek.avg - runnerUp.avg), runnerUp.name) : undefined,
         // Every house has entered (or the week is locked): a moment of celebration.
-        complete: weekComplete(currentWeekData) && !!leaderWeek
+        complete: weekComplete(currentWeekData) && !!leaderWeek,
+        // Every house that entered, on one engraved scale by its rating.
+        race: [...insights.houses.values()].map(h => ({ id: h.id, name: h.name, w: weekOf(h.weeks, weekIndex) }))
+            .filter(x => x.w?.submitted && x.w.rank !== null).map(x => ({ name: x.name, avg: x.w!.avg, own: x.id === authUser?.houseId, lead: x.w!.rank === 1 }))
     } : undefined;
 
     const weekControl = {

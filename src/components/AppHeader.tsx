@@ -44,7 +44,7 @@ interface AppHeaderProps {
     /** Week switcher; omitted on season-wide views. */
     week?: { number: number; date: string; locked: boolean; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; isLatest: boolean; index?: number; options?: string[]; onPick?: (i: number) => void };
     /** The big centered statement: who leads and by how much. */
-    monument?: { kicker: string; title: string; value: string; sub: string; lead?: string; complete?: boolean };
+    monument?: { kicker: string; title: string; value: string; sub: string; lead?: string; complete?: boolean; race?: Array<{ name: string; avg: number; own: boolean; lead: boolean }> };
     /** Opens the week's story (shown under the hero number). */
     onStory?: () => void;
     seasonLabel?: string;
@@ -64,6 +64,29 @@ const IconButton: React.FC<{ label: string; onClick: () => void; children: React
         {children}
     </button>
 );
+
+/** The week's race at a glance: every house that entered as a diamond on
+ *  one engraved scale, by its rating; the leader in gold, one's own ringed. */
+const RaceScale: React.FC<{ race: Array<{ name: string; avg: number; own: boolean; lead: boolean }> }> = ({ race }) => {
+    const lo = Math.min(...race.map(r => r.avg)), hi = Math.max(...race.map(r => r.avg));
+    const span = Math.max(1, hi - lo);
+    const at = (v: number) => 6 + ((v - lo) / span) * 88;
+    const sorted = [...race].sort((a, b) => a.avg - b.avg);
+    return (
+        <div className="race-scale animate-view-in" style={{ animationDelay: '1100ms' }} aria-label={sorted.map(r => `${r.name} ${fmtScale(r.avg)}`).reverse().join(', ')}>
+            <div className="race-line">
+                {sorted.map((r, i) => (
+                    <span key={r.name} className="race-pin" data-lead={r.lead || undefined} data-own={r.own || undefined} data-up={i % 2 === 1 || undefined} style={{ left: `${at(r.avg)}%` }}>
+                        <i />
+                        <small>{r.name}</small>
+                    </span>
+                ))}
+            </div>
+            <div className="race-ends tabular"><span>{fmtScale(lo)}</span><span>{fmtScale(hi)}</span></div>
+        </div>
+    );
+};
+const fmtScale = (v: number) => (Math.round(v * 10) / 10).toString();
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
     authUser, houseName, theme, onToggleTheme, screen, onToggleScreen, onLogin, onLogout, onDataEntry, onFormula, onAdmin, onHistory, onTazalyk, onJattoo, onAccounts, onShare, onPrayer, onCompare,
@@ -221,6 +244,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                             </div>
                             {monument.lead && <p className="mt-3 text-[1rem] animate-view-in" style={{ color: 'var(--gold)', animationDelay: '900ms' }}>{monument.lead}</p>}
                             <p className="mt-2 text-[0.9rem] tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>{monument.sub}</p>
+                            {monument.race && monument.race.length > 1 && <RaceScale race={monument.race} />}
                             {onStory && (
                                 <button onClick={onStory} className="story-cta mt-5 inline-flex items-center gap-2.5 px-5 h-10 rounded-full text-[0.72rem] tracking-[0.2em] uppercase transition-colors">
                                     <Play className="w-3 h-3" fill="currentColor" />{t('Аптанын жыйынтыгы')}
