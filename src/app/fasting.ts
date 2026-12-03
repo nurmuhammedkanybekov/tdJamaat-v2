@@ -143,6 +143,9 @@ export const newDoc = (s: CalendarStore, init: Partial<Pick<Doc, 'title' | 'body
         ...(init.icon ? { icon: init.icon } : {}),
         ...(init.paper ? { paper: init.paper } : {})
     };
+    // Among neighbours arranged by hand, a new note goes first.
+    const placed = docsOf(s).filter(d => (d.parent ?? null) === (init.parent ?? null) && d.order !== undefined).map(d => d.order!);
+    if (placed.length) doc.order = Math.min(...placed) - 1;
     return { store: { ...s, docs: { ...s.docs, [id]: doc } }, id };
 };
 export const editDoc = (s: CalendarStore, id: string, change: Partial<Pick<Doc, 'title' | 'body' | 'color' | 'pinned' | 'tags' | 'parent' | 'icon' | 'paper'>>): CalendarStore => {
@@ -160,10 +163,25 @@ export const removeDoc = (s: CalendarStore, id: string): CalendarStore => {
     for (const k of gone) { const d = docs[k]; if (d) docs[k] = { ...d, title: '', body: '', tags: [], gone: true, at: now }; }
     return { ...s, docs };
 };
-/** What lives directly inside a folder or page (none: the top), folders first, then by name. */
+/** What lives directly inside a folder or page (none: the top): first in the
+ *  order the person arranged by hand, then the rest: folders first, the newest first. */
 export const childrenOf = (s: CalendarStore, parent: string | null) => docsOf(s)
     .filter(d => (parent ? d.parent === parent : !d.parent || !s.docs[d.parent] || s.docs[d.parent].gone))
-    .sort((a, b) => Number(b.kind === 'folder') - Number(a.kind === 'folder') || Number(b.pinned) - Number(a.pinned) || a.title.localeCompare(b.title) || b.at - a.at);
+    .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || Number(b.kind === 'folder') - Number(a.kind === 'folder') || Number(b.pinned) - Number(a.pinned) || b.created - a.created || a.id.localeCompare(b.id));
+/** Put a doc into a folder or page (or the top) at a place among what is
+ *  already there; its neighbours are numbered again so the order holds on
+ *  every device. Never into itself or what is inside it. */
+export const placeDoc = (s: CalendarStore, id: string, parent: string | null, index: number): CalendarStore => {
+    const d = s.docs[id];
+    if (!d || (parent && (parent === id || descendantsOf(s, id).includes(parent)))) return s;
+    const moved = moveDoc(s, id, parent);
+    const row = childrenOf(moved, parent).filter(x => x.id !== id);
+    row.splice(Math.max(0, Math.min(row.length, index)), 0, moved.docs[id]);
+    const now = Date.now();
+    const docs = { ...moved.docs };
+    row.forEach((x, i) => { if (x.order !== i || x.id === id) docs[x.id] = { ...docs[x.id], order: i, at: now }; });
+    return { ...moved, docs };
+};
 /** Everything inside, at any depth. */
 export const descendantsOf = (s: CalendarStore, id: string): string[] => {
     const out: string[] = [];
@@ -184,7 +202,8 @@ export const moveDoc = (s: CalendarStore, id: string, parent: string | null): Ca
     if (parent && (parent === id || descendantsOf(s, id).includes(parent))) return s;
     const d = s.docs[id];
     if (!d) return s;
-    const { parent: _old, ...rest } = d; void _old;
+    const { parent: _old, order: _o, ...rest } = d; void _old; void _o;
+    if ((d.parent ?? null) === parent) return { ...s, docs: { ...s.docs, [id]: { ...d, at: Date.now() } } };
     return { ...s, docs: { ...s.docs, [id]: { ...rest, ...(parent ? { parent } : {}), at: Date.now() } } };
 };
 /** A checklist line: "[ ] text" / "[x] text". */
