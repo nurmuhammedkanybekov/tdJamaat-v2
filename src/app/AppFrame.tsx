@@ -3,7 +3,7 @@
 // under them, and the sections as text tabs (wide screen) or a bar within
 // thumb reach (phone). The last section is the results themselves.
 import React, { useContext, useState } from 'react';
-import { ArrowLeft, BookOpen, CircleDot, Moon, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays } from 'lucide-react';
+import { ArrowLeft, BookOpen, CircleDot, Moon, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays, NotebookPen } from 'lucide-react';
 import { Crown, Mark, Medallion } from '../components/Ornament';
 import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
 import { useNow } from '../hooks/useNow';
@@ -25,6 +25,14 @@ const SECTIONS: Array<{ page: AppPage | 'results'; label: () => string; icon: Re
     { page: 'zikr', label: () => t('Зикир'), icon: CircleDot },
     { page: 'calendar', label: () => t('Календарь'), icon: CalendarDays }
 ];
+/** The days, the fasts and the notes are one family: the bottom bar's
+ *  calendar stays lit on each, and each shows the three as tabs. */
+const PLANNER: Array<{ page: AppPage; label: () => string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }> = [
+    { page: 'calendar', label: () => t('Календарь'), icon: CalendarDays },
+    { page: 'orozo', label: () => t('Орозо'), icon: Moon },
+    { page: 'notes', label: () => t('Жазмалар'), icon: NotebookPen }
+];
+const inPlanner = (p: AppPage | 'results') => p === 'calendar' || p === 'orozo' || p === 'notes';
 /** The five places of the bottom bar; every other page shows a way back. */
 const TAB_PAGES = new Set<AppPage | 'results'>(SECTIONS.map(s => s.page));
 
@@ -134,7 +142,7 @@ export const AppFrame: React.FC<{
             <nav className="hidden md:block sticky top-0 z-30 page-gutter" aria-label={t('Бөлүмдөр')} style={{ backgroundColor: 'color-mix(in oklab, var(--page-plane) 90%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
                 <div className="app-container flex justify-center gap-2 lg:gap-6">
                     {wideSections.map(s => {
-                        const active = s.page === page;
+                        const active = s.page === page || (s.page === 'calendar' && inPlanner(page));
                         return (
                             <button key={s.page} data-section={s.page} onClick={() => open(s.page)} aria-current={active ? 'page' : undefined} className="relative whitespace-nowrap px-3 py-4 text-[0.68rem] tracking-[0.26em] uppercase transition-colors hover:text-[var(--text-primary)]" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>
                                 {s.label()}
@@ -145,6 +153,15 @@ export const AppFrame: React.FC<{
                 </div>
             </nav>
 
+            {inPlanner(page) && back === undefined && (
+                <nav className="fam-tabs page-gutter" aria-label={t('Пландоо')}>
+                    {PLANNER.map(x => (
+                        <button key={x.page} type="button" onClick={() => go(`#/${x.page}`)} aria-current={x.page === page ? 'page' : undefined} data-on={x.page === page || undefined}>
+                            <x.icon className="w-4 h-4" strokeWidth={1.5} /><span>{x.label()}</span>
+                        </button>
+                    ))}
+                </nav>
+            )}
             <main className="page-gutter flex-1 w-full" style={{ paddingBottom: ownBar ? '9rem' : 'calc(4.6rem + env(safe-area-inset-bottom))' }}>
                 <div className="app-container">{children}</div>
             </main>
@@ -154,7 +171,7 @@ export const AppFrame: React.FC<{
                 <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40" aria-label={t('Бөлүмдөр')} style={{ backgroundColor: 'color-mix(in oklab, var(--page-plane) 94%, transparent)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderTop: '1px solid var(--border)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
                     <div className="grid" style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}>
                         {sections.map(({ page: p, label, icon: Icon }) => {
-                            const active = p === page;
+                            const active = p === page || (p === 'calendar' && inPlanner(page));
                             return (
                                 <button key={p} data-section={p} onClick={() => open(p)} aria-current={active ? 'page' : undefined} className="relative flex flex-col items-center justify-center gap-1.5 pt-3 pb-2.5 min-h-[3.6rem] transition-[color,transform] duration-200 active:scale-[0.94]" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>
                                     {active && <span aria-hidden="true" className="absolute top-[-1px] left-1/2 -translate-x-1/2 h-px w-8" style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 10px var(--gold)' }} />}
