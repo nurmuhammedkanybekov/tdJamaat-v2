@@ -1,5 +1,5 @@
 // Notifications while the app is open or in the background: a new message
-// in my house's conversation or in a shared one (Жамааттын сөзү,
+// in my house's conversation, in a shared one or to me alone (Жамааттын сөзү,
 // Капитандар, the admin's own), a new announcement. They come from the same
 // live connection (Supabase Realtime) the pages use. When the app is fully
 // closed nothing arrives — that would need a push server (not set up).
@@ -100,6 +100,21 @@ export const useNotifier = () => {
             const room = names.get(row.room) ?? (row.room === 'staff' ? t('Капитандар') : t('Жамааттын чаты'));
             setBadge(badge + 1);
             show(room, `${who ? `${who}: ` : ''}${row.body ?? ''}`.slice(0, 160), `/#/chat/${row.room}`, `room-${row.room}`);
+        });
+        // A private message to me (the database sends only my own conversations).
+        let dmNames: Map<string, string> | null = null;
+        channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages' }, payload => {
+            const row = payload.new as { sender?: string; recipient?: string; body?: string; read_at?: string | null };
+            if (!row?.sender || !me || row.recipient !== me || row.sender === me || row.read_at) return;
+            const reading = window.location.hash === `#/chat/dm/${row.sender}` && document.visibilityState === 'visible';
+            if (reading) return;
+            setBadge(badge + 1);
+            const tell = (who: string) => show(who || t('Жеке кат'), (row.body ?? '').slice(0, 160), `/#/chat/dm/${row.sender}`, `dm-${row.sender}`);
+            if (dmNames) { tell(dmNames.get(row.sender) ?? ''); return; }
+            import('../services/dmService').then(m => m.fetchDmPeople()).then(list => {
+                dmNames = new Map((list ?? []).map(p => [p.userId, p.name]));
+                tell(dmNames.get(row.sender!) ?? '');
+            }).catch(() => tell(''));
         });
         channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'announcements' }, payload => {
             const row = payload.new as { title?: string | null; body?: string };
