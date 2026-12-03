@@ -7,7 +7,7 @@ import type { AdminDesk, HouseDesk } from '../utils/desk';
 import { metricName } from '../utils/metrics';
 import { TEAM_COLORS } from '../utils/scoring';
 import { CountUp } from './motion';
-import { placeSuffix, t } from '../i18n';
+import { t } from '../i18n';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${fmt(Math.abs(n))}`;
@@ -51,12 +51,11 @@ export const CaptainDesk: React.FC<{
                 </div>
                 {desk.rank !== null && desk.rating !== null && (
                     <div className="flex items-end gap-6">
-                        <div className="text-center sm:text-left">
+                        <div>
                             <div className="eyebrow">{t('Орун')}</div>
-                            <div className="flex items-baseline mt-1">
+                            <div className="flex items-baseline gap-1.5 mt-1">
                                 <span className="font-display text-[2.8rem] leading-none tabular" style={{ color: 'var(--gold)' }}>{desk.rank}</span>
-                                <span className="text-[0.85rem]" style={{ color: 'var(--gold)' }}>{placeSuffix(desk.rank)}</span>
-                                <span className="text-[0.85rem] ml-1.5 whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>· {t('{0} үйдөн', desk.ranked)}</span>
+                                <span className="text-[1rem] whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>/ {desk.ranked}</span>
                             </div>
                         </div>
                         <div className="pl-6" style={{ borderLeft: '1px solid var(--border)' }}>
@@ -105,7 +104,7 @@ export const CaptainDesk: React.FC<{
                 </p>
             )}
 
-            <button onClick={onOpenHouse} className="row-link w-full flex items-center justify-between gap-3 px-5 sm:px-7 py-3 text-[0.72rem] uppercase tracking-[0.2em]" style={{ borderTop: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
+            <button onClick={onOpenHouse} className="desk-report row-link w-full flex items-center justify-between gap-3 py-3 text-[0.72rem] uppercase tracking-[0.2em]" style={{ borderTop: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
                 {t('Үйдүн толук отчету')}
                 <ArrowRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
             </button>
