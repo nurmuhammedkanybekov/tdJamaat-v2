@@ -75,7 +75,8 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const WD = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
     const ns = ahead.find(x => x.sunnah && !x.no);
-    const nextSunnah = ns ? `${WD[ns.d.getDay()]} ${ns.d.getDate()} · ${ns.sunnah}` : null;
+    // the sunnah's own name already says the weekday (Дүйшөмбү): the date beside it, once
+    const nextSunnah = ns ? `${ns.sunnah} · ${ns.d.getDate()}` : null;
     const sunnahToday = sunnahFast(today, h);
 
     return (
@@ -105,7 +106,7 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                             <div className="oz2-state">{t('Бүгүнкү орозо кармалды. Аллах кабыл кылсын.')}</div>
                         </>) : (<>
                             <div className="eyebrow">{noFast(h) ? t('Бүгүн орозо кармалбайт') : t('Бүгүн')}</div>
-                            <div className="oz2-quiet font-display">{nextSunnah ? t('Кийинки сүннөт орозо: {0}', nextSunnah) : t('Орозо белгиленген жок')}</div>
+                            <div className="oz2-quiet font-display">{sunnahToday && !noFast(h) ? t('Сүннөт орозо күнү') : nextSunnah ? t('Кийинки сүннөт орозо: {0}', nextSunnah) : t('Орозо белгиленген жок')}</div>
                         </>)}
                     </div>
                 </section>
