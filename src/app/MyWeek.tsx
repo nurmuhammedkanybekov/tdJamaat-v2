@@ -1,7 +1,8 @@
 // "My week": what this phone counted in the jamaat week (Thursday → Wednesday),
 // in the captain's own terms — СВТ, ИСТГ, ТСП, Куран pages — with one tap to
 // copy it into a message to the captain.
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
+import { AppContext } from './context';
 import { createPortal } from 'react-dom';
 import { go } from './route';
 import { loadPractice, SALAWAT_IDS } from './practice';
@@ -16,6 +17,9 @@ import { weekText } from './useWeekTotals';
 
 export const MyWeek: React.FC<{ totals: WeekTotals; synced?: boolean }> = ({ totals, synced }) => {
     const [copied, setCopied] = useState(false);
+    // Copying for a captain only means something inside the jamaat (a staff
+    // login); a visitor or a personal account is not told about captains.
+    const staff = useContext(AppContext).signedIn;
     const rows: Array<[string, string, number]> = [
         ['СВТ', t('Салават'), totals.salawat],
         ['ИСТГ', t('Истигфар, зикир'), totals.zikr],
@@ -41,7 +45,7 @@ export const MyWeek: React.FC<{ totals: WeekTotals; synced?: boolean }> = ({ tot
                 <span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('{0} · бейшембиден шаршембиге', formatWeekRange(totals.start, totals.end))}{synced && <><br />{t('Капитаныңыз бул сандарды өзү көрөт.')}</>}</span>
                 {/* Synced (a member signed in, or a captain who is their own person):
                     the numbers reach the form by themselves — no copying. */}
-                {!synced && <button className="btn btn-ghost" onClick={share}>{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? t('Көчүрүлдү') : t('Капитанга көчүрүү')}</button>}
+                {!synced && staff && <button className="btn btn-ghost" onClick={share}>{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? t('Көчүрүлдү') : t('Капитанга көчүрүү')}</button>}
             </div>
         </div>
     );
@@ -50,9 +54,11 @@ export const MyWeek: React.FC<{ totals: WeekTotals; synced?: boolean }> = ({ tot
 /** Just the button: the week as a message for the captain. */
 export const CopyWeek: React.FC<{ totals: WeekTotals }> = ({ totals }) => {
     const [copied, setCopied] = useState(false);
+    const staff = useContext(AppContext).signedIn;
     const share = async () => {
         try { await navigator.clipboard.writeText(weekText(totals)); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ }
     };
+    if (!staff) return null;
     return (
         <button className="inline-flex items-center gap-1.5 py-2 text-[0.72rem] tracking-[0.16em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: copied ? 'var(--gold)' : 'var(--text-secondary)' }} onClick={share}>
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}{copied ? t('Көчүрүлдү') : t('Капитанга көчүрүү')}

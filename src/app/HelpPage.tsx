@@ -1,4 +1,5 @@
 // #/help — how to use the app, told to each kind of person separately. A
+// visitor reads about the app only: nothing about houses, people or chats. A
 // captain who has never seen the site should be able to do a week's work
 // from this page alone: where to go in, what to press, in what order.
 import React, { useContext, useState } from 'react';
@@ -11,10 +12,19 @@ import { go } from './route';
 import { METRICS } from '../utils/insights';
 import { metricLabel, metricName } from '../utils/metrics';
 
-type Who = 'member' | 'leader' | 'inspector';
+type Who = 'guest' | 'member' | 'leader' | 'inspector';
 type Step = { title: string; body: string; where?: string; to?: string };
 
 const steps = (who: Who): Step[] => {
+    // Someone who is not of the jamaat: the app itself, nothing about the people in it.
+    if (who === 'guest') return [
+        { title: t('Менин күнүм'), body: t('Ачканда биринчи көрүнгөн бет: кийинки намаз жана ага канча калганы, бүгүнкү пландарыңыз жана күндүн аяты.'), where: t('Менин күнүм'), to: '#/today' },
+        { title: t('Намаз жана Кыбла'), body: t('Шаарыңызды тандаңыз: беш убак намаз, тахажжуд жана Кыбланын багыты ошого жараша эсептелет.'), where: t('Намаз убактылары'), to: '#/namaz' },
+        { title: t('Куран'), body: t('Мусхаф барактары менен же сүрөлөр боюнча окуңуз, угуңуз. Кайда токтогонуңузду колдонмо эстеп калат.'), where: t('Куран'), to: '#/quran' },
+        { title: t('Тасбихат жана зикир'), body: t('Намаздан кийинки тасбихат жана санагыч. Апталык максат коюп, канча айтканыңызды көрүп турасыз.'), where: t('Зикир'), to: '#/zikr' },
+        { title: t('Календарь'), body: t('Хижрий күндөр, ыйык күндөр, күндүн пландары, орозо жана эскертмелер.'), where: t('Календарь'), to: '#/calendar' },
+        { title: t('Колдонмо катары'), body: t('Телефонго, планшетке же компьютерге колдонмо катары орнотсоңуз, бир басуу менен ачылат жана интернетсиз да иштейт.'), where: t('Меню → Колдонмону орнотуу'), to: '#/install' }
+    ];
     if (who === 'leader') return [
         { title: t('Кирүү'), body: t('«Капитан, icl же админ» бөлүмүндө үйүңүздү тандап, сыр сөздү жазасыз. Сыр сөз админде. Телефон кийин эстеп калат.'), where: t('Кирүү → Капитан'), to: '#/overview' },
         { title: t('Аптанын сандарын киргизүү'), body: t('Жыйынтыктар → «Маалымат кошуу». Ар бир адамдын сандары, андан кийин «Сактоо». Кийин оңдоого болот.'), where: t('Жыйынтыктар → Маалымат кошуу'), to: '#/overview' },
@@ -54,10 +64,10 @@ export const HelpPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     const mine: Who = signedIn && (role === 'leader' || role === 'inspector') ? role : signedIn && (role === 'admin' || role === 'admin2') ? 'leader' : 'member';
     // Each guide only for those it is for: the captains' and icl's ways of
     // working are not for visitors. The admins see all three.
+    const insider = signedIn || member?.status === 'linked';
     const allowed: Who[] = signedIn && (role === 'admin' || role === 'admin2') ? ['member', 'leader', 'inspector']
         : signedIn && role === 'leader' ? ['member', 'leader']
-            : signedIn && role === 'inspector' ? ['inspector'] : ['member'];
-    const insider = signedIn || member?.status === 'linked';
+            : signedIn && role === 'inspector' ? ['inspector'] : insider ? ['member'] : ['guest'];
     const [who, setWho] = useState<Who>(mine);
     const list = steps(allowed.includes(who) ? who : allowed[0]);
     return (
@@ -100,7 +110,7 @@ export const HelpPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                     </section>
                 )}
 
-                <p className="mt-14 text-[0.9rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Суроолор: «Чаттар» аркылуу админге.')}</p>
+                {insider && <p className="mt-14 text-[0.9rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Суроолор: «Чаттар» аркылуу админге.')}</p>}
             </div>
         </AppFrame>
     );
