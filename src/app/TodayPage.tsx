@@ -2,6 +2,7 @@
 // are, the tasbihat whose time it is, an ayah of the day with its meaning,
 // where you stopped in the Quran, today's zikr, your jamaat week — and, for
 // a captain or the admin, how the houses stand.
+import { useStanding } from './useStanding';
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
 import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar } from 'lucide-react';
 import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
@@ -251,13 +252,9 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
 // house stands this week), the chats (how many messages wait).
 
 const DayGates: React.FC<{ name: string | null; houseName: string | null; chatNew: number; mine: boolean; foot: string }> = ({ name, houseName, chatNew, mine, foot }) => {
-    const { data, houseId } = useContext(AppContext);
-    const week = data?.weeks[data.weeks.length - 1];
-    const place = useMemo(() => {
-        if (!week || !houseId) return 0;
-        const r = week.teams.filter(tm => tm.submitted).map(tm => ({ id: tm.id, v: calculateHouseRating(tm) })).sort((a, b) => b.v - a.v);
-        return r.findIndex(x => x.id === houseId) + 1;
-    }, [week, houseId]);
+    const { data, houseId, member } = useContext(AppContext);
+    // Among all houses (a member's own data holds only their house).
+    const place = useStanding(data, houseId ?? (member?.status === 'linked' ? member.link.houseId : null))?.place ?? 0;
     const initial = (name ?? '').trim().charAt(0).toUpperCase();
     return (
         <nav className="dg" aria-label={t('Бөлүмдөр')}>
