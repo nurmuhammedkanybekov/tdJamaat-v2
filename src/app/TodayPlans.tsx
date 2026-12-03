@@ -15,6 +15,8 @@ import { dayKey } from '../utils/zikr';
 
 const KIND: Record<string, () => string> = { ramadan: () => t('Рамазан орозосу'), sunnah: () => t('Сүннөт орозо'), nafl: () => t('Нафил орозо'), qaza: () => t('Каза орозо') };
 const AFTER: Record<string, () => string> = { fajr: () => t('Багымдаттан кийин'), dhuhr: () => t('Бешимден кийин'), asr: () => t('Асрдан кийин'), maghrib: () => t('Шамдан кийин'), isha: () => t('Куптандан кийин') };
+// "Not today" is kept in the calendar itself (the day marked as not fasted),
+// so it follows the account and survives signing in; the key is the old way.
 const SKIP_KEY = 'tdjamaat-sunnah-skip';
 const skipped = (key: string) => { try { return localStorage.getItem(SKIP_KEY) === key; } catch { return false; } };
 
@@ -63,7 +65,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                     <span className="flex-1 min-w-0"><b>{t('Бүгүн сүннөт орозо күнү')}</b><small>{sunnah}</small></span>
                     <span className="tp-invite-acts">
                         <button type="button" onClick={() => save(s => setFast(s, day, 'sunnah', 'plan'))}>{t('Кармап жатам')}</button>
-                        <button type="button" className="is-quiet" onClick={() => { try { localStorage.setItem(SKIP_KEY, key); } catch { /* not critical */ } bump(n => n + 1); }}>{t('Бүгүн эмес')}</button>
+                        <button type="button" className="is-quiet" onClick={() => { try { localStorage.setItem(SKIP_KEY, key); } catch { /* not critical */ } save(st => setFast(st, day, 'sunnah', 'off')); bump(n => n + 1); }}>{t('Бүгүн эмес')}</button>
                     </span>
                 </div>
             )}
