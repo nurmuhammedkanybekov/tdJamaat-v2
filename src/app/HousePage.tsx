@@ -2,6 +2,7 @@
 // people of the house in this week's order (own row marked), Тазалык and
 // Жаттоо — and the member's own photo, which they set themselves. The
 // database gives a member nothing about other houses.
+import { useStanding } from './useStanding';
 import { isAdminRole } from '../services/authService';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { DataFile } from '../types';
@@ -171,6 +172,8 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
         if (!data || !link) return [];
         return data.weeks.map(w => ({ week: w, team: w.teams.find(tm => tm.id === link.houseId) })).filter(r => r.team && r.team.members.length > 0);
     }, [data, link?.houseId]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Where the house stands among all houses this week (before any early return: a hook).
+    const standingAll = useStanding(data, link?.houseId ?? null);
 
     // icl rates every house's Тазалык and sees no results: no "my house" here.
     if (ctx.signedIn && ctx.role === 'inspector') {
@@ -264,13 +267,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     const avg = ratings.length ? ratings.reduce((s, x) => s + x, 0) / ratings.length : null;
     const podium = people.filter(p => p.score !== null).slice(0, 3);
     // Where the house stands among the houses this week, and how far the one above is.
-    const standing = (() => {
-        if (!latest || !team?.submitted) return null;
-        const r = latest.week.teams.filter(x => x.submitted).map(x => ({ id: x.id, name: x.name, v: calculateHouseRating(x) })).sort((a, b) => b.v - a.v);
-        const i = r.findIndex(x => x.id === link.houseId);
-        if (i < 0) return null;
-        return { place: i + 1, of: r.length, above: i > 0 ? r[i - 1] : null, gap: i > 0 ? r[i - 1].v - r[i].v : 0, lead: i === 0 && r[1] ? r[0].v - r[1].v : 0 };
-    })();
+    const standing = team?.submitted ? standingAll : null;
 
     return (
         <AppFrame page="house" title={link.houseName} kicker={adminView ? t('Админ') : t('Менин үйүм')} back={adminView ? '#/house' : undefined} sub={latest ? `${t('{0}-апта', latest.week.weekNumber)}${latest.week.startDate ? ` · ${formatWeekRange(latest.week.startDate, latest.week.endDate ?? null)}` : ''}` : undefined} theme={theme} onToggleTheme={onToggleTheme}>
