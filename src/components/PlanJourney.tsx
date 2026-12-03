@@ -19,12 +19,14 @@ const SealMedal: React.FC<{ s: Seal; size: number }> = ({ s, size }) => (
         ornate emblem={<PlanEmblemArt kind={s.emblem} n={s.emblem === 'khatm' || s.need <= 1 ? undefined : String(s.need)} />} />
 );
 
-export const PlanJourney: React.FC<{ data: DataFile; memberId: string }> = ({ data, memberId }) => {
+/** `show`: 'head' (the level and the next seal) above the plans, 'seals' (the paths) after them. */
+export const PlanJourney: React.FC<{ data: DataFile; memberId: string; show?: 'head' | 'seals' }> = ({ data, memberId, show }) => {
     const j = useMemo(() => journeyOf(data.jattoo, memberId, isoDay(new Date())), [data.jattoo, memberId]);
     const part = Math.min(1, (j.xp - j.from) / Math.max(1, j.to - j.from));
     const opened = j.seals.filter(s => s.open).length;
     return (
-        <section className="pj" aria-label={t('Жолуңуз')}>
+        <section className={`pj ${show ? `is-${show}` : ''}`} aria-label={show === 'seals' ? t('Мөөрлөр') : t('Жолуңуз')}>
+            {show !== 'seals' && <>
             <div className="pj-top">
                 <div className="pj-medal" style={{ ['--p' as string]: `${part * 360}deg` }}>
                     <span className="pj-star" aria-hidden="true" />
@@ -44,6 +46,8 @@ export const PlanJourney: React.FC<{ data: DataFile; memberId: string }> = ({ da
                     <span className="pj-next-n tabular">{j.next.have}/{j.next.need}</span>
                 </div>
             )}
+            </>}
+            {show !== 'head' && <>
             <div className="pj-seals-h"><span className="eyebrow">{t('Мөөрлөр')}</span><span className="tabular">{opened}/{j.seals.length}</span></div>
             {/* Each path: its medals from bronze to gold on one line, gold up to the last one opened. */}
             <ol className="pj-paths">
@@ -69,6 +73,7 @@ export const PlanJourney: React.FC<{ data: DataFile; memberId: string }> = ({ da
                 })}
             </ol>
             <p className="pj-how">{t('Нур: угулган ар бир аят 3, хадис 15, дуба 10; окулган ар бир бет 1; бүткөн план 50.')}</p>
+            </>}
         </section>
     );
 };
