@@ -1,0 +1,206 @@
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabase';
+import { t } from '../i18n';
+
+// Leaders and the admin never see or type an email — the app builds a fixed,
+// non-deliverable email internally just because Supabase Auth requires one.
+// What actually gates access is the password + the RLS policies in
+// supabase/private-site-2026-11.sql, which read the role from app_metadata
+// (only the server key can set it; user_metadata can be edited by the user
+// themselves, so it is never trusted for access).
+const EMAIL_DOMAIN = 'tdjamaat.internal';
+
+export type SessionRole = 'admin' | 'leader' | 'inspector' | 'admin2';
+
+/** Either admin account: the main one, or the second (the jamaat's main person), who has everything too. */
+export const isAdminRole = (role: string | null | undefined): boolean => role === 'admin' || role === 'admin2';
+
+export interface AuthUser {
+    role: SessionRole;
+    houseId: string | null;
+}
+
+export const signInAsHouse = async (houseSlug: string, password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email: `${houseSlug}@${EMAIL_DOMAIN}`,
+        password
+    });
+    if (error) throw error;
+    return data;
+};
+
+// The Тазалык inspector: one account whose only job is rating the houses.
+export const signInAsInspector = async (password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email: `inspector@${EMAIL_DOMAIN}`, password });
+    if (error) throw error;
+    return data;
+};
+
+// The admin tab opens either admin account; the password decides which.
+// The second one (admin2) is shown as "Админ" too, sees everything and
+// writes in the chats and news, but changes no results or settings.
+export const signInAsAdmin = async (password: string) => {
+    const first = await supabase.auth.signInWithPassword({ email: `admin@${EMAIL_DOMAIN}`, password });
+    if (!first.error) return first.data;
+    if (!/invalid login credentials/i.test(first.error.message)) throw first.error;
+    const second = await supabase.auth.signInWithPassword({ email: `admin2@${EMAIL_DOMAIN}`, password });
+    if (second.error) throw first.error;
+    return second.data;
+};
+
+/** A staff sign-in by email or by a short login: an email as typed; else
+ *  "admin" (either admin account, by the password), "icl", "sheikh", or a
+ *  house's name or slug (its captain). `houses` maps names to slugs. */
+export const signInStaff = async (login: string, password: string, houses: Array<{ slug: string; name: string }>) => {
+    const raw = login.trim();
+    if (raw.includes('@')) {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: raw.toLowerCase(), password });
+        if (error) throw error;
+        return data;
+    }
+    try {
+        return await signInShort(raw, password, houses);
+    } catch (first) {
+        // The account's email may have been changed to a real one: the database
+        // tells us the current address, but only for the right password
+        // (supabase/login-2026-12.sql).
+        if (!(first instanceof Error) || !/invalid login credentials/i.test(first.message)) throw first;
+        const { data: email, error } = await supabase.rpc('staff_email', { p_login: raw, p_password: password });
+        if (error) { if (/too many/i.test(error.message)) throw Object.assign(new Error('too many'), { status: 429 }); throw first; }
+        if (typeof email !== 'string' || !email) throw first;
+        const again = await supabase.auth.signInWithPassword({ email, password });
+        if (again.error) throw again.error;
+        return again.data;
+    }
+};
+
+const signInShort = async (raw: string, password: string, houses: Array<{ slug: string; name: string }>) => {
+    const k = raw.toLowerCase().replace(/\s+/g, '');
+    if (['admin', 'админ'].includes(k)) return signInAsAdmin(password);
+    if (['icl', 'cl', 'inspector', 'тазалык'].includes(k)) return signInAsInspector(password);
+    if (['sheikh', 'шейх', 'admin2'].includes(k)) {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: `admin2@${EMAIL_DOMAIN}`, password });
+        if (error) throw error;
+        return data;
+    }
+    const house = houses.find(h => h.slug.toLowerCase() === k || h.name.toLowerCase().replace(/\s+/g, '') === k);
+    return signInAsHouse(house ? house.slug : k, password);
+};
+
+/* ── Anyone: an account by email and password (besides Google) ──────────── */
+
+/** Creates an account. Supabase mails a confirmation link; until it is
+ *  opened the account cannot sign in (when "Confirm email" is on). */
+export const signUpWithEmail = async (email: string, password: string, name: string) => {
+    const { data, error } = await supabase.auth.signUp({
+        email: email.trim().toLowerCase(), password,
+        options: { emailRedirectTo: `${window.location.origin}/#/today`, data: { display_name: name.trim().slice(0, 40) || undefined } }
+    });
+    if (error) throw error;
+    // With "Confirm email" on, Supabase does not say an address is taken (so
+    // nobody can probe who has an account): it answers with a user that has
+    // no identities. That is someone who already has an account.
+    if (data.user && !data.session && (data.user.identities?.length ?? 0) === 0) {
+        throw Object.assign(new Error('User already registered'), { code: 'user_already_exists' });
+    }
+    // Already confirmed (email confirmation off): signed in at once.
+    return { signedIn: !!data.session };
+};
+
+/** Sends the confirmation link again (it may have gone to spam or expired). */
+export const resendConfirmation = async (email: string) => {
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase(), options: { emailRedirectTo: `${window.location.origin}/#/today` } });
+    if (error) throw error;
+};
+
+export const signInWithEmail = async (email: string, password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    if (error) throw error;
+    return data;
+};
+
+/** Mails a link that opens the site to choose a new password. */
+export const sendPasswordReset = async (email: string) => {
+    try { localStorage.setItem('tdjamaat-reset-asked', String(Date.now())); } catch { /* not critical */ }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${window.location.origin}/?reset=1#/today` });
+    if (error) throw error;
+};
+
+/** The name the app calls a personal account by (over the one Google gave). */
+export const setDisplayName = async (name: string) => {
+    const { error } = await supabase.auth.updateUser({ data: { display_name: name.trim().slice(0, 40) } });
+    if (error) throw error;
+};
+
+export const setNewPassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+};
+
+/** Whether the signed-in account still uses the site's own address (not a real inbox). */
+export const usesInternalEmail = (email: string | null | undefined) => !!email && email.endsWith(`@${EMAIL_DOMAIN}`);
+
+/** Links a real email (and optionally a new password) to the signed-in account.
+ *  Supabase mails a link to the new address; once opened, that address signs in. */
+export const linkOwnEmail = async (email: string, password?: string) => {
+    const clean = email.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) throw new Error('email');
+    const { error } = await supabase.auth.updateUser({ email: clean, ...(password ? { password } : {}) }, { emailRedirectTo: `${window.location.origin}/` });
+    if (error) throw error;
+};
+
+// Call right before any write. getSession() refreshes an expired access
+// token when it can; if the session is gone entirely (logged out in
+// another tab, refresh token revoked), fail with a clear message instead of
+// letting the write bounce off RLS with a cryptic error.
+export const requireActiveSession = async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || !data.session) {
+        throw new Error(t('Кирүү мөөнөтү бүттү. Чыгып, кайра кириңиз.'));
+    }
+    return data.session;
+};
+
+export const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+};
+
+type RoleMeta = { role?: SessionRole; house_id?: string };
+const hasRole = (m: RoleMeta | undefined) => m?.role === 'admin' || m?.role === 'leader' || m?.role === 'inspector' || m?.role === 'admin2';
+
+// app_metadata is what the database trusts. Accounts created before it was
+// filled in only have user_metadata; the database then lets them see nothing
+// until their session is refreshed (see getInitialAuthUser), so using it here
+// only decides what the interface shows, never what anyone may read or write.
+export const getAuthUserFromSession = (session: Session | null): AuthUser | null => {
+    if (!session?.user) return null;
+    const app = session.user.app_metadata as RoleMeta | undefined;
+    // The old place for the role (user_metadata) is trusted only for the site's
+    // own accounts: anyone can write their own user_metadata (a Google sign-in).
+    const internal = (session.user.email ?? '').endsWith(`@${EMAIL_DOMAIN}`);
+    const meta = hasRole(app) ? app! : internal ? (session.user.user_metadata as RoleMeta | undefined) : undefined;
+    if (!meta || !hasRole(meta)) return null;
+    return { role: meta.role!, houseId: meta.house_id ?? null };
+};
+
+export const getInitialAuthUser = async (): Promise<AuthUser | null> => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    let session = data.session;
+    // A session from before the role moved to app_metadata: refresh once so
+    // the token carries it (otherwise the database shows this captain nothing).
+    if (session && (session.user.email ?? '').endsWith(`@${EMAIL_DOMAIN}`) && !hasRole(session.user.app_metadata as RoleMeta) && hasRole(session.user.user_metadata as RoleMeta)) {
+        const refreshed = await supabase.auth.refreshSession();
+        if (!refreshed.error && refreshed.data.session) session = refreshed.data.session;
+    }
+    return getAuthUserFromSession(session);
+};
+
+// Returns an unsubscribe function — call it in a useEffect cleanup.
+export const subscribeToAuthChanges = (callback: (user: AuthUser | null) => void) => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        callback(getAuthUserFromSession(session));
+    });
+    return () => data.subscription.unsubscribe();
+};
