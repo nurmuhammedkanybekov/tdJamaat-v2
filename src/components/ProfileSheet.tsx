@@ -31,6 +31,8 @@ interface ProfileSheetProps {
     onShare: (card: 'week' | 'season') => void;
     onCompare: () => void;
     onClose: () => void;
+    /** The captain of this person's house or an admin: memorization notes can be corrected here. */
+    manage?: { staff: boolean; onChanged: () => void };
 }
 
 const H3: React.FC<{ children: React.ReactNode; aside?: React.ReactNode }> = ({ children, aside }) => (
@@ -40,7 +42,7 @@ const H3: React.FC<{ children: React.ReactNode; aside?: React.ReactNode }> = ({ 
     </div>
 );
 
-export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insights, awards, weekIndex, seasonName, seasonFinished, onShare, onCompare, onClose }) => {
+export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insights, awards, weekIndex, seasonName, seasonFinished, onShare, onCompare, onClose, manage }) => {
     useModal(onClose);
     const [openBadge, setOpenBadge] = useState<string | null>(null);
     const [pointsMode, setPointsMode] = useState<'week' | 'season'>('week');
@@ -236,7 +238,7 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                                 ))}
                             </ol>
                         </section>
-                        <JattooProfile data={data} memberId={series.id} />
+                        <JattooProfile data={data} memberId={series.id} manage={manage} />
                     </div>
                 </div>
             </div>
