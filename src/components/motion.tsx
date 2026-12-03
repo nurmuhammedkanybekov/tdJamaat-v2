@@ -82,70 +82,144 @@ export const StarField: React.FC<{ count?: number; className?: string; rich?: bo
     </div>
 );
 
-/** Meteors from anywhere in the sky: any point, any direction downward,
- *  each its own speed and length. The head flares as it burns out and the
- *  tail grows behind it, then thins away. Now and then two or three come
- *  together, rarely a long golden one. `rich` (My Day's night) sends them
- *  more often. Only while the page is seen; none when motion is reduced. */
+/* ── Meteors, the way the real sky has them ─────────────────────────────
+ * Most are faint and quick, a thin scratch of light. Some are clear, with a
+ * head that flickers. A few are bright and leave a glowing train that hangs
+ * for a moment after them. Rarely an earthgrazer runs long and low, nearly
+ * flat; and very rarely a fireball, slow and coloured, that breaks apart at
+ * the end. Now and then a small shower: several from one point in the sky,
+ * each going its own way out from it.
+ *
+ * The whole meteor (head, tail, train, pieces) moves as one: a single
+ * element carries it along its path, the parts inside only change light. */
+type MeteorKind = 'faint' | 'clear' | 'bright' | 'grazer' | 'fireball';
+type Meteor = { id: number; kind: MeteorKind; style: React.CSSProperties; life: number; path: { x: number; y: number; dx: number; dy: number; rot: number; dist: number } };
+
+const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
+const between = (a: number, b: number) => a + Math.random() * (b - a);
+// Tints from what burns: most white, some ice-blue, magnesium green, sodium amber, gold.
+const TINTS = {
+    white: ['#fffaf0', '#fff4d6'], ice: ['#eef4ff', '#cfe0ff'], green: ['#e6fff0', '#9dffc4'],
+    amber: ['#fff0d6', '#ffbf6e'], gold: ['#fff6dc', '#f2cf7d']
+} as const;
+
+const makeMeteor = (id: number, kind: MeteorKind, at: { x: number; y: number; rot: number; dx?: number; dy?: number }, wait: number): Meteor => {
+    const spec = {
+        faint: { len: [40, 90], w: 1, t: [0.35, 0.6], dist: [140, 260], tint: () => pick(['white', 'white', 'ice'] as const), train: 0 },
+        clear: { len: [90, 170], w: 1.3, t: [0.7, 1.15], dist: [220, 420], tint: () => pick(['white', 'white', 'ice', 'gold'] as const), train: 0 },
+        bright: { len: [150, 240], w: 1.8, t: [1.0, 1.5], dist: [320, 520], tint: () => pick(['white', 'gold', 'green', 'ice'] as const), train: between(1.6, 2.6) },
+        grazer: { len: [220, 320], w: 1.2, t: [2.4, 3.2], dist: [620, 920], tint: () => pick(['amber', 'gold'] as const), train: between(1.2, 1.8) },
+        fireball: { len: [200, 300], w: 2.6, t: [1.7, 2.3], dist: [380, 560], tint: () => pick(['green', 'amber', 'gold'] as const), train: between(2.4, 3.4) }
+    }[kind];
+    const t = between(spec.t[0], spec.t[1]);
+    const dist = between(spec.dist[0], spec.dist[1]);
+    const [c, g] = TINTS[spec.tint()];
+    const style = {
+        left: `calc(${at.x.toFixed(1)}% + ${(at.dx ?? 0).toFixed(0)}px)`, top: `calc(${at.y.toFixed(1)}% + ${(at.dy ?? 0).toFixed(0)}px)`,
+        ['--rot' as string]: `${at.rot.toFixed(1)}deg`,
+        ['--len' as string]: `${between(spec.len[0], spec.len[1]).toFixed(0)}px`,
+        ['--dist' as string]: `${dist.toFixed(0)}px`,
+        ['--w' as string]: `${spec.w}px`,
+        ['--t' as string]: `${t.toFixed(2)}s`,
+        ['--train' as string]: `${spec.train.toFixed(2)}s`,
+        ['--wait' as string]: `${wait}ms`,
+        ['--c' as string]: c, ['--g' as string]: g
+    } as React.CSSProperties;
+    return { id, kind, style, life: wait + (t + spec.train) * 1000 + 400, path: { x: at.x, y: at.y, dx: at.dx ?? 0, dy: at.dy ?? 0, rot: at.rot, dist } };
+};
+
+/** Would this meteor pass behind something solid in front of the sky (the
+ *  dial on My Day)? Then it would vanish halfway — choose another path. */
+const hidden = (sky: HTMLElement | null, m: Meteor) => {
+    if (!sky) return false;
+    const box = sky.getBoundingClientRect();
+    const sx = box.left + m.path.x / 100 * box.width + m.path.dx, sy = box.top + m.path.y / 100 * box.height + m.path.dy;
+    const a = m.path.rot * Math.PI / 180, ex = sx + Math.cos(a) * m.path.dist, ey = sy + Math.sin(a) * m.path.dist;
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-sky-cover]'))) {
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2, rad = Math.max(r.width, r.height) / 2 + 16;
+        // distance from the circle's centre to the meteor's path
+        const vx = ex - sx, vy = ey - sy, len2 = vx * vx + vy * vy;
+        const k = Math.max(0, Math.min(1, ((cx - sx) * vx + (cy - sy) * vy) / len2));
+        if (Math.hypot(sx + k * vx - cx, sy + k * vy - cy) < rad) return true;
+    }
+    return false;
+};
+
 const Meteors: React.FC<{ rich?: boolean }> = ({ rich = false }) => {
-    const [list, setList] = useState<Array<{ id: number; style: React.CSSProperties; gold: boolean }>>([]);
+    const [list, setList] = useState<Meteor[]>([]);
+    const mark = useRef<HTMLSpanElement>(null);
     useEffect(() => {
         if (reduced()) return;
-        let id = 0, tm = 0;
+        let id = 0, tm = 0, lastSide = -1;
         const timers: number[] = [];
-        let lastSide = 0;
-        const one = (delay = 0, near?: { x: number; y: number; rot: number }) => {
-            const gold = Math.random() < (rich ? 0.12 : 0.08);
-            let x: number, y: number, rot: number;
-            if (near) {
-                // a companion: close to the first, almost the same way
-                x = near.x + (Math.random() - 0.5) * 18; y = near.y + (Math.random() - 0.5) * 10; rot = near.rot + (Math.random() - 0.5) * 8;
-            } else {
-                // Pick a third of the sky other than the last one, so they never
-                // keep coming from the same place.
-                let side = Math.floor(Math.random() * 3);
-                if (side === lastSide) side = (side + 1 + Math.floor(Math.random() * 2)) % 3;
-                lastSide = side;
-                x = side * 33 + Math.random() * 33;
-                y = Math.random() * 45;
-                // Downward, toward the open side of the sky: from the left third
-                // to the right, from the right third to the left, the middle either way.
-                const right = side === 0 ? true : side === 2 ? false : Math.random() < 0.5;
-                const tilt = 12 + Math.random() * 48;
-                rot = right ? tilt : 180 - tilt;
-            }
-            const len = gold ? 200 + Math.random() * 120 : 90 + Math.random() * 110;
-            const dist = (gold ? 380 : 220) + Math.random() * 260;
-            const t = gold ? 2.1 + Math.random() * 0.5 : 0.8 + Math.random() * 0.7;
-            const style = {
-                left: `${x.toFixed(1)}%`, top: `${y.toFixed(1)}%`,
-                ['--rot' as string]: `${rot.toFixed(1)}deg`,
-                ['--len' as string]: `${len.toFixed(0)}px`,
-                ['--dist' as string]: `${dist.toFixed(0)}px`,
-                ['--t' as string]: `${t.toFixed(2)}s`,
-                ['--wait' as string]: `${delay}ms`
-            } as React.CSSProperties;
-            const me = ++id;
-            setList(l => [...l.slice(-5), { id: me, style, gold }]);
-            timers.push(window.setTimeout(() => setList(l => l.filter(m => m.id !== me)), t * 1000 + delay + 300));
-            return { x, y, rot };
+        const sky = () => mark.current?.parentElement ?? null;
+        const add = (m: Meteor) => {
+            setList(l => [...l.slice(-9), m]);
+            timers.push(window.setTimeout(() => setList(l => l.filter(x => x.id !== m.id)), m.life));
         };
-        const volley = () => {
-            const first = one();
+        const kindNow = (): MeteorKind => {
             const r = Math.random();
-            if (r < (rich ? 0.22 : 0.12)) one(180 + Math.random() * 420, first);
-            if (r < (rich ? 0.07 : 0.03)) one(500 + Math.random() * 600, first);
+            return r < 0.44 ? 'faint' : r < 0.78 ? 'clear' : r < 0.9 ? 'bright' : r < 0.95 ? 'grazer' : 'fireball';
+        };
+        const single = () => {
+            for (let tries = 0; tries < 12; tries++) {
+                const m = singleOnce();
+                if (!hidden(sky(), m)) { add(m); return; }
+            }
+        };
+        const singleOnce = (): Meteor => {
+            const kind = kindNow();
+            // Never the same third of the sky twice running.
+            let side = Math.floor(Math.random() * 3);
+            if (side === lastSide) side = (side + 1 + Math.floor(Math.random() * 2)) % 3;
+            lastSide = side;
+            const right = side === 0 ? true : side === 2 ? false : Math.random() < 0.5;
+            if (kind === 'grazer') {
+                // Long and low, from near the edge, almost flat.
+                const tilt = between(3, 11);
+                return makeMeteor(++id, kind, { x: right ? between(-4, 18) : between(82, 104), y: between(8, 40), rot: right ? tilt : 180 - tilt }, 0);
+            }
+            const tilt = kind === 'fireball' ? between(20, 50) : between(10, 68);
+            return makeMeteor(++id, kind, { x: side * 33 + Math.random() * 33, y: between(0, 46), rot: right ? tilt : 180 - tilt }, 0);
+        };
+        const shower = () => {
+            // A radiant: every meteor starts a little way out from it and keeps going out.
+            const x = between(15, 85), y = between(4, 30);
+            const n = 3 + Math.floor(Math.random() * 3);
+            let wait = 0;
+            for (let k = 0; k < n; k++) {
+                const dir = between(15, 165);                    // downward, any side
+                const r = between(18, 70), rad = dir * Math.PI / 180;
+                const m = makeMeteor(++id, Math.random() < 0.65 ? 'faint' : 'clear', { x, y, rot: dir, dx: Math.cos(rad) * r, dy: Math.sin(rad) * r }, wait);
+                if (hidden(sky(), m)) continue;
+                add(m);
+                wait += 250 + Math.random() * 700;
+            }
         };
         const next = () => {
             tm = window.setTimeout(() => {
-                if (document.visibilityState === 'visible') volley();
+                if (document.visibilityState === 'visible') {
+                    if (Math.random() < (rich ? 0.1 : 0.05)) shower();
+                    else { single(); if (Math.random() < 0.12) timers.push(window.setTimeout(single, between(300, 1400))); }
+                }
                 next();
-            }, rich ? 3500 + Math.random() * 7000 : 7000 + Math.random() * 12000);
+            }, rich ? between(3000, 9000) : between(7000, 17000));
         };
-        tm = window.setTimeout(() => { volley(); next(); }, rich ? 1200 : 2500 + Math.random() * 3000);
+        tm = window.setTimeout(() => { single(); next(); }, rich ? 1200 : between(2500, 5000));
         return () => { window.clearTimeout(tm); timers.forEach(x => window.clearTimeout(x)); };
     }, [rich]);
-    return <>{list.map(m => <b key={m.id} className={`meteor ${m.gold ? 'is-gold' : ''}`} style={m.style}><span className="m-tail" /><span className="m-head" /></b>)}</>;
+    return <><span ref={mark} hidden />{list.map(m => (
+        <b key={m.id} className={`meteor is-${m.kind}`} style={m.style}>
+            {(m.kind === 'bright' || m.kind === 'grazer' || m.kind === 'fireball') && <span className="m-train" />}
+            <span className="m-fly">
+                <span className="m-tail" />
+                <span className="m-head" />
+                {m.kind === 'fireball' && <><span className="m-bit" /><span className="m-bit" /><span className="m-bit" /></>}
+            </span>
+        </b>
+    ))}</>;
 };
 
 /** Gold sparks bursting once from the centre (a week that is complete). */
