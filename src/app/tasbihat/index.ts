@@ -83,11 +83,16 @@ export const linesOf = (parts: Part[]): Line[] => {
  *  reading («Субхааналлоох (33 жолу)» → subhanallah), so the taps there count
  *  in the day's dhikr too. Null: a line that is not one of them. */
 export const zikrIdOf = (line: Line): string | null => {
-    const said = line.parts.filter(([k]) => k !== 1).map(([, v]) => v).join(' ').replace(/[«»"“”]/g, '').trim().toLowerCase();
-    if (/^субх[аa]+наллоо?х(?![а-яё])(?!.*би?хамд)/.test(said)) return 'subhanallah';
-    if (/^алхамду/.test(said)) return 'alhamdulillah';
-    if (/^аллоо?ху акбар/.test(said)) return 'allahuakbar';
-    if (/^лаа илааха иллаллоо?х/.test(said)) return 'tahlil';
-    if (/^астагфирулл/.test(said)) return 'istighfar';
+    // Latin look-alikes in the source (а/a, о/o, х/x…) read as the Cyrillic they stand for.
+    const said = line.parts.filter(([k]) => k !== 1).map(([, v]) => v).join(' ')
+        .replace(/[aeopcxyk]/gi, c => ({ a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к' })[c.toLowerCase()] ?? c)
+        .replace(/[«»"“”]/g, '').trim().toLowerCase();
+    // The whole line, nothing after the words: longer formulas that begin the same way are other dhikrs.
+    const only = (re: RegExp) => re.test(said.replace(/[\s.,;:!]+$/, ''));
+    if (only(/^субх[аa]+наллоо?х$/)) return 'subhanallah';
+    if (only(/^алхамду\s*лиллаа?х$/)) return 'alhamdulillah';
+    if (only(/^аллоо?ху акбар$/)) return 'allahuakbar';
+    if (only(/^лаа илааха иллаллоо?х$/)) return 'tahlil';
+    if (only(/^астагфирулл[ао]+х$/)) return 'istighfar';
     return null;
 };

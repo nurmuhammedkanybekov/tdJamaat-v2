@@ -27,6 +27,7 @@ import { Mark } from '../components/Ornament';
 import type { Audience, ChatRoom, RoomMessage } from '../services/jamaatChatService';
 import { fetchRoomLast, fetchGroupPeople, groupsReady, leaveGroup, closePoll, countRoomUnread, createRoom, deleteRoom, deleteRoomMessage, fetchRoom, fetchRooms, markRoomSeen, myUserId, pollsReady, sendPoll, sendToRoom, reactRoom, updateRoom, votePoll, watchRoom } from '../services/jamaatChatService';
 import { PollCard, PollForm } from './PollCard';
+import { previewOf } from '../services/preview';
 import { GroupEditor } from './GroupEditor';
 import { DmChat, Face } from './DirectMessages';
 import type { Dm, DmPerson } from '../services/dmService';
@@ -180,11 +181,11 @@ const ChatList: React.FC<{ rooms: ChatRoom[]; onChanged: () => void }> = ({ room
         const out: Entry[] = [];
         for (const r of rooms) {
             const l = sum.last[r.id];
-            out.push({ key: r.id, to: `#/chat/${r.id}`, title: r.name, sub: r.about || '', tag: r.audience === 'staff' ? t('Капитандарга') : r.audience === 'custom' ? t('Топ') : t('Баарына'), kind: r.audience === 'staff' ? 'staff' : r.audience === 'custom' ? 'group' : 'all', at: l?.createdAt ?? null, unread: sum.unread[r.id] ?? 0, last: l ? `${l.who ? `${l.who === 'Админ' ? t('Админ') : l.who}: ` : ''}${l.body}` : '', room: r });
+            out.push({ key: r.id, to: `#/chat/${r.id}`, title: r.name, sub: r.about || '', tag: r.audience === 'staff' ? t('Капитандарга') : r.audience === 'custom' ? t('Топ') : t('Баарына'), kind: r.audience === 'staff' ? 'staff' : r.audience === 'custom' ? 'group' : 'all', at: l?.createdAt ?? null, unread: sum.unread[r.id] ?? 0, last: l ? `${l.who ? `${l.who === 'Админ' ? t('Админ') : l.who}: ` : ''}${previewOf(l.body)}` : '', room: r });
         }
         if (self) {
             const l = sum.last['house:'];
-            out.push({ key: 'house:', to: '#/house/chat', title: t('Үйдүн чаты'), sub: self.houseName, tag: self.houseName, kind: 'house', at: l?.createdAt ?? null, unread: sum.unread['house:'] ?? 0, last: l ? l.body : '' });
+            out.push({ key: 'house:', to: '#/house/chat', title: t('Үйдүн чаты'), sub: self.houseName, tag: self.houseName, kind: 'house', at: l?.createdAt ?? null, unread: sum.unread['house:'] ?? 0, last: l ? previewOf(l.body) : '' });
         }
         if (access.isAdmin) for (const h of houses) out.push({ key: `house:${h.id}`, to: `#/house/chat/${h.id}`, title: h.name, sub: t('Үйдүн чаты'), tag: t('Үй'), kind: 'house', at: null, unread: 0, last: '' });
         if (dms && me) {
@@ -192,7 +193,7 @@ const ChatList: React.FC<{ rooms: ChatRoom[]; onChanged: () => void }> = ({ room
             for (const m of dms) {
                 const peer = m.sender === me ? m.recipient : m.sender;
                 const e = by.get(peer);
-                if (!e) { const p = find(peer); by.set(peer, { key: `dm:${peer}`, to: `#/chat/dm/${peer}`, title: personTitle(p), sub: '', tag: p?.role === 'member' ? p.houseName ?? '' : '', kind: 'dm', at: m.createdAt, unread: m.recipient === me && !m.readAt ? 1 : 0, last: `${m.sender === me ? `${t('Сиз')}: ` : ''}${m.body}`, person: p }); }
+                if (!e) { const p = find(peer); by.set(peer, { key: `dm:${peer}`, to: `#/chat/dm/${peer}`, title: personTitle(p), sub: '', tag: p?.role === 'member' ? p.houseName ?? '' : '', kind: 'dm', at: m.createdAt, unread: m.recipient === me && !m.readAt ? 1 : 0, last: `${m.sender === me ? `${t('Сиз')}: ` : ''}${previewOf(m.body)}`, person: p }); }
                 else if (m.recipient === me && !m.readAt) e.unread++;
             }
             out.push(...by.values());
@@ -337,6 +338,7 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
     }), [info.id]);
     // Messages sent from here that the server has not shown back yet.
     const outbox = useRef<RoomMessage[]>([]);
+    const sentAfter = useRef(new Map<number, number>());
     const myReacts = useRef(new Map<number, { emoji: string | null; at: number }>());
     const [text, setText] = useState('');
     const [sending, setSending] = useState(false);
@@ -361,7 +363,15 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
             setMessages(prev => {
                 if (m === null) return prev ?? null;
                 // What was sent from here stays on screen until the server has it too.
-                outbox.current = outbox.current.filter(o => !m.some(x => x.userId === o.userId && x.body === o.body && Math.abs(Date.parse(x.createdAt) - Date.parse(o.createdAt)) < 120000));
+                // Each server message answers one temp only, and only one newer than what was on screen when it was sent.
+                const used = new Set<number>();
+                outbox.current = outbox.current.filter(o => {
+                    if (Date.now() - Date.parse(o.createdAt) > 60000) return false;
+                    const after = sentAfter.current.get(o.id) ?? 0;
+                    const got = m.find(x => x.id > after && !used.has(x.id) && x.userId === o.userId && x.body === o.body);
+                    if (got) { used.add(got.id); sentAfter.current.delete(o.id); return false; }
+                    return true;
+                });
                 // and my reaction of the last seconds stays over an answer that has not caught up
                 const now = Date.now();
                 for (const [id, r] of myReacts.current) if (now - r.at > 12000) myReacts.current.delete(id);
@@ -432,6 +442,7 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
         // On the screen at once; the server's copy replaces it when it comes.
         const temp: RoomMessage = { id: -Date.now(), room, userId: me ?? '', authorRole: access.role ?? 'member', memberId: null, authorName: null, houseName: null, body: clean, createdAt: new Date().toISOString(), editedAt: null, replyTo: replying?.id ?? null, reactions: [], poll: null };
         outbox.current = [...outbox.current, temp];
+        sentAfter.current.set(temp.id, messages?.reduce((a, x) => Math.max(a, x.id), 0) ?? 0);
         setMessages(cur => [...(cur ?? []), temp]);
         setText(''); stick.current = true;
         try { await sendToRoom(room, clean, access.role === 'leader' && self?.via === 'staff' ? self.memberId : null, replying?.id ?? null); setReplying(null); load(); input.current?.focus(); }

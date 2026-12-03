@@ -65,5 +65,9 @@ describe('zikrIdOf', () => {
         expect(zikrIdOf({ parts: [[0, 'Алхамду лиллаах '], [1, '(33 жолу),']], repeat: 33 })).toBe('alhamdulillah');
         expect(zikrIdOf({ parts: [[0, 'Аллооху акбар '], [1, '(33 жолу),']], repeat: 33 })).toBe('allahuakbar');
         expect(zikrIdOf({ parts: [[0, 'Фа‘лам аннаху']], repeat: null })).toBe(null);
+        // written with Latin a/o/x in the source, still the tahlil
+        expect(zikrIdOf({ parts: [[0, 'Лаа илаaхa иллаллoox']], repeat: 33 })).toBe('tahlil');
+        // a longer formula that begins the same way is another dhikr
+        expect(zikrIdOf({ parts: [[0, '«Лаа илааха иллаллооху вахдахуу лаа шарийка лах»']], repeat: 10 })).toBe(null);
     });
 });

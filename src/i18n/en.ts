@@ -2190,4 +2190,5 @@ export const EN: Record<string, string> = {
     "Кийинки: {0} {1} · бүгүн жана бул апта": "Next: {0} {1} · today and this week",
     "Кааба кайсы тарапта: {0}° · {1}": "Which way the Kaaba is: {0}° · {1}",
     "Реакция сакталган жок: {0}": "The reaction was not saved: {0}",
+    "📷 сүрөт (сакталбайт)": "📷 photo (no longer kept)",
 };

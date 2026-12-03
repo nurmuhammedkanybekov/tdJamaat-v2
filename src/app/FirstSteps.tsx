@@ -2,7 +2,7 @@
 // thread, one shown at a time with why it matters, "start" and "later".
 // Each step ticks itself from what the person has already done (nothing to
 // fill in); once all are done there is one word of thanks, then it is gone.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { t } from '../i18n';
 import { go } from './route';
@@ -38,6 +38,9 @@ export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> =
         const tm = window.setTimeout(() => setReady(true), 6000);
         return () => { off(); window.removeEventListener('tdjamaat-cloud', on); window.clearTimeout(tm); };
     }, []);
+    // The thanks, once shown, is put away when the page is left (not while it is read).
+    const thanked = useRef(false);
+    useEffect(() => () => { if (thanked.current) saveSteps({ hidden: true }); }, []);
     const hidden = st.hidden, small = st.small, later = new Set(st.later);
     const put = (patch: Partial<typeof st>) => { saveSteps(patch); setSt(loadSteps()); };
     if (hidden || !ready) return null;
@@ -64,7 +67,7 @@ export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> =
 
     if (!current) {
         // The thanks is shown this once; the next visit the section is gone (on every device).
-        if (!st.hidden) queueMicrotask(() => saveSteps({ hidden: true }));
+        thanked.current = true;
         return (
             <section className="fs is-done" aria-label={t('Алгачкы кадамдар')}>
                 <Mark size={40} />

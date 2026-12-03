@@ -13,6 +13,11 @@ export interface Replying { id: number; who: string; body: string }
 /** The text, with web addresses as links (opened in a new tab). */
 const LINK = /(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])/g;
 export const MessageText: React.FC<{ text: string }> = ({ text }) => {
+    // A photo sent while photos were kept (no longer): a quiet line, and its caption.
+    if (text.startsWith('[photo]')) {
+        const cap = text.split('\n').slice(1).join('\n').trim();
+        return <><span className="chat-photo-gone">{t('📷 сүрөт (сакталбайт)')}</span>{cap && <><br /><MessageText text={cap} /></>}</>;
+    }
     const parts = text.split(LINK);
     return <>{parts.map((p, i) => (i % 2 === 1 ? <a key={i} href={p} target="_blank" rel="noopener noreferrer nofollow" className="chat-link" onClick={e => e.stopPropagation()}>{p.replace(/^https?:\/\//, '')}</a> : <React.Fragment key={i}>{p}</React.Fragment>))}</>;
 };

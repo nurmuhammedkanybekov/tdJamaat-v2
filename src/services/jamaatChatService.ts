@@ -30,7 +30,7 @@ export const groupsReady = () => hasGroups === true;
 export const fetchRooms = async (staff: boolean): Promise<ChatRoom[]> => {
     const run = (groups: boolean) => supabase.from('chat_rooms').select(`id, name, about, audience, sort${groups ? ', created_by' : ''}`).order('sort').order('created_at');
     let res = await run(hasGroups !== false);
-    if (res.error && hasGroups !== false && (res.error.code === '42703' || /created_by/i.test(res.error.message ?? ''))) { hasGroups = false; res = await run(false); }
+    if (res.error && hasGroups !== false && /created_by/i.test(res.error.message ?? '')) { hasGroups = false; res = await run(false); }
     else if (!res.error) hasGroups = hasGroups ?? true;
     if (res.error) return DEFAULT_ROOMS.filter(r => staff || r.audience === 'all');
     return ((res.data ?? []) as unknown as Array<ChatRoom & { created_by?: string | null }>).map(r => ({ id: r.id, name: r.name, about: r.about, audience: r.audience, sort: r.sort, createdBy: r.created_by ?? null }));
@@ -104,7 +104,7 @@ export const fetchRoom = async (room: Room, limit = 80): Promise<RoomMessage[] |
         .select(`id, room, user_id, author_role, member_id, author_name, house_name, body, created_at${edits ? ', edited_at, reply_to' : ''}${polls ? ', poll' : ''}, jamaat_message_amins(user_id${withEmoji ? ', emoji' : ''})`)
         .eq('room', room).order('created_at', { ascending: false }).limit(limit)));
     let res = await run(hasPolls !== false);
-    if (res.error && hasPolls !== false && (res.error.code === '42703' || /poll/i.test(res.error.message ?? ''))) { hasPolls = false; res = await run(false); }
+    if (res.error && hasPolls !== false && /\bpoll\b/i.test(res.error.message ?? '')) { hasPolls = false; res = await run(false); }
     else if (!res.error && hasPolls === null) hasPolls = true;
     const { data, error } = res;
     if (error) { if (isMissingSchema(error) || /permission denied|row-level/i.test(error.message ?? '')) return null; throw error; }
