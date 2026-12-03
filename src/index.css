@@ -1312,7 +1312,7 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 /* Phones: the sun or moon would sit in the top bar beside the buttons and
    read as one of them, so it moves down into the sky beside the crown,
    smaller, still travelling with the hour. */
-@media (max-width: 639px) { .sky { --sky-l0: 76%; --sky-lw: 14%; } .sky-body { width: 30px; height: 30px; top: 6.6rem !important; } }
+@media (max-width: 639px) { .sky { --sky-l0: 76%; --sky-lw: 14%; } .sky-body { width: 30px; height: 30px; top: calc(6.6rem + env(safe-area-inset-top, 0px)) !important; } }
 
 /* ---------------------------------------------------------------- open pages, not boxes */
 /* My house: the number stands on the page under a gold rule with a diamond,
@@ -4725,3 +4725,13 @@ img, svg { -webkit-user-drag: none; }
 /* The house's full report: on the same edge as the facts above it. */
 .desk-report { padding-left: 0; padding-right: 0; }
 .desk-report:hover { padding-left: .5rem; padding-right: 0; transition: padding .2s; }
+
+/* Night mode by day: one warm light, not two. The sun is a calm gold (no
+   white-hot core, a smaller halo, quieter rays), and the sky's side glows take
+   warm, muted tones instead of a cold blue beside it. */
+.dark .sky-sun { background: radial-gradient(circle, #f6dc95 0%, #d9ad52 50%, rgba(217, 173, 82, 0) 74%); box-shadow: 0 0 34px 10px rgba(217, 173, 82, .22); }
+.dark .sun-rays { opacity: .28; }
+.dark .sky-dawn { --sky-b: #7a5a6a; }
+.dark .sky-morning { --sky-a: #6f5f3c; --sky-b: #4f4a3a; --sky-c: #7a6440; }
+.dark .sky-noon { --sky-b: #6a5a3a; }
+@media (max-width: 639px) { .sun-rays { width: 150px; height: 150px; margin: -75px 0 0 -75px; } }
