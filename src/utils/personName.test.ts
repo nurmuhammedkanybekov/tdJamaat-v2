@@ -1,5 +1,5 @@
 import { describe, expect, it, afterEach } from 'vitest';
-import { latinName, personName } from './personName';
+import { baikeName, latinName, personName } from './personName';
 import { __setLangForTests } from '../i18n';
 
 describe('latinName', () => {
@@ -33,5 +33,17 @@ describe('personName', () => {
         __setLangForTests('en');
         expect(personName('Улук')).toBe('Uluk');
         expect(personName(null)).toBe(null);
+    });
+});
+
+describe('baikeName', () => {
+    it('first name and the title, no surname', () => {
+        expect(baikeName('Daniel Kimsanaliev', 'Байке')).toBe('Daniel Байке');
+        expect(baikeName('Daniel', 'Baike')).toBe('Daniel Baike');
+    });
+    it('only the title when there is no own name', () => {
+        expect(baikeName(null, 'Байке')).toBe('Байке');
+        expect(baikeName('Байке', 'Байке')).toBe('Байке');
+        expect(baikeName('Админ', 'Байке')).toBe('Байке');
     });
 });

@@ -47,3 +47,9 @@ export const latinName = (name: string): string =>
 /** A person's name as this language shows it: Latin in English, as stored otherwise. */
 export const personName = <T extends string | null | undefined>(name: T): T =>
     (typeof name === 'string' && getLang() === 'en' ? latinName(name) : name) as T;
+
+/** Daniel is called by his first name and his title: "Daniel Байке" (no surname). */
+export const baikeName = (name: string | null | undefined, title: string): string => {
+    const first = (name ?? '').trim().split(/\s+/)[0];
+    return first && !['Админ', 'Байке', 'Baike', 'Байкэ', title].includes(first) ? `${first} ${title}` : title;
+};
