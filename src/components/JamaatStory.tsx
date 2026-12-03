@@ -2,6 +2,7 @@
 // together this season (the Quran read as whole readings of the mushaf),
 // the week's pulse in one sentence, the race of the houses and each house's
 // share. Used on the results site (Жамаат) and on the members' page (#/jamaat).
+import { useIsPhone } from '../hooks/useMediaQuery';
 import React, { useMemo } from 'react';
 import { Crown, Share2, TrendingDown, TrendingUp } from 'lucide-react';
 import type { DataFile, MetricValues } from '../types';
@@ -166,6 +167,7 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
 /** Every house's rating week by week on one ruled chart: one's own house in
  *  gold and named at its end, the others quiet; the jamaat's average dotted. */
 const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: string | null }> = ({ data, insights, ownHouseId }) => {
+    const phone = useIsPhone();
     const n = data.weeks.length;
     const houses = [...insights.houses.values()];
     const series = houses.map(h => ({ id: h.id, name: h.name, color: TEAM_COLORS[h.colorIndex % TEAM_COLORS.length], pts: Array.from({ length: n }, (_, i) => { const w = weekOf(h.weeks, i); return w?.submitted ? w.avg : null; }) }));
@@ -173,13 +175,25 @@ const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: st
     if (all.length < 2) return null;
     const avg = Array.from({ length: n }, (_, i) => { const v = series.map(s => s.pts[i]).filter((x): x is number => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
     const lo = Math.floor(Math.min(...all) / 20) * 20, hi = Math.ceil(Math.max(...all) / 20) * 20;
-    const W = 640, H = 220, L = 34, R = 86, T = 14, B = 26;
+    // A phone draws on a narrower sheet, so the words keep a readable size.
+    const W = phone ? 380 : 640, H = phone ? 250 : 220, L = 30, R = phone ? 74 : 86, T = 14, B = 26;
     const x = (i: number) => L + (n === 1 ? 0 : (i / (n - 1)) * (W - L - R));
     const y = (v: number) => T + (1 - (v - lo) / Math.max(1, hi - lo)) * (H - T - B);
     const path = (pts: Array<number | null>) => pts.map((v, i) => (v === null ? '' : `${pts.slice(0, i).some(p => p !== null) && pts[i - 1] !== null ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`)).join(' ');
     const own = series.find(s => s.id === ownHouseId);
     const ticks = [lo, (lo + hi) / 2, hi];
     const lastOf = (s: typeof series[number]) => { for (let i = n - 1; i >= 0; i--) if (s.pts[i] !== null) return i; return -1; };
+    // The houses' names at their line's end, never on top of each other: names
+    // ending near the same week are spread to keep a line's height between them.
+    const ends = series.map(s => { const i = lastOf(s); return i < 0 ? null : { s, i, v: s.pts[i]!, ly: y(s.pts[i]!) }; })
+        .filter((e): e is { s: typeof series[number]; i: number; v: number; ly: number } => e !== null)
+        .sort((a, b) => a.ly - b.ly);
+    const GAP = 13;
+    for (let k = 1; k < ends.length; k++) {
+        const near = ends.slice(0, k).filter(p => Math.abs(x(p.i) - x(ends[k].i)) < 70);
+        const lastNear = near[near.length - 1];
+        if (lastNear && ends[k].ly - lastNear.ly < GAP) ends[k].ly = lastNear.ly + GAP;
+    }
     return (
         <section>
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Сезондун жолу')}</div>
@@ -190,12 +204,12 @@ const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: st
                 {series.filter(s => s !== own).map(s => <path key={s.id} d={path(s.pts)} className="js-l-other" style={{ stroke: s.color }} />)}
                 <path d={path(avg)} className="js-l-avg" />
                 {own && <path d={path(own.pts)} className="js-l-own" />}
-                {series.map(s => { const i = lastOf(s); if (i < 0) return null; const v = s.pts[i]!; return (
-                    <g key={s.id} className={s === own ? 'is-own' : ''}>
-                        <rect x={x(i) - 3} y={y(v) - 3} width="6" height="6" transform={`rotate(45 ${x(i)} ${y(v)})`} className="js-l-end" style={s === own ? undefined : { fill: s.color }} />
-                        <text x={x(i) + 9} y={y(v) + 3.5} className="js-l-name">{s.name}</text>
+                {ends.map(e => (
+                    <g key={e.s.id} className={e.s === own ? 'is-own' : ''}>
+                        <rect x={x(e.i) - 3} y={y(e.v) - 3} width="6" height="6" transform={`rotate(45 ${x(e.i)} ${y(e.v)})`} className="js-l-end" style={e.s === own ? undefined : { fill: e.s.color }} />
+                        <text x={x(e.i) + 9} y={e.ly + 3.5} className="js-l-name">{e.s.name}</text>
                     </g>
-                ); })}
+                ))}
             </svg>
             <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{own ? t('Алтын сызык: сиздин үй. Чекиттүү сызык: жамааттын орточосу.') : t('Чекиттүү сызык: жамааттын орточосу.')}</p>
         </section>
