@@ -78,50 +78,74 @@ export const StarField: React.FC<{ count?: number; className?: string; rich?: bo
             return <i key={`m${i}`} className="dust" style={{ left: `${(tt * 110 - 5).toFixed(2)}%`, top: `${(8 + tt * 34 + w).toFixed(2)}%`, ['--d' as string]: `${(5 + rand(i + 700) * 5).toFixed(2)}s`, ['--delay' as string]: `${(rand(i + 800) * 6).toFixed(2)}s`, ['--o' as string]: (0.25 + rand(i + 900) * 0.35).toFixed(2) }} />;
         })}
         {rich && <span className="urkor">{[[0, 0], [9, -3], [15, 3], [6, 8], [20, -6], [25, 2], [13, 12]].map(([x, y], i) => <i key={i} style={{ left: x, top: y, ['--delay' as string]: `${i * 0.6}s` }} />)}</span>}
-        {rich ? <Meteors /> : <b className="shooting" />}
+        <Meteors rich={rich} />
     </div>
 );
 
-/** Meteors from anywhere: each from a different edge, angle, speed and length;
- *  now and then two together, and rarely a long golden one. Only while the
- *  page is seen; none when motion is reduced. */
-const Meteors: React.FC = () => {
+/** Meteors from anywhere in the sky: any point, any direction downward,
+ *  each its own speed and length. The head flares as it burns out and the
+ *  tail grows behind it, then thins away. Now and then two or three come
+ *  together, rarely a long golden one. `rich` (My Day's night) sends them
+ *  more often. Only while the page is seen; none when motion is reduced. */
+const Meteors: React.FC<{ rich?: boolean }> = ({ rich = false }) => {
     const [list, setList] = useState<Array<{ id: number; style: React.CSSProperties; gold: boolean }>>([]);
     useEffect(() => {
         if (reduced()) return;
         let id = 0, tm = 0;
-        const one = (delay = 0) => {
-            const fromLeft = Math.random() < 0.5;
-            const angle = 14 + Math.random() * 34;               // degrees below the horizon
-            const gold = Math.random() < 0.12;
-            const len = gold ? 170 + Math.random() * 90 : 70 + Math.random() * 90;
-            const dist = (gold ? 55 : 30) + Math.random() * 30;   // vw travelled
-            const rad = angle * Math.PI / 180;
-            const dx = (fromLeft ? 1 : -1) * Math.cos(rad) * dist, dy = Math.sin(rad) * dist;
+        const timers: number[] = [];
+        let lastSide = 0;
+        const one = (delay = 0, near?: { x: number; y: number; rot: number }) => {
+            const gold = Math.random() < (rich ? 0.12 : 0.08);
+            let x: number, y: number, rot: number;
+            if (near) {
+                // a companion: close to the first, almost the same way
+                x = near.x + (Math.random() - 0.5) * 18; y = near.y + (Math.random() - 0.5) * 10; rot = near.rot + (Math.random() - 0.5) * 8;
+            } else {
+                // Pick a third of the sky other than the last one, so they never
+                // keep coming from the same place.
+                let side = Math.floor(Math.random() * 3);
+                if (side === lastSide) side = (side + 1 + Math.floor(Math.random() * 2)) % 3;
+                lastSide = side;
+                x = side * 33 + Math.random() * 33;
+                y = Math.random() * 45;
+                // Downward, toward the open side of the sky: from the left third
+                // to the right, from the right third to the left, the middle either way.
+                const right = side === 0 ? true : side === 2 ? false : Math.random() < 0.5;
+                const tilt = 12 + Math.random() * 48;
+                rot = right ? tilt : 180 - tilt;
+            }
+            const len = gold ? 200 + Math.random() * 120 : 90 + Math.random() * 110;
+            const dist = (gold ? 380 : 220) + Math.random() * 260;
+            const t = gold ? 2.1 + Math.random() * 0.5 : 0.8 + Math.random() * 0.7;
             const style = {
-                left: `${fromLeft ? -5 + Math.random() * 60 : 45 + Math.random() * 60}%`,
-                top: `${Math.random() * 38}%`,
-                width: `${len}px`,
-                ['--rot' as string]: `${fromLeft ? angle : 180 - angle}deg`,
-                ['--dx' as string]: `${dx.toFixed(1)}vw`,
-                ['--dy' as string]: `${dy.toFixed(1)}vw`,
-                ['--t' as string]: `${(gold ? 1.9 : 0.9 + Math.random() * 0.7).toFixed(2)}s`,
-                animationDelay: `${delay}ms`
+                left: `${x.toFixed(1)}%`, top: `${y.toFixed(1)}%`,
+                ['--rot' as string]: `${rot.toFixed(1)}deg`,
+                ['--len' as string]: `${len.toFixed(0)}px`,
+                ['--dist' as string]: `${dist.toFixed(0)}px`,
+                ['--t' as string]: `${t.toFixed(2)}s`,
+                ['--wait' as string]: `${delay}ms`
             } as React.CSSProperties;
             const me = ++id;
-            setList(l => [...l.slice(-4), { id: me, style, gold }]);
-            window.setTimeout(() => setList(l => l.filter(x => x.id !== me)), 3200 + delay);
+            setList(l => [...l.slice(-5), { id: me, style, gold }]);
+            timers.push(window.setTimeout(() => setList(l => l.filter(m => m.id !== me)), t * 1000 + delay + 300));
+            return { x, y, rot };
+        };
+        const volley = () => {
+            const first = one();
+            const r = Math.random();
+            if (r < (rich ? 0.22 : 0.12)) one(180 + Math.random() * 420, first);
+            if (r < (rich ? 0.07 : 0.03)) one(500 + Math.random() * 600, first);
         };
         const next = () => {
             tm = window.setTimeout(() => {
-                if (document.visibilityState === 'visible') { one(); if (Math.random() < 0.18) one(250 + Math.random() * 500); }
+                if (document.visibilityState === 'visible') volley();
                 next();
-            }, 6000 + Math.random() * 11000);
+            }, rich ? 3500 + Math.random() * 7000 : 7000 + Math.random() * 12000);
         };
-        tm = window.setTimeout(() => { one(); next(); }, 1800);
-        return () => window.clearTimeout(tm);
-    }, []);
-    return <>{list.map(m => <b key={m.id} className={`meteor ${m.gold ? 'is-gold' : ''}`} style={m.style} />)}</>;
+        tm = window.setTimeout(() => { volley(); next(); }, rich ? 1200 : 2500 + Math.random() * 3000);
+        return () => { window.clearTimeout(tm); timers.forEach(x => window.clearTimeout(x)); };
+    }, [rich]);
+    return <>{list.map(m => <b key={m.id} className={`meteor ${m.gold ? 'is-gold' : ''}`} style={m.style}><span className="m-tail" /><span className="m-head" /></b>)}</>;
 };
 
 /** Gold sparks bursting once from the centre (a week that is complete). */
