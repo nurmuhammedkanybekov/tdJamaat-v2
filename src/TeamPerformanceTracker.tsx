@@ -363,6 +363,7 @@ const TeamPerformanceTracker: React.FC = () => {
                     onShare={(card: 'week' | 'season') => { setShareTarget({ type: 'person', memberId: profileSeries.id, card }); setModal('share'); }}
                     onCompare={() => openCompare({ kind: 'person', a: profileSeries.id })}
                     onClose={closeProfile}
+                    manage={isAdminRole(authUser.role) || (authUser.role === 'leader' && authUser.houseId === profileSeries.houseId) ? { staff: true, onChanged: () => loadData(true) } : undefined}
                 />
             )}
             </Suspense>
