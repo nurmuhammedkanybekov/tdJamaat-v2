@@ -1751,6 +1751,8 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .cal-day:hover::after { opacity: .5; transform: rotate(45deg) scale(.85); }
 .cal-day[data-sel]::after { opacity: 1; transform: rotate(45deg) scale(1); background: var(--gold); }
 .cal-day[data-sel] .cal-g, .cal-day[data-sel] .cal-h { color: var(--page-plane); }
+/* On the chosen day's gold diamond every number is the page colour, whatever else the day is (sunnah, Ramadan, holy, past, missed). */
+.cal-day[data-sel][data-sel] .cal-g, .cal-day[data-sel][data-sel] .cal-h { color: var(--page-plane); opacity: 1; text-decoration-color: var(--page-plane); }
 .cal-g { font-family: var(--font-display); font-size: 1.25rem; line-height: 1; }
 .cal-h { font-size: .62rem; color: var(--text-muted); line-height: 1.1; }
 .cal-day[data-ram] .cal-h { color: var(--gold); }
