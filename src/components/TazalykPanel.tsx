@@ -3,13 +3,17 @@
 // and by the admin (every house). Each checklist item gets 0–5; the house
 // gets up to 25 points in the weeks the admin counts Тазалык in.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, Loader2, Lock, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, ListChecks, Loader2, Lock, Sparkles } from 'lucide-react';
 import { fetchTazalykBoard, saveTazalyk } from '../services/dataService';
 import type { TazalykBoard } from '../services/dataService';
-import { ITEM_MAX, TAZALYK_MAX, normalizeScores, tazalykPoints } from '../utils/tazalyk';
+import { ITEM_MAX, TAZALYK_MAX, itemsOfRating, normalizeScores, tazalykPoints } from '../utils/tazalyk';
+import { TazalykItems } from './TazalykItems';
 import type { TazalykScores } from '../utils/tazalyk';
 import { formatWeekRange } from '../utils/weekDates';
 import { t } from '../i18n';
+
+/** A saved rating's points, under the checklist it was given under. */
+const pointsOf = (row: { scores: unknown; items?: unknown }, current: string[]) => { const items = itemsOfRating(row.items, current); return tazalykPoints(normalizeScores(row.scores, items), items); };
 
 const WHO: Record<string, string> = { inspector: t('Тазалык текшерүүчү'), leader: t('Капитан'), admin: t('Админ') };
 
@@ -55,7 +59,8 @@ const HouseRow: React.FC<{
     useEffect(() => { setDone(false); }, [week]);
 
     const dirty = JSON.stringify(scores) !== JSON.stringify(savedScores) || (note.trim() || '') !== (saved?.note ?? '');
-    const total = tazalykPoints(scores, board.items);
+    // Saved and untouched: its points under the list it was rated with; once changed, under today's list (as it will be saved).
+    const total = saved && !dirty ? pointsOf(saved, board.items) : tazalykPoints(scores, board.items);
     const rated = board.items.filter(i => scores[i] !== undefined).length;
     const editable = canEdit && !locked;
     // The house's last rating before this week: each item's earlier score, for comparison.
@@ -64,7 +69,7 @@ const HouseRow: React.FC<{
     // Its last weeks, to the one open now: the score of each (or none).
     const history = useMemo(() => board.weeks.filter(w => w.weekNumber <= week).slice(-8).map(w => {
         const row = board.rows.find(x => x.house_id === houseId && x.week_number === w.weekNumber);
-        return { w: w.weekNumber, pts: row ? tazalykPoints(normalizeScores(row.scores, board.items), board.items) : null };
+        return { w: w.weekNumber, pts: row ? pointsOf(row, board.items) : null };
     }), [board, houseId, week]);
 
     const save = async () => {
@@ -143,11 +148,14 @@ export const TazalykPanel: React.FC<{
     onSaved?: () => void;
     /** A whole screen of its own (the icl's): houses beside the open one on a wide screen. */
     wide?: boolean;
-}> = ({ houseIds, canEdit, isAdmin, onSaved, wide }) => {
+    /** The icl and the admin keep the checklist itself. */
+    canEditItems?: boolean;
+}> = ({ houseIds, canEdit, isAdmin, onSaved, wide, canEditItems }) => {
     const [board, setBoard] = useState<TazalykBoard | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [week, setWeek] = useState<number | null>(null);
     const [pick, setPick] = useState<string | null>(null);
+    const [itemsOpen, setItemsOpen] = useState(false);
     const load = () => fetchTazalykBoard().then(b => {
         setBoard(b);
         setWeek(w => w ?? (b.weeks.length ? b.weeks[b.weeks.length - 1].weekNumber : null));
@@ -202,8 +210,8 @@ export const TazalykPanel: React.FC<{
                             {saved.map(({ h, row }) => (
                                 <button key={h.id} data-done={row ? '' : undefined} aria-pressed={h.id === open.id} onClick={() => choose(h.id)}>
                                     <span>{h.name}</span>
-                                    {row && <b className="tabular">{tazalykPoints(normalizeScores(row.scores, board.items), board.items)}</b>}
-                                    {wide && <i className="taz-index-bar" aria-hidden="true" style={{ width: `${row ? (tazalykPoints(normalizeScores(row.scores, board.items), board.items) / TAZALYK_MAX) * 100 : 0}%` }} />}
+                                    {row && <b className="tabular">{pointsOf(row, board.items)}</b>}
+                                    {wide && <i className="taz-index-bar" aria-hidden="true" style={{ width: `${row ? (pointsOf(row, board.items) / TAZALYK_MAX) * 100 : 0}%` }} />}
                                 </button>
                             ))}
                         </div>
@@ -211,7 +219,7 @@ export const TazalykPanel: React.FC<{
                 )}
                 {/* The week in three numbers, once something is rated. */}
                 {wide && houses.length > 1 && done > 0 && (() => {
-                    const pts = saved.filter(x => x.row).map(x => ({ h: x.h, p: tazalykPoints(normalizeScores(x.row!.scores, board.items), board.items) }));
+                    const pts = saved.filter(x => x.row).map(x => ({ h: x.h, p: pointsOf(x.row!, board.items) }));
                     const avg = pts.reduce((a, x) => a + x.p, 0) / pts.length;
                     const best = [...pts].sort((a, b) => b.p - a.p)[0];
                     return (
@@ -222,6 +230,14 @@ export const TazalykPanel: React.FC<{
                         </dl>
                     );
                 })()}
+                {canEditItems && (
+                    <div className="taz-items-wrap">
+                        <button type="button" className="taz-items-toggle" onClick={() => setItemsOpen(o => !o)} aria-expanded={itemsOpen}>
+                            <ListChecks className="w-4 h-4" />{t('Пункттар ({0})', board.items.length)}<ChevronDown className="w-4 h-4" style={{ transform: itemsOpen ? 'rotate(180deg)' : undefined }} />
+                        </button>
+                        {itemsOpen && <TazalykItems key={board.items.join('|')} items={board.items} onSaved={() => { load(); onSaved?.(); }} />}
+                    </div>
+                )}
             </aside>
             {open && (
                 <div id="taz-open" className="taz-main" style={{ scrollMarginTop: '1rem' }}>

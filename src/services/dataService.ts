@@ -652,12 +652,17 @@ export const setWeekTazalyk = async (weekNumber: number, on: boolean) => {
     if (error) fail(error);
 };
 
-/** Admin: the Тазалык checklist. */
-export const saveTazalykItems = async (items: string[]) => {
+/** The icl or the admin: the Тазалык checklist. `renames` (old name → new)
+ *  carry each renamed item's scores with it in every week
+ *  (supabase/tazalyk-items-2026-12.sql); before that file the admin's plain save. */
+export const saveTazalykItems = async (items: string[], renames: Record<string, string> = {}) => {
     const clean = [...new Set(items.map(i => i.trim()).filter(Boolean))];
     if (clean.length === 0) throw new Error(t('Жок дегенде бир пункт керек.'));
-    const { error } = await supabase.from('season_settings').update({ tazalyk_items: clean, updated_at: new Date().toISOString() }).eq('id', 1);
-    if (error) fail(error);
+    const { error } = await supabase.rpc('set_tazalyk_items', { p_items: clean, p_renames: renames });
+    if (!error) return;
+    if (!/set_tazalyk_items|function/i.test(error.message ?? '')) fail(error);
+    const old = await supabase.from('season_settings').update({ tazalyk_items: clean, updated_at: new Date().toISOString() }).eq('id', 1);
+    if (old.error) fail(old.error);
 };
 
 /** Admin: week `firstWeek` began on this Thursday; every later week follows. */

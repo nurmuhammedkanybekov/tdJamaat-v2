@@ -402,7 +402,7 @@ const TeamPerformanceTracker: React.FC = () => {
                 <Suspense fallback={null}>
                     <Sheet title={t('Тазалык')} onClose={() => setModal(null)} width="42rem">
                         <div className="px-5 sm:px-7 py-5">
-                            <TazalykPanel houseIds={isAdminRole(authUser.role) ? undefined : authUser.houseId ? [authUser.houseId] : []} canEdit isAdmin={isAdminRole(authUser.role)} onSaved={() => loadData(true)} />
+                            <TazalykPanel houseIds={isAdminRole(authUser.role) ? undefined : authUser.houseId ? [authUser.houseId] : []} canEdit isAdmin={isAdminRole(authUser.role)} canEditItems={isAdminRole(authUser.role)} onSaved={() => loadData(true)} />
                         </div>
                     </Sheet>
                 </Suspense>

@@ -208,6 +208,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
 42. `supabase/chat-photos-2026-12.sql` — people's own photos in the chats
     (instead of a diamond with an initial): the photos of members who have
     an account, the same people the chats already list. Safe to re-run.
+43. `supabase/tazalyk-items-2026-12.sql` — the icl keeps the cleanliness
+    checklist (rename, add, remove, reorder); a renamed item keeps its scores,
+    and each week keeps the checklist it was rated under. Safe to re-run.
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,

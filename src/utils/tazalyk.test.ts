@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TAZALYK_ITEMS, TAZALYK_MAX, isComplete, normalizeScores, tazalykPoints } from './tazalyk';
+import { DEFAULT_TAZALYK_ITEMS, TAZALYK_MAX, isComplete, itemsOfRating, normalizeScores, tazalykPoints } from './tazalyk';
 
 const items = DEFAULT_TAZALYK_ITEMS;
 const all = (n: number) => Object.fromEntries(items.map(i => [i, n]));
@@ -26,5 +26,22 @@ describe('Тазалык points', () => {
         expect(isComplete(s, items)).toBe(false);
         expect(isComplete(all(1), items)).toBe(true);
         expect(normalizeScores(null, items)).toEqual({});
+    });
+});
+
+describe('a rating keeps the checklist it was given under', () => {
+    it('adding an item later does not change a past week', () => {
+        const old = ['A', 'B', 'C', 'D', 'E'];
+        const now = [...old, 'F'];
+        const scores = { A: 5, B: 5, C: 5, D: 5, E: 5 };
+        const items = itemsOfRating(old, now);
+        expect(tazalykPoints(normalizeScores(scores, items), items)).toBe(25);
+        // without the remembered list it would have fallen
+        expect(tazalykPoints(normalizeScores(scores, now), now)).toBeLessThan(25);
+    });
+    it('falls back to the current list when none was kept', () => {
+        expect(itemsOfRating(null, ['X'])).toEqual(['X']);
+        expect(itemsOfRating([], ['X'])).toEqual(['X']);
+        expect(itemsOfRating([' A ', 'A', 'B'], ['X'])).toEqual(['A', 'B']);
     });
 });

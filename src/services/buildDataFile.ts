@@ -14,7 +14,7 @@
 import type { DataFile, MetricValues, MiniCard, Role, Season, Team, TeamMember, WeekData } from '../types';
 import { houseDisplayName } from '../utils/houseName';
 import { personName } from '../utils/personName';
-import { DEFAULT_TAZALYK_ITEMS, normalizeScores, tazalykPoints } from '../utils/tazalyk';
+import { DEFAULT_TAZALYK_ITEMS, normalizeScores, tazalykPoints, itemsOfRating } from '../utils/tazalyk';
 import type { TazalykEntry } from '../utils/tazalyk';
 import { formatWeekRange } from '../utils/weekDates';
 
@@ -23,7 +23,7 @@ export type MemberRow = { id: string; house_id: string; name: string; role: Role
 export type WeekRow = { week_number: number; start_date: string | null; end_date: string | null; locked?: boolean | null; tazalyk?: boolean | null };
 export type MetricRow = { member_id: string; week_number: number; actual: unknown; target: unknown; house_id?: string | null; role?: Role | null; excused?: boolean | null };
 export type ActivityRow = { house_id: string; week_number: number; activity: unknown };
-export type TazalykRow = { house_id: string; week_number: number; scores: unknown; note?: string | null; saved_by_role?: string | null };
+export type TazalykRow = { house_id: string; week_number: number; scores: unknown; note?: string | null; saved_by_role?: string | null; /** The checklist it was rated under. */ items?: unknown };
 
 export interface BuildSettings {
     roleTargets: Record<Role, MetricValues>;
@@ -65,8 +65,9 @@ export const buildDataFile = (
         if (!week.tazalyk) return undefined;
         const row = tazalykByKey.get(`${houseId}|${week.week_number}`);
         if (!row) return null;
-        const scores = normalizeScores(row.scores, tazalykItems);
-        return { scores, total: tazalykPoints(scores, tazalykItems), note: row.note ?? null, by: row.saved_by_role ?? null };
+        const items = itemsOfRating(row.items, tazalykItems);
+        const scores = normalizeScores(row.scores, items);
+        return { scores, total: tazalykPoints(scores, items), note: row.note ?? null, by: row.saved_by_role ?? null };
     };
     const seasonOfWeek = new Map(weeks.map(w => [w.week_number, seasonForWeek(seasons, w.week_number) ?? seasons[seasons.length - 1]]));
 
