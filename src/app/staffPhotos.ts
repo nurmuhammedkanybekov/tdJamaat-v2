@@ -4,7 +4,7 @@
 // signed in sees them, in the menu, the chats and private messages.
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { PHOTO_BUCKET } from '../services/photos';
+import { PHOTO_BUCKET, signPhotoUrls } from '../services/photos';
 import { shrinkImage } from '../services/shrinkImage';
 
 let photos: Map<string, string> = new Map();
@@ -17,15 +17,28 @@ export const loadStaffPhotos = (force = false): Promise<void> => {
     if (loading && !force) return loading;
     if (loaded && !force) return Promise.resolve();
     loading = (async () => {
+        const next = new Map<string, string>();
         try {
             const { data, error } = await supabase.from('account_photos').select('user_id, path');
-            if (error || !data?.length) { photos = new Map(); return; }
-            const rows = data as Array<{ user_id: string; path: string }>;
-            const { data: signed } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(rows.map(r => r.path), 24 * 3600);
-            const byPath = new Map((signed ?? []).filter(s => s.signedUrl && s.path).map(s => [s.path as string, s.signedUrl]));
-            photos = new Map(rows.filter(r => byPath.has(r.path)).map(r => [r.user_id, byPath.get(r.path)!]));
+            if (!error && data?.length) {
+                const rows = data as Array<{ user_id: string; path: string }>;
+                const { data: signed } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(rows.map(r => r.path), 24 * 3600);
+                const byPath = new Map((signed ?? []).filter(s => s.signedUrl && s.path).map(s => [s.path as string, s.signedUrl]));
+                rows.forEach(r => { const u = byPath.get(r.path); if (u) next.set(r.user_id, u); });
+            }
         } catch { /* not set up yet, or offline: seals instead */ }
-        finally { loaded = true; loading = null; listeners.forEach(f => f()); }
+        // Members' own photos, by their account (supabase/chat-photos-2026-12.sql);
+        // until that file has run, members keep their initial.
+        try {
+            const { data, error } = await supabase.rpc('chat_photos');
+            if (!error && Array.isArray(data) && data.length) {
+                const rows = (data as Array<{ user_id: string; path: string }>).filter(r => !next.has(r.user_id));
+                const urls = await signPhotoUrls(rows.map(r => r.path));
+                rows.forEach((r, i) => { const u = urls[i]; if (u) next.set(r.user_id, u); });
+            }
+        } catch { /* not set up yet, or offline */ }
+        photos = next;
+        loaded = true; loading = null; listeners.forEach(f => f());
     })();
     return loading;
 };

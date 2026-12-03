@@ -31,7 +31,7 @@ const when = (iso: string) => {
 const labels = () => ({ captain: t('Капитан'), admin: t('Жамааттын админи'), sheikh: t('Байке') });
 
 export const Face: React.FC<{ p?: DmPerson; name: string }> = ({ p, name }) => {
-    const photos = useStaffPhotos(!!p && p.role !== 'member');
+    const photos = useStaffPhotos(!!p);
     const url = p ? photos.get(p.userId) : undefined;
     return url ? <img src={url} alt="" className="chat-staff-face" /> : <FaceSeal p={p} name={name} />;
 };

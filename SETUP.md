@@ -205,6 +205,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
 41. `supabase/own-records-2026-12.sql` — a member corrects or takes back
     any of their own memorization notes; a changed note goes back to "not
     heard yet" for the captain to confirm again. Safe to re-run.
+42. `supabase/chat-photos-2026-12.sql` — people's own photos in the chats
+    (instead of a diamond with an initial): the photos of members who have
+    an account, the same people the chats already list. Safe to re-run.
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,
