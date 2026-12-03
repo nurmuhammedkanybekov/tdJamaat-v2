@@ -5,6 +5,7 @@
 import { noColumn } from './noColumn';
 import { supabase } from '../lib/supabase';
 import { liveWatch } from './live';
+import { markRead, seenMark } from '../utils/chatSeen';
 import { selectWithReactions, setReaction, toReactions, type Reaction } from './reactions';
 import { isMissingSchema } from './dataService';
 import { selectWithEdits } from './editMessage';
@@ -79,18 +80,11 @@ export const watchHouse = (houseId: string, onChange: () => void): (() => void) 
 // ---------------------------------------------------------------------------
 // What has not been read yet (kept on this phone)
 // ---------------------------------------------------------------------------
-const SEEN = 'tdjamaat-chat-seen-v1';
-const seenMap = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '{}'); } catch { return {}; } };
 /** Seen up to `at`: the newest message's own (server) time, never this phone's
- *  clock — a phone a minute behind would keep counting a read message as new. */
-export const markSeen = (houseId: string, at?: string | null) => {
-    const map = seenMap();
-    const stamp = at ?? map[houseId] ?? new Date().toISOString();
-    if (map[houseId] && map[houseId] >= stamp) return;
-    try { localStorage.setItem(SEEN, JSON.stringify({ ...map, [houseId]: stamp })); } catch { /* not critical */ }
-    window.dispatchEvent(new Event('tdjamaat-chat-seen'));
-};
-export const lastSeen = (houseId: string) => seenMap()[houseId] ?? null;
+ *  clock — a phone a minute behind would keep counting a read message as new.
+ *  The mark follows the account to every device (utils/chatSeen). */
+export const markSeen = (houseId: string, at?: string | null) => markRead(`house:${houseId}`, at);
+export const lastSeen = (houseId: string) => seenMark(`house:${houseId}`);
 
 /** How many messages from others came after the last visit (memberId '' = the admin, whose own messages are the admin's). */
 export const countUnread = async (houseId: string, memberId: string): Promise<number> => {

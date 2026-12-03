@@ -211,6 +211,9 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
 43. `supabase/tazalyk-items-2026-12.sql` — the icl keeps the cleanliness
     checklist (rename, add, remove, reorder); a renamed item keeps its scores,
     and each week keeps the checklist it was rated under. Safe to re-run.
+44. `supabase/house-reactions-fix-2026-12.sql` — reactions and poll votes
+    in a house chat work on everyone's messages (the rule checked the writer
+    of the message instead of the person reacting). Safe to re-run.
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,

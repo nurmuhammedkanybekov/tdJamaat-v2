@@ -8,6 +8,7 @@ export type CloudKey = 'zikr' | 'practice' | 'quran' | 'tasbihat' | 'city' | 'ca
 export const CLOUD_KEYS: CloudKey[] = ['zikr', 'practice', 'quran', 'tasbihat', 'city', 'calendar', 'prefs'];
 
 import { mergeCalendarStores } from './calendarStore';
+import { mergeMarks } from './chatSeen';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -122,6 +123,8 @@ export const mergePrefs = (local: unknown, saved: unknown) => {
     const arr = (x: unknown) => (Array.isArray(x) ? x.map(String) : []);
     return {
         ...s, ...l,
+        // How far each chat was read: the furthest either device got.
+        ...(l.seen || s.seen ? { seen: mergeMarks(s.seen, l.seen) } : {}),
         steps: {
             hidden: !!ls.hidden || !!ss.hidden,
             small: ls.small === undefined ? !!ss.small : !!ls.small,

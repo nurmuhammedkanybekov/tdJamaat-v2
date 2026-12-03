@@ -3,6 +3,7 @@
 // and the admin; and any the admin opens, for one of those two audiences. The database fills in who wrote a message; the names travel
 // with it, since a member can read only their own house's people.
 import { baikeName } from '../utils/personName';
+import { markRead, seenMark } from '../utils/chatSeen';
 import { noColumn } from './noColumn';
 import { supabase } from '../lib/supabase';
 import { liveWatch } from './live';
@@ -171,20 +172,12 @@ export const myUserId = async (): Promise<string | null> => {
 };
 
 // What has not been read yet (kept on this phone).
-const SEEN = 'tdjamaat-room-seen-v1';
-const seenMap = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '{}'); } catch { return {}; } };
 /** Seen up to the newest message's server time (see chatService.markSeen). */
-export const markRoomSeen = (room: Room, at?: string | null) => {
-    const map = seenMap();
-    const stamp = at ?? map[room] ?? new Date().toISOString();
-    if (map[room] && map[room] >= stamp) return;
-    try { localStorage.setItem(SEEN, JSON.stringify({ ...map, [room]: stamp })); } catch { /* not critical */ }
-    window.dispatchEvent(new Event('tdjamaat-chat-seen'));
-};
+export const markRoomSeen = (room: Room, at?: string | null) => markRead(`room:${room}`, at);
 export const countRoomUnread = async (room: Room): Promise<number> => {
     const me = await myUserId();
     if (!me) return 0;
-    const since = seenMap()[room] ?? new Date(0).toISOString();
+    const since = seenMark(`room:${room}`) ?? new Date(0).toISOString();
     const { count, error } = await supabase.from('jamaat_messages').select('id', { count: 'exact', head: true })
         .eq('room', room).gt('created_at', since).neq('user_id', me);
     return error ? 0 : count ?? 0;

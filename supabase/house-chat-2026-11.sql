@@ -84,10 +84,10 @@ create policy "read house_message_amins" on house_message_amins for select to au
   using (exists (select 1 from house_messages m where m.id = message_id and can_read_house(m.house_id)));
 drop policy if exists "say amin" on house_message_amins;
 create policy "say amin" on house_message_amins for insert to authenticated
-  with check (exists (select 1 from house_messages m where m.id = message_id and can_speak_as(member_id, m.house_id)));
+  with check (exists (select 1 from house_messages m where m.id = house_message_amins.message_id and can_speak_as(house_message_amins.member_id, m.house_id)));
 drop policy if exists "take back amin" on house_message_amins;
 create policy "take back amin" on house_message_amins for delete to authenticated
-  using (exists (select 1 from house_messages m where m.id = message_id and can_speak_as(member_id, m.house_id)));
+  using (exists (select 1 from house_messages m where m.id = house_message_amins.message_id and can_speak_as(house_message_amins.member_id, m.house_id)));
 
 revoke all on house_messages, house_message_amins from anon;
 grant select, insert, delete on house_messages, house_message_amins to authenticated;

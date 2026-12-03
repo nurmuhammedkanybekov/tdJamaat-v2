@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { cachedLink } from '../services/memberService';
 import { t } from '../i18n';
+import { isRead } from '../utils/chatSeen';
 import { personName } from '../utils/personName';
 
 const KEY = 'tdjamaat-notify-v1';
@@ -57,7 +58,12 @@ export const useNotifier = () => {
         window.addEventListener('tdjamaat-notify', f);
         window.addEventListener('tdjamaat-self', f);
         window.addEventListener('tdjamaat-chat-seen', clearBadge);
-        return () => { window.removeEventListener('tdjamaat-notify', f); window.removeEventListener('tdjamaat-self', f); window.removeEventListener('tdjamaat-chat-seen', clearBadge); };
+        // Opening the app: the counts inside show what is new; the number on
+        // the icon (from while it was away) has done its job.
+        const shown = () => { if (document.visibilityState === 'visible') clearBadge(); };
+        shown();
+        document.addEventListener('visibilitychange', shown);
+        return () => { window.removeEventListener('tdjamaat-notify', f); window.removeEventListener('tdjamaat-self', f); window.removeEventListener('tdjamaat-chat-seen', clearBadge); document.removeEventListener('visibilitychange', shown); };
     }, []);
     useEffect(() => {
         if (!notifyOn()) return;
@@ -65,8 +71,10 @@ export const useNotifier = () => {
         const channel = supabase.channel('tdjamaat-notify');
         if (self) {
             channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'house_messages', filter: `house_id=eq.${self.houseId}` }, payload => {
-                const row = payload.new as { member_id?: string; body?: string; author_role?: string | null };
+                const row = payload.new as { member_id?: string; body?: string; author_role?: string | null; created_at?: string };
                 if (!row) return;
+                // Already read (here or on another device): a late delivery is not news.
+                if (isRead(`house:${self.houseId}`, row.created_at)) return;
                 // My own message — but the admin's messages are the admin's, not the person's.
                 const viaMember = !!cachedLink();
                 if (row.member_id === self.memberId && !(viaMember && row.author_role === 'admin')) return;
@@ -83,8 +91,9 @@ export const useNotifier = () => {
         supabase.auth.getSession().then(({ data }) => { me = data.session?.user.id ?? null; }).catch(() => undefined);
         Promise.resolve(supabase.from('chat_rooms').select('id, name')).then(({ data }) => { (data ?? []).forEach((r: { id: string; name: string }) => names.set(r.id, r.name)); }).catch(() => undefined);
         channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'jamaat_messages' }, payload => {
-            const row = payload.new as { room?: string; user_id?: string; body?: string; author_role?: string; author_name?: string | null; house_name?: string | null };
+            const row = payload.new as { room?: string; user_id?: string; body?: string; author_role?: string; author_name?: string | null; house_name?: string | null; created_at?: string };
             if (!row?.room || !me || row.user_id === me) return;
+            if (isRead(`room:${row.room}`, row.created_at)) return;
             const reading = window.location.hash === `#/chat/${row.room}` && document.visibilityState === 'visible';
             if (reading) return;
             const who = row.author_role === 'admin2' ? baikeName(row.author_name, t('Байке')) : row.author_role === 'admin' || row.author_role === 'admin2' ? t('Админ') : row.author_role === 'inspector' ? 'icl' : personName(row.author_name) || row.house_name || '';
