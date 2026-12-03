@@ -337,6 +337,7 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
     }), [info.id]);
     // Messages sent from here that the server has not shown back yet.
     const outbox = useRef<RoomMessage[]>([]);
+    const myReacts = useRef(new Map<number, { emoji: string | null; at: number }>());
     const [text, setText] = useState('');
     const [sending, setSending] = useState(false);
     const [error, setError] = useState('');
@@ -361,11 +362,15 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
                 if (m === null) return prev ?? null;
                 // What was sent from here stays on screen until the server has it too.
                 outbox.current = outbox.current.filter(o => !m.some(x => x.userId === o.userId && x.body === o.body && Math.abs(Date.parse(x.createdAt) - Date.parse(o.createdAt)) < 120000));
-                return [...m, ...outbox.current];
+                // and my reaction of the last seconds stays over an answer that has not caught up
+                const now = Date.now();
+                for (const [id, r] of myReacts.current) if (now - r.at > 12000) myReacts.current.delete(id);
+                const mm = me ? m.map(x => { const r = myReacts.current.get(x.id); if (!r) return x; const others = x.reactions.filter(z => z.who !== me); return { ...x, reactions: r.emoji ? [...others, { who: me, emoji: r.emoji }] : others }; }) : m;
+                return [...mm, ...outbox.current];
             });
             markRoomSeen(room, m?.length ? m[m.length - 1].createdAt : null);
         }).catch(() => undefined);
-    }, [room, limit, setMessages]);
+    }, [room, limit, setMessages, me]);
     const pending = useRef(0);
     useEffect(() => {
         load();
@@ -439,8 +444,9 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
     const react = async (m: RoomMessage, emoji: string | null) => {
         if (!me) return;
         setMessages(cur => cur?.map(x => (x.id === m.id ? { ...x, reactions: [...x.reactions.filter(r => r.who !== me), ...(emoji ? [{ who: me, emoji }] : [])] } : x)));
+        myReacts.current.set(m.id, { emoji, at: Date.now() });
         pending.current++;
-        try { await reactRoom(m.id, me, emoji); } catch { /* the reload shows what is stored */ }
+        try { await reactRoom(m.id, me, emoji); } catch (e) { myReacts.current.delete(m.id); setError(t('Реакция сакталган жок: {0}', (e as Error)?.message ?? '')); }
         finally { pending.current--; if (!pending.current) load(); }
     };
     const vote = async (m: RoomMessage, option: number, on: boolean) => {

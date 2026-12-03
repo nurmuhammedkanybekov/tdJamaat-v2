@@ -85,10 +85,29 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
     // Only the newest load may change the screen (an older answer arriving
     // late would take messages away again); a burst of changes is one load.
     const seq = useRef(0);
+    // What I just did, kept over any answer that does not have it yet: my
+    // reaction for a few seconds, my message until the server has it. A late
+    // or racing load can no longer take either off the screen.
+    const myReacts = useRef(new Map<number, { emoji: string | null; at: number }>());
+    const outbox = useRef<ChatMessage[]>([]);
+    const withMine = useCallback((list: ChatMessage[]) => {
+        const now = Date.now();
+        for (const [id, r] of myReacts.current) if (now - r.at > 12000) myReacts.current.delete(id);
+        let out = list.map(x => {
+            const r = myReacts.current.get(x.id);
+            if (!r) return x;
+            const others = x.reactions.filter(z => z.who !== self.memberId);
+            return { ...x, reactions: r.emoji ? [...others, { who: self.memberId, emoji: r.emoji }] : others };
+        });
+        outbox.current = outbox.current.filter(tm => now - new Date(tm.createdAt).getTime() < 60000
+            && !list.some(x => x.memberId === tm.memberId && x.body === tm.body && new Date(x.createdAt).getTime() >= new Date(tm.createdAt).getTime() - 120000));
+        if (outbox.current.length) out = [...out, ...outbox.current];
+        return out;
+    }, [self.memberId]);
     const load = useCallback(() => {
         const mine = ++seq.current;
-        fetchMessages(self.houseId, limit).then(m => { if (mine !== seq.current) return; setMessages(prev => (m === null && prev ? prev : m)); markSeen(self.houseId, m?.length ? m[m.length - 1].createdAt : null); }).catch(() => undefined);
-    }, [self.houseId, limit, setMessages]);
+        fetchMessages(self.houseId, limit).then(m => { if (mine !== seq.current) return; setMessages(prev => (m === null && prev ? prev : m ? withMine(m) : m)); markSeen(self.houseId, m?.length ? m[m.length - 1].createdAt : null); }).catch(() => undefined);
+    }, [self.houseId, limit, setMessages, withMine]);
     const pending = useRef(0);
     useEffect(() => {
         load();
@@ -142,11 +161,13 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
         setError('');
         const reply = replying?.id ?? null;
         const temp: ChatMessage = { id: -Date.now(), houseId: self.houseId, memberId: asAdmin ? null : self.memberId, body: clean, createdAt: new Date().toISOString(), editedAt: null, replyTo: reply, authorRole: asAdmin ? 'admin' : null, reactions: [], poll: null };
+        outbox.current = [...outbox.current, temp];
         setMessages(cur => [...(cur ?? []), temp]);
         setText(''); setReplying(null); stick.current = true; input.current?.focus();
         pending.current++;
         try { await sendMessage(self.houseId, asAdmin ? null : self.memberId, clean, reply); }
         catch (e) {
+            outbox.current = outbox.current.filter(x => x.id !== temp.id);
             setMessages(cur => cur?.filter(x => x.id !== temp.id)); setText(clean);
             const msg = (e as Error)?.message ?? ''; setError(asAdmin && /row-level security|violates|null value/i.test(msg) ? t('«Админ» катары жазуу үчүн supabase/admin-chat-2026-11.sql файлын иштетүү керек.') : msg || t('Жөнөтүлгөн жок'));
         }
@@ -156,8 +177,10 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
     const react = async (m: ChatMessage, emoji: string | null) => {
         if (asAdmin || m.id < 0) return;
         setMessages(cur => cur?.map(x => (x.id === m.id ? { ...x, reactions: [...x.reactions.filter(r => r.who !== self.memberId), ...(emoji ? [{ who: self.memberId, emoji }] : [])] } : x)));
+        myReacts.current.set(m.id, { emoji, at: Date.now() });
         pending.current++;
-        try { await reactHouse(m.id, self.memberId, emoji); } catch { /* the reload below shows what is stored */ }
+        try { await reactHouse(m.id, self.memberId, emoji); }
+        catch (e) { myReacts.current.delete(m.id); setError(t('Реакция сакталган жок: {0}', (e as Error)?.message ?? '')); }
         finally { pending.current--; if (!pending.current) load(); }
     };
     // Polls (house-polls-2026-12.sql): a vote is this person's, shown at once.
