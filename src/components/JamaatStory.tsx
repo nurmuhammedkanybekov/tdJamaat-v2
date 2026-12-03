@@ -105,7 +105,10 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                                     <span className="font-display tabular text-[1.5rem]" style={{ color: i === 0 && h.now !== null ? 'var(--gold)' : 'var(--text-primary)' }}>{h.now === null ? '—' : fmt(h.now)}</span>
                                 </span>
                                 <span className="js-race-track"><span style={{ width: `${h.now === null ? 0 : (h.now / topNow) * 100}%`, backgroundColor: h.color }} /></span>
-                                <span className="text-[0.75rem] tabular" style={{ color: 'var(--text-muted)' }}>{h.now === null ? t('бул аптанын маалыматы али киргизиле элек') : ''}{h.avg !== null ? `${h.now === null ? ' · ' : ''}${t('сезондун орточосу {0}', fmt(h.avg))}` : ''}</span>
+                                <span className="js-race-note text-[0.75rem] tabular" style={{ color: 'var(--text-muted)' }}>
+                                    {h.now === null && <span>{t('бул аптанын маалыматы али киргизиле элек')}</span>}
+                                    {h.avg !== null && <span>{t('сезондун орточосу {0}', fmt(h.avg))}</span>}
+                                </span>
                             </span>
                         </li>
                     ))}

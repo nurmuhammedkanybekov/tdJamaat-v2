@@ -4909,3 +4909,8 @@ img, svg { -webkit-user-drag: none; }
 .taz-items-err { margin-top: .6rem; font-size: .82rem; color: var(--danger); }
 .taz-items-save { display: flex; align-items: center; gap: .9rem; margin-top: 1rem; }
 .taz-items-ok { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; color: var(--success); }
+
+/* Jamaat race: the note under a bar breaks between its parts, never mid-part */
+.js-race-note{display:flex;flex-wrap:wrap;column-gap:.5rem;row-gap:.1rem}
+.js-race-note>span{white-space:nowrap}
+.js-race-note>span+span::before{content:'·';margin-right:.5rem;color:var(--gold)}
