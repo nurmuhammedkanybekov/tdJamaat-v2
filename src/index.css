@@ -4791,3 +4791,16 @@ img, svg { -webkit-user-drag: none; }
 @media (prefers-reduced-motion: reduce) { .sun-shafts { animation: none; } }
 :root:not(.dark) .sun-shafts { --shaft: 232, 178, 80; opacity: .5; }
 :root:not(.dark) .sun-shafts.is-b { opacity: .35; }
+
+/* ================================================================ plan seals as struck medals
+   The seals stand on the page like the season's awards: no boxes, each medal
+   with its name under it; an opened one carries a soft light of its metal,
+   a locked one is muted with a gold arc for how far it is. */
+.pj-seals { grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); gap: 1.3rem .6rem; margin-top: 1rem; }
+.pj-seals > li, .pj-seals > li[data-open] { padding: 0; border-radius: 0; background: none; box-shadow: none; gap: .35rem; }
+.pj-medal-s { display: inline-flex; transition: transform .25s; }
+.pj-seals > li[data-open] .pj-medal-s { filter: drop-shadow(0 4px 12px color-mix(in oklab, var(--gold) 28%, transparent)); }
+.pj-seals > li:hover .pj-medal-s { transform: translateY(-2px); }
+.pj-seals > li > b { font-family: var(--font-display); font-weight: 400; font-size: .95rem; }
+.pj-next-medal { display: inline-flex; flex-shrink: 0; }
+.pj-next { border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); padding: .9rem 0; }

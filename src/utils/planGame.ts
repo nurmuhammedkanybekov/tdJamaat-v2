@@ -1,3 +1,4 @@
+import type { PlanEmblem } from '../components/BadgeMedal';
 // The game in the plans: what has been memorized (heard) and read gives
 // light (нур), light gives a level, and some steps unlock seals. Only what
 // a captain has heard counts for memorization, as elsewhere.
@@ -6,7 +7,7 @@ import type { JattooGoal, JattooRecord } from './jattoo';
 import type { StudyEntry } from './plans';
 import { planView } from './plans';
 
-export interface Seal { id: string; name: () => string; rule: () => string; have: number; need: number; open: boolean; mark: string; tier: 'bronze' | 'silver' | 'gold' }
+export interface Seal { id: string; name: () => string; rule: () => string; have: number; need: number; open: boolean; mark: string; tier: 'bronze' | 'silver' | 'gold'; emblem: PlanEmblem }
 export interface Journey { xp: number; level: number; title: string; from: number; to: number; seals: Seal[]; next: Seal | null; weeks: number }
 
 const PER: Record<JattooRecord['category'], number> = { quran: 3, hadith: 15, dua: 10, zikr: 8, names: 4, other: 10 };
@@ -31,7 +32,8 @@ export const journeyOf = (j: { goals: JattooGoal[]; records: JattooRecord[]; log
     let level = 1;
     while (xp >= levelAt(level + 1)) level++;
     const titles = TITLES();
-    const seal = (id: string, mark: string, name: () => string, rule: () => string, have: number, need: number, tier: Seal['tier'] = 'bronze'): Seal => ({ id, mark, name, rule, have: Math.min(have, need), need, open: have >= need, tier });
+    const EMBLEM: Record<string, PlanEmblem> = { first: 'sprout', heard: 'heard', ayah10: 'ayah', ayah100: 'ayah', ayah300: 'ayah', hadith5: 'lamp', hadith40: 'lamp', dua5: 'dua', dua20: 'dua', names: 'names', pages100: 'mushaf', pages300: 'mushaf', khatm: 'khatm', khatm2: 'khatm', book: 'book', books3: 'book', ontime: 'hourglass', ontime3: 'hourglass', steady: 'lattice', steady12: 'lattice', steady26: 'lattice' };
+    const seal = (id: string, mark: string, name: () => string, rule: () => string, have: number, need: number, tier: Seal['tier'] = 'bronze'): Seal => ({ id, mark, name, rule, have: Math.min(have, need), need, open: have >= need, tier, emblem: EMBLEM[id] ?? 'sprout' });
     const seals = [
         seal('first', 'I', () => t('Биринчи кадам'), () => t('Биринчи планды коюу'), goals.length, 1),
         seal('heard', '✓', () => t('Биринчи угулду'), () => t('Жаттаганыңызды капитанга айтып берүү'), heard.length, 1),

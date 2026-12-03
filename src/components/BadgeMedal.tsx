@@ -21,9 +21,45 @@ const horn = (transform: string, sw = 3) => (
     <g transform={transform}>{HORN_PATHS.map((d, i) => <path key={i} d={d} {...L} strokeWidth={sw} />)}</g>
 );
 
+/** The rim's arc from the top, clockwise, for a share 0–1. */
+const arcPath = (p: number) => {
+    const a = Math.min(0.999, Math.max(0.001, p)) * Math.PI * 2;
+    const x = 60 + Math.sin(a) * 55, y = 60 - Math.cos(a) * 55;
+    return `M60 5 A55 55 0 ${a > Math.PI ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}`;
+};
+
 const diamond = (cx: number, cy: number, r: number) => `M${cx} ${cy - r} L${cx + r} ${cy} L${cx} ${cy + r} L${cx - r} ${cy} Z`;
 
 // Emblems live in a 100×100 box; strokes are scaled with it.
+
+/** The plan seals' own emblems (My plans), drawn in the same hand. */
+export type PlanEmblem = 'sprout' | 'heard' | 'ayah' | 'lamp' | 'dua' | 'names' | 'mushaf' | 'khatm' | 'book' | 'hourglass' | 'lattice';
+const num = (n: string, y = 56, size = 20) => <text x="50" y={y} textAnchor="middle" fontFamily="Spectral, Georgia, serif" fontSize={size} fill="currentColor" stroke="none">{n}</text>;
+export const PlanEmblemArt: React.FC<{ kind: PlanEmblem; n?: string }> = ({ kind, n }) => {
+    switch (kind) {
+        case 'sprout': // the first step: a seed (diamond) and its first two leaves
+            return <g {...L} strokeWidth={3}><path d="M50 80 V42" /><path d="M50 60 C38 58 29 49 28 37 C40 38 49 46 50 60" /><path d="M50 50 C62 48 71 39 72 27 C60 28 51 36 50 50" /><path d={diamond(50, 85, 5)} fill="currentColor" /></g>;
+        case 'heard': // a recitation heard: rings going out from a point
+            return <g {...L} strokeWidth={3}><path d={diamond(32, 50, 6)} fill="currentColor" /><path d="M44 38 A16 16 0 0 1 44 62" /><path d="M52 28 A28 28 0 0 1 52 72" /><path d="M60 18 A40 40 0 0 1 60 82" opacity="0.6" /></g>;
+        case 'ayah': // the ayah's end mark: a rosette with the count inside
+            return <g {...L} strokeWidth={2.4}><rect x="24" y="24" width="52" height="52" /><rect x="24" y="24" width="52" height="52" transform="rotate(45 50 50)" /><circle cx="50" cy="50" r="19" />{n && num(n, n.length > 2 ? 56 : 57, n.length > 2 ? 15 : 19)}</g>;
+        case 'lamp': // hadith: the lamp that lights the way
+            return <g {...L} strokeWidth={3}><path d="M50 10 V22" /><path d="M38 22 H62 L57 32 H43 Z" /><path d="M28 44 H72 C72 66 62 76 50 76 C38 76 28 66 28 44 Z" /><path d="M50 40 C44 33 49 27 50 24 C51 27 56 33 50 40 Z" fill="currentColor" /><path d="M40 86 H60" />{n && num(n, 66, 14)}</g>;
+        case 'dua': // dua: a cupped bowl, three diamonds rising from it
+            return <g {...L} strokeWidth={3}><path d="M22 56 C26 80 74 80 78 56 Z" /><path d={diamond(38, 40, 4.5)} fill="currentColor" /><path d={diamond(50, 27, 5.5)} fill="currentColor" /><path d={diamond(62, 40, 4.5)} fill="currentColor" /><path d="M50 82 V90" />{n && num(n, 72, 13)}</g>;
+        case 'names': // the 99 names: a tasbih ring with its tassel
+            return <g stroke="none" fill="currentColor">{Array.from({ length: 33 }, (_, i) => { const a = (i / 33) * Math.PI * 2 + Math.PI / 2; return <circle key={i} cx={50 + Math.cos(a) * 30} cy={46 + Math.sin(a) * 30} r={2.3} />; })}<path d={diamond(50, 84, 5)} /><path d="M50 76 V80" stroke="currentColor" strokeWidth={2} />{num(n ?? '99', 53, 18)}</g>;
+        case 'mushaf': // Quran pages: an open mushaf on its stand
+        case 'khatm': // the whole Quran: the mushaf crowned with a rosette
+            return <g {...L} strokeWidth={2.8}><path d="M50 42 C40 36 26 36 16 40 V76 C26 72 40 72 50 78 C60 72 74 72 84 76 V40 C74 36 60 36 50 42 Z" /><path d="M50 42 V78" /><path d="M24 50 H42 M24 58 H42 M58 50 H76 M58 58 H76" opacity="0.6" />{kind === 'khatm' ? <g><rect x="41" y="12" width="18" height="18" /><rect x="41" y="12" width="18" height="18" transform="rotate(45 50 21)" /></g> : n && num(n, 30, 16)}<path d="M36 88 L50 80 L64 88" /></g>;
+        case 'book': // a book finished: bound, with its ribbon
+            return <g {...L} strokeWidth={3}><rect x="28" y="16" width="44" height="64" rx="2" /><path d="M36 16 V80" /><path d="M58 16 V42 L53 37 L48 42 V16" fill="currentColor" />{n && num(n, 66, 15)}</g>;
+        case 'hourglass': // a plan kept on time
+            return <g {...L} strokeWidth={3}><path d="M30 14 H70 M30 86 H70" /><path d="M36 14 C36 36 50 42 50 50 C50 58 36 64 36 86" /><path d="M64 14 C64 36 50 42 50 50 C50 58 64 64 64 86" /><path d="M42 80 C44 72 56 72 58 80 Z" fill="currentColor" /><path d={diamond(50, 30, 3)} fill="currentColor" />{n && num(n, 64, 12)}</g>;
+        case 'lattice': // steady weeks: the yurt's kerege
+            return <g {...L} strokeWidth={2.6}><path d="M18 30 L42 70 M34 30 L58 70 M50 30 L74 70 M66 30 L82 56 M18 56 L34 30 M18 70 L42 30 M34 70 L58 30 M50 70 L74 30 M66 70 L82 44" /><path d="M14 30 H86 M14 70 H86" />{n && <g><rect x="34" y="78" width="32" height="18" fill="var(--page-plane)" stroke="none" />{num(n, 92, 15)}</g>}</g>;
+    }
+};
 const Emblem: React.FC<{ icon: BadgeIcon; clipId: string }> = ({ icon, clipId }) => {
     switch (icon) {
         case 'star': // Апта жылдызы — eight-pointed star around a point of light
@@ -116,15 +152,21 @@ interface BadgeMedalProps {
     title?: string;
     /** Engraved around the top of the rim (badge name). Omit on tiny medals. */
     label?: string;
+    /** A drawing in place of the badge's emblem (the plan seals have their own). */
+    emblem?: React.ReactNode;
+    /** Engraved around the bottom of the rim instead of the jamaat's name. */
+    under?: string;
+    /** 0–1: how far a locked medal is; a gold arc on the rim. */
+    progress?: number;
 }
 
-export const BadgeMedal: React.FC<BadgeMedalProps> = ({ icon, tier, size = 64, count, locked, title, label }) => {
+export const BadgeMedal: React.FC<BadgeMedalProps> = ({ icon, tier, size = 64, count, locked, title, label, emblem, under, progress }) => {
     const uid = useId().replace(/:/g, '');
     const metal = locked ? 'var(--text-muted)' : METAL[tier];
     const seal = tier === 'seal' && !locked;
     const engrave = label && size >= 64;
     return (
-        <svg width={size} height={size} viewBox="0 0 120 120" role="img" aria-label={title ?? label} style={{ flexShrink: 0, color: metal, opacity: locked ? 0.42 : 1 }}>
+        <svg width={size} height={size} viewBox="0 0 120 120" role="img" aria-label={title ?? label} style={{ flexShrink: 0, color: metal, opacity: locked ? (progress !== undefined ? 0.8 : 0.42) : 1 }}>
             {(title ?? label) && <title>{title ?? label}</title>}
             <defs>
                 <path id={`t${uid}`} d="M16 60 A44 44 0 0 1 104 60" />
@@ -142,13 +184,16 @@ export const BadgeMedal: React.FC<BadgeMedalProps> = ({ icon, tier, size = 64, c
             {engrave && (
                 <g fill="currentColor" fontFamily="Spectral, Georgia, serif" fontSize="7" letterSpacing="1.6">
                     <text><textPath href={`#t${uid}`} startOffset="50%" textAnchor="middle">{label!.toUpperCase()}</textPath></text>
-                    <text fontSize="6.2" letterSpacing="2"><textPath href={`#b${uid}`} startOffset="50%" textAnchor="middle">{count && count > 1 ? t('{0} ЖОЛУ', count) : '· TDJAMAAT ·'}</textPath></text>
+                    <text fontSize="6.2" letterSpacing="2"><textPath href={`#b${uid}`} startOffset="50%" textAnchor="middle">{under ? under.toUpperCase() : count && count > 1 ? t('{0} ЖОЛУ', count) : '· TDJAMAAT ·'}</textPath></text>
                     <path d="M20 60 h3 M97 60 h3" stroke="currentColor" strokeWidth={0.8} />
                 </g>
             )}
             <g transform={engrave ? 'translate(32 32) scale(0.56)' : 'translate(29 29) scale(0.62)'} style={{ color: seal ? 'var(--page-plane)' : metal }}>
-                <Emblem icon={icon} clipId={`c${uid}`} />
+                {emblem ?? <Emblem icon={icon} clipId={`c${uid}`} />}
             </g>
+            {locked && progress !== undefined && progress > 0 && (
+                <path d={arcPath(progress)} fill="none" stroke="var(--gold)" strokeWidth={2.4} strokeLinecap="round" />
+            )}
             {!engrave && count !== undefined && count > 1 && (
                 <text x="60" y="113" textAnchor="middle" fontFamily="Spectral, Georgia, serif" fontSize="12" fill="currentColor">×{count}</text>
             )}

@@ -1,11 +1,23 @@
 // The plans as a journey: the level and its light, the next seal to open,
 // and the seals themselves, open or still locked.
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, Lock } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import { BadgeMedal, PlanEmblemArt } from './BadgeMedal';
+import type { Seal } from '../utils/planGame';
+import { TIER_LABEL } from '../utils/badges';
 import type { DataFile } from '../types';
 import { t } from '../i18n';
 import { journeyOf } from '../utils/planGame';
 import { isoDay } from '../utils/weekDates';
+
+/** One seal as a struck medal, in the season awards' hand: its own emblem,
+ *  its name on the rim, its metal under it; a locked one muted, with a gold
+ *  arc on the rim for how far it is. */
+const SealMedal: React.FC<{ s: Seal; size: number }> = ({ s, size }) => (
+    <BadgeMedal icon="star" tier={s.tier} size={size} label={s.name()} under={TIER_LABEL[s.tier]} locked={!s.open} progress={s.open ? undefined : s.have / s.need}
+        title={`${s.name()} — ${s.rule()}`}
+        emblem={<PlanEmblemArt kind={s.emblem} n={s.emblem === 'khatm' || s.need <= 1 ? undefined : String(s.need)} />} />
+);
 
 export const PlanJourney: React.FC<{ data: DataFile; memberId: string }> = ({ data, memberId }) => {
     const j = useMemo(() => journeyOf(data.jattoo, memberId, isoDay(new Date())), [data.jattoo, memberId]);
@@ -29,7 +41,7 @@ export const PlanJourney: React.FC<{ data: DataFile; memberId: string }> = ({ da
             </div>
             {j.next && (
                 <div className="pj-next">
-                    <span className="pj-seal is-next" aria-hidden="true"><b>{j.next.mark}</b></span>
+                    <span className="pj-next-medal" aria-hidden="true"><SealMedal s={j.next} size={64} /></span>
                     <span className="min-w-0 flex-1"><small>{t('Кийинки мөөр')}</small><b>{j.next.name()}</b><em>{j.next.rule()}</em></span>
                     <span className="pj-next-n tabular">{j.next.have}/{j.next.need}</span>
                 </div>
@@ -38,10 +50,9 @@ export const PlanJourney: React.FC<{ data: DataFile; memberId: string }> = ({ da
             <ul className="pj-seals">
                 {list.map(s => (
                     <li key={s.id} data-open={s.open || undefined} data-tier={s.tier} title={s.rule()}>
-                        <span className="pj-seal" aria-hidden="true">{s.open ? <b>{s.mark}</b> : <Lock className="w-3.5 h-3.5" />}</span>
+                        <span className="pj-medal-s" aria-hidden="true"><SealMedal s={s} size={84} /></span>
                         <b>{s.name()}</b>
-                        <small>{s.open ? t('ачылды') : `${s.have}/${s.need}`}</small>
-                        {!s.open && <span className="pj-mini"><i style={{ width: `${(s.have / s.need) * 100}%` }} /></span>}
+                        <small className="tabular">{s.open ? t('ачылды') : `${s.have} / ${s.need}`}</small>
                     </li>
                 ))}
             </ul>
