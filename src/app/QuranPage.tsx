@@ -88,8 +88,8 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                         mushaf's pages, and the record of what was read. */}
                     <KhatmRing page={last?.page ?? 0} />
                 </section>
+                <KhatmPlan page={last?.page ?? 0} />
                 <div className="q-tools">
-                    <KhatmPlan page={last?.page ?? 0} />
                     <button type="button" className="q-tool" onClick={() => setTajweed(true)}>{t('Тажвид эрежелери')}<ChevronRight className="w-3.5 h-3.5" /></button>
                 </div>
                 {tajweed && <TajweedSheet onClose={() => setTajweed(false)} />}

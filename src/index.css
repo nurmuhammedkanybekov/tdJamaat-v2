@@ -5186,3 +5186,45 @@ img, svg { -webkit-user-drag: none; }
 .hp-people.is-private { list-style: none; }
 .hp-people.is-private > li { grid-template-columns: auto 1fr auto; }
 .hp-private-note { margin-top: .9rem; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+
+/* ── Khatm plan (2026-12) ── */
+.kp2 { margin-top: 1.4rem; padding: 1.1rem 0 1rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.kp2-start { display: flex; align-items: center; gap: .9rem; width: 100%; }
+.kp2-start b { display: block; font-weight: 400; font-size: 1.3rem; color: var(--text-primary); }
+.kp2-start small { display: block; font-size: .82rem; color: var(--text-muted); }
+.kp2-start:hover b { color: var(--gold); }
+.kp2-gem { flex-shrink: 0; width: 1.1rem; height: 1.1rem; transform: rotate(45deg); border: 1px solid var(--gold); box-shadow: inset 0 0 0 3px var(--page-plane), inset 0 0 0 10px color-mix(in oklab, var(--gold) 35%, transparent); }
+.kp2-tabs { display: flex; gap: 1.4rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.kp2-tabs > button { padding-bottom: .35rem; border-bottom: 1px solid transparent; }
+.kp2-tabs > button[data-on] { color: var(--gold); border-color: var(--gold); }
+.kp2-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: .1rem; margin-top: 1rem; }
+.kp2-choices > button { display: flex; flex-direction: column; align-items: center; padding: .55rem .2rem; border-bottom: 1px solid var(--border); }
+.kp2-choices b { font-family: var(--font-display); font-weight: 400; font-size: 1.45rem; color: var(--text-primary); line-height: 1.1; }
+.kp2-choices small { font-size: .66rem; color: var(--text-muted); text-align: center; }
+.kp2-choices > button[data-on] { border-color: var(--gold); }
+.kp2-choices > button[data-on] b { color: var(--gold); }
+.kp2-date { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; font-size: .85rem; color: var(--text-muted); }
+.kp2-date input { background: transparent; border: 0; border-bottom: 1px solid var(--gold-dim); padding: .3rem 0; color: var(--text-primary); color-scheme: light dark; font-size: 1rem; }
+.kp2-preview { margin-top: 1rem; font-size: .92rem; color: var(--text-secondary); }
+.kp2-preview b { font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; color: var(--gold); }
+.kp2-acts { display: flex; gap: .6rem; margin-top: 1rem; }
+.kp2-head { display: flex; align-items: center; justify-content: space-between; }
+.kp2-edit { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.kp2-edit:hover { color: var(--gold); }
+.kp2-big { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: .8rem; }
+.kp2-big > span { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kp2-big > span + span { border-left: 1px solid var(--border); }
+.kp2-big b { font-weight: 400; font-size: 2.1rem; line-height: 1; color: var(--text-primary); }
+.kp2-big > span:first-child b { color: var(--gold); }
+.kp2-big small { margin-top: .3rem; font-size: .7rem; color: var(--text-muted); }
+.kp2-juz { position: relative; display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; margin: 1.2rem 0 .3rem; padding: 6px 0; }
+.kp2-juz > i { justify-self: center; width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
+.kp2-juz > i[data-done] { background: var(--gold); border-color: var(--gold); }
+.kp2-juz > i[data-now] { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold); }
+.kp2-should { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--text-muted); opacity: .6; }
+.kp2-say { font-size: .84rem; color: var(--text-muted); }
+.kp2-say .is-ok { color: var(--success); }
+.kp2-say .is-behind { color: var(--gold); }
+.kp2-done { margin: .8rem 0; font-size: 1.4rem; color: var(--gold); text-align: center; }
+.kp2 .kp-x { display: block; margin-top: .8rem; }
+.kp2-tabs > button { text-transform: uppercase; }

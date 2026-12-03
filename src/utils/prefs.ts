@@ -29,3 +29,13 @@ export const saveSteps = (patch: Partial<Steps>) => {
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* not critical */ }
     localChanged();
 };
+
+/** Any other small choice kept with the prefs (the khatm plan, …): by name. */
+export const loadPref = <T,>(name: string): T | null => { const v = (read() as Record<string, unknown>)[name]; return v === undefined || v === null ? null : v as T; };
+export const savePref = (name: string, value: unknown) => {
+    const p = read() as Record<string, unknown>;
+    const next = { ...p, [name]: value };
+    if (JSON.stringify(next) === JSON.stringify(p)) return;
+    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* not critical */ }
+    localChanged();
+};
