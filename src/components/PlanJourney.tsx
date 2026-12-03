@@ -1,9 +1,10 @@
 // The plans as a journey: the level and its light, the next seal to open,
 // and the seals themselves, open or still locked.
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { BadgeMedal, PlanEmblemArt } from './BadgeMedal';
 import type { Seal } from '../utils/planGame';
-import { SEAL_PATHS } from '../utils/planGame';
+import { SEAL_PATHS, STATIONS } from '../utils/planGame';
 import { TIER_LABEL } from '../utils/badges';
 import type { DataFile } from '../types';
 import { t } from '../i18n';
@@ -23,22 +24,41 @@ const SealMedal: React.FC<{ s: Seal; size: number }> = ({ s, size }) => (
 export const PlanJourney: React.FC<{ data: DataFile; memberId: string; show?: 'head' | 'seals' }> = ({ data, memberId, show }) => {
     const j = useMemo(() => journeyOf(data.jattoo, memberId, isoDay(new Date())), [data.jattoo, memberId]);
     const part = Math.min(1, (j.xp - j.from) / Math.max(1, j.to - j.from));
+    const [ladder, setLadder] = useState(false);
     const opened = j.seals.filter(s => s.open).length;
     return (
         <section className={`pj ${show ? `is-${show}` : ''}`} aria-label={show === 'seals' ? t('Мөөрлөр') : t('Жолуңуз')}>
             {show !== 'seals' && <>
             <div className="pj-top">
-                <div className="pj-medal" style={{ ['--p' as string]: `${part * 360}deg` }}>
-                    <span className="pj-star" aria-hidden="true" />
-                    <b className="font-display tabular">{j.level}</b>
-                </div>
+                <span className="pj-lv-medal" aria-hidden="true">
+                    <BadgeMedal icon="star" tier={j.station.tier} size={108} label={j.station.name()} under={t('{0}-деңгээл', j.level)} ornate
+                        emblem={<PlanEmblemArt kind={j.station.emblem} />} />
+                </span>
                 <div className="min-w-0 flex-1">
-                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-деңгээл', j.level)}</div>
+                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-деңгээл', j.level)} · {j.level} / {STATIONS.length}</div>
                     <div className="pj-title font-display">{j.title}</div>
-                    <div className="pj-bar"><i style={{ width: `${part * 100}%` }} /></div>
-                    <div className="pj-xp tabular">{t('{0} нур', j.xp)} · {t('кийинки деңгээлге {0}', Math.max(0, j.to - j.xp))}</div>
+                    <p className="pj-meaning">{j.station.meaning()}</p>
+                    {j.nextStation && <div className="pj-bar"><i style={{ width: `${part * 100}%` }} /></div>}
+                    <div className="pj-xp tabular">{j.nextStation
+                        ? <>{t('{0} нур', j.xp)} · {t('кийинки: {0}, дагы {1} нур', j.nextStation.name(), Math.max(0, j.to - j.xp))}</>
+                        : t('{0} нур · жолдун эң бийик бекети', j.xp)}</div>
                 </div>
             </div>
+            <button type="button" className="pj-ladder-b" onClick={() => setLadder(v => !v)} aria-expanded={ladder}>{ladder ? t('Деңгээлдерди жабуу') : t('Бардык деңгээлдер')}<ChevronDown className="w-4 h-4" style={{ transform: ladder ? 'rotate(180deg)' : undefined }} /></button>
+            {ladder && (
+                <ol className="pj-ladder">
+                    {STATIONS.map(st => (
+                        <li key={st.n} data-here={st.n === j.level || undefined} data-past={st.n < j.level || undefined}>
+                            <BadgeMedal icon="star" tier={st.tier} size={56} locked={st.n > j.level} emblem={<PlanEmblemArt kind={st.emblem} />} />
+                            <span className="min-w-0 flex-1">
+                                <b>{st.n}. {st.name()}</b>
+                                <small>{st.meaning()}</small>
+                            </span>
+                            <span className="pj-ladder-at tabular">{st.at ? t('{0} нур', st.at) : t('башталыш')}</span>
+                        </li>
+                    ))}
+                </ol>
+            )}
             {j.next && (
                 <div className="pj-next">
                     <span className="pj-next-medal" aria-hidden="true"><SealMedal s={j.next} size={64} /></span>
