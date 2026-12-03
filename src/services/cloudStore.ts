@@ -16,7 +16,8 @@ const LOCAL: Record<CloudKey, string> = {
     quran: 'tdjamaat-quran-v1',
     tasbihat: 'tdjamaat-tasbihat-v1',
     city: 'tdjamaat-city',
-    calendar: 'tdjamaat-calendar-v1'
+    calendar: 'tdjamaat-calendar-v1',
+    prefs: 'tdjamaat-prefs-v1'
 };
 // The city is kept as a bare id, everything else as JSON.
 const RAW = new Set<CloudKey>(['city']);
@@ -57,6 +58,9 @@ export const onCloudStatus = (f: () => void) => { listeners.add(f); return () =>
 let running: Promise<void> | null = null;
 
 /** One round: receive what is newer, merge, send what changed. */
+/** The database refused the 'prefs' key (its SQL has not run): not asked again this session. */
+let prefsRefused = false;
+
 export const syncCloud = (): Promise<void> => {
     running ??= (async () => {
         const { data: auth } = await supabase.auth.getSession();
@@ -88,6 +92,15 @@ export const syncCloud = (): Promise<void> => {
             const text = JSON.stringify(next);
             if (text !== state.sent[k] || !remote) rows.push({ key: k, value: next });
             state.sent[k] = text;
+        }
+        // The small choices go on their own: a database without the newer key
+        // (supabase/prefs-2026-12.sql not run) must not hold back the rest.
+        const extra = rows.filter(r => r.key === 'prefs');
+        rows.splice(0, rows.length, ...rows.filter(r => r.key !== 'prefs'));
+        if (extra.length && !prefsRefused) {
+            const { data: b2, error: e2 } = await supabase.from('user_store').upsert(extra, { onConflict: 'user_id,key' }).select('key, updated_at');
+            if (e2) { delete state.sent.prefs; if (e2.code === '23514') prefsRefused = true; }
+            else for (const r of b2 ?? []) state.seen[r.key as CloudKey] = r.updated_at as string;
         }
         if (rows.length) {
             const { data: back, error: sendError } = await supabase.from('user_store').upsert(rows, { onConflict: 'user_id,key' }).select('key, updated_at');

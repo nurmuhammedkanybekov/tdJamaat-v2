@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergePractice, mergeQuran, mergeSettings, mergeZikr } from './cloudMerge';
+import { mergePractice, mergePrefs, mergeQuran, mergeSettings, mergeZikr } from './cloudMerge';
 
 describe('cloud merge', () => {
     it('zikr: keeps the larger count, never adds twice', () => {
@@ -64,5 +64,14 @@ describe('corrections survive a sync', () => {
         expect(m.days['2026-11-20']).toEqual({ salawat: 10, subhanallah: 33 });
         const later = { days: { '2026-11-20': { salawat: 0 } }, fixed: { '2026-11-20|salawat': { n: 0, at: 900 } } };
         expect((mergeZikr(phone, later) as typeof m).days['2026-11-20'].salawat).toBe(0);
+    });
+});
+
+describe('mergePrefs', () => {
+    it('keeps the first steps closed once closed anywhere, and joins what was done', () => {
+        const m = mergePrefs({ steps: { hidden: false, done: ['city'], later: [] } }, { steps: { hidden: true, done: ['quran'], later: ['zikr'] } }) as { steps: { hidden: boolean; done: string[]; later: string[] } };
+        expect(m.steps.hidden).toBe(true);
+        expect(m.steps.done.sort()).toEqual(['city', 'quran']);
+        expect(m.steps.later).toEqual(['zikr']);
     });
 });

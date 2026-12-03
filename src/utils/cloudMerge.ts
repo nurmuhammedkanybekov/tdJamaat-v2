@@ -4,8 +4,8 @@
 // wins over the saved one. Pure functions; src/services/cloudStore.ts does
 // the reading and writing.
 
-export type CloudKey = 'zikr' | 'practice' | 'quran' | 'tasbihat' | 'city' | 'calendar';
-export const CLOUD_KEYS: CloudKey[] = ['zikr', 'practice', 'quran', 'tasbihat', 'city', 'calendar'];
+export type CloudKey = 'zikr' | 'practice' | 'quran' | 'tasbihat' | 'city' | 'calendar' | 'prefs';
+export const CLOUD_KEYS: CloudKey[] = ['zikr', 'practice', 'quran', 'tasbihat', 'city', 'calendar', 'prefs'];
 
 import { mergeCalendarStores } from './calendarStore';
 
@@ -110,5 +110,23 @@ export const MERGE: Record<CloudKey, (local: unknown, saved: unknown) => unknown
     quran: mergeQuran,
     tasbihat: mergeSettings,
     city: (local, saved) => local ?? saved,
-    calendar: mergeCalendar
+    calendar: mergeCalendar,
+    prefs: (local, saved) => mergePrefs(local, saved)
+};
+
+/** Small choices that must follow the person (src/utils/prefs.ts): a step
+ *  closed once stays closed, marks are joined, a fold follows this device. */
+export const mergePrefs = (local: unknown, saved: unknown) => {
+    const l = obj(local), s = obj(saved);
+    const ls = obj(l.steps), ss = obj(s.steps);
+    const arr = (x: unknown) => (Array.isArray(x) ? x.map(String) : []);
+    return {
+        ...s, ...l,
+        steps: {
+            hidden: !!ls.hidden || !!ss.hidden,
+            small: ls.small === undefined ? !!ss.small : !!ls.small,
+            done: [...new Set([...arr(ss.done), ...arr(ls.done)])],
+            later: [...new Set([...arr(ss.later), ...arr(ls.later)])]
+        }
+    };
 };

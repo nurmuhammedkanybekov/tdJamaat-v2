@@ -200,6 +200,8 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
     in the jamaat chats (text only). Safe to re-run.
 39. `supabase/dm-reactions-2026-12.sql` — reactions (one emoji each) in
     private messages, kept in the message itself. Safe to re-run.
+40. `supabase/prefs-2026-12.sql` — the account also keeps small choices
+    (the first steps on My Day closed for good, on every device).
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,
