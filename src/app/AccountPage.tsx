@@ -1,10 +1,12 @@
 // The personal account: what is saved with it and when, and the way out.
 // A guest's page is #/account; a member's account part sits at the end of
 // their own page (#/house/me).
-import React, { useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import React, { Suspense, lazy, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, Check, CloudOff, KeyRound, Loader2, LogOut, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import type { Theme } from '../theme';
-import { t } from '../i18n';
+import { LANGS, getLang, setLang, t } from '../i18n';
+import { disableNotify, enableNotify, notifySupported, useNotifyState } from './notify';
+import { withReload } from '../lazyLoad';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
 import { go } from './route';
@@ -14,10 +16,11 @@ import { loadZikr } from '../utils/zikr';
 import { loadCity } from '../utils/city';
 import { docsOf, loadCalendar } from './fasting';
 import { setDisplayName, setNewPassword } from '../services/authService';
-import { OrnamentDivider } from '../components/Ornament';
 import type { GoogleUser } from '../services/memberService';
 import { googleSession, signInWithGoogle, signOutMember } from '../services/memberService';
 import { cloudStatus, deleteMyAccount, onCloudStatus, syncCloud } from '../services/cloudStore';
+
+const CitySheet = lazy(withReload(() => import('../components/CitySheet').then(m => ({ default: m.CitySheet }))));
 
 const time = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }) : '');
 
@@ -29,17 +32,22 @@ const useHeld = () => {
     const pages = Object.values(practice.pages).reduce((s, d) => s + d.length, 0);
     const cal = loadCalendar();
     const fasts = Object.values(cal.fasts).filter(f => f.s === 'kept').length;
-    return { counts, tasbihat, pages, last, marks: loadMarks().length, notes: docsOf(cal).length, fasts, city: loadCity().name };
+    return { counts, tasbihat, pages, last, marks: loadMarks().length, notes: docsOf(cal).length, fasts };
 };
 
 /** What the account keeps and the way out. On the member's own page (#/house/me)
- *  and on a guest's page (#/account). Only a guest's account can be deleted
- *  here; a member's account is removed by the admin. */
+ *  and on a guest's page (#/account). One ruled list, as in a ledger: the
+ *  account, this device's settings, what is kept; then the way out. Only a
+ *  guest's account can be deleted here; a member's account is removed by the admin. */
 export const AccountSection: React.FC<{ linked: boolean; email?: string | null }> = ({ linked, email }) => {
     const status = useSyncExternalStore(onCloudStatus, cloudStatus);
     const [asking, setAsking] = useState(false);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
+    const [city, setCity] = useState(false);
+    const [cityName, setCityName] = useState(() => loadCity().name);
+    const notifying = useNotifyState();
+    const [notifyAsked, setNotifyAsked] = useState(false);
     const held = useHeld();
     const leave = async () => { setBusy(true); await signOutMember().catch(() => undefined); go('#/today'); window.location.reload(); };
     const remove = async () => {
@@ -47,37 +55,61 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
         try { await deleteMyAccount(); go('#/today'); window.location.reload(); }
         catch (e) { setErr((e as Error)?.message ?? String(e)); setBusy(false); }
     };
-    const statusLine = status.state === 'saving' ? <><Loader2 className="w-4 h-4 animate-spin" />{t('Сакталууда…')}</>
-        : status.state === 'saved' ? <><Check className="w-4 h-4" />{t('Сакталды · {0}', time(status.at))}</>
-            : status.state === 'offline' ? <><CloudOff className="w-4 h-4" />{t('Интернет жок: бул түзмөктө калды, кийин сакталат')}</>
-                : status.state === 'off' ? <><CloudOff className="w-4 h-4" />{t('Аккаунтта сактоо азырынча күйгүзүлө элек')}</>
-                    : null;
+    const statusLine = status.state === 'saving' ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />{t('Сакталууда…')}</>
+        : status.state === 'saved' ? <><Check className="w-3.5 h-3.5" />{t('Сакталды · {0}', time(status.at))}</>
+            : status.state === 'offline' ? <><CloudOff className="w-3.5 h-3.5" />{t('Интернет жок: кийин сакталат')}</>
+                : status.state === 'off' ? <><CloudOff className="w-3.5 h-3.5" />{t('Күйгүзүлө элек')}</>
+                    : <span>—</span>;
+    // What is kept: only what there is, in words.
+    const kept: Array<[string, string]> = [
+        [t('Зикир'), held.counts ? held.counts.toLocaleString() : ''],
+        [t('Тасбихат'), held.tasbihat ? t('{0} намаздан кийин', held.tasbihat) : ''],
+        [t('Куран'), held.pages ? t('{0} бет окулду', held.pages) : ''],
+        [t('Белгилер'), held.marks ? String(held.marks) : ''],
+        [t('Жазмалар'), held.notes ? String(held.notes) : ''],
+        [t('Орозо'), held.fasts ? t('{0} күн', held.fasts) : '']
+    ].filter((r): r is [string, string] => !!r[1]);
+    const lang = getLang();
     return (
-        <section id="account" className="acct-section">
-            <OrnamentDivider />
-            <div className="text-center mt-8">
-                {email && <div className="eyebrow" style={{ color: 'var(--gold)' }}>{email}</div>}
-                <h3 className="font-display text-[2rem] mt-1" style={{ color: 'var(--text-primary)' }}>{t('Аккаунтта сакталат')}</h3>
-                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 mt-1">
-                    {statusLine && <span className="acct-status" data-state={status.state}>{statusLine}</span>}
-                    <button className="acct-sync" onClick={() => { syncCloud().catch(() => undefined); }} disabled={status.state === 'saving'}><RefreshCw className="w-3.5 h-3.5" />{t('Азыр сактоо')}</button>
-                </div>
+        <section id="account" className="acct-section acct-ledger">
+            <h3 className="acct-h"><span>{t('Аккаунт')}</span><i aria-hidden="true" /></h3>
+            {email && <div className="acct-set-row"><span className="acct-set-k">{t('Дарек')}</span><span className="acct-set-v">{email}</span></div>}
+            <div className="acct-set-row">
+                <span className="acct-set-k">{t('Сактоо')}</span>
+                <span className="acct-set-v acct-status" data-state={status.state}>{statusLine}</span>
+                <button type="button" onClick={() => { syncCloud().catch(() => undefined); }} disabled={status.state === 'saving'} aria-label={t('Азыр сактоо')} title={t('Азыр сактоо')}><RefreshCw className="w-4 h-4" /></button>
             </div>
-            <dl className="acct-held">
-                <div><dt>{t('Зикир')}</dt><dd className="tabular">{held.counts.toLocaleString()}</dd></div>
-                <div><dt>{t('Тасбихат')}</dt><dd className="tabular">{held.tasbihat}</dd></div>
-                <div><dt>{t('Куран, бет')}</dt><dd className="tabular">{held.pages}</dd></div>
-                <div><dt>{t('Белгилер')}</dt><dd className="tabular">{held.marks}</dd></div>
-                <div><dt>{t('Жазмалар')}</dt><dd className="tabular">{held.notes}</dd></div>
-                <div><dt>{t('Орозо')}</dt><dd className="tabular">{held.fasts}</dd></div>
-            </dl>
-            <p className="text-[0.88rem] mt-5 leading-relaxed text-center italic" style={{ color: 'var(--text-muted)' }}>
-                {held.last ? t('Куранда акыркы жолу: {0}, {1}-аят.', held.last.name, held.last.ayah) + ' ' : ''}{t('Шаар: {0}.', held.city)}
-            </p>
-            <p className="text-[0.95rem] mt-4 leading-relaxed text-center max-w-[32rem] mx-auto" style={{ color: 'var(--text-secondary)' }}>
+
+            <h3 className="acct-h"><span>{t('Ушул түзмөктө')}</span><i aria-hidden="true" /></h3>
+            <div className="acct-set-row">
+                <span className="acct-set-k">{t('Тил')}</span>
+                <span className="acct-set-v acct-langs" role="radiogroup" aria-label={t('Тил')}>
+                    {LANGS.map(l => <button key={l.id} type="button" role="radio" aria-checked={lang === l.id} data-on={lang === l.id || undefined} onClick={() => setLang(l.id)}>{l.name}</button>)}
+                </span>
+            </div>
+            <div className="acct-set-row">
+                <span className="acct-set-k">{t('Шаар')}</span>
+                <span className="acct-set-v">{cityName}</span>
+                <button type="button" onClick={() => setCity(true)} aria-label={t('Шаарды алмаштыруу')} title={t('Шаарды алмаштыруу')}><Pencil className="w-4 h-4" /></button>
+            </div>
+            {notifySupported() && (
+                <div className="acct-set-row">
+                    <span className="acct-set-k">{t('Билдирүү')}</span>
+                    <span className="acct-set-v">{notifying ? t('Жаңы кабарлар келип турат') : notifyAsked && typeof Notification !== 'undefined' && Notification.permission === 'denied' ? t('Браузердин жөндөөсүндө өчүк') : t('Өчүк')}</span>
+                    <button type="button" className="acct-switch" role="switch" aria-checked={notifying} aria-label={t('Билдирүү')}
+                        onClick={async () => { if (notifying) disableNotify(); else { setNotifyAsked(true); await enableNotify(); } }}><i /></button>
+                </div>
+            )}
+
+            <h3 className="acct-h"><span>{t('Сакталгандар')}</span><i aria-hidden="true" /></h3>
+            {kept.length === 0
+                ? <p className="acct-empty">{t('Азырынча эч нерсе жок. Зикир, тасбихат, Куран жана жазмалар ушул жерде чогулат.')}</p>
+                : kept.map(([k, v]) => <div key={k} className="acct-set-row is-quiet"><span className="acct-set-k">{k}</span><span className="acct-set-v tabular">{v}</span></div>)}
+            {held.last && <div className="acct-set-row is-quiet"><span className="acct-set-k">{t('Акыркы аят')}</span><span className="acct-set-v">{t('{0}, {1}-аят', held.last.name, held.last.ayah)}</span></div>}
+            <p className="acct-privacy">
                 {linked ? t('Мунун баарын сиз гана көрөсүз. Жамааттын мүчөсү катары салават, зикир, тасбихат жана Куран сандарыңыз апталык жыйынтык үчүн капитаныңызга да барат.') : t('Мунун баарын сиз гана көрөсүз: капитан да, админ да көрбөйт.')}
             </p>
-            <div className="mt-8 acct-out-actions">
+            <div className="mt-6 acct-out-actions">
                 <button onClick={leave} disabled={busy} className="acct-action"><LogOut className="w-4 h-4" />{t('Аккаунттан чыгуу')}</button>
                 {!linked && (!asking ? (
                     <button onClick={() => setAsking(true)} disabled={busy} className="acct-action is-danger"><Trash2 className="w-4 h-4" />{t('Аккаунтту өчүрүү')}</button>
@@ -92,7 +124,8 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
                     </div>
                 ))}
             </div>
-            {linked && <p className="text-center text-[0.8rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Жамааттын мүчөсүнүн аккаунтун админ гана өчүрө алат.')}</p>}
+            {linked && <p className="text-center text-[0.8rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Жамааттын мүчөсүнүн аккаунтун админ гана өчүрө алат.')}</p>}
+            {city && <Suspense fallback={null}><CitySheet onClose={() => setCity(false)} onCityChange={c => setCityName(c.name)} /></Suspense>}
         </section>
     );
 };

@@ -132,8 +132,9 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                 <AgainstPlan w={cur} />
             </>}
             {tab === 'season' && <>
+                <SeasonThread weeks={weeks} cur={cur} name={view.seasonName} onPick={i => { pick(i); setTab('week'); }} />
                 {weeks.length > 1 && <Path series={series} houseWeeks={view.ins.houses.get(link.houseId)?.weeks ?? []} cur={cur} onPick={i => { pick(i); setTab('week'); }} />}
-                <SeasonNumbers series={series} ins={view.ins} total={view.d.weeks.length} name={view.seasonName} onPick={i => { pick(i); setTab('week'); }} />
+                <SeasonNumbers series={series} ins={view.ins} total={view.d.weeks.length} onPick={i => { pick(i); setTab('week'); }} />
                 <Awards memberId={link.memberId} awards={view.awards} weeks={weeks} />
             </>}
             {tab === 'plans' && <MyJattoo data={view.d} memberId={link.memberId} onChanged={reload} />}
@@ -297,15 +298,53 @@ const Path: React.FC<{ series: MemberSeries; houseWeeks: Array<{ weekIndex: numb
     );
 };
 
+/* ── The season as a thread: a bead for every week ─────────────────────── */
+
+/** Every week of my season on one thread, in order: a gold diamond where the
+ *  whole plan was met, an ink one for a counted week, a small dot when excused,
+ *  an empty outline when the week did not count. The open week is ringed.
+ *  A tap opens that week. */
+const SeasonThread: React.FC<{ weeks: MemberWeek[]; cur: MemberWeek; name: string; onPick: (w: MemberWeek) => void }> = ({ weeks, cur, name, onPick }) => {
+    const counted = weeks.filter(w => w.submitted);
+    const perfect = counted.filter(w => w.perfect).length;
+    const atPlan = counted.filter(w => w.score >= PLAN_SCORE).length;
+    const state = (w: MemberWeek) => (w.excused ? 'excused' : !w.submitted ? 'missed' : w.perfect ? 'perfect' : w.score >= PLAN_SCORE ? 'plan' : 'under');
+    const label: Record<string, string> = { excused: t('себептүү'), missed: t('эсептелген жок'), perfect: t('толук план'), plan: t('планда'), under: t('пландан төмөн') };
+    return (
+        <section className="sthread" aria-label={t('Сезондун апталары')}>
+            <div className="sthread-h">
+                <span className="eyebrow" style={{ color: 'var(--gold)' }}>{name ? t('Сезон {0}', name) : t('Сезон')}</span>
+                <span className="sthread-sum tabular">{t('{0} апта', weeks.length)} · {t('{0} планда', atPlan)}{perfect > 0 ? ` · ${t('{0} толук', perfect)}` : ''}</span>
+            </div>
+            <ol className="sthread-line">
+                {weeks.map(w => (
+                    <li key={w.weekIndex} data-state={state(w)} data-on={w.weekIndex === cur.weekIndex || undefined}>
+                        <button type="button" onClick={() => onPick(w)} title={`${t('{0}-апта', w.weekNumber)} · ${w.submitted ? fmt(w.score) : label[state(w)]}`} aria-label={`${t('{0}-апта', w.weekNumber)}, ${label[state(w)]}${w.submitted ? `, ${fmt(w.score)}` : ''}`}>
+                            <i aria-hidden="true" />
+                            <small className="tabular">{w.weekNumber}</small>
+                        </button>
+                    </li>
+                ))}
+            </ol>
+            <p className="sthread-key">
+                <span data-state="perfect"><i />{t('толук план')}</span>
+                <span data-state="plan"><i />{t('планда')}</span>
+                <span data-state="under"><i />{t('пландан төмөн')}</span>
+                {weeks.some(w => w.excused) && <span data-state="excused"><i />{t('себептүү')}</span>}
+            </p>
+        </section>
+    );
+};
+
 /* ── The season in numbers ───────────────────────────────────────────────── */
 
-const SeasonNumbers: React.FC<{ series: MemberSeries; ins: ReturnType<typeof buildInsights>; total: number; name: string; onPick: (w: MemberWeek) => void }> = ({ series, ins, total, name, onPick }) => {
+const SeasonNumbers: React.FC<{ series: MemberSeries; ins: ReturnType<typeof buildInsights>; total: number; onPick: (w: MemberWeek) => void }> = ({ series, ins, total, onPick }) => {
     const s = seasonSummary(series, ins, total);
     const counted = series.weeks.filter(w => w.submitted).length;
     const strongBest = longestStreak(series.weeks, strongWeek);
     const none = (text: string) => <span className="text-[1rem] italic" style={{ color: 'var(--text-muted)' }}>{text}</span>;
     return (
-        <Section eyebrow={name ? t('Сезон {0}', name) : t('Сезон')}>
+        <Section eyebrow={t('Сандар менен')}>
             <dl className="mine-stats">
                 <div><dt className="eyebrow">{t('Орточо упай')}</dt><dd>{counted ? fmt(s.average) : '—'}</dd></div>
                 <div><dt className="eyebrow">{t('Үйдөгү орун')}</dt><dd>{s.rank ? <>{roman(s.rank)}<small> / {s.of}</small></> : '—'}</dd><p>{t('орточо упай боюнча')}</p></div>
