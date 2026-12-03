@@ -4804,3 +4804,28 @@ img, svg { -webkit-user-drag: none; }
 .pj-seals > li > b { font-family: var(--font-display); font-weight: 400; font-size: .95rem; }
 .pj-next-medal { display: inline-flex; flex-shrink: 0; }
 .pj-next { border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); padding: .9rem 0; }
+/* A person's opened plan seals, as a row of small medals with their names. */
+.mem-medals { display: flex; flex-wrap: wrap; gap: 1rem .9rem; margin-top: 1.1rem; }
+.mem-medals > li { width: 5.2rem; display: flex; flex-direction: column; align-items: center; gap: .3rem; text-align: center; }
+.mem-medals > li > small { font-size: .74rem; line-height: 1.2; color: var(--text-secondary); }
+
+/* ================================================================ the seals' paths
+   Eight paths, each a line from bronze to silver to gold; the line is gold up
+   to the last medal opened. The path's name and count above it, as an eyebrow. */
+.pj-paths { margin-top: 1.2rem; }
+.pj-path { padding: 1.2rem 0 1.1rem; border-top: 1px solid var(--border); }
+.pj-path:first-child { border-top-color: var(--gold-dim); }
+.pj-path-h { display: flex; justify-content: space-between; align-items: baseline; font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+.pj-path-h > span:first-child { color: var(--gold); }
+.pj-path-row { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .4rem; margin-top: .8rem; }
+.pj-path-line { position: absolute; top: 46px; left: calc(100% / var(--n) / 2); right: calc(100% / var(--n) / 2); height: 1px; background: var(--border-strong); z-index: 0; }
+.pj-path-line > i { position: absolute; left: 0; top: -.5px; height: 2px; background: var(--gold);
+    width: calc(max(0, var(--got) - 1) / max(1, var(--n) - 1) * 100%); }
+.pj-path-row > li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .3rem; text-align: center; }
+.pj-path-row .pj-medal-s { background: var(--page-plane); border-radius: 50%; }
+.pj-path-row > li > b { font-family: var(--font-display); font-weight: 400; font-size: .95rem; line-height: 1.2; color: var(--text-muted); }
+.pj-path-row > li[data-open] > b { color: var(--text-primary); }
+.pj-path-row > li > small { font-size: .7rem; color: var(--text-muted); }
+.pj-path-row > li[data-open] > small { color: var(--gold); }
+.pj-path-row > li[data-open] .pj-medal-s { filter: drop-shadow(0 5px 14px color-mix(in oklab, var(--gold) 30%, transparent)); }
+.pj-paths .pj-path[data-got] .pj-path-h > span:last-child { color: var(--gold); }

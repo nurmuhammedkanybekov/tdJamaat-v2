@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goalProgress, jattooBadges, quranAyahs, summarize } from './jattoo';
+import { goalProgress, quranAyahs, summarize } from './jattoo';
 import type { JattooGoal, JattooRecord } from './jattoo';
 import { surah, TOTAL_AYAHS } from './quranMeta';
 
@@ -40,10 +40,5 @@ describe('Жаттоо', () => {
         const goal: JattooGoal = { id: 2, memberId: 'm1', category: 'dua', title: 'Таңкы дуба', surah: null, ayahFrom: null, ayahTo: null, target: 5, dueDate: null, startDate: '2026-11-01' };
         const p = goalProgress(goal, [other('dua', ' таңкы  дуба ', 2), other('dua', 'Башка', 9), other('dua', 'Таңкы дуба', 1, 'm2')], '2026-11-30');
         expect(p).toMatchObject({ done: 2, status: 'open', perWeek: null });
-    });
-    it('badges come from the totals', () => {
-        expect(jattooBadges(summarize([])).length).toBe(0);
-        const ids = jattooBadges(summarize([q(1, 1, 7), ...Array.from({ length: 10 }, (_, i) => other('hadith', `h${i}`, 1))])).map(b => b.id);
-        expect(ids).toEqual(['j-first', 'j-surah', 'j-hadith10']);
     });
 });

@@ -6,8 +6,10 @@ import { t } from '../i18n';
 import type { JattooGoal, JattooRecord } from './jattoo';
 import type { StudyEntry } from './plans';
 import { planView } from './plans';
+import { summarize } from './jattoo';
 
-export interface Seal { id: string; name: () => string; rule: () => string; have: number; need: number; open: boolean; mark: string; tier: 'bronze' | 'silver' | 'gold'; emblem: PlanEmblem }
+export type SealPath = 'hifz' | 'hadith' | 'dua' | 'reading' | 'books' | 'word' | 'steady' | 'special';
+export interface Seal { path: SealPath; id: string; name: () => string; rule: () => string; have: number; need: number; open: boolean; mark: string; tier: 'bronze' | 'silver' | 'gold'; emblem: PlanEmblem }
 export interface Journey { xp: number; level: number; title: string; from: number; to: number; seals: Seal[]; next: Seal | null; weeks: number }
 
 const PER: Record<JattooRecord['category'], number> = { quran: 3, hadith: 15, dua: 10, zikr: 8, names: 4, other: 10 };
@@ -22,41 +24,69 @@ export const journeyOf = (j: { goals: JattooGoal[]; records: JattooRecord[]; log
     const heard = (j?.records ?? []).filter(r => r.memberId === memberId && r.verified !== false);
     const log = (j?.log ?? []).filter(e => e.memberId === memberId);
     const views = goals.map(g => planView(g, j?.records ?? [], j?.log ?? [], today));
-    const sum = (c: JattooRecord['category']) => heard.filter(r => r.category === c).reduce((s, r) => s + (r.amount || 0), 0);
     const readPages = log.filter(e => e.track === 'reading').reduce((s, e) => s + (e.amount || 0), 0);
     const bookPages = log.filter(e => e.track === 'book').reduce((s, e) => s + (e.amount || 0), 0);
     const done = views.filter(v => v.state === 'done');
     const onTime = done.filter(v => !v.plan.dueDate || (v.lastDay ?? today) <= v.plan.dueDate).length;
-    const weeks = new Set([...heard.map(r => weekOf(r.recitedOn)), ...log.map(e => weekOf(e.onDay))]).size;
+    const weekSet = new Set([...heard.map(r => weekOf(r.recitedOn)), ...log.map(e => weekOf(e.onDay))]);
+    const weeks = weekSet.size;
+    // The longest run of weeks in a row with some progress.
+    let run = 0;
+    { const sorted = [...weekSet].sort(); let cur = 0, prev = '';
+      for (const w of sorted) { cur = prev && Date.parse(w) - Date.parse(prev) === 7 * 864e5 ? cur + 1 : 1; prev = w; run = Math.max(run, cur); } }
     const xp = Math.round(heard.reduce((s, r) => s + (r.amount || 0) * PER[r.category], 0) + readPages + bookPages * 0.5 + done.length * 50);
     let level = 1;
     while (xp >= levelAt(level + 1)) level++;
     const titles = TITLES();
-    const EMBLEM: Record<string, PlanEmblem> = { first: 'sprout', heard: 'heard', ayah10: 'ayah', ayah100: 'ayah', ayah300: 'ayah', hadith5: 'lamp', hadith40: 'lamp', dua5: 'dua', dua20: 'dua', names: 'names', pages100: 'mushaf', pages300: 'mushaf', khatm: 'khatm', khatm2: 'khatm', book: 'book', books3: 'book', ontime: 'hourglass', ontime3: 'hourglass', steady: 'lattice', steady12: 'lattice', steady26: 'lattice' };
-    const seal = (id: string, mark: string, name: () => string, rule: () => string, have: number, need: number, tier: Seal['tier'] = 'bronze'): Seal => ({ id, mark, name, rule, have: Math.min(have, need), need, open: have >= need, tier, emblem: EMBLEM[id] ?? 'sprout' });
+    const EMBLEM: Record<string, PlanEmblem> = { lastten: 'sprout', amma: 'ayah', ayah1000: 'ayah', sunnah5: 'heard', hadith10: 'lamp', hadith40: 'lamp', hadith100: 'lamp', dua15: 'dua', dua40: 'dua', dua100: 'dua', names: 'names', half: 'mushaf', khatm: 'khatm', khatm3: 'khatm', book: 'book', books5: 'book', books12: 'book', ontime3: 'hourglass', ontime10: 'hourglass', ontime25: 'hourglass', run4: 'lattice', run12: 'lattice', run26: 'lattice' };
+    const PATH: Record<string, SealPath> = { lastten: 'hifz', amma: 'hifz', ayah1000: 'hifz', hadith10: 'hadith', hadith40: 'hadith', hadith100: 'hadith', dua15: 'dua', dua40: 'dua', dua100: 'dua', half: 'reading', khatm: 'reading', khatm3: 'reading', book: 'books', books5: 'books', books12: 'books', ontime3: 'word', ontime10: 'word', ontime25: 'word', run4: 'steady', run12: 'steady', run26: 'steady', sunnah5: 'special', names: 'special' };
+    const seal = (id: string, mark: string, name: () => string, rule: () => string, have: number, need: number, tier: Seal['tier'] = 'bronze'): Seal => ({ id, mark, name, rule, have: Math.min(have, need), need, open: have >= need, tier, emblem: EMBLEM[id] ?? 'sprout', path: PATH[id] ?? 'special' });
+    // Seals: each stands for something real and asks for real effort. Only
+    // what a captain has heard counts for memorization; ayahs are counted
+    // once each (a passage heard twice is one passage).
+    const mem = summarize(heard);
+    const whole = (list: number[]) => list.filter(n => mem.surahsComplete.includes(n)).length;
+    const LAST_TEN = [105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
+    const JUZ_AMMA = Array.from({ length: 37 }, (_, i) => 78 + i);
+    const SUNNAH = [18, 32, 36, 56, 67];
+    const books = done.filter(v => v.track === 'book').length;
     const seals = [
-        seal('first', 'I', () => t('Биринчи кадам'), () => t('Биринчи планды коюу'), goals.length, 1),
-        seal('heard', '✓', () => t('Биринчи угулду'), () => t('Жаттаганыңызды капитанга айтып берүү'), heard.length, 1),
-        seal('ayah10', '10', () => t('Он аят'), () => t('10 аят жаттоо (угулган)'), sum('quran'), 10),
-        seal('ayah100', '100', () => t('Жүз аят'), () => t('100 аят жаттоо (угулган)'), sum('quran'), 100, 'silver'),
-        seal('ayah300', '300', () => t('Үч жүз аят'), () => t('300 аят жаттоо (угулган)'), sum('quran'), 300, 'gold'),
-        seal('hadith5', 'H', () => t('Беш хадис'), () => t('5 хадис жаттоо'), sum('hadith'), 5),
-        seal('hadith40', '40', () => t('Кырк хадис'), () => t('40 хадис жаттоо: Нававинин кыркы сыяктуу'), sum('hadith'), 40, 'gold'),
-        seal('dua5', 'D', () => t('Беш дуба'), () => t('5 дуба жаттоо'), sum('dua'), 5),
-        seal('dua20', '20', () => t('Дубалар китеби'), () => t('20 дуба жаттоо'), sum('dua'), 20, 'silver'),
-        seal('names', '99', () => t('Асмаул Хусна'), () => t('Аллахтын 99 ысымын жаттоо'), sum('names'), 99, 'gold'),
-        seal('pages100', '100', () => t('Жүз бет'), () => t('Куранды 100 бет окуу'), readPages, 100),
-        seal('pages300', '300', () => t('Үч жүз бет'), () => t('Куранды 300 бет окуу'), readPages, 300, 'silver'),
-        seal('khatm', '604', () => t('Хатм'), () => t('Куранды башынан аягына чейин окуу'), readPages, 604, 'gold'),
-        seal('khatm2', 'II', () => t('Экинчи хатм'), () => t('Куранды эки жолу толук окуу'), readPages, 1208, 'gold'),
-        seal('book', 'K', () => t('Биринчи китеп'), () => t('Бир китепти бүтүрүү'), done.filter(v => v.track === 'book').length, 1),
-        seal('books3', 'III', () => t('Китеп сүйөр'), () => t('Үч китепти бүтүрүү'), done.filter(v => v.track === 'book').length, 3, 'silver'),
-        seal('ontime', '◆', () => t('Убадага бек'), () => t('Планды мөөнөтүндө бүтүрүү'), onTime, 1),
-        seal('ontime3', '◆◆', () => t('Сөзүнө туруктуу'), () => t('Үч планды мөөнөтүндө бүтүрүү'), onTime, 3, 'silver'),
-        seal('steady', '4', () => t('Туруктуу'), () => t('4 башка жумада жылыш болуу'), weeks, 4),
-        seal('steady12', '12', () => t('Талыкпас'), () => t('12 башка жумада жылыш болуу'), weeks, 12, 'silver'),
-        seal('steady26', '26', () => t('Жарым жыл'), () => t('26 башка жумада жылыш болуу'), weeks, 26, 'gold')
+        seal('lastten', '10', () => t('Акыркы он сүрө'), () => t('Фил сүрөсүнөн Нас сүрөсүнө чейин он сүрөнү толук жаттап, капитанга угузуу'), whole(LAST_TEN), LAST_TEN.length),
+        seal('amma', '30', () => t('Амма парасы'), () => t('30-параны (Набаа сүрөсүнөн Нас сүрөсүнө чейин, 37 сүрө) толук жаттоо'), whole(JUZ_AMMA), JUZ_AMMA.length, 'silver'),
+        seal('ayah1000', '1000', () => t('Миң аят'), () => t('1000 аятты жаттап, капитанга угузуу (ар бир аят бир жолу эсептелет)'), mem.ayahs, 1000, 'gold'),
+        seal('sunnah5', '5', () => t('Сүннөт сүрөлөрү'), () => t('Кахф, Сажда, Ясин, Ваакыа жана Мулк сүрөлөрүн толук жаттоо'), whole(SUNNAH), SUNNAH.length, 'gold'),
+        seal('hadith10', '10', () => t('Он хадис'), () => t('10 хадис жаттап, капитанга угузуу'), mem.counts.hadith, 10),
+        seal('hadith40', '40', () => t('Кырк хадис'), () => t('40 хадис жаттоо: Нававинин кырк хадиси сыяктуу'), mem.counts.hadith, 40, 'silver'),
+        seal('hadith100', '100', () => t('Жүз хадис'), () => t('100 хадис жаттоо'), mem.counts.hadith, 100, 'gold'),
+        seal('dua15', '15', () => t('Күндүн дубалары'), () => t('Күнүмдүк 15 дубаны жаттоо: таң, кеч, тамак, жол, уйку'), mem.counts.dua, 15),
+        seal('dua40', '40', () => t('Мусулмандын калканы'), () => t('40 дуба жаттоо'), mem.counts.dua, 40, 'silver'),
+        seal('dua100', '100', () => t('Дубалар китеби'), () => t('100 дуба жаттоо'), mem.counts.dua, 100, 'gold'),
+        seal('names', '99', () => t('Асмаул Хусна'), () => t('Аллахтын 99 ысымын толук жаттоо'), mem.counts.names, 99, 'gold'),
+        seal('half', '302', () => t('Мусхафтын жарымы'), () => t('Куранды 302 бет окуу'), readPages, 302),
+        seal('khatm', '604', () => t('Хатм'), () => t('Куранды башынан аягына чейин окуп чыгуу (604 бет)'), readPages, 604, 'silver'),
+        seal('khatm3', '3', () => t('Үч хатм'), () => t('Куранды үч жолу толук окуу (1812 бет)'), readPages, 1812, 'gold'),
+        seal('book', '1', () => t('Биринчи китеп'), () => t('Китеп планын бүтүрүү: китепти акырына чейин окуу'), books, 1),
+        seal('books5', '5', () => t('Беш китеп'), () => t('Беш китепти бүтүрүү'), books, 5, 'silver'),
+        seal('books12', '12', () => t('Жылына он эки китеп'), () => t('12 китепти бүтүрүү: айына бир китеп, бир жыл'), books, 12, 'gold'),
+        seal('ontime3', '3', () => t('Убадага бек'), () => t('Үч планды мөөнөтүндө бүтүрүү'), onTime, 3),
+        seal('ontime10', '10', () => t('Сөзүнө туруктуу'), () => t('10 планды мөөнөтүндө бүтүрүү'), onTime, 10, 'silver'),
+        seal('ontime25', '25', () => t('Аманатка бек'), () => t('25 планды мөөнөтүндө бүтүрүү'), onTime, 25, 'gold'),
+        seal('run4', '4', () => t('Үзгүлтүксүз ай'), () => t('4 жума катары менен жылыш болуу (бир жума өтүп кетсе, эсеп кайра башталат)'), run, 4),
+        seal('run12', '12', () => t('Үч ай катары'), () => t('12 жума катары менен жылыш болуу'), run, 12, 'silver'),
+        seal('run26', '26', () => t('Жарым жыл үзгүлтүксүз'), () => t('26 жума катары менен жылыш болуу'), run, 26, 'gold')
     ];
     const next = seals.filter(s => !s.open).sort((a, b) => b.have / b.need - a.have / a.need)[0] ?? null;
     return { xp, level, title: titles[Math.min(level, titles.length) - 1], from: levelAt(level), to: levelAt(level + 1), seals, next, weeks };
 };
+
+/** The paths the seals stand on, in order, with what each measures. */
+export const SEAL_PATHS: Array<{ id: SealPath; name: () => string }> = [
+    { id: 'hifz', name: () => t('Куран жаттоо') },
+    { id: 'hadith', name: () => t('Хадис жаттоо') },
+    { id: 'dua', name: () => t('Дуба жаттоо') },
+    { id: 'reading', name: () => t('Куран окуу') },
+    { id: 'books', name: () => t('Китептер') },
+    { id: 'word', name: () => t('Убада') },
+    { id: 'steady', name: () => t('Туруктуулук') },
+    { id: 'special', name: () => t('Өзгөчө мөөрлөр') }
+];

@@ -158,20 +158,46 @@ interface BadgeMedalProps {
     under?: string;
     /** 0–1: how far a locked medal is; a gold arc on the rim. */
     progress?: number;
+    /** The rank drawn around the medal: silver a ring with four diamonds,
+     *  gold a ring with eight and rays; opened ones carry a sheen of their metal. */
+    ornate?: boolean;
 }
 
-export const BadgeMedal: React.FC<BadgeMedalProps> = ({ icon, tier, size = 64, count, locked, title, label, emblem, under, progress }) => {
+export const BadgeMedal: React.FC<BadgeMedalProps> = ({ icon, tier, size = 64, count, locked, title, label, emblem, under, progress, ornate }) => {
     const uid = useId().replace(/:/g, '');
     const metal = locked ? 'var(--text-muted)' : METAL[tier];
     const seal = tier === 'seal' && !locked;
     const engrave = label && size >= 64;
     return (
-        <svg width={size} height={size} viewBox="0 0 120 120" role="img" aria-label={title ?? label} style={{ flexShrink: 0, color: metal, opacity: locked ? (progress !== undefined ? 0.8 : 0.42) : 1 }}>
+        <svg width={size} height={size} viewBox={ornate ? '-10 -10 140 140' : '0 0 120 120'} role="img" aria-label={title ?? label} style={{ flexShrink: 0, color: metal, opacity: locked ? (progress !== undefined ? 0.8 : 0.42) : 1 }}>
             {(title ?? label) && <title>{title ?? label}</title>}
             <defs>
                 <path id={`t${uid}`} d="M16 60 A44 44 0 0 1 104 60" />
                 <path id={`b${uid}`} d="M14 60 A46 46 0 0 0 106 60" />
             </defs>
+            {ornate && !locked && (
+                <radialGradient id={`s${uid}`} cx="42%" cy="36%" r="70%">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.22" />
+                    <stop offset="70%" stopColor="currentColor" stopOpacity="0.05" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+                </radialGradient>
+            )}
+            {ornate && !locked && <circle cx="60" cy="60" r="55" fill={`url(#s${uid})`} />}
+            {ornate && (tier === 'silver' || tier === 'gold') && (
+                <g stroke="currentColor" fill="none">
+                    <circle cx="60" cy="60" r="62.5" strokeWidth={0.6} opacity={0.8} />
+                    {Array.from({ length: tier === 'gold' ? 8 : 4 }, (_, i) => {
+                        const a = (i / (tier === 'gold' ? 8 : 4)) * Math.PI * 2 - Math.PI / 2;
+                        const x = 60 + Math.cos(a) * 62.5, y = 60 + Math.sin(a) * 62.5;
+                        return <path key={i} d={diamond(x, y, 2.6)} fill="currentColor" stroke="none" />;
+                    })}
+                    {tier === 'gold' && Array.from({ length: 16 }, (_, i) => {
+                        const a = (i / 16) * Math.PI * 2 - Math.PI / 2 + Math.PI / 16;
+                        const r2 = i % 2 ? 67 : 69.5;
+                        return <line key={`r${i}`} x1={60 + Math.cos(a) * 64.5} y1={60 + Math.sin(a) * 64.5} x2={60 + Math.cos(a) * r2} y2={60 + Math.sin(a) * r2} strokeWidth={0.9} strokeLinecap="round" />;
+                    })}
+                </g>
+            )}
             {/* reeded edge */}
             <g stroke="currentColor" strokeWidth={0.7} opacity={0.75}>
                 {Array.from({ length: 90 }).map((_, i) => {
