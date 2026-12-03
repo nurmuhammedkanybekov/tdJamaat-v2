@@ -26,7 +26,7 @@ export const Laureate: React.FC<{ s: MemberSeries; w: MemberWeek; weekIndex: num
             </span>
             <span className="flex-shrink-0 flex items-center gap-2">
                 <CountUp value={w.score} className="font-display text-[1.9rem] leading-none tabular" style={{ color: 'var(--text-primary)' }} />
-                <Movement delta={movement(s.weeks, weekIndex)} />
+                <span className="w-[2.6rem] flex-shrink-0"><Movement delta={movement(s.weeks, weekIndex)} /></span>
             </span>
         </button>
     );
@@ -35,9 +35,11 @@ export const Laureate: React.FC<{ s: MemberSeries; w: MemberWeek; weekIndex: num
 // Tablet/desktop: a real podium — second, first, third — on pedestals that
 // rise in turn; the winner is larger.
 const PODIUM_ORDER = [1, 0, 2];
-const PEDESTAL = ['h-28', 'h-20', 'h-14'];
+// One level for all three: names and scores sit on one line, the place is
+// told by the metal, the numeral and the first's halo, not by height.
+const PEDESTAL = ['h-20', 'h-20', 'h-20'];
 export const Podium: React.FC<{ top: { s: MemberSeries; w: MemberWeek }[]; weekIndex: number; onOpen: (id: string) => void }> = ({ top, weekIndex, onOpen }) => (
-    <div className="grid grid-cols-3 items-end gap-4 lg:gap-8 max-w-[56rem] mx-auto">
+    <div className="grid grid-cols-3 items-stretch gap-4 lg:gap-8 max-w-[56rem] mx-auto">
         {PODIUM_ORDER.map(i => top[i] ? { ...top[i], i } : null).map((x, col) => {
             if (!x) return <div key={`empty-${col}`} />;
             const { s, w, i } = x;
@@ -46,8 +48,8 @@ export const Podium: React.FC<{ top: { s: MemberSeries; w: MemberWeek }[]; weekI
             const first = i === 0;
             const delay = [450, 150, 700][i];
             return (
-                <div key={s.id} className="flex flex-col items-center">
-                    <button onClick={() => onOpen(s.id)} className="group flex flex-col items-center text-center w-full pop-in" style={{ animationDelay: `${delay + 350}ms` }}>
+                <div key={s.id} className="flex flex-col items-center h-full">
+                    <button onClick={() => onOpen(s.id)} className="group flex flex-col items-center justify-end flex-1 text-center w-full pop-in" style={{ animationDelay: `${delay + 350}ms` }}>
                         <span className="relative rounded-full p-[6px]" style={{ border: `1px solid ${metal}`, boxShadow: first ? `0 0 60px -10px color-mix(in oklab, ${metal} 70%, transparent)` : undefined }}>
                             {first && (
                                 <svg className="absolute -inset-4 spin-halo pointer-events-none" viewBox="0 0 100 100" aria-hidden="true" style={{ width: 'calc(100% + 2rem)', height: 'calc(100% + 2rem)' }}>
