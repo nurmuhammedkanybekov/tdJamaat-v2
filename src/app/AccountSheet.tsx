@@ -58,10 +58,10 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
         <button onClick={onClick} aria-label={unread ? `${t('Меню')} · ${t('{0} жаңы жеке кат', unread)}` : t('Меню')} title={t('Меню')} className="menu-pill mr-1 relative">
             {unread > 0 && <i className="menu-dot" aria-hidden="true" />}
             <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
-            {staffUrl ? <Face name={name} url={staffUrl} size={30} />
-                : (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 30, height: 30 }}><Mark size={16} /></span>
-                : role === 'inspector' && !self ? <span className="chat-cl-seal" style={{ width: 30, height: 30, fontSize: '0.5rem' }}>icl</span>
-                    : role ? <Face name={name} url={photo} size={30} />
+            {staffUrl ? <Face name={name} url={staffUrl} size={28} />
+                : (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 28, height: 28 }}><Mark size={15} /></span>
+                : role === 'inspector' && !self ? <span className="chat-cl-seal" style={{ width: 28, height: 28, fontSize: '0.5rem' }}>icl</span>
+                    : role ? <Face name={name} url={photo} size={28} />
                         : null}
         </button>
     );

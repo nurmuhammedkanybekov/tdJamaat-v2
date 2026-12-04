@@ -120,7 +120,7 @@ export const AppFrame: React.FC<{
                             <LangSwitch className={`h-10 w-10 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }} />
                             <i aria-hidden="true" />
                             <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} title={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className={`w-10 h-10 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
-                                <ThemeIcon className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.5} />
+                                <ThemeIcon className="w-4 h-4" strokeWidth={1.5} />
                             </button>
                             <i aria-hidden="true" />
                         </span>

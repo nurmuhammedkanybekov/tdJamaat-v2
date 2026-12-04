@@ -170,7 +170,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                         <span className="bar-tools">
                             <LangSwitch className="h-10 w-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }} />
                             <i aria-hidden="true" />
-                            <IconButton label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} onClick={onToggleTheme}><ThemeIcon className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /></IconButton>
+                            <IconButton label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} onClick={onToggleTheme}><ThemeIcon className="w-4 h-4" strokeWidth={1.5} /></IconButton>
                             <i aria-hidden="true" />
                         </span>
                         <AppContext.Provider value={{ signedIn: !!authUser, role: authUser?.role, houseId: authUser?.houseId ?? null, houseName: houseName ?? null }}>
