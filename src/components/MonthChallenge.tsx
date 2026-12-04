@@ -82,13 +82,13 @@ const DeedDays: React.FC<{ c: Challenge; l: Line; span: MonthSpan; today: number
                     return (
                         <li key={d}>
                             <button type="button" disabled={!can} aria-pressed={on} data-on={on || undefined} data-auto={isAuto || undefined} data-today={d === today || undefined}
-                                title={isAuto ? t('Колдонмо өзү белгиледи') : !markable(d, today) ? t('Бул күн али келе элек') : undefined}
+                                title={isAuto ? t('Колдонмо белгиледи') : !markable(d, today) ? t('Бул күн али келе элек') : undefined}
                                 aria-label={t('{0}-күн', d)} onClick={() => onToggle(d)}><i aria-hidden="true" /><small className="tabular">{d}</small></button>
                         </li>
                     );
                 })}
             </ol>
-            <p className="mc2-open-note">{l.def.auto ? t('Толук диамант — колдонмо өзү эсептеген күн. Өткөн күндү да белгилесе болот.') : t('Унутуп калган күндү ушул жерден белгилеңиз.')}</p>
+            <p className="mc2-open-note">{l.def.auto ? t('Толук белги — колдонмо эсептеген күн.') : t('Унутуп калган күндү ушул жерден белгилеңиз.')}</p>
         </div>
     );
 };
@@ -107,7 +107,7 @@ const DeedTotal: React.FC<{ c: Challenge; l: Line; onSet: (total: number) => voi
                 <input type="number" inputMode="numeric" min={0} max={100000} value={v} onChange={e => setV(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
                 <span>{pages ? t('бет') : k === 'cevsen' ? t('хатм') : k === 'nafl' ? t('жолу') : t('бет')}</span>
             </label>
-            <p className="mc2-open-note">{pages ? (auto ? t('Куран окугучтан {0} бет өзү эсептелди; бул жерде бардыгы. 20 бет — бир пара.', auto) : t('20 бет — бир пара. Куран окугучта окугандар өзү кошулат.')) : t('Ушул айда канча болду, ошону жазыңыз.')}</p>
+            <p className="mc2-open-note">{pages ? (auto ? t('Куран окугучтан {0} бет кошулду. 20 бет — бир пара.', auto) : t('20 бет — бир пара. Куран окугучта окугандарыңыз кошулат.')) : t('Ушул айдагы жалпысын жазыңыз.')}</p>
         </div>
     );
 };
@@ -232,7 +232,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Ай чакырыгы')}</div>
                             <h2 className="font-display stage-title mt-2">{MONTH_NAME[span.month]()}</h2>
                             <p className="mc2-when">{dm(span.start)} – {dm(span.end)} · {when}</p>
-                            <p className="mc2-lead">{t('Айдын деңгээлин өзүңүз тандайсыз. Тизме бирдей, сандары гана башка.')}</p>
+                            <p className="mc2-lead">{t('Өзүңүзгө ылайыктуусун тандаңыз.')}</p>
                             {prev && prevSpan && !c && <p className="mc2-prev">{t('Мурунку айда: {0} · {1} · {2}%', MONTH_NAME[prevSpan.month](), LEVEL_NAME[prev.level](), resultOf(prev, prevSpan).pct)}</p>}
                         </div>
                         <div className="mc2-pod" role="radiogroup" aria-label={t('Деңгээл')}>
@@ -281,7 +281,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                         <button type="button" className="btn btn-primary" onClick={() => choose(view)}>{c ? t('{0} деңгээлине өтүү', LEVEL_NAME[view]()) : t('{0} деңгээлин тандоо', LEVEL_NAME[view]())}</button>
                         {c && <button type="button" className="btn btn-ghost" onClick={() => setPicking(null)}>{t('Жок')}</button>}
                     </div>
-                    {cur.state === 'now' && <p className="mc-foot">{t('Деңгээлди айдын {0}-күнүнө чейин алмаштырса болот.', CHANGE_UNTIL)}</p>}
+                    {cur.state === 'now' && <p className="mc-foot">{t('Айдын {0}-күнүнө чейин алмаштырсаңыз болот.', CHANGE_UNTIL)}</p>}
                 </div>
             </section>
         );
@@ -323,7 +323,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                         <div className="text-[0.9rem] mt-7" style={{ color: total >= should ? 'var(--gold)' : 'var(--text-secondary)' }}>{total >= should ? t('Мөөнөттөн алдыдасыз') : t('Бүгүнкү күнгө чейин {0}% болушу керек эле', should)}</div>
                     </div>
                 ) : (
-                    <p className="text-center mt-6 text-[0.95rem]" style={{ color: 'var(--text-secondary)' }}>{t('Ай башталганда ушул жерден белгилей баштайсыз.')}</p>
+                    <p className="text-center mt-6 text-[0.95rem]" style={{ color: 'var(--text-secondary)' }}>{t('Ай башталганда ушул жерден белгилейсиз.')}</p>
                 )}
                 {live && (
                     <dl className="mine-facts mt-7">
@@ -359,7 +359,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                                             <span className="tabular text-[1.1rem] flex-shrink-0" style={{ color: met ? 'var(--gold)' : 'var(--text-primary)' }}>{done}<span className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}> / {goal}{l.def.mode === 'daily' ? ` ${t('күн')}` : ''}</span></span>
                                             {live && dayish && (
                                                 <button type="button" className="mc2-tick" aria-pressed={l.today} disabled={autoToday}
-                                                    title={autoToday ? t('Эсептегичтен өзү белгиленди') : l.today ? t('Бүгүнкүнү алып салуу') : t('Бүгүн аткардым')}
+                                                    title={autoToday ? t('Эсептегичтен белгиленди') : l.today ? t('Бүгүнкүнү алып салуу') : t('Бүгүн аткардым')}
                                                     aria-label={`${l.def.name()}: ${t('бүгүн')}`} onClick={() => tap(l)}>{l.today && <Check className="w-3 h-3" strokeWidth={3} />}</button>
                                             )}
                                         </div>
@@ -385,7 +385,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                     </div>
                 );
             })}
-            {live && <p className="mc-foot mt-6">{t('Орозо, Куран барактары, истигфар жана салават колдонмодон өзү эсептелет. Иштин атын басып, айдын күндөрүн ачасыз.')}</p>}
+            {live && <p className="mc-foot mt-6">{t('Орозо, Куран, истигфар жана салават колдонмодон өзү толот.')}</p>}
             <PastMonths list={past} offset={offset} />
             {err && <p className="mc-foot" style={{ color: 'var(--danger)' }}>{err}</p>}
         </section>
@@ -490,7 +490,7 @@ const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAc
                         <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>{t('Сактоо')}</button>
                         <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setEdit(false)}>{t('Жок')}</button>
                     </div>
-                    <p className="mc-foot">{t('Күнүмдүк зикирде сан — бир күндө айтыла турган сан.')}</p>
+                    <p className="mc-foot">{t('Зикирдин саны — бир күнгө.')}</p>
                 </>
             ) : (
                 <>
