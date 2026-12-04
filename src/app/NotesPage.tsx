@@ -225,7 +225,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                 <div className="notes-empty">
                     <Feather className="w-8 h-8" strokeWidth={1.2} />
                     <h2 className="font-display">{t('Биринчи жазмаңыз')}</h2>
-                    <p>{t('Ойлор, сабактар, тизмелер, колжазма барактар жана папкалар. Баары ушул жерде, ар бир түзмөгүңүздө.')}</p>
+                    <p>{t('Ойлор, сабактар, тизмелер жана папкалар.')}</p>
                     <div className="notes-templates">
                         <button type="button" onClick={() => create({})}><FileText className="w-5 h-5" strokeWidth={1.5} /><span><b>{t('Барак')}</b><small>{t('текст, тизме, башкы сөздөр')}</small></span></button>
                         <button type="button" onClick={() => create({ kind: 'ink', paper: 'lined' })}><PenLine className="w-5 h-5" strokeWidth={1.5} /><span><b>{t('Колжазма')}</b><small>{t('iPad жана калем менен')}</small></span></button>
@@ -264,7 +264,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                 </>
             )}
             {moving && folder && <MovePicker store={store} doc={folder} onClose={() => setMoving(false)} onPick={p => { save(s => moveDoc(s, folder.id, p)); setMoving(false); }} />}
-            {docs.length > 1 && !searching && <p className="notes-hint">{t('Ордун алмаштыруу үчүн жазманы сүйрөңүз; телефондо бир аз басып туруп сүйрөңүз. Папканын же барактын ортосуна таштасаңыз, ичине кирет.')}</p>}
+            {docs.length > 1 && !searching && <p className="notes-hint">{t('Жазманы сүйрөп жылдырыңыз (телефондо бир аз басып туруп). Папкага таштасаңыз, ичине кирет.')}</p>}
             <p className="text-[0.78rem] italic text-center mt-10" style={{ color: 'var(--text-muted)' }}>{t('Жазмалар ушул түзмөктө сакталат. Аккаунтка кирсеңиз, ар бир түзмөгүңүздө бирдей болот.')}</p>
         </div>
     );

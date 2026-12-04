@@ -104,7 +104,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ data, allData, ins
 
             {/* Hall of Fame */}
             <section>
-                <SectionHeader eyebrow={t('Ар бир сезон')} title={t('Даңк залы')} sub={t('Сезондун эң мыктылары. Жеке орун алуу үчүн сезондун жок дегенде жарымына катышуу керек.')} />
+                <SectionHeader eyebrow={t('Ар бир сезон')} title={t('Даңк залы')} sub={t('Сезондун эң мыктылары. Жеке орун үчүн сезондун жарымына катышуу керек.')} />
                 <div className="space-y-10">
                     {halls.map(h => (
                         <article key={h.seasonId} className="hall relative overflow-hidden">

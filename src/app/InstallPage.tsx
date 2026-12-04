@@ -51,7 +51,7 @@ export const InstallPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     return (
         <AppFrame page="help" title={t('Колдонмону орнотуу')} kicker={t('Телефон, планшет, компьютер')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[40rem] mx-auto pt-8">
-                <p className="text-center text-[1.02rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('tdJamaat колдонмо катары орнотулса, башкы экрандан бир басуу менен, өз терезесинде ачылат жана интернетсиз да иштейт (намаз убактылары, Куран, зикир). Дүкөндүн кереги жок, акысыз.')}</p>
+                <p className="text-center text-[1.02rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Орнотсоңуз, башкы экрандан бир басуу менен ачылат жана интернетсиз иштейт. Акысыз.')}</p>
                 <div className="text-center mt-7">
                     {installed ? (
                         <p className="install-done"><Check className="w-4 h-4" />{t('Колдонмо ушул түзмөктө орнотулган.')}</p>

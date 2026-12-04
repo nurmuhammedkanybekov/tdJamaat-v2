@@ -103,11 +103,11 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
 
             <h3 className="acct-h"><span>{t('Сакталгандар')}</span><i aria-hidden="true" /></h3>
             {kept.length === 0
-                ? <p className="acct-empty">{t('Азырынча эч нерсе жок. Зикир, тасбихат, Куран жана жазмалар ушул жерде чогулат.')}</p>
+                ? <p className="acct-empty">{t('Азырынча эч нерсе жок.')}</p>
                 : kept.map(([k, v]) => <div key={k} className="acct-set-row is-quiet"><span className="acct-set-k">{k}</span><span className="acct-set-v tabular">{v}</span></div>)}
             {held.last && <div className="acct-set-row is-quiet"><span className="acct-set-k">{t('Акыркы аят')}</span><span className="acct-set-v">{t('{0}, {1}-аят', held.last.name, held.last.ayah)}</span></div>}
             <p className="acct-privacy">
-                {linked ? t('Мунун баарын сиз гана көрөсүз. Жамааттын мүчөсү катары салават, зикир, тасбихат жана Куран сандарыңыз апталык жыйынтык үчүн капитаныңызга да барат.') : t('Мунун баарын сиз гана көрөсүз: капитан да, админ да көрбөйт.')}
+                {linked ? t('Муну сиз гана көрөсүз. Салават, зикир, тасбихат жана Куран сандарыңыз капитаныңызга да барат.') : t('Мунун баарын сиз гана көрөсүз: капитан да, админ да көрбөйт.')}
             </p>
             <div className="mt-6 acct-out-actions">
                 <button onClick={leave} disabled={busy} className="acct-action"><LogOut className="w-4 h-4" />{t('Аккаунттан чыгуу')}</button>
@@ -145,7 +145,7 @@ export const AccountPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
             <div className="max-w-[40rem] mx-auto pt-8">
                 {!personal ? (
                     <section className="acct-out text-center">
-                        <p className="font-display text-[1.6rem] leading-snug" style={{ color: 'var(--text-primary)' }}>{signedIn ? t('Бул бет Google аккаунттары үчүн.') : t('Зикир, тасбихат жана Куран бир аккаунтта, ар бир түзмөгүңүздө.')}</p>
+                        <p className="font-display text-[1.6rem] leading-snug" style={{ color: 'var(--text-primary)' }}>{signedIn ? t('Бул бет Google аккаунттары үчүн.') : t('Зикир, тасбихат жана Куран ар бир түзмөгүңүздө.')}</p>
                         {!signedIn && <button onClick={() => { signInWithGoogle('#/account').catch(() => undefined); }} className="btn btn-primary mt-6"><span className="font-semibold text-[1.05rem]" aria-hidden="true">G</span>{t('Google менен кирүү')}</button>}
                     </section>
                 ) : (

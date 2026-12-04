@@ -41,7 +41,7 @@ export const CountFixer: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore
     return (
         <Sheet title={t('Санактарды оңдоо')} onClose={onClose} width="32rem">
             <div className="px-5 sm:px-7 pb-8">
-                <p className="text-[0.9rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Жаңылыш саналганын оңдоп же өчүрүп, унутулганын кошуңуз. Апталык жыйынтык ушуга жараша өзгөрөт.')}</p>
+                <p className="text-[0.9rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Жаңылыш саналганын оңдоңуз же өчүрүңүз, унутулганын кошуңуз.')}</p>
                 <div className="fix-days" role="tablist" aria-label={t('Күн')}>
                     {days.map((d, i) => {
                         const k = dayKey(d);
