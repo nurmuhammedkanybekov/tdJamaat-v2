@@ -61,7 +61,7 @@ export const MemberAccountsSheet: React.FC<{ data: DataFile; houseId: string | n
         <Sheet title={t('Мүчөлөрдүн кирүүсү')} onClose={onClose} width="34rem">
             <div className="px-5 sm:px-7 py-6">
                 <p className="text-[0.92rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    {t('Адамдын email дарегин жазыңыз (Gmail же башка). Ал ошол дарек менен кирет: Google же email жана сыр сөз. Анан өз жыйынтыгын көрөт, колдонмодогу сандары сиздин формаңызга бир басуу менен түшөт.')}
+                    {t('Адамдын email дарегин жазыңыз. Ал ошол дарек менен кирип, өз жыйынтыгын көрөт.')}
                 </p>
                 {!houseId && teams.length > 1 && (
                     <div className="chip-row mt-5" role="tablist">

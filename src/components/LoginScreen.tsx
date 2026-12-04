@@ -227,7 +227,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                         <button type="button" onClick={() => { setStep('forgot'); setError(''); setNotice(''); setFollow(''); }}>{t('Сыр сөздү унуттуңузбу?')}</button>
                                     </> : <button type="button" onClick={() => { setStep('in'); setError(''); setNotice(''); setFollow(''); }}>{t('Аккаунтум бар: кирүү')}</button>}
                                 </div>
-                                <p className="lg-note">{t('Зикир, Куран жана календарыңыз аккаунтта сакталып, ар бир түзмөктө бирдей болот.')}</p>
+                                <p className="lg-note">{t('Зикир, Куран жана календарь аккаунтта, ар бир түзмөктө бирдей.')}</p>
                             </form>
                         ) : (
                             <form onSubmit={handleSubmit} noValidate className="lg-form">

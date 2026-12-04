@@ -262,7 +262,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
         <section className="zp zp-empty">
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Зикир планым')}</div>
             <h2 className="font-display">{t('Аптаңызга тасбих тагыңыз')}</h2>
-            <p>{t('Ар бир зикир үчүн апталык сан коюңуз. Сайт аны күндөргө бөлүп, бүгүн канча калганын айтып турат.')}</p>
+            <p>{t('Ар бир зикирге апталык сан коюңуз: бүгүн канча калганын көрөсүз.')}</p>
             <div className="zp-acts">
                 <button type="button" className="zp-go" onClick={() => setEditing(true)}>{t('План түзүү')}<ChevronRight className="w-4 h-4" /></button>
                 {offerJamaat && <button type="button" className="zp-quiet" onClick={takeJamaat}>{t('Жамааттагы планымды алуу: салават {0}, истигфар {1}', jamaat!.salawat, jamaat!.zikr)}</button>}
@@ -366,7 +366,7 @@ const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every
                     <ul className="zt-said">
                         {said.slice(0, 4).map(x => <li key={x.z.id}><button type="button" onClick={() => go(`#/zikr/${x.z.id}`)}>{x.z.reading}<b className="tabular">{x.n}</b></button></li>)}
                     </ul>
-                ) : <p className="zt-empty">{t('Ар бир айтылган зикир бул жерде саналат. Намаздан кийинки 33-33-34 менен баштасаңыз болот.')}</p>}
+                ) : <p className="zt-empty">{t('Ар бир зикир ушул жерде саналат. Намаздан кийинки 33-33-34төн баштаңыз.')}</p>}
                 {last && <button type="button" className="zt-go" onClick={() => go(`#/zikr/${last.id}`)}>{t('Уланта берүү: {0}', last.reading)}<ChevronRight className="w-3.5 h-3.5" /></button>}
             </div>
         </section>
@@ -542,7 +542,7 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
                     <Section eyebrow={t('Менин аптам')}>
                         <MyWeek totals={totals} synced={synced} />
                     </Section>
-                    <p className="text-[0.8rem] italic mt-6" style={{ color: 'var(--text-muted)' }}>{synced ? t('Сандар капитандын формасына өзү жетет.') : t('Сандар ушул түзмөктө сакталат; аккаунт менен кирсеңиз, ар бир түзмөктө бирдей болот.')}</p>
+                    <p className="text-[0.8rem] italic mt-6" style={{ color: 'var(--text-muted)' }}>{synced ? t('Сандар капитандын формасына түшөт.') : t('Сандар ушул түзмөктө сакталат; аккаунт менен кирсеңиз, ар бир түзмөктө бирдей болот.')}</p>
                 </div>
             </div>
         </AppFrame>

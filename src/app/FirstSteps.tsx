@@ -46,10 +46,10 @@ export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> =
     if (hidden || !ready) return null;
     const cal = loadCalendar();
     const steps = [
-        { key: 'account', label: t('Аккаунт ачыңыз'), why: t('Зикир, тасбихат, Куран жана пландарыңыз ар бир түзмөгүңүздө бирдей болот. Google же email менен, бир мүнөттө.'), cta: t('Аккаунт ачуу'), done: hasAccount, go: toAccount },
+        { key: 'account', label: t('Аккаунт ачыңыз'), why: t('Зикир, Куран жана пландарыңыз ар бир түзмөктө бирдей болот.'), cta: t('Аккаунт ачуу'), done: hasAccount, go: toAccount },
         { key: 'city', label: t('Шаарыңызды тандаңыз'), why: t('Намаз убактылары, кыбла жана ифтар ушул шаарга жараша эсептелет.'), cta: t('Шаарды тандоо'), done: has('tdjamaat-city'), go: onCity },
-        { key: 'quran', label: t('Куранды ачыңыз'), why: t('Кайсы жерде калганыңызды сайт эстеп калат, окуганыңызды күн сайын белгилейсиз.'), cta: t('Куранга өтүү'), done: !!loadLastRead(), go: () => go('#/quran') },
-        { key: 'zikr', label: t('Зикир планын түзүңүз'), why: t('Апталык санды коюңуз: сайт аны күндөргө бөлүп, бүгүн канча калганын айтып турат.'), cta: t('План түзүү'), done: Object.values(loadZikr().weekPlan ?? {}).some(n => n > 0), go: () => go('#/zikr') },
+        { key: 'quran', label: t('Куранды ачыңыз'), why: t('Кайда калганыңыз эсте калат. Окуганыңызды күн сайын белгилеңиз.'), cta: t('Куранга өтүү'), done: !!loadLastRead(), go: () => go('#/quran') },
+        { key: 'zikr', label: t('Зикир планын түзүңүз'), why: t('Апталык сан коюңуз: бүгүн канча калганын көрөсүз.'), cta: t('План түзүү'), done: Object.values(loadZikr().weekPlan ?? {}).some(n => n > 0), go: () => go('#/zikr') },
         { key: 'plan', label: t('Күнүңүздү пландаңыз'), why: t('Иштериңизди намаз убактылары боюнча жазыңыз, орозо күндөрүн белгилеңиз.'), cta: t('Календарды ачуу'), done: Object.keys(cal.tasks).length > 0 || Object.keys(cal.fasts).length > 0, go: () => go('#/calendar') },
         ...(handheld() || installed() ? [{ key: 'install', label: t('Колдонмону орнотуңуз'), why: t('Телефондун башкы экранында, бир басуу менен ачылат. Интернетсиз да иштейт.'), cta: t('Орнотуу'), done: installed(), go: () => { markInstallSeen(); go('#/install'); } }] : [])
     ];

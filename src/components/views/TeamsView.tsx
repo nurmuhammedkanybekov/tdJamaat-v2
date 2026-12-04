@@ -283,7 +283,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                 <SectionHeader
                     eyebrow={t('{0}-апта', week.weekNumber)}
                     title={t('Үйдүн упайы кайдан келди')}
-                    sub={breakdown ? t('Ар бир көрсөткүч боюнча бир адамга орточо упай ({0}). Үйдү эмне көтөрүп, эмне түшүрүп жатканын көрсөтөт.', t('{0} адам', breakdown.people)) : undefined}
+                    sub={breakdown ? t('Ар бир көрсөткүч боюнча бир адамга орточо упай ({0}).', t('{0} адам', breakdown.people)) : undefined}
                 />
                 {breakdown && hw?.submitted ? (
                     <div className="plate">

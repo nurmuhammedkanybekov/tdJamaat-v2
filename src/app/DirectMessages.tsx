@@ -130,11 +130,11 @@ export const DmSection: React.FC = () => {
                         {groups.map(g => <React.Fragment key={g.h}><div className="dm-group">{g.h}<span>{g.list.length}</span></div><ul>{g.list.map(personRow)}</ul></React.Fragment>)}
                         {shown.length === 0 && <p className="py-6 text-center text-[0.9rem] italic" style={{ color: 'var(--text-muted)' }}>{t('Эч ким табылган жок.')}</p>}
                     </div>
-                    <p className="text-[0.76rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Бул жерде аккаунту бар адамдар гана: капитан Gmail дарегин жазып, адам Google менен бир жолу киргенден кийин тизмеге кошулат.')}</p>
+                    <p className="text-[0.76rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Аккаунту барлар гана. Капитан дарегин жазып, адам бир жолу киргенде тизмеге кошулат.')}</p>
                 </div>
             )}
             {threads.length === 0 && !picking && (
-                <p className="py-5 text-[0.92rem] italic" style={{ color: 'var(--text-muted)' }}>{people.length ? t('Азырынча жеке кат жок. Жамааттагы каалаган адамга жаза аласыз: «Адам издөө» басып, атын жазыңыз.') : t('Жеке кат жазууга азырынча эч ким жок.')}</p>
+                <p className="py-5 text-[0.92rem] italic" style={{ color: 'var(--text-muted)' }}>{people.length ? t('Азырынча жеке кат жок. «Адам издөө» басып, атын жазыңыз.') : t('Жеке кат жазууга азырынча эч ким жок.')}</p>
             )}
             <ul>
                 {threads.map(th => {

@@ -392,7 +392,7 @@ export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onCh
                         {houses.map(h => <button key={h.id} role="tab" aria-selected={house === h.id} data-on={house === h.id || undefined} data-own={h.id === own || undefined} onClick={() => { setHouse(h.id); setOpenId(null); setLens('all'); }}>{h.name}</button>)}
                     </div>
                 )}
-                {!canAct && <p className="pb-look"><Eye className="w-4 h-4" />{t('Башка үйдүн пландары: көрүү үчүн гана. Угуу жана өзгөртүү ал үйдүн капитанында.')}</p>}
+                {!canAct && <p className="pb-look"><Eye className="w-4 h-4" />{t('Башка үйдүн пландары, көрүү үчүн гана.')}</p>}
                 {/* The holy months: the month challenge first, then the year's plans. */}
                 <ChallengeDesk key={house} people={members.map(m => ({ id: m.id, name: m.name }))} canAct={canAct} />
 

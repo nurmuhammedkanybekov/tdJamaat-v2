@@ -72,7 +72,7 @@ const ChooseSelf: React.FC<{ data: DataFile; onlyHouse: string | null; onChoose:
     const team = teams.find(tm => tm.id === house) ?? teams[0];
     return (
         <div className="max-w-[36rem] mx-auto pt-8">
-            <p className="text-center text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Сиз да үйдүн бир адамысыз. Ким экениңизди бир жолу тандаңыз. Ошондо үйүңүз ачылат жана колдонмодогу сандарыңыз формага өзү түшөт.')}</p>
+            <p className="text-center text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Сиз да үйдүн мүчөсүсүз. Ким экениңизди бир жолу тандаңыз, ошондо үйүңүз ачылат.')}</p>
             {teams.length > 1 && (
                 <div className="chip-row mt-6 justify-center" role="tablist">
                     {teams.map(tm => <button key={tm.id} role="tab" aria-selected={tm.id === team?.id} className={`chip ${tm.id === team?.id ? 'is-active' : ''}`} onClick={() => setHouse(tm.id)}>{tm.name}</button>)}
@@ -127,7 +127,7 @@ const AdminHouses: React.FC<{ data: DataFile }> = ({ data }) => {
     }).sort((a, b) => (b.week ?? -1) - (a.week ?? -1) || (b.rating ?? -1) - (a.rating ?? -1));
     return (
         <div className="max-w-[44rem] mx-auto">
-            <p className="text-center text-[0.95rem] leading-relaxed pt-6" style={{ color: 'var(--text-secondary)' }}>{t('Ар бир үйдүн акыркы киргизилген жыйынтыгы. Үйдү басып, анын адамдарын көрөсүз. Чат белгиси үйдүн чатын ачат.')}</p>
+            <p className="text-center text-[0.95rem] leading-relaxed pt-6" style={{ color: 'var(--text-secondary)' }}>{t('Ар бир үйдүн акыркы жыйынтыгы. Үйдү басып, адамдарын көрүңүз.')}</p>
             <ul className="mt-6" style={{ borderTop: '1px solid var(--gold-dim)' }}>
                 {teams.map(({ tm, rating, week, current }, i) => (
                     <li key={tm.id} className="flex items-center gap-2" style={{ borderBottom: '1px solid var(--border)' }}>

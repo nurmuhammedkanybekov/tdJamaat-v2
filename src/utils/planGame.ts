@@ -20,14 +20,14 @@ const PER: Record<JattooRecord['category'], number> = { quran: 3, hadith: 15, du
  *  fourth station, a thousand ayahs the fifth. */
 export interface Station { n: number; at: number; name: () => string; meaning: () => string; emblem: PlanEmblem; tier: 'bronze' | 'silver' | 'gold' }
 export const STATIONS: Station[] = [
-    { n: 1, at: 0, name: () => t('Жолго чыккан'), meaning: () => t('Жол башталды: биринчи план, биринчи жаттоо же окулган бет.'), emblem: 'sprout', tier: 'bronze' },
-    { n: 2, at: 150, name: () => t('Талапкер'), meaning: () => t('Билимге талап пайда болду: жаттаганы угулуп, окуганы жазылып жатат.'), emblem: 'lamp', tier: 'bronze' },
-    { n: 3, at: 500, name: () => t('Шакирт'), meaning: () => t('Устаттын алдында отурган окуучу: бир нече сүрө же жарым хатмдын эмгеги.'), emblem: 'book', tier: 'bronze' },
-    { n: 4, at: 1200, name: () => t('Тырышчаак'), meaning: () => t('Эмгек көрүнө баштады: Амма парасына же бир хатмга жакын.'), emblem: 'hourglass', tier: 'silver' },
-    { n: 5, at: 2500, name: () => t('Талыкпас'), meaning: () => t('Чарчабаган: миң аяттын же бир нече хатмдын эмгеги.'), emblem: 'lattice', tier: 'silver' },
-    { n: 6, at: 4500, name: () => t('Илим ашыгы'), meaning: () => t('Жаттоо, хадис, дуба жана китеп бирге өсөт.'), emblem: 'mushaf', tier: 'silver' },
+    { n: 1, at: 0, name: () => t('Жолго чыккан'), meaning: () => t('Биринчи план, жаттоо же окулган бет.'), emblem: 'sprout', tier: 'bronze' },
+    { n: 2, at: 150, name: () => t('Талапкер'), meaning: () => t('Жаттаганы угулуп, окуганы жазылып жатат.'), emblem: 'lamp', tier: 'bronze' },
+    { n: 3, at: 500, name: () => t('Шакирт'), meaning: () => t('Бир нече сүрө же жарым хатм.'), emblem: 'book', tier: 'bronze' },
+    { n: 4, at: 1200, name: () => t('Тырышчаак'), meaning: () => t('Амма парасына же бир хатмга жакын.'), emblem: 'hourglass', tier: 'silver' },
+    { n: 5, at: 2500, name: () => t('Талыкпас'), meaning: () => t('Миң аят же бир нече хатм.'), emblem: 'lattice', tier: 'silver' },
+    { n: 6, at: 4500, name: () => t('Илим ашыгы'), meaning: () => t('Жаттоо, хадис, дуба жана китеп.'), emblem: 'mushaf', tier: 'silver' },
     { n: 7, at: 7500, name: () => t('Нурдун ээси'), meaning: () => t('Жылдар бою үзгүлтүксүз эмгектин нуру.'), emblem: 'ayah', tier: 'gold' },
-    { n: 8, at: 12000, name: () => t('Устаттын жолунда'), meaning: () => t('Башкаларга үлгү болгон жол: жаттаганын үйрөтүүгө даяр.'), emblem: 'khatm', tier: 'gold' }
+    { n: 8, at: 12000, name: () => t('Устаттын жолунда'), meaning: () => t('Жаттаганын үйрөтүүгө даяр.'), emblem: 'khatm', tier: 'gold' }
 ];
 /** Light needed to reach level n (1-based). */
 export const levelAt = (n: number) => STATIONS[Math.min(n, STATIONS.length) - 1].at;
