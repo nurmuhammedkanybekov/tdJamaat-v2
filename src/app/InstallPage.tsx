@@ -49,7 +49,7 @@ export const InstallPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const installed = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
     const here = detect();
     return (
-        <AppFrame page="help" title={t('Колдонмону орнотуу')} kicker={t('Телефон, планшет, компьютер')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="help" title={t('Колдонмону орнотуу')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[40rem] mx-auto pt-8">
                 <p className="text-center text-[1.02rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Орнотсоңуз, башкы экрандан бир басуу менен ачылат жана интернетсиз иштейт. Акысыз.')}</p>
                 <div className="text-center mt-7">

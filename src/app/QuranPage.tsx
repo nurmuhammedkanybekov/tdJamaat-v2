@@ -66,7 +66,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
     const [tajweed, setTajweed] = useState(false);
 
     return (
-        <AppFrame page="quran" title={t('Куран')} kicker={t('Курани Карим')} sub={t('{0} сүрө · 30 пара · {1} бет', total, 604)} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="quran" title={t('Куран')} sub={t('{0} сүрө · 30 пара · {1} бет', total, 604)} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto">
                 {/* Where I stopped: a bookmark ribbon, the surah's own name in Arabic,
                     and how far through the 604 pages of the mushaf that is. */}

@@ -80,7 +80,7 @@ export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
     const shell = useRef<HTMLDivElement>(null);
     useDocDrag(shell, dropDoc);
     return (
-        <AppFrame page="notes" title={title} kicker={doc ? undefined : t('Өз дептериңиз')} back={doc ? (doc.parent ? `#/notes/${doc.parent}` : '#/notes') : undefined} theme={theme} onToggleTheme={onToggleTheme} ownBar={!!doc}>
+        <AppFrame page="notes" title={title} back={doc ? (doc.parent ? `#/notes/${doc.parent}` : '#/notes') : undefined} theme={theme} onToggleTheme={onToggleTheme} ownBar={!!doc}>
             <div className="notes-shell" ref={shell}>
                 <aside className="notes-side">
                     <NotesTree store={store} current={doc?.id ?? null} onAdd={parent => create({ parent })} />

@@ -98,7 +98,7 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
     const back = (now.getDay() - 4 + 7) % 7;
     const weekCount = Array.from({ length: back + 1 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)).reduce((sum, d) => sum + TASBIHAT_ORDER.filter(id => (practice.tasbihat[dayKey(d)] ?? []).includes(id)).length, 0);
     return (
-        <AppFrame page="tasbihat" title={t('Тасбихат')} kicker={t('Намаздан кийин')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="tasbihat" title={t('Тасбихат')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto">
                 {/* The prayer whose time it is: the one to open. */}
                 <button onClick={() => go(`#/tasbihat/${current}`)} className="t-now">
@@ -106,21 +106,6 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                     <span className="t-now-medallion" aria-hidden="true"><Medallion size={380} className="spin-slow" /></span>
                     <span className="block font-display text-[3rem] sm:text-[3.6rem] leading-none mt-3" style={{ color: 'var(--text-primary)' }}>{PRAYER_NAMES[current]}</span>
                     <span className="block font-display tabular text-[1.15rem] mt-2" style={{ color: 'var(--gold)' }}>{clock(times[current], city.tz)}</span>
-                    {/* Today's five, as a row of diamonds: filled when read. */}
-                    <span className="t-five" aria-label={t('Бүгүн {0} / 5 окулду', readToday)}>
-                        {TASBIHAT_ORDER.map(id => {
-                            const done = tasbihatDone(practice, id, now);
-                            return (
-                                <span key={id} className="t-five-d" data-done={done || undefined} data-now={id === current || undefined}>
-                                    <i aria-hidden="true">{done && <Check className="w-3 h-3" strokeWidth={2.6} />}</i>
-                                    <small>{PRAYER_NAMES[id]}</small>
-                                </span>
-                            );
-                        })}
-                    </span>
-                    <span className="block text-[0.85rem] mt-3" style={{ color: 'var(--text-muted)' }}>
-                        {t('Бүгүн {0} / 5', readToday)}{full > 1 ? ` · ${t('катары менен {0} күн толук', full)}` : ''}
-                    </span>
                     <span className="t-now-go">{doneNow ? t('Кайра окуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></span>
                 </button>
                 {/* Today, the week, the run of full days. */}
