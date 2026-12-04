@@ -113,7 +113,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     const work = canWrite ? [
         { key: 'entry', icon: PenLine, label: t('Маалымат кошуу'), sub: t('Аптанын сандарын киргизүү'), onClick: onDataEntry },
         { key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдүн тазалык баасы'), onClick: onTazalyk },
-        ...(onJattoo ? [{ key: 'jattoo', icon: BookOpenCheck, label: t('Пландар'), sub: t('Жаттоо, Куран, китеп пландары'), onClick: onJattoo }] : []),
+        ...(onJattoo ? [{ key: 'jattoo', icon: BookOpenCheck, label: t('Пландар'), sub: t('Ай чакырыгы, жаттоо, окуу; угуп берүү'), onClick: onJattoo }] : []),
         ...(onAccounts ? [{ key: 'accounts', icon: KeyRound, label: t('Мүчөлөрдүн кирүүсү'), sub: t('Email даректери, ким кирди'), onClick: onAccounts }] : []),
         ...(isAdmin ? [{ key: 'admin', icon: Settings2, label: t('Админ панели'), sub: t('Апталар, сезон, курам, пландар'), onClick: onAdmin }] : []),
         { key: 'history', icon: History, label: t('Өзгөртүүлөр тарыхы'), sub: t('Ким эмнени качан өзгөрттү'), onClick: onHistory }
@@ -129,7 +129,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         title: t('Жыйынтыктар'),
         items: [...work, ...look],
         groups: [
-            { title: isAdmin ? t('Админдин иштери') : t('Капитандын иштери'), items: work },
+            // What a captain does every week, apart from what is only now and then.
+            { title: t('Ар жума'), items: work.filter(w => w.key === 'entry' || w.key === 'jattoo') },
+            { title: t('Керек болгондо'), items: work.filter(w => w.key !== 'entry' && w.key !== 'jattoo') },
             { title: t('Жыйынтыктар'), items: look }
         ]
     };

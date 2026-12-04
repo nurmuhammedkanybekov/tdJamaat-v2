@@ -2,6 +2,7 @@
 // The same list serves the member (their own plans) and the captain or the
 // admin (anyone's), who also confirm recitations they have listened to.
 import React, { useMemo, useState } from 'react';
+import { ChallengeDesk } from './MonthChallenge';
 import { Eye, Check, ChevronDown, Ear, MessageCircleWarning, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Avatar } from './Avatar';
 import type { DataFile } from '../types';
@@ -392,6 +393,8 @@ export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onCh
                     </div>
                 )}
                 {!canAct && <p className="pb-look"><Eye className="w-4 h-4" />{t('Башка үйдүн пландары: көрүү үчүн гана. Угуу жана өзгөртүү ал үйдүн капитанында.')}</p>}
+                {/* The holy months: the month challenge first, then the year's plans. */}
+                <ChallengeDesk key={house} people={members.map(m => ({ id: m.id, name: m.name }))} canAct={canAct} />
 
                 {/* The house in four numbers, each one a filter. */}
                 <div className="pb-figs">

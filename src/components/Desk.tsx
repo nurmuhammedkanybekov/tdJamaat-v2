@@ -1,7 +1,9 @@
 // The desk: the first thing a captain or the admin sees on the overview —
 // their own house's week (or, for the admin, who is still missing) and the
 // one action that matters next. Numbers come from src/utils/desk.ts.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { currentChallenge, MONTH_NAME } from '../utils/challenges';
+import { fetchChallenges } from '../services/challengeService';
 import { ArrowRight, Check, CheckCircle2, Clock3, Loader2, Lock, PenLine, Send, Settings, Unlock } from 'lucide-react';
 import type { AdminDesk, HouseDesk } from '../utils/desk';
 import { metricName } from '../utils/metrics';
@@ -29,14 +31,52 @@ const Fact: React.FC<{ label: string; children: React.ReactNode; note?: React.Re
     </div>
 );
 
+/** A captain's jobs this week, as a short list: each says whether it is done
+ *  and opens the place to do it. Only what a captain does; the rest of the
+ *  page is there to look at. */
+const CaptainJobs: React.FC<{ desk: HouseDesk; canEdit: boolean; onEnter: () => void; toHear: number; memberIds: string[]; onPlans?: () => void }> = ({ desk, canEdit, onEnter, toHear, memberIds, onPlans }) => {
+    const cur = currentChallenge(new Date());
+    const [chosen, setChosen] = useState<number | null>(null);
+    const key = cur?.span.key ?? '';
+    const ids = memberIds.join(',');
+    useEffect(() => {
+        if (!key) return;
+        fetchChallenges([key]).then(all => { if (all) { const set = new Set(ids.split(',')); setChosen(all.filter(c => set.has(c.memberId)).length); } }).catch(() => undefined);
+    }, [key, ids]);
+    const jobs: Array<{ k: string; done: boolean; title: string; note: string; act?: () => void; actLabel?: string }> = [
+        {
+            k: 'week', done: desk.entered, title: t('{0}-аптанын сандары', desk.weekNumber),
+            note: desk.entered ? t('киргизилди') : desk.locked ? t('апта бекитилди') : t('киргизиле элек'),
+            act: canEdit ? onEnter : undefined, actLabel: desk.entered ? t('Өзгөртүү') : t('Киргизүү')
+        },
+        ...(onPlans ? [{ k: 'hear', done: toHear === 0, title: t('Жатка айтылгандарды угуу'), note: toHear ? t('{0} угула элек', toHear) : t('баары угулду'), act: onPlans, actLabel: t('Ачуу') }] : []),
+        ...(onPlans && cur && chosen !== null ? [{ k: 'month', done: chosen >= memberIds.length, title: t('{0} чакырыгы', MONTH_NAME[cur.span.month]()), note: t('{0} / {1} деңгээл тандады', chosen, memberIds.length), act: onPlans, actLabel: t('Көрүү') }] : [])
+    ];
+    return (
+        <ul className="cjobs" aria-label={t('Бул жумадагы иштер')}>
+            {jobs.map(j => (
+                <li key={j.k} data-done={j.done || undefined}>
+                    <i aria-hidden="true">{j.done && <Check className="w-3 h-3" strokeWidth={3} />}</i>
+                    <span className="min-w-0 flex-1"><b>{j.title}</b><small>{j.note}</small></span>
+                    {j.act && <button type="button" onClick={j.act}>{j.actLabel}<ArrowRight className="w-3.5 h-3.5" /></button>}
+                </li>
+            ))}
+        </ul>
+    );
+};
+
 export const CaptainDesk: React.FC<{
     desk: HouseDesk;
     canEdit: boolean;
     onEnter: () => void;
     onOpenHouse: () => void;
     onOpenPerson: (id: string) => void;
-}> = ({ desk, canEdit, onEnter, onOpenHouse, onOpenPerson }) => {
-    const action = canEdit && (
+    toHear?: number;
+    memberIds?: string[];
+    onPlans?: () => void;
+}> = ({ desk, canEdit, onEnter, onOpenHouse, onOpenPerson, toHear = 0, memberIds = [], onPlans }) => {
+    // The one strong button is for a week not yet entered; a change is in the jobs below.
+    const action = canEdit && !desk.entered && (
         <button onClick={onEnter} className={desk.entered ? 'desk-edit' : 'btn btn-primary'}>
             <PenLine className="w-4 h-4" />{desk.entered ? t('Өзгөртүү') : t('{0}-аптаны киргизүү', desk.weekNumber)}
         </button>
@@ -72,6 +112,7 @@ export const CaptainDesk: React.FC<{
                 {action && <div className="flex-shrink-0">{action}</div>}
             </div>
 
+            <CaptainJobs desk={desk} canEdit={canEdit} onEnter={onEnter} toHear={toHear} memberIds={memberIds} onPlans={onPlans} />
             {desk.entered && desk.rank !== null ? (
                 <div className="desk-facts grid grid-cols-1 sm:grid-cols-3">
                     {desk.above ? (

@@ -17,6 +17,7 @@ import { SELF_CONTAINED, houseOnly, myAwards, nextGoals, STRONG_METRICS } from '
 import { JattooProfile } from '../components/Jattoo';
 import { PlanList } from '../components/Plans';
 import { PlanJourney } from '../components/PlanJourney';
+import { MonthChallenge } from '../components/MonthChallenge';
 import { PlanFocus } from '../components/PlanFocus';
 import { Avatar } from '../components/Avatar';
 import { BadgeMedal } from '../components/BadgeMedal';
@@ -108,7 +109,7 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                     </div>
                     <p className="text-center py-10 max-w-[30rem] mx-auto" style={{ color: 'var(--text-muted)' }}>{t('Азырынча сиздин жыйынтыгыңыз жок. Капитан аптанын маалыматын киргизгенде бул жерде көрүнөт.')}</p>
                 </section>
-                <MyJattoo data={view.d} memberId={link.memberId} onChanged={reload} />
+                <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google'} onChanged={reload} />
                 {account}
             </div>
         );
@@ -137,7 +138,7 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                 <SeasonNumbers series={series} ins={view.ins} total={view.d.weeks.length} onPick={i => { pick(i); setTab('week'); }} />
                 <Awards memberId={link.memberId} awards={view.awards} weeks={weeks} />
             </>}
-            {tab === 'plans' && <MyJattoo data={view.d} memberId={link.memberId} onChanged={reload} />}
+            {tab === 'plans' && <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google'} onChanged={reload} />}
             {tab === 'account' && account}
             <div className="text-center mt-10"><button className="btn btn-ghost" onClick={() => go('#/house')}>{t('Үйгө кайтуу')}</button></div>
             {share && (
@@ -439,13 +440,17 @@ const SealsFold: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     );
 };
 
-const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; memberId: string; onChanged: () => void }> = ({ data, memberId, onChanged }) => {
+const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; memberId: string; own?: boolean; onChanged: () => void }> = ({ data, memberId, own = false, onChanged }) => {
     const ctx = useContext(AppContext);
     // The captain and the admin correct any note; a member, theirs until it is heard.
     const staff = !!ctx.signedIn && (isAdminRole(ctx.role) || ctx.role === 'leader');
-    if (!data.jattoo) return null;
+    // The month challenge first: in the holy months it is the plan of the month.
+    const month = own ? <MonthChallenge memberId={memberId} /> : null;
+    if (!data.jattoo) return month;
     const has = data.jattoo.records.some(r => r.memberId === memberId);
     return (
+        <>
+        {month}
         <div id="jattoo" className="pt-10 mt-8" style={{ borderTop: '1px solid var(--gold-dim)' }}>
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Жаттоо, Куран, китептер')}</div>
             <h2 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Пландарым')}</h2>
@@ -458,5 +463,6 @@ const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; me
             {/* What has been heard and confirmed so far, with its badges. */}
             {has && <div className="mt-12"><JattooProfile data={data} memberId={memberId} hideGoals manage={{ staff, onChanged }} /></div>}
         </div>
+        </>
     );
 };

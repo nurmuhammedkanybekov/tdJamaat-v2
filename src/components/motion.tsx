@@ -59,11 +59,16 @@ export const StarField: React.FC<{ count?: number; className?: string; rich?: bo
             // More stars high up, fewer toward the page; one in nine a four-pointed
             // star (the шырдак's star), the rest fine points of three sizes.
             const y = Math.pow(rand(i + 101), 1.7) * 100;
-            const kind = rand(i + 7) > 0.89 ? 'spark' : rand(i + 9) > 0.7 ? 'mid' : rich && rand(i + 13) > 0.45 ? 'far' : undefined;
+            const x = rand(i) * 100;
+            // The four-pointed stars are big enough to read as marks, so they
+            // keep to the sides of the sky, clear of the logo, the buttons and
+            // the page's name; the fine points may be anywhere.
+            const margin = (x < 14 || x > 86) && y > 22 && y < 85;
+            const kind = rand(i + 7) > 0.89 ? (margin ? 'spark' : 'mid') : rand(i + 9) > 0.7 ? 'mid' : rich && rand(i + 13) > 0.45 ? 'far' : undefined;
             return (
                 <i key={i} className={kind}
                     style={{
-                        left: `${(rand(i) * 100).toFixed(2)}%`,
+                        left: `${x.toFixed(2)}%`,
                         top: `${y.toFixed(2)}%`,
                         ['--d' as string]: `${(4 + rand(i + 33) * 6).toFixed(2)}s`,
                         ['--delay' as string]: `${(rand(i + 55) * 7).toFixed(2)}s`,
@@ -281,8 +286,9 @@ export const DayField: React.FC<{ count?: number }> = ({ count = 30 }) => (
         {/* The day's own stars: four-pointed glints that catch the light now and then. */}
         {Array.from({ length: 16 }, (_, i) => (
             <b key={`g${i}`} className="glint" style={{
-                left: `${(4 + rand(i + 501) * 92).toFixed(2)}%`,
-                top: `${(3 + rand(i + 533) * 30).toFixed(2)}%`,
+                // to the sides, clear of the logo, the buttons and the page's name
+                left: `${(rand(i + 501) < 0.5 ? 2 + rand(i + 517) * 12 : 86 + rand(i + 517) * 12).toFixed(2)}%`,
+                top: `${(10 + rand(i + 533) * 26).toFixed(2)}%`,
                 ['--d' as string]: `${(4 + rand(i + 557) * 5).toFixed(2)}s`,
                 ['--delay' as string]: `${(rand(i + 589) * 7).toFixed(2)}s`,
                 ['--s' as string]: (0.55 + rand(i + 613) * 0.9).toFixed(2)

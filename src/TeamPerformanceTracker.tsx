@@ -267,6 +267,9 @@ const TeamPerformanceTracker: React.FC = () => {
                 onEnter={() => openEntry(ownDesk.houseId, ownDesk.globalWeek)}
                 onOpenHouse={() => setActiveView('teams')}
                 onOpenPerson={openProfile}
+                memberIds={(currentWeekData.teams.find(tm => tm.id === ownDesk.houseId)?.members ?? []).map(m => m.id)}
+                toHear={(allData?.jattoo?.records ?? []).filter(r => r.verified === false && (currentWeekData.teams.find(tm => tm.id === ownDesk.houseId)?.members ?? []).some(m => m.id === r.memberId)).length}
+                onPlans={allData?.jattoo ? () => setModal('plans') : undefined}
             />
         );
 

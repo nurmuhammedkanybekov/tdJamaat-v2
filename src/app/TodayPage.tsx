@@ -21,6 +21,7 @@ import { loadZikr, todayTotal } from '../utils/zikr';
 import { calculateHouseRating } from '../utils/scoring';
 import { weekComplete } from '../utils/insights';
 import { formatWeekRange } from '../utils/weekDates';
+import { ChallengeLink } from '../components/MonthChallenge';
 import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
@@ -334,7 +335,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const doneNow = tasbihatDone(practice, prayer, now);
 
     const hero = (
-        <div className="monument relative flex flex-col items-center text-center pt-4 sm:pt-8 pb-8 sm:pb-12">
+        <div className="monument relative flex flex-col items-center text-center pt-7 sm:pt-8 pb-8 sm:pb-12">
             <Crown className="draw-in h-auto w-[min(12rem,52%)]" style={{ color: 'var(--gold)' }} />
             <div className="eyebrow mt-4 inline-flex items-center gap-2.5" style={{ color: 'var(--gold)' }}><span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span>{linked ? t('Ассалому алейкум, {0}', linked.name) : `${weekday(now)} · ${dayMonth(now)}`}<span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span></div>
             <div className="text-[0.85rem] italic mt-1.5" style={{ color: 'var(--text-muted)' }}>
@@ -415,6 +416,8 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 {/* Today's fast and tasks, from the calendar. */}
                 <Section eyebrow={t('Бүгүнкү пландар')}>
                     <TodayPlans now={now} />
+                    {/* The holy months: the month's challenge, one line. */}
+                    {linked && <div className="mt-5"><ChallengeLink memberId={linked.memberId} onOpen={() => go('#/house/me?jattoo')} /></div>}
                 </Section>
 
                 {(linked || signedIn) && (

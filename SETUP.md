@@ -217,6 +217,10 @@ In the Supabase dashboard, open **SQL Editor** and run, in order:
 45. `supabase/notes-ink-2026-12.sql` — handwritten pages in the notes book
     (iPad and pencil) follow a personal account to every device; they are
     kept apart from the text notes (up to 4 MB). Safe to re-run.
+46. `supabase/month-challenges-2026-12.sql` — the month challenges (Rajab,
+    Sha'ban, Ramadan; gold, silver or bronze): a member chooses the level and
+    keeps their progress; captains see every house and change the targets of
+    their own house's people; the goals themselves live in the app. Safe to re-run.
 
 **Staff sign in with their own email.** On the login page the staff tab
 takes an email or a short login: a house's name (its captain), `icl`,
