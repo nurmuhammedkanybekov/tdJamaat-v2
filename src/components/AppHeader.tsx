@@ -154,9 +154,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                         </a>
                         {authUser && (
                             // The wrapper does the hiding: .btn sets display itself and would override Tailwind's `hidden`.
-                            <span className="hidden sm:inline-flex mr-2">
-                                <button onClick={onDataEntry} className="btn btn-ghost">
-                                    <PenLine className="w-3.5 h-3.5" />  {t('Маалымат кошуу')}
+                            <span className="hidden sm:inline-flex mr-1">
+                                <button onClick={onDataEntry} className="bar-act">
+                                    <PenLine className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Маалымат кошуу')}
                                 </button>
                             </span>
                         )}
@@ -167,8 +167,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                             </button>
                         )}
                         {/* Language: each option is named in its own language, so it is never translated. */}
-                        <LangSwitch className={"h-10 min-w-10 px-1.5 inline-flex items-center justify-center text-[0.72rem] font-semibold tracking-[0.16em] transition-colors hover:text-[var(--gold)]"} style={{ color: 'var(--text-secondary)' }} />
-                        <IconButton label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} onClick={onToggleTheme}><ThemeIcon className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /></IconButton>
+                        <span className="bar-tools">
+                            <LangSwitch className="h-10 w-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }} />
+                            <i aria-hidden="true" />
+                            <IconButton label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} onClick={onToggleTheme}><ThemeIcon className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /></IconButton>
+                            <i aria-hidden="true" />
+                        </span>
                         <AppContext.Provider value={{ signedIn: !!authUser, role: authUser?.role, houseId: authUser?.houseId ?? null, houseName: houseName ?? null }}>
                             <AccountMark onClick={() => setMenu(true)} />
                             {menu && <AccountSheet onClose={() => setMenu(false)} tools={tools} />}

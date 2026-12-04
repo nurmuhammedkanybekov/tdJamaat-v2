@@ -19,6 +19,8 @@ import { SumTerm, Trajectory } from '../HouseParts';
 import { Corners } from '../Ornament';
 import { ROMAN } from '../../utils/roman';
 
+// The default cleanliness items in the reader's language; ones a house named itself stay as written.
+const TAZ_NAME: Record<string, () => string> = { 'Ашкана': () => t('Ашкана'), 'Ажаткана жана ванна': () => t('Ажаткана жана ванна'), 'Бөлмөлөр': () => t('Бөлмөлөр'), 'Коридор жана кире бериш': () => t('Коридор жана кире бериш'), 'Жалпы тартип': () => t('Жалпы тартип') };
 const TAZ_WHO: Record<string, string> = { inspector: t('Тазалык текшерүүчү'), leader: t('Капитан'), admin: t('Админ') };
 
 interface TeamsViewProps {
@@ -204,16 +206,17 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                             <div>
                                 <ul>
                                     {Object.entries(team.tazalyk.scores).map(([item, v]) => (
-                                        <li key={item} className="flex items-center justify-between gap-4 py-3.5" style={{ borderBottom: '1px solid var(--border)' }}>
-                                            <span className="text-[0.95rem]" style={{ color: 'var(--text-secondary)' }}>{item}</span>
-                                            <span className="inline-flex gap-[5px]" aria-label={`${v} / 5`}>
-                                                {Array.from({ length: 5 }).map((_, k) => <span key={k} className="w-2.5 h-2.5 rotate-45" style={{ border: '1px solid var(--gold-dim)', backgroundColor: k < v ? 'var(--gold)' : 'transparent' }} />)}
+                                        <li key={item} className="ledger-row">
+                                            <span className="min-w-0 flex-1 block text-[1rem] leading-tight truncate" style={{ color: 'var(--text-primary)' }}>{TAZ_NAME[item]?.() ?? item}</span>
+                                            <Beads actual={v} target={5} />
+                                            <span className="w-[4.6rem] text-right font-display tabular leading-none text-[1.55rem]" style={{ color: v >= 5 ? 'var(--gold)' : 'var(--text-primary)' }}>
+                                                {v}<span className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}> / 5</span>
                                             </span>
                                         </li>
                                     ))}
                                 </ul>
-                                {team.tazalyk.note && <p className="text-[0.88rem] italic mt-3" style={{ color: 'var(--text-secondary)' }}>«{team.tazalyk.note}»</p>}
-                                {team.tazalyk.by && <p className="text-[0.8rem] italic mt-1" style={{ color: 'var(--text-muted)' }}>{t('Баалаган: {0}', TAZ_WHO[team.tazalyk.by] ?? team.tazalyk.by)}</p>}
+                                {team.tazalyk.note && <p className="text-[0.8rem] italic mt-3" style={{ color: 'var(--text-secondary)' }}>«{team.tazalyk.note}»</p>}
+                                {team.tazalyk.by && <p className="text-[0.8rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Баалаган: {0}', TAZ_WHO[team.tazalyk.by] ?? team.tazalyk.by)}</p>}
                             </div>
                         )}
                     </section>
