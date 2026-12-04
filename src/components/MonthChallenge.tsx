@@ -249,8 +249,8 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                     <HornBand className="stage-band" />
                 </div>
                 <div className="mc2-body">
-                    {/* The level's numbers, large in its metal, in the three families;
-                        another seal above changes them in place. */}
+                    {/* The level's numbers as tiles, large in its metal with the unit,
+                        the deed's name under; a family to a row. */}
                     <div className="mc2-lv" data-level={view}>
                         {FAMILIES.map(fam => {
                             const rows = PLANS[span.month].filter(r => fam.keys.includes(r[0]));
@@ -264,11 +264,8 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                                             const n = raw === WHOLE ? span.days : raw;
                                             return (
                                                 <li key={key}>
-                                                    <span key={view} className="mc2-lv-n font-display tabular" style={{ color: METAL[view] }}>{n}</span>
-                                                    <span className="mc2-lv-who">
-                                                        <b className="font-display">{ITEMS[key].name()}</b>
-                                                        <small>{raw === WHOLE ? `${unitWord(key, n)} · ${t('бүт ай')}` : unitWord(key, n)}</small>
-                                                    </span>
+                                                    <span className="mc2-lv-fig"><span key={view} className="mc2-lv-n font-display tabular" style={{ color: METAL[view] }}>{n}</span><small>{raw === WHOLE ? `${unitWord(key, n)} · ${t('бүт ай')}` : unitWord(key, n)}</small></span>
+                                                    <b className="font-display">{ITEMS[key].name()}</b>
                                                 </li>
                                             );
                                         })}

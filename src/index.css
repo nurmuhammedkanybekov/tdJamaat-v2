@@ -5580,20 +5580,24 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .bar-tools + .menu-pill { margin-left: .7rem; }
 .menu-pill { background: transparent; border-color: color-mix(in oklab, var(--gold-dim) 40%, var(--border-strong)); }
 
-/* ── A level's plan (2026-12): the numbers lead, large in the level's
-   metal, in the three families side by side on a laptop. ── */
-.mc2-body:has(.mc2-lv) { max-width: 64rem; }
-.mc2-lv { display: grid; gap: 2.2rem; margin-top: 2.4rem; }
-@media (min-width: 900px) { .mc2-lv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6rem; } }
-.mc2-lv-fam h3 { font-size: 1.3rem; line-height: 1.1; color: var(--text-primary); padding-bottom: .6rem; border-bottom: 1px solid var(--gold-dim); }
-.mc2-lv-fam ol { margin: 0; padding: 0; list-style: none; }
-.mc2-lv-fam li { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: baseline; column-gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
-.mc2-lv-n { font-size: 2.3rem; line-height: 1; text-align: right; animation: lv-in .45s ease both; }
+/* ── A level's plan (2026-12, tiles): a family to a row under a gold
+   hairline, its name at the left; each deed a tile with the number large in
+   the level's metal, its unit beside it and the name under. ── */
+.mc2-body:has(.mc2-lv) { max-width: 60rem; }
+.mc2-lv { margin-top: 2.2rem; }
+.mc2-lv-fam { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; padding: 1.2rem 0 1.4rem; border-top: 1px solid var(--gold-dim); }
+.mc2-lv-fam:last-child { border-bottom: 1px solid var(--gold-dim); }
+@media (min-width: 760px) { .mc2-lv-fam { grid-template-columns: 10rem minmax(0, 1fr); gap: 1.4rem; } }
+.mc2-lv-fam h3 { margin: 0; padding-top: .55rem; font-size: 1.05rem; line-height: 1.2; color: var(--gold); }
+.mc2-lv-fam ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1rem; }
+@media (min-width: 760px) { .mc2-lv-fam ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mc2-lv-fam li { min-width: 0; }
+.mc2-lv-fig { display: flex; align-items: baseline; gap: .35rem; white-space: nowrap; }
+.mc2-lv-n { font-size: 2.4rem; line-height: 1; animation: lv-in .45s ease both; }
+.mc2-lv-fig small { font-size: .85rem; font-style: italic; color: var(--text-muted); }
+.mc2-lv-fam li > b { display: block; margin-top: .35rem; font-weight: 400; font-size: 1.02rem; line-height: 1.2; color: var(--text-primary); }
 @keyframes lv-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mc2-lv-n { animation: none; } }
-.mc2-lv-who { display: flex; flex-direction: column; min-width: 0; }
-.mc2-lv-who b { font-weight: 400; font-size: 1.12rem; line-height: 1.15; color: var(--text-primary); }
-.mc2-lv-who small { margin-top: .2rem; font-size: .85rem; font-style: italic; color: var(--text-muted); }
 /* The page's one action beside them (add results, open results): a gold
    line capsule of the menu's height, lettered like "My day". */
 .bar-act { display: inline-flex; align-items: center; gap: .5rem; height: 2.75rem; padding: 0 1.05rem; margin-left: .35rem; border: 1px solid color-mix(in oklab, var(--gold-dim) 70%, var(--border-strong)); border-radius: 999px; color: var(--gold); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; transition: border-color .2s, background .2s; }
