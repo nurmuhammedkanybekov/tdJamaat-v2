@@ -5575,7 +5575,10 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
    line-only capsule so it no longer outweighs the two settings. ── */
 .bar-tools > i { height: 16px; }
 .bar-tools .lang-gem { display: none; }
-.bar-tools .lang-code-now { font-size: .7rem; font-weight: 500; letter-spacing: .2em; margin-right: -.2em; }
+.bar-tools .lang-code-now { font-family: var(--font-display); font-size: .98rem; font-weight: 400; letter-spacing: .1em; margin-right: -.1em; line-height: 1; padding-top: 0;
+    /* Capitals sit high in their line box: centre the cap height itself. */
+    text-box: trim-both cap alphabetic; }
+@supports not (text-box: trim-both cap alphabetic) { .bar-tools .lang-code-now { transform: translateY(.1em); } }
 .bar-tools + .menu-pill { margin-left: .7rem; }
 .menu-pill { background: transparent; border-color: color-mix(in oklab, var(--gold-dim) 40%, var(--border-strong)); }
 
