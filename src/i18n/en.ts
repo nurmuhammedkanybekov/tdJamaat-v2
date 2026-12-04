@@ -1377,7 +1377,6 @@ export const EN: Record<string, string> = {
     "{0}-жооп": "Answer {0}",
     "Жооп кошуу": "Add an answer",
     "Бир нече жооп тандаса болот": "Allow several answers",
-    "Бүгүн {0} / 5 окулду": "{0} of 5 read today",
     "катары менен {0} күн толук": "{0} full days in a row",
     "окула элек": "not read yet",
     "Үйдүн ар бир адамынын жаттоо, Куран жана китеп пландары. Көңүл керек болгондор биринчи турат. Мөөнөттү узартасыз, окуп бергенин «Угулду» деп белгилейсиз.": "Every person's memorization, Quran and book plans in your house. Those who need attention come first. You move due dates and mark recitations as heard.",
@@ -2390,4 +2389,5 @@ export const EN: Record<string, string> = {
     "бүгүн {0} / {1}": "today {0} / {1}",
     "хатм": "hatim",
     "Үйдүн орточосу": "House average",
+    "алдыңкыдан −{0}": "−{0} from the lead",
 };

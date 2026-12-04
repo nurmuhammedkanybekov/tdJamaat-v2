@@ -18,9 +18,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource-variable/source-serif-4": "^5.3.1",
     "@fontsource/oranienbaum": "^5.3.0",
     "@fontsource/prata": "^5.3.0",
-    "@fontsource/spectral": "^5.3.0",
     "@supabase/supabase-js": "^2.95.3",
     "@tailwindcss/postcss": "^4.1.14",
     "@tailwindcss/vite": "^4.1.14",

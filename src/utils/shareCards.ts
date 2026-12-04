@@ -25,7 +25,7 @@ type Palette = typeof PALETTES.dark;
 // Same pairing as the site (index.css): Oranienbaum for numbers and Latin,
 // Prata for Cyrillic.
 const DISPLAY = '"Oranienbaum", "Prata", Georgia, serif';
-const TEXT = '"Spectral", Georgia, serif';
+const TEXT = '"Source Serif 4 Variable", Georgia, serif';
 const ROMAN = ['I', 'II', 'III'];
 const CORNER = ['M6 54 L6 24 C6 12 14 6 26 6 L54 6', 'M6 30 C6 20 12 16 20 16 C28 16 30 24 25 28 C21 31 16 28 18 24'];
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
@@ -33,8 +33,8 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 const loadFonts = () => Promise.all([
     document.fonts.load(`400 80px "Oranienbaum"`, '0123456789.tdJamaat'),
     document.fonts.load(`400 80px "Prata"`, t('Үйлөр Аптанын жылдызы')),
-    document.fonts.load(`400 30px "Spectral"`),
-    document.fonts.load(`italic 400 30px "Spectral"`)
+    document.fonts.load(`400 30px "Source Serif 4 Variable"`),
+    document.fonts.load(`italic 400 30px "Source Serif 4 Variable"`)
 ]).catch(() => undefined);
 
 const fit = (ctx: CanvasRenderingContext2D, text: string, max: number) => {

@@ -12,7 +12,8 @@
    - Prata — every Cyrillic letter in headings and names. The same didone
      style, drawn for Cyrillic, with every Kyrgyz letter, so a word like
      "Үйлөр" is never drawn in two typefaces.
-   - Spectral — text: light, literary, quiet. Covers every Kyrgyz letter. */
+   - Source Serif 4 — text: a sober reading serif with optical sizes (finer
+     when large, sturdier when small). Covers every Kyrgyz letter. */
 @font-face {
     font-family: 'Oranienbaum';
     font-style: normal;
@@ -30,9 +31,9 @@
     unicode-range: U+00C0-00D6, U+00D8-00F6, U+00F8-024F;
 }
 @theme {
-    --font-display: 'Oranienbaum', 'Prata', 'Spectral', Georgia, serif;
-    --font-serif: 'Spectral', Georgia, 'Times New Roman', serif;
-    --font-sans: 'Spectral', Georgia, 'Times New Roman', serif;
+    --font-display: 'Oranienbaum', 'Prata', 'Source Serif 4 Variable', Georgia, serif;
+    --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
 }
 
 /* -----------------------------------------------------------------------
@@ -176,8 +177,7 @@ body {
 
 button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 
-/* Only Spectral 300–500 is loaded: map "bold" to the real medium weight so
-   the browser never fakes a heavy bold. Emphasis comes from size and gold. */
+/* Emphasis comes from size and gold, not heavy weight: "bold" is the medium weight. */
 .font-bold, .font-semibold, b, strong { font-weight: 500; }
 
 :focus-visible {
@@ -919,22 +919,6 @@ li[data-ayah].is-reciting { background-color: color-mix(in oklab, var(--gold) 8%
 @media (min-width: 640px) { .house-hero-rank-empty { width: 6.5rem; height: 6.5rem; } }
 
 /* ── Апта: the houses' race ─────────────────────────────────────────── */
-.race-row { display: grid; grid-template-columns: 1.6rem minmax(0, 9rem) minmax(0, 1fr) 5.6rem; align-items: center; column-gap: 1rem; padding: 1.05rem 0; border-bottom: 1px solid var(--border); }
-@media (min-width: 640px) { .race-row { grid-template-columns: 2.4rem minmax(0, 13rem) minmax(0, 1fr) 7rem; column-gap: 1.75rem; padding: 1.3rem 0; } }
-.race-row.is-lead { padding-block: 1.6rem; }
-.race-place { font-size: 1.15rem; text-align: center; }
-.race-row.is-lead .race-place { font-size: 1.6rem; }
-.race-name { display: flex; align-items: baseline; gap: 0.6rem; }
-.race-name .font-display { font-size: 1.35rem; line-height: 1.15; }
-.race-row.is-lead .race-name .font-display { font-size: 1.75rem; }
-@media (min-width: 640px) { .race-name .font-display { font-size: 1.6rem; } .race-row.is-lead .race-name .font-display { font-size: 2.2rem; } }
-.race-track { position: relative; height: 2px; background: var(--border); }
-.race-fill { position: absolute; left: 0; top: -1px; height: 4px; background: var(--house); }
-.race-row:not(.is-lead) .race-fill { opacity: .7; }
-.race-score { font-size: 1.5rem; line-height: 1; }
-.race-row.is-lead .race-score { font-size: 2.2rem; }
-@media (min-width: 640px) { .race-score { font-size: 1.85rem; } .race-row.is-lead .race-score { font-size: 2.8rem; } }
-@media (max-width: 479px) { .race-row { grid-template-columns: 1.4rem minmax(0, 1fr) 5.2rem; } .race-track { grid-column: 2 / -1; grid-row: 2; margin-top: 0.6rem; } }
 
 /* ── Profile ────────────────────────────────────────────────────────── */
 .profile-action { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-secondary); padding: 0.4rem 0; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
@@ -1686,14 +1670,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .dm-unread { min-width: 1.4rem; height: 1.4rem; padding: 0 .35rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-size: .72rem; background: var(--gold); color: var(--page-plane); flex-shrink: 0; }
 
 /* ---------------------------------------------------------------- tasbihat: today's five */
-.t-five { display: flex; justify-content: center; gap: clamp(.9rem, 4vw, 1.8rem); margin-top: 1.6rem; }
-.t-five-d { display: flex; flex-direction: column; align-items: center; gap: .55rem; }
-.t-five-d > i { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1px solid var(--gold-dim); color: var(--page-plane); transition: background-color .3s; }
-.t-five-d > i > svg { transform: rotate(-45deg); }
-.t-five-d[data-done] > i { background: var(--gold); border-color: var(--gold); }
-.t-five-d[data-now] > i { border-color: var(--gold); box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 16%, transparent); }
-.t-five-d > small { font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
-.t-five-d[data-now] > small { color: var(--gold); }
 .t-missed { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
 
 /* ---------------------------------------------------------------- language */
@@ -2346,8 +2322,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .t-size span { min-width: 3.2rem; text-align: center; color: var(--text-primary); }
 
 /* Tasbihat list: the five, in five equal columns */
-.t-five { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 !important; width: 100%; max-width: 24rem; margin-inline: auto; }
-.t-five-d > small { white-space: nowrap; }
 
 /* Counted lines: a quiet gold rule, the count as a ring, the reset under it */
 .tasbihat-repeat { position: relative; margin: .5em 0; }
@@ -3316,7 +3290,6 @@ img, svg { -webkit-user-drag: none; }
 .t-stats b { font-weight: 400; font-size: 1.9rem; line-height: 1; color: var(--gold); }
 .t-stats b small { font-size: .8rem; color: var(--text-muted); }
 .t-stats span { margin-top: .35rem; font-size: .66rem; line-height: 1.25; color: var(--text-muted); }
-.t-rows { display: grid; gap: .5rem; margin-top: .9rem; }
 .t-row { display: flex; align-items: center; gap: .3rem; padding-left: .3rem; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); transition: box-shadow .2s; }
 .t-row[data-state="now"] { box-shadow: inset 0 0 0 1.5px var(--gold); background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 10%, var(--surface)), var(--surface) 60%); }
 .t-row[data-state="done"] { background: color-mix(in oklab, var(--gold) 5%, var(--surface)); }
@@ -3427,7 +3400,6 @@ img, svg { -webkit-user-drag: none; }
 .cal-door:hover { background: color-mix(in oklab, var(--gold) 5%, transparent) !important; }
 
 /* Tasbihat: the five as ruled rows; the hour's row carries a gold rule at its left. */
-.t-rows { gap: 0; border-top: 1px solid var(--gold-dim); }
 .t-row { border-radius: 0; background: transparent; box-shadow: none; border-bottom: 1px solid var(--border); padding-left: 0; position: relative; }
 .t-row[data-state="now"] { box-shadow: none; background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 7%, transparent), transparent 70%); }
 .t-row[data-state="now"]::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--gold); }
@@ -3578,7 +3550,6 @@ img, svg { -webkit-user-drag: none; }
 .zt-go { max-width: 100%; } .zt-go { display: flex; } .zt-go { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .zw-month > i[data-l="0"] { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); }
 .zw-month > i { transform: rotate(45deg) scale(.6); }
-.t-rows { border-top: 0; margin-top: .2rem; }
 .hp-card { grid-template-columns: 1fr; column-gap: 2rem; }
 @media (min-width: 720px) { .hp-card { grid-template-columns: 1fr 1fr; } }
 .hp-card > li { padding: .8rem 0; gap: .8rem; }
@@ -4872,16 +4843,6 @@ img, svg { -webkit-user-drag: none; }
    people met it. Under it, the people who rose most, as three plain lines. */
 .wp-title { font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.1; margin-top: .35rem; color: var(--text-primary); }
 .wp-sub { margin-top: .45rem; font-size: .9rem; font-style: italic; color: var(--text-muted); max-width: 34rem; }
-.wp-lead { margin-top: 1.4rem; border-top: 1px solid var(--gold-dim); }
-.wp-lead > li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "m f" "h f"; align-items: center; column-gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--border); }
-@media (min-width: 640px) { .wp-lead > li { grid-template-columns: 14rem 1fr auto; grid-template-areas: "m h f"; } }
-.wp-metric { grid-area: m; font-family: var(--font-display); font-size: 1.12rem; color: var(--text-primary); }
-.wp-house { grid-area: h; display: inline-flex; align-items: center; gap: .5rem; font-size: .88rem; color: var(--text-secondary); }
-.wp-house > i { width: 8px; height: 8px; transform: rotate(45deg); flex-shrink: 0; }
-.wp-fig { grid-area: f; text-align: right; line-height: 1.15; }
-.wp-fig > b { font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; color: var(--gold); }
-.wp-fig > small { margin-left: .2rem; font-size: .78rem; color: var(--text-muted); }
-.wp-fig > em { display: block; font-style: normal; font-size: .72rem; color: var(--text-muted); }
 .wp-rise { margin-top: 2rem; }
 .wp-rise ul { margin-top: .5rem; border-top: 1px solid var(--border); }
 .wp-rise li > button { width: 100%; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "u n" "u s"; column-gap: .9rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--border); text-align: left; }
@@ -5569,3 +5530,43 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .mc2-prev { margin-top: .9rem; font-size: .82rem; color: var(--gold); }
 .mcd-facts { margin: .2rem 0 .4rem; border-top: 0; border-bottom: 1px solid var(--border); }
 .mcd-facts dd { font-size: 1.45rem; }
+
+/* ── House standings: the figures lead ─────────────────────────────────── */
+.hl { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: clamp(14px, 3vw, 26px); row-gap: clamp(14px, 2.4vw, 20px); align-items: baseline; margin: 0; padding: 1.2rem 0 0; list-style: none; border-top: 1px solid var(--gold-dim); }
+.hl-row { display: contents; }
+.hl-rank { font-size: 1rem; color: var(--gold-dim); text-align: right; min-width: 1.6em; }
+.hl-num { font-size: clamp(2.1rem, 6vw, 2.6rem); line-height: 1; color: var(--text-primary); white-space: nowrap; }
+.hl-row.is-lead .hl-num { font-size: clamp(3.2rem, 10vw, 4.2rem); }
+.hl-row.is-lead .hl-rank { color: var(--gold); }
+.hl-row.is-quiet .hl-num { color: var(--border-strong); }
+.hl-who { display: flex; flex-direction: column; gap: .15rem; }
+.hl-name { display: flex; align-items: baseline; gap: .5rem; font-size: 1.3rem; line-height: 1.1; color: var(--text-primary); }
+.hl-row.is-lead .hl-name { font-size: 1.55rem; }
+.hl-row.is-quiet .hl-name { color: var(--text-secondary); }
+.hl-note { font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.hl-stroke { display: block; width: 26px; height: 2px; margin-top: .35rem; }
+
+/* ── The five prayers, in a quiet row (Tasbihat) ───────────────────────── */
+.pc-day { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0 0 1.4rem; padding: 0; list-style: none; border-top: 1px solid var(--gold-dim); }
+.pc-day > li { position: relative; display: flex; flex-direction: column; align-items: center; padding: .9rem 0 .2rem; }
+.pc-day > li + li::before { content: ''; position: absolute; left: 0; top: 1rem; bottom: .6rem; width: 1px; background: var(--border); }
+.pc-open { display: flex; flex-direction: column; align-items: center; gap: .3rem; width: 100%; }
+.pc-t { font-size: clamp(1.35rem, 5vw, 1.75rem); line-height: 1; color: var(--text-secondary); }
+.pc-n { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+.pc-day > li[data-state="now"] .pc-t, .pc-day > li[data-state="now"] .pc-n { color: var(--gold); }
+.pc-day > li[data-state="missed"] .pc-t { color: var(--text-muted); }
+.pc-tick { width: 1.55rem; height: 1.55rem; margin-top: .55rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--border-strong); color: var(--gold-ink); transition: background .2s, border-color .2s; }
+.pc-day > li[data-state="now"] .pc-tick { border-color: var(--gold); }
+.pc-day > li[data-state="missed"] .pc-tick { border-color: color-mix(in oklab, var(--danger) 55%, var(--border-strong)); }
+.pc-tick[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); }
+
+/* ── Leader of each activity: the figure first ─────────────────────────── */
+.wp-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.4rem 2.4rem; margin: 1.4rem 0 0; padding: 1.3rem 0 0; list-style: none; border-top: 1px solid var(--gold-dim); }
+.wp-acts > li { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); column-gap: 1rem; align-items: baseline; }
+.wp-acts-n { font-size: 2.35rem; line-height: 1; color: var(--text-primary); white-space: nowrap; text-align: right; }
+.wp-acts-n small { font-size: .45em; margin-left: .06em; color: var(--text-muted); }
+.wp-acts-n.is-met { color: var(--gold); }
+.wp-acts-who { display: flex; flex-direction: column; gap: .15rem; }
+.wp-acts-m { font-size: 1.2rem; line-height: 1.15; color: var(--text-primary); }
+.wp-acts-h { font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.wp-acts-who > i { display: block; width: 26px; height: 2px; margin-top: .35rem; }

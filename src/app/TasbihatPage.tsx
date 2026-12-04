@@ -104,20 +104,9 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                 <button onClick={() => go(`#/tasbihat/${current}`)} className="t-now">
                     <span className="eyebrow block" style={{ color: 'var(--gold)' }}>{doneNow ? t('Азыр · окулду') : t('Азыр')}</span>
                     <span className="t-now-medallion" aria-hidden="true"><Medallion size={380} className="spin-slow" /></span>
-                    <span className="block font-display text-[3rem] sm:text-[3.6rem] leading-none mt-3" style={{ color: 'var(--text-primary)' }}>{PRAYER_NAMES[current]}</span>
-                    <span className="block font-display tabular text-[1.15rem] mt-2" style={{ color: 'var(--gold)' }}>{clock(times[current], city.tz)}</span>
-                    {/* Today's five, as a row of diamonds: filled when read. */}
-                    <span className="t-five" aria-label={t('Бүгүн {0} / 5 окулду', readToday)}>
-                        {TASBIHAT_ORDER.map(id => {
-                            const done = tasbihatDone(practice, id, now);
-                            return (
-                                <span key={id} className="t-five-d" data-done={done || undefined} data-now={id === current || undefined}>
-                                    <i aria-hidden="true">{done && <Check className="w-3 h-3" strokeWidth={2.6} />}</i>
-                                    <small>{PRAYER_NAMES[id]}</small>
-                                </span>
-                            );
-                        })}
-                    </span>
+                    {/* The prayer whose time it is: its name, and its time as the one large figure. */}
+                    <span className="block font-display text-[1.9rem] sm:text-[2.2rem] leading-none mt-3" style={{ color: 'var(--gold)' }}>{PRAYER_NAMES[current]}</span>
+                    <span className="block font-display tabular leading-none text-[4.4rem] sm:text-[5.2rem] mt-2 gold-sheen">{clock(times[current], city.tz)}</span>
                     <span className="block text-[0.85rem] mt-3" style={{ color: 'var(--text-muted)' }}>
                         {t('Бүгүн {0} / 5', readToday)}{full > 1 ? ` · ${t('катары менен {0} күн толук', full)}` : ''}
                     </span>
@@ -131,24 +120,22 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                     <div><b className="font-display tabular">{best}</b><span>{t('эң узун катар')}</span></div>
                 </div>
                 <Section eyebrow={t('Беш убак')}>
-                    <ol className="t-rows">
+                    {/* The day's five in a quiet row: the time, the name, a round mark
+                        to tick it read without opening it. The one whose time it is, in gold. */}
+                    <ol className="pc-day">
                         {TASBIHAT_ORDER.map(id => {
                             const done = tasbihatDone(practice, id, now);
                             const past = times[id].getTime() < now.getTime();
                             const state = done ? 'done' : id === current ? 'now' : past ? 'missed' : 'ahead';
                             return (
-                                <li key={id} className="t-row" data-state={state}>
-                                    {/* Read from memory or a paper book: mark it here without opening. */}
-                                    <button type="button" className="t-tick" onClick={() => { savePractice(markTasbihat(loadPractice(), id, !done, now)); bump(n => n + 1); }} aria-pressed={done} aria-label={done ? t('Белгини алуу') : t('Окулду деп белгилөө')}>
-                                        <i aria-hidden="true">{done && <Check className="w-3.5 h-3.5" strokeWidth={2.6} />}</i>
+                                <li key={id} data-state={state}>
+                                    <button type="button" className="pc-open" onClick={() => go(`#/tasbihat/${id}`)} aria-current={id === current ? 'true' : undefined}
+                                        aria-label={`${PRAYER_NAMES[id]}, ${clock(times[id], city.tz)}: ${state === 'done' ? t('окулду') : state === 'now' ? t('азыр окуу убактысы') : state === 'missed' ? t('окула элек') : untilText(times[id].getTime() - now.getTime())}`}>
+                                        <span className="pc-t font-display tabular">{clock(times[id], city.tz)}</span>
+                                        <span className="pc-n">{PRAYER_NAMES[id]}</span>
                                     </button>
-                                    <button type="button" onClick={() => go(`#/tasbihat/${id}`)} className="t-row-open" aria-current={id === current ? 'true' : undefined}>
-                                        <span className="flex-1 min-w-0">
-                                            <span className="t-row-name font-display">{PRAYER_NAMES[id]}</span>
-                                            <span className="t-row-state">{state === 'done' ? t('окулду') : state === 'now' ? t('азыр окуу убактысы') : state === 'missed' ? t('окула элек') : untilText(times[id].getTime() - now.getTime())}</span>
-                                        </span>
-                                        <span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-muted)' }}>{clock(times[id], city.tz)}</span>
-                                        <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--text-muted)' }} />
+                                    <button type="button" className="pc-tick" onClick={() => { savePractice(markTasbihat(loadPractice(), id, !done, now)); bump(n => n + 1); }} aria-pressed={done} aria-label={done ? t('Белгини алуу') : t('Окулду деп белгилөө')}>
+                                        {done && <Check className="w-3 h-3" strokeWidth={2.8} />}
                                     </button>
                                 </li>
                             );
