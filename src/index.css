@@ -5549,3 +5549,23 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .mc2-amt button:hover { border-bottom-color: var(--gold); }
 .mc2-amt button:first-child { color: var(--text-muted); }
 .mc2-changed { font-style: italic; color: var(--gold); }
+/* a deed opened: its days, or its total */
+.mc2-name { min-width: 0; text-align: left; color: var(--text-primary); border-bottom: 1px dotted transparent; transition: border-color .15s, color .15s; }
+.mc2-name:not(:disabled):hover, .mc2-name[aria-expanded="true"] { color: var(--gold); border-bottom-color: var(--gold-dim); }
+.mc2-name:disabled { cursor: default; }
+.mc2-open { margin-top: .85rem; padding: .8rem 0 .2rem; border-top: 1px dotted var(--border); }
+.mc2-open-note { margin-top: .55rem; font-size: .76rem; font-style: italic; color: var(--text-muted); }
+.mc2-days { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .45rem 0; margin: 0; padding: 0; list-style: none; }
+.mc2-days button { display: flex; flex-direction: column; align-items: center; gap: .3rem; width: 100%; padding: .15rem 0; }
+.mc2-days i { width: .62rem; height: .62rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); background: transparent; transition: background .15s; }
+.mc2-days small { font-size: .62rem; color: var(--text-muted); }
+.mc2-days button[data-on] i { background: var(--gold); border-color: var(--gold); }
+.mc2-days button[data-auto] i { background: var(--gold-dim); border-color: var(--gold-dim); }
+.mc2-days button[data-today] i { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold); }
+.mc2-days button[data-today] small { color: var(--gold); }
+.mc2-days button:disabled:not([data-auto]) { opacity: .35; cursor: default; }
+.mc2-total { display: flex; align-items: baseline; gap: .7rem; font-size: .9rem; color: var(--text-secondary); }
+.mc2-total input { width: 5.5rem; padding: .2rem .1rem; text-align: right; background: transparent; border: 0; border-bottom: 1px solid var(--gold); color: var(--text-primary); font: inherit; font-family: var(--font-display); font-size: 1.3rem; outline: none; }
+.mc2-prev { margin-top: .9rem; font-size: .82rem; color: var(--gold); }
+.mcd-facts { margin: .2rem 0 .4rem; border-top: 0; border-bottom: 1px solid var(--border); }
+.mcd-facts dd { font-size: 1.45rem; }

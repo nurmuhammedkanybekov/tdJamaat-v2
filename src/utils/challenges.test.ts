@@ -73,3 +73,23 @@ describe('month challenges', () => {
         expect(normalizeTargets({ quran: 2, x: 3, risale: -1, fast: 2.6 })).toEqual({ quran: 2, fast: 3 });
     });
 });
+
+import { markable, resultOf, setTotal } from './challenges';
+describe('month challenge corrections', () => {
+    it('sets an exact total around what the app counted', () => {
+        const p = normalizeProgress({ auto: { n: { quran: 30 } } });
+        expect(doneOf('quran', setTotal(p, 'quran', 50))).toBe(2.5);
+        expect(setTotal(p, 'quran', 10).n?.quran).toBe(0);
+        expect(doneOf('risale', setTotal(p, 'risale', 37))).toBe(37);
+    });
+    it('only the days gone and today can be marked', () => {
+        expect(markable(3, 5)).toBe(true);
+        expect(markable(5, 5)).toBe(true);
+        expect(markable(6, 5)).toBe(false);
+        expect(markable(0, 5)).toBe(false);
+    });
+    it('gives a month\'s result', () => {
+        const p = normalizeProgress({ d: { fast: [1, 2, 3, 4, 5, 6, 7] } });
+        expect(resultOf({ level: 'gold', targets: {}, progress: p }, { month: 7, days: 30 })).toEqual({ pct: 9, full: 1, of: 11 });
+    });
+});

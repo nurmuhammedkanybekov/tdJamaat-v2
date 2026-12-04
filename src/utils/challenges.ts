@@ -213,3 +213,21 @@ export const mergeProgress = (a: Progress, b: Progress): Progress => {
     }
     return { d, n, auto: a.auto ?? b.auto };
 };
+
+/** Set what was done by hand so the whole comes to `total` (the app's own
+ *  part stays as it is; the hand-made part is never below zero). In the
+ *  deed's own unit, except the Qur'an, which is given in pages. */
+export const setTotal = (p: Progress, key: ItemKey, total: number): Progress => {
+    const auto = p.auto?.n?.[key] ?? 0;
+    const n = Math.max(0, Math.min(100000, Math.round(total) - auto));
+    return { ...p, n: { ...p.n, [key]: n } };
+};
+
+/** The days of the month that can still be marked: the ones gone and today. */
+export const markable = (day: number, today: number) => day >= 1 && day <= today;
+
+/** A month's result once it is over (or as it stands): the share, and the deeds done in full. */
+export const resultOf = (c: Pick<Challenge, 'level' | 'targets' | 'progress'>, span: Pick<MonthSpan, 'month' | 'days'>) => {
+    const lines = linesOf(c, span);
+    return { pct: overall(lines), full: lines.filter(l => l.pct >= 100).length, of: lines.length };
+};
