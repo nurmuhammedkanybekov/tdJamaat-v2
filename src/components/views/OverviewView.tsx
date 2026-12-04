@@ -1,6 +1,7 @@
 // The Week tab: your house (the desk), the week's top three, then the two
 // league tables. Who leads the week is the hero above (AppHeader).
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import type { DataFile } from '../../types';
 import type { Insights, MemberSeries, MemberWeek } from '../../utils/insights';
 import { weekOf } from '../../utils/insights';
@@ -19,8 +20,11 @@ interface OverviewViewProps {
     desk?: React.ReactNode;
 }
 
+const MORE_KEY = 'tdjamaat-week-more';
+
 export const OverviewView: React.FC<OverviewViewProps> = ({ data, weekIndex, insights, onOpenProfile, desk }) => {
     const week = data.weeks[weekIndex];
+    const [more, setMore] = useState(() => { try { return localStorage.getItem(MORE_KEY) === '1'; } catch { return false; } });
     const top = useMemo(() => [...insights.members.values()]
         .map(s => ({ s, w: weekOf(s.weeks, weekIndex) }))
         .filter((x): x is { s: MemberSeries; w: MemberWeek } => !!x.w && x.w.submitted && x.w.score > 0 && x.w.rank !== null && x.w.rank <= 3)
@@ -51,9 +55,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ data, weekIndex, ins
                     <HornBand className="stage-band" />
                 </section>
             )}
-            <WeekPulse data={data} insights={insights} weekIndex={weekIndex} onOpenProfile={onOpenProfile} />
             <HouseTable insights={insights} weekIndex={weekIndex} scope="week" week={week} />
-            <PeopleTable insights={insights} weekIndex={weekIndex} scope="week" title={t('Бардык катышуучулар')} onOpenProfile={onOpenProfile} limit={12} columns />
+            {/* The rest of the week is there for whoever wants it: folded, one tap away. */}
+            <section className="ov-more">
+                <button type="button" className="ov-more-b" aria-expanded={more} onClick={() => setMore(m => { try { localStorage.setItem(MORE_KEY, m ? '0' : '1'); } catch { /* not critical */ } return !m; })}>
+                    <span>{more ? t('Кыскача көрүү') : t('Толук жыйынтык')}</span>
+                    <small>{t('ар бир иштин алдыңкысы, эң көп көтөрүлгөндөр, бардык катышуучулар')}</small>
+                    <ChevronDown className="w-4 h-4" style={{ transform: more ? 'rotate(180deg)' : undefined }} />
+                </button>
+                {more && <div className="space-y-16 sm:space-y-20 mt-12">
+                    <WeekPulse data={data} insights={insights} weekIndex={weekIndex} onOpenProfile={onOpenProfile} />
+                    <PeopleTable insights={insights} weekIndex={weekIndex} scope="week" title={t('Бардык катышуучулар')} onOpenProfile={onOpenProfile} limit={12} columns />
+                </div>}
+            </section>
         </div>
     );
 };
