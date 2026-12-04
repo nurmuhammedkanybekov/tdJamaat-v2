@@ -5507,3 +5507,45 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .mc-link small { display: block; margin-top: .1rem; font-size: .8rem; color: var(--text-muted); }
 .mc-link-go { color: var(--gold); }
 .cal-today .mc-link { max-width: 26rem; margin: 1.2rem auto 0; }
+
+/* ── the month challenge, in the language of the week's result ─────────── */
+.mc2 { margin-top: 2.6rem; }
+.mc2-stage { margin-top: 0; }
+.mc2-when { margin-top: .55rem; font-size: .9rem; font-style: italic; color: var(--text-muted); }
+.mc2-lead { margin: 1rem auto 0; max-width: 26rem; font-size: .92rem; color: var(--text-secondary); }
+.mc2-pod { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .6rem; max-width: 34rem; margin: 2rem auto 0; }
+@media (min-width: 640px) { .mc2-pod { gap: 1.6rem; } }
+.mc2-pod > button { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--text-muted); transition: color .25s; }
+.mc2-pod > button b { margin-top: .5rem; font-weight: 400; font-size: 1.3rem; line-height: 1.1; }
+.mc2-pod > button[data-level="gold"] b { font-size: 1.55rem; }
+.mc2-pod > button small { margin-top: .2rem; min-height: 2.2em; font-size: .72rem; line-height: 1.35; font-style: italic; color: var(--text-muted); }
+.mc2-pod > button[data-on] { color: var(--text-primary); }
+.mc2-pod > button[data-on] b { color: var(--text-primary); }
+.mc2-ped { display: flex; align-items: flex-start; justify-content: center; width: 100%; height: 3.1rem; margin-top: .8rem; padding-top: .55rem; border-top: 2px solid var(--m); background: linear-gradient(180deg, color-mix(in oklab, var(--m) 10%, transparent), transparent); font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--m); opacity: .55; transition: opacity .25s, background .25s; }
+.mc2-pod > button[data-level="gold"] .mc2-ped { height: 4rem; }
+.mc2-pod > button[data-on] .mc2-ped { opacity: 1; background: linear-gradient(180deg, color-mix(in oklab, var(--m) 24%, transparent), color-mix(in oklab, var(--m) 3%, transparent)); }
+.lvl-seal { display: block; overflow: visible; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s; opacity: .55; }
+.lvl-seal[data-on] { opacity: 1; }
+.mc2-pod > button[data-on] .lvl-seal { transform: translateY(-4px); filter: drop-shadow(0 0 18px color-mix(in oklab, currentColor 35%, transparent)); }
+.lvl-seal-n { font-family: var(--font-display); font-size: 15px; letter-spacing: .04em; }
+.lvl-seal-arc { transition: stroke-dasharray .9s cubic-bezier(.2,.8,.2,1); }
+.mc2-body { max-width: 46rem; margin: 0 auto; }
+.mc2-sec { display: flex; align-items: center; gap: .9rem; margin-top: 2.6rem; padding-bottom: .55rem; }
+.mc2-sec i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dim), transparent); }
+.mc2-preview { border-top: 1px solid var(--border); }
+.mc2-choose { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1.8rem; }
+.mc2-hero { border-top: 1px solid var(--gold); }
+.mc2-seal { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 230px; height: 186px; margin: -1rem 0 -1rem; }
+.mc2-seal > .lvl-seal { position: relative; z-index: 1; opacity: 1; background: var(--page-plane); border-radius: 50%; }
+.mc2-pct { font-size: .42em; margin-left: .06em; color: var(--text-muted); -webkit-text-fill-color: var(--text-muted); }
+.mc2-change { color: var(--gold); border-bottom: 1px dotted var(--gold-dim); font-style: normal; }
+.mc2-fam .plan-rows { border-top: 1px solid var(--border); }
+.mc2-tick { align-self: center; width: 1.2rem; height: 1.2rem; flex-shrink: 0; margin-left: .7rem; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1px solid var(--gold); color: var(--gold-ink); transition: background .2s, box-shadow .2s; }
+.mc2-tick svg { transform: rotate(-45deg); }
+.mc2-tick[aria-pressed="true"] { background: var(--gold); box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px color-mix(in oklab, var(--gold) 45%, transparent); }
+.mc2-tick:disabled { cursor: default; }
+.mc2-amt { display: inline-flex; flex-shrink: 0; gap: .1rem; margin-left: .2rem; }
+.mc2-amt button { min-width: 1.9rem; height: 1.7rem; padding: 0 .45rem; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid transparent; transition: border-color .15s; }
+.mc2-amt button:hover { border-bottom-color: var(--gold); }
+.mc2-amt button:first-child { color: var(--text-muted); }
+.mc2-changed { font-style: italic; color: var(--gold); }

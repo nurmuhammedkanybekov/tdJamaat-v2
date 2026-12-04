@@ -1,10 +1,15 @@
-// The month challenge on "My plans": Rajab, Sha'ban, Ramadan. Before it is
-// chosen, the three levels side by side and what each one asks; once chosen,
-// the month's deeds as a ruled list, each with its line and one tap for
-// today. What the app already knows (fasts, Qur'an pages, istighfar and
-// salawat) fills in by itself.
+// The month challenge on "My plans": Rajab, Sha'ban, Ramadan, drawn the way
+// the week's result is. Before it is chosen: the three levels on the stage,
+// as the week's top three stand (silver, gold, bronze), and what the one in
+// view asks. Once chosen: the level's seal in the turning medallion with the
+// month's ring around it, one gold number, the meter with today's mark, three
+// figures; then the deeds against their goals, in three families, each with
+// one quiet action. What the app already knows (fasts, Qur'an pages,
+// istighfar and salawat) fills in by itself.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Minus, Plus } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { Medallion } from './Ornament';
+import { HornBand } from './motion';
 import { dateLocale, t } from '../i18n';
 import type { Challenge, ItemKey, Level, Line, MonthSpan } from '../utils/challenges';
 import { ITEMS, LEVELS, LEVEL_NAME, MONTH_NAME, PLANS, WHOLE, addAmount, currentChallenge, expectedPct, linesOf, overall, toggleDay } from '../utils/challenges';
@@ -28,10 +33,34 @@ const same = (a: unknown, b: unknown): boolean => {
     return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 };
 
-const amountText = (l: Line) => {
-    if (l.def.mode === 'daily') return l.def.unit(l.target);
-    if (l.def.key === 'tarawih') return t('бүт ай');
-    return l.def.unit(l.target);
+const ROMAN: Record<Level, string> = { gold: 'I', silver: 'II', bronze: 'III' };
+const METAL: Record<Level, string> = { gold: 'var(--metal-gold)', silver: 'var(--metal-silver)', bronze: 'var(--metal-bronze)' };
+/** The deeds in three families, as the jamaat reads them. */
+const FAMILIES: Array<{ title: () => string; keys: ItemKey[] }> = [
+    { title: () => t('Намаз жана орозо'), keys: ['fast', 'tarawih', 'tahajjud', 'qaza', 'nafl'] },
+    { title: () => t('Окуу'), keys: ['quran', 'cevsen', 'risale', 'pirlanta'] },
+    { title: () => t('Зикир'), keys: ['istighfar', 'salawat', 'yunus'] }
+];
+
+/** A level's seal: an engraved ring in its metal, a diamond inside, its numeral. */
+export const LevelSeal: React.FC<{ level: Level; size?: number; on?: boolean; pct?: number; should?: number }> = ({ level, size = 96, on = true, pct, should }) => {
+    const m = METAL[level];
+    const R = 44, C = 2 * Math.PI * R;
+    const at = (p: number) => { const a = (p / 100) * 2 * Math.PI - Math.PI / 2; return [50 + Math.cos(a) * R, 50 + Math.sin(a) * R]; };
+    return (
+        <svg viewBox="0 0 100 100" width={size} height={size} className="lvl-seal" data-on={on || undefined} aria-hidden="true" style={{ color: m }}>
+            <circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" strokeWidth=".4" strokeDasharray=".6 2.4" opacity=".8" />
+            <circle cx="50" cy="50" r={R} fill="none" stroke="currentColor" strokeWidth={pct === undefined ? .8 : .6} opacity={pct === undefined ? .9 : .28} />
+            {pct !== undefined && (
+                <circle cx="50" cy="50" r={R} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"
+                    strokeDasharray={`${(Math.min(100, pct) / 100) * C} ${C}`} transform="rotate(-90 50 50)" className="lvl-seal-arc" />
+            )}
+            {should !== undefined && should > 0 && (() => { const [x, y] = at(should); return <rect x={x - 2.2} y={y - 2.2} width="4.4" height="4.4" transform={`rotate(45 ${x} ${y})`} fill="var(--page-plane)" stroke="currentColor" strokeWidth=".8" />; })()}
+            <circle cx="50" cy="50" r="33" fill="none" stroke="currentColor" strokeWidth=".4" opacity=".5" />
+            <rect x="36" y="36" width="28" height="28" transform="rotate(45 50 50)" fill={on ? 'currentColor' : 'none'} fillOpacity={on ? .16 : 0} stroke="currentColor" strokeWidth=".9" />
+            <text x="50" y="55.5" textAnchor="middle" className="lvl-seal-n" fill="currentColor">{ROMAN[level]}</text>
+        </svg>
+    );
 };
 
 export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ memberId, now: at }) => {
@@ -83,124 +112,176 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     }, [span, c, cur?.state, save]);
 
     if (!cur || !span || missing) return null;
+    if (!loaded && !c) return null;
     const canChange = cur.state === 'soon' || cur.day <= CHANGE_UNTIL;
     const choose = (level: Level) => {
         const next: Challenge = c ? { ...c, level } : { memberId, month: span.key, level, targets: {}, progress: {}, note: null, chosenAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
         setPicking(null);
         save(next);
     };
+    const when = cur.state === 'soon'
+        ? (cur.daysLeft <= 1 ? t('эртең башталат') : t('{0} күндөн кийин башталат', cur.daysLeft))
+        : t('{0}-күн · {1} күн калды', cur.day, cur.daysLeft);
 
-    const head = (
-        <header className="mc-head">
-            <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Ай чакырыгы')}</span>
-            <h3 className="font-display">{MONTH_NAME[span.month]()} <small className="tabular">{span.year}</small></h3>
-            <p className="mc-when">
-                <span>{dm(span.start)} – {dm(span.end)}</span>
-                <span>{cur.state === 'soon' ? (cur.daysLeft === 0 ? t('эртең башталат') : t('{0} күндөн кийин башталат', cur.daysLeft)) : t('{0}-күн · {1} күн калды', cur.day, cur.daysLeft)}</span>
-            </p>
-        </header>
-    );
-
-    if (!loaded && !c) return <section className="mc">{head}</section>;
-
-    // Choosing: the three levels, and what the one in view asks.
+    /* ── choosing: the three levels on the stage, as the week's top three ── */
     if (!c || picking) {
-        const view = picking ?? c?.level ?? 'silver';
+        const view = picking ?? c?.level ?? 'gold';
+        const order: Level[] = ['silver', 'gold', 'bronze'];
+        // Under each level, two of its numbers: the fasts (or the nights) and the Qur'an.
+        const summary = (l: Level) => {
+            const pick = (k: ItemKey): number | null => { const r = PLANS[span.month].find(x => x[0] === k); return r ? (r[1 + LEVELS.indexOf(l)] as number) : null; };
+            const first: ItemKey = pick('fast') !== null ? 'fast' : 'tahajjud';
+            const f = pick(first), q = pick('quran');
+            return [f !== null && f !== WHOLE ? ITEMS[first].unit(f) : null, q !== null ? ITEMS.quran.unit(q) : null].filter(Boolean).join(' · ');
+        };
         return (
-            <section className="mc">
-                {head}
-                <p className="mc-lead">{t('Айдын деңгээлин өзүңүз тандайсыз. Тизме бирдей, сандары гана башка.')}</p>
-                <div className="mc-levels" role="radiogroup" aria-label={t('Деңгээл')}>
-                    {LEVELS.map(l => (
-                        <button key={l} type="button" role="radio" aria-checked={view === l} data-on={view === l || undefined} data-level={l} onClick={() => setPicking(l)}>
-                            <LevelMark level={l} size={18} on={view === l} />
-                            <b className="font-display">{LEVEL_NAME[l]()}</b>
-                            {c?.level === l && <small>{t('азыркы')}</small>}
-                        </button>
-                    ))}
+            <section className="mc2" aria-label={t('Ай чакырыгы')}>
+                <div className="stage mc2-stage">
+                    <HornBand className="stage-band" />
+                    <div className="stage-inner">
+                        <div className="text-center">
+                            <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Ай чакырыгы')}</div>
+                            <h2 className="font-display stage-title mt-2">{MONTH_NAME[span.month]()}</h2>
+                            <p className="mc2-when">{dm(span.start)} – {dm(span.end)} · {when}</p>
+                            <p className="mc2-lead">{t('Айдын деңгээлин өзүңүз тандайсыз. Тизме бирдей, сандары гана башка.')}</p>
+                        </div>
+                        <div className="mc2-pod" role="radiogroup" aria-label={t('Деңгээл')}>
+                            {order.map(l => (
+                                <button key={l} type="button" role="radio" aria-checked={view === l} data-on={view === l || undefined} data-level={l} onClick={() => setPicking(l)}>
+                                    <LevelSeal level={l} size={l === 'gold' ? 104 : 86} on={view === l} />
+                                    <b className="font-display">{LEVEL_NAME[l]()}</b>
+                                    <small>{summary(l)}</small>
+                                    <span className="mc2-ped" style={{ ['--m' as string]: METAL[l] }}>{c?.level === l ? t('азыркы') : ''}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                    <HornBand className="stage-band" />
                 </div>
-                <ol className="mc-preview" data-level={view}>
-                    {PLANS[span.month].map(([key, ...vals]) => {
-                        const n = vals[LEVELS.indexOf(view)];
-                        return <li key={key}><span>{ITEMS[key].name()}</span><i aria-hidden="true" /><b className="tabular">{n === WHOLE ? t('бүт ай') : ITEMS[key].unit(n)}</b></li>;
-                    })}
-                </ol>
-                <div className="mc-choose">
-                    <button type="button" className="btn btn-primary" onClick={() => choose(view)}>{c ? t('{0} деңгээлине өтүү', LEVEL_NAME[view]()) : t('{0} деңгээлин тандоо', LEVEL_NAME[view]())}</button>
-                    {c && <button type="button" className="btn btn-ghost" onClick={() => setPicking(null)}>{t('Жок')}</button>}
+                <div className="mc2-body">
+                    <div className="mc2-sec"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0} деңгээли', LEVEL_NAME[view]())}</span><i aria-hidden="true" /></div>
+                    <ul className="plan-rows mc2-preview">
+                        {PLANS[span.month].map(([key, ...vals]) => {
+                            const n = vals[LEVELS.indexOf(view)];
+                            return (
+                                <li key={key}><div className="flex items-baseline gap-2 min-w-0">
+                                    <span className="font-display text-[1.12rem] truncate" style={{ color: 'var(--text-primary)' }}>{ITEMS[key].name()}</span>
+                                    <span className="leader" />
+                                    <span className="tabular text-[1.05rem] flex-shrink-0" style={{ color: METAL[view] }}>{n === WHOLE ? t('бүт ай') : ITEMS[key].unit(n)}</span>
+                                </div></li>
+                            );
+                        })}
+                    </ul>
+                    <div className="mc2-choose">
+                        <button type="button" className="btn btn-primary" onClick={() => choose(view)}>{c ? t('{0} деңгээлине өтүү', LEVEL_NAME[view]()) : t('{0} деңгээлин тандоо', LEVEL_NAME[view]())}</button>
+                        {c && <button type="button" className="btn btn-ghost" onClick={() => setPicking(null)}>{t('Жок')}</button>}
+                    </div>
+                    {cur.state === 'now' && <p className="mc-foot">{t('Деңгээлди айдын {0}-күнүнө чейин алмаштырса болот.', CHANGE_UNTIL)}</p>}
                 </div>
-                {cur.state === 'now' && <p className="mc-foot">{t('Деңгээлди айдын {0}-күнүнө чейин алмаштырса болот.', CHANGE_UNTIL)}</p>}
             </section>
         );
     }
 
-    const lines = linesOf(c, span, cur.state === 'now' ? cur.day : 0);
-    const total = overall(lines);
-    const should = cur.state === 'now' ? expectedPct(cur.day, span.days) : 0;
+    /* ── the month: a hero like the week's, then the deeds against their goals ── */
     const live = cur.state === 'now';
+    const lines = linesOf(c, span, live ? cur.day : 0);
+    const total = overall(lines);
+    const should = live ? expectedPct(cur.day, span.days) : 0;
+    const full = lines.filter(l => l.pct >= 100).length;
+    const todayDone = lines.filter(l => l.today).length;
+    const todayAll = lines.filter(l => l.def.mode === 'day' || l.def.mode === 'daily').length;
     const tap = (l: Line, dir = 1) => {
         if (!live) return;
-        const key = l.def.key;
-        if (l.def.mode === 'day' || l.def.mode === 'daily') save({ ...c, progress: toggleDay(c.progress, key, cur.day) });
-        else save({ ...c, progress: addAmount(c.progress, key, dir * l.def.step) });
+        if (l.def.mode === 'day' || l.def.mode === 'daily') save({ ...c, progress: toggleDay(c.progress, l.def.key, cur.day) });
+        else save({ ...c, progress: addAmount(c.progress, l.def.key, dir * l.def.step) });
     };
     return (
-        <section className="mc">
-            {head}
-            <div className="mc-sum">
-                <LevelMark level={c.level} size={16} />
-                <span className="mc-lvl font-display">{LEVEL_NAME[c.level]()}</span>
-                {canChange && <button type="button" className="mc-change" onClick={() => setPicking(c.level)}>{t('алмаштыруу')}</button>}
-                <b className="mc-pct font-display tabular">{total}<small>%</small></b>
-            </div>
-            {live && (
-                <div className="mc-line" aria-label={t('Айдын {0}% аткарылды', total)}>
-                    <i style={{ width: `${total}%` }} />
-                    <u style={{ left: `${should}%` }} title={t('Бүгүнкү күнгө чейин: {0}%', should)} />
+        <section className="mc2" aria-label={t('Ай чакырыгы')}>
+            <div className="mine-hero mc2-hero">
+                <div className="flex flex-col items-center text-center">
+                    <span className="mc2-seal">
+                        <span className="mine-face-medallion" aria-hidden="true"><Medallion size={230} className="spin-slow" /></span>
+                        <LevelSeal level={c.level} size={118} pct={live ? total : undefined} should={live ? should : undefined} />
+                    </span>
+                    <div className="eyebrow mt-1" style={{ color: 'var(--gold)' }}>{t('Ай чакырыгы')}</div>
+                    <h2 className="font-display text-[2.3rem] sm:text-[2.7rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{MONTH_NAME[span.month]()}</h2>
+                    <div className="eyebrow mt-1">{LEVEL_NAME[c.level]()} · {dm(span.start)} – {dm(span.end)}</div>
+                    <p className="text-[0.85rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{when}{canChange && <> · <button type="button" className="mc2-change" onClick={() => setPicking(c.level)}>{t('деңгээлди алмаштыруу')}</button></>}</p>
                 </div>
-            )}
-            {live && <p className="mc-pace">{total >= should ? t('Мөөнөттөн алдыдасыз') : t('Бүгүнкү күнгө чейин {0}% болушу керек эле', should)}</p>}
-            {c.note && <p className="mc-note">{c.note}</p>}
-            <ul className="mc-list">
-                {lines.map(l => {
-                    const k = l.def.key;
-                    const dayish = l.def.mode === 'day' || l.def.mode === 'daily';
-                    const goal = l.def.mode === 'daily' ? span.days : l.target;
-                    const auto = !!l.def.auto && (l.def.mode !== 'amount');
-                    const autoToday = auto && live && (c.progress.auto?.d?.[k] ?? []).includes(cur.day);
-                    return (
-                        <li key={k} data-full={l.pct >= 100 || undefined}>
-                            <div className="mc-row">
-                                <span className="mc-name">
-                                    <b className="font-display">{l.def.name()}</b>
-                                    <small>{amountText(l)}{l.changed && <em> · {t('капитан өзгөрткөн')}</em>}</small>
-                                </span>
-                                <span className="mc-count tabular">{k === 'quran' ? l.done.toFixed(1).replace(/\.0$/, '') : l.done}<small> / {goal}{l.def.mode === 'daily' ? ` ${t('күн')}` : ''}</small></span>
-                                {live && (dayish ? (
-                                    <button type="button" className="mc-tick" aria-pressed={l.today} disabled={autoToday}
-                                        title={autoToday ? t('Эсептегичтен өзү белгиленди') : l.today ? t('Бүгүнкүнү алып салуу') : t('Бүгүн аткардым')}
-                                        aria-label={`${l.def.name()}: ${t('бүгүн')}`} onClick={() => tap(l)}>{l.today && <Check className="w-3.5 h-3.5" strokeWidth={3} />}</button>
-                                ) : (
-                                    <span className="mc-step">
-                                        <button type="button" aria-label={t('Азайтуу')} onClick={() => tap(l, -1)}><Minus className="w-3.5 h-3.5" /></button>
-                                        <button type="button" aria-label={t('Кошуу')} onClick={() => tap(l, 1)}><Plus className="w-3.5 h-3.5" />{k === 'quran' ? t('пара') : l.def.step > 1 ? l.def.step : ''}</button>
-                                    </span>
-                                ))}
-                            </div>
-                            <span className="mc-bar" aria-hidden="true"><i style={{ width: `${l.pct}%` }} /></span>
-                        </li>
-                    );
-                })}
-            </ul>
-            <p className="mc-foot">
-                {live ? t('Орозо, Куран барактары, истигфар жана салават колдонмодон өзү эсептелет. Калганын ушул жерден белгилеңиз.') : t('Ай башталганда ушул жерден белгилей баштайсыз.')}
-            </p>
+                {live ? (
+                    <div className="text-center mt-6 mine-rise">
+                        <div className="font-display tabular leading-none text-[4.8rem] sm:text-[5.6rem] gold-sheen">{total}<span className="mc2-pct">%</span></div>
+                        <div className="mine-meter mt-5" role="img" aria-label={t('Айдын {0}% аткарылды', total)}>
+                            <span className="mine-meter-fill" style={{ width: `${total}%` }} />
+                            <span className="mine-meter-plan" style={{ left: `${should}%` }}><span>{t('бүгүн {0}%', should)}</span></span>
+                        </div>
+                        <div className="text-[0.9rem] mt-7" style={{ color: total >= should ? 'var(--gold)' : 'var(--text-secondary)' }}>{total >= should ? t('Мөөнөттөн алдыдасыз') : t('Бүгүнкү күнгө чейин {0}% болушу керек эле', should)}</div>
+                    </div>
+                ) : (
+                    <p className="text-center mt-6 text-[0.95rem]" style={{ color: 'var(--text-secondary)' }}>{t('Ай башталганда ушул жерден белгилей баштайсыз.')}</p>
+                )}
+                {live && (
+                    <dl className="mine-facts mt-7">
+                        <div><dt className="eyebrow">{t('Ай')}</dt><dd className="font-display tabular">{cur.day}<small> / {span.days}</small></dd></div>
+                        <div><dt className="eyebrow">{t('Толук')}</dt><dd className="font-display tabular">{full}<small> / {lines.length}</small></dd></div>
+                        <div><dt className="eyebrow">{t('Бүгүн')}</dt><dd className="font-display tabular" style={{ color: todayDone ? 'var(--gold)' : undefined }}>{todayDone}<small> / {todayAll}</small></dd></div>
+                    </dl>
+                )}
+            </div>
+
+            {c.note && <p className="mc-note mt-10">{c.note}</p>}
+
+            {FAMILIES.map(fam => {
+                const rows = lines.filter(l => fam.keys.includes(l.def.key));
+                if (!rows.length) return null;
+                return (
+                    <div key={fam.keys[0]} className="mc2-fam">
+                        <div className="mc2-sec"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{fam.title()}</span><i aria-hidden="true" /></div>
+                        <ul className="plan-rows">
+                            {rows.map(l => {
+                                const k = l.def.key;
+                                const dayish = l.def.mode === 'day' || l.def.mode === 'daily';
+                                const goal = l.def.mode === 'daily' ? span.days : l.target;
+                                const met = l.pct >= 100;
+                                const autoToday = live && !!l.def.auto && dayish && (c.progress.auto?.d?.[k] ?? []).includes(cur.day);
+                                const done = k === 'quran' ? l.done.toFixed(1).replace(/\.0$/, '') : l.done;
+                                return (
+                                    <li key={k} className={met ? 'is-met' : ''}>
+                                        <div className="flex items-baseline gap-2 min-w-0">
+                                            <span className="font-display text-[1.12rem] truncate" style={{ color: 'var(--text-primary)' }}>{l.def.name()}</span>
+                                            <span className="text-[0.66rem] tracking-[0.12em] flex-shrink-0 uppercase" style={{ color: 'var(--text-muted)' }}>{l.def.mode === 'daily' ? l.def.unit(l.target) : k === 'tarawih' ? t('бүт ай') : ''}</span>
+                                            <span className="leader" />
+                                            <span className="tabular text-[1.1rem] flex-shrink-0" style={{ color: met ? 'var(--gold)' : 'var(--text-primary)' }}>{done}<span className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}> / {goal}{l.def.mode === 'daily' ? ` ${t('күн')}` : ''}</span></span>
+                                            {live && dayish && (
+                                                <button type="button" className="mc2-tick" aria-pressed={l.today} disabled={autoToday}
+                                                    title={autoToday ? t('Эсептегичтен өзү белгиленди') : l.today ? t('Бүгүнкүнү алып салуу') : t('Бүгүн аткардым')}
+                                                    aria-label={`${l.def.name()}: ${t('бүгүн')}`} onClick={() => tap(l)}>{l.today && <Check className="w-3 h-3" strokeWidth={3} />}</button>
+                                            )}
+                                        </div>
+                                        <div className="flex items-center gap-3 mt-2">
+                                            <span className="plan-track"><span style={{ width: `${l.pct}%` }} /></span>
+                                            <span className="text-[0.76rem] tabular flex-shrink-0 text-right" style={{ color: met ? 'var(--gold)' : 'var(--text-secondary)' }}>
+                                                {met ? t('аткарылды') : `${Math.round(l.pct)}%`}{l.changed && <em className="mc2-changed"> · {t('капитан өзгөрткөн')}</em>}
+                                            </span>
+                                            {live && !dayish && (
+                                                <span className="mc2-amt">
+                                                    <button type="button" onClick={() => tap(l, -1)} aria-label={t('Азайтуу')}>−</button>
+                                                    <button type="button" onClick={() => tap(l, 1)}>+{k === 'quran' ? ` ${t('пара')}` : l.def.step > 1 ? ` ${l.def.step}` : ''}</button>
+                                                </span>
+                                            )}
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                );
+            })}
+            {live && <p className="mc-foot mt-6">{t('Орозо, Куран барактары, истигфар жана салават колдонмодон өзү эсептелет. Калганын ушул жерден белгилеңиз.')}</p>}
             {err && <p className="mc-foot" style={{ color: 'var(--danger)' }}>{err}</p>}
         </section>
     );
 };
-
-export type { MonthSpan };
 
 /* ── the captain's view: the house's challenges ────────────────────────── */
 
