@@ -5573,7 +5573,7 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
    line-only capsule so it no longer outweighs the two settings. ── */
 .bar-tools > i { height: 16px; }
 .bar-tools .lang-gem { display: none; }
-.bar-tools .lang-code-now { font-family: var(--font-display); font-size: .98rem; font-weight: 400; letter-spacing: .1em; margin-right: -.1em; line-height: 1; padding-top: 0;
+.bar-tools .lang-code-now { font-family: var(--font-display); font-size: .8rem; font-weight: 400; letter-spacing: .14em; margin-right: -.14em; line-height: 1; padding-top: 0;
     /* Capitals sit high in their line box: centre the cap height itself. */
     text-box: trim-both cap alphabetic; }
 @supports not (text-box: trim-both cap alphabetic) { .bar-tools .lang-code-now { transform: translateY(.1em); } }
@@ -5599,17 +5599,18 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .bar-act { display: inline-flex; align-items: center; gap: .5rem; height: 2.75rem; padding: 0 1.05rem; margin-left: .35rem; border: 1px solid color-mix(in oklab, var(--gold-dim) 70%, var(--border-strong)); border-radius: 999px; color: var(--gold); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; transition: border-color .2s, background .2s; }
 .bar-act:hover, .bar-act:focus-visible { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 8%, transparent); }
 
-/* ── The language list (2026-12): a flat leaf under a gold hairline, no
-   diamonds — each language's code in the display face, its own name, and
-   a fine tick on the one in use. ── */
-.lang-menu { min-width: 13.5rem; padding: 0; border: 1px solid var(--border); border-top: 1px solid var(--gold-dim); box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .35); }
+/* ── The language list (2026-12, Nurissimo): no box, no marks — a narrow
+   leaf of the page between two gold hairlines, the three names in the
+   display face, the one in use in gold, underlined like a tab. ── */
+.lang-menu { min-width: 0; width: max-content; right: 50%; transform: translateX(50%); padding: .4rem 1.4rem; background: var(--page-plane); border: 0; border-block: 1px solid var(--gold-dim); box-shadow: 0 22px 36px -26px rgba(0, 0, 0, .4); align-items: center; }
 .lang-menu::before { display: none; }
-.lang-menu > button { gap: 0; padding: .78rem 1.1rem .78rem 0; border-top: 1px solid var(--border); }
-.lang-menu > button:first-of-type { border-top: 0; }
-.lang-menu .lang-code { width: 3.4rem; flex-shrink: 0; text-align: center; font-size: .95rem; letter-spacing: .1em; color: var(--text-muted); transition: color .15s; }
-.lang-menu .lang-name b { font-size: 1.15rem; }
-.lang-tick { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--gold); }
-.lang-menu > button[data-on] .lang-code, .lang-menu > button:hover .lang-code { color: var(--gold); }
-.lang-menu > button[data-on] { background: color-mix(in oklab, var(--gold) 5%, transparent); }
+.lang-menu > button { display: block; padding: .4rem .2rem; border: 0; background: none; text-align: center; }
+.lang-menu > button:hover { background: none; }
+.lang-menu .lang-name { display: inline-block; font-weight: 400; font-size: 1.05rem; line-height: 1.2; padding-bottom: .2rem; color: var(--text-secondary); border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
+.lang-menu > button:hover .lang-name { color: var(--gold); }
+.lang-menu > button[data-on] .lang-name { color: var(--gold); border-bottom-color: var(--gold); }
 /* "Кирүү" drawn like the other gold capsule in the bar. */
 .signin-pill { border-color: color-mix(in oklab, var(--gold-dim) 70%, var(--border-strong)); font-size: .7rem; }
+.lang-menu { animation: lang-in .22s ease-out both; }
+@keyframes lang-in { from { opacity: 0; transform: translate(50%, -4px); } to { opacity: 1; transform: translate(50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .lang-menu { animation: none; } }
