@@ -5571,9 +5571,9 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 /* ── Top bar (2026-12, D1): language | theme | menu, split by one fine
    gold line with even space on both sides; no diamond, and the menu a
    line-only capsule so it no longer outweighs the two settings. ── */
-.bar-tools > i { height: 16px; }
+.bar-tools > i { height: 18px; }
 .bar-tools .lang-gem { display: none; }
-.bar-tools .lang-code-now { font-family: var(--font-display); font-size: .8rem; font-weight: 400; letter-spacing: .14em; margin-right: -.14em; line-height: 1; padding-top: 0;
+.bar-tools .lang-code-now { font-family: var(--font-serif); font-size: .72rem; font-weight: 500; letter-spacing: .18em; margin-right: -.18em; line-height: 1; padding-top: 0;
     /* Capitals sit high in their line box: centre the cap height itself. */
     text-box: trim-both cap alphabetic; }
 @supports not (text-box: trim-both cap alphabetic) { .bar-tools .lang-code-now { transform: translateY(.1em); } }
@@ -5606,7 +5606,7 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .lang-menu::before { display: none; }
 .lang-menu > button { display: block; padding: .4rem .2rem; border: 0; background: none; text-align: center; }
 .lang-menu > button:hover { background: none; }
-.lang-menu .lang-name { display: inline-block; font-weight: 400; font-size: 1.05rem; line-height: 1.2; padding-bottom: .2rem; color: var(--text-secondary); border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
+.lang-menu .lang-name { display: inline-block; font-family: var(--font-serif); font-weight: 400; font-size: 1rem; letter-spacing: .01em; line-height: 1.2; padding-bottom: .2rem; color: var(--text-secondary); border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
 .lang-menu > button:hover .lang-name { color: var(--gold); }
 .lang-menu > button[data-on] .lang-name { color: var(--gold); border-bottom-color: var(--gold); }
 /* "Кирүү" drawn like the other gold capsule in the bar. */
@@ -5614,3 +5614,12 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .lang-menu { animation: lang-in .22s ease-out both; }
 @keyframes lang-in { from { opacity: 0; transform: translate(50%, -4px); } to { opacity: 1; transform: translate(50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .lang-menu { animation: none; } }
+
+/* Every piece of the bar is 40px tall: the code, the theme, the menu. */
+.menu-pill, .bar-act, .signin-pill { height: 2.5rem; }
+.menu-pill { padding: 0 .35rem 0 .8rem; gap: .55rem; }
+/* The menu's lines drawn with the theme icon's stroke and width, and the
+   seal inside the capsule without its outer halo. */
+.menu-lines { width: 16px; gap: 4px; }
+.menu-lines i { height: 1px; }
+.menu-pill .chat-admin-seal { box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 60%, transparent); }
