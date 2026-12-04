@@ -5627,3 +5627,32 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .menu-lines { width: 16px; gap: 4px; }
 .menu-lines i { height: 1px; }
 .menu-pill .chat-admin-seal { box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 60%, transparent); }
+
+/* ══ Fewer diamonds (2026-12) ══════════════════════════════════════════
+   The diamond stays for the house's own marks (the seal, the dial, the
+   level seals). Everywhere it was only a bullet or a day's mark it becomes
+   what it is: a round mark for a day or a step, a short gold line for the
+   tab in use, a small dot between words. */
+
+/* Days and steps: round marks */
+.vol-ic::before, .tw-day > i, .daycal2-day > i, .daycal2-legend i, .wk7-days i, .cal-ram > button > i, .oz2-ahead button i,
+.t-tick > i, .t-five-d > i, .dp2-gem, .fs-path i { transform: none; border-radius: 50%; }
+.daycal2-day > i { inset: .2rem; }
+.t-tick > i > svg, .t-five-d > i > svg, .oz2-ahead button i > svg, .fs-path i > * { transform: none; }
+.t-tick:active > i { transform: scale(.88); }
+.fs-path button[data-on] i { transform: scale(1.25); }
+
+/* The tab in use: a short gold line under it, not a diamond */
+.fam-tabs > button[data-on]::after, .cal-kinds > button[data-on]::after { transform: none; width: 1.6rem; height: 1px; margin-left: -.8rem; box-shadow: none; border-radius: 0; }
+.fam-tabs > button[data-on]::after { bottom: -1px; }
+/* Between words: a small round dot */
+.cal-kinds > button + button::before, .almanac button + button::before { transform: none; border-radius: 50%; width: 3px; height: 3px; }
+
+/* ══ Section headings (2026-12) ═══════════════════════════════════════
+   An everyday page's sections are named in the display face, in sentence
+   case, over one plain hairline: no bullet, no diamond at the end, no
+   spaced capitals. */
+.app-sec-h::before, .app-sec-h > .eyebrow::before { display: none; }
+.app-sec-h::after { right: 0; }
+.app-sec-h > .eyebrow { font-family: var(--font-display); font-size: 1.28rem; line-height: 1.2; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--text-primary) !important; }
+.vol-ic::before { inset: 8%; }

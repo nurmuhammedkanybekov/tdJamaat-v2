@@ -106,7 +106,7 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
     const unconfirmed = unconfirmedFasts(store, today);
 
     return (
-        <AppFrame page="calendar" title={t('Календарь')} kicker={t('Хижрий жыл, орозо жана пландар')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="calendar" title={t('Календарь')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[68rem] mx-auto pt-6">
                 {/* Today */}
                 <header className="cal-today">

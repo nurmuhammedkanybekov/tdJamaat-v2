@@ -35,7 +35,7 @@ export const JamaatPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> =
     }, [source]);
 
     return (
-        <AppFrame page="jamaat" title={t('Жамаат')} kicker={t('Бирге')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="jamaat" title={t('Жамаат')} theme={theme} onToggleTheme={onToggleTheme}>
             {!staff && !member ? (
                 ctx.member?.status === 'checking' ? <Waiting /> : <JoinJamaat what="jamaat" />
             ) : member && mine === null ? (

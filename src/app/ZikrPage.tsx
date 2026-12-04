@@ -473,7 +473,7 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
     }
 
     return (
-        <AppFrame page="zikr" title={t('Зикир')} kicker={t('Аллахты эскерүү')} sub={streak(store) > 1 ? t('Катары менен {0} күн', streak(store)) : t('Бүгүн: {0}', todayTotal(store))} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="zikr" title={t('Зикир')} sub={streak(store) > 1 ? t('Катары менен {0} күн', streak(store)) : t('Бүгүн: {0}', todayTotal(store))} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:items-start max-w-[64rem] mx-auto">
                 <div>
                     <ZikrToday store={store} every={every} />
