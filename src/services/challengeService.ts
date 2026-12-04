@@ -66,3 +66,10 @@ export const adjustChallenge = async (memberId: string, month: string, targets: 
 };
 
 export type { Progress };
+
+/** All my months, newest first (the ones gone are the history). */
+export const fetchMyChallenges = async (memberId: string): Promise<Challenge[]> => {
+    const { data, error } = await supabase.from('month_challenges').select('*').eq('member_id', memberId).order('month', { ascending: false }).limit(60);
+    if (error) { if (isMissingSchema(error)) throw new ChallengesMissing(); return []; }
+    return ((data ?? []) as Row[]).map(toChallenge);
+};
