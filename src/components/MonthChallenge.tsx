@@ -42,6 +42,12 @@ const FAMILIES: Array<{ title: () => string; keys: ItemKey[] }> = [
     { title: () => t('Зикир'), keys: ['istighfar', 'salawat', 'yunus'] }
 ];
 
+/** A deed's unit without its number: "5 күн" → "күн", "күнүнө 33" → "күнүнө". */
+const unitWord = (key: ItemKey, n: number): string => {
+    const s = ITEMS[key].unit(n), k = String(n), i = s.indexOf(k);
+    return i < 0 ? s : `${s.slice(0, i)}${s.slice(i + k.length)}`.trim();
+};
+
 /** A level's seal: an engraved ring in its metal, a diamond inside, its numeral. */
 export const LevelSeal: React.FC<{ level: Level; size?: number; on?: boolean; pct?: number; should?: number }> = ({ level, size = 96, on = true, pct, should }) => {
     const m = METAL[level];
@@ -243,19 +249,34 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                     <HornBand className="stage-band" />
                 </div>
                 <div className="mc2-body">
-                    <div className="mc2-sec"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0} деңгээли', LEVEL_NAME[view]())}</span><i aria-hidden="true" /></div>
-                    <ul className="plan-rows mc2-preview">
-                        {PLANS[span.month].map(([key, ...vals]) => {
-                            const n = vals[LEVELS.indexOf(view)];
+                    {/* The level's numbers, large in its metal, in the three families;
+                        another seal above changes them in place. */}
+                    <div className="mc2-lv" data-level={view}>
+                        {FAMILIES.map(fam => {
+                            const rows = PLANS[span.month].filter(r => fam.keys.includes(r[0]));
+                            if (!rows.length) return null;
                             return (
-                                <li key={key}><div className="flex items-baseline gap-2 min-w-0">
-                                    <span className="font-display text-[1.12rem] truncate" style={{ color: 'var(--text-primary)' }}>{ITEMS[key].name()}</span>
-                                    <span className="leader" />
-                                    <span className="tabular text-[1.05rem] flex-shrink-0" style={{ color: METAL[view] }}>{n === WHOLE ? t('бүт ай') : ITEMS[key].unit(n)}</span>
-                                </div></li>
+                                <section key={fam.keys[0]} className="mc2-lv-fam">
+                                    <h3 className="font-display">{fam.title()}</h3>
+                                    <ol>
+                                        {rows.map(([key, ...vals]) => {
+                                            const raw = vals[LEVELS.indexOf(view)] as number;
+                                            const n = raw === WHOLE ? span.days : raw;
+                                            return (
+                                                <li key={key}>
+                                                    <span key={view} className="mc2-lv-n font-display tabular" style={{ color: METAL[view] }}>{n}</span>
+                                                    <span className="mc2-lv-who">
+                                                        <b className="font-display">{ITEMS[key].name()}</b>
+                                                        <small>{raw === WHOLE ? `${unitWord(key, n)} · ${t('бүт ай')}` : unitWord(key, n)}</small>
+                                                    </span>
+                                                </li>
+                                            );
+                                        })}
+                                    </ol>
+                                </section>
                             );
                         })}
-                    </ul>
+                    </div>
                     <div className="mc2-choose">
                         <button type="button" className="btn btn-primary" onClick={() => choose(view)}>{c ? t('{0} деңгээлине өтүү', LEVEL_NAME[view]()) : t('{0} деңгээлин тандоо', LEVEL_NAME[view]())}</button>
                         {c && <button type="button" className="btn btn-ghost" onClick={() => setPicking(null)}>{t('Жок')}</button>}

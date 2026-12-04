@@ -2368,7 +2368,6 @@ export const EN: Record<string, string> = {
     "Деңгээлиңизди тандаңыз": "Choose your level",
     "{0} күндөн кийин башталат · деңгээлиңизди тандаңыз": "begins in {0} days · choose your level",
     "Намаз жана орозо": "Prayer and fasting",
-    "{0} деңгээли": "{0} level",
     "деңгээлди алмаштыруу": "change the level",
     "бүгүн {0}%": "today {0}%",
     "Толук": "Full",
@@ -2390,4 +2389,9 @@ export const EN: Record<string, string> = {
     "бүгүн {0} / {1}": "today {0} / {1}",
     "хатм": "hatim",
     "Үйдүн орточосу": "House average",
+    "Ашкана": "Kitchen",
+    "Ажаткана жана ванна": "Toilet and bathroom",
+    "Бөлмөлөр": "Rooms",
+    "Коридор жана кире бериш": "Hallway and entrance",
+    "Жалпы тартип": "General order",
 };

@@ -5569,3 +5569,31 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .mc2-prev { margin-top: .9rem; font-size: .82rem; color: var(--gold); }
 .mcd-facts { margin: .2rem 0 .4rem; border-top: 0; border-bottom: 1px solid var(--border); }
 .mcd-facts dd { font-size: 1.45rem; }
+
+/* ── Top bar (2026-12, D1): language | theme | menu, split by one fine
+   gold line with even space on both sides; no diamond, and the menu a
+   line-only capsule so it no longer outweighs the two settings. ── */
+.bar-tools > i { height: 16px; }
+.bar-tools .lang-gem { display: none; }
+.bar-tools .lang-code-now { font-size: .7rem; font-weight: 500; letter-spacing: .2em; margin-right: -.2em; }
+.bar-tools + .menu-pill { margin-left: .7rem; }
+.menu-pill { background: transparent; border-color: color-mix(in oklab, var(--gold-dim) 40%, var(--border-strong)); }
+
+/* ── A level's plan (2026-12): the numbers lead, large in the level's
+   metal, in the three families side by side on a laptop. ── */
+.mc2-body:has(.mc2-lv) { max-width: 64rem; }
+.mc2-lv { display: grid; gap: 2.2rem; margin-top: 2.4rem; }
+@media (min-width: 900px) { .mc2-lv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6rem; } }
+.mc2-lv-fam h3 { font-size: 1.3rem; line-height: 1.1; color: var(--text-primary); padding-bottom: .6rem; border-bottom: 1px solid var(--gold-dim); }
+.mc2-lv-fam ol { margin: 0; padding: 0; list-style: none; }
+.mc2-lv-fam li { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: baseline; column-gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+.mc2-lv-n { font-size: 2.3rem; line-height: 1; text-align: right; animation: lv-in .45s ease both; }
+@keyframes lv-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mc2-lv-n { animation: none; } }
+.mc2-lv-who { display: flex; flex-direction: column; min-width: 0; }
+.mc2-lv-who b { font-weight: 400; font-size: 1.12rem; line-height: 1.15; color: var(--text-primary); }
+.mc2-lv-who small { margin-top: .2rem; font-size: .85rem; font-style: italic; color: var(--text-muted); }
+/* The page's one action beside them (add results, open results): a gold
+   line capsule of the menu's height, lettered like "My day". */
+.bar-act { display: inline-flex; align-items: center; gap: .5rem; height: 2.75rem; padding: 0 1.05rem; margin-left: .35rem; border: 1px solid color-mix(in oklab, var(--gold-dim) 70%, var(--border-strong)); border-radius: 999px; color: var(--gold); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; transition: border-color .2s, background .2s; }
+.bar-act:hover, .bar-act:focus-visible { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 8%, transparent); }

@@ -108,20 +108,21 @@ export const AppFrame: React.FC<{
                             own initial; otherwise the way in. */}
                         {signedIn ? (
                             <span className="hidden md:inline-flex mr-1">
-                                <button onClick={() => open('results')} className="btn btn-ghost" style={{ minHeight: '2.5rem' }}><Trophy className="w-3.5 h-3.5" />{t('Жыйынтыктар')}</button>
+                                <button onClick={() => open('results')} className="bar-act"><Trophy className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Жыйынтыктар')}</button>
                             </span>
                         ) : !someone && (
                             <button onClick={() => go('#/overview')} className="signin-pill">
                                 <UserRound className="w-4 h-4" strokeWidth={1.5} /><span>{t('Кирүү')}</span>
                             </button>
                         )}
-                        {/* The two settings, as one quiet pair. */}
+                        {/* Language | theme | menu, split by the same fine line. */}
                         <span className="bar-tools">
                             <LangSwitch className={`h-10 w-10 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }} />
                             <i aria-hidden="true" />
                             <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} title={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className={`w-10 h-10 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
                                 <ThemeIcon className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.5} />
                             </button>
+                            <i aria-hidden="true" />
                         </span>
                         {/* The menu: three lines and the person's face. Every page, named plainly. */}
                         <AccountMark onClick={() => setAccount(true)} />
