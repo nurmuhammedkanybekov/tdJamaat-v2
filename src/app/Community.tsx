@@ -59,7 +59,7 @@ export const NewsTeaser: React.FC = () => {
             </div>
             {first.title && <div className="font-display text-[1.6rem] leading-tight mt-2" style={{ color: 'var(--text-primary)' }}>{first.title}</div>}
             <p className="news-clamp text-[1rem] leading-relaxed mt-1.5" style={{ color: 'var(--text-secondary)' }}>{first.body}</p>
-            <span className="inline-block mt-2 text-[0.72rem] tracking-[0.16em] uppercase" style={{ color: 'var(--gold)' }}>{list.length > 1 ? t('Бардык кабарлар · {0}', list.length) : t('Окуу')}</span>
+            <span className="inline-block mt-2 text-[0.72rem] tracking-[0.16em] uppercase" style={{ color: 'var(--gold)' }}>{list.length > 1 ? t('Бардык кабарлар · {0}', list.length) : t('Толук окуу')}</span>
         </button>
     );
 };

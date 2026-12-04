@@ -940,7 +940,7 @@ export const EN: Record<string, string> = {
     "Бекитилген": "Pinned",
     "{0} жаңы": "{0} new",
     "Бардык кабарлар · {0}": "All announcements · {0}",
-    "Окуу": "Read",
+    "Окуу": "Reading",
     "Жамаатка кабар жазуу": "Write to the jamaat",
     "Аталышы (милдеттүү эмес)": "Title (optional)",
     "Кабар…": "Announcement…",
@@ -2394,4 +2394,5 @@ export const EN: Record<string, string> = {
     "Бөлмөлөр": "Rooms",
     "Коридор жана кире бериш": "Hallway and entrance",
     "Жалпы тартип": "General order",
+    "Толук окуу": "Read in full",
 };
