@@ -1,7 +1,7 @@
 // The language: Кыргызча, Русский, English. The current one as two letters
-// in the display face; a tap opens the three, each by its own name.
+// in the display face; a tap opens a small leaf with the three names, each
+// in its own language, the one in use underlined in gold like a tab.
 import React, { useEffect, useRef, useState } from 'react';
-import { Check } from 'lucide-react';
 import { LANGS, getLang, setLang } from '../i18n';
 
 const CODE: Record<string, string> = { ky: 'KY', ru: 'RU', en: 'EN' };
@@ -22,12 +22,10 @@ export const LangSwitch: React.FC<{ className?: string; style?: React.CSSPropert
         <span ref={box} className="lang-switch">
             <button type="button" onClick={() => setOpen(v => !v)} aria-haspopup="menu" aria-expanded={open} aria-label={now.name} title={now.name} className={`lang-btn ${className}`} style={style}><span className="lang-gem" aria-hidden="true" /><span className="lang-code-now">{CODE[now.id] ?? now.short}</span></button>
             {open && (
-                <span className="lang-menu pop-in" role="menu">
+                <span className="lang-menu" role="menu">
                     {LANGS.map(l => (
                         <button key={l.id} type="button" role="menuitemradio" aria-checked={l.id === now.id} lang={l.id} data-on={l.id === now.id || undefined} onClick={() => { setOpen(false); setLang(l.id); }}>
-                            <span className="lang-code font-display" aria-hidden="true">{CODE[l.id]}</span>
-                            <span className="lang-name"><b className="font-display">{l.name}</b></span>
-                            {l.id === now.id && <Check className="lang-tick" strokeWidth={1.5} aria-hidden="true" />}
+                            <b className="lang-name font-display">{l.name}</b>
                         </button>
                     ))}
                 </span>
