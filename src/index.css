@@ -1706,8 +1706,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .lang-head { display: block; padding: 0 1.2rem .7rem; text-align: center; font-size: .58rem; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
 .lang-menu > button { display: flex; align-items: center; gap: .9rem; padding: .7rem 1.2rem; text-align: left; border-top: 1px solid var(--border); transition: background .15s; font-weight: 400; }
 .lang-menu > button:hover { background: color-mix(in oklab, var(--gold) 6%, transparent); }
-.lang-mark { flex-shrink: 0; width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--gold-dim); transition: background .2s, border-color .2s; }
-.lang-menu > button[data-on] .lang-mark { background: var(--gold); border-color: var(--gold); }
 .lang-name { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
 .lang-name b { font-weight: 400; font-size: 1.2rem; color: var(--text-primary); }
 .lang-name small { margin-top: .15rem; font-size: .74rem; font-style: italic; color: var(--text-muted); }
@@ -5600,3 +5598,18 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
    line capsule of the menu's height, lettered like "My day". */
 .bar-act { display: inline-flex; align-items: center; gap: .5rem; height: 2.75rem; padding: 0 1.05rem; margin-left: .35rem; border: 1px solid color-mix(in oklab, var(--gold-dim) 70%, var(--border-strong)); border-radius: 999px; color: var(--gold); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; transition: border-color .2s, background .2s; }
 .bar-act:hover, .bar-act:focus-visible { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 8%, transparent); }
+
+/* ── The language list (2026-12): a flat leaf under a gold hairline, no
+   diamonds — each language's code in the display face, its own name, and
+   a fine tick on the one in use. ── */
+.lang-menu { min-width: 13.5rem; padding: 0; border: 1px solid var(--border); border-top: 1px solid var(--gold-dim); box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .35); }
+.lang-menu::before { display: none; }
+.lang-menu > button { gap: 0; padding: .78rem 1.1rem .78rem 0; border-top: 1px solid var(--border); }
+.lang-menu > button:first-of-type { border-top: 0; }
+.lang-menu .lang-code { width: 3.4rem; flex-shrink: 0; text-align: center; font-size: .95rem; letter-spacing: .1em; color: var(--text-muted); transition: color .15s; }
+.lang-menu .lang-name b { font-size: 1.15rem; }
+.lang-tick { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--gold); }
+.lang-menu > button[data-on] .lang-code, .lang-menu > button:hover .lang-code { color: var(--gold); }
+.lang-menu > button[data-on] { background: color-mix(in oklab, var(--gold) 5%, transparent); }
+/* "Кирүү" drawn like the other gold capsule in the bar. */
+.signin-pill { border-color: color-mix(in oklab, var(--gold-dim) 70%, var(--border-strong)); font-size: .7rem; }

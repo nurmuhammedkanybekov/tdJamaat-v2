@@ -1,6 +1,7 @@
 // The language: Кыргызча, Русский, English. The current one as two letters
-// set in a small engraved diamond; a tap opens the three, by name.
+// in the display face; a tap opens the three, each by its own name.
 import React, { useEffect, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 import { LANGS, getLang, setLang } from '../i18n';
 
 const CODE: Record<string, string> = { ky: 'KY', ru: 'RU', en: 'EN' };
@@ -24,9 +25,9 @@ export const LangSwitch: React.FC<{ className?: string; style?: React.CSSPropert
                 <span className="lang-menu pop-in" role="menu">
                     {LANGS.map(l => (
                         <button key={l.id} type="button" role="menuitemradio" aria-checked={l.id === now.id} lang={l.id} data-on={l.id === now.id || undefined} onClick={() => { setOpen(false); setLang(l.id); }}>
-                            <i className="lang-mark" aria-hidden="true" />
+                            <span className="lang-code font-display" aria-hidden="true">{CODE[l.id]}</span>
                             <span className="lang-name"><b className="font-display">{l.name}</b></span>
-                            <span className="lang-code tabular">{CODE[l.id]}</span>
+                            {l.id === now.id && <Check className="lang-tick" strokeWidth={1.5} aria-hidden="true" />}
                         </button>
                     ))}
                 </span>
