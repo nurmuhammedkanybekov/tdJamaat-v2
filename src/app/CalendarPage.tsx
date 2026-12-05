@@ -224,7 +224,7 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
                     {holyList.length > 0 && <p className="cal-sum-holy">{holyList.map((x, i) => <button key={i} type="button" onClick={() => onPick(x.d)}><b className="tabular">{x.d.getDate()}</b>{x.name}</button>)}</p>}
                 </>);
             })()}
-            <div className="cal-grid mt-4" role="grid">
+            <div className="cal-grid mt-4">
                 {WEEK().map((w, i) => <span key={w} className="cal-wd" data-sun={i === 0 || i === 3 ? '' : undefined}>{w}</span>)}
                 {cells.map((d, i) => {
                     if (!d) return <span key={`e${i}`} />;
@@ -236,7 +236,7 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
                     const isToday = daysBetween(d, today) === 0;
                     const sel = daysBetween(d, picked) === 0;
                     return (
-                        <button key={d.getDate()} onClick={() => onPick(d)} className="cal-day" role="gridcell" aria-selected={sel}
+                        <button key={d.getDate()} onClick={() => onPick(d)} className="cal-day" aria-pressed={sel}
                             data-today={isToday || undefined} data-sel={sel || undefined} data-past={daysBetween(d, today) > 0 || undefined}
                             data-holy={holy.length ? holy[0].kind : undefined} data-fast={fast?.s} data-ram={hd?.month === 9 || undefined}
                             data-no={noFast(hd) || undefined} data-sunnah={markedSunnah(d, hd) ? '' : undefined}

@@ -55,7 +55,7 @@
     --border-strong: #cdc7ba;
     --gridline: #e6e2d9;
 
-    --gold: #9a7836;
+    --gold: #86682c; /* text in gold: 4.7:1 on the page (AA); was #9a7836 (3.7:1) */
     --gold-bright: #b48f45;
     --gold-dim: #7b6738; /* small text: 4.9:1 on the page (AA); was #8c7642 (3.9:1) */
     --gold-soft: #9a78361a;
@@ -93,7 +93,7 @@
     --team-color-8: #b48f45;
 
     /* Medal metals */
-    --metal-gold: #9a7836;
+    --metal-gold: #86682c;
     --metal-silver: #7d828a;
     --metal-bronze: #96613d;
     --metal-seal: #141413;
@@ -114,7 +114,7 @@
 
     --gold: #c9a961;
     --gold-bright: #dcc285;
-    --gold-dim: #8c7646;
+    --gold-dim: #937d4b; /* 4.9:1 on the night page (AA); was #8c7646 */
     --gold-soft: #c9a9611a;
     --gold-ink: #0c0c0d;
     --accent: var(--gold);

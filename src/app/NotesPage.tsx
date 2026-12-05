@@ -124,7 +124,7 @@ const NewMenu: React.FC<{ parent: string | null }> = ({ parent }) => {
     const p = parent ? { parent } : {};
     return (
         <div className="notes-newwrap" ref={ref}>
-            <button type="button" className="notes-new" onClick={() => setOpen(o => !o)} aria-expanded={open}><Plus className="w-5 h-5" /><span>{t('Жаңы')}</span></button>
+            <button type="button" className="notes-new" aria-label={t('Жаңы')} onClick={() => setOpen(o => !o)} aria-expanded={open}><Plus className="w-5 h-5" /><span>{t('Жаңы')}</span></button>
             {open && (
                 <div className="notes-newmenu pop-in" role="menu">
                     <button role="menuitem" onClick={() => create({ ...p })}><FileText className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /><span><b>{t('Барак')}</b><small>{t('текст, тизме, башкы сөздөр')}</small></span></button>
