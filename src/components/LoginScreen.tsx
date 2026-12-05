@@ -158,7 +158,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                 </button>
             </div>
 
-            <div className="flex-1 flex flex-col items-center justify-center py-4 sm:py-6">
+            <div className="flex-1 flex flex-col items-center justify-center pt-8 pb-2 sm:py-8">
                 <div className="w-full max-w-[25rem] flex flex-col animate-fade-up">
                     <div className="relative flex flex-col items-center text-center">
                         {/* A large ornament turning very slowly behind the mark, and a soft light. */}
@@ -173,7 +173,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                     </div>
 
                     {/* One card, two doors: the personal one (anyone) and the jamaat's (its own logins). */}
-                    <section className="relative mt-5 sm:mt-8 mb-0 card card-pad login-card lg-card" style={{ boxShadow: 'var(--shadow-lift)' }}>
+                    <section className="relative mt-8 sm:mt-10 mb-0 card card-pad login-card lg-card" style={{ boxShadow: 'var(--shadow-lift)' }}>
                         <Corners inset={6} size={22} />
                         {/* An embroidered hem, a medallion watermark and a light that crosses once. */}
                         <span className="lg-hem" aria-hidden="true"><HornBand /></span>
@@ -255,7 +255,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                     </section>
 
                     {/* The everyday pages need no account. */}
-                    <nav className="login-open-band mt-9 text-center" aria-label={t('Баарына ачык')}>
+                    <nav className="login-open-band mt-10 text-center" aria-label={t('Баарына ачык')}>
                         <div className="open-head"><i aria-hidden="true" /><span>{t('Аккаунтсуз да иштейт')}</span><i aria-hidden="true" /></div>
                         {/* Four doors, as at the end of My Day: each an engraved arch with
                             its medallion and a line that is true right now. */}

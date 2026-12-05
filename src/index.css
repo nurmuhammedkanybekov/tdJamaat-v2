@@ -5343,3 +5343,10 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .chat-gate-list svg { color: var(--gold); }
 .chat-gate-alt { margin-top: .9rem; font-size: .9rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-strong); }
 .chat-gate-alt:hover { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* Login: the open pages under one ruled heading, a single leaf (no stacked rules). */
+.login-open-band { border-top: 0; padding-top: 0; }
+.login-open-band .open-head { gap: .9rem; }
+.login-open-band .open-head i { flex: 1; width: auto; }
+.login-open-band .login-gates { margin-top: .4rem; border-top: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, var(--gold-dim) 18%, var(--gold-dim) 82%, transparent) 1; }
+.login-open-band .dg-row .dg-gate::before { display: none; }
