@@ -2459,4 +2459,5 @@ export const EN: Record<string, string> = {
     "Пландан {0} бөлүм алдыдасыз": "{0} sections ahead of the plan",
     "Пландан {0} бөлүм артта": "{0} sections behind the plan",
     "алдыңкыдан −{0}": "−{0} from the lead",
+    "Текстти көчүрүү": "Copy text",
 };

@@ -5547,3 +5547,7 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 .lg-doors > button::before { display: block !important; left: 30%; right: 30%; bottom: 0; height: 1px; background: var(--gold); opacity: 0; }
 .lg-doors > button[data-on]::before { opacity: 1; }
 .lg-doors > i { width: 1px !important; height: 2.6rem !important; transform: none !important; border: 0 !important; background: linear-gradient(180deg, transparent, var(--gold-dim), transparent); }
+/* Notes: room under the last line to write on (tap it to go on), as in a
+   writing app; the type bar sits under the page's sticky tabs, not over them. */
+.blk-tail { min-height: 38vh !important; }
+@media (min-width: 768px) { .blk-bar { top: 52px; } }

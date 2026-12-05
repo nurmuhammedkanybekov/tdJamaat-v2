@@ -45,7 +45,25 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
     };
 
     // Each textarea as tall as its text.
-    const grow = (el: HTMLTextAreaElement | null) => { if (!el) return; el.style.height = '0px'; el.style.height = `${el.scrollHeight}px`; };
+    // Measured without moving the page: collapsing a line to measure it shrinks
+    // the page for a moment, and at the bottom of a note the browser would pull
+    // the page up on every key (the jumping at the last line).
+    const grow = (el: HTMLTextAreaElement | null) => {
+        if (!el) return;
+        const y = window.scrollY;
+        el.style.height = '0px';
+        el.style.height = `${el.scrollHeight}px`;
+        if (window.scrollY !== y) window.scrollTo(0, y);
+    };
+    // The line being written keeps air under it (above the keyboard on a phone),
+    // as in a writing app: never typed at the very edge of the screen.
+    const keepInView = (el: HTMLElement) => {
+        const vv = window.visualViewport;
+        const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+        const r = el.getBoundingClientRect();
+        const room = Math.min(160, (bottom - (vv?.offsetTop ?? 0)) * 0.25);
+        if (r.bottom > bottom - room) window.scrollBy({ top: r.bottom - (bottom - room), behavior: 'auto' });
+    };
     useLayoutEffect(() => {
         refs.current.forEach(el => { if (el instanceof HTMLTextAreaElement) grow(el); });
         const f = focusNext.current;
@@ -54,8 +72,9 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         const id = f.id || blocks[blocks.length - 1]?.id;
         const el = id ? refs.current.get(id) : undefined;
         if (!el) return;
-        el.focus();
+        el.focus({ preventScroll: true });
         if (el instanceof HTMLTextAreaElement) { const p = f.at === 'end' ? el.value.length : Math.min(f.at, el.value.length); el.setSelectionRange(p, p); }
+        keepInView(el);
     });
 
     const at = (id: string) => blocks.findIndex(b => b.id === id);
@@ -217,7 +236,7 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
                             className="blk-in" rows={1} value={b.text} spellCheck
                             placeholder={empty ? placeholder : undefined}
                             aria-label={KINDS.find(k => k.kind === b.kind)?.label()}
-                            onChange={e => { setText(b, e.target.value); grow(e.target); }}
+                            onChange={e => { setText(b, e.target.value); grow(e.target); keepInView(e.target); }}
                             onKeyDown={e => onKey(b, e)}
                             onPaste={e => onPaste(b, e)}
                             onFocus={() => { setCur(b.id); setTyping(true); }}

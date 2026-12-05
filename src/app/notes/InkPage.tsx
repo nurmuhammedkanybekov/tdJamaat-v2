@@ -24,7 +24,9 @@ const INK_NAME = [() => t('Кара'), () => t('Алтын'), () => t('Көк'),
 const WIDTHS = [2.2, 3.6, 6];
 const ZOOM = { min: 0.6, max: 3, step: 0.25 };
 /** The most pixels one page's canvas may hold (iPad Safari refuses huge canvases). */
-const MAX_PIXELS = 6_000_000;
+// Sharp when zoomed in, and within what an iPad's browser allows for a canvas
+// (only the pages near the screen hold one).
+const MAX_PIXELS = 12_000_000;
 type Tool = InkTool | 'eraser';
 type Pt = [number, number, number];
 
