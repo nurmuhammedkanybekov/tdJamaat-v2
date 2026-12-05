@@ -1,7 +1,13 @@
 // #/challenges — the person's challenges in one place: the Tahajjud forty
 // (forty nights within sixty days, joined by choice, beginning with a hijri
 // month) and the holy months' challenge (today's milestone, for members).
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
+import { KhatmPlan } from './QuranHelp';
+import { loadLastRead } from './quranStore';
+import { CevsenPlanBox } from './CevsenReader';
+import type { CevsenStore } from '../utils/cevsen';
+import { cevsenOf, setPlan } from '../utils/cevsen';
+import { loadZikr, saveZikr } from '../utils/zikr';
 import { Check, ChevronRight, MoonStar } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
@@ -10,7 +16,7 @@ import { AppContext } from './context';
 import { go } from './route';
 import { loadCalendar } from './fasting';
 import { useTahajjud, tonightKey } from './tahajjudStore';
-import { GOAL, SPAN, currentRound, joinRound, leaveRound, nextRoundStart, toggleNight } from '../utils/tahajjud';
+import { GOAL, SPAN, currentRound, joinRound, leaveRound, nextRoundStart, roundState, toggleNight } from '../utils/tahajjud';
 import type { RoundState } from '../utils/tahajjud';
 import { hijriOf } from '../utils/islamicCalendar';
 import { HIJRI_MONTHS } from '../utils/hijri';
@@ -49,7 +55,6 @@ const TahajjudChallenge: React.FC = () => {
 
     // Not joined (or the last round is over): the invitation.
     if (!st || st.status === 'over' || (st.status === 'won' && st.end < tonight)) {
-        const last = st;
         return (
             <section className="th th-invite">
                 <span className="th-orn" aria-hidden="true"><Medallion size={320} className="spin-slow" /></span>
@@ -57,7 +62,13 @@ const TahajjudChallenge: React.FC = () => {
                 <div className="th-fig"><b className="font-display tabular">{GOAL}</b><small>{t('түн')}</small></div>
                 <p className="th-lead">{t('{0} күндүн ичинде', SPAN)}</p>
                 <p className="th-when">{t('Башталат: {0} · {1}', hijriName(next, offset), civil(next))}</p>
-                {last && <p className="th-last">{last.status === 'won' ? t('Мурунку айлампа: {0} түн. Машаллах!', last.count) : t('Мурунку айлампа: {0} / {1} түн', last.count, GOAL)}</p>}
+                {s.rounds.length > 0 && (
+                    <ol className="th-history" aria-label={t('Мурунку айлампалар')}>
+                        {s.rounds.slice(-4).map(r => { const rs = roundState(s, r.start, tonight); return (
+                            <li key={r.start} data-won={rs.count >= GOAL || undefined}><span>{civil(rs.start)} – {civil(rs.end)}</span><b className="font-display tabular">{rs.count}<small>/{GOAL}</small></b></li>
+                        ); })}
+                    </ol>
+                )}
                 <button type="button" className="btn btn-primary th-join" onClick={() => update(x => joinRound(x, next))}>{t('Кошулуу')}</button>
             </section>
         );
@@ -112,11 +123,23 @@ const TahajjudChallenge: React.FC = () => {
 
 export const ChallengesPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const { member } = useContext(AppContext);
+    // The Jawshan's plan lives in the zikr store, as on the Jawshan page.
+    const [cevsen, setCevsenState] = useState(() => cevsenOf(loadZikr()));
+    const setCevsen = (c: CevsenStore) => { const z = loadZikr(); saveZikr({ ...z, cevsen: c }); setCevsenState(c); window.dispatchEvent(new Event('tdjamaat-zikr')); };
     const linked = member?.status === 'linked' ? member.link : null;
     return (
         <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="chl">
                 <TahajjudChallenge />
+                <section className="chl-month">
+                    <h2 className="cvh-h font-display">{t('Хатмдар')}</h2>
+                    <div className="chl-khatm">
+                        <span className="chl-sub">{t('Куран')}</span>
+                        <KhatmPlan page={loadLastRead()?.page ?? 0} />
+                        <span className="chl-sub">{t('Жевшен')}</span>
+                        <CevsenPlanBox store={cevsen} onPlan={days => setCevsen(setPlan(cevsen, days))} />
+                    </div>
+                </section>
                 <section className="chl-month">
                     <h2 className="cvh-h font-display">{t('Ай чакырыгы')}</h2>
                     {linked

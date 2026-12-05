@@ -45,7 +45,7 @@ const PLAN_DAYS = [1, 3, 5, 7, 10, 15, 20, 30, 40];
 /** The khatm plan, as on the Qur'an page: nothing is asked until the reader
  *  chooses to begin one; then today's portion, the days left, ahead or behind,
  *  and when the round ends at the pace so far. */
-const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number) => void }> = ({ store: c, onPlan }) => {
+export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number) => void }> = ({ store: c, onPlan }) => {
     const ps = planState(c);
     const [open, setOpen] = useState(false);
     const [days, setDays] = useState(c.plan?.days ?? 10);
