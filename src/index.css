@@ -5524,3 +5524,16 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 /* The bar's icon buttons are round: so is their focus ring (never a square box). */
 .bar-tools button, .bar-tools a { border-radius: 999px; }
 .bar-tools :focus-visible { outline-offset: 1px; }
+
+/* The open pages (sign-in, the end of My Day): a ruled leaf, no gems - a small
+   bare icon in gold, the name, its line; fine hairlines between. */
+.dg-row .dg-gate::before { content: none !important; }
+.dg-row .dg-med { width: auto !important; height: auto !important; }
+.dg-row .dg-med::before { content: none !important; }
+.dg-row .dg-med svg { width: 1.05rem; height: 1.05rem; stroke-width: 1.3; opacity: .9; }
+.dg-row .dg-gate:hover .dg-med { color: var(--gold-bright, var(--gold)); }
+.dg-row .dg-name { margin-top: .55rem !important; }
+.dg-row .dg-gate { padding-top: 1.15rem !important; padding-bottom: 1rem !important; }
+/* The Bismillah under the name on the sign-in page. */
+.lg-basmala { margin-top: .7rem; font-size: 1.45rem; line-height: 1.6; color: var(--gold); opacity: .9; }
+@media (min-width: 640px) { .lg-basmala { font-size: 1.7rem; } }

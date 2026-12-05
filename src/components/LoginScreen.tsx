@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { basmalaOf, loadSurah } from '../app/quranData';
 import { ArrowLeft, BookOpen, Check, CircleDot, Eye, EyeOff, Loader2, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
 import { resendConfirmation, sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { Theme } from '../theme';
@@ -43,6 +44,8 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         return 'member';
     });
     const sky = skyAt(loadCity(), new Date());
+    const [basmala, setBasmala] = useState('');
+    useEffect(() => { loadSurah(1).then(f => setBasmala(basmalaOf(f))).catch(() => undefined); }, []);
     const [login, setLogin] = useState(readLastLogin);
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -175,7 +178,9 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         <span className="hero-glow" aria-hidden="true" style={{ width: '26rem' }} />
                         <Mark size={54} className="pop-in lg-mark" style={{ color: 'var(--gold)' }} />
                         <div className="lg-name font-display leading-none gold-sheen">tdJamaat</div>
-                        <p className="lg-tag eyebrow">{t('Күн сайын жакыныраак')}</p>
+                        {/* The Bismillah, as the Qur'an page has it: the first verse of al-Fatiha in the
+                            King Fahd Complex's text (stored as received), in its own typeface. */}
+                        {basmala ? <p dir="rtl" lang="ar" className="lg-basmala quran-text">{basmala}</p> : <p className="lg-tag eyebrow" aria-hidden="true">&nbsp;</p>}
                     </div>
 
                     {/* One card, two doors: the personal one (anyone) and the jamaat's (its own logins). */}
@@ -233,7 +238,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                         <button type="button" onClick={() => { setStep('forgot'); setError(''); setNotice(''); setFollow(''); }}>{t('Сыр сөздү унуттуңузбу?')}</button>
                                     </> : <button type="button" onClick={() => { setStep('in'); setError(''); setNotice(''); setFollow(''); }}>{t('Аккаунтум бар: кирүү')}</button>}
                                 </div>
-                                <p className="lg-note">{t('Зикир, Куран жана календарыңыз аккаунтта сакталып, ар бир түзмөктө бирдей болот.')}</p>
+                                <p className="lg-note">{t('Зикир, Куран жана календарыңыз аккаунтта сакталат.')}</p>
                             </form>
                         ) : (
                             <form onSubmit={handleSubmit} noValidate className="lg-form">
