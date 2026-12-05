@@ -231,3 +231,73 @@ export const resultOf = (c: Pick<Challenge, 'level' | 'targets' | 'progress'>, s
     const lines = linesOf(c, span);
     return { pct: overall(lines), full: lines.filter(l => l.pct >= 100).length, of: lines.length };
 };
+
+/* ── today's milestone ─────────────────────────────────────────────────── */
+
+/** One thing to do today for the month's goal. `need` and `got` are in the
+ *  step's own unit (a day, a count, pages, sections, the day's dhikr). */
+export interface TodayStep {
+    key: ItemKey;
+    /** mark: tap once (a fast, a night); add: add an amount (pages, prayers);
+     *  read: done elsewhere in the app (Qur'an, Jawshan, the dhikr counter). */
+    kind: 'mark' | 'add' | 'read';
+    need: number;
+    got: number;
+    done: boolean;
+    /** Without it today the month's goal can no longer be reached. */
+    must: boolean;
+}
+/** What was done today, as the app knows it. */
+export interface TodayKnown {
+    /** dhikr said today (istighfar, salawat) */
+    said: Partial<Record<ItemKey, number>>;
+    /** Qur'an pages read today */
+    pages: number;
+    /** Jawshan sections read today */
+    sections: number;
+    /** amounts added by hand today (risale, pirlanta, nafl) */
+    added: Partial<Record<ItemKey, number>>;
+}
+
+const READ_IN_APP: Partial<Record<ItemKey, true>> = { quran: true, cevsen: true, istighfar: true, salawat: true };
+
+/** Today's share of every goal: what is left of it as the day began, spread
+ *  over the days left (today included). Doing today's share does not shrink
+ *  it while the day lasts; a deed whose goal is reached drops out. Steps that
+ *  must be done today come first, those done today last. */
+export const todayPlan = (c: Pick<Challenge, 'level' | 'targets' | 'progress'>, span: Pick<MonthSpan, 'month' | 'days'>, day: number, k: TodayKnown): TodayStep[] => {
+    if (day < 1 || day > span.days) return [];
+    const left = span.days - day + 1;
+    const out: TodayStep[] = [];
+    for (const l of linesOf(c, span, day)) {
+        const key = l.def.key;
+        const kind: TodayStep['kind'] = READ_IN_APP[key] ? 'read' : l.def.mode === 'day' || (l.def.mode === 'daily') ? 'mark' : 'add';
+        if (l.def.mode === 'day') {
+            const before = l.done - (l.today ? 1 : 0);
+            const rest = l.target - before;
+            if (rest <= 0) continue;
+            const should = Math.ceil((l.target * day) / span.days);
+            const must = rest >= left;
+            // Not every day needs a fast or a night: only when behind the month's pace, or out of days.
+            if (!must && !l.today && before >= should) continue;
+            out.push({ key, kind: 'mark', need: 1, got: l.today ? 1 : 0, done: l.today, must });
+            continue;
+        }
+        if (l.def.mode === 'daily') {
+            const got = key === 'istighfar' || key === 'salawat' ? Math.min(l.target, k.said[key] ?? 0) : l.today ? l.target : 0;
+            const done = l.today || got >= l.target;
+            out.push({ key, kind: READ_IN_APP[key] ? 'read' : 'mark', need: l.target, got: done ? l.target : got, done, must: true });
+            continue;
+        }
+        // Amounts: in pages for the Qur'an, sections for the Jawshan, the deed's unit otherwise.
+        const got = key === 'quran' ? k.pages : key === 'cevsen' ? k.sections : k.added[key] ?? 0;
+        const goal = key === 'quran' ? l.target * JUZ : key === 'cevsen' ? l.target * 100 : l.target;
+        const doneNow = key === 'quran' ? (c.progress.n?.quran ?? 0) + (c.progress.auto?.n?.quran ?? 0) : key === 'cevsen' ? Math.round(l.done * 100) : l.done;
+        const rest = goal - (doneNow - got);
+        if (rest <= 0) continue;
+        const need = Math.max(1, Math.ceil(rest / left));
+        out.push({ key, kind, need, got: Math.min(got, need), done: got >= need, must: false });
+    }
+    const rank = (s: TodayStep) => (s.done ? 2 : s.must ? 0 : 1);
+    return out.sort((a, b) => rank(a) - rank(b));
+};

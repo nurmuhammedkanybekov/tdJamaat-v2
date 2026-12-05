@@ -21,7 +21,7 @@ import { loadZikr, todayTotal } from '../utils/zikr';
 import { calculateHouseRating } from '../utils/scoring';
 import { weekComplete } from '../utils/insights';
 import { formatWeekRange } from '../utils/weekDates';
-import { ChallengeLink } from '../components/MonthChallenge';
+import { ChallengeToday } from '../components/ChallengeToday';
 import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
@@ -417,7 +417,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <Section eyebrow={t('Бүгүнкү пландар')}>
                     <TodayPlans now={now} />
                     {/* The holy months: the month's challenge, one line. */}
-                    {linked && <div className="mt-5"><ChallengeLink memberId={linked.memberId} onOpen={() => go('#/house/me?jattoo')} /></div>}
+                    {linked && <div className="mt-5"><ChallengeToday memberId={linked.memberId} /></div>}
                 </Section>
 
                 {(linked || signedIn) && (
