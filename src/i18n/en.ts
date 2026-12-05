@@ -2460,7 +2460,6 @@ export const EN: Record<string, string> = {
     "Пландан {0} бөлүм артта": "{0} sections behind the plan",
     "алдыңкыдан −{0}": "−{0} from the lead",
     "Текстти көчүрүү": "Copy text",
-    "Тахажжуд: 60 күндө 40 түн · ай чакырыгы": "Tahajjud: 40 nights in 60 days · the month's challenge",
     "{0} / {1} түн · бүгүнкү күнгө {2}": "{0} / {1} nights · {2} by today",
     "{0} күндүн ичинде": "within {0} days",
     "{0} түн, {1} күндүн ичинде": "{0} nights within {1} days",
@@ -2494,4 +2493,8 @@ export const EN: Record<string, string> = {
     "күнү…": "a date…",
     "Мөөнөтү": "Deadline",
     "{0} аяттан": "of {0} ayahs",
+    "Максаттар": "Goals",
+    "Тахажжуд, ай чакырыгы, хатмдар": "Tahajjud, the month's challenge, khatms",
+    "Издөө: Куран, кыбла, орозо…": "Search: Quran, qibla, fasting…",
+    "Менюдан издөө": "Search the menu",
 };
