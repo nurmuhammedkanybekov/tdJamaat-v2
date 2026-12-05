@@ -5392,34 +5392,37 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .acct-gate > p { margin: 0 0 1.4rem; }
 .pl-now > i::before { transform: none; border-radius: 50%; }
 
-/* My Day: today's milestone of the month challenge. One ruled leaf: the
-   month and the count of today's steps, the month's meter with today's mark,
-   then each step as a line with its tap. */
-.mct { border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); padding: .2rem 0 .6rem; }
-.mct-head { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .85rem .1rem .55rem; text-align: left; color: var(--text-primary); }
-.mct-k { display: block; font-size: .58rem; letter-spacing: .22em; color: var(--gold); }
-.mct-head b { display: block; margin-top: .25rem; font-weight: 400; font-size: 1.35rem; line-height: 1.1; }
-.mct-count { font-size: 2rem; line-height: 1; color: var(--gold); }
-.mct-count small { font-size: .9rem; color: var(--text-muted); }
-.mct-count[data-all] { color: var(--success); }
-.mct-meter { display: flex; flex-direction: column; gap: .4rem; padding: .1rem .1rem .7rem; }
-.mct-bar { position: relative; height: 3px; border-radius: 3px; background: var(--border); }
-.mct-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--gold); transition: width .5s ease; }
-.mct-bar > u { position: absolute; top: -4px; width: 1px; height: 11px; background: var(--text-secondary); text-decoration: none; }
-.mct-meter small { font-size: .74rem; color: var(--text-muted); }
-.mct-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
-.mct-list li + li { border-top: 1px solid var(--border); }
-.mct-list button { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3rem; padding: .55rem .1rem; text-align: left; color: var(--text-primary); transition: background-color .2s; }
-.mct-list button:hover { background: color-mix(in oklab, var(--gold) 5%, transparent); }
-.mct-tick { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 1px solid var(--gold-dim); color: var(--gold); transition: background-color .2s, border-color .2s, color .2s; }
-.mct-list li[data-done] .mct-tick { background: var(--gold); border-color: var(--gold); color: var(--page-plane); }
-.mct-list li[data-must] .mct-tick { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 18%, transparent); }
-.mct-name { flex: 1 1 auto; min-width: 0; font-family: var(--font-display); font-size: 1.08rem; }
-.mct-list li[data-done] .mct-name { color: var(--text-muted); }
-.mct-v { flex: 0 0 auto; font-size: .82rem; color: var(--text-secondary); }
-.mct-list li[data-must] .mct-v { color: var(--gold); }
-.mct-go { flex: 0 0 auto; color: var(--gold-dim); margin-left: -.3rem; }
-.mct-empty, .mct-note { padding: .8rem .1rem .2rem; font-size: .88rem; font-style: italic; color: var(--text-secondary); }
+/* My Day: today's milestone of the month challenge, as the month's level
+   tiles are drawn: the number leads (what is left for today, in the level's
+   metal), its unit small, the name under; one fine line fills as it is done.
+   A fast or a night is a round mark that fills. No words beyond the names. */
+.mct { border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); padding: 0 0 1.1rem; }
+.mct-head { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .9rem 0 .5rem; text-align: left; color: var(--text-primary); }
+.mct-k { flex: 1 1 auto; min-width: 0; font-size: .6rem; letter-spacing: .26em; color: var(--gold); }
+.mct-count { font-size: 1.6rem; line-height: 1; color: var(--text-primary); }
+.mct-count small { font-size: .85rem; color: var(--text-muted); margin-left: .1rem; }
+.mct-count[data-all] { color: var(--gold); }
+.mct-meter { display: flex; align-items: center; gap: .7rem; padding: 0 0 1.1rem; }
+.mct-bar { position: relative; flex: 1 1 auto; height: 1px; background: var(--border-strong); }
+.mct-bar > i { position: absolute; left: 0; top: -.5px; height: 2px; background: var(--gold); transition: width .5s ease; }
+.mct-bar > u { position: absolute; top: -4px; width: 1px; height: 9px; background: var(--text-secondary); text-decoration: none; }
+.mct-meter small { font-size: .72rem; color: var(--text-muted); }
+.mct-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem .9rem; }
+@media (min-width: 640px) { .mct-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mct-grid button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; color: var(--text-primary); }
+.mct-fig { display: flex; align-items: baseline; gap: .3rem; min-height: 2.3rem; white-space: nowrap; }
+.mct-n { font-size: 2.1rem; line-height: 1; }
+.mct-fig small { font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.mct-dot { align-self: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid var(--gold-dim); transition: background-color .25s, border-color .25s; }
+li[data-must] .mct-dot { border-color: var(--gold); }
+li[data-done] .mct-dot { background: var(--gold); border-color: var(--gold); }
+.mct-line { position: relative; display: block; width: 100%; height: 1px; margin-top: .45rem; background: var(--border); }
+li[data-must] .mct-line { background: var(--gold-dim); }
+.mct-line > i { position: absolute; left: 0; top: -.5px; height: 2px; background: var(--gold); transition: width .4s ease; }
+.mct-grid b { display: block; margin-top: .4rem; font-weight: 400; font-size: .92rem; line-height: 1.2; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+li[data-done] .mct-n { color: var(--text-muted) !important; }
+li[data-done] b { color: var(--text-muted); }
+.mct-empty, .mct-note { padding: 1rem 0 0; font-size: .86rem; font-style: italic; color: var(--text-secondary); }
 @media (max-height: 760px) { .lg-stage::after { min-height: 1rem; } .lg-stage > .login-open-band { margin-top: 1.1rem !important; } }
 
 /* The month challenge across the jamaat (admin, captains): three figures,
@@ -5457,8 +5460,6 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 .mcb-open .mcd { margin: 0; }
 .mcb-foot { margin-top: .7rem; font-size: .76rem; font-style: italic; color: var(--text-muted); }
 @media (max-width: 420px) { .mcb-lvs { min-width: 0; } .mcb-name { flex-basis: 6.5rem; } }
-.mct-more { display: inline-flex; align-items: center; gap: .3rem; margin-top: .55rem; font-size: .8rem; letter-spacing: .04em; color: var(--gold); }
-.mct-more[aria-expanded="true"] svg { transform: rotate(-90deg); }
 .mcb-lvs { gap: .7rem; }
 .mcb-lvs span { gap: .4rem; }
 .mcb-lv { gap: 1rem; }
@@ -5467,3 +5468,17 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 .mcb-facts { grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr) minmax(0, 1fr); }
 .mcb-facts > div { min-width: 0; overflow: hidden; }
 @media (max-width: 480px) { .mcb-lv { gap: .55rem; } .mcb-lv span { gap: .3rem; } .mcb-lv b { font-size: 1.15rem; } .mcb-facts > div + div { padding-left: .6rem; } .mcb-facts dd { font-size: 1.5rem; } }
+
+/* A level's mark as a round medal in its metal (no diamond): a lit face with
+   a fine rim of the same metal. */
+.lvl-mark { transform: none; border-radius: 50%; border-width: 1px; box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px color-mix(in oklab, var(--lvl, var(--gold)) 40%, transparent); }
+.lvl-mark[data-on] { background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--lvl, var(--gold)) 55%, white), var(--lvl, var(--gold)) 60%); }
+.mcd-name { display: flex; flex-direction: column; }
+.mcd-quiet { font-size: .68rem; font-style: italic; color: var(--text-muted); line-height: 1.2; }
+/* The board's three figures: the number first, a small word under it; no boxes. */
+.mcb-facts { border-bottom: 1px solid var(--border); }
+.mcb-facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 1rem 0 .9rem !important; border-left: 0 !important; }
+.mcb-facts dt { margin-top: .4rem; font-size: .78rem !important; letter-spacing: .01em !important; text-transform: none !important; font-style: italic; color: var(--text-muted); }
+.mcb-facts dd { margin: 0 !important; }
+.mcd-bar u { margin: 0 !important; width: 1px !important; height: 9px !important; top: -4px !important; transform: none !important; border: 0 !important; border-radius: 0 !important; background: var(--text-secondary) !important; }
+.mcb-facts > div { overflow: visible; } .mcb-lv { padding-left: 3px; } .mcb-lv span { gap: .4rem !important; }

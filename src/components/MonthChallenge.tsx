@@ -33,6 +33,10 @@ const same = (a: unknown, b: unknown): boolean => {
     return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 };
 
+/** Whole days since a person's challenge last changed (their own marks, or the
+ *  app's counts when they open it): a captain sees who has gone quiet. */
+const quietDays = (iso: string) => { const t0 = Date.parse(iso); return Number.isFinite(t0) ? Math.floor((Date.now() - t0) / 86400000) : 0; };
+
 const ROMAN: Record<Level, string> = { gold: 'I', silver: 'II', bronze: 'III' };
 const METAL: Record<Level, string> = { gold: 'var(--metal-gold)', silver: 'var(--metal-silver)', bronze: 'var(--metal-bronze)' };
 /** The deeds in three families, as the jamaat reads them. */
@@ -440,7 +444,7 @@ export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string 
                     <li key={p.id} data-open={open === p.id || undefined}>
                         <button type="button" className="mcd-row" disabled={!c} onClick={() => setOpen(open === p.id ? null : p.id)} aria-expanded={open === p.id}>
                             {c ? <LevelMark level={c.level} size={11} /> : <i className="lvl-mark is-none" aria-hidden="true" style={{ width: 11, height: 11 }} />}
-                            <span className="mcd-name">{p.name}</span>
+                            <span className="mcd-name">{p.name}{c && day > 0 && quietDays(c.updatedAt) >= 2 && <small className="mcd-quiet">{t('{0} күн мурун', quietDays(c.updatedAt))}</small>}</span>
                             {c ? <>
                                 <span className="mcd-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} />{day > 0 && <u style={{ left: `${should}%` }} />}</span>
                                 <b className="tabular" data-behind={(day > 0 && pct < should) || undefined}>{pct}%</b>
