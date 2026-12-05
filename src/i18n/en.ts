@@ -2385,4 +2385,10 @@ export const EN: Record<string, string> = {
     "Коридор жана кире бериш": "Hallway and entrance",
     "Жалпы тартип": "General order",
     "Толук окуу": "Read in full",
+    "бөлүм": "sections",
+    "{0}-бөлүм окулду": "Section {0} read",
+    "{0}-бөлүм": "Section {0}",
+    "Өз китебиңизден окуйсуз, бул жерде бөлүмдөрдү белгилейсиз. 100 бөлүм бир хатм.": "Read from your own book and mark the sections here. 100 sections make one khatm.",
+    "Зикир бетинен {0} хатм кошулду.": "{0} khatm came from the Zikr page.",
+    "Зикир бетинде окуган бөлүмдөрүңүз кошулат.": "Sections you mark on the Zikr page are added.",
 };

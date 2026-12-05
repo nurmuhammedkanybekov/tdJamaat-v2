@@ -18,7 +18,7 @@ export type ItemKey = 'fast' | 'tarawih' | 'tahajjud' | 'qaza' | 'nafl' | 'quran
  *  prayers); amount: a quantity (pages, a hatim); daily: a number to say every
  *  day — what counts is the days it was said in full. */
 export type Mode = 'day' | 'count' | 'amount' | 'daily';
-export interface ItemDef { key: ItemKey; mode: Mode; name: () => string; unit: (n: number) => string; step: number; auto?: 'fast' | 'quran' | 'istighfar' | 'salawat' }
+export interface ItemDef { key: ItemKey; mode: Mode; name: () => string; unit: (n: number) => string; step: number; auto?: 'fast' | 'quran' | 'istighfar' | 'salawat' | 'cevsen' }
 
 /** Qur'an amounts are kept in pages; a juz (пара) is twenty. */
 export const JUZ = 20;
@@ -30,7 +30,7 @@ export const ITEMS: Record<ItemKey, ItemDef> = {
     qaza: { key: 'qaza', mode: 'day', name: () => t('Каза намаз'), unit: n => t('{0} күн', n), step: 1 },
     nafl: { key: 'nafl', mode: 'count', name: () => t('Нафил намаз'), unit: n => t('{0} жолу', n), step: 1 },
     quran: { key: 'quran', mode: 'amount', name: () => t('Куран'), unit: n => t('{0} пара', n), step: JUZ, auto: 'quran' },
-    cevsen: { key: 'cevsen', mode: 'amount', name: () => t('Жевшен'), unit: n => t('{0} хатм', n), step: 1 },
+    cevsen: { key: 'cevsen', mode: 'amount', name: () => t('Жевшен'), unit: n => t('{0} хатм', n), step: 1, auto: 'cevsen' },
     risale: { key: 'risale', mode: 'amount', name: () => t('Рисале-и Нур'), unit: n => t('{0} бет', n), step: 10 },
     pirlanta: { key: 'pirlanta', mode: 'amount', name: () => t('Пырланта'), unit: n => t('{0} бет', n), step: 10 },
     istighfar: { key: 'istighfar', mode: 'daily', name: () => t('Истигфар'), unit: n => t('күнүнө {0}', n), step: 1, auto: 'istighfar' },

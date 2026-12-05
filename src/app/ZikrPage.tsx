@@ -18,6 +18,8 @@ import { CountFixer } from './CountFixer';
 import { useSelf } from './self';
 import { useWeekTotals } from './useWeekTotals';
 import { toLatin } from './tasbihat/lang';
+import type { CevsenStore } from '../utils/cevsen';
+import { CEVSEN_PARTS, cevsenOf, nextPart, readToday as cevsenToday, toggleCevsen } from '../utils/cevsen';
 
 /** Why it is said — one tap away, so the counting screen stays calm. */
 const Virtue: React.FC<{ zikr: Zikr }> = ({ zikr }) => {
@@ -373,6 +375,40 @@ const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every
     );
 };
 
+/** Жевшен: the hundred sections read in turn, one round a khatm. The text is
+ *  read from the person's own book; here only what was read is marked. */
+const CevsenSection: React.FC<{ store: ZikrStore; onChange: (c: CevsenStore) => void }> = ({ store, onChange }) => {
+    const c = cevsenOf(store);
+    const [open, setOpen] = useState(false);
+    const next = nextPart(c);
+    const today = cevsenToday(c);
+    return (
+        <Section eyebrow={t('Жевшен')}>
+            <div className="cv-head">
+                <div className="cv-fig"><b className="font-display tabular">{c.parts.length}</b><small>/ {CEVSEN_PARTS} {t('бөлүм')}</small></div>
+                <dl className="cv-facts">
+                    <div><dt>{t('хатм')}</dt><dd className="font-display tabular">{c.khatms.length}</dd></div>
+                    <div><dt>{t('бүгүн')}</dt><dd className="font-display tabular">{today}</dd></div>
+                </dl>
+            </div>
+            <div className="cv-meter" aria-hidden="true"><i style={{ width: `${c.parts.length}%` }} /></div>
+            <div className="cv-acts">
+                <button type="button" className="bar-act" onClick={() => onChange(toggleCevsen(c, next))}><Check className="w-3.5 h-3.5" strokeWidth={1.5} />{t('{0}-бөлүм окулду', next)}</button>
+                <button type="button" className="cv-more" aria-expanded={open} onClick={() => setOpen(v => !v)}>{t('Бөлүмдөр')}<ChevronDown className="w-3.5 h-3.5" style={{ transform: open ? 'rotate(180deg)' : undefined }} /></button>
+            </div>
+            {open && (
+                <ol className="cv-grid" aria-label={t('Бөлүмдөр')}>
+                    {Array.from({ length: CEVSEN_PARTS }, (_, i) => i + 1).map(n => {
+                        const on = c.parts.includes(n);
+                        return <li key={n}><button type="button" data-on={on || undefined} data-next={n === next || undefined} aria-pressed={on} aria-label={t('{0}-бөлүм', n)} onClick={() => onChange(toggleCevsen(c, n))}>{n}</button></li>;
+                    })}
+                </ol>
+            )}
+            <p className="cv-note">{t('Өз китебиңизден окуйсуз, бул жерде бөлүмдөрдү белгилейсиз. 100 бөлүм бир хатм.')}</p>
+        </Section>
+    );
+};
+
 export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg, theme, onToggleTheme }) => {
     const [store, setStore] = useState<ZikrStore>(loadZikr);
     const ref = useRef(store);
@@ -511,6 +547,7 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
                         {/* The zikrs as beads on a thread: a bead fills as today's count nears its number. */}
                         <ul className="bead-list">{rest.map(z => <BeadRow key={z.id} z={z} store={store} onFav={() => update(s => toggleFav(s, z.id))} />)}</ul>
                     </Section>
+                    <CevsenSection store={store} onChange={cv => update(s => ({ ...s, cevsen: cv }))} />
                     <Section eyebrow={t('Өз зикирлерим')}>
                         {own.length > 0 && <ul className="bead-list">{own.map(z => <BeadRow key={z.id} z={z} store={store} onFav={() => update(s => toggleFav(s, z.id))} />)}</ul>}
                         <NewZikr onAdd={c => update(s => addCustom(s, c))} />
