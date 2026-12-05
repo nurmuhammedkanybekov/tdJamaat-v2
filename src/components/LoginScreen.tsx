@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, BookOpen, Check, CircleDot, Eye, EyeOff, Loader2, Moon, ScrollText, Sun, SunMedium } from 'lucide-react';
 import { resendConfirmation, sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { Theme } from '../theme';
-import { Corners, Crown, Horn, Mark, Medallion, Tunduk } from './Ornament';
+import { Corners, Horn, Mark, Medallion, Tunduk } from './Ornament';
 import { signInWithGoogle } from '../services/memberService';
 import { HornBand, SkyLayer, StarField } from './motion';
 import { skyAt } from '../utils/sky';
@@ -158,26 +158,23 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                 </button>
             </div>
 
-            <div className="flex-1 flex flex-col items-center pt-2 pb-2 sm:py-4">
-                {/* The height left over is shared out between the parts (more of it
-                    under the title and above the open pages), so on a tall phone the
-                    card and the open pages sit lower instead of a gap at the bottom. */}
+            <div className="flex-1 flex flex-col items-center pb-2 sm:pb-4">
+                {/* Three bands, top to bottom: the name in the open sky (it takes all
+                    the height left over, so on a tall phone the card and the open
+                    pages settle low, near the hand), the card, the open pages. */}
                 <div className="w-full max-w-[25rem] flex-1 flex flex-col animate-fade-up">
-                    <div className="lg-gap" style={{ flexGrow: 0.6 }} aria-hidden="true" />
-                    <div className="relative flex flex-col items-center text-center">
+                    <div className="lg-brand">
                         {/* A large ornament turning very slowly behind the mark, and a soft light. */}
-                        <span aria-hidden="true" className="absolute left-1/2 top-[3.6rem] -translate-x-1/2 -translate-y-1/2 -z-10 pointer-events-none">
+                        <span aria-hidden="true" className="lg-brand-orn">
                             <Medallion size={400} className="spin-slow" style={{ color: 'var(--gold)', opacity: 0.13 }} />
                         </span>
-                        <span className="hero-glow" aria-hidden="true" style={{ top: '3.6rem', width: '26rem' }} />
-                        <Mark size={50} className="pop-in" style={{ color: 'var(--gold)' }} />
-                        <div className="font-display text-[2.3rem] sm:text-[3.2rem] leading-none mt-2 sm:mt-3 gold-sheen">tdJamaat</div>
-                        <Crown className="draw-in w-[min(10rem,50%)] h-auto mt-3 max-sm:hidden" style={{ color: 'var(--gold)' }} />
+                        <span className="hero-glow" aria-hidden="true" style={{ width: '26rem' }} />
+                        <Mark size={54} className="pop-in lg-mark" style={{ color: 'var(--gold)' }} />
+                        <div className="lg-name font-display leading-none gold-sheen">tdJamaat</div>
                         <p className="lg-tag eyebrow">{t('Намаз, Куран, зикир жана жамаат')}</p>
                     </div>
 
                     {/* One card, two doors: the personal one (anyone) and the jamaat's (its own logins). */}
-                    <div className="lg-gap min-h-8 sm:min-h-10" style={{ flexGrow: 1 }} aria-hidden="true" />
                     <section className="relative mb-0 card card-pad login-card lg-card" style={{ boxShadow: 'var(--shadow-lift)' }}>
                         <Corners inset={6} size={22} />
                         {/* An embroidered hem, a medallion watermark and a light that crosses once. */}
@@ -260,8 +257,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                     </section>
 
                     {/* The everyday pages need no account. */}
-                    <div className="lg-gap min-h-10" style={{ flexGrow: 1.3 }} aria-hidden="true" />
-                    <nav className="login-open-band text-center" aria-label={t('Баарына ачык')}>
+                    <nav className="login-open-band text-center mt-8" aria-label={t('Баарына ачык')}>
                         <div className="open-head"><i aria-hidden="true" /><span>{t('Аккаунтсуз да иштейт')}</span><i aria-hidden="true" /></div>
                         {/* Four doors, as at the end of My Day: each an engraved arch with
                             its medallion and a line that is true right now. */}
@@ -276,7 +272,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                             ))}
                         </div>
                     </nav>
-                    <div className="lg-gap min-h-4" style={{ flexGrow: 0.35 }} aria-hidden="true" />
                 </div>
             </div>
         </main>
