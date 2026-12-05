@@ -144,7 +144,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const iconBtn = 'w-10 h-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]';
 
     return (
-        <main className="hero login-sky min-h-[100dvh] flex flex-col page-gutter overflow-hidden" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+        <main className="hero login-sky lg-main min-h-[100dvh] flex flex-col page-gutter overflow-hidden" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
             {/* The same sky as the day page: tinted by the hour, stars at night. */}
             <SkyLayer phase={sky.phase} progress={sky.progress} />
             <StarField count={120} />
@@ -162,7 +162,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                 {/* Three bands, top to bottom: the name in the open sky (it takes all
                     the height left over, so on a tall phone the card and the open
                     pages settle low, near the hand), the card, the open pages. */}
-                <div className="w-full max-w-[25rem] flex-1 flex flex-col animate-fade-up">
+                <div className="lg-stage w-full max-w-[25rem] flex-1 flex flex-col animate-fade-up">
                     <div className="lg-brand">
                         {/* A large ornament turning very slowly behind the mark, and a soft light. */}
                         <span aria-hidden="true" className="lg-brand-orn">

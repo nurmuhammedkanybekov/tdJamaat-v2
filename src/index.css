@@ -5359,3 +5359,33 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .lg-name { font-size: 2.6rem; margin-top: .7rem; }
 @media (min-width: 640px) { .lg-name { font-size: 3.2rem; } }
 @media (max-height: 760px) { .lg-brand { min-height: 9.5rem; padding-bottom: 1.25rem; } .lg-name { font-size: 2.2rem; } }
+
+/* Login on a phone: a bottom sheet. The name and the slow medallion have the
+   whole sky above; the open pages are a quiet row on the horizon; the sign-in
+   rises from the bottom edge, where the thumb is. */
+@media (max-width: 639px) {
+  .lg-main { padding-bottom: 0 !important; }
+  .lg-main > div:last-child { padding-bottom: 0; }
+  .lg-stage > .lg-brand { order: 1; padding-bottom: 1rem; }
+  .lg-stage > .lg-brand .lg-name { font-size: 2.9rem; margin-top: .9rem; }
+  .lg-stage > .lg-brand .lg-tag { margin-top: .8rem; }
+  .lg-stage > .login-open-band { order: 2; margin: 0 0 1.1rem; }
+  .lg-stage > .login-open-band .open-head { display: none; }
+  .lg-stage > .login-open-band .login-gates { margin-top: 0; border: 0; border-image: none; gap: 0; }
+  .lg-stage > .login-open-band .dg-gate { padding: .35rem .1rem; }
+  .lg-stage > .login-open-band .dg-gate small { display: none; }
+  .lg-stage > .login-open-band .dg-med { width: 1.9rem; height: 1.9rem; }
+  .lg-stage > .login-open-band .dg-name { margin-top: .35rem; font-size: .92rem; }
+  .lg-stage > .lg-card {
+    order: 3; margin-left: calc(-1 * max(1.1rem, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(1.1rem, env(safe-area-inset-right, 0px)));
+    border-radius: 1.75rem 1.75rem 0 0; border-bottom: 0;
+    padding-left: 1.6rem; padding-right: 1.6rem; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -18px 50px -20px rgba(0, 0, 0, .55) !important;
+  }
+  .lg-stage > .lg-card::before { content: ''; position: absolute; top: .55rem; left: 50%; width: 2.4rem; height: 3px; margin-left: -1.2rem; border-radius: 3px; background: var(--gold-dim); opacity: .55; }
+}
+@media (max-width: 639px) and (max-height: 700px) {
+  .lg-stage > .lg-brand .lg-name { font-size: 2.3rem; margin-top: .5rem; }
+  .lg-stage > .lg-brand .lg-mark { width: 44px; height: 44px; }
+  .lg-stage > .login-open-band { margin-bottom: .8rem; }
+}
