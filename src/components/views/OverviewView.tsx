@@ -1,7 +1,7 @@
 // The Week tab: your house (the desk), the week's top three, then the two
 // league tables. Who leads the week is the hero above (AppHeader).
 import React, { useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { DataFile } from '../../types';
 import type { Insights, MemberSeries, MemberWeek } from '../../utils/insights';
 import { weekOf } from '../../utils/insights';
@@ -18,11 +18,13 @@ interface OverviewViewProps {
     onOpenProfile: (memberId: string) => void;
     /** The logged-in captain's (or admin's) desk, shown first. */
     desk?: React.ReactNode;
+    /** Admin and captains: the challenges, on the Jamaat tab. */
+    onChallenges?: () => void;
 }
 
 const MORE_KEY = 'tdjamaat-week-more';
 
-export const OverviewView: React.FC<OverviewViewProps> = ({ data, weekIndex, insights, onOpenProfile, desk }) => {
+export const OverviewView: React.FC<OverviewViewProps> = ({ data, weekIndex, insights, onOpenProfile, desk, onChallenges }) => {
     const week = data.weeks[weekIndex];
     const [more, setMore] = useState(() => { try { return localStorage.getItem(MORE_KEY) === '1'; } catch { return false; } });
     const top = useMemo(() => [...insights.members.values()]
@@ -56,6 +58,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ data, weekIndex, ins
                 </section>
             )}
             <HouseTable insights={insights} weekIndex={weekIndex} scope="week" week={week} />
+            {onChallenges && (
+                <button type="button" className="ov-ch" onClick={onChallenges}>
+                    <span className="eyebrow">{t('Чакырыктар')}</span>
+                    <span>{t('Ай чакырыгы жана Тахажжуд, үйлөр боюнча')}</span>
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+            )}
             {/* The rest of the week is there for whoever wants it: folded, one tap away. */}
             <section className="ov-more">
                 <button type="button" className="ov-more-b" aria-expanded={more} onClick={() => setMore(m => { try { localStorage.setItem(MORE_KEY, m ? '0' : '1'); } catch { /* not critical */ } return !m; })}>

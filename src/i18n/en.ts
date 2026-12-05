@@ -2508,4 +2508,7 @@ export const EN: Record<string, string> = {
     "Кырк түн толду": "Forty reached",
     "кошулган жок": "not joined",
     "түнү окулду": "prayed that night",
+    "Админ жана капитандар": "Admin and captains",
+    "Ай чакырыгы жана Тахажжуд, үйлөр боюнча. Үйдү ачсаңыз, адамдары көрүнөт.": "The month challenge and Tahajjud, house by house. Open a house to see its people.",
+    "Ай чакырыгы жана Тахажжуд, үйлөр боюнча": "The month challenge and Tahajjud, by house",
 };

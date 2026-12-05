@@ -332,7 +332,7 @@ const TeamPerformanceTracker: React.FC = () => {
                 <div key={activeView} ref={viewRef} className={`app-container animate-view-in ${activeView === 'overview' ? 'pt-0 md:pt-8' : 'pt-6 sm:pt-8'}`}>
                     <Suspense fallback={<SectionLoading />}>
                     {activeView === 'overview' && (
-                        <OverviewView data={data} weekIndex={weekIndex} insights={insights} onOpenProfile={openProfile} desk={desk || board ? <>{desk}{board}</> : undefined} />
+                        <OverviewView data={data} weekIndex={weekIndex} insights={insights} onOpenProfile={openProfile} desk={desk || undefined} onChallenges={board ? () => { setActiveView('community'); window.setTimeout(() => document.getElementById('jm-challenges')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); } : undefined} />
                     )}
                     {activeView === 'teams' && (
                         <TeamsView
@@ -347,7 +347,7 @@ const TeamPerformanceTracker: React.FC = () => {
                     )}
                         {activeView === 'season' && <SeasonView data={data} insights={insights} selectedPeriod={periodIndex} setSelectedPeriod={setSelectedPeriod} onOpenProfile={openProfile} onCompare={kind => openCompare({ kind })} />}
                     {activeView === 'awards' && <AwardsView data={data} weekIndex={weekIndex} awards={awards} insights={insights} onOpenProfile={openProfile} />}
-                    {activeView === 'community' && <CommunityView data={data} allData={allData} insights={insights} awards={awards} seasonName={season.name} onOpenProfile={openProfile} onShareWeek={i => { setShareTarget({ type: 'week', card: 'jamaat', weekIndex: i }); setModal('share'); }} onShareSeason={() => { setShareTarget({ type: 'week', card: 'jamaat-season' }); setModal('share'); }} />}
+                    {activeView === 'community' && <CommunityView challenges={board} data={data} allData={allData} insights={insights} awards={awards} seasonName={season.name} onOpenProfile={openProfile} onShareWeek={i => { setShareTarget({ type: 'week', card: 'jamaat', weekIndex: i }); setModal('share'); }} onShareSeason={() => { setShareTarget({ type: 'week', card: 'jamaat-season' }); setModal('share'); }} />}
                     </Suspense>
 
                     <footer className="mt-14">
