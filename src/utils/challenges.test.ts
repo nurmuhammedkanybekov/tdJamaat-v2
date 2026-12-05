@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLANS, ITEMS, LEVELS, WHOLE, addAmount, currentChallenge, doneOf, linesOf, monthSpan, normalizeProgress, normalizeTargets, overall, targetOf, toggleDay, todayPlan } from './challenges';
+import { PLANS, ITEMS, LEVELS, WHOLE, addAmount, currentChallenge, doneOf, linesOf, monthSpan, normalizeProgress, normalizeTargets, overall, targetOf, toggleDay, todayPlan, setFullDay, fullStreak } from './challenges';
 import type { Level, Progress } from './challenges';
 
 describe('month challenges', () => {
@@ -130,5 +130,17 @@ describe('todayPlan', () => {
     it('steps done today come last', () => {
         const steps = todayPlan(gold(), span, 5, { ...none, said: { istighfar: 100 } });
         expect(steps[steps.length - 1].done).toBe(true);
+    });
+});
+
+describe('the month as a game: full days and the streak', () => {
+    it('a full day is kept and merged; the streak counts back from today or yesterday', () => {
+        let p: Progress = {};
+        p = setFullDay(p, 3, true); p = setFullDay(p, 4, true); p = setFullDay(p, 5, true);
+        expect(fullStreak(p, 5)).toBe(3);
+        expect(fullStreak(p, 6)).toBe(3); // today still open
+        expect(fullStreak(p, 7)).toBe(0);
+        expect(normalizeProgress(JSON.parse(JSON.stringify(p))).full).toEqual([3, 4, 5]);
+        expect(setFullDay(p, 4, false).full).toEqual([3, 5]);
     });
 });

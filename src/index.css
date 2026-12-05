@@ -5618,3 +5618,15 @@ button.th-line { padding: .25rem .2rem; }
 .th-line-go b small { font-size: .75rem; color: var(--text-muted); }
 .th-line svg { align-self: center; color: var(--gold-dim); }
 .th-line { display: flex; width: fit-content; }
+/* The month challenge as a game: the streak, the day won, the month's path. */
+.mct-streak { display: inline-flex; align-items: center; gap: .2rem; font-size: .9rem; color: var(--gold); }
+.mct-won { margin: -.1rem 0 .7rem; font-family: var(--font-display); font-size: 1.05rem; color: var(--gold); animation: mct-won .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes mct-won { from { opacity: 0; transform: translateY(4px); letter-spacing: .06em; } to { opacity: 1; transform: none; letter-spacing: 0; } }
+.mct-path { list-style: none; margin: -.4rem 0 1.15rem; padding: 0; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; align-items: center; justify-items: center; }
+.mct-path li { width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); }
+.mct-path li[data-past] { background: transparent; box-shadow: inset 0 0 0 1px var(--border-strong); width: 7px; height: 7px; }
+.mct-path li[data-full] { width: 8px; height: 8px; background: var(--gold); }
+.mct-path li[data-today] { width: 9px; height: 9px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--gold); }
+.mct-path li[data-today][data-full] { background: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .mct-won { animation: none; } }
+.mcd-quiet.is-streak { color: var(--gold); font-style: normal; }

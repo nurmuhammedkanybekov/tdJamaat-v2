@@ -19,7 +19,10 @@ export const autoProgress = (span: MonthSpan, daily: Partial<Record<ItemKey, num
         const date = new Date(span.start.getFullYear(), span.start.getMonth(), span.start.getDate() + i);
         const k = dayKey(date), day = i + 1;
         if (cal.fasts[k]?.s === 'kept') d.fast!.push(day);
-        if (nights.has(k)) d.tahajjud!.push(day);
+        // A night belongs to the day that follows it (the Islamic day begins at Maghrib):
+        // tahajjud prayed in the night before this day's Fajr counts for this day.
+        const eve = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
+        if (nights.has(dayKey(eve))) d.tahajjud!.push(day);
         pages += (practice.pages[k] ?? []).length;
         const said = zikr.days[k] ?? {};
         for (const id of ['istighfar', 'salawat'] as const) {
