@@ -16,7 +16,8 @@ import { Avatar } from '../components/Avatar';
 import { Mark } from '../components/Ornament';
 import type { ChatMessage } from '../services/chatService';
 import { cacheGet, cacheSet } from '../services/chatCache';
-import { closeHousePoll, deleteMessage, fetchMessages, housePollsReady, markSeen, reactHouse, sendHousePoll, sendMessage, voteHousePoll, watchHouse } from '../services/chatService';
+import { planChatEvents } from '../services/chatEvents';
+import { closeHousePoll, deleteMessage, fetchMessages, toMessage, housePollsReady, markSeen, reactHouse, sendHousePoll, sendMessage, voteHousePoll, watchHouse } from '../services/chatService';
 import { PollCard, PollForm } from './PollCard';
 import { Reactions } from './Reactions';
 import { DEFAULT_REACTION } from '../services/reactions';
@@ -24,6 +25,9 @@ import type { Self } from './self';
 import { useMemberData } from './memberData';
 import { GoalBanner, NotifyToggle } from './Community';
 import { AppContext } from './context';
+
+const HOUSE_TABLES = { messages: 'house_messages', reactions: 'house_message_amins', votes: 'house_poll_votes', who: 'member_id' };
+const houseRow = (r: Record<string, unknown>): ChatMessage | null => (typeof r.id === 'number' && typeof r.body === 'string' && typeof r.created_at === 'string' ? toMessage(r as unknown as Parameters<typeof toMessage>[0]) : null);
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const dayLabel = (d: Date, now = new Date()) => {
@@ -119,12 +123,28 @@ export const HouseChat: React.FC<{ self: Self; canModerate: boolean; theme: Them
         fetchMessages(self.houseId, limit).then(m => { if (mine !== seq.current) return; setMessages(prev => (m === null && prev ? prev : m ? withMine(m) : m)); markSeen(self.houseId, m?.length ? m[m.length - 1].createdAt : null); }).catch(() => undefined);
     }, [self.houseId, limit, setMessages, withMine]);
     const pending = useRef(0);
+    const shown = useRef(messages);
+    useEffect(() => { shown.current = messages; }, [messages]);
     useEffect(() => {
         load();
         let tm: number | undefined;
-        const stop = watchHouse(self.houseId, () => { window.clearTimeout(tm); tm = window.setTimeout(() => { if (!pending.current) load(); }, 250); });
+        // A new message or a reaction is put on screen from the event itself; only
+        // what the event cannot tell (an edit, a deletion, a vote, a reconnect) reloads.
+        let again = false;
+        const stop = watchHouse(self.houseId, events => {
+            const plan = planChatEvents<ChatMessage>(events, HOUSE_TABLES, new Set((shown.current ?? []).filter(x => x.id > 0).map(x => x.id)), houseRow);
+            if (!plan.reload) {
+                setMessages(prev => (prev ? withMine(plan.apply(prev.filter(x => x.id > 0))) : prev));
+                const last = events.filter(e => e.eventType === 'INSERT' && e.table === 'house_messages').pop();
+                if (last && typeof last.new.created_at === 'string') markSeen(self.houseId, last.new.created_at);
+                return;
+            }
+            again = true;
+            window.clearTimeout(tm);
+            tm = window.setTimeout(() => { if (!pending.current && again) { again = false; load(); } }, 250);
+        });
         return () => { window.clearTimeout(tm); stop(); };
-    }, [load, self.houseId]);
+    }, [load, self.houseId, setMessages, withMine]);
 
     // Follow the newest message — unless the reader has scrolled up to read.
     // Scrolled up, a button brings the reader back down and counts what came meanwhile.

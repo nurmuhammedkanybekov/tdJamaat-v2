@@ -26,7 +26,8 @@ import { useStaffPhotos } from './staffPhotos';
 import { Avatar } from '../components/Avatar';
 import { Mark } from '../components/Ornament';
 import type { Audience, ChatRoom, RoomMessage } from '../services/jamaatChatService';
-import { fetchRoomLast, fetchGroupPeople, groupsReady, leaveGroup, closePoll, countRoomUnread, createRoom, deleteRoom, deleteRoomMessage, fetchRoom, fetchRooms, markRoomSeen, myUserId, pollsReady, sendPoll, sendToRoom, reactRoom, updateRoom, votePoll, watchRoom } from '../services/jamaatChatService';
+import { fetchRoomLast, fetchGroupPeople, groupsReady, leaveGroup, closePoll, countRoomUnread, createRoom, deleteRoom, deleteRoomMessage, fetchRoom, fetchRooms, markRoomSeen, myUserId, pollsReady, sendPoll, sendToRoom, reactRoom, toRoomMessage, updateRoom, votePoll, watchRoom } from '../services/jamaatChatService';
+import { planChatEvents } from '../services/chatEvents';
 import { PollCard, PollForm } from './PollCard';
 import { previewOf } from '../services/preview';
 import { GroupEditor } from './GroupEditor';
@@ -332,6 +333,9 @@ const RoomEditor: React.FC<{ room?: ChatRoom; onDone: () => void }> = ({ room, o
 /** The rooms' messages as last seen, for an instant open (this visit only). */
 const roomCache = { get: (id: string) => cacheGet<RoomMessage>(`room:${id}`), set: (id: string, l: RoomMessage[]) => cacheSet(`room:${id}`, l) };
 
+const ROOM_TABLES = { messages: 'jamaat_messages', reactions: 'jamaat_message_amins', votes: 'jamaat_poll_votes', who: 'user_id' };
+const roomRow = (r: Record<string, unknown>): RoomMessage | null => (typeof r.id === 'number' && typeof r.body === 'string' && typeof r.created_at === 'string' && typeof r.room === 'string' ? toRoomMessage(r as unknown as Parameters<typeof toRoomMessage>[0]) : null);
+
 const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => void }> = ({ room: info, theme, onToggleTheme }) => {
     const staffPhotos = useStaffPhotos();
     const room = info.id;
@@ -365,40 +369,54 @@ const RoomChat: React.FC<{ room: ChatRoom; theme: Theme; onToggleTheme: () => vo
     // one started may change the screen, so an older answer arriving late
     // never takes messages away again.
     const seq = useRef(0);
+    // What was sent from here stays on screen until the server has it too, and
+    // my reaction of the last seconds stays over an answer that has not caught up.
+    const withMine = useCallback((m: RoomMessage[]) => {
+        // Each server message answers one temp only, and only one newer than what was on screen when it was sent.
+        const used = new Set<number>();
+        outbox.current = outbox.current.filter(o => {
+            if (Date.now() - Date.parse(o.createdAt) > 60000) return false;
+            const after = sentAfter.current.get(o.id) ?? 0;
+            const got = m.find(x => x.id > after && !used.has(x.id) && x.userId === o.userId && x.body === o.body);
+            if (got) { used.add(got.id); sentAfter.current.delete(o.id); return false; }
+            return true;
+        });
+        const now = Date.now();
+        for (const [id, r] of myReacts.current) if (now - r.at > 12000) myReacts.current.delete(id);
+        const mm = me ? m.map(x => { const r = myReacts.current.get(x.id); if (!r) return x; const others = x.reactions.filter(z => z.who !== me); return { ...x, reactions: r.emoji ? [...others, { who: me, emoji: r.emoji }] : others }; }) : m;
+        return [...mm, ...outbox.current];
+    }, [me]);
     const load = useCallback(() => {
         const mine = ++seq.current;
         fetchRoom(room, limit).then(m => {
             if (mine !== seq.current) return;
-            setMessages(prev => {
-                if (m === null) return prev ?? null;
-                // What was sent from here stays on screen until the server has it too.
-                // Each server message answers one temp only, and only one newer than what was on screen when it was sent.
-                const used = new Set<number>();
-                outbox.current = outbox.current.filter(o => {
-                    if (Date.now() - Date.parse(o.createdAt) > 60000) return false;
-                    const after = sentAfter.current.get(o.id) ?? 0;
-                    const got = m.find(x => x.id > after && !used.has(x.id) && x.userId === o.userId && x.body === o.body);
-                    if (got) { used.add(got.id); sentAfter.current.delete(o.id); return false; }
-                    return true;
-                });
-                // and my reaction of the last seconds stays over an answer that has not caught up
-                const now = Date.now();
-                for (const [id, r] of myReacts.current) if (now - r.at > 12000) myReacts.current.delete(id);
-                const mm = me ? m.map(x => { const r = myReacts.current.get(x.id); if (!r) return x; const others = x.reactions.filter(z => z.who !== me); return { ...x, reactions: r.emoji ? [...others, { who: me, emoji: r.emoji }] : others }; }) : m;
-                return [...mm, ...outbox.current];
-            });
+            setMessages(prev => (m === null ? prev ?? null : withMine(m)));
             markRoomSeen(room, m?.length ? m[m.length - 1].createdAt : null);
         }).catch(() => undefined);
-    }, [room, limit, setMessages, me]);
+    }, [room, limit, setMessages, withMine]);
     const pending = useRef(0);
+    const shown = useRef(messages);
+    useEffect(() => { shown.current = messages; }, [messages]);
     useEffect(() => {
         load();
-        // A burst of changes (a reaction storm, several messages) is one load.
+        // A new message or a reaction goes on screen from the event itself; a
+        // burst of anything else (an edit, a deletion, a vote) is one load.
         let t: number | undefined;
-        const soon = () => { window.clearTimeout(t); t = window.setTimeout(() => { if (!pending.current) load(); }, 250); };
-        const stop = watchRoom(room, soon);
+        let again = false;
+        const stop = watchRoom(room, events => {
+            const plan = planChatEvents<RoomMessage>(events, ROOM_TABLES, new Set((shown.current ?? []).filter(x => x.id > 0).map(x => x.id)), roomRow);
+            if (!plan.reload) {
+                setMessages(prev => (prev ? withMine(plan.apply(prev.filter(x => x.id > 0))) : prev));
+                const last = events.filter(e => e.eventType === 'INSERT' && e.table === 'jamaat_messages').pop();
+                if (last && typeof last.new.created_at === 'string') markRoomSeen(room, last.new.created_at);
+                return;
+            }
+            again = true;
+            window.clearTimeout(t);
+            t = window.setTimeout(() => { if (!pending.current && again) { again = false; load(); } }, 250);
+        });
         return () => { window.clearTimeout(t); stop(); };
-    }, [load, room]);
+    }, [load, room, setMessages, withMine]);
 
     // Follow the newest message unless the reader scrolled up; then a button
     // brings them back and counts what came meanwhile.
