@@ -5,7 +5,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppContext } from './context';
 import { useMemberData } from './memberData';
-import { Check, ChevronDown, ChevronRight, Flame, Minus, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, ChevronRight, Flame, Minus, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import type { Zikr, ZikrStore } from '../utils/zikr';
 import { AFTER_PRAYER, ZIKRS, addCount, addCustom, allTime, allZikrs, dayKey, isFav, lastDays, loadZikr, planRows, removeCustom, resetCurrent, saveZikr, setPlan, setTarget, streak, targetOf, todayOf, todayTotal, toggleFav, weekCount } from '../utils/zikr';
@@ -20,6 +20,7 @@ import { useWeekTotals } from './useWeekTotals';
 import { toLatin } from './tasbihat/lang';
 import type { CevsenStore } from '../utils/cevsen';
 import { CEVSEN_PARTS, cevsenOf, nextPart, readToday as cevsenToday, toggleCevsen } from '../utils/cevsen';
+import { CevsenReader } from './CevsenReader';
 
 /** Why it is said — one tap away, so the counting screen stays calm. */
 const Virtue: React.FC<{ zikr: Zikr }> = ({ zikr }) => {
@@ -393,7 +394,7 @@ const CevsenSection: React.FC<{ store: ZikrStore; onChange: (c: CevsenStore) => 
             </div>
             <div className="cv-meter" aria-hidden="true"><i style={{ width: `${c.parts.length}%` }} /></div>
             <div className="cv-acts">
-                <button type="button" className="bar-act" onClick={() => onChange(toggleCevsen(c, next))}><Check className="w-3.5 h-3.5" strokeWidth={1.5} />{t('{0}-бөлүм окулду', next)}</button>
+                <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}><BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />{t('{0}-бөлүмдү окуу', next)}</button>
                 <button type="button" className="cv-more" aria-expanded={open} onClick={() => setOpen(v => !v)}>{t('Бөлүмдөр')}<ChevronDown className="w-3.5 h-3.5" style={{ transform: open ? 'rotate(180deg)' : undefined }} /></button>
             </div>
             {open && (
@@ -404,12 +405,12 @@ const CevsenSection: React.FC<{ store: ZikrStore; onChange: (c: CevsenStore) => 
                     })}
                 </ol>
             )}
-            <p className="cv-note">{t('Өз китебиңизден окуйсуз, бул жерде бөлүмдөрдү белгилейсиз. 100 бөлүм бир хатм.')}</p>
+            <p className="cv-note">{t('100 бөлүм бир хатм. Окулган бөлүмдү ушул жерден да белгилесе болот.')}</p>
         </Section>
     );
 };
 
-export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg, theme, onToggleTheme }) => {
+export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg, sub = null, theme, onToggleTheme }) => {
     const [store, setStore] = useState<ZikrStore>(loadZikr);
     const ref = useRef(store);
     const update = useCallback((fn: (s: ZikrStore) => ZikrStore) => {
@@ -471,6 +472,15 @@ export const ZikrPage: React.FC<{ arg: string | null; theme: Theme; onToggleThem
         return (
             <AppFrame page="zikr" title={t('Намаздан кийинки тасбих')} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
                 <Counter key={z.id + step} zikr={z} store={store} update={update} sequence={{ index: step, onDone: () => setStep(n => n + 1), onPick: setStep }} />
+            </AppFrame>
+        );
+    }
+
+    if (arg === 'cevsen') {
+        const cv = cevsenOf(store);
+        return (
+            <AppFrame page="zikr" title={t('Жевшен')} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme}>
+                <CevsenReader part={sub ? Number(sub) : null} store={cv} onToggle={k => update(s => ({ ...s, cevsen: toggleCevsen(cevsenOf(s), k) }))} />
             </AppFrame>
         );
     }
