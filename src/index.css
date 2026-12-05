@@ -5224,11 +5224,6 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .cvh-today-h b { font-weight: 400; font-size: clamp(2.4rem, 9vw, 3.2rem); line-height: 1.05; color: var(--gold); }
 .cvh-today-h small { font-size: .85rem; color: var(--text-muted); }
 .cvh-today .bar-act { margin-left: 0; }
-.cvh-pace { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.1rem; }
-.cvh-pace > span { font-size: .85rem; font-style: italic; color: var(--text-muted); margin-right: .2rem; }
-.cvh-pace button { padding: .25rem 0; font-size: .92rem; color: var(--text-secondary); border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
-.cvh-pace button:hover { color: var(--gold); }
-.cvh-pace button[data-on] { color: var(--gold); border-bottom-color: var(--gold); }
 
 .cvh-map { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .4rem; }
 .cvh-map a { width: 100%; max-width: 2.6rem; aspect-ratio: 1; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-family: var(--font-display); font-size: .8rem; color: var(--text-muted); transition: border-color .15s, color .15s, background .15s; }
@@ -5320,8 +5315,6 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .cvr-ar .cvs-sep, .cvr-tr .cvs-sep { width: .2em; height: .2em; margin: 0 .45em; background: var(--gold); opacity: .7; }
 .cvr-src a { color: var(--text-secondary); border-bottom: 1px solid var(--border-strong); }
 .cvr-src a:hover { color: var(--gold); border-bottom-color: var(--gold); }
-@media (max-width: 639px) { .cvh-pace > span { flex-basis: 100%; } .cvh-pace { column-gap: .9rem; } }
-
 /* ── The pen page (2026-12): zoom, a live line, fingers that scroll ── */
 .ink-pages { position: relative; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; padding-bottom: .4rem; }
 .ink-pages[data-wide] { align-items: flex-start; }
@@ -5482,3 +5475,14 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 .mcb-facts dd { margin: 0 !important; }
 .mcd-bar u { margin: 0 !important; width: 1px !important; height: 9px !important; top: -4px !important; transform: none !important; border: 0 !important; border-radius: 0 !important; background: var(--text-secondary) !important; }
 .mcb-facts > div { overflow: visible; } .mcb-lv { padding-left: 3px; } .mcb-lv span { gap: .4rem !important; }
+
+/* Jawshan: the khatm plan, drawn as the Qur'an page's. */
+.cvp { margin-top: 2.2rem; }
+.cvp-free { display: flex; align-items: center; gap: 1rem; }
+.cvp-free .kp2-start { flex: 1 1 auto; min-width: 0; }
+.cvp-free .bar-act { flex: 0 0 auto; }
+.cvp-today { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: .8rem 0 1.1rem; }
+.cvp-today > div { display: flex; flex-direction: column; }
+.cvp-today b { font-weight: 400; font-size: clamp(2.4rem, 9vw, 3.2rem); line-height: 1.05; color: var(--gold); }
+.cvp-today small { font-size: .85rem; color: var(--text-muted); }
+.kp2-gem { transform: none; border-radius: 50%; }

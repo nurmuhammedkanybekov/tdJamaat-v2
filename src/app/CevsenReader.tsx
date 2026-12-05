@@ -8,9 +8,9 @@
 import '@fontsource/scheherazade-new/arabic-400.css';
 import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Bookmark, Check, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
-import { t } from '../i18n';
+import { dateLocale, t } from '../i18n';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, CLOSING, PACES, nextPart, portionOf, readToday, searchKey } from '../utils/cevsen';
+import { CEVSEN_PARTS, CLOSING, nextPart, planState, readToday, searchKey } from '../utils/cevsen';
 import type { CevsenView } from './cevsenView';
 import { CEVSEN_SIZES as SIZES, useCevsenView } from './cevsenView';
 import { go } from './route';
@@ -38,17 +38,100 @@ const Parted: React.FC<{ text: string }> = ({ text }) => {
     return <>{parts.map((x, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}{x}</React.Fragment>)}</>;
 };
 
+const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+const shortDate = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`);
+const PLAN_DAYS = [1, 3, 5, 7, 10, 15, 20, 30, 40];
+
+/** The khatm plan, as on the Qur'an page: nothing is asked until the reader
+ *  chooses to begin one; then today's portion, the days left, ahead or behind,
+ *  and when the round ends at the pace so far. */
+const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number) => void }> = ({ store: c, onPlan }) => {
+    const ps = planState(c);
+    const [open, setOpen] = useState(false);
+    const [days, setDays] = useState(c.plan?.days ?? 10);
+    const next = nextPart(c);
+    const left = CEVSEN_PARTS - c.parts.length;
+    const begin = () => { onPlan(days); setOpen(false); };
+
+    if (!ps || open) return (
+        <section className="kp2 cvp">
+            {!open ? (
+                <div className="cvp-free">
+                    <button type="button" className="kp2-start" onClick={() => setOpen(true)}>
+                        <span className="kp2-gem" aria-hidden="true" />
+                        <span className="min-w-0 text-left"><b className="font-display">{t('Хатм планы')}</b><small>{t('Жевшенди канча күндө бүтүрөсүз? Күн сайын канча бөлүм окуу керек экенин көрөсүз.')}</small></span>
+                    </button>
+                    <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}>{c.parts.length ? t('Улантуу') : t('Окуу')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                </div>
+            ) : (
+                <div className="kp2-set">
+                    <div className="kp2-choices">
+                        {PLAN_DAYS.map(d => <button key={d} type="button" data-on={days === d || undefined} onClick={() => setDays(d)}><b className="tabular">{d}</b><small>{t('күн')}</small></button>)}
+                    </div>
+                    <p className="kp2-preview">
+                        {c.parts.length > 0 && <span>{t('{0}-бөлүмдөн баштап', next)} · </span>}
+                        <b className="tabular">{Math.ceil(left / days)}</b> {t('бөлүм күнүнө')} · <b className="tabular">{days}</b> {t('күн')} · {t('{0} чейин', shortDate(new Date(Date.now() + days * 86400000)))}
+                    </p>
+                    <div className="kp2-acts">
+                        <button type="button" className="btn btn-primary" onClick={begin}>{ps ? t('Планды жаңылоо') : t('Планды баштоо')}</button>
+                        <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>{t('Жокко чыгаруу')}</button>
+                    </div>
+                </div>
+            )}
+        </section>
+    );
+
+    if (ps.done) return (
+        <section className="kp2 is-on cvp">
+            <p className="kp2-done font-display">{t('Хатм бүттү. Машаллах! Аллах кабыл кылсын.')}</p>
+            <div className="kp2-acts">
+                <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>{t('Жаңы хатм')}</button>
+                <button type="button" className="btn btn-ghost" onClick={() => onPlan(0)}>{t('Пландан чыгуу')}</button>
+            </div>
+        </section>
+    );
+
+    const p = ps.portion;
+    const size = p.to - p.from + 1;
+    const doneToday = p.read >= size;
+    return (
+        <section className="kp2 is-on cvp">
+            <div className="kp2-head">
+                <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Хатм планы')} · {t('{0} чейин', shortDate(ps.until))}</div>
+                <button type="button" className="kp2-edit" onClick={() => { setDays(c.plan?.days ?? 10); setOpen(true); }}>{t('Өзгөртүү')}</button>
+            </div>
+            <div className="cvp-today">
+                <div>
+                    <span className="cvh-k">{doneToday ? t('Бүгүнкү үлүш окулду') : t('Бүгүнкү үлүш')}</span>
+                    <b className="font-display tabular">{p.from === p.to ? p.from : `${p.from}–${p.to}`}</b>
+                    <small className="tabular">{t('{0} / {1} окулду', p.read, size)}</small>
+                </div>
+                {doneToday
+                    ? <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}>{t('Дагы окуу')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                    : <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${p.from}-${p.to}`)}>{p.read ? t('Улантуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></button>}
+            </div>
+            <div className="kp2-big">
+                <span><b className="font-display tabular">{ps.perDay}</b><small>{t('бөлүм күнүнө')}</small></span>
+                <span><b className="font-display tabular">{ps.daysLeft}</b><small>{t('күн калды')}</small></span>
+                <span><b className="font-display tabular">{left}</b><small>{t('бөлүм калды')}</small></span>
+            </div>
+            <p className="kp2-say">
+                {ps.gap >= 0 ? <span className="is-ok">{ps.gap > 0 ? t('Пландан {0} бөлүм алдыдасыз', ps.gap) : t('Так план боюнча')}</span> : <span className="is-behind">{t('Пландан {0} бөлүм артта', -ps.gap)}</span>}
+                {ps.endsAt && <span> · {t('ушул ылдамдык менен {0} бүтөт', shortDate(ps.endsAt))}</span>}
+            </p>
+            <button type="button" className="kp-x" onClick={() => { if (window.confirm(t('Хатм планын алып саласызбы?'))) onPlan(0); }}>{t('Планды алып салуу')}</button>
+        </section>
+    );
+};
+
 const rangeName = (from: number, to: number) => (from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? t('{0}-бөлүм', from) : t('{0}-бөлүмдөр', `${from}–${to}`));
 
 /** The contents. */
-export const CevsenHome: React.FC<{ store: CevsenStore }> = ({ store: c }) => {
-    const [v, setV] = useCevsenView();
+export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void }> = ({ store: c, onPlan }) => {
     const { all } = useCevsenText();
     const [q, setQ] = useState('');
-    const p = portionOf(c, v.days);
-    const done = p.read >= p.to - p.from + 1;
-    const next = nextPart(c);
-    const inPortion = (n: number) => n >= p.from && n <= p.to;
+    const ps = planState(c);
+    const inPortion = (n: number) => !!ps && !ps.done && n >= ps.portion.from && n <= ps.portion.to;
 
     // The names: every line whose reading holds what was typed.
     const key = searchKey(q);
@@ -71,25 +154,8 @@ export const CevsenHome: React.FC<{ store: CevsenStore }> = ({ store: c }) => {
                 <div className="cv-meter" aria-hidden="true"><i style={{ width: `${c.parts.length}%` }} /></div>
             </section>
 
-            {/* Today's portion, at the chosen pace */}
-            <section className="cvh-today">
-                <div className="cvh-today-h">
-                    <span className="cvh-k">{done ? t('Бүгүнкү үлүш окулду') : t('Бүгүнкү үлүш')}</span>
-                    <b className="font-display tabular">{p.from === p.to ? p.from : `${p.from}–${p.to}`}</b>
-                    <small className="tabular">{t('{0} / {1} окулду', p.read, p.to - p.from + 1)}</small>
-                </div>
-                {done
-                    ? <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}>{t('Дагы окуу')}<ChevronRight className="w-3.5 h-3.5" /></button>
-                    : <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${p.from}-${p.to}`)}>{p.read || c.parts.length ? t('Улантуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></button>}
-                <div className="cvh-pace" role="radiogroup" aria-label={t('Бир хатм')}>
-                    <span>{t('Бир хатм')}</span>
-                    {PACES.map(d => (
-                        <button key={d} type="button" role="radio" aria-checked={v.days === d} data-on={v.days === d || undefined} onClick={() => setV(x => ({ ...x, days: d }))}>
-                            {d === 1 ? t('бир күндө') : t('{0} күндө', d)}
-                        </button>
-                    ))}
-                </div>
-            </section>
+            {/* The khatm plan: chosen, or not (reading goes on either way). */}
+            <CevsenPlanBox store={c} onPlan={onPlan} />
 
             {/* The hundred, as one map */}
             <section className="cvh-sec">

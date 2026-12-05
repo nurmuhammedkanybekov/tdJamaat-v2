@@ -18,7 +18,16 @@ export interface CevsenStore {
     /** The sections of this round read on one day (the last day anything was
      *  read): today's portion is counted from where the day began. */
     day?: { k: string; parts: number[] };
+    /** The khatm the reader chose to keep (null: taken off), and when it was
+     *  last set, so two devices agree on the newer choice. */
+    plan?: CevsenPlan | null;
+    planAt?: number;
 }
+
+/** A khatm in `days` days, begun on `from` with `start` sections of the round
+ *  already read; `khatms` is how many were finished before it, so the plan
+ *  knows when its own khatm is done. */
+export interface CevsenPlan { days: number; from: string; start: number; khatms: number }
 
 export const CLOSING = CEVSEN_PARTS + 1;
 /** How many days a round is read in, as the reader chose: the day's portion follows. */
@@ -36,7 +45,12 @@ const clean = (v: unknown): CevsenStore => {
     const marks = Array.isArray(o.marks) ? [...new Set(o.marks.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= CLOSING))].sort((a, b) => a - b) : [];
     const d = (o.day && typeof o.day === 'object' ? o.day : null) as { k?: unknown; parts?: unknown } | null;
     const day = d && typeof d.k === 'string' && Array.isArray(d.parts) ? { k: d.k, parts: d.parts.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= CEVSEN_PARTS) } : undefined;
-    return day ? { parts, log, khatms, marks, day } : { parts, log, khatms, marks };
+    const pl = (o.plan && typeof o.plan === 'object' ? o.plan : null) as Record<string, unknown> | null;
+    const plan: CevsenPlan | null = pl && Number.isInteger(pl.days) && (pl.days as number) >= 1 && (pl.days as number) <= 365 && typeof pl.from === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pl.from)
+        ? { days: pl.days as number, from: pl.from, start: Number.isInteger(pl.start) ? Math.max(0, Math.min(CEVSEN_PARTS, pl.start as number)) : 0, khatms: Number.isInteger(pl.khatms) ? Math.max(0, pl.khatms as number) : khatms.length }
+        : null;
+    const planAt = typeof o.planAt === 'number' && Number.isFinite(o.planAt) ? o.planAt : undefined;
+    return { parts, log, khatms, marks, ...(day ? { day } : {}), ...(plan ? { plan } : o.plan === null ? { plan: null } : {}), ...(planAt !== undefined ? { planAt } : {}) };
 };
 
 export const cevsenOf = (s: Pick<ZikrStore, 'cevsen'>): CevsenStore => clean(s.cevsen);
@@ -76,12 +90,14 @@ export const readRange = (c: CevsenStore, from: number, to: number, now = new Da
 /** Today's portion: as many sections as the pace gives, from the first one
  *  that was still unread when the day began, so reading today fills the
  *  portion instead of moving it on. `read` is how many of it are read. */
-export const portionOf = (c: CevsenStore, days: number, now = new Date()): { from: number; to: number; read: number } => {
+export const portionOf = (c: CevsenStore, days: number, now = new Date()) => portionBy(c, perDay(days), now);
+/** Today's portion of `count` sections, from the first one unread when the day began. */
+export const portionBy = (c: CevsenStore, count: number, now = new Date()): { from: number; to: number; read: number } => {
     const todays = c.day?.k === dayKey(now) ? c.day.parts : [];
     const before = c.parts.filter(p => !todays.includes(p));
     let from = 1;
     while (from < CEVSEN_PARTS && before.includes(from)) from++;
-    const to = Math.min(CEVSEN_PARTS, from + perDay(days) - 1);
+    const to = Math.min(CEVSEN_PARTS, from + Math.max(1, count) - 1);
     let read = 0;
     for (let n = from; n <= to; n++) if (c.parts.includes(n)) read++;
     return { from, to, read };
@@ -114,12 +130,60 @@ export const mergeCevsen = (a: unknown, b: unknown): CevsenStore => {
     const parts = x.khatms.length !== y.khatms.length ? (x.khatms.length > y.khatms.length ? x.parts : y.parts) : (x.parts.length >= y.parts.length ? x.parts : y.parts);
     // Bookmarks are this device's (the first argument) when it has any, as with favourites.
     const day = x.day && (!y.day || x.day.k >= y.day.k) ? x.day : y.day;
-    return { parts, log, khatms, marks: x.marks.length || !y.marks.length ? x.marks : y.marks, ...(day ? { day } : {}) };
+    // The plan: the one set (or taken off) last.
+    const pick = (x.planAt ?? 0) >= (y.planAt ?? 0) ? x : y;
+    const planBits = pick.plan !== undefined ? { plan: pick.plan, ...(pick.planAt !== undefined ? { planAt: pick.planAt } : {}) } : {};
+    return { parts, log, khatms, marks: x.marks.length || !y.marks.length ? x.marks : y.marks, ...(day ? { day } : {}), ...planBits };
+};
+
+/* ── the khatm plan ─────────────────────────────────────────────────────── */
+
+const DAY_MS = 86400000;
+const dayNo = (k: string) => { const [y, m, d] = k.split('-').map(Number); return Math.round(new Date(y, m - 1, d).getTime() / DAY_MS); };
+
+/** Begin a khatm in `days` days (or take the plan off with 0). */
+export const setPlan = (c: CevsenStore, days: number, now = new Date()): CevsenStore => {
+    if (!days) return { ...c, plan: null, planAt: now.getTime() };
+    const todays = c.day?.k === dayKey(now) ? c.day.parts : [];
+    return { ...c, plan: { days: Math.max(1, Math.min(365, Math.round(days))), from: dayKey(now), start: c.parts.filter(p => !todays.includes(p)).length, khatms: c.khatms.length }, planAt: now.getTime() };
+};
+
+export interface PlanState {
+    /** the plan's khatm is finished */
+    done: boolean;
+    portion: { from: number; to: number; read: number };
+    perDay: number;
+    daysLeft: number;
+    /** sections ahead of the plan (negative: behind), as the day began */
+    gap: number;
+    /** when the round ends at the pace so far (null before a day has passed) */
+    endsAt: Date | null;
+    /** the day the plan ends */
+    until: Date;
+}
+
+/** Where a plan stands today. Today's share is set by where the day began,
+ *  so reading today fills it instead of shrinking it. */
+export const planState = (c: CevsenStore, now = new Date()): PlanState | null => {
+    const plan = c.plan;
+    if (!plan) return null;
+    const until = new Date((dayNo(plan.from) + plan.days) * DAY_MS);
+    const done = c.khatms.length > plan.khatms;
+    const passed = Math.max(0, dayNo(dayKey(now)) - dayNo(plan.from));
+    const daysLeft = Math.max(1, plan.days - passed);
+    const todays = c.day?.k === dayKey(now) ? c.day.parts : [];
+    const atStart = c.parts.filter(p => !todays.includes(p)).length;
+    const perDayN = Math.max(1, Math.ceil((CEVSEN_PARTS - atStart) / daysLeft));
+    const should = Math.min(CEVSEN_PARTS, plan.start + Math.round(((CEVSEN_PARTS - plan.start) / plan.days) * Math.min(plan.days, passed)));
+    const pace = passed > 0 ? (atStart - plan.start) / passed : 0;
+    const left = CEVSEN_PARTS - c.parts.length;
+    const endsAt = pace > 0 && left > 0 ? new Date(now.getTime() + Math.ceil(left / pace) * DAY_MS) : null;
+    return { done, portion: portionBy(c, perDayN, now), perDay: perDayN, daysLeft, gap: atStart - should, endsAt, until };
 };
 
 /** `#/zikr/cevsen/<sub>`: nothing → the contents; `14-23` → those sections;
  *  `24` → from section 24, a day's portion; `101` → the closing prayer. */
-export const parseCevsenSub = (sub: string | null, days: number): { from: number; to: number } | null => {
+export const parseCevsenSub = (sub: string | null, days: number, count = perDay(days)): { from: number; to: number } | null => {
     if (!sub) return null;
     const m = sub.match(/^(\d+)-(\d+)$/);
     if (m) {
@@ -128,5 +192,5 @@ export const parseCevsenSub = (sub: string | null, days: number): { from: number
     }
     const n = Number(sub);
     if (!Number.isInteger(n) || n < 1 || n > CLOSING) return null;
-    return n === CLOSING ? { from: CLOSING, to: CLOSING } : { from: n, to: Math.min(CEVSEN_PARTS, n + perDay(days) - 1) };
+    return n === CLOSING ? { from: CLOSING, to: CLOSING } : { from: n, to: Math.min(CEVSEN_PARTS, n + Math.max(1, count) - 1) };
 };

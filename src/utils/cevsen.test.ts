@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadZikr, saveZikr } from './zikr';
 import { mergeZikr } from './cloudMerge';
-import { CEVSEN_PARTS, CLOSING, cevsenOf, emptyCevsen, khatmsBetween, mergeCevsen, nextPart, parseCevsenSub, perDay, portionOf, readRange, readToday, searchKey, toggleCevsen, toggleMark } from './cevsen';
+import { CEVSEN_PARTS, CLOSING, cevsenOf, emptyCevsen, khatmsBetween, mergeCevsen, nextPart, parseCevsenSub, perDay, planState, portionOf, readRange, readToday, searchKey, setPlan, toggleCevsen, toggleMark } from './cevsen';
 
 const day = (d: number) => new Date(2026, 11, d, 12);
 
@@ -114,5 +114,44 @@ describe('Jawshan', () => {
             const c = toggleCevsen(emptyCevsen(), 1, day(5));
             expect(cevsenOf(mergeZikr({ days: {}, cevsen: c }, { days: {} }) as { cevsen?: unknown })).toEqual(c);
         });
+    });
+});
+
+describe('the Jawshan khatm plan', () => {
+    const d = (s: string) => new Date(`${s}T12:00:00`);
+    it('no plan until one is chosen', () => {
+        expect(planState(emptyCevsen(), d('2026-12-05'))).toBeNull();
+    });
+    it('a plan of 10 days asks 10 sections a day, from the first unread', () => {
+        const c = setPlan(emptyCevsen(), 10, d('2026-12-05'));
+        const st = planState(c, d('2026-12-05'))!;
+        expect(st.perDay).toBe(10);
+        expect(st.portion).toMatchObject({ from: 1, to: 10, read: 0 });
+        expect(st.daysLeft).toBe(10);
+    });
+    it('reading today fills the portion, it does not move', () => {
+        let c = setPlan(emptyCevsen(), 10, d('2026-12-05'));
+        c = readRange(c, 1, 4, d('2026-12-05'));
+        const st = planState(c, d('2026-12-05'))!;
+        expect(st.portion).toMatchObject({ from: 1, to: 10, read: 4 });
+    });
+    it('a day missed: the rest is spread over the days left, and it says behind', () => {
+        let c = setPlan(emptyCevsen(), 10, d('2026-12-05'));
+        c = readRange(c, 1, 10, d('2026-12-05'));
+        const st = planState(c, d('2026-12-07'))!; // two days on, only day one read
+        expect(st.gap).toBe(-10);
+        expect(st.perDay).toBe(Math.ceil(90 / 8));
+    });
+    it('the plan knows its khatm is done', () => {
+        let c = setPlan(emptyCevsen(), 1, d('2026-12-05'));
+        c = readRange(c, 1, 100, d('2026-12-05'));
+        expect(planState(c, d('2026-12-05'))!.done).toBe(true);
+    });
+    it('the newer choice wins between devices, a plan taken off included', () => {
+        const a = setPlan(emptyCevsen(), 10, new Date(1000));
+        const b = setPlan(a, 0, new Date(2000));
+        expect(mergeCevsen(a, b).plan).toBeNull();
+        expect(mergeCevsen(b, a).plan).toBeNull();
+        expect(cevsenOf({ cevsen: a } as never).plan?.days).toBe(10);
     });
 });
