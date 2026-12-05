@@ -1,0 +1,148 @@
+// #/challenges — the person's challenges in one place: the Tahajjud forty
+// (forty nights within sixty days, joined by choice, beginning with a hijri
+// month) and the holy months' challenge (today's milestone, for members).
+import React, { useContext, useMemo } from 'react';
+import { Check, ChevronRight, MoonStar } from 'lucide-react';
+import type { Theme } from '../theme';
+import { dateLocale, t } from '../i18n';
+import { AppFrame } from './AppFrame';
+import { AppContext } from './context';
+import { go } from './route';
+import { loadCalendar } from './fasting';
+import { useTahajjud, tonightKey } from './tahajjudStore';
+import { GOAL, SPAN, currentRound, joinRound, leaveRound, nextRoundStart, toggleNight } from '../utils/tahajjud';
+import type { RoundState } from '../utils/tahajjud';
+import { hijriOf } from '../utils/islamicCalendar';
+import { HIJRI_MONTHS } from '../utils/hijri';
+import { ChallengeToday } from '../components/ChallengeToday';
+import { Medallion } from '../components/Ornament';
+
+const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+const toDate = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const civil = (k: string) => { const d = toDate(k); return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
+const hijriName = (k: string, offset: number) => { const h = hijriOf(toDate(k), offset); return h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]}` : ''; };
+
+/** The sixty nights: prayed (gold), passed without (a faint ring), tonight (a gold ring), to come (a dot). */
+const NightGrid: React.FC<{ st: RoundState; onToggle: (key: string) => void; tonight: string }> = ({ st, onToggle, tonight }) => (
+    <ol className="th-grid" aria-label={t('{0} түн, {1} күндүн ичинде', st.count, SPAN)}>
+        {st.grid.map((g, i) => {
+            const can = g.key <= tonight;
+            return (
+                <li key={g.key}>
+                    <button type="button" disabled={!can} onClick={() => onToggle(g.key)} data-done={g.done || undefined} data-past={(g.past && !g.done) || undefined} data-today={g.today || undefined}
+                        aria-pressed={can ? g.done : undefined} aria-label={`${i + 1}: ${civil(g.key)}${g.done ? ` · ${t('окулду')}` : ''}`} title={civil(g.key)}>
+                        {g.done && <Check className="w-2.5 h-2.5" strokeWidth={3.2} />}
+                    </button>
+                </li>
+            );
+        })}
+    </ol>
+);
+
+const TahajjudChallenge: React.FC = () => {
+    const [s, update] = useTahajjud();
+    const offset = useMemo(() => loadCalendar().offset, []);
+    const tonight = tonightKey();
+    const st = currentRound(s, tonight);
+    const next = nextRoundStart(new Date(), offset);
+    const toggle = (key: string) => update(x => toggleNight(x, key));
+
+    // Not joined (or the last round is over): the invitation.
+    if (!st || st.status === 'over' || (st.status === 'won' && st.end < tonight)) {
+        const last = st;
+        return (
+            <section className="th th-invite">
+                <span className="th-orn" aria-hidden="true"><Medallion size={320} className="spin-slow" /></span>
+                <MoonStar className="th-moon" strokeWidth={1.2} aria-hidden="true" />
+                <div className="th-fig"><b className="font-display tabular">{GOAL}</b><small>{t('түн')}</small></div>
+                <p className="th-lead">{t('{0} күндүн ичинде', SPAN)}</p>
+                <p className="th-when">{t('Башталат: {0} · {1}', hijriName(next, offset), civil(next))}</p>
+                {last && <p className="th-last">{last.status === 'won' ? t('Мурунку айлампа: {0} түн. Машаллах!', last.count) : t('Мурунку айлампа: {0} / {1} түн', last.count, GOAL)}</p>}
+                <button type="button" className="btn btn-primary th-join" onClick={() => update(x => joinRound(x, next))}>{t('Кошулуу')}</button>
+            </section>
+        );
+    }
+
+    const should = Math.min(GOAL, Math.round((GOAL * st.day) / SPAN));
+    const tonightDone = st.grid.some(g => g.today && g.done);
+    return (
+        <section className="th" data-status={st.status}>
+            <div className="th-head">
+                <span className="th-k eyebrow">{t('Тахажжуд · {0} түн', GOAL)}</span>
+                <span className="th-dates tabular">{civil(st.start)} – {civil(st.end)}</span>
+            </div>
+
+            {st.status === 'soon' ? (
+                <div className="th-soon">
+                    <div className="th-fig"><b className="font-display tabular">{st.until}</b><small>{st.until === 1 ? t('күндөн кийин') : t('күндөн кийин башталат')}</small></div>
+                    <p className="th-when">{hijriName(st.start, offset)} · {civil(st.start)}</p>
+                </div>
+            ) : (
+                <>
+                    <div className="th-row">
+                        <div className="th-fig"><b className="font-display tabular">{st.count}</b><small>/ {GOAL} {t('түн')}</small></div>
+                        <dl className="th-facts">
+                            <div><dd className="font-display tabular">{st.day}<small>/{SPAN}</small></dd><dt>{t('күн')}</dt></div>
+                            {st.streak > 1 && <div><dd className="font-display tabular">{st.streak}</dd><dt>{t('катары менен')}</dt></div>}
+                        </dl>
+                    </div>
+                    <div className="th-meter" role="img" aria-label={t('{0} / {1} түн · бүгүнкү күнгө {2}', st.count, GOAL, should)}>
+                        <i style={{ width: `${(st.count / GOAL) * 100}%` }} /><u style={{ left: `${(should / GOAL) * 100}%` }} />
+                    </div>
+                    <p className="th-say">
+                        {st.status === 'won' ? <span className="is-ok">{t('Кырк түн толду. Машаллах! Аллах кабыл кылсын.')}</span>
+                            : !st.possible ? <span className="is-behind">{t('Бул айлампада {0} түнгө жетүү мүмкүн эмес калды. Түндөрдү белгилей бериңиз.', GOAL)}</span>
+                                : <span>{t('Дагы {0} түн керек · {1} түн калды', st.need, st.nightsLeft)}</span>}
+                    </p>
+                    {st.status === 'on' && (
+                        <button type="button" className="th-tonight" data-done={tonightDone || undefined} aria-pressed={tonightDone} onClick={() => toggle(tonight)}>
+                            <i aria-hidden="true">{tonightDone && <Check className="w-3.5 h-3.5" strokeWidth={3} />}</i>
+                            <span>{tonightDone ? t('Бул түн белгиленди') : t('Тахажжуд окудум')}</span>
+                            <small>{tonight === tonightKey(new Date(new Date().setHours(23, 59))) ? t('бүгүнкү түн') : t('өткөн түн')}</small>
+                        </button>
+                    )}
+                </>
+            )}
+
+            <NightGrid st={st} onToggle={toggle} tonight={tonight} />
+            {st.status !== 'won' && <button type="button" className="th-leave" onClick={() => { if (window.confirm(t('Бул айлампадан чыгасызбы? Белгиленген түндөр сакталат.'))) update(x => leaveRound(x, st.start)); }}>{t('Айлампадан чыгуу')}</button>}
+        </section>
+    );
+};
+
+export const ChallengesPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
+    const { member } = useContext(AppContext);
+    const linked = member?.status === 'linked' ? member.link : null;
+    return (
+        <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>
+            <div className="chl">
+                <TahajjudChallenge />
+                <section className="chl-month">
+                    <h2 className="cvh-h font-display">{t('Ай чакырыгы')}</h2>
+                    {linked
+                        ? <><ChallengeToday memberId={linked.memberId} /><button type="button" className="chl-more" onClick={() => go('#/house/me?jattoo')}>{t('Толук план')}<ChevronRight className="w-3.5 h-3.5" /></button></>
+                        : <p className="chl-note">{t('Ражаб, Шаабан жана Рамазан айларынын чакырыгы жамааттын мүчөлөрү үчүн.')}</p>}
+                </section>
+            </div>
+        </AppFrame>
+    );
+};
+
+/** My Day, while a round runs: the night's mark and the count, one line. */
+export const TahajjudLine: React.FC = () => {
+    const [s, update] = useTahajjud();
+    const tonight = tonightKey();
+    const st = currentRound(s, tonight);
+    if (!st || st.status === 'over') return null;
+    if (st.status === 'soon') return <button type="button" className="th-line" onClick={() => go('#/challenges')}><span>{t('Тахажжуд · {0} түн', GOAL)}</span><small>{t('{0} күндөн кийин башталат', st.until)}</small><ChevronRight className="w-3.5 h-3.5" /></button>;
+    const done = st.grid.some(g => g.key === tonight && g.done) || s.nights.includes(tonight);
+    return (
+        <div className="th-line">
+            <button type="button" className="th-line-tick" data-done={done || undefined} aria-pressed={done} aria-label={done ? t('Бул түн белгиленди') : t('Тахажжуд окудум')} onClick={() => update(x => toggleNight(x, tonight))}>{done && <Check className="w-3 h-3" strokeWidth={3} />}</button>
+            <button type="button" className="th-line-go" onClick={() => go('#/challenges')}>
+                <span>{t('Тахажжуд · {0} түн', GOAL)}</span><b className="tabular">{st.count}<small>/{GOAL}</small></b><ChevronRight className="w-3.5 h-3.5" />
+            </button>
+        </div>
+    );
+};
+

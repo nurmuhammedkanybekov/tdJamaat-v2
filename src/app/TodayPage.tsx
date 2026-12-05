@@ -22,6 +22,7 @@ import { calculateHouseRating } from '../utils/scoring';
 import { weekComplete } from '../utils/insights';
 import { formatWeekRange } from '../utils/weekDates';
 import { ChallengeToday } from '../components/ChallengeToday';
+import { TahajjudLine } from './ChallengesPage';
 import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
@@ -367,6 +368,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <span className="night-line-time tabular">{clock(tahajjud.from, city.tz)} – {clock(tahajjud.to, city.tz)}</span>
                 {tahajjud.running && <span className="night-line-note">{t('азыр түндүн акыркы үчтөн бири')}</span>}
             </button>
+            <TahajjudLine />
             {/* The almanac line: the day's times, the Qibla, the city, as one
                 engraved row rather than a pair of generic buttons. */}
             <nav className="almanac mt-7" aria-label={t('Намаз')}>

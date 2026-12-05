@@ -96,6 +96,8 @@ export interface ZikrStore {
     fixed?: Record<string, { n: number; at: number }>;
     /** Жевшен: the hundred sections read in turn (src/utils/cevsen.ts). */
     cevsen?: unknown;
+    /** Tahajjud: the nights prayed and the 40-night rounds joined (src/utils/tahajjud.ts). */
+    tahajjud?: unknown;
 }
 
 /** A zikr the person adds: how it is read (Kyrgyz letters) and its English
@@ -111,7 +113,7 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 export const loadZikr = (): ZikrStore => {
     try {
         const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<ZikrStore> | null;
-        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.cevsen ? { cevsen: s.cevsen } : {}) };
+        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.cevsen ? { cevsen: s.cevsen } : {}), ...(s?.tahajjud ? { tahajjud: s.tahajjud } : {}) };
     } catch { return emptyStore(); }
 };
 export const saveZikr = (s: ZikrStore) => {
