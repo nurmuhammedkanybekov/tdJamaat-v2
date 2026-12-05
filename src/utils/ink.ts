@@ -7,7 +7,7 @@
 // A page is 1000 units wide and PAGE_H tall; a doc is a stack of pages. A
 // stroke keeps its tool, colour, width and its points (x, y, pressure 0–255),
 // written compactly as numbers, each point after the first as the change from
-// the one before: "x,y,p x,y,p …" in whole units.
+// the one before: "~x,y,p x,y,p …" in tenths of a unit (older strokes: whole units, no "~").
 
 export const PAGE_W = 1000;
 export const PAGE_H = 1414; // A4
@@ -21,10 +21,12 @@ export const INK_EVENT = 'tdjamaat-ink';
 /** At most this much writing per doc (characters of points), so one page cannot grow without end. */
 export const MAX_POINTS_TEXT = 400_000;
 
+/** Points are kept to a tenth of a unit (written "~x,y,p …"): a page drawn
+ *  three times larger shows no steps. Older strokes, in whole units, have no "~". */
 export const encodePoints = (pts: Array<[number, number, number]>): string => {
     let px = 0, py = 0, pp = 0;
-    return pts.map(([x, y, p], i) => {
-        const X = Math.round(x), Y = Math.round(y), P = Math.max(0, Math.min(255, Math.round(p * 255)));
+    return '~' + pts.map(([x, y, p], i) => {
+        const X = Math.round(x * 10), Y = Math.round(y * 10), P = Math.max(0, Math.min(255, Math.round(p * 255)));
         const out = i === 0 ? `${X},${Y},${P}` : `${X - px},${Y - py},${P - pp}`;
         px = X; py = Y; pp = P;
         return out;
@@ -32,12 +34,14 @@ export const encodePoints = (pts: Array<[number, number, number]>): string => {
 };
 export const decodePoints = (s: string): Array<[number, number, number]> => {
     const out: Array<[number, number, number]> = [];
+    const fine = s.startsWith('~');
+    const k = fine ? 10 : 1;
     let x = 0, y = 0, p = 0;
-    for (const part of s.split(' ')) {
+    for (const part of (fine ? s.slice(1) : s).split(' ')) {
         const [a, b, c] = part.split(',').map(Number);
         if (![a, b, c].every(Number.isFinite)) continue;
         if (out.length === 0) { x = a; y = b; p = c; } else { x += a; y += b; p += c; }
-        out.push([x, y, p / 255]);
+        out.push([x / k, y / k, p / 255]);
     }
     return out;
 };

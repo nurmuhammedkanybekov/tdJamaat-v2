@@ -5,7 +5,7 @@
 // device; handwriting is kept apart (utils/ink.ts).
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { shareText } from '../utils/shareText';
-import { ArrowLeft, Check, ChevronRight, Copy, CalendarPlus, FileText, Folder, FolderInput, Feather, ListChecks, MoreHorizontal, Mic, PenLine, Pin, PinOff, Plus, Search, Share2, Tag, Trash2, X, BookOpen } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCopy, ChevronRight, Copy, CalendarPlus, FileText, Folder, FolderInput, Feather, ListChecks, MoreHorizontal, Mic, PenLine, Pin, PinOff, Plus, Search, Share2, Tag, Trash2, X, BookOpen } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -292,6 +292,7 @@ const DocMenu: React.FC<{ doc: Doc; onMove: () => void; extra?: React.ReactNode 
                     <button role="menuitem" onClick={() => act(onMove)}><FolderInput className="w-4 h-4" />{t('Папкага жылдыруу')}</button>
                     <button role="menuitem" onClick={() => act(() => save(s => editDoc(s, doc.id, { pinned: !doc.pinned })))}>{doc.pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}{doc.pinned ? t('Бекитүүнү алуу') : t('Бекитүү')}</button>
                     {doc.kind !== 'ink' && <button role="menuitem" onClick={() => act(() => { const { store, id } = newDoc(loadCalendar(), { title: doc.title ? `${doc.title} (${t('көчүрмө')})` : '', body: doc.body, color: doc.color, tags: doc.tags, ...(doc.parent ? { parent: doc.parent } : {}) }); saveCalendar(store); go(`#/notes/${id}`); })}><Copy className="w-4 h-4" />{t('Көчүрмөсүн жасоо')}</button>}
+                    {doc.kind !== 'ink' && <button role="menuitem" onClick={() => act(() => { navigator.clipboard?.writeText(text).catch(() => { void shareText(text); }); })}><ClipboardCopy className="w-4 h-4" />{t('Текстти көчүрүү')}</button>}
                     {doc.kind !== 'ink' && <button role="menuitem" onClick={() => act(() => { void shareText(text); })}><Share2 className="w-4 h-4" />{t('Бөлүшүү')}</button>}
                     {extra}
                     <button role="menuitem" className="is-danger" onClick={() => act(() => {
