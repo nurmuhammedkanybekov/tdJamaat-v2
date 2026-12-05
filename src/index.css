@@ -5646,3 +5646,50 @@ button.th-line { padding: .25rem .2rem; }
 .th-history b small { font-size: .72rem; color: var(--text-muted); }
 .th-history li[data-won] b { color: var(--gold); }
 .blk[data-all] .blk-in, .blk[data-all] .blk-row { background: color-mix(in oklab, var(--gold) 16%, transparent); }
+
+/* ── My plans, in the house's own style (2026-12) ─────────────────────────
+   A new plan as one ruled leaf: the kinds as words underlined, fields as
+   ruled lines, the range in large numbers, the deadline as quiet words, the
+   plan in one line before it is kept. A plan: numbers first, a gold hairline,
+   one pill for what is done most, the rest as quiet words. */
+.np { padding: 1.1rem 0 1.4rem; border-bottom: 1px solid var(--gold-dim); }
+.np-kinds { display: flex; flex-wrap: wrap; gap: .2rem 1.15rem; padding-bottom: .9rem; margin-bottom: .4rem; }
+.np-kinds button { position: relative; padding: .3rem 0; font-family: var(--font-display); font-size: 1.08rem; color: var(--text-muted); transition: color .15s; }
+.np-kinds button:hover { color: var(--text-primary); }
+.np-kinds button[data-on] { color: var(--gold); }
+.np-kinds button[data-on]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold); }
+.np-field, .np-range label { display: flex; flex-direction: column; gap: .15rem; margin-top: .9rem; }
+.np-field > span, .np-range label > span, .np-due > span { font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.np-field input, .np-field select, .np-range input { width: 100%; padding: .45rem 0 .5rem; border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; background: transparent; color: var(--text-primary); font-size: 1.05rem; outline: none; -webkit-appearance: none; appearance: none; }
+.np-field select { cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 1.4rem; }
+.np-field input:focus, .np-field select:focus, .np-range input:focus { border-bottom-color: var(--gold); }
+.np-range { display: flex; align-items: flex-end; gap: .9rem; flex-wrap: wrap; }
+.np-range label { flex: 0 0 5.5rem; }
+.np-range label.is-wide { flex: 1 1 12rem; }
+.np-range input.font-display { font-size: 1.9rem; line-height: 1.1; padding-bottom: .25rem; }
+.np-range > i { padding-bottom: .55rem; font-style: normal; font-size: 1.4rem; color: var(--gold-dim); }
+.np-range > small { padding-bottom: .7rem; font-size: .8rem; color: var(--text-muted); }
+.np-quick { display: flex; gap: .2rem 1.1rem; flex-wrap: wrap; }
+.np-quick button { padding: .3rem 0; font-family: var(--font-display); font-size: 1.05rem; color: var(--text-muted); border-bottom: 1px solid transparent; }
+.np-quick button[data-on] { color: var(--gold); border-bottom-color: var(--gold); }
+.np-due { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem 1rem; margin-top: 1.3rem; }
+.np-due > span { margin-right: .1rem; }
+.np-due button { padding: .2rem 0; font-size: .95rem; color: var(--text-secondary); border-bottom: 1px solid transparent; }
+.np-due button[data-on] { color: var(--gold); border-bottom-color: var(--gold); }
+.np-due input { padding: .2rem 0; border: 0; border-bottom: 1px solid var(--gold); background: transparent; color: var(--text-primary); color-scheme: light dark; }
+.np-preview { margin-top: 1.3rem; padding-top: .9rem; border-top: 1px solid var(--border); font-size: .95rem; color: var(--text-secondary); }
+.np-preview b { font-weight: 400; font-size: 1.9rem; line-height: 1; color: var(--gold); margin-right: .15rem; }
+.np-acts { margin-top: 1rem; }
+
+/* the plan */
+.plan-head .plan-ar { margin-left: .6rem; font-size: 1.05rem; color: var(--gold); opacity: .85; }
+.plan-line { height: 1px !important; margin: 1rem 0 .7rem !important; background: var(--border-strong) !important; border-radius: 0 !important; }
+.plan-line > i { top: -.5px !important; height: 2px !important; border-radius: 0 !important; background: var(--gold) !important; }
+.plan-line > b { width: 7px !important; height: 7px !important; top: -3px !important; margin-left: -3.5px !important; transform: none !important; border-radius: 50% !important; background: var(--gold) !important; border: 0 !important; }
+.plan-facts strong { font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; line-height: 1; color: var(--text-primary); margin-right: .1rem; }
+.plan-acts > button { text-transform: none !important; letter-spacing: .01em !important; font-size: .86rem !important; color: var(--text-muted); border: 0 !important; background: none !important; padding: .35rem 0 !important; }
+.plan-acts > button:hover, .plan-acts > button.is-on { color: var(--gold); }
+.plan-acts > button.is-main { display: inline-flex; align-items: center; gap: .35rem; height: 2.4rem; padding: 0 1rem !important; border: 1px solid var(--gold) !important; border-radius: 999px !important; color: var(--gold); letter-spacing: .14em !important; text-transform: uppercase !important; font-size: .7rem !important; }
+.plan-acts > button.is-main.is-on { background: color-mix(in oklab, var(--gold) 10%, transparent) !important; }
+.plan-acts { gap: .35rem 1.05rem !important; align-items: center; }
+.plans-add { border: 1px solid color-mix(in oklab, var(--gold-dim) 70%, var(--border-strong)); border-radius: 999px; padding: 0 .95rem !important; height: 2.3rem; margin-bottom: .4rem; align-self: center; }
