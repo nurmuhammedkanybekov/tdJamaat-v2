@@ -4,7 +4,7 @@
 // again, where Realtime is not available.
 import { noColumn } from './noColumn';
 import { supabase } from '../lib/supabase';
-import { liveWatch } from './live';
+import { liveWatch, type LiveEvent } from './live';
 import { markRead, seenMark } from '../utils/chatSeen';
 import { selectWithReactions, setReaction, toReactions, type Reaction } from './reactions';
 import { isMissingSchema } from './dataService';
@@ -14,7 +14,7 @@ import type { Poll } from './jamaatChatService';
 export interface ChatMessage { id: number; houseId: string; /** Null for the admin, who is nobody's person. */ memberId: string | null; body: string; createdAt: string; editedAt: string | null; replyTo: number | null; authorRole: string | null; reactions: Reaction[]; /** A poll (supabase/house-polls-2026-12.sql): the text is its question. */ poll: Poll | null }
 
 type Row = { id: number; house_id: string; member_id: string | null; body: string; created_at: string; edited_at?: string | null; reply_to?: number | null; author_role: string | null; poll?: { options?: unknown; multi?: boolean; closed?: boolean } | null; house_message_amins?: Array<{ member_id: string; emoji?: string }> };
-const toMessage = (r: Row): ChatMessage => ({ id: r.id, houseId: r.house_id, memberId: r.member_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? null, replyTo: r.reply_to ?? null, authorRole: r.author_role, reactions: toReactions(r.house_message_amins, 'member_id'), poll: r.poll && Array.isArray(r.poll.options) ? { options: r.poll.options.map(String), multi: !!r.poll.multi, closed: !!r.poll.closed, votes: [] } : null });
+export const toMessage = (r: Row): ChatMessage => ({ id: r.id, houseId: r.house_id, memberId: r.member_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? null, replyTo: r.reply_to ?? null, authorRole: r.author_role, reactions: toReactions(r.house_message_amins, 'member_id'), poll: r.poll && Array.isArray(r.poll.options) ? { options: r.poll.options.map(String), multi: !!r.poll.multi, closed: !!r.poll.closed, votes: [] } : null });
 
 /** Whether polls can be made in the house chat (house-polls-2026-12.sql has run). */
 let hasPolls: boolean | null = null;
@@ -71,7 +71,7 @@ export const deleteMessage = async (id: number) => {
 export const reactHouse = (messageId: number, memberId: string, emoji: string | null) => setReaction('house_message_amins', messageId, 'member_id', memberId, emoji);
 
 /** Calls `onChange` whenever the house's conversation changes. Returns the way to stop. */
-export const watchHouse = (houseId: string, onChange: () => void): (() => void) =>
+export const watchHouse = (houseId: string, onChange: (events: LiveEvent[]) => void): (() => void) =>
     liveWatch(`house-${houseId}`, (ch, fire) => ch
         .on('postgres_changes', { event: '*', schema: 'public', table: 'house_messages', filter: `house_id=eq.${houseId}` }, fire)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'house_message_amins' }, fire)

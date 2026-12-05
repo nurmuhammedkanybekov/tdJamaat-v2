@@ -6,7 +6,7 @@ import { baikeName } from '../utils/personName';
 import { markRead, seenMark } from '../utils/chatSeen';
 import { noColumn } from './noColumn';
 import { supabase } from '../lib/supabase';
-import { liveWatch } from './live';
+import { liveWatch, type LiveEvent } from './live';
 import { selectWithEdits } from './editMessage';
 import { isMissingSchema } from './dataService';
 import { personName } from '../utils/personName';
@@ -93,7 +93,7 @@ export interface Poll { options: string[]; multi: boolean; closed: boolean; vote
 
 type Row = { id: number; room: Room; user_id: string; author_role: string; member_id: string | null; author_name: string | null; house_name: string | null; body: string; created_at: string; edited_at?: string | null; reply_to?: number | null; poll?: { options?: unknown; multi?: boolean; closed?: boolean } | null; jamaat_message_amins?: Array<{ user_id: string; emoji?: string }> };
 const toPoll = (p: Row['poll']): Poll | null => (p && Array.isArray(p.options) ? { options: p.options.map(String), multi: !!p.multi, closed: !!p.closed, votes: [] } : null);
-const toMessage = (r: Row): RoomMessage => ({
+export const toRoomMessage = (r: Row): RoomMessage => ({
     id: r.id, room: r.room, userId: r.user_id, authorRole: r.author_role, memberId: r.member_id, authorName: personName(r.author_name), houseName: r.house_name,
     body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? null, replyTo: r.reply_to ?? null, reactions: toReactions(r.jamaat_message_amins, 'user_id'), poll: toPoll(r.poll)
 });
@@ -111,7 +111,7 @@ export const fetchRoom = async (room: Room, limit = 80): Promise<RoomMessage[] |
     else if (!res.error && hasPolls === null) hasPolls = true;
     const { data, error } = res;
     if (error) { if (isMissingSchema(error) || /permission denied|row-level/i.test(error.message ?? '')) return null; throw error; }
-    const list = ((data ?? []) as unknown as Row[]).map(toMessage).reverse();
+    const list = ((data ?? []) as unknown as Row[]).map(toRoomMessage).reverse();
     const polls = list.filter(m => m.poll);
     if (polls.length) {
         const { data: votes } = await supabase.from('jamaat_poll_votes').select('message_id, user_id, option').in('message_id', polls.map(m => m.id));
@@ -159,7 +159,7 @@ export const deleteRoomMessage = async (id: number) => {
 export const reactRoom = (messageId: number, userId: string, emoji: string | null) => setReaction('jamaat_message_amins', messageId, 'user_id', userId, emoji);
 
 /** Calls `onChange` whenever the conversation changes. Returns the way to stop. */
-export const watchRoom = (room: Room, onChange: () => void): (() => void) =>
+export const watchRoom = (room: Room, onChange: (events: LiveEvent[]) => void): (() => void) =>
     liveWatch(`room-${room}`, (ch, fire) => ch
         .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_messages', filter: `room=eq.${room}` }, fire)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'jamaat_message_amins' }, fire)
