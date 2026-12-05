@@ -5486,3 +5486,33 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 .cvp-today b { font-weight: 400; font-size: clamp(2.4rem, 9vw, 3.2rem); line-height: 1.05; color: var(--gold); }
 .cvp-today small { font-size: .85rem; color: var(--text-muted); }
 .kp2-gem { transform: none; border-radius: 50%; }
+
+/* Login, wide screens: two great medallions at the edges, half in view. */
+.lg-side { display: none; }
+@media (min-width: 1024px) {
+  .lg-side { display: block; position: absolute; top: 50%; z-index: 0; pointer-events: none; color: var(--gold); opacity: .09; }
+  .lg-side.is-l { left: 0; transform: translate(-52%, -46%); }
+  .lg-side.is-r { right: 0; transform: translate(52%, -54%); }
+  .lg-side.is-r svg { animation-direction: reverse; }
+  .dark .lg-side { opacity: .11; }
+  .lg-main > :not(.sky):not(.starfield):not(.lg-side) { position: relative; z-index: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .lg-side svg { animation: none; } }
+/* A laptop's screen is short: the whole page in view, the card's crests smaller. */
+@media (min-width: 640px) and (max-height: 960px) {
+  .lg-brand { padding-top: 0; }
+  .lg-stage > .lg-brand { margin-bottom: 1.1rem !important; }
+  .lg-name { font-size: 2.6rem; margin-top: .4rem; }
+  .lg-brand .lg-tag { margin-top: .45rem; }
+  .lg-stage::after { min-height: 0; }
+  .lg-stage > .login-open-band { margin-top: 1.4rem !important; }
+  .lg-main { padding-bottom: 1rem !important; }
+  .lg-main .login-gates .dg-gate { padding-top: .9rem; padding-bottom: .7rem; }
+}
+@media (min-width: 640px) and (max-height: 820px) {
+  .lg-card .lg-crest { display: none; }
+  .lg-brand .lg-tag { display: none; }
+  .lg-name { font-size: 2.2rem; }
+  .lg-brand .lg-mark { width: 44px; height: 44px; }
+  .lg-main .login-gates .dg-gate small { display: none; }
+}

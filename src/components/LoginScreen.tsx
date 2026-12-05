@@ -141,13 +141,17 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         setLoading(false);
     };
 
-    const iconBtn = 'w-10 h-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]';
+    const iconBtn = 'w-10 h-10 rounded-full inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]';
 
     return (
         <main className="hero login-sky lg-main min-h-[100dvh] flex flex-col page-gutter overflow-hidden" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
             {/* The same sky as the day page: tinted by the hour, stars at night. */}
             <SkyLayer phase={sky.phase} progress={sky.progress} />
             <StarField count={120} />
+            {/* On a wide screen the sides hold two great medallions turning very
+                slowly, half in view: the page framed, not empty. */}
+            <span className="lg-side is-l" aria-hidden="true"><Medallion size={720} className="spin-slow" /></span>
+            <span className="lg-side is-r" aria-hidden="true"><Medallion size={720} className="spin-slow" /></span>
             <div className="flex items-center h-12 sm:h-14 gap-1" style={{ color: 'var(--text-secondary)' }}>
                 <a href="#/today" className="flex-1 inline-flex items-center gap-2 text-[0.7rem] tracking-[0.2em] uppercase transition-colors hover:text-[var(--gold)]">
                     <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />{t('Менин күнүм')}
