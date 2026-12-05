@@ -355,21 +355,9 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
 
 
                         {privateView ? (
-                        <Section eyebrow={t('Үйдүн адамдары')}>
-                            <ul className="hp-people is-private">
-                                {[...people].sort((a, b) => Number(b.m.id === link.memberId) - Number(a.m.id === link.memberId) || a.m.name.localeCompare(b.m.name)).map(({ m, score }) => {
-                                    const mine = m.id === link.memberId;
-                                    return (
-                                        <li key={m.id} data-me={mine || undefined}>
-                                            <Avatar name={m.name} role={m.role} photoUrl={m.photoUrl} size="sm" />
-                                            <span className="flex-1 min-w-0"><span className="hp-name font-display">{m.name}{mine && <span className="eyebrow ml-2" style={{ color: 'var(--gold)' }}>{t('сиз')}</span>}</span></span>
-                                            {mine && score !== null && <span className="font-display text-[1.3rem] tabular" style={{ color: 'var(--gold)' }}>{fmt(score)}</span>}
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                            <p className="hp-private-note">{t('Ар бир адамдын жыйынтыгы өзүнө жана капитанына гана көрүнөт.')}</p>
-                        </Section>
+                        /* A member sees only themselves (above): the others' names
+                           and results are theirs and their captain's. */
+                        <p className="hp-private-note">{t('Үйдө {0} адам. Ар бир адамдын жыйынтыгы өзүнө жана капитанына гана көрүнөт.', team?.members.length ?? 0)}</p>
                         ) : (
                         <Section eyebrow={t('Үйдүн адамдары')}>
                             {podium.length === 3 && (
