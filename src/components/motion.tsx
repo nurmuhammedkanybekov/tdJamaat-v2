@@ -328,7 +328,7 @@ const Constellation: React.FC<{ name: keyof typeof CONSTELLATIONS }> = ({ name }
 /** The sky behind the header: tinted by the time of day (src/utils/sky.ts),
  *  with the sun or the moon on its arc when `body` is set. */
 export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress?: number }> = ({ phase, body, progress = 0.5 }) => (
-    <div className={`sky sky-${phase}`} aria-hidden="true">
+    <div className={`sky sky-${phase}`} aria-hidden="true" style={body ? { ['--p' as string]: progress.toFixed(3) } as React.CSSProperties : undefined}>
         {body && (
             <span className={`sky-body sky-${body}`} style={{ ['--p' as string]: progress.toFixed(3), ['--arc' as string]: Math.sin(progress * Math.PI).toFixed(3) } as React.CSSProperties}>
                 {/* By day the sun turns its rays, slowly. */}
