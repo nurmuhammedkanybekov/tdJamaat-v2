@@ -17,6 +17,9 @@ const flush = () => {
     timer = window.setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(all())); } catch { /* full or blocked: memory only */ } }, 400);
 };
 
+// Forgotten with the account: nothing in memory may be written back after it.
+try { window.addEventListener('tdjamaat-forget', () => { window.clearTimeout(timer); mem = {}; }); } catch { /* not in a browser */ }
+
 export const cacheGet = <T>(chat: string): T[] | undefined => all()[chat] as T[] | undefined;
 export const cacheSet = <T>(chat: string, list: T[]) => { all()[chat] = list.slice(-KEEP); flush(); };
 

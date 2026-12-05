@@ -8,6 +8,7 @@
 import { supabase } from '../lib/supabase';
 
 const OWNER = 'tdjamaat-owner';
+export const FORGET_EVENT = 'tdjamaat-forget';
 const KEEP = new Set(['tdjamaat-theme', 'tdjamaat-lang', 'tdjamaat-screen', 'tdjamaat-login-mode', 'tdjamaat-reciter-v1', 'tdjamaat-notify-v1', 'tdjamaat-quran-mode', OWNER]);
 // sessionStorage: the steps of a Google sign-in that is under way stay.
 const KEEP_SESSION = new Set(['tdjamaat-after-login', 'tdjamaat-auth-return', 'tdjamaat-auth-error']);
@@ -18,6 +19,8 @@ const keys = (s: Storage) => { const out: string[] = []; for (let i = 0; i < s.l
 export const forgetPersonal = () => {
     try { for (const k of keys(localStorage)) if (k.startsWith('tdjamaat') && !KEEP.has(k)) localStorage.removeItem(k); } catch { /* storage blocked */ }
     try { for (const k of keys(sessionStorage)) if (k.startsWith('tdjamaat') && !KEEP_SESSION.has(k)) sessionStorage.removeItem(k); } catch { /* storage blocked */ }
+    // What is kept in memory (chats, results, photos) is dropped with it.
+    try { window.dispatchEvent(new Event(FORGET_EVENT)); } catch { /* not in a browser */ }
 };
 
 const owner = () => { try { return localStorage.getItem(OWNER); } catch { return null; } };
@@ -52,7 +55,13 @@ const storedUserId = (): string | null => {
 export const watchDeviceOwner = () => {
     claimDevice(storedUserId());
     supabase.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_OUT') { forgetPersonal(); setOwner(null); return; }
+        if (event === 'SIGNED_OUT') {
+            forgetPersonal(); setOwner(null);
+            // Some screens sign out without leaving the page: what they held in
+            // memory (another person's chats, photos, results) goes with a fresh start.
+            window.setTimeout(() => window.location.reload(), 50);
+            return;
+        }
         if (session?.user && claimDevice(session.user.id)) {
             // Something of another person may already be on screen: start clean.
             window.location.reload();
