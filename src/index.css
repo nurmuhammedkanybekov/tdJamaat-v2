@@ -5296,3 +5296,13 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .lg-fast, .lg-holy, .lg-plan { transform: none; border-radius: 50%; }
 .oz2-key { display: inline-flex; align-items: center; gap: .35rem; }
 .oz2-key > i { width: .75rem; height: .75rem; border-radius: 50%; border: 1px solid var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+
+/* ── Results pages (2026-12): the same calm as the everyday pages ── */
+/* Beads (the mini-card, cleanliness): round, like every other count mark. */
+.beads > span { transform: none; border-radius: 50%; }
+/* No gem on the top line of a plate or the house's hero; none on the
+   season's form cells or the story's tiles. */
+.house-hero::after, .plate::after, .js-tiles > li::before { display: none; }
+.league-form-cell::before { transform: none; border-radius: 50%; inset: 12%; }
+/* The house's edit button stands in the flow above its rating, never on it. */
+@media (min-width: 640px) { .house-hero-edit { position: static; display: flex !important; justify-content: flex-end; margin-bottom: .4rem; } }
