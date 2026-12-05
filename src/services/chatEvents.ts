@@ -49,3 +49,11 @@ export const planChatEvents = <M extends Msg>(events: LiveEvent[], tables: Table
         }
     };
 };
+
+/** Whether a burst of letter events can concern the conversation with `peer`
+ *  (a deletion carries only its id, so it might). */
+export const dmEventsTouch = (events: LiveEvent[], peer: string) =>
+    !events.length || events.some(e => {
+        const r = e.eventType === 'DELETE' ? e.old : e.new;
+        return typeof r.sender !== 'string' || r.sender === peer || r.recipient === peer;
+    });

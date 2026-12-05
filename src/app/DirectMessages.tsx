@@ -16,6 +16,7 @@ import { AppFrame, Waiting } from './AppFrame';
 import { go } from './route';
 import { Mark } from '../components/Ornament';
 import type { Dm, DmPerson } from '../services/dmService';
+import { dmEventsTouch } from '../services/chatEvents';
 import { cacheGet, cacheSet } from '../services/chatCache';
 import { deleteDm, dmReactsReady, fetchDmPeople, fetchDms, fetchThread, markDmRead, personLine, reactDm, sendDm, watchDms } from '../services/dmService';
 import { Reactions } from './Reactions';
@@ -216,9 +217,9 @@ export const DmChat: React.FC<{ peer: string; theme: Theme; onToggleTheme: () =>
     useEffect(() => {
         load();
         let tm: number | undefined;
-        const stop = watchDms(() => { window.clearTimeout(tm); tm = window.setTimeout(load, 250); }, me);
+        const stop = watchDms(events => { if (!dmEventsTouch(events, peer)) return; window.clearTimeout(tm); tm = window.setTimeout(load, 250); }, me);
         return () => { window.clearTimeout(tm); stop(); };
-    }, [load, me]);
+    }, [load, me, peer]);
     // Down to the newest message when one comes (not when earlier ones are added above).
     const lastId = list?.[list.length - 1]?.id;
     useLayoutEffect(() => { window.scrollTo(0, document.documentElement.scrollHeight); }, [lastId]);

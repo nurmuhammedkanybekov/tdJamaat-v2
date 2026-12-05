@@ -4,7 +4,7 @@
 import { baikeName } from '../utils/personName';
 import { noColumn } from './noColumn';
 import { supabase } from '../lib/supabase';
-import { liveWatch } from './live';
+import { liveWatch, type LiveEvent } from './live';
 import { isMissingSchema } from './dataService';
 import { selectWithEdits } from './editMessage';
 import { personName } from '../utils/personName';
@@ -78,17 +78,18 @@ export const countDmUnread = async (me: string): Promise<number> => {
 // shows letters (the letters screen, the chats list, the unread badge). Until
 // the account is known nothing is heard live: an unfiltered channel would
 // carry every letter's change to every phone.
-const dmHub = new Map<string, { subs: Set<() => void>; stop: () => void }>();
-export const watchDms = (onChange: () => void, me?: string | null): (() => void) => {
-    if (!me) return liveWatch('dm-wait', null, () => onChange());
+const dmHub = new Map<string, { subs: Set<(events: LiveEvent[]) => void>; stop: () => void }>();
+/** `onChange` gets the burst's events (empty: look again). */
+export const watchDms = (onChange: (events: LiveEvent[]) => void, me?: string | null): (() => void) => {
+    if (!me) return liveWatch('dm-wait', null, () => onChange([]));
     let hub = dmHub.get(me);
     if (!hub) {
-        const subs = new Set<() => void>();
+        const subs = new Set<(events: LiveEvent[]) => void>();
         const stop = liveWatch('dm', (ch, fire) => ch
             .on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: `recipient=eq.${me}` }, fire)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: `sender=eq.${me}` }, fire)
             // Realtime cannot filter deletes: a letter taken back is heard unfiltered (the reload sees only mine).
-            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'direct_messages' }, fire), () => { for (const f of [...subs]) f(); });
+            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'direct_messages' }, fire), events => { for (const f of [...subs]) f(events); });
         hub = { subs, stop };
         dmHub.set(me, hub);
     }
