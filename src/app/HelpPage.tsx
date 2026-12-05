@@ -22,6 +22,7 @@ const steps = (who: Who): Step[] => {
         { title: t('Намаз жана Кыбла'), body: t('Шаарыңызды тандаңыз: намаз убактылары жана Кыбла ошого жараша.'), where: t('Намаз убактылары'), to: '#/namaz' },
         { title: t('Куран'), body: t('Барак же сүрө боюнча окуп, угуңуз. Кайда токтогонуңуз эсте калат.'), where: t('Куран'), to: '#/quran' },
         { title: t('Тасбихат жана зикир'), body: t('Намаздан кийинки тасбихат жана санагыч, апталык максат менен.'), where: t('Зикир'), to: '#/zikr' },
+        { title: t('Жевшен'), body: t('100 бөлүм, араб тилинде окулушу менен. Өз ылдамдыгыңызды тандайсыз, бүгүнкү үлүш ошого жараша.'), where: t('Меню → Жевшен'), to: '#/zikr/cevsen' },
         { title: t('Календарь'), body: t('Хижрий күндөр, ыйык күндөр, күндүн пландары, орозо жана эскертмелер.'), where: t('Календарь'), to: '#/calendar' },
         { title: t('Колдонмо катары'), body: t('Колдонмо катары орнотсоңуз, бир басуу менен ачылат жана интернетсиз иштейт.'), where: t('Меню → Колдонмону орнотуу'), to: '#/install' }
     ];
@@ -71,7 +72,7 @@ export const HelpPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     const [who, setWho] = useState<Who>(mine);
     const list = steps(allowed.includes(who) ? who : allowed[0]);
     return (
-        <AppFrame page="help" title={t('Кантип колдонуу керек')} kicker={t('Жардам')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="help" title={t('Кантип колдонуу керек')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[44rem] mx-auto pt-8">
                 {allowed.length > 1 && <div className="help-who" role="tablist" aria-label={t('Ким үчүн')}>
                     {WHO.filter(w => allowed.includes(w.key)).map(w => (
