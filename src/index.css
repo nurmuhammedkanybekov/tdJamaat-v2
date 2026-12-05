@@ -5320,3 +5320,4 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .cvr-ar .cvs-sep, .cvr-tr .cvs-sep { width: .2em; height: .2em; margin: 0 .45em; background: var(--gold); opacity: .7; }
 .cvr-src a { color: var(--text-secondary); border-bottom: 1px solid var(--border-strong); }
 .cvr-src a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+@media (max-width: 639px) { .cvh-pace > span { flex-basis: 100%; } .cvh-pace { column-gap: .9rem; } }
