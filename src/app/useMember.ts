@@ -46,11 +46,12 @@ export const useCloudSync = (on: boolean) => {
     const timer = useRef(0);
     useEffect(() => {
         if (!on) return;
-        // Each sync is a logged request: when hidden, only if something is waiting;
+        // Each sync is a logged request: 30 s after the last change (counting
+        // dhikr in bursts is one sync, not one per pause); when hidden, at once if something is waiting;
         // when shown again, only after a couple of minutes away.
         let dirty = false, last = 0;
         const now = () => { window.clearTimeout(timer.current); dirty = false; last = Date.now(); syncCloud().catch(() => undefined); };
-        const soon = () => { dirty = true; window.clearTimeout(timer.current); timer.current = window.setTimeout(now, 8000); };
+        const soon = () => { dirty = true; window.clearTimeout(timer.current); timer.current = window.setTimeout(now, 30000); };
         const onShow = () => {
             if (document.visibilityState === 'hidden') { if (dirty) now(); }
             else if (Date.now() - last > 2 * 60000) now();

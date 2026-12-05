@@ -74,13 +74,31 @@ export const countDmUnread = async (me: string): Promise<number> => {
 
 /** Calls `onChange` when a message to or from `me` comes or goes (without
  *  `me`: any the account may see). Returns the way to stop. */
-export const watchDms = (onChange: () => void, me?: string | null): (() => void) =>
-    liveWatch('dm', (ch, fire) => (me
-        ? ch.on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: `recipient=eq.${me}` }, fire)
+// One live channel per account on this phone, shared by everything that
+// shows letters (the letters screen, the chats list, the unread badge). Until
+// the account is known nothing is heard live: an unfiltered channel would
+// carry every letter's change to every phone.
+const dmHub = new Map<string, { subs: Set<() => void>; stop: () => void }>();
+export const watchDms = (onChange: () => void, me?: string | null): (() => void) => {
+    if (!me) return liveWatch('dm-wait', null, () => onChange());
+    let hub = dmHub.get(me);
+    if (!hub) {
+        const subs = new Set<() => void>();
+        const stop = liveWatch('dm', (ch, fire) => ch
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: `recipient=eq.${me}` }, fire)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages', filter: `sender=eq.${me}` }, fire)
             // Realtime cannot filter deletes: a letter taken back is heard unfiltered (the reload sees only mine).
-            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'direct_messages' }, fire)
-        : ch.on('postgres_changes', { event: '*', schema: 'public', table: 'direct_messages' }, fire)), onChange);
+            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'direct_messages' }, fire), () => { for (const f of [...subs]) f(); });
+        hub = { subs, stop };
+        dmHub.set(me, hub);
+    }
+    const h = hub;
+    h.subs.add(onChange);
+    return () => {
+        h.subs.delete(onChange);
+        if (!h.subs.size) { h.stop(); if (dmHub.get(me) === h) dmHub.delete(me); }
+    };
+};
 
 /** How a person is named in a list. */
 export const personLine = (p: DmPerson | undefined, labels: { captain: string; admin: string; sheikh: string }) =>
