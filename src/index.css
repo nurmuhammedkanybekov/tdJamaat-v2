@@ -5693,3 +5693,11 @@ button.th-line { padding: .25rem .2rem; }
 .plan-acts > button.is-main.is-on { background: color-mix(in oklab, var(--gold) 10%, transparent) !important; }
 .plan-acts { gap: .35rem 1.05rem !important; align-items: center; }
 .plans-add { border: 1px solid color-mix(in oklab, var(--gold-dim) 70%, var(--border-strong)); border-radius: 999px; padding: 0 .95rem !important; height: 2.3rem; margin-bottom: .4rem; align-self: center; }
+/* The menu's search: one ruled line at the top. */
+.nav-find { display: flex; align-items: center; gap: .6rem; margin: .3rem 1rem .2rem; padding: .55rem .1rem; border-bottom: 1px solid var(--border-strong); color: var(--text-muted); }
+.nav-find:focus-within { border-bottom-color: var(--gold); color: var(--gold); }
+.nav-find input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: .95rem; color: var(--text-primary); }
+.nav-find input::placeholder { color: var(--text-muted); font-style: italic; }
+.nav-find button { color: var(--text-muted); }
+.nav-found { list-style: none; margin: .4rem 0 0; padding: 0; }
+.nav-none { padding: 1rem 1.2rem; font-size: .9rem; font-style: italic; color: var(--text-muted); }

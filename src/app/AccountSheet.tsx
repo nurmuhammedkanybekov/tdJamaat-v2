@@ -5,7 +5,7 @@ import { cevsenOf } from '../utils/cevsen';
 import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Moon, NotebookPen, Pencil, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
+import { Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Moon, NotebookPen, Pencil, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
@@ -72,6 +72,17 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
 type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to?: string; onClick?: () => void; dot?: boolean; short?: string };
 /** A tool opens its own sheet only after the menu's history step is gone
  *  (otherwise that step, taken back late, would close the new sheet). */
+/** The words people may search a place by (in Kyrgyz, English and Russian). */
+const KEYWORDS: Record<string, string> = {
+    today: 'my day bugun бүгүн мой день главная home', namaz: 'prayer times намаз убакыт время молитвы fajr isha',
+    qibla: 'qibla kibla kible qiblah kaaba kaba compass кыбла кибла кибле кааба компас', quran: 'quran koran kuran qur an куран коран сүрө сура surah sura mushaf мусхаф',
+    tasbihat: 'tasbihat тасбихат тесбихат after prayer', zikr: 'dhikr zikr зикр зикир salawat салават counter санагыч счетчик',
+    cevsen: 'jawshan cevsen жевшен джавшан', challenges: 'challenge чакырык вызов tahajjud тахажжуд тахаджуд rajab ражаб khatm хатм goals',
+    calendar: 'calendar календарь plan план tasks иш задачи holidays майрам', orozo: 'fasting fast oroza orozo sawm орозо пост ramadan ramazan рамазан рамадан сухур ифтар iftar suhur qaza каза',
+    notes: 'notes жазма заметки ink pen калем', me: 'my page profile менин барагым профиль results', jattoo: 'memorize hifz жаттоо заучивание plans пландар',
+    talk: 'chat messages чат сообщения кат письма', results: 'results жыйынтык результаты houses', jamaat: 'jamaat жамаат джамаат',
+    install: 'install app колдонмо приложение', help: 'help жардам помощь how', account: 'account аккаунт'
+};
 const runAfterClose = (run: () => void, close: () => void) => {
     let done = false;
     const go = () => { if (done) return; done = true; window.removeEventListener('popstate', go); window.setTimeout(run, 30); };
@@ -127,22 +138,38 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 ...(isAdminRole(role) ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үй жана анын чаты'), to: '#/house' }] : []),
             ]
         }] : []),
+        // The site by purpose: today, worship, goals, planning.
         {
-            title: t('Күн сайын'), items: [
+            title: t('Бүгүн'), items: [
                 { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
                 { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки: {0} {1} · бүгүн жана бул апта', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
+                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба кайсы тарапта: {0}° · {1}', qibla, city.name), to: '#/qibla' }
+            ]
+        },
+        {
+            title: t('Ибадат'), items: [
                 { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' },
                 { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
                 { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
-                { key: 'cevsen', icon: Shield, label: t('Жевшен'), sub: cevsenRead ? t('{0} / 100 бөлүм окулду', cevsenRead) : t('100 бөлүм, араб тилинде окулушу менен'), to: '#/zikr/cevsen' },
-                { key: 'challenges', icon: MoonStar, label: t('Чакырыктар'), sub: t('Тахажжуд: 60 күндө 40 түн · ай чакырыгы'), to: '#/challenges' },
+                { key: 'cevsen', icon: Shield, label: t('Жевшен'), sub: cevsenRead ? t('{0} / 100 бөлүм окулду', cevsenRead) : t('100 бөлүм, араб тилинде окулушу менен'), to: '#/zikr/cevsen' }
+            ]
+        },
+        {
+            title: t('Максаттар'), items: [
+                { key: 'challenges', icon: MoonStar, label: t('Чакырыктар'), sub: t('Тахажжуд, ай чакырыгы, хатмдар'), to: '#/challenges' }
+            ]
+        },
+        {
+            title: t('Пландоо'), items: [
                 { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Күндүн планы, майрамдар'), to: '#/calendar' },
                 { key: 'orozo', icon: Moon, label: t('Орозо'), sub: t('Сухур, ифтар, каза жана сүннөт орозолор'), to: '#/orozo' },
-                { key: 'notes', icon: NotebookPen, label: t('Жазмалар'), sub: t('Ойлор, тизмелер, сабактар'), to: '#/notes' },
-                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба кайсы тарапта: {0}° · {1}', qibla, city.name), to: '#/qibla' }
+                { key: 'notes', icon: NotebookPen, label: t('Жазмалар'), sub: t('Ойлор, тизмелер, сабактар'), to: '#/notes' }
             ]
         }
     ];
+    // Whose things first (one's own, the tools), the everyday next, the jamaat last.
+    const jamaat = groups.filter(g => g.title === t('Жамаат'));
+    const ordered = [...groups.filter(g => g.title !== t('Жамаат')), ...jamaat];
     // Everything else, as a short list.
     const more: Item[] = [
         ...(tools && !tools.groups ? tools.items : []),
@@ -151,6 +178,10 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         ...(isAdminRole(role) ? [{ key: 'check', icon: Settings2, label: t('Кирүүнү текшерүү'), sub: '', to: '#/kiruu' }] : [])
     ];
     const act = (it: Item) => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); };
+    // The search: every place, by its name, its line and the words people use for it (in the three languages).
+    const [q, setQ] = useState('');
+    const norm = (x: string) => x.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const found = q.trim() ? [...groups.flatMap(g => g.items), ...more].filter(it => norm(`${it.label} ${it.sub} ${KEYWORDS[it.key] ?? ''}`).includes(norm(q.trim()))) : [];
 
     const leave = async () => {
         setBusy(true);
@@ -221,14 +252,20 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 </header>
 
                 {staffAcct && <div className="px-4 pt-1"><EmailLink /></div>}
+                <label className="nav-find">
+                    <Search className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                    <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Издөө: Куран, кыбла, орозо…')} aria-label={t('Менюдан издөө')}
+                        onKeyDown={e => { if (e.key === 'Enter' && found[0]) act(found[0]); }} />
+                    {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-3.5 h-3.5" /></button>}
+                </label>
                 <nav className="nav-body">
-                    {groups.map(g => (
+                    {q.trim() ? (found.length ? <ul className="nav-found">{found.map(it => row(it))}</ul> : <p className="nav-none">{t('Табылган жок.')}</p>) : ordered.map(g => (
                         <section key={g.title}>
                             <h3 className="nav-group">{g.title}</h3>
                             <ul>{g.items.map(it => row(it))}</ul>
                         </section>
                     ))}
-                    {more.length > 0 && <>
+                    {!q.trim() && more.length > 0 && <>
                         <h3 className="nav-group">{t('Дагы')}</h3>
                         <ul>{more.map(it => row(it, true))}</ul>
                     </>}
