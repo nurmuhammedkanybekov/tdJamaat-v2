@@ -2415,4 +2415,6 @@ export const EN: Record<string, string> = {
     "Баары окулду": "All read",
     "{0}-бөлүмдөн окуу": "Read from section {0}",
     "Окулду деп белгилөө": "Mark as read",
+    "100 бөлүм, араб тилинде окулушу менен. Өз ылдамдыгыңызды тандайсыз, бүгүнкү үлүш ошого жараша.": "100 sections in Arabic with their reading. Choose your own pace; today's portion follows it.",
+    "Меню → Жевшен": "Menu → Jawshan",
 };
