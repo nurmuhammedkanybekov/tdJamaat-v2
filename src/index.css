@@ -5351,18 +5351,24 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .login-open-band .login-gates { margin-top: .4rem; border-top: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, var(--gold-dim) 18%, var(--gold-dim) 82%, transparent) 1; }
 .login-open-band .dg-row .dg-gate::before { display: none; }
 
-/* Login: one centred column in three parts (the name, the card, the open
-   pages) with the same space above, between and below each: whatever the
-   screen's height, nothing hangs low and no part leaves a hole. */
-.lg-stage { justify-content: space-evenly; gap: 1.6rem; }
+/* Login: the name stays at the top; the card and the open pages sit low,
+   as in a phone's own apps: the open pages on the bottom edge, the card just
+   above them, and the spare height between the name and the card. */
+.lg-stage { justify-content: flex-start; gap: 0; }
 .lg-stage > * { margin-top: 0 !important; margin-bottom: 0 !important; }
-.lg-brand { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: .5rem 0 0; }
-.lg-brand .hero-glow { top: 40%; }
-.lg-brand-orn { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; }
+.lg-brand { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1.5rem 0 0; }
+.lg-brand .hero-glow { top: 45%; }
+.lg-brand-orn { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; }
 .lg-name { font-size: 2.5rem; margin-top: .6rem; }
 .lg-brand .lg-tag { margin-top: .6rem; }
-@media (min-width: 640px) { .lg-name { font-size: 3.2rem; } }
-@media (max-height: 760px) { .lg-stage { gap: 1.1rem; } .lg-name { font-size: 2.1rem; } .lg-brand .lg-mark { width: 44px; height: 44px; } }
+.lg-stage > .lg-card { margin-top: auto !important; }
+.lg-stage > .lg-brand + .lg-card, .lg-stage > .lg-card { min-height: 0; }
+.lg-stage > .lg-brand { margin-bottom: 2rem !important; }
+.lg-stage > .login-open-band { margin-top: 1.75rem !important; }
+.lg-main { padding-bottom: max(.75rem, env(safe-area-inset-bottom)) !important; }
+.lg-main > div:last-child { padding-bottom: 0 !important; }
+@media (min-width: 640px) { .lg-name { font-size: 3.2rem; } .lg-stage > .login-open-band { margin-top: 2.5rem !important; } .lg-main { padding-bottom: 2rem !important; } }
+@media (max-height: 760px) { .lg-brand { padding-top: .5rem; } .lg-stage > .lg-brand { margin-bottom: 1.25rem !important; } .lg-name { font-size: 2.1rem; } .lg-brand .lg-mark { width: 44px; height: 44px; } }
 .q-fn-mark { font-size: .68em; color: var(--gold); margin-left: .1em; font-variant-numeric: tabular-nums; }
 /* Phone: six prayers in a row leave ~60px each. The names whole (never cut
    to "БАГЫМД…"): small normal letters, a two-word name on two lines. */
