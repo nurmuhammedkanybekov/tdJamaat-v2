@@ -5350,3 +5350,12 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .login-open-band .open-head i { flex: 1; width: auto; }
 .login-open-band .login-gates { margin-top: .4rem; border-top: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, var(--gold-dim) 18%, var(--gold-dim) 82%, transparent) 1; }
 .login-open-band .dg-row .dg-gate::before { display: none; }
+
+/* Login, three bands: the name floats in the sky above (taking the spare
+   height), the card and the open pages sit low, where the thumb is. */
+.lg-brand { position: relative; flex: 1 1 auto; min-height: 12rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1rem 0 1.75rem; }
+.lg-brand .hero-glow { top: 42%; }
+.lg-brand-orn { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; }
+.lg-name { font-size: 2.6rem; margin-top: .7rem; }
+@media (min-width: 640px) { .lg-name { font-size: 3.2rem; } }
+@media (max-height: 760px) { .lg-brand { min-height: 9.5rem; padding-bottom: 1.25rem; } .lg-name { font-size: 2.2rem; } }
