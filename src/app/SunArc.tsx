@@ -13,11 +13,14 @@ export const SunArc: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: s
     const onArc = (v: number) => ({ x: CX - R * Math.cos(Math.PI * v), y: CY - R * Math.sin(Math.PI * v) });
     const day = now.getTime() >= rise && now.getTime() <= set;
     const sun = onArc(u(now));
-    const marks: Array<{ k: PrayerKey; x: number; y: number; below?: boolean }> = [
+    // A prayer on the arc is labelled outside it, along the sun's ray, so the
+    // words never sit on the line.
+    const ray = (v: number) => ({ dx: -Math.cos(Math.PI * v), dy: -Math.sin(Math.PI * v), ...onArc(v), ray: true });
+    const marks: Array<{ k: PrayerKey; x: number; y: number; below?: boolean; ray?: boolean; dx?: number; dy?: number }> = [
         { k: 'fajr', x: 18, y: CY },
         { k: 'sunrise', ...onArc(0), below: true },
-        { k: 'dhuhr', ...onArc(u(times.dhuhr)) },
-        { k: 'asr', ...onArc(u(times.asr)) },
+        { k: 'dhuhr', ...ray(u(times.dhuhr)) },
+        { k: 'asr', ...ray(u(times.asr)) },
         { k: 'maghrib', ...onArc(1), below: true },
         { k: 'isha', x: W - 18, y: CY }
     ];
@@ -30,11 +33,21 @@ export const SunArc: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: s
             {(day || now.getTime() > set) && <path d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${day ? sun.x : CX + R} ${day ? sun.y : CY}`} className="sun-arc-done" />}
             {marks.map(m => {
                 const on = m.k === current;
+                let lx = m.x, ny = m.below ? m.y + 20 : m.y - 22, ty = m.below ? m.y + 34 : m.y - 9;
+                let anchor: 'middle' | 'start' | 'end' = 'middle';
+                // The two ends of the horizon keep their words inside the picture.
+                if (m.k === 'fajr') { anchor = 'start'; lx = 4; }
+                if (m.k === 'isha') { anchor = 'end'; lx = W - 4; }
+                if (m.ray && m.dx !== undefined && m.dy !== undefined) {
+                    const px = CX + (R + 12) * m.dx, py = CY + (R + 12) * m.dy;
+                    if (Math.abs(m.dx) < 0.35) { lx = px; ny = py - 14; ty = py - 1; }
+                    else { anchor = m.dx > 0 ? 'start' : 'end'; lx = px; ny = py - 5; ty = py + 8; }
+                }
                 return (
                     <g key={m.k}>
-                        <rect x={m.x - 4.5} y={m.y - 4.5} width="9" height="9" transform={`rotate(45 ${m.x} ${m.y})`} className={`sun-arc-mark ${on ? 'is-on' : ''} ${times[m.k] <= now ? 'is-past' : ''}`} />
-                        <text x={m.x} y={m.below ? m.y + 20 : m.y - 22} textAnchor="middle" className={`sun-arc-name ${on ? 'is-on' : ''}`}>{PRAYER_NAMES[m.k]}</text>
-                        <text x={m.x} y={m.below ? m.y + 34 : m.y - 9} textAnchor="middle" className={`sun-arc-time ${on ? 'is-on' : ''}`}>{clock(times[m.k], tz)}</text>
+                        <circle cx={m.x} cy={m.y} r="4.5" className={`sun-arc-mark ${on ? 'is-on' : ''} ${times[m.k] <= now ? 'is-past' : ''}`} />
+                        <text x={lx} y={ny} textAnchor={anchor} className={`sun-arc-name ${on ? 'is-on' : ''}`}>{PRAYER_NAMES[m.k]}</text>
+                        <text x={lx} y={ty} textAnchor={anchor} className={`sun-arc-time ${on ? 'is-on' : ''}`}>{clock(times[m.k], tz)}</text>
                     </g>
                 );
             })}
