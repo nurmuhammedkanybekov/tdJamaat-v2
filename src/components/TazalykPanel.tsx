@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, ListChecks, Loader2, Lock, Sparkles } from 'lucide-react';
 import { fetchTazalykBoard, saveTazalyk } from '../services/dataService';
 import type { TazalykBoard } from '../services/dataService';
+import { tazName } from '../utils/tazName';
 import { ITEM_MAX, TAZALYK_MAX, itemsOfRating, normalizeScores, tazalykPoints } from '../utils/tazalyk';
 import { TazalykItems } from './TazalykItems';
 import type { TazalykScores } from '../utils/tazalyk';
@@ -98,8 +99,8 @@ const HouseRow: React.FC<{
             <ul className="mt-2">
                 {board.items.map(item => (
                     <li key={item} className="taz-item">
-                        <span className="min-w-0 taz-item-l">{item}{prevScores && prevScores[item] !== undefined && <small className="taz-prev">{t('өткөндө {0}', prevScores[item])}</small>}</span>
-                        <Rating value={scores[item]} disabled={!editable || busy} label={item} onChange={v => { setScores(s => ({ ...s, [item]: v })); setDone(false); }} />
+                        <span className="min-w-0 taz-item-l">{tazName(item)}{prevScores && prevScores[item] !== undefined && <small className="taz-prev">{t('өткөндө {0}', prevScores[item])}</small>}</span>
+                        <Rating value={scores[item]} disabled={!editable || busy} label={tazName(item)} onChange={v => { setScores(s => ({ ...s, [item]: v })); setDone(false); }} />
                     </li>
                 ))}
             </ul>
