@@ -71,7 +71,8 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ data, weekIndex: selecte
                 setUrl(created);
             }, 'image/png');
         };
-        draw();
+        // A card that cannot be drawn says so instead of waiting for ever.
+        draw().catch(() => { if (!cancelled) setStatus(t('Сүрөт даярдалган жок. Кайра ачып көрүңүз.')); });
         return () => { cancelled = true; if (created) URL.revokeObjectURL(created); };
     }, [data, weekIndex, insights, awards, target, series, personWeek, theme, card, weekCard, seasonName, seasonFinished]);
 
@@ -79,18 +80,29 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ data, weekIndex: selecte
     const canShareFile = !!file && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
     const share = async () => {
         if (!file) return;
-        try {
-            await navigator.share({ files: [file], title: `tdJamaat — ${title}` });
-        } catch (err) {
-            if ((err as Error)?.name !== 'AbortError') setStatus(t('Бөлүшүү ачылган жок. Сүрөттү жүктөп алып, өзүңүз жибериңиз.'));
+        setStatus(null);
+        // Some phones refuse a title with a file: then the file alone.
+        for (const payload of [{ files: [file], title: `tdJamaat — ${title}` }, { files: [file] }]) {
+            try { await navigator.share(payload); return; }
+            catch (err) {
+                const name = (err as Error)?.name;
+                if (name === 'AbortError') return; // closed by the person
+                if (name !== 'TypeError' && name !== 'NotAllowedError' && name !== 'DataError') break;
+            }
         }
+        download();
+        setStatus(t('Бөлүшүү ачылган жок, сүрөт жүктөлдү. Аны өзүңүз жибериңиз.'));
     };
+    // The app installed on an iPhone cannot download: the picture opens, to keep with a long press.
+    const standalone = (() => { try { return window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true; } catch { return false; } })();
     const download = () => {
         if (!url) return;
+        if (standalone && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) { window.open(url, '_blank'); return; }
         const a = document.createElement('a');
         a.href = url; a.download = fileName;
         document.body.appendChild(a); a.click(); a.remove();
     };
+    const touch = typeof window !== 'undefined' && 'ontouchend' in window;
 
     return (
         <Sheet
@@ -131,7 +143,8 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ data, weekIndex: selecte
                         <Loader2 className="w-5 h-5 animate-spin" />  {t('Даярдалууда…')}
                     </div>
                 )}
-                {status && <p className="text-[0.82rem] mt-3" style={{ color: 'var(--danger)' }}>{status}</p>}
+                {url && touch && <p className="text-[0.8rem] italic mt-3 text-center" style={{ color: 'var(--text-muted)' }}>{t('Сүрөттү басып кармасаңыз, сактап алса болот.')}</p>}
+                {status && <p className="text-[0.82rem] mt-3" style={{ color: 'var(--danger)' }} role="status">{status}</p>}
             </div>
         </Sheet>
     );
