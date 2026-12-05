@@ -96,7 +96,7 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
                                 : route.page === 'install' ? <InstallPage {...props} />
                                 : route.page === 'notes' ? <NotesPage arg={route.arg} {...props} />
                                 : route.page === 'orozo' ? <OrozoPage {...props} />
-                                : route.page === 'challenges' ? <ChallengesPage {...props} />
+                                : route.page === 'challenges' ? <ChallengesPage arg={route.arg} {...props} />
                             : <TodayPage {...props} />}
             </Suspense>
         </AppContext.Provider>

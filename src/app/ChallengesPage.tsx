@@ -8,7 +8,10 @@ import { CevsenPlanBox } from './CevsenReader';
 import type { CevsenStore } from '../utils/cevsen';
 import { cevsenOf, setPlan } from '../utils/cevsen';
 import { loadZikr, saveZikr } from '../utils/zikr';
-import { Check, ChevronRight, MoonStar } from 'lucide-react';
+import { Check, ChevronRight, Flame, MoonStar, Shield } from 'lucide-react';
+import { MonthChallenge } from '../components/MonthChallenge';
+import { PERSONAL, localChallenge } from '../services/challengeService';
+import { MONTH_NAME, currentChallenge, linesOf, overall } from '../utils/challenges';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -121,31 +124,94 @@ const TahajjudChallenge: React.FC = () => {
     );
 };
 
-export const ChallengesPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
+/** A section of the page: a word above, the name large, a gold hairline. */
+const Part: React.FC<{ id: string; k: string; title: string; bare?: boolean; children: React.ReactNode }> = ({ id, k, title, bare, children }) => (
+    <section id={id} className="chp-part">
+        {!bare && <div className="chp-part-h"><span className="eyebrow">{k}</span><h2 className="font-display">{title}</h2></div>}
+        {children}
+    </section>
+);
+
+export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg = null, theme, onToggleTheme }) => {
     const { member } = useContext(AppContext);
+    const linked = member?.status === 'linked' ? member.link : null;
+    // A member's month challenge is the jamaat's (the captain sees it); anyone else's is their own.
+    const who = linked?.memberId ?? PERSONAL;
+    const offset = useMemo(() => loadCalendar().offset, []);
+    const now = useMemo(() => new Date(), []);
+    const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
+    const [full, setFull] = useState(arg === 'month');
     // The Jawshan's plan lives in the zikr store, as on the Jawshan page.
     const [cevsen, setCevsenState] = useState(() => cevsenOf(loadZikr()));
     const setCevsen = (c: CevsenStore) => { const z = loadZikr(); saveZikr({ ...z, cevsen: c }); setCevsenState(c); window.dispatchEvent(new Event('tdjamaat-zikr')); };
-    const linked = member?.status === 'linked' ? member.link : null;
+    const [th] = useTahajjud();
+    const tonight = tonightKey();
+    const round = currentRound(th, tonight);
+    const month = cur ? localChallenge(who, cur.span.key) : null;
+    const monthPct = cur && month && cur.state === 'now' ? overall(linesOf(month, cur.span, cur.day)) : null;
+    const last = loadLastRead();
+    const h = hijriOf(now, offset);
+    // What was won, as medals: forty nights, Jawshan khatms, full days of the month.
+    const roundsWon = th.rounds.filter(r => roundState(th, r.start, tonight).count >= GOAL).length;
+    const fullDays = month?.progress.full?.length ?? 0;
+    const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
     return (
         <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="chl">
-                <TahajjudChallenge />
-                <section className="chl-month">
-                    <h2 className="cvh-h font-display">{t('Хатмдар')}</h2>
+            <div className="chl chp">
+                {/* The day across every challenge: four numbers, each a way down to its part. */}
+                <header className="chp-hero">
+                    <span className="chp-hero-orn" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span>
+                    <span className="eyebrow chp-hero-k">{h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}` : ''}</span>
+                    <div className="chp-figs">
+                        <button type="button" onClick={() => jump('chp-month')}>
+                            <b className="font-display tabular">{monthPct !== null ? <>{monthPct}<small>%</small></> : cur ? cur.state === 'soon' ? <>{cur.daysLeft}<small>{t('күн')}</small></> : cur.day : '—'}</b>
+                            <span>{cur ? MONTH_NAME[cur.span.month]() : t('Ай чакырыгы')}</span>
+                        </button>
+                        <button type="button" onClick={() => jump('chp-tahajjud')}>
+                            <b className="font-display tabular">{round && round.status !== 'over' ? <>{round.count}<small>/{GOAL}</small></> : GOAL}</b>
+                            <span>{t('Тахажжуд')}</span>
+                        </button>
+                        <button type="button" onClick={() => jump('chp-khatm')}>
+                            <b className="font-display tabular">{last?.page ?? 0}<small>/604</small></b>
+                            <span>{t('Куран')}</span>
+                        </button>
+                        <button type="button" onClick={() => jump('chp-khatm')}>
+                            <b className="font-display tabular">{cevsen.parts.length}<small>/100</small></b>
+                            <span>{t('Жевшен')}</span>
+                        </button>
+                    </div>
+                </header>
+
+                {cur && (
+                    <Part id="chp-month" k={t('Ай чакырыгы')} title={MONTH_NAME[cur.span.month]()} bare={!(month && cur.state === 'now' && !full)}>
+                        {!linked && <p className="chp-own">{t('Өзүңүз үчүн: жыйынтыгыңызды сиз гана көрөсүз.')}</p>}
+                        {month && cur.state === 'now' && !full
+                            ? <><ChallengeToday memberId={who} /><button type="button" className="chl-more" onClick={() => setFull(true)}>{t('Толук план')}<ChevronRight className="w-3.5 h-3.5" /></button></>
+                            : <MonthChallenge memberId={who} />}
+                    </Part>
+                )}
+
+                <Part id="chp-tahajjud" k={t('Түнкү намаз')} title={t('Тахажжуд · {0} түн', GOAL)}>
+                    <TahajjudChallenge />
+                </Part>
+
+                <Part id="chp-khatm" k={t('Окуу')} title={t('Хатмдар')}>
                     <div className="chl-khatm">
                         <span className="chl-sub">{t('Куран')}</span>
-                        <KhatmPlan page={loadLastRead()?.page ?? 0} />
+                        <KhatmPlan page={last?.page ?? 0} />
                         <span className="chl-sub">{t('Жевшен')}</span>
                         <CevsenPlanBox store={cevsen} onPlan={days => setCevsen(setPlan(cevsen, days))} />
                     </div>
-                </section>
-                <section className="chl-month">
-                    <h2 className="cvh-h font-display">{t('Ай чакырыгы')}</h2>
-                    {linked
-                        ? <><ChallengeToday memberId={linked.memberId} /><button type="button" className="chl-more" onClick={() => go('#/house/me?jattoo')}>{t('Толук план')}<ChevronRight className="w-3.5 h-3.5" /></button></>
-                        : <p className="chl-note">{t('Ражаб, Шаабан жана Рамазан айларынын чакырыгы жамааттын мүчөлөрү үчүн.')}</p>}
-                </section>
+                </Part>
+
+                <Part id="chp-won" k={t('Жетишкендиктер')} title={t('Жеңиштер')}>
+                    <ol className="chp-medals">
+                        <li data-on={roundsWon > 0 || undefined}><i aria-hidden="true"><MoonStar className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{roundsWon}</b><span>{t('кырк түн')}</span></li>
+                        <li data-on={cevsen.khatms.length > 0 || undefined}><i aria-hidden="true"><Shield className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{cevsen.khatms.length}</b><span>{t('Жевшен хатмы')}</span></li>
+                        <li data-on={fullDays > 0 || undefined}><i aria-hidden="true"><Flame className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{fullDays}</b><span>{t('толук күн')}</span></li>
+                    </ol>
+                </Part>
             </div>
         </AppFrame>
     );
