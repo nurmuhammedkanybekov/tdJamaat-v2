@@ -4030,8 +4030,6 @@ img, svg { -webkit-user-drag: none; }
 /* The night of My Day: depth, the Milky Way, Үркөр, meteors from anywhere */
 .starfield i.far { width: 1px; height: 1px; background: #fff8e8; --o: .35; }
 .starfield i.dust { width: 1px; height: 1px; background: #fff4d6; }
-.starfield .urkor { position: absolute; left: 13%; top: 7%; width: 30px; height: 22px; }
-.starfield .urkor i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff8e8; box-shadow: 0 0 4px #fff4d6; opacity: .85; animation: twinkle 6s ease-in-out var(--delay) infinite; --o: .95; }
 .starfield .meteor { position: absolute; width: 0; height: 0; transform: rotate(var(--rot)); }
 .starfield .meteor span { position: absolute; display: block; }
 /* One carrier moves the meteor along its path: head, tail and pieces can never part. */
@@ -4081,7 +4079,6 @@ img, svg { -webkit-user-drag: none; }
 .starfield.is-rich i:not(.spark) { animation-name: twinkle-soft; }
 @keyframes twinkle-soft { 0%, 100% { opacity: calc(var(--o, .6) * .4); transform: scale(.8); } 50% { opacity: calc(var(--o, .6) * 1.15); transform: scale(1); } }
 .starfield.is-rich i.far { width: 1.2px; height: 1.2px; }
-.starfield .urkor { left: 6% !important; top: 23% !important; }
 @media (prefers-reduced-motion: reduce) { .starfield.is-rich i { opacity: calc(var(--o, .6) * .85); } }
 
 /* Tajweed in colour (as in a tajweed mushaf), a shade softer in the dark */
@@ -5774,8 +5771,33 @@ button.th-line { padding: .25rem .2rem; }
 .starfield.is-rich i.mid:nth-child(5n) { box-shadow: 0 0 4px rgba(190, 205, 255, .55); }
 .starfield.is-rich i:nth-child(9n):not(.spark) { animation-duration: 14s; }
 @keyframes star-breathe { 0%, 100% { opacity: calc(var(--o, .6) * .3); } 50% { opacity: var(--o, .6); } }
-.sky-moon::before { content: ''; position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none;
+.moon-halo { position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none;
     background: radial-gradient(circle, color-mix(in oklab, var(--gold-bright) 9%, transparent) 0%, color-mix(in oklab, #9fb0d8 4%, transparent) 38%, transparent 70%); }
-:root:not(.dark) .sky-moon::before { opacity: .5; }
+:root:not(.dark) .moon-halo { filter: opacity(.5); }
 .dark .sky-night::after { height: 45%; background: linear-gradient(to bottom, transparent 0%, rgba(44, 58, 92, .10) 45%, var(--page-plane) 100%); }
-@media (max-width: 639px) { .sky-moon::before { width: 170px; height: 170px; margin: -85px 0 0 -85px; } }
+@media (max-width: 639px) { .moon-halo { width: 170px; height: 170px; margin: -85px 0 0 -85px; } }
+
+/* The moon: a little larger, its own light on the limb */
+.sky-moon { width: 38px; height: 38px; filter: drop-shadow(0 0 10px color-mix(in oklab, var(--gold) 45%, transparent)); }
+@media (max-width: 639px) { .sky-moon { width: 28px; height: 28px; } }
+
+/* Constellations: fine stars by brightness, a hairline barely there */
+.starfield .cons { position: absolute; overflow: visible; color: #fff4dc; }
+.starfield .cons line { stroke: currentColor; stroke-width: .18; opacity: .13; }
+.starfield .cons circle { fill: currentColor; opacity: .75; animation: cons-breathe 7s ease-in-out var(--delay, 0s) infinite; }
+.starfield .cons circle[data-m="3"] { opacity: .95; filter: drop-shadow(0 0 .8px #fff4dc); }
+.starfield .cons circle[data-m="1"] { opacity: .45; }
+@keyframes cons-breathe { 50% { opacity: .4; } }
+.starfield .cons-urkor { left: 12%; top: 210px; width: 46px; }
+.starfield .cons-urkor circle { fill: #e6ecff; }
+.starfield .cons-jetigen { right: 7%; top: 150px; width: 104px; }
+.starfield .cons-orion { left: 7%; top: 430px; width: 58px; }
+.starfield .cons-orion circle:first-of-type { fill: #ffc98f; }
+.starfield .cons-orion circle:nth-of-type(8) { fill: #dfe6ff; }
+.starfield .cons-cassiopeia { right: 9%; top: 470px; width: 84px; }
+@media (max-width: 639px) {
+  .starfield .cons-urkor { left: 5%; top: 176px; width: 34px; }
+  .starfield .cons-jetigen { right: 5%; top: 92px; width: 62px; }
+  .starfield .cons-orion, .starfield .cons-cassiopeia { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .starfield .cons circle { animation: none; } }

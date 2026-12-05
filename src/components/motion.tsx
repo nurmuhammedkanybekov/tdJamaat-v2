@@ -1,6 +1,6 @@
 // Small motion helpers: numbers that count up, sections that reveal on
 // scroll, and the night sky. Everything respects "reduce motion".
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { reduced, useReveal } from '../hooks/useReveal';
 
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 4);
@@ -80,7 +80,7 @@ export const StarField: React.FC<{ count?: number; className?: string; rich?: bo
             const tt = rand(i + 500), w = (rand(i + 600) - 0.5) * 14;
             return <i key={`m${i}`} className="dust" style={{ left: `${(tt * 110 - 5).toFixed(2)}%`, top: `${(8 + tt * 34 + w).toFixed(2)}%`, ['--d' as string]: `${(5 + rand(i + 700) * 5).toFixed(2)}s`, ['--delay' as string]: `${(rand(i + 800) * 6).toFixed(2)}s`, ['--o' as string]: (0.25 + rand(i + 900) * 0.35).toFixed(2) }} />;
         })}
-        {rich && <span className="urkor">{[[0, 0], [9, -3], [15, 3], [6, 8], [20, -6], [25, 2], [13, 12]].map(([x, y], i) => <i key={i} style={{ left: x, top: y, ['--delay' as string]: `${i * 0.6}s` }} />)}</span>}
+        {rich && <>{(['urkor', 'jetigen', 'orion', 'cassiopeia'] as const).map(n => <Constellation key={n} name={n} />)}</>}
         <Meteors rich={rich} />
     </div>
 );
@@ -246,6 +246,85 @@ export const Sparks: React.FC<{ count?: number }> = ({ count = 22 }) => (
     </span>
 );
 
+/* ── The moon as it is tonight ───────────────────────────────────────────
+   Its age from a known new moon (6 Jan 2000, 18:14 UTC) and the synodic
+   month; the lit part bounded by the limb and the terminator (an ellipse
+   whose width follows the phase). Waxing, the light is on the right; waning,
+   on the left (as seen from the north). The dark part keeps its earthshine,
+   the lit part a few soft seas, and its light grows with how full it is. */
+const SYNODIC = 29.530588853;
+const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+const moonPhase = (d = new Date()) => {
+    const age = ((((d.getTime() - NEW_MOON) / 86400000) % SYNODIC) + SYNODIC) % SYNODIC;
+    const phi = (2 * Math.PI * age) / SYNODIC;
+    return { age, waxing: age < SYNODIC / 2, lit: (1 - Math.cos(phi)) / 2, cos: Math.cos(phi) };
+};
+const litPath = (r: number, cx: number, cy: number, waxing: boolean, cos: number) => {
+    const rx = Math.abs(cos) * r, crescent = cos > 0;
+    const top = `${cx} ${cy - r}`, bottom = `${cx} ${cy + r}`;
+    return waxing
+        ? `M${top} A${r} ${r} 0 0 1 ${bottom} A${rx.toFixed(2)} ${r} 0 0 ${crescent ? 0 : 1} ${top} Z`
+        : `M${top} A${r} ${r} 0 0 0 ${bottom} A${rx.toFixed(2)} ${r} 0 0 ${crescent ? 1 : 0} ${top} Z`;
+};
+const Moon: React.FC = () => {
+    const { waxing, lit, cos } = useMemo(() => moonPhase(), []);
+    const d = litPath(15, 20, 20, waxing, cos);
+    return (<>
+        <span className="moon-halo" style={{ opacity: (0.3 + lit * 0.7).toFixed(2) }} />
+        <svg viewBox="0 0 40 40" width="100%" height="100%" style={{ position: 'relative' }}>
+            <defs>
+                <radialGradient id="moon-lit" cx={waxing ? '62%' : '38%'} cy="42%" r="70%">
+                    <stop offset="0%" stopColor="#fff6dc" />
+                    <stop offset="60%" stopColor="currentColor" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.85" />
+                </radialGradient>
+                <clipPath id="moon-clip"><path d={d} /></clipPath>
+                <radialGradient id="moon-earth" cx="50%" cy="45%" r="60%">
+                    <stop offset="0%" stopColor="#8f9bb8" stopOpacity="0.16" />
+                    <stop offset="100%" stopColor="#8f9bb8" stopOpacity="0.07" />
+                </radialGradient>
+                <filter id="moon-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0.35" /></filter>
+                <filter id="moon-sea" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9" /></filter>
+            </defs>
+            {/* earthshine: the whole disc, faintly, a cool grey */}
+            <circle cx="20" cy="20" r="15" fill="url(#moon-earth)" />
+            <path d={d} fill="url(#moon-lit)" filter="url(#moon-soft)" />
+            {/* the seas, soft, only where the light is (Imbrium, Serenitatis,
+                Tranquillitatis, Nubium and the Ocean of Storms, roughly) */}
+            <g clipPath="url(#moon-clip)" fill="#6b5a36" opacity="0.2" filter="url(#moon-sea)">
+                <ellipse cx="16.5" cy="13.5" rx="3.6" ry="3" />
+                <ellipse cx="22.5" cy="13" rx="2.4" ry="2.2" />
+                <ellipse cx="24.5" cy="18" rx="2.8" ry="2.6" />
+                <ellipse cx="12" cy="19" rx="2.6" ry="4.4" />
+                <ellipse cx="17.5" cy="25" rx="2.4" ry="1.8" />
+            </g>
+        </svg>
+    </>);
+};
+
+/* ── A few constellations, drawn from their true shapes, kept to the edges
+   of the sky: Үркөр (the Pleiades, by which the Kyrgyz kept their year),
+   Жетиген (the Plough), Orion and Cassiopeia. Each star by its brightness;
+   a hairline joins them so the eye finds the figure, barely there. */
+type Star = [number, number, number]; // x, y, brightness 1 (faint) .. 3 (bright)
+const CONSTELLATIONS: Record<string, { stars: Star[]; lines?: Array<[number, number]>; w: number; h: number }> = {
+    urkor: { w: 34, h: 24, stars: [[24, 13, 3], [33, 13, 2], [33, 10, 1], [19, 17, 2], [14, 12, 2], [19, 6, 2], [17, 1, 1], [10, 7, 1], [26, 4, 1]] },
+    jetigen: { w: 46, h: 16, stars: [[1, 10, 2], [11, 4, 2], [12, 2.6, 1], [20, 2, 3], [29, 4, 2], [44, 1, 3], [45, 11, 2], [32, 13, 2]],
+        lines: [[0, 1], [1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 4]] },
+    orion: { w: 26, h: 34, stars: [[3, 3, 3], [21, 5, 2], [12, 0.5, 1], [9, 17, 2], [12.5, 16, 2], [16, 15, 2], [5, 32, 2], [23, 31, 3], [12, 21, 1]],
+        lines: [[0, 2], [2, 1], [0, 3], [1, 5], [3, 4], [4, 5], [3, 6], [5, 7]] },
+    cassiopeia: { w: 34, h: 10, stars: [[1, 7, 2], [9, 1, 3], [17, 6, 2], [25, 2, 2], [33, 8, 2]], lines: [[0, 1], [1, 2], [2, 3], [3, 4]] }
+};
+const Constellation: React.FC<{ name: keyof typeof CONSTELLATIONS }> = ({ name }) => {
+    const c = CONSTELLATIONS[name];
+    return (
+        <svg className={`cons cons-${name}`} viewBox={`-2 -2 ${c.w + 4} ${c.h + 4}`}>
+            {c.lines?.map(([a, b], i) => <line key={i} x1={c.stars[a][0]} y1={c.stars[a][1]} x2={c.stars[b][0]} y2={c.stars[b][1]} />)}
+            {c.stars.map(([x, y, m], i) => <circle key={i} cx={x} cy={y} r={0.45 + m * 0.3} data-m={m} style={{ ['--delay' as string]: `${(rand(i + name.length * 31) * 6).toFixed(2)}s` }} />)}
+        </svg>
+    );
+};
+
 /** The sky behind the header: tinted by the time of day (src/utils/sky.ts),
  *  with the sun or the moon on its arc when `body` is set. */
 export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress?: number }> = ({ phase, body, progress = 0.5 }) => (
@@ -267,9 +346,7 @@ export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress
                         ))}
                     </svg>
                 )}
-                {body === 'moon' && (
-                    <svg viewBox="0 0 40 40" width="100%" height="100%"><defs><mask id="sky-moon"><rect width="40" height="40" fill="#fff" /><circle cx="26" cy="15" r="13" fill="#000" /></mask></defs><circle cx="20" cy="20" r="15" fill="currentColor" opacity="0.1" /><circle cx="20" cy="20" r="15" fill="currentColor" mask="url(#sky-moon)" /></svg>
-                )}
+                {body === 'moon' && <Moon />}
             </span>
         )}
     </div>
