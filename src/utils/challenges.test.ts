@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PLANS, ITEMS, LEVELS, WHOLE, addAmount, currentChallenge, doneOf, linesOf, monthSpan, normalizeProgress, normalizeTargets, overall, targetOf, toggleDay } from './challenges';
+import { PLANS, ITEMS, LEVELS, WHOLE, addAmount, currentChallenge, doneOf, linesOf, monthSpan, normalizeProgress, normalizeTargets, overall, targetOf, toggleDay, todayPlan } from './challenges';
+import type { Level, Progress } from './challenges';
 
 describe('month challenges', () => {
     it('has every deed of the three months at three levels, harder above', () => {
@@ -91,5 +92,43 @@ describe('month challenge corrections', () => {
     it('gives a month\'s result', () => {
         const p = normalizeProgress({ d: { fast: [1, 2, 3, 4, 5, 6, 7] } });
         expect(resultOf({ level: 'gold', targets: {}, progress: p }, { month: 7, days: 30 })).toEqual({ pct: 9, full: 1, of: 11 });
+    });
+});
+
+describe('todayPlan', () => {
+    const span = { month: 7 as const, days: 30 };
+    const none = { said: {}, pages: 0, sections: 0, added: {} };
+    const gold = (progress: Progress = {}) => ({ level: 'gold' as Level, targets: {}, progress });
+    it('spreads what is left over the days left, today included', () => {
+        const steps = todayPlan(gold(), span, 21, none); // 10 days left
+        const q = steps.find(s => s.key === 'quran')!; // 3 juz = 60 pages
+        expect(q.need).toBe(6);
+        const r = steps.find(s => s.key === 'risale')!; // 150 pages
+        expect(r.need).toBe(15);
+    });
+    it('reading today fills the share instead of shrinking it', () => {
+        const before = todayPlan(gold(), span, 21, none).find(s => s.key === 'quran')!;
+        const after = todayPlan(gold({ auto: { n: { quran: 4 } } }), span, 21, { ...none, pages: 4 }).find(s => s.key === 'quran')!;
+        expect(after.need).toBe(before.need);
+        expect(after.got).toBe(4);
+        expect(after.done).toBe(false);
+    });
+    it('a fast is a must when the days left are just enough', () => {
+        const fasts = [1, 2, 3, 4];
+        const steps = todayPlan(gold({ d: { fast: fasts } }), span, 28, none); // 3 left needed, 3 days left
+        expect(steps.find(s => s.key === 'fast')).toMatchObject({ must: true, done: false });
+    });
+    it('no fast is asked on a day the pace is kept', () => {
+        const steps = todayPlan(gold({ d: { fast: [1, 2, 3, 4, 5] } }), span, 10, none);
+        expect(steps.find(s => s.key === 'fast')).toBeUndefined();
+    });
+    it('the day dhikr counts from the counter, and a goal reached drops out', () => {
+        const steps = todayPlan(gold({ n: { risale: 150 } }), span, 5, { ...none, said: { istighfar: 40 } });
+        expect(steps.find(s => s.key === 'istighfar')).toMatchObject({ need: 100, got: 40, done: false });
+        expect(steps.find(s => s.key === 'risale')).toBeUndefined();
+    });
+    it('steps done today come last', () => {
+        const steps = todayPlan(gold(), span, 5, { ...none, said: { istighfar: 100 } });
+        expect(steps[steps.length - 1].done).toBe(true);
     });
 });

@@ -394,17 +394,22 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
 /** Everyone in a house for the month: their level and how far they are; a
  *  tap opens their list. The captain of the house (and the admin) may change
  *  one person's targets and leave them a word; anyone else at the desk only looks. */
-export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string }>; canAct: boolean }> = ({ people, canAct }) => {
+/** `list` and `onChanged`: the month's rows already loaded by the jamaat board
+ *  (no second request); `bare`: without the heading (the board has its own). */
+export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string }>; canAct: boolean; list?: Challenge[] | null; onChanged?: () => void; bare?: boolean }> = ({ people, canAct, list, onChanged, bare }) => {
     const offset = useMemo(() => loadCalendar().offset, []);
     const cur = useMemo(() => currentChallenge(new Date(), offset), [offset]);
     const span = cur?.span ?? null;
-    const [all, setAll] = useState<Challenge[] | null>(null);
+    const [own, setOwn] = useState<Challenge[] | null>(null);
     const [open, setOpen] = useState<string | null>(null);
+    const given = list !== undefined;
     const reload = useCallback(() => {
+        if (given) { onChanged?.(); return; }
         if (!span) return;
-        fetchChallenges([span.key]).then(x => setAll(x ?? null)).catch(() => setAll(null));
-    }, [span]);
-    useEffect(() => { reload(); }, [reload]);
+        fetchChallenges([span.key]).then(x => setOwn(x ?? null)).catch(() => setOwn(null));
+    }, [span, given, onChanged]);
+    useEffect(() => { if (!given) reload(); }, [reload, given]);
+    const all = given ? list : own;
     if (!cur || !span || all === null) return null;
     const day = cur.state === 'now' ? cur.day : 0;
     const rows = people.map(p => {
@@ -418,12 +423,12 @@ export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string 
     const avg = counted.length ? Math.round(counted.reduce((s2, r) => s2 + r.pct, 0) / counted.length) : 0;
     const behind = day ? counted.filter(r => r.pct < should).length : 0;
     return (
-        <section className="mcd">
-            <div className="mcd-h">
+        <section className="mcd" data-bare={bare || undefined}>
+            {!bare && <div className="mcd-h">
                 <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0} чакырыгы', MONTH_NAME[span.month]())}</span>
                 <span className="mcd-sum tabular">{t('{0} / {1} тандады', chosen, rows.length)}{day ? ` · ${t('{0}-күн', day)}` : ` · ${t('{0} күндөн кийин', cur.daysLeft)}`}</span>
-            </div>
-            {day > 0 && counted.length > 0 && (
+            </div>}
+            {!bare && day > 0 && counted.length > 0 && (
                 <dl className="mine-facts mcd-facts">
                     <div><dt className="eyebrow">{t('Үйдүн орточосу')}</dt><dd className="font-display tabular" style={{ color: 'var(--gold)' }}>{avg}<small>%</small></dd></div>
                     <div><dt className="eyebrow">{t('Бүгүнкү күнгө')}</dt><dd className="font-display tabular">{should}<small>%</small></dd></div>
