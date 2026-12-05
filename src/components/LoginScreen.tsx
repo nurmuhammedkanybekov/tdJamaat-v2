@@ -175,7 +175,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         <span className="hero-glow" aria-hidden="true" style={{ width: '26rem' }} />
                         <Mark size={54} className="pop-in lg-mark" style={{ color: 'var(--gold)' }} />
                         <div className="lg-name font-display leading-none gold-sheen">tdJamaat</div>
-                        <p className="lg-tag eyebrow">{t('Намаз, Куран, зикир жана жамаат')}</p>
+                        <p className="lg-tag eyebrow">{t('Күн сайын жакыныраак')}</p>
                     </div>
 
                     {/* One card, two doors: the personal one (anyone) and the jamaat's (its own logins). */}
@@ -188,13 +188,13 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         <div className="lg-doors" role="tablist" aria-label={t('Ким катары кирүү')}>
                             <button type="button" role="tab" aria-selected={mode === 'member'} data-on={mode === 'member' || undefined} onClick={() => switchMode('member')}>
                                 <span className="lg-crest"><Tunduk size={34} strokeWidth={2} /></span>
-                                <b className="font-display">{t('Жеке')}</b><small>{t('өзүңүз үчүн')}</small>
+                                <b className="font-display">{t('Жеке')}</b><small>{t('ар бир адам үчүн')}</small>
                                 <span className="lg-horn"><Horn size={30} strokeWidth={3.4} /></span>
                             </button>
                             <i aria-hidden="true" />
                             <button type="button" role="tab" aria-selected={mode === 'staff'} data-on={mode === 'staff' || undefined} onClick={() => switchMode('staff')}>
                                 <span className="lg-crest"><Mark size={34} /></span>
-                                <b className="font-display">{t('Жамаат')}</b><small>{t('капитан, icl, админ')}</small>
+                                <b className="font-display">{t('Жамаат')}</b><small>{t('жамааттын аккаунту')}</small>
                                 <span className="lg-horn"><Horn size={30} strokeWidth={3.4} /></span>
                             </button>
                         </div>
@@ -233,7 +233,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                         <button type="button" onClick={() => { setStep('forgot'); setError(''); setNotice(''); setFollow(''); }}>{t('Сыр сөздү унуттуңузбу?')}</button>
                                     </> : <button type="button" onClick={() => { setStep('in'); setError(''); setNotice(''); setFollow(''); }}>{t('Аккаунтум бар: кирүү')}</button>}
                                 </div>
-                                <p className="lg-note">{t('Зикир, Куран жана календарь аккаунтта, ар бир түзмөктө бирдей.')}</p>
+                                <p className="lg-note">{t('Зикир, Куран жана календарыңыз аккаунтта сакталып, ар бир түзмөктө бирдей болот.')}</p>
                             </form>
                         ) : (
                             <form onSubmit={handleSubmit} noValidate className="lg-form">
