@@ -29,6 +29,8 @@ import { LoginScreen } from './components/LoginScreen';
 import type { ShareTarget } from './components/ShareSheet';
 import type { CompareInit } from './components/CompareSheet';
 import { AdminDeskPanel, CaptainDesk } from './components/Desk';
+import { ChallengeBoard } from './components/ChallengeBoard';
+import { currentChallenge } from './utils/challenges';
 import { setWeekLocked } from './services/dataService';
 import { OrnamentDivider, SunMark } from './components/Ornament';
 import { LoadingScreen, Sheet, StateCard } from './components/ui';
@@ -273,6 +275,11 @@ const TeamPerformanceTracker: React.FC = () => {
             />
         );
 
+    // The month challenge across the jamaat: the admin and the captains (a captain changes only their own house's).
+    const board = (isAdminRole(authUser.role) || authUser.role === 'leader') && currentChallenge(new Date())
+        ? <ChallengeBoard houses={currentWeekData.teams.map(tm => ({ id: tm.id, name: tm.name, members: tm.members.map(m => ({ id: m.id, name: m.name })) }))} ownHouse={authUser.role === 'leader' ? authUser.houseId ?? null : null} admin={isAdminRole(authUser.role)} />
+        : null;
+
     return (
         <div className="min-h-screen bottom-nav-space" style={{ backgroundColor: 'var(--page-plane)' }}>
             <AppHeader
@@ -320,7 +327,7 @@ const TeamPerformanceTracker: React.FC = () => {
                 <div key={activeView} ref={viewRef} className={`app-container animate-view-in ${activeView === 'overview' ? 'pt-0 md:pt-8' : 'pt-6 sm:pt-8'}`}>
                     <Suspense fallback={<SectionLoading />}>
                     {activeView === 'overview' && (
-                        <OverviewView data={data} weekIndex={weekIndex} insights={insights} onOpenProfile={openProfile} desk={desk || undefined} />
+                        <OverviewView data={data} weekIndex={weekIndex} insights={insights} onOpenProfile={openProfile} desk={desk || board ? <>{desk}{board}</> : undefined} />
                     )}
                     {activeView === 'teams' && (
                         <TeamsView

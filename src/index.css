@@ -5421,3 +5421,49 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .mct-go { flex: 0 0 auto; color: var(--gold-dim); margin-left: -.3rem; }
 .mct-empty, .mct-note { padding: .8rem .1rem .2rem; font-size: .88rem; font-style: italic; color: var(--text-secondary); }
 @media (max-height: 760px) { .lg-stage::after { min-height: 1rem; } .lg-stage > .login-open-band { margin-top: 1.1rem !important; } }
+
+/* The month challenge across the jamaat (admin, captains): three figures,
+   then a house to a line - its levels, its meter with today's mark, its share. */
+.mcb { margin: 2.2rem 0 1rem; }
+.mcb-h { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-bottom: .55rem; border-bottom: 1px solid var(--gold-dim); }
+.mcb-when { font-size: .78rem; color: var(--text-muted); }
+.mcb-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-bottom: 1px solid var(--border); }
+.mcb-facts > div { padding: .85rem .2rem .9rem; }
+.mcb-facts > div + div { border-left: 1px solid var(--border); padding-left: .9rem; }
+.mcb-facts dt { font-size: .56rem; letter-spacing: .22em; color: var(--text-muted); }
+.mcb-facts dd { margin: .35rem 0 0; font-size: 1.7rem; line-height: 1; color: var(--text-primary); }
+.mcb-facts dd small { font-size: .8rem; color: var(--text-muted); }
+.mcb-lv { display: flex; gap: .7rem; align-items: center; font-size: 1rem !important; }
+.mcb-lv span { display: inline-flex; align-items: center; gap: .3rem; }
+.mcb-lv b { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; }
+.mcb-list { list-style: none; margin: 0; padding: 0; }
+.mcb-list > li { border-bottom: 1px solid var(--border); }
+.mcb-row { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 3.1rem; padding: .45rem .1rem; text-align: left; color: var(--text-primary); }
+.mcb-name { flex: 0 1 9rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.1rem; }
+li[data-own] > .mcb-row .mcb-name { color: var(--gold); }
+.mcb-lvs { flex: 0 0 auto; display: inline-flex; gap: .45rem; min-width: 4.5rem; }
+.mcb-lvs span { display: inline-flex; align-items: center; gap: .2rem; }
+.mcb-lvs small { font-size: .72rem; color: var(--text-secondary); }
+.mcb-meter { position: relative; flex: 1 1 auto; height: 1px; background: var(--border-strong); }
+.mcb-meter > i { position: absolute; left: 0; top: -.5px; height: 2px; background: var(--gold); }
+.mcb-meter > u { position: absolute; top: -4px; width: 1px; height: 9px; background: var(--text-secondary); text-decoration: none; }
+.mcb-meter.is-empty { background: transparent; }
+.mcb-v { flex: 0 0 3rem; text-align: right; font-weight: 400; font-size: .9rem; color: var(--text-primary); }
+.mcb-v[data-behind] { color: var(--danger); }
+.mcb-chev { flex: 0 0 auto; color: var(--gold-dim); transition: transform .2s; }
+li[data-open] .mcb-chev { transform: rotate(180deg); }
+.mcb-open { padding: 0 0 .6rem .6rem; border-left: 1px solid var(--gold-dim); margin-left: .1rem; }
+.mcb-sub { margin: .1rem 0 .1rem; font-size: .76rem; color: var(--text-muted); }
+.mcb-open .mcd { margin: 0; }
+.mcb-foot { margin-top: .7rem; font-size: .76rem; font-style: italic; color: var(--text-muted); }
+@media (max-width: 420px) { .mcb-lvs { min-width: 0; } .mcb-name { flex-basis: 6.5rem; } }
+.mct-more { display: inline-flex; align-items: center; gap: .3rem; margin-top: .55rem; font-size: .8rem; letter-spacing: .04em; color: var(--gold); }
+.mct-more[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.mcb-lvs { gap: .7rem; }
+.mcb-lvs span { gap: .4rem; }
+.mcb-lv { gap: 1rem; }
+.mcb-lv span { gap: .5rem; }
+.mcb-v[data-behind] { color: var(--text-secondary); }
+.mcb-facts { grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr) minmax(0, 1fr); }
+.mcb-facts > div { min-width: 0; overflow: hidden; }
+@media (max-width: 480px) { .mcb-lv { gap: .55rem; } .mcb-lv span { gap: .3rem; } .mcb-lv b { font-size: 1.15rem; } .mcb-facts > div + div { padding-left: .6rem; } .mcb-facts dd { font-size: 1.5rem; } }

@@ -30,6 +30,9 @@ const writeAdded = (month: string, k: string, n: Partial<Record<ItemKey, number>
     try { localStorage.setItem(ADDED, JSON.stringify({ k, month, n })); } catch { /* the step shows again tomorrow anyway */ }
 };
 
+/** How many steps show at first: the ones that matter most today (the rest behind a tap). */
+const FIRST = 5;
+
 /** Where a step is done in the app. */
 const PLACE: Partial<Record<ItemKey, string>> = { quran: '#/quran', cevsen: '#/zikr/cevsen', istighfar: '#/zikr', salawat: '#/zikr' };
 
@@ -51,6 +54,7 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     const [c, setC] = useState<Challenge | null>(() => (span ? localChallenge(memberId, span.key) : null));
     const [off, setOff] = useState(false);
     const [tick, setTick] = useState(0);
+    const [all, setAll] = useState(false);
     useEffect(() => {
         if (!span) return;
         let live = true;
@@ -134,7 +138,7 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
                 ? <p className="mct-empty">{t('Бүгүнкү белес аткарылды: айдын максаттарына жетиштиңиз.')}</p>
                 : (
                     <ul className="mct-list">
-                        {steps.map(s => (
+                        {(all ? steps : steps.slice(0, FIRST)).map(s => (
                             <li key={s.key} data-done={s.done || undefined} data-must={(s.must && !s.done) || undefined}>
                                 <button type="button" onClick={() => act(s)} aria-pressed={s.kind !== 'read' ? s.done : undefined}>
                                     <i className="mct-tick" aria-hidden="true">{s.done ? <Check className="w-3 h-3" strokeWidth={3} /> : s.kind === 'add' ? <Plus className="w-3 h-3" strokeWidth={2.5} /> : null}</i>
@@ -146,6 +150,11 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
                         ))}
                     </ul>
                 )}
+            {steps.length > FIRST && (
+                <button type="button" className="mct-more" onClick={() => setAll(v => !v)} aria-expanded={all}>
+                    {all ? t('Азыраак') : t('Дагы {0}', steps.length - FIRST)}<ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+            )}
             {c.note && <p className="mct-note">«{c.note}»</p>}
         </section>
     );

@@ -2456,4 +2456,10 @@ export const EN: Record<string, string> = {
     "айдын {0}%": "{0}% of the month",
     "{0}% артта": "{0}% behind",
     "Бүгүнкү белес аткарылды: айдын максаттарына жетиштиңиз.": "Nothing left for today: you have reached the month's goals.",
+    "Тандады": "Chose",
+    "Деңгээлдер": "Levels",
+    "Тандай элек": "Not chosen",
+    "артта: {0}": "behind: {0}",
+    "Сызык: бүгүнкү күнгө чейин болушу керек болгон үлүш.": "The line: where the share should be by today.",
+    "Азыраак": "Fewer",
 };
