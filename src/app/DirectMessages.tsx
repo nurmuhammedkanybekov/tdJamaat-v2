@@ -56,8 +56,9 @@ export const DmSection: React.FC = () => {
         const people = () => fetchDmPeople().then(setPeople).catch(() => { if (++tries < 4) window.setTimeout(people, 1500 * tries); });
         people();
         load();
-        return watchDms(load);
     }, [load]);
+    // Live once the account is known (one channel, shared with the rest of the app).
+    useEffect(() => (me ? watchDms(load, me) : undefined), [load, me]);
     const threads = useMemo(() => {
         if (!dms || !me) return [];
         const by = new Map<string, { peer: string; last: Dm; unread: number }>();

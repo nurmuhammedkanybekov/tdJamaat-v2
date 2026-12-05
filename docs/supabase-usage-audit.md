@@ -159,6 +159,18 @@ then cut Realtime work.
 
 ---
 
+### Done (December 2026, client only)
+
+- **#1** New messages and reactions are put on screen from the live event; only
+  edits, deletions, votes and reconnects reload (`src/services/chatEvents.ts`).
+- **#2** Reactions and votes on messages not on screen are ignored.
+- **#5** One shared DM channel per account; none before the account is known.
+- **#7** Account sync 30 s after the last change.
+- Also: after the live channel drops and comes back, the chat looks once, so
+  nothing said during the drop is missed.
+
+Still open, and they need SQL run by you: #3, #4, #6, #9.
+
 ## 6. Files to change, when you decide
 
 | Change | Files |

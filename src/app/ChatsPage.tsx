@@ -169,8 +169,8 @@ const ChatList: React.FC<{ rooms: ChatRoom[]; onChanged: () => void }> = ({ room
         let tries = 0;
         const ask = () => fetchDmPeople().then(setPeople).catch(() => { if (++tries < 4) window.setTimeout(ask, 1500 * tries); });
         ask(); loadDms();
-        return watchDms(loadDms, me);
-    }, [loadDms, me]);
+    }, [loadDms]);
+    useEffect(() => (me ? watchDms(loadDms, me) : undefined), [loadDms, me]);
 
     // One account per captain's house (an old password account and a new
     // email one would both read "Капитан"): the one already written to, else the first.
