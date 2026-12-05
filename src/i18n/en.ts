@@ -2420,4 +2420,6 @@ export const EN: Record<string, string> = {
     "{0} бөлүм": "{0} parts",
     "Булагы:": "Source:",
     "Үйдө {0} адам. Ар бир адамдын жыйынтыгы өзүнө жана капитанына гана көрүнөт.": "{0} people in the house. Each person's results are seen only by them and their captain.",
+    "Масштаб": "Zoom",
+    "Баштапкы өлчөм": "Original size",
 };
