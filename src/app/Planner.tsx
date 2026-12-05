@@ -73,7 +73,7 @@ export const Planner: React.FC<{ store: CalendarStore; day: Date; today: Date }>
 
             <form className="pl-add" onSubmit={e => { e.preventDefault(); add(); }}>
                 <Plus className="w-4 h-4 flex-shrink-0" />
-                <input value={text} onChange={e => setText(e.target.value)} maxLength={300} placeholder={t('мис. Куран 20 бет бешимден кийин !')} aria-label={t('Жаңы иш')} />
+                <input value={text} onChange={e => setText(e.target.value)} maxLength={300} placeholder={t('мис. Куран 20 бет бешимден кийин')} aria-label={t('Жаңы иш')} />
                 {parsed.text && <button type="submit" aria-label={t('Кошуу')}><CornerDownLeft className="w-4 h-4" /></button>}
             </form>
             {text.trim() && (

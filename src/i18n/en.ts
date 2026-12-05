@@ -1409,7 +1409,6 @@ export const EN: Record<string, string> = {
     "Каза кармаган күнүңүздү календардан ачып, «Каза» → «Кармадым» деп белгилейсиз.": "To record a make-up fast, open its day in the calendar and choose Make-up → Fasted.",
     "Каза орозо": "Make-up fast",
     "Кайталоо": "Repeat",
-    "Календарга чейинки карыз. Мында белгиленген Рамазан күндөрү ({0}) кошулат.": "Owed from before the calendar. Ramadan days marked here ({0}) are added.",
     "Кармайм": "I'll fast",
     "Кармалды: {0} / {1}. Күндү басып белгилеңиз.": "Kept: {0} of {1}. Tap a day to mark it.",
     "Куптандан кийин": "After Isha",
@@ -1736,7 +1735,6 @@ export const EN: Record<string, string> = {
     "Бүгүнкү иштериңизди намаз убактылары боюнча жазыңыз": "Plan your day around the prayers",
     "Баары аткарылды. Машаллах!": "All done. Masha'Allah!",
     "{0} иш калды": "{0} left",
-    "мис. Куран 20 бет бешимден кийин !": "e.g. Quran 20 pages after dhuhr !",
     "убакытсыз": "any time",
     "маанилүү": "important",
     "азыр": "now",
@@ -2444,4 +2442,6 @@ export const EN: Record<string, string> = {
     "Таштанды": "Rubbish",
     "Муздаткыч": "Fridge",
     "Азыр булар ушул түзмөктө гана. Кирсеңиз, аккаунтка сакталып, башка түзмөктө да ачылат.": "For now this is kept on this device only. Sign in and it's saved to your account and opens on your other devices too.",
+    "Календарга чейинки карыз. Мында белгиленген {0} Рамазан күнү да кошулат.": "Owed from before the calendar. The {0} Ramadan days marked here are added too.",
+    "Календарга чейинки карыз.": "Owed from before the calendar.",
 };

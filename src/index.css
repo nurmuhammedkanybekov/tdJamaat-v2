@@ -5406,3 +5406,4 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .acct-gate-nums small { margin-top: .4rem; font-size: .76rem; color: var(--text-muted); }
 .acct-gate h2 { font-size: 1.55rem; }
 .acct-gate > p { margin: 0 0 1.4rem; }
+.pl-now > i::before { transform: none; border-radius: 50%; }

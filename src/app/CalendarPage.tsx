@@ -423,7 +423,7 @@ export const FastRecord: React.FC<{ store: CalendarStore; today: Date }> = ({ st
                 <div className="cal-qaza-earlier">
                     <div className="min-w-0 text-left">
                         <div className="text-[0.95rem]" style={{ color: 'var(--text-primary)' }}>{t('Мурунку жылдардан')}</div>
-                        <div className="text-[0.82rem]" style={{ color: 'var(--text-muted)' }}>{t('Календарга чейинки карыз. Мында белгиленген Рамазан күндөрү ({0}) кошулат.', ledger.missed)}</div>
+                        <div className="text-[0.82rem]" style={{ color: 'var(--text-muted)' }}>{ledger.missed ? t('Календарга чейинки карыз. Мында белгиленген {0} Рамазан күнү да кошулат.', ledger.missed) : t('Календарга чейинки карыз.')}</div>
                     </div>
                     <div className="cal-step">
                         <button onClick={() => save(s => ({ ...s, qazaOwed: Math.max(0, s.qazaOwed - 1) }))} aria-label={t('Азайтуу')}><Minus className="w-4 h-4" /></button>
