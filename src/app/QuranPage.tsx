@@ -13,7 +13,7 @@ import { go } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Ayah, Rendering, Surah } from './quranData';
 import { QuranGoTo } from './QuranGoTo';
-import { basmalaOf, cachedIndex, cachedSurah, cachedTajweed, cachedTranslit, loadIndex, loadJuz, loadSurah, loadTajweed, loadTranslation, loadTranslit, sourceNote, translationLang, withoutNumber, type TajweedRanges } from './quranData';
+import { basmalaOf, cachedIndex, cachedSurah, cachedTajweed, cachedTranslit, loadIndex, loadJuz, loadSurah, loadTajweed, loadTranslation, loadTranslit, plainMeaning, sourceNote, translationLang, withoutNumber, type TajweedRanges } from './quranData';
 import { TajweedSwitch, TajweedVerse } from './QuranTajweed';
 import { useTajweed } from './useTajweed';
 import { useTranslit } from './useTranslit';
@@ -558,7 +558,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                                             {sajda ? <div className="sajda-line"><b>۩</b>{t('Тиловат саждасы: бул аятты окуган же уккан адамга бир сажда вожиб.')}</div> : null}
                                             {m && (
                                                 <div className="mt-3 pl-[2.6rem]" style={{ fontSize: `${Math.max(0.95, Math.min(1.35, size * 0.55))}rem` }} lang={translationLang()}>
-                                                    <p className="leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{m[0]}</p>
+                                                    <p className="leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{m[0].split(/(\[\d+\])/).map((part, k) => (/^\[\d+\]$/.test(part) ? <sup key={k} className="q-fn-mark">{part.slice(1, -1)}</sup> : part))}</p>
                                                     {m[1] && <Footnote text={m[1]} />}
                                                 </div>
                                             )}
@@ -593,7 +593,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
             )}
 
             {picked !== null && surah && ayahs ? (
-                <AyahActions key={picked} surah={surah} ayah={picked + 1} text={ayahs[picked][0]} meaning={meaning?.[picked]?.[0]} onClose={() => setPicked(null)} />
+                <AyahActions key={picked} surah={surah} ayah={picked + 1} text={ayahs[picked][0]} meaning={meaning?.[picked]?.[0] !== undefined ? plainMeaning(meaning[picked][0]) : undefined} onClose={() => setPicked(null)} />
             ) : (
                 <ReaderBar
                     next={n < 114 ? () => go(`#/quran/${n + 1}`) : undefined} nextLabel={t('Кийинки сүрө')}

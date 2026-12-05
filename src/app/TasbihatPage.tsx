@@ -20,7 +20,7 @@ import { useWakeLock } from './useWakeLock';
 import type { Block, Line, Part, Tasbihat, TasbihatId } from './tasbihat';
 import { NAARIA, TASBIHAT_ORDER, currentPrayer, isTasbihat, linesOf, loadTasbihat, zikrIdOf } from './tasbihat';
 import type { Ayah } from './quranData';
-import { loadSurah, loadTranslation, translationLang } from './quranData';
+import { loadSurah, loadTranslation, plainMeaning, translationLang } from './quranData';
 import { loadPractice, markTasbihat, savePractice, tasbihatDone } from './practice';
 import { addCount, dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import { localChanged } from '../utils/localEvent';
@@ -202,7 +202,7 @@ const TR_MEANING = MEANINGS as unknown as Record<string, MeaningTr>;
 /** A Quran passage's meaning, from the site's own translation of the Quran. */
 const QuranMeaning: React.FC<{ q: [number, number, number] }> = ({ q: [surah, from, to] }) => {
     const [text, setText] = useState<string | null>(null);
-    useEffect(() => { loadTranslation(surah).then(r => setText(r.slice(from - 1, to).map(x => x[0].replace(/\[\d+\]/g, '')).join(' '))).catch(() => undefined); }, [surah, from, to]);
+    useEffect(() => { loadTranslation(surah).then(r => setText(r.slice(from - 1, to).map(x => plainMeaning(x[0])).join(' '))).catch(() => undefined); }, [surah, from, to]);
     return <p lang={translationLang()}>{text ?? '…'} <span className="tasbihat-meaning-src">({surah}:{from}{to > from ? `–${to}` : ''})</span></p>;
 };
 
@@ -245,7 +245,7 @@ const Passage: React.FC<{ surah: number; from: number; to: number }> = ({ surah,
     const [failed, setFailed] = useState(false);
     const [meaning, setMeaning] = useState<string[] | null>(null);
     useEffect(() => { if (open && !rows) loadSurah(surah).then(setRows).catch(() => setFailed(true)); }, [open, rows, surah]);
-    useEffect(() => { if (open && !meaning) loadTranslation(surah).then(r => setMeaning(r.slice(from - 1, to).map(x => x[0]))).catch(() => undefined); }, [open, meaning, surah, from, to]);
+    useEffect(() => { if (open && !meaning) loadTranslation(surah).then(r => setMeaning(r.slice(from - 1, to).map(x => plainMeaning(x[0])))).catch(() => undefined); }, [open, meaning, surah, from, to]);
     return (
         <div className="mt-3 text-center">
             <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} className="inline-flex items-center gap-1.5 py-2.5 text-[0.68rem] tracking-[0.18em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: open ? 'var(--gold)' : 'var(--text-muted)' }}>

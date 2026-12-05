@@ -12,6 +12,7 @@ import { AppContext } from './context';
 import { go } from './route';
 import { loadPractice } from './practice';
 import { loadMarks, loadLastRead } from './quranStore';
+import { Mark } from '../components/Ornament';
 import { loadZikr } from '../utils/zikr';
 import { loadCity } from '../utils/city';
 import { docsOf, loadCalendar } from './fasting';
@@ -33,6 +34,26 @@ const useHeld = () => {
     const cal = loadCalendar();
     const fasts = Object.values(cal.fasts).filter(f => f.s === 'kept').length;
     return { counts, tasbihat, pages, last, marks: loadMarks().length, notes: docsOf(cal).length, fasts };
+};
+
+/** Not signed in: what this phone already holds, large, and the way to keep
+ *  it on every device. Nothing here leaves the phone. */
+const GuestGate: React.FC = () => {
+    const held = useHeld();
+    const nums: Array<[string, number]> = [[t('Зикир'), held.counts], [t('Тасбихат'), held.tasbihat], [t('Куран, бет'), held.pages]];
+    return (
+        <section className="chat-gate acct-gate">
+            <span className="chat-gate-mark" aria-hidden="true"><Mark size={44} /></span>
+            <h2 className="font-display">{t('Зикир, тасбихат жана Куран ар бир түзмөгүңүздө.')}</h2>
+            <div className="acct-gate-nums" aria-label={t('Ушул түзмөктө')}>
+                <span className="acct-gate-k eyebrow">{t('Ушул түзмөктө')}</span>
+                <div>{nums.map(([k, n]) => <span key={k}><b className="font-display tabular">{n.toLocaleString()}</b><small>{k}</small></span>)}</div>
+            </div>
+            <p>{t('Азыр булар ушул түзмөктө гана. Кирсеңиз, аккаунтка сакталып, башка түзмөктө да ачылат.')}</p>
+            <button className="btn btn-primary" onClick={() => { signInWithGoogle('#/account').catch(() => undefined); }}>{t('Google менен кирүү')}</button>
+            <a href="#/overview" className="chat-gate-alt">{t('Email менен кирүү')}</a>
+        </section>
+    );
 };
 
 /** What the account keeps and the way out. On the member's own page (#/house/me)
@@ -144,10 +165,11 @@ export const AccountPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         <AppFrame page="account" title={t('Менин барагым')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[40rem] mx-auto pt-8">
                 {!personal ? (
-                    <section className="acct-out text-center">
-                        <p className="font-display text-[1.6rem] leading-snug" style={{ color: 'var(--text-primary)' }}>{signedIn ? t('Бул бет Google аккаунттары үчүн.') : t('Зикир, тасбихат жана Куран ар бир түзмөгүңүздө.')}</p>
-                        {!signedIn && <button onClick={() => { signInWithGoogle('#/account').catch(() => undefined); }} className="btn btn-primary mt-6"><span className="font-semibold text-[1.05rem]" aria-hidden="true">G</span>{t('Google менен кирүү')}</button>}
-                    </section>
+                    signedIn ? (
+                        <section className="acct-out text-center">
+                            <p className="font-display text-[1.6rem] leading-snug" style={{ color: 'var(--text-primary)' }}>{t('Бул бет Google аккаунттары үчүн.')}</p>
+                        </section>
+                    ) : <GuestGate />
                 ) : (
                     <>
                         <header className="acct-who">

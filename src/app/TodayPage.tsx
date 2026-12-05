@@ -31,7 +31,7 @@ import { useDmUnread } from './dmUnread';
 import { go } from './route';
 import { TASBIHAT_ORDER, currentPrayer } from './tasbihat';
 import type { Ayah, Rendering, Surah } from './quranData';
-import { ayahOfDay, loadIndex, loadSurah, loadTranslation, translationLang } from './quranData';
+import { ayahOfDay, loadIndex, loadSurah, loadTranslation, plainMeaning, translationLang } from './quranData';
 import { loadLastRead, loadMode } from './quranStore';
 import { loadPractice, pagesOn, tasbihatDone } from './practice';
 import { WeekCard } from './MyWeek';
@@ -86,7 +86,7 @@ const DailyAyah: React.FC<{ now: Date }> = ({ now }) => {
             <span className="ayah-medallion" aria-hidden="true"><Medallion size={380} /></span>
             <span className="ayah-corner" aria-hidden="true" /><span className="ayah-corner is-r" aria-hidden="true" />
             <p dir="rtl" lang="ar" className="quran-text text-center text-[1.75rem] sm:text-[2.05rem] leading-[2.1]" style={{ color: 'var(--text-primary)' }}>{state.text[0]}</p>
-            {state.meaning && <p className="mt-4 text-[1rem] leading-relaxed text-center max-w-[36rem] mx-auto" lang={translationLang()} style={{ color: 'var(--text-secondary)' }}>{state.meaning[0]}</p>}
+            {state.meaning && <p className="mt-4 text-[1rem] leading-relaxed text-center max-w-[36rem] mx-auto" lang={translationLang()} style={{ color: 'var(--text-secondary)' }}>{plainMeaning(state.meaning[0])}</p>}
             <div className="text-center mt-3">
                 <button onClick={() => go(`#/quran/${state.surah.n}:${state.ayah}`)} className="hit text-[0.72rem] tracking-[0.18em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>
                     {state.surah.name} · {state.surah.n}:{state.ayah}

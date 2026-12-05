@@ -5389,3 +5389,20 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
   .lg-stage > .lg-brand .lg-mark { width: 44px; height: 44px; }
   .lg-stage > .login-open-band { margin-bottom: .8rem; }
 }
+.q-fn-mark { font-size: .68em; color: var(--gold); margin-left: .1em; font-variant-numeric: tabular-nums; }
+/* Phone: six prayers in a row leave ~60px each. The names whole (never cut
+   to "БАГЫМД…"): small normal letters, a two-word name on two lines. */
+@media (max-width: 639px) {
+  .dp2-name { text-transform: none; letter-spacing: .01em; font-size: .72rem; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; text-align: center; min-height: 2.2em; display: flex; align-items: flex-end; justify-content: center; }
+}
+/* My page, not signed in: what this phone holds, large. */
+.acct-gate { min-height: calc(100dvh - 20rem); }
+.acct-gate-nums { width: 100%; margin: 1.5rem 0 1.1rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); padding: 1rem 0 1.1rem; }
+.acct-gate-k { display: block; color: var(--text-muted); font-size: .6rem; letter-spacing: .26em; }
+.acct-gate-nums > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: .7rem; }
+.acct-gate-nums > div > span { display: flex; flex-direction: column; align-items: center; }
+.acct-gate-nums > div > span + span { border-left: 1px solid var(--border); }
+.acct-gate-nums b { font-weight: 400; font-size: 2.4rem; line-height: 1; color: var(--gold); }
+.acct-gate-nums small { margin-top: .4rem; font-size: .76rem; color: var(--text-muted); }
+.acct-gate h2 { font-size: 1.55rem; }
+.acct-gate > p { margin: 0 0 1.4rem; }
