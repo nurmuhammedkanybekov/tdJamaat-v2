@@ -111,7 +111,7 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 export const loadZikr = (): ZikrStore => {
     try {
         const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<ZikrStore> | null;
-        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {} };
+        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.cevsen ? { cevsen: s.cevsen } : {}) };
     } catch { return emptyStore(); }
 };
 export const saveZikr = (s: ZikrStore) => {

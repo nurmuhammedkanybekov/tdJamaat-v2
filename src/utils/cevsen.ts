@@ -13,9 +13,16 @@ export interface CevsenStore {
     log: Record<string, number>;
     /** The day each finished khatm was completed. */
     khatms: string[];
+    /** Sections bookmarked to come back to. */
+    marks: number[];
 }
 
-export const emptyCevsen = (): CevsenStore => ({ parts: [], log: {}, khatms: [] });
+export const CLOSING = CEVSEN_PARTS + 1;
+/** How many days a round is read in, as the reader chose: the day's portion follows. */
+export const PACES = [1, 3, 5, 10, 20] as const;
+export const perDay = (days: number) => Math.ceil(CEVSEN_PARTS / Math.max(1, days));
+
+export const emptyCevsen = (): CevsenStore => ({ parts: [], log: {}, khatms: [], marks: [] });
 
 const clean = (v: unknown): CevsenStore => {
     const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
@@ -23,7 +30,8 @@ const clean = (v: unknown): CevsenStore => {
     const log: Record<string, number> = {};
     if (o.log && typeof o.log === 'object') for (const [k, n] of Object.entries(o.log as Record<string, unknown>)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof n === 'number' && n > 0) log[k] = Math.round(n);
     const khatms = Array.isArray(o.khatms) ? o.khatms.filter((k): k is string => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k)) : [];
-    return { parts, log, khatms };
+    const marks = Array.isArray(o.marks) ? [...new Set(o.marks.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= CLOSING))].sort((a, b) => a - b) : [];
+    return { parts, log, khatms, marks };
 };
 
 export const cevsenOf = (s: Pick<ZikrStore, 'cevsen'>): CevsenStore => clean(s.cevsen);
@@ -47,9 +55,29 @@ export const toggleCevsen = (c: CevsenStore, part: number, now = new Date()): Ce
     }
     const parts = [...c.parts, part].sort((a, b) => a - b);
     const log = { ...c.log, [k]: (c.log[k] ?? 0) + 1 };
-    if (parts.length >= CEVSEN_PARTS) return { parts: [], log, khatms: [...c.khatms, k] };
+    if (parts.length >= CEVSEN_PARTS) return { ...c, parts: [], log, khatms: [...c.khatms, k] };
     return { ...c, parts, log };
 };
+
+/** Mark every section from `from` to `to` still unread (in order). */
+export const readRange = (c: CevsenStore, from: number, to: number, now = new Date()): CevsenStore => {
+    let acc = c;
+    for (let n = Math.max(1, from); n <= Math.min(CEVSEN_PARTS, to); n++) if (!acc.parts.includes(n)) acc = toggleCevsen(acc, n, now);
+    return acc;
+};
+
+/** Today's portion: from the first unread section, as many as the pace gives. */
+export const portionOf = (c: CevsenStore, days: number): { from: number; to: number } => {
+    const from = nextPart(c);
+    return { from, to: Math.min(CEVSEN_PARTS, from + perDay(days) - 1) };
+};
+
+/** A name or word as it is searched: Turkish letters without their marks,
+ *  no apostrophes or hyphens, lower case ("Yâ Rahîm" → "ya rahim"). */
+export const searchKey = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[’'‘ʿʾ`´-]/g, '').replace(/\s+/g, ' ').trim();
+
+export const toggleMark = (c: CevsenStore, n: number): CevsenStore =>
+    Number.isInteger(n) && n >= 1 && n <= CLOSING ? { ...c, marks: c.marks.includes(n) ? c.marks.filter(x => x !== n) : [...c.marks, n].sort((a, b) => a - b) } : c;
 
 export const readToday = (c: CevsenStore, now = new Date()) => c.log[dayKey(now)] ?? 0;
 
@@ -69,5 +97,20 @@ export const mergeCevsen = (a: unknown, b: unknown): CevsenStore => {
     for (const [k, n] of Object.entries(x.log)) log[k] = Math.max(log[k] ?? 0, n);
     const khatms = x.khatms.length >= y.khatms.length ? x.khatms : y.khatms;
     const parts = x.khatms.length !== y.khatms.length ? (x.khatms.length > y.khatms.length ? x.parts : y.parts) : (x.parts.length >= y.parts.length ? x.parts : y.parts);
-    return { parts, log, khatms };
+    // Bookmarks are this device's (the first argument) when it has any, as with favourites.
+    return { parts, log, khatms, marks: x.marks.length || !y.marks.length ? x.marks : y.marks };
+};
+
+/** `#/zikr/cevsen/<sub>`: nothing → the contents; `14-23` → those sections;
+ *  `24` → from section 24, a day's portion; `101` → the closing prayer. */
+export const parseCevsenSub = (sub: string | null, days: number): { from: number; to: number } | null => {
+    if (!sub) return null;
+    const m = sub.match(/^(\d+)-(\d+)$/);
+    if (m) {
+        const from = Math.min(CLOSING, Math.max(1, +m[1])), to = Math.min(CLOSING, Math.max(from, +m[2]));
+        return { from, to };
+    }
+    const n = Number(sub);
+    if (!Number.isInteger(n) || n < 1 || n > CLOSING) return null;
+    return n === CLOSING ? { from: CLOSING, to: CLOSING } : { from: n, to: Math.min(CEVSEN_PARTS, n + perDay(days) - 1) };
 };

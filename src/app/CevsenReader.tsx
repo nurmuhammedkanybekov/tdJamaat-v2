@@ -1,12 +1,18 @@
-// Жевшен, to read: one section at a time, each line in Arabic, its reading
-// in Turkish letters and (when asked for) its Turkish meaning. The text is
-// Hayırhah's (public/cevsen/README.md), shown exactly as stored. Marking a
-// section read here is the same mark as on the Zikr page's tracker.
-import React, { useEffect, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+// Жевшен, to read. The contents: the round so far, today's portion at the
+// pace the reader chose, the hundred sections as one map, and a search of the
+// names. A reading: a run of sections, each line the Arabic over its reading
+// in Turkish letters (and its Turkish meaning when asked for), or the Arabic
+// as one continuous text, at the size the reader chose. The text is
+// Hayırhah's (public/cevsen/README.md), shown exactly as stored; a section
+// read here is the same mark as on the Zikr page's tracker.
+import '@fontsource/scheherazade-new/arabic-400.css';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Bookmark, Check, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { t } from '../i18n';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, nextPart } from '../utils/cevsen';
+import { CEVSEN_PARTS, CLOSING, PACES, portionOf, readToday, searchKey } from '../utils/cevsen';
+import type { CevsenView } from './cevsenView';
+import { CEVSEN_SIZES as SIZES, useCevsenView } from './cevsenView';
 import { go } from './route';
 
 export interface CevsenSection { n: number; ar: string[]; tr: string[]; meal: string[] }
@@ -17,62 +23,227 @@ const loadCevsen = async (): Promise<CevsenSection[]> => {
     if (!res.ok) throw new Error(String(res.status));
     return (cache = await res.json() as CevsenSection[]);
 };
-
-const SHOW_KEY = 'tdjamaat-cevsen-show';
-type Show = { tr: boolean; meal: boolean };
-const loadShow = (): Show => { try { return { tr: true, meal: false, ...JSON.parse(localStorage.getItem(SHOW_KEY) ?? '{}') as Partial<Show> }; } catch { return { tr: true, meal: false }; } };
-
-export const CevsenReader: React.FC<{ part: number | null; store: CevsenStore; onToggle: (n: number) => void }> = ({ part, store, onToggle }) => {
+const useCevsenText = () => {
     const [all, setAll] = useState<CevsenSection[] | null>(cache);
     const [failed, setFailed] = useState(false);
-    const [show, setShow] = useState<Show>(loadShow);
-    useEffect(() => { if (all) return; loadCevsen().then(setAll).catch(() => setFailed(true)); }, [all]);
-    useEffect(() => { try { localStorage.setItem(SHOW_KEY, JSON.stringify(show)); } catch { /* not critical */ } }, [show]);
-    const n = part && part >= 1 && part <= CEVSEN_PARTS + 1 ? part : nextPart(store);
-    useEffect(() => { window.scrollTo(0, 0); }, [n]);
-    const open = (k: number) => go(`#/zikr/cevsen/${k}`);
+    useEffect(() => { if (!all) loadCevsen().then(setAll).catch(() => setFailed(true)); }, [all]);
+    return { all, failed };
+};
+
+const rangeName = (from: number, to: number) => (from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? t('{0}-бөлүм', from) : t('{0}-бөлүмдөр', `${from}–${to}`));
+
+/** The contents. */
+export const CevsenHome: React.FC<{ store: CevsenStore }> = ({ store: c }) => {
+    const [v, setV] = useCevsenView();
+    const { all } = useCevsenText();
+    const [q, setQ] = useState('');
+    const p = portionOf(c, v.days);
+    const inPortion = (n: number) => n >= p.from && n <= p.to;
+
+    // The names: every line whose reading holds what was typed.
+    const key = searchKey(q);
+    const found = useMemo(() => {
+        if (!all || key.length < 2) return [];
+        const out: Array<{ n: number; i: number }> = [];
+        for (const s of all) s.tr.forEach((l, i) => { if (searchKey(l).includes(key)) out.push({ n: s.n, i }); });
+        return out;
+    }, [all, key]);
+
+    return (
+        <div className="cvh">
+            {/* The round so far */}
+            <section className="cvh-hero">
+                <div className="cvh-fig"><b className="font-display tabular">{c.parts.length}</b><small>/ {CEVSEN_PARTS}</small></div>
+                <dl className="cvh-facts">
+                    <div><dd className="font-display tabular">{c.khatms.length}</dd><dt>{t('хатм')}</dt></div>
+                    <div><dd className="font-display tabular">{readToday(c)}</dd><dt>{t('бүгүн')}</dt></div>
+                </dl>
+                <div className="cv-meter" aria-hidden="true"><i style={{ width: `${c.parts.length}%` }} /></div>
+            </section>
+
+            {/* Today's portion, at the chosen pace */}
+            <section className="cvh-today">
+                <div className="cvh-today-h">
+                    <span className="cvh-k">{t('Бүгүнкү үлүш')}</span>
+                    <b className="font-display tabular">{p.from === p.to ? p.from : `${p.from}–${p.to}`}</b>
+                    <small>{t('{0} бөлүм', p.to - p.from + 1)}</small>
+                </div>
+                <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${p.from}-${p.to}`)}>{c.parts.length ? t('Улантуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                <div className="cvh-pace" role="radiogroup" aria-label={t('Бир хатм')}>
+                    <span>{t('Бир хатм')}</span>
+                    {PACES.map(d => (
+                        <button key={d} type="button" role="radio" aria-checked={v.days === d} data-on={v.days === d || undefined} onClick={() => setV(x => ({ ...x, days: d }))}>
+                            {d === 1 ? t('бир күндө') : t('{0} күндө', d)}
+                        </button>
+                    ))}
+                </div>
+            </section>
+
+            {/* The hundred, as one map */}
+            <section className="cvh-sec">
+                <h2 className="cvh-h font-display">{t('Бөлүмдөр')}</h2>
+                <ol className="cvh-map">
+                    {Array.from({ length: CEVSEN_PARTS }, (_, i) => i + 1).map(n => (
+                        <li key={n}>
+                            <a href={`#/zikr/cevsen/${n}`} data-on={c.parts.includes(n) || undefined} data-mark={c.marks.includes(n) || undefined} data-today={inPortion(n) || undefined} aria-label={t('{0}-бөлүм', n)}>{n}</a>
+                        </li>
+                    ))}
+                </ol>
+                <div className="cvh-map-foot">
+                    <span className="cvh-key"><i data-on="" />{t('окулду')}</span>
+                    <span className="cvh-key"><i data-today="" />{t('бүгүнкү үлүш')}</span>
+                    <span className="cvh-key"><i data-mark="" />{t('белгиленди')}</span>
+                    <a href={`#/zikr/cevsen/${CLOSING}`} className="cvh-closing">{t('Бүтүрүү дубасы')}<ChevronRight className="w-3.5 h-3.5" /></a>
+                </div>
+            </section>
+
+            {/* The names */}
+            <section className="cvh-sec">
+                <h2 className="cvh-h font-display">{t('Аттардан издөө')}</h2>
+                <label className="cvh-search">
+                    <Search className="w-4 h-4" strokeWidth={1.5} />
+                    <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('мис. Rahîm, Kerîm, Nûr')} aria-label={t('Аттардан издөө')} />
+                    {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-4 h-4" /></button>}
+                </label>
+                {key.length >= 2 && all && (found.length === 0 ? <p className="cvh-empty">{t('Табылган жок.')}</p> : (
+                    <>
+                        <p className="cvh-count">{t('{0} жерде', found.length)}</p>
+                        <ol className="cvh-found">
+                            {found.slice(0, 60).map(({ n, i }) => (
+                                <li key={`${n}-${i}`}>
+                                    <a href={`#/zikr/cevsen/${n}-${n}`}>
+                                        <span className="cvh-found-n font-display tabular">{n === CLOSING ? '·' : n}</span>
+                                        <span className="cvh-found-l"><span dir="rtl" lang="ar" className="cv-ar">{all[n - 1].ar[i]}</span><small lang="tr">{all[n - 1].tr[i]}</small></span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ol>
+                    </>
+                ))}
+            </section>
+
+            {c.marks.length > 0 && (
+                <section className="cvh-sec">
+                    <h2 className="cvh-h font-display">{t('Белгилүүлөр')}</h2>
+                    <div className="cvh-marks">
+                        {c.marks.map(n => <a key={n} href={`#/zikr/cevsen/${n}-${n}`}><Bookmark className="w-3.5 h-3.5" strokeWidth={1.5} />{n === CLOSING ? t('Бүтүрүү дубасы') : t('{0}-бөлүм', n)}</a>)}
+                    </div>
+                </section>
+            )}
+            <p className="cvr-src">{t('Текст: Hayırhah (hayirhah.com), өзгөртүүсүз.')}</p>
+        </div>
+    );
+};
+
+/** One section's lines: the names in the middle; its opening plea (when it
+ *  has one) leads, and its closing refrain stands apart. */
+const SectionLines: React.FC<{ s: CevsenSection; v: CevsenView }> = ({ s, v }) => {
+    const line = (i: number, cls = '') => (
+        <li key={i} className={cls}>
+            <p dir="rtl" lang="ar" className="cv-ar cvr-ar">{s.ar[i]}</p>
+            {v.tr && <p className="cvr-tr" lang="tr">{s.tr[i]}</p>}
+            {v.meal && <p className="cvr-meal" lang="tr">{s.meal[i]}</p>}
+        </li>
+    );
+    const last = s.ar.length - 1;
+    const refrain = s.n <= CEVSEN_PARTS && last > 0 ? last : -1;
+    const lead = s.ar.length >= 12 ? 0 : -1;
+    const names = s.ar.map((_, i) => i).filter(i => i !== refrain && i !== lead);
+    return (
+        <>
+            {lead >= 0 && <ol className="cvr-lines cvr-solo">{line(lead, 'cvr-lead')}</ol>}
+            <ol className={`cvr-lines ${s.n === CLOSING ? 'cvr-solo' : 'cvr-names'}`}>{names.map(i => line(i))}</ol>
+            {refrain >= 0 && <ol className="cvr-lines cvr-solo">{line(refrain, 'cvr-refrain')}</ol>}
+        </>
+    );
+};
+
+/** A run of sections, read. */
+export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore; onToggle: (n: number) => void; onMark: (n: number) => void; onReadAll: (from: number, to: number) => void }> = ({ from, to, store: c, onToggle, onMark, onReadAll }) => {
+    const { all, failed } = useCevsenText();
+    const [v, setV] = useCevsenView();
+    // The closing prayer follows the hundredth section.
+    const list = useMemo(() => {
+        const l: number[] = [];
+        for (let n = from; n <= to; n++) l.push(n);
+        if (to === CEVSEN_PARTS && from <= CEVSEN_PARTS) l.push(CLOSING);
+        return l;
+    }, [from, to]);
+    useLayoutEffect(() => { window.scrollTo(0, 0); }, [from, to]);
 
     if (failed) return <p className="text-center py-16" style={{ color: 'var(--text-secondary)' }}>{t('Жүктөлгөн жок. Интернетти текшериңиз.')}</p>;
     if (!all) return <div className="py-20 flex justify-center" aria-busy="true"><div className="skeleton h-1 w-24" /></div>;
-    const s = all[n - 1];
-    const closing = n > CEVSEN_PARTS;
-    const read = store.parts.includes(n);
+    const counted = list.filter(n => n <= CEVSEN_PARTS);
+    const left = counted.filter(n => !c.parts.includes(n)).length;
+    const span = Math.max(1, to - from + 1);
+    const prev = from > 1 && from <= CEVSEN_PARTS ? { from: Math.max(1, from - span), to: from - 1 } : null;
+    const next = to < CEVSEN_PARTS ? { from: to + 1, to: Math.min(CEVSEN_PARTS, to + span) } : null;
+    const size = (by: number) => setV(x => ({ ...x, size: Math.min(SIZES.max, Math.max(SIZES.min, Math.round((x.size + by) * 100) / 100)) }));
 
     return (
-        <article className="cvr">
-            <header className="cvr-head">
-                <button type="button" className="cvr-step" onClick={() => open(n - 1)} disabled={n <= 1} aria-label={t('Мурунку бөлүм')}><ChevronLeft className="w-5 h-5" /></button>
-                <div className="cvr-title">
-                    {closing ? <b className="font-display">{t('Бүтүрүү дубасы')}</b> : <><b className="font-display tabular">{n}</b><small>/ {CEVSEN_PARTS} {t('бөлүм')}</small></>}
+        <article className="cvs" style={{ ['--cv-size' as string]: `${v.size}rem` }}>
+            {/* The bar: where, the size of the Arabic, the view */}
+            <div className="sticky top-0 z-30 quran-modebar cvs-bar">
+                <div className="mx-auto max-w-[46rem] flex items-center gap-2 h-12">
+                    <button type="button" className="cvs-to" onClick={() => go('#/zikr/cevsen')}><ChevronLeft className="w-4 h-4 flex-shrink-0" /><span className="truncate">{rangeName(from, to)}</span></button>
+                    <div className="cvs-size" role="group" aria-label={t('Тамганын өлчөмү')}>
+                        <button type="button" aria-label={t('Кичирээк')} disabled={v.size <= SIZES.min} onClick={() => size(-SIZES.step)}><span className="cvs-aa is-s" aria-hidden="true">ب</span></button>
+                        <button type="button" aria-label={t('Чоңураак')} disabled={v.size >= SIZES.max} onClick={() => size(SIZES.step)}><span className="cvs-aa is-l" aria-hidden="true">ب</span></button>
+                    </div>
+                    <div className="flex items-center" role="group" aria-label={t('Окуу түрү')}>
+                        {([['lines', t('Сапма-сап')], ['flow', t('Текст')]] as const).map(([m, l]) => (
+                            <button key={m} className={`chip ${v.mode === m ? 'is-active' : ''}`} aria-pressed={v.mode === m} onClick={() => setV(x => ({ ...x, mode: m }))} style={{ marginRight: m === 'flow' ? 0 : undefined }}>{l}</button>
+                        ))}
+                    </div>
                 </div>
-                <button type="button" className="cvr-step" onClick={() => open(n + 1)} disabled={n > CEVSEN_PARTS} aria-label={t('Кийинки бөлүм')}><ChevronRight className="w-5 h-5" /></button>
-            </header>
-            <div className="cvr-meter" aria-hidden="true"><i style={{ width: `${store.parts.length}%` }} /></div>
-            <div className="cvr-show" role="group" aria-label={t('Көрсөтүү')}>
-                <button type="button" aria-pressed={show.tr} data-on={show.tr || undefined} onClick={() => setShow(v => ({ ...v, tr: !v.tr }))}>{t('Окулушу')}</button>
-                <button type="button" aria-pressed={show.meal} data-on={show.meal || undefined} onClick={() => setShow(v => ({ ...v, meal: !v.meal }))}>{t('Мааниси (түркчө)')}</button>
             </div>
-            {/* The meaning is Turkish for now; the reader is told so in their language. */}
-            {show.meal && <p className="cvr-note">{t('Жевшендин мааниси азырынча кыргызча жана орусча которула элек. Түркчөсү көрсөтүлдү.')}</p>}
 
-            <ol className="cvr-lines">
-                {s.ar.map((ar, i) => (
-                    <li key={i}>
-                        <p dir="rtl" lang="ar" className="quran-text cvr-ar">{ar}</p>
-                        {show.tr && <p className="cvr-tr" lang="tr">{s.tr[i]}</p>}
-                        {show.meal && <p className="cvr-meal" lang="tr">{s.meal[i]}</p>}
-                    </li>
-                ))}
-            </ol>
+            <div className="cvs-in">
+                {/* The run: its range, and a mark for each of its sections */}
+                <header className="cvs-hero">
+                    <b className="font-display tabular cvs-hero-n">{from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? from : `${from}–${to}`}</b>
+                    {counted.length > 1 && (
+                        <nav className="cvs-hero-dots" aria-label={t('Бөлүмдөр')}>
+                            {counted.map(n => <a key={n} href={`#cv${n}`} onClick={e => { e.preventDefault(); document.getElementById(`cv${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} data-on={c.parts.includes(n) || undefined} data-mark={c.marks.includes(n) || undefined} aria-label={t('{0}-бөлүм', n)}>{n}</a>)}
+                        </nav>
+                    )}
+                    {v.mode === 'lines' && (
+                        <div className="cvr-show" role="group" aria-label={t('Көрсөтүү')}>
+                            <button type="button" aria-pressed={v.tr} data-on={v.tr || undefined} onClick={() => setV(x => ({ ...x, tr: !x.tr }))}>{t('Окулушу')}</button>
+                            <button type="button" aria-pressed={v.meal} data-on={v.meal || undefined} onClick={() => setV(x => ({ ...x, meal: !x.meal }))}>{t('Мааниси (түркчө)')}</button>
+                        </div>
+                    )}
+                    {v.mode === 'lines' && v.meal && <p className="cvr-note">{t('Жевшендин мааниси азырынча кыргызча жана орусча которула элек. Түркчөсү көрсөтүлдү.')}</p>}
+                </header>
 
-            {!closing && (
-                <div className="cvr-done">
-                    {read
-                        ? <button type="button" className="cvr-mark is-read" onClick={() => onToggle(n)}><Check className="w-4 h-4" strokeWidth={1.5} />{t('Окулду')}</button>
-                        : <button type="button" className="bar-act" onClick={() => { const last = store.parts.length === CEVSEN_PARTS - 1; onToggle(n); open(last ? CEVSEN_PARTS + 1 : Math.min(CEVSEN_PARTS, n + 1)); }}><Check className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Окудум, кийинкиси')}</button>}
-                </div>
-            )}
-            <p className="cvr-src">{t('Текст: Hayırhah (hayirhah.com), өзгөртүүсүз.')}</p>
+                {list.map(n => {
+                    const s = all[n - 1];
+                    const read = c.parts.includes(n);
+                    return (
+                        <section key={n} id={`cv${n}`} className="cvs-sec" data-read={read || undefined}>
+                            <header className="cvs-head">
+                                <span className="cvs-n font-display tabular">{n === CLOSING ? t('Бүтүрүү дубасы') : n}</span>
+                                <button type="button" className="cvs-mark" aria-pressed={c.marks.includes(n)} data-on={c.marks.includes(n) || undefined} aria-label={t('Белгилөө')} title={t('Белгилөө')} onClick={() => onMark(n)}><Bookmark className="w-4 h-4" strokeWidth={1.5} /></button>
+                                {n !== CLOSING && <button type="button" className="cvs-read" aria-pressed={read} data-on={read || undefined} onClick={() => onToggle(n)}><i aria-hidden="true">{read && <Check className="w-3.5 h-3.5" strokeWidth={2} />}</i><span>{read ? t('Окулду') : t('Окудум')}</span></button>}
+                            </header>
+                            {v.mode === 'lines'
+                                ? <SectionLines s={s} v={v} />
+                                : <p dir="rtl" lang="ar" className="cv-ar cvs-flow">{s.ar.map((ar, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}{ar}</React.Fragment>)}</p>}
+                        </section>
+                    );
+                })}
+
+                <footer className="cvs-end">
+                    {counted.length > 0 && (left > 0
+                        ? <button type="button" className="bar-act" onClick={() => { onReadAll(from, to); go(next ? `#/zikr/cevsen/${next.from}-${next.to}` : '#/zikr/cevsen'); }}><Check className="w-3.5 h-3.5" strokeWidth={1.5} />{counted.length > 1 ? t('Баары окулду') : t('Окудум')}</button>
+                        : <p className="cvs-done"><Check className="w-4 h-4" strokeWidth={1.5} />{t('Окулду')}</p>)}
+                    <nav className="cvs-nav">
+                        <button type="button" disabled={!prev} onClick={() => prev && go(`#/zikr/cevsen/${prev.from}-${prev.to}`)}><ChevronLeft className="w-4 h-4" />{prev ? rangeName(prev.from, prev.to) : ''}</button>
+                        <button type="button" disabled={!next} onClick={() => next && go(`#/zikr/cevsen/${next.from}-${next.to}`)}>{next ? rangeName(next.from, next.to) : ''}<ChevronRight className="w-4 h-4" /></button>
+                    </nav>
+                    <p className="cvr-src">{t('Текст: Hayırhah (hayirhah.com), өзгөртүүсүз.')}</p>
+                </footer>
+            </div>
         </article>
     );
 };
