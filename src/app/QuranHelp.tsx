@@ -110,7 +110,7 @@ export const KhatmPlan: React.FC<{ page: number }> = ({ page }) => {
             {!open ? (
                 <button type="button" className="kp2-start" onClick={() => setOpen(true)}>
                     <span className="kp2-gem" aria-hidden="true" />
-                    <span className="min-w-0 text-left"><b className="font-display">{t('Хатм планы')}</b><small>{t('Куранды качанга чейин бүтүрөсүз? Күнүнө канча бет экенин эсептеп берем.')}</small></span>
+                    <span className="min-w-0 text-left"><b className="font-display">{t('Хатм планы')}</b><small>{t('Куранды качан бүтүрөсүз? Күнүнө канча бет керек экенин көрөсүз.')}</small></span>
                 </button>
             ) : (
                 <div className="kp2-set">

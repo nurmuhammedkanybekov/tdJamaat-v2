@@ -142,7 +142,7 @@ export const CevsenHome: React.FC<{ store: CevsenStore }> = ({ store: c }) => {
                     </div>
                 </section>
             )}
-            <p className="cvr-src">{t('Текст: Hayırhah (hayirhah.com), өзгөртүүсүз.')}</p>
+            <p className="cvr-src">{t('Булагы:')} <a href="https://hayirhah.com/cevsen" target="_blank" rel="noopener noreferrer">Hayırhah</a></p>
         </div>
     );
 };
@@ -253,7 +253,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                         <button type="button" disabled={!prev} onClick={() => prev && go(`#/zikr/cevsen/${prev.from}-${prev.to}`)}><ChevronLeft className="w-4 h-4" />{prev ? rangeName(prev.from, prev.to) : ''}</button>
                         <button type="button" disabled={!next} onClick={() => next && go(`#/zikr/cevsen/${next.from}-${next.to}`)}>{next ? rangeName(next.from, next.to) : ''}<ChevronRight className="w-4 h-4" /></button>
                     </nav>
-                    <p className="cvr-src">{t('Текст: Hayırhah (hayirhah.com), өзгөртүүсүз.')}</p>
+                    <p className="cvr-src">{t('Булагы:')} <a href="https://hayirhah.com/cevsen" target="_blank" rel="noopener noreferrer">Hayırhah</a></p>
                 </footer>
             </div>
         </article>

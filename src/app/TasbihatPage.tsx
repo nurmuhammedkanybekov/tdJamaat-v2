@@ -148,7 +148,7 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                 <Section eyebrow={t('Бул апта')}>
                     <WeekGrid now={now} />
                 </Section>
-                <p className="text-[0.78rem] italic mt-8" style={{ color: 'var(--text-muted)' }}>{t('Текст «Санарип таспихаттан» (addua.vercel.app) өзгөртүүсүз алынды. Куран аяттары — Мадина мусхафынан.')}{getLang() !== 'ky' ? ` ${t('Дубалардын мааниси булактын кыргызча маанисинен которулду. Куран аяттарынын мааниси сайттагы Куран котормосунан алынды.')}` : ''}</p>
+                <p className="text-[0.78rem] italic mt-8" style={{ color: 'var(--text-muted)' }}>{t('Булагы: «Санарип таспихат» (addua.vercel.app). Куран аяттары: Мадина мусхафы.')}{getLang() !== 'ky' ? ` ${t('Дубалардын мааниси булактын кыргызча маанисинен которулду. Куран аяттарынын мааниси сайттагы Куран котормосунан алынды.')}` : ''}</p>
             </div>
         </AppFrame>
     );
