@@ -3748,7 +3748,7 @@ img, svg { -webkit-user-drag: none; }
 /* Flat search fields (the house style), and five templates in one row on a laptop */
 .dm-search { border-radius: 0; box-shadow: none; background: transparent; border-bottom: 1px solid var(--border-strong); padding: 0 .2rem; }
 .dm-search:focus-within { box-shadow: none; border-bottom-color: var(--gold); }
-@media (min-width: 1100px) { .notes-templates { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
+@media (min-width: 1100px) { .notes-templates { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)) !important; } }
 .admin-del-week { display: inline-flex; align-items: center; gap: .45rem; margin-top: .9rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--danger); opacity: .85; }
 .admin-del-week:hover { opacity: 1; }
 
@@ -5516,3 +5516,8 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
   .lg-brand .lg-mark { width: 44px; height: 44px; }
   .lg-main .login-gates .dg-gate small { display: none; }
 }
+/* Tasbihat: a prayer's tasbihat not read yet is said quietly - no red gem. */
+.t-row[data-state="missed"] .t-row-state::before { content: none; }
+.t-row[data-state="missed"] .t-row-state { color: var(--text-muted); }
+/* Notes: the two buttons as the app's pills. */
+.notes-new, .notes-journal { border-radius: 999px !important; height: 2.75rem; }
