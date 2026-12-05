@@ -5801,3 +5801,36 @@ button.th-line { padding: .25rem .2rem; }
   .starfield .cons-orion, .starfield .cons-cassiopeia { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .starfield .cons circle { animation: none; } }
+
+/* ── The day's sky, refined ──────────────────────────────────────────────
+   Like the night: one even dome in the colour of the hour (no separate
+   glows, so no blotches where they meet), and a warm light that goes with
+   the sun across the sky. A clear pale blue in the morning and at noon,
+   honey in the afternoon, amber at dusk. The shafts narrow and quiet; at
+   noon the sun stands higher, clear of the ornament. */
+.sky:not(.sky-night)::before {
+    background:
+        radial-gradient(60% 55% at calc(8% + 84% * var(--p, .5)) 0%, var(--sky-c), transparent 72%),
+        radial-gradient(130% 90% at 50% -10%, var(--sky-a), transparent 76%);
+}
+.sky-dawn      { --sky-a: #e7d5bc; --sky-c: #f2cd92; }
+.sky-morning   { --sky-a: #cfdfec; --sky-c: #f5e1b0; }
+.sky-noon      { --sky-a: #d6e3ed; --sky-c: #f7e6b8; }
+.sky-afternoon { --sky-a: #e6dac0; --sky-c: #f1cd8c; }
+.sky-sunset    { --sky-a: #e4c698; --sky-c: #ecb165; }
+:root:not(.dark) .sky:not(.sky-night) { --sky-o: .7; }
+.dark .sky-dawn      { --sky-a: #353140; --sky-c: #5e4830; }
+.dark .sky-morning   { --sky-a: #27323f; --sky-c: #52442b; }
+.dark .sky-noon      { --sky-a: #29333f; --sky-c: #554629; }
+.dark .sky-afternoon { --sky-a: #312e2a; --sky-c: #5b4429; }
+.dark .sky-sunset    { --sky-a: #382c24; --sky-c: #66421f; }
+.dark .sky:not(.sky-night) { --sky-o: .62; }
+.sky { --sky-rise: 5.2rem; }
+@media (max-width: 639px) { .sky { --sky-rise: 2.35rem; } }
+.sun-shafts { width: 1000px; height: 1000px; margin: -500px 0 0 -500px; }
+:root:not(.dark) .sun-shafts { opacity: .24; }
+:root:not(.dark) .sun-shafts.is-b { opacity: .14; }
+.dark .sun-shafts { opacity: .2; }
+.dark .sun-shafts.is-b { opacity: .12; }
+@media (max-width: 639px) { .sun-shafts { width: 700px; height: 700px; margin: -350px 0 0 -350px; } }
+.dark .day-haze { opacity: .35; }
