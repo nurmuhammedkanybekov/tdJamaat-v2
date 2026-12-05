@@ -28,4 +28,7 @@ const NAMES: Record<string, () => string> = {
     'муздаткыч': () => t('Муздаткыч')
 };
 
-export const tazName = (item: string): string => NAMES[item.trim().toLocaleLowerCase('ky').replace(/\s+/g, ' ')]?.() ?? item;
+const key = (item: string) => item.trim().toLocaleLowerCase('ky').replace(/\s+/g, ' ');
+export const tazName = (item: string): string => NAMES[key(item)]?.() ?? item;
+/** Whether the room's name is shown in English and Russian too. */
+export const tazKnown = (item: string): boolean => key(item) in NAMES;
