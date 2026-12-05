@@ -5630,3 +5630,9 @@ button.th-line { padding: .25rem .2rem; }
 .mct-path li[data-today][data-full] { background: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .mct-won { animation: none; } }
 .mcd-quiet.is-streak { color: var(--gold); font-style: normal; }
+/* Login: the Google button midway between the doors and "or with email". */
+.lg-card .lg-doors { margin-bottom: .85rem !important; }
+.lg-card .gsi-btn { margin-bottom: .55rem; }
+/* The Bismillah larger. */
+.lg-basmala { font-size: 2rem; line-height: 1.5; margin-top: .55rem; }
+@media (min-width: 640px) { .lg-basmala { font-size: 2.4rem; } }
