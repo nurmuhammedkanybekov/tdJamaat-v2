@@ -64,6 +64,8 @@ export const isChallengeMonth = (m: number): m is 7 | 8 | 9 => m === 7 || m === 
  *  fights with it). */
 export interface Progress {
     d?: Partial<Record<ItemKey, number[]>>;
+    /** The days of the month whose milestone was done in full (the streak and the path). */
+    full?: number[];
     n?: Partial<Record<ItemKey, number>>;
     auto?: { d?: Partial<Record<ItemKey, number[]>>; n?: Partial<Record<ItemKey, number>> };
 }
@@ -192,7 +194,8 @@ export const normalizeProgress = (raw: unknown): Progress => {
         return out;
     };
     const auto = (o.auto && typeof o.auto === 'object' ? o.auto : {}) as Record<string, unknown>;
-    return { d: days(o.d), n: nums(o.n), auto: { d: days(auto.d), n: nums(auto.n) } };
+    const full = Array.isArray(o.full) ? uniq(o.full.filter((x): x is number => Number.isInteger(x))).sort((a, b) => a - b) : [];
+    return { d: days(o.d), n: nums(o.n), auto: { d: days(auto.d), n: nums(auto.n) }, ...(full.length ? { full } : {}) };
 };
 export const normalizeTargets = (raw: unknown): Partial<Record<ItemKey, number>> => {
     const out: Partial<Record<ItemKey, number>> = {};
@@ -211,7 +214,23 @@ export const mergeProgress = (a: Progress, b: Progress): Progress => {
         const amt = Math.max(a.n?.[k] ?? 0, b.n?.[k] ?? 0);
         if (amt) n[k] = amt;
     }
-    return { d, n, auto: a.auto ?? b.auto };
+    const full = uniq(a.full, b.full).sort((x, y) => x - y);
+    return { d, n, auto: a.auto ?? b.auto, ...(full.length ? { full } : {}) };
+};
+
+/** Mark (or unmark) a day of the month as done in full. */
+export const setFullDay = (p: Progress, day: number, full: boolean): Progress => {
+    const has = (p.full ?? []).includes(day);
+    if (has === full) return p;
+    return { ...p, full: full ? [...(p.full ?? []), day].sort((a, b) => a - b) : (p.full ?? []).filter(x => x !== day) };
+};
+
+/** Full days in a row, ending today (or yesterday, while today is still open). */
+export const fullStreak = (p: Progress, today: number): number => {
+    const set = new Set(p.full ?? []);
+    let d = set.has(today) ? today : today - 1, n = 0;
+    while (d >= 1 && set.has(d)) { n++; d--; }
+    return n;
 };
 
 /** Set what was done by hand so the whole comes to `total` (the app's own

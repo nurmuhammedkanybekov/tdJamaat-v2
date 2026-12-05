@@ -12,7 +12,7 @@ import { Medallion } from './Ornament';
 import { HornBand } from './motion';
 import { dateLocale, t } from '../i18n';
 import type { Challenge, ItemKey, Level, Line, MonthSpan } from '../utils/challenges';
-import { ITEMS, LEVELS, LEVEL_NAME, MONTH_NAME, PLANS, WHOLE, addAmount, currentChallenge, expectedPct, linesOf, markable, monthSpan, overall, parseMonthKey, resultOf, setTotal, toggleDay } from '../utils/challenges';
+import { fullStreak, ITEMS, LEVELS, LEVEL_NAME, MONTH_NAME, PLANS, WHOLE, addAmount, currentChallenge, expectedPct, linesOf, markable, monthSpan, overall, parseMonthKey, resultOf, setTotal, toggleDay } from '../utils/challenges';
 import { ChallengesMissing, adjustChallenge, fetchChallenges, fetchMyChallenge, fetchMyChallenges, localChallenge, saveChallenge } from '../services/challengeService';
 import { autoProgress } from '../app/challengeAuto';
 import { loadCalendar } from '../app/fasting';
@@ -444,7 +444,7 @@ export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string 
                     <li key={p.id} data-open={open === p.id || undefined}>
                         <button type="button" className="mcd-row" disabled={!c} onClick={() => setOpen(open === p.id ? null : p.id)} aria-expanded={open === p.id}>
                             {c ? <LevelMark level={c.level} size={11} /> : <i className="lvl-mark is-none" aria-hidden="true" style={{ width: 11, height: 11 }} />}
-                            <span className="mcd-name">{p.name}{c && day > 0 && quietDays(c.updatedAt) >= 2 && <small className="mcd-quiet">{t('{0} күн мурун', quietDays(c.updatedAt))}</small>}</span>
+                            <span className="mcd-name">{p.name}{c && day > 0 && quietDays(c.updatedAt) >= 2 ? <small className="mcd-quiet">{t('{0} күн мурун', quietDays(c.updatedAt))}</small> : c && day > 0 && fullStreak(c.progress, day) > 1 ? <small className="mcd-quiet is-streak">{t('Катары менен {0} толук күн', fullStreak(c.progress, day))}</small> : null}</span>
                             {c ? <>
                                 <span className="mcd-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} />{day > 0 && <u style={{ left: `${should}%` }} />}</span>
                                 <b className="tabular" data-behind={(day > 0 && pct < should) || undefined}>{pct}%</b>

@@ -8,7 +8,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../i18n';
 import type { Challenge, ItemKey, TodayStep } from '../utils/challenges';
-import { ITEMS, MONTH_NAME, addAmount, currentChallenge, expectedPct, linesOf, overall, toggleDay, todayPlan } from '../utils/challenges';
+import { ITEMS, MONTH_NAME, addAmount, currentChallenge, expectedPct, fullStreak, linesOf, overall, setFullDay, toggleDay, todayPlan } from '../utils/challenges';
+import { toggleNight } from '../utils/tahajjud';
+import { useTahajjud } from '../app/tahajjudStore';
+import { Flame } from 'lucide-react';
 import { ChallengesMissing, fetchMyChallenge, localChallenge, saveChallenge } from '../services/challengeService';
 import { autoProgress } from '../app/challengeAuto';
 import { loadCalendar } from '../app/fasting';
@@ -42,6 +45,7 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     const [c, setC] = useState<Challenge | null>(() => (span ? localChallenge(memberId, span.key) : null));
     const [off, setOff] = useState(false);
     const [tick, setTick] = useState(0);
+    const [, toggleTahajjud] = useTahajjud();
     useEffect(() => {
         if (!span) return;
         let live = true;
@@ -76,28 +80,42 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
         return () => evs.forEach(e => window.removeEventListener(e, refresh));
     }, [span, c, cur?.state, save]);
 
+    // Today's steps (computed before any early return: the full-day record below is an effect).
+    const live = !off && !!cur && !!span && cur.state === 'now' && !!c;
+    const day = cur?.day ?? 0, k = dayKey(now);
+    void tick;
+    const zikr = loadZikr();
+    const said = zikr.days[k] ?? {};
+    const added = span ? readAdded(span.key, k) : {};
+    const steps = live && span && c ? todayPlan(c, span, day, {
+        said: { istighfar: said.istighfar ?? 0, salawat: said.salawat ?? 0 },
+        pages: (loadPractice().pages[k] ?? []).length,
+        sections: readToday(cevsenOf(zikr), now),
+        added
+    }) : [];
+    const done = steps.filter(s => s.done).length;
+    const allDone = steps.length > 0 && done === steps.length;
+    // A day whose milestone is done in full is kept (the streak, the path, the captain's view).
+    useEffect(() => {
+        if (!live || !c || !day) return;
+        const next = setFullDay(c.progress, day, allDone);
+        if (next !== c.progress) save({ ...c, progress: next });
+    }, [live, allDone, day, c, save]);
+
     if (off || !cur || !span) return null;
     const open = () => go('#/house/me?jattoo');
     // Before the month, or no level yet: the line that leads to choosing.
     if (cur.state !== 'now' || !c) return <ChallengeLink memberId={memberId} onOpen={open} />;
 
-    const day = cur.day, k = dayKey(now);
-    void tick;
-    const zikr = loadZikr();
-    const said = zikr.days[k] ?? {};
-    const added = readAdded(span.key, k);
-    const steps = todayPlan(c, span, day, {
-        said: { istighfar: said.istighfar ?? 0, salawat: said.salawat ?? 0 },
-        pages: (loadPractice().pages[k] ?? []).length,
-        sections: readToday(cevsenOf(zikr), now),
-        added
-    });
     const lines = linesOf(c, span, day);
     const pct = overall(lines), should = expectedPct(day, span.days);
-    const done = steps.filter(s => s.done).length;
+    const streak = fullStreak(c.progress, day);
+    const fullSet = new Set(c.progress.full ?? []);
 
     const act = (s: TodayStep) => {
         if (s.kind === 'read') { const to = PLACE[s.key]; if (to) go(to); return; }
+        // Tahajjud: the one night log (the night before today's Fajr), read back by the app's own count.
+        if (s.key === 'tahajjud') { const eve = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1); toggleTahajjud(x => toggleNight(x, dayKey(eve))); return; }
         if (s.kind === 'mark') { save({ ...c, progress: toggleDay(c.progress, s.key, day) }); return; }
         // add: today's share at once (a second tap takes it back)
         const by = s.done ? -(added[s.key] ?? 0) : s.need - s.got;
@@ -114,13 +132,21 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
             <button type="button" className="mct-head" onClick={open} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
                 <span className="mct-k eyebrow">{MONTH_NAME[span.month]()} · {t('{0}-күн', day)}</span>
                 <LevelMark level={c.level} size={10} />
-                <span className="mct-count font-display tabular" data-all={(steps.length > 0 && done === steps.length) || undefined}>{done}<small>/{steps.length}</small></span>
+                {streak > 1 && <span className="mct-streak tabular" title={t('Катары менен {0} толук күн', streak)}><Flame className="w-3.5 h-3.5" strokeWidth={1.6} />{streak}</span>}
+                <span className="mct-count font-display tabular" data-all={allDone || undefined}>{done}<small>/{steps.length}</small></span>
             </button>
+            {allDone && <p className="mct-won" role="status">{t('Бүгүнкү тапшырма толук. Машаллах!')}</p>}
             {/* The month: a gold hairline filling, a fine tick where it should be by today. */}
             <div className="mct-meter" role="img" aria-label={t('Ай: {0}% · бүгүнкү күнгө {1}%', pct, should)}>
                 <span className="mct-bar"><i style={{ width: `${pct}%` }} /><u style={{ left: `${should}%` }} /></span>
                 <small className="tabular">{pct}%</small>
             </div>
+            {/* The month as a path: a full day gold, today a ring, a day gone faint, the days to come a dot. */}
+            <ol className="mct-path" aria-label={t('{0} толук күн', fullSet.size)}>
+                {Array.from({ length: span.days }, (_, i) => i + 1).map(d => (
+                    <li key={d} data-full={fullSet.has(d) || undefined} data-today={d === day || undefined} data-past={(d < day && !fullSet.has(d)) || undefined} title={t('{0}-күн', d)} />
+                ))}
+            </ol>
             {steps.length === 0
                 ? <p className="mct-empty">{t('Айдын максаттарына жетиштиңиз.')}</p>
                 : (

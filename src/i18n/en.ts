@@ -2483,4 +2483,7 @@ export const EN: Record<string, string> = {
     "күндөн кийин": "day until it begins",
     "түн": "nights",
     "өткөн түн": "last night",
+    "Катары менен {0} толук күн": "{0} full days in a row",
+    "Бүгүнкү тапшырма толук. Машаллах!": "Today's task is complete. Mashallah!",
+    "{0} толук күн": "{0} full days",
 };
