@@ -1065,7 +1065,6 @@ export const EN: Record<string, string> = {
     "Бүт жамаат: мүчөлөр, капитандар, icl жана админ.": "The whole jamaat: members, captains, icl and the admin.",
     "Капитандар, icl жана админ гана көрөт. Мүчөлөр көрбөйт.": "Only captains, icl and the admin see this. Members do not.",
     "{0} капитаны": "{0} captain",
-    "Чат": "Chat",
     "Бул чат азырынча ачыла элек. Админ supabase/jamaat-chat-2026-11.sql файлын иштетиши керек.": "This chat isn't switched on yet. The admin needs to run supabase/jamaat-chat-2026-11.sql.",
     "Жабык чат": "Closed chat",
     "Жалпы чат": "Open chat",
@@ -2424,4 +2423,8 @@ export const EN: Record<string, string> = {
     "Сүрөт даярдалган жок. Кайра ачып көрүңүз.": "The picture could not be made. Try opening it again.",
     "Бөлүшүү ачылган жок, сүрөт жүктөлдү. Аны өзүңүз жибериңиз.": "Sharing didn't open, so the picture was downloaded. Send it yourself.",
     "Сүрөттү басып кармасаңыз, сактап алса болот.": "Press and hold the picture to save it.",
+    "Жамааттын сүйлөшүүсү": "The jamaat's conversations",
+    "Үйүңүздүн чаты": "Your house's chat",
+    "Жамааттын жана топтордун чаттары": "The jamaat's and groups' chats",
+    "Email менен кирүү": "Sign in with email",
 };

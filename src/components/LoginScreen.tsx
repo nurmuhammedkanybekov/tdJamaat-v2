@@ -158,8 +158,8 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                 </button>
             </div>
 
-            <div className="flex-1 flex flex-col items-center sm:justify-center pt-2 pb-2 sm:py-6">
-                <div className="w-full max-w-[25rem] flex-1 sm:flex-none flex flex-col animate-fade-up">
+            <div className="flex-1 flex flex-col items-center justify-center py-4 sm:py-6">
+                <div className="w-full max-w-[25rem] flex flex-col animate-fade-up">
                     <div className="relative flex flex-col items-center text-center">
                         {/* A large ornament turning very slowly behind the mark, and a soft light. */}
                         <span aria-hidden="true" className="absolute left-1/2 top-[3.6rem] -translate-x-1/2 -translate-y-1/2 -z-10 pointer-events-none">
@@ -255,7 +255,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                     </section>
 
                     {/* The everyday pages need no account. */}
-                    <nav className="login-open-band mt-auto pt-5 text-center" aria-label={t('Баарына ачык')}>
+                    <nav className="login-open-band mt-9 text-center" aria-label={t('Баарына ачык')}>
                         <div className="open-head"><i aria-hidden="true" /><span>{t('Аккаунтсуз да иштейт')}</span><i aria-hidden="true" /></div>
                         {/* Four doors, as at the end of My Day: each an engraved arch with
                             its medallion and a line that is true right now. */}
