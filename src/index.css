@@ -4030,9 +4030,6 @@ img, svg { -webkit-user-drag: none; }
 /* The night of My Day: depth, the Milky Way, Үркөр, meteors from anywhere */
 .starfield i.far { width: 1px; height: 1px; background: #fff8e8; --o: .35; }
 .starfield i.dust { width: 1px; height: 1px; background: #fff4d6; }
-.starfield .milky { position: absolute; left: -20%; top: 2%; width: 140%; height: 34%; transform: rotate(14deg); transform-origin: left top;
-    background: radial-gradient(ellipse 50% 30% at 50% 50%, color-mix(in oklab, #fff4d6 9%, transparent), transparent 70%);
-    filter: blur(6px); opacity: .7; }
 .starfield .urkor { position: absolute; left: 13%; top: 7%; width: 30px; height: 22px; }
 .starfield .urkor i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff8e8; box-shadow: 0 0 4px #fff4d6; opacity: .85; animation: twinkle 6s ease-in-out var(--delay) infinite; --o: .95; }
 .starfield .meteor { position: absolute; width: 0; height: 0; transform: rotate(var(--rot)); }
@@ -4738,10 +4735,10 @@ img, svg { -webkit-user-drag: none; }
 .dp2-name { margin-top: .85rem; font-size: .58rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .dp2-time { margin-top: .3rem; font-size: 1.08rem; line-height: 1; color: var(--text-secondary); }
 .dp2-stations > li[data-past]:not([data-next]) .dp2-time { color: var(--text-muted); }
-.dp2-stations > li[data-rise] .dp2-time { font-size: .98rem; color: var(--text-muted); }
+.dp2-stations > li[data-rise] .dp2-time { color: var(--text-muted); }
 .dp2-stations > li[data-next] .dp2-name { color: var(--gold); }
-.dp2-stations > li[data-next] .dp2-time { color: var(--gold); font-size: 1.3rem; }
-@media (min-width: 640px) { .dp2-name { font-size: .64rem; letter-spacing: .2em; } .dp2-time { font-size: 1.3rem; } .dp2-stations > li[data-next] .dp2-time { font-size: 1.55rem; } }
+.dp2-stations > li[data-next] .dp2-time { color: var(--gold); }
+@media (min-width: 640px) { .dp2-name { font-size: .64rem; letter-spacing: .2em; } .dp2-time { font-size: 1.3rem; } }
 @media (max-width: 380px) { .dp2-name { letter-spacing: .06em; } }
 
 /* Tahajjud and the almanac: quieter, one hairline above them. */
@@ -5739,8 +5736,10 @@ button.th-line { padding: .25rem .2rem; }
 .hr-row.is-lead .hr-name { font-size: 1.9rem; }
 .hr-note { font-size: .78rem; font-style: italic; color: var(--text-muted); }
 .hr-track { position: relative; height: 1px; background: var(--border); }
-.hr-track i { position: absolute; left: 0; top: -1px; height: 3px; background: var(--house); transform-origin: left; }
-.hr-row:not(.is-lead) .hr-track i { opacity: .7; }
+.hr-track i { position: absolute; top: 0; width: 11px; height: 11px; margin: -5px 0 0 -5.5px; border-radius: 50%; background: var(--house); box-shadow: 0 0 0 3px var(--page-plane); animation: hr-dot 1s cubic-bezier(.2,.8,.2,1) both; }
+.hr-row.is-lead .hr-track i { width: 15px; height: 15px; margin: -7px 0 0 -7.5px; box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px var(--gold); }
+@keyframes hr-dot { from { left: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hr-track i { animation: none; } }
 .hr-num { justify-self: end; text-align: right; font-size: 1.9rem; line-height: 1; color: var(--text-primary); white-space: nowrap; }
 .hr-row.is-lead .hr-num { font-size: 2.9rem; color: var(--gold); }
 .hr-row.is-quiet .hr-num, .hr-row.is-quiet .hr-name { color: var(--text-muted); }
@@ -5756,3 +5755,27 @@ button.th-line { padding: .25rem .2rem; }
 .ov-ch svg { margin-left: auto; align-self: center; color: var(--gold-dim); }
 .ov-ch:hover { color: var(--gold); }
 .jm-ch .mcb + .mcb { margin-top: 3rem; }
+
+/* My Day: the dial's light stays inside the dial (a wide one read as a smear on the night sky) */
+.dial > .hero-glow { width: 72%; aspect-ratio: 1; }
+/* The night: one dome of deep blue, wide and even, from the top down; three
+   separate glows left a dark valley curving around the dial. */
+.sky-night { --sky-a: #2c3752; --sky-b: #29334c; --sky-c: #2c3752; }
+.sky-night::before { background: radial-gradient(120% 85% at 50% -5%, var(--sky-a), transparent 78%); }
+
+/* ── The night of My Day, refined ───────────────────────────────────────
+   Real stars are not all one colour: most warm-white, some blue-white, a few
+   amber. They breathe rather than blink out, and the brightest hardly move.
+   The moon carries its earthshine (the dark part faintly lit) and a wide, soft
+   moonlight; low in the sky, a faint airglow before the page. */
+.starfield.is-rich i { animation-name: star-breathe; }
+.starfield.is-rich i:nth-child(5n) { background: #dbe4ff; }
+.starfield.is-rich i:nth-child(11n) { background: #ffd9a8; }
+.starfield.is-rich i.mid:nth-child(5n) { box-shadow: 0 0 4px rgba(190, 205, 255, .55); }
+.starfield.is-rich i:nth-child(9n):not(.spark) { animation-duration: 14s; }
+@keyframes star-breathe { 0%, 100% { opacity: calc(var(--o, .6) * .3); } 50% { opacity: var(--o, .6); } }
+.sky-moon::before { content: ''; position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, color-mix(in oklab, var(--gold-bright) 9%, transparent) 0%, color-mix(in oklab, #9fb0d8 4%, transparent) 38%, transparent 70%); }
+:root:not(.dark) .sky-moon::before { opacity: .5; }
+.dark .sky-night::after { height: 45%; background: linear-gradient(to bottom, transparent 0%, rgba(44, 58, 92, .10) 45%, var(--page-plane) 100%); }
+@media (max-width: 639px) { .sky-moon::before { width: 170px; height: 170px; margin: -85px 0 0 -85px; } }

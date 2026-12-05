@@ -25,7 +25,12 @@ export const HouseTable: React.FC<{ insights: Insights; weekIndex: number; scope
     const rows = useMemo(() => houseStandings(insights, weekIndex, scope, city), [insights, weekIndex, scope, city]);
     const leaderValue = rows.find(r => r.rank === 1)?.value ?? null;
     const second = rows.find(r => r.rank === 2)?.value ?? null;
-    const max = Math.max(1, ...rows.map(x => x.value ?? 0));
+    // One scale for all, from just under the lowest to just over the highest:
+    // close ratings sit apart, a real gap shows as one.
+    const vals = rows.filter(r => r.value !== null && !(scope === 'week' && week?.teams.find(it => it.id === r.h.id)?.submitted === false)).map(r => r.value!);
+    const lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(0.5, (hi - lo) * 0.18);
+    const at = (v: number) => vals.length < 2 || hi === lo ? 50 : ((v - (lo - pad)) / (hi - lo + 2 * pad)) * 100;
+    const secondName = rows.find(r => r.rank === 2)?.h.name;
     const showMovement = scope === 'week' && city === 'all';
     const entered = week ? week.teams.filter(it => it.submitted).length : 0;
     return (
@@ -50,7 +55,7 @@ export const HouseTable: React.FC<{ insights: Insights; weekIndex: number; scope
                     const lead = rank === 1 && value !== null && !waiting;
                     const gap = !lead && leaderValue !== null && value !== null ? Math.round((leaderValue - value) * 10) / 10 : null;
                     const note = waiting ? null
-                        : lead ? (second !== null ? t('{0} упай алдыда', fmt(value! - second)) : t('алдыда'))
+                        : lead ? (second !== null ? (secondName ? t('{0} упай алдыда · {1}', fmt(value! - second), secondName) : t('{0} упай алдыда', fmt(value! - second))) : t('алдыда'))
                             : gap !== null ? t('алдыңкыдан −{0}', fmt(gap)) : '';
                     return (
                         <li key={h.id} className={`hr-row${lead ? ' is-lead' : ''}${waiting || value === null ? ' is-quiet' : ''}`} style={{ '--house': color } as React.CSSProperties}>
@@ -65,7 +70,7 @@ export const HouseTable: React.FC<{ insights: Insights; weekIndex: number; scope
                                 </span>
                             </span>
                             <span className="hr-track" aria-hidden="true">
-                                {value !== null && !waiting && <i className="animate-grow-x" style={{ width: `${(value / max) * 100}%`, animationDelay: `${150 + i * 90}ms` }} />}
+                                {value !== null && !waiting && <i style={{ left: `${at(value)}%`, animationDelay: `${150 + i * 90}ms` }} />}
                             </span>
                             <span className="hr-num font-display tabular">
                                 {waiting || value === null ? '—' : <CountUp value={value} duration={1100} className={lead ? 'gold-sheen' : undefined} />}
