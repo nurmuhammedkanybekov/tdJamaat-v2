@@ -1368,6 +1368,7 @@ export const EN: Record<string, string> = {
     "{0}-жооп": "Answer {0}",
     "Жооп кошуу": "Add an answer",
     "Бир нече жооп тандаса болот": "Allow several answers",
+    "катары менен {0} күн толук": "{0} full days in a row",
     "окула элек": "not read yet",
     "Үйдүн жаттоо, Куран жана китеп пландары. Көңүл керектер биринчи.": "Your house's memorization, Quran and book plans. Those needing attention come first.",
     "Меню → Пландар": "Menu → Plans",
@@ -2458,4 +2459,5 @@ export const EN: Record<string, string> = {
     "Пландан чыгуу": "Leave the plan",
     "Пландан {0} бөлүм алдыдасыз": "{0} sections ahead of the plan",
     "Пландан {0} бөлүм артта": "{0} sections behind the plan",
+    "алдыңкыдан −{0}": "−{0} from the lead",
 };

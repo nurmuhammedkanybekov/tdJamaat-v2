@@ -44,14 +44,16 @@ export const WeekPulse: React.FC<{ data: DataFile; insights: Insights; weekIndex
             <h2 className="font-display wp-title">{t('Ар бир иштин алдыңкысы')}</h2>
             <p className="wp-sub">{t('Ар бир иште кайсы үй мыкты болду, анан кимдер эң көп көтөрүлдү.')}</p>
             {leaders.length > 0 && (
-                <ol className="wp-lead">
+                // The figure first (the best house's points against the plan),
+                // then what it is and who; a figure that met the plan is gold.
+                <ol className="wp-acts">
                     {leaders.map(({ metric, first, gap }) => (
                         <li key={metric}>
-                            <span className="wp-metric">{metricName(metric)}</span>
-                            <span className="wp-house"><i style={{ background: colorOf(first.id) }} aria-hidden="true" />{first.name}</span>
-                            <span className="wp-fig tabular">
-                                <b>{fmt(first.points)}</b><small>/ {fmt(first.plan)}</small>
-                                <em>{t('{0} / {1} адам планда', first.met, first.people)}{gap > 0.05 ? ` · +${fmt(gap)}` : ''}</em>
+                            <span className={`wp-acts-n font-display tabular ${first.points >= first.plan ? 'is-met' : ''}`}>{fmt(first.points)}<small>/{fmt(first.plan)}</small></span>
+                            <span className="wp-acts-who min-w-0">
+                                <span className="wp-acts-m font-display">{metricName(metric)}</span>
+                                <span className="wp-acts-h">{first.name} · {t('{0} / {1} адам планда', first.met, first.people)}{gap > 0.05 ? ` · +${fmt(gap)}` : ''}</span>
+                                <i style={{ background: colorOf(first.id) }} aria-hidden="true" />
                             </span>
                         </li>
                     ))}
