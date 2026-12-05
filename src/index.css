@@ -5361,9 +5361,13 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .lg-brand-orn { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; }
 .lg-name { font-size: 2.5rem; margin-top: .6rem; }
 .lg-brand .lg-tag { margin-top: .6rem; }
-.lg-stage > .lg-card { margin-top: auto !important; }
 .lg-stage > .lg-brand + .lg-card, .lg-stage > .lg-card { min-height: 0; }
-.lg-stage > .lg-brand { margin-bottom: 2rem !important; }
+/* The spare height: a third above the name, two thirds between it and the card. */
+.lg-stage::before { content: ''; order: -1; flex: 1 1 0; }
+.lg-stage > .lg-brand { order: 0; }
+.lg-stage::after { content: ''; order: 1; flex: 2 1 0; min-height: 2rem; }
+.lg-stage > .lg-card { order: 2; }
+.lg-stage > .login-open-band { order: 3; }
 .lg-stage > .login-open-band { margin-top: 1.75rem !important; }
 .lg-main { padding-bottom: max(.75rem, env(safe-area-inset-bottom)) !important; }
 .lg-main > div:last-child { padding-bottom: 0 !important; }
@@ -5416,3 +5420,4 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .mct-list li[data-must] .mct-v { color: var(--gold); }
 .mct-go { flex: 0 0 auto; color: var(--gold-dim); margin-left: -.3rem; }
 .mct-empty, .mct-note { padding: .8rem .1rem .2rem; font-size: .88rem; font-style: italic; color: var(--text-secondary); }
+@media (max-height: 760px) { .lg-stage::after { min-height: 1rem; } .lg-stage > .login-open-band { margin-top: 1.1rem !important; } }
