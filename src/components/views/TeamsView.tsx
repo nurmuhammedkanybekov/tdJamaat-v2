@@ -10,6 +10,7 @@ import { CountUp } from '../motion';
 import { Beads, Movement, Plate, SectionHeader, Skyline } from '../ui';
 import { perfBarColor, perfColor } from '../../utils/style';
 import { t } from '../../i18n';
+import { tazName } from '../../utils/tazName';
 
 import { houseBreakdown } from '../../utils/breakdown';
 import { PointsBreakdown } from '../PointsBreakdown';
@@ -20,7 +21,6 @@ import { Corners } from '../Ornament';
 import { ROMAN } from '../../utils/roman';
 
 // The default cleanliness items in the reader's language; ones a house named itself stay as written.
-const TAZ_NAME: Record<string, () => string> = { 'Ашкана': () => t('Ашкана'), 'Ажаткана жана ванна': () => t('Ажаткана жана ванна'), 'Бөлмөлөр': () => t('Бөлмөлөр'), 'Коридор жана кире бериш': () => t('Коридор жана кире бериш'), 'Жалпы тартип': () => t('Жалпы тартип') };
 const TAZ_WHO: Record<string, string> = { inspector: t('Тазалык текшерүүчү'), leader: t('Капитан'), admin: t('Админ') };
 
 interface TeamsViewProps {
@@ -207,7 +207,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                                 <ul>
                                     {Object.entries(team.tazalyk.scores).map(([item, v]) => (
                                         <li key={item} className="ledger-row">
-                                            <span className="min-w-0 flex-1 block text-[1rem] leading-tight truncate" style={{ color: 'var(--text-primary)' }}>{TAZ_NAME[item]?.() ?? item}</span>
+                                            <span className="min-w-0 flex-1 block text-[1rem] leading-tight truncate" style={{ color: 'var(--text-primary)' }}>{tazName(item)}</span>
                                             <Beads actual={v} target={5} />
                                             <span className="w-[4.6rem] text-right font-display tabular leading-none text-[1.55rem]" style={{ color: v >= 5 ? 'var(--gold)' : 'var(--text-primary)' }}>
                                                 {v}<span className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}> / 5</span>

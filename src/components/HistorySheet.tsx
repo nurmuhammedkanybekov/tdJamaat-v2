@@ -9,6 +9,7 @@ import { Sheet } from './ui';
 import { weekLabel } from '../utils/seasons';
 import { isEnglish, t, isRussian } from '../i18n';
 import { cardLabel, metricLabel } from '../utils/metrics';
+import { tazName } from '../utils/tazName';
 
 interface HistorySheetProps {
     authUser: AuthUser;
@@ -114,7 +115,7 @@ export const HistorySheet: React.FC<HistorySheetProps> = ({ authUser, data, onCl
     });
     const KINDS: Array<[Kind, string]> = [['all', t('Баары')], ['results', t('Жыйынтыктар')], ['plans', t('Пландар')], ['card', t('Мини-карта')], ['clean', t('Тазалык')]];
     const WHO: Array<[Who, string]> = [['all', t('Ким болсо да')], ['admin', t('Админ')], ['captain', t('Капитандар')], ['inspector', t('Текшерүүчү')]];
-    const label = (e: AuditEntry, key: string) => e.tableName === 'house_activity' ? cardLabel(key as keyof MiniCard) : e.tableName === 'house_tazalyk' ? key : metricLabel(key as keyof MetricValues);
+    const label = (e: AuditEntry, key: string) => e.tableName === 'house_activity' ? cardLabel(key as keyof MiniCard) : e.tableName === 'house_tazalyk' ? tazName(key) : metricLabel(key as keyof MetricValues);
 
     return (
         <Sheet title={t('Өзгөртүүлөр тарыхы')} onClose={onClose} width="48rem">
