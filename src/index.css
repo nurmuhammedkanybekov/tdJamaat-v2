@@ -5680,11 +5680,6 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .cv-more { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; color: var(--text-secondary); }
 .cv-more:hover { color: var(--gold); }
 .cv-more svg { transition: transform .2s; }
-.cv-grid { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .35rem; }
-.cv-grid button { width: 100%; aspect-ratio: 1; max-width: 2.4rem; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-family: var(--font-display); font-size: .78rem; color: var(--text-muted); transition: background .15s, border-color .15s, color .15s; }
-.cv-grid button:hover { border-color: var(--gold-dim); color: var(--gold); }
-.cv-grid button[data-on] { background: var(--gold); border-color: var(--gold); color: var(--page-plane); }
-.cv-grid button[data-next] { border-color: var(--gold); color: var(--gold); }
 .cv-note { margin-top: .9rem; font-size: .85rem; font-style: italic; color: var(--text-muted); }
 
 /* ── The Quran in Latin letters (2026-12): under the Arabic, in the text
@@ -5696,16 +5691,6 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 /* ── Жевшен, to read (2026-12): the section's number large between two
    quiet arrows, a fine gold meter, two switches, then each line as a
    ruled leaf: the Arabic, its reading, its meaning. ── */
-.cvr { max-width: 46rem; margin: 0 auto; padding-top: 1.2rem; }
-.cvr-head { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; }
-.cvr-step { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); color: var(--text-secondary); transition: border-color .2s, color .2s; }
-.cvr-step:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
-.cvr-step:disabled { opacity: .3; }
-.cvr-title { display: flex; align-items: baseline; justify-content: center; gap: .45rem; }
-.cvr-title b { font-weight: 400; font-size: 3rem; line-height: 1; color: var(--gold); }
-.cvr-title small { font-size: .95rem; color: var(--text-muted); }
-.cvr-meter { height: 1px; margin-top: 1.1rem; background: var(--border-strong); }
-.cvr-meter > i { display: block; height: 1px; background: var(--gold); }
 .cvr-show { display: flex; justify-content: center; gap: 1.6rem; margin-top: .9rem; }
 .cvr-show button { padding: .4rem 0; font-size: .9rem; color: var(--text-muted); border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
 .cvr-show button[data-on] { color: var(--gold); border-bottom-color: var(--gold); }
@@ -5715,6 +5700,159 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .cvr-ar { font-size: 1.75rem; line-height: 1.75; color: var(--text-primary); }
 .cvr-tr { margin-top: .1rem; font-style: italic; font-size: 1.05rem; line-height: 1.5; color: var(--gold-dim); }
 .cvr-meal { margin-top: .3rem; font-size: .98rem; line-height: 1.55; color: var(--text-secondary); }
-.cvr-done { display: flex; justify-content: center; margin-top: 1.8rem; }
-.cvr-mark { display: inline-flex; align-items: center; gap: .45rem; height: 2.5rem; padding: 0 1.1rem; font-size: .9rem; color: var(--gold); }
 .cvr-src { margin-top: 2rem; text-align: center; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+
+/* ── Жевшен: the contents (2026-12). The round's count leads, large and
+   gold; the sittings are ruled rows, each with its number, its range and
+   ten small marks for its sections (filled when read, ringed when
+   bookmarked). ── */
+.cvh { max-width: 46rem; margin: 0 auto; padding-top: 1.4rem; }
+.cvh-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; row-gap: .9rem; }
+.cvh-fig { display: flex; align-items: baseline; gap: .45rem; }
+.cvh-fig b { font-weight: 400; font-size: clamp(3.4rem, 12vw, 4.6rem); line-height: .9; color: var(--gold); }
+.cvh-fig small { font-size: 1.05rem; color: var(--text-muted); }
+.cvh-facts { display: flex; gap: 1.8rem; margin: 0; }
+.cvh-facts > div { display: flex; flex-direction: column; align-items: flex-end; }
+.cvh-facts dd { margin: 0; font-size: 1.7rem; line-height: 1; color: var(--text-primary); }
+.cvh-facts dt { font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.cvh-hero .cv-meter { grid-column: 1 / -1; margin-top: 0; }
+.cvh-empty { padding: 1.6rem 0; font-style: italic; color: var(--text-muted); }
+
+/* ── Жевшен: a sitting (2026-12). A bar like the Quran's (the sitting,
+   the size, the view); each section opens with its number, a "read" mark
+   and a bookmark; lines as ruled leaves, or the Arabic as one text. ── */
+.cvs-bar .cvs-to { flex: 1; min-width: 0; text-align: left; font-size: .85rem; color: var(--text-muted); }
+.cvs-bar .cvs-to:hover { color: var(--gold); }
+.cvs-size { display: flex; align-items: center; gap: .1rem; margin-right: .35rem; }
+.cvs-size button { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; color: var(--text-secondary); }
+.cvs-size button:hover:not(:disabled) { color: var(--gold); }
+.cvs-size button:disabled { opacity: .3; }
+.cvs-in { max-width: 46rem; margin: 0 auto; padding-top: 1rem; }
+.cvs .cvr-ar, .cvs-flow { font-size: var(--cv-size); }
+.cvs-sec { padding-top: 1.8rem; scroll-margin-top: 4rem; }
+.cvs-head { display: flex; align-items: center; gap: .9rem; padding-bottom: .55rem; border-bottom: 1px solid var(--gold-dim); }
+.cvs-n { font-size: 2rem; line-height: 1; color: var(--gold); margin-right: auto; }
+.cvs-sec[data-read] .cvs-n { color: var(--text-muted); }
+.cvs-read { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; color: var(--text-muted); transition: color .15s; }
+.cvs-read:hover, .cvs-read[data-on] { color: var(--gold); }
+.cvs-mark { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; color: var(--text-muted); transition: color .15s; }
+.cvs-mark:hover { color: var(--gold); }
+.cvs-mark[data-on] { color: var(--gold); }
+.cvs-mark[data-on] svg { fill: currentColor; }
+.cvs-flow { margin-top: 1rem; line-height: 2.1; text-align: justify; color: var(--text-primary); }
+.cvs-sep { display: inline-block; width: 5px; height: 5px; margin: 0 .55em; border-radius: 50%; background: var(--gold-dim); vertical-align: middle; }
+.cvs-end { margin-top: 2.6rem; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; }
+.cvs-end .bar-act { margin-left: 0; }
+.cvs-done { display: inline-flex; align-items: center; gap: .45rem; color: var(--gold); }
+.cvs-nav { width: 100%; display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: .9rem; }
+.cvs-nav button { display: inline-flex; align-items: center; gap: .35rem; font-family: var(--font-display); font-size: 1.05rem; color: var(--text-secondary); }
+.cvs-nav button:hover:not(:disabled) { color: var(--gold); }
+.cvs-nav button:disabled { visibility: hidden; }
+.cvs-end .cvr-src { margin-top: 0; }
+
+/* ── Жевшен, a sitting, refined (2026-12) ── */
+.cvs-hero { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.6rem 0 1.4rem; border-bottom: 1px solid var(--gold-dim); }
+.cvs-hero-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.cvs-hero-dots a { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-family: var(--font-display); font-size: .78rem; color: var(--text-muted); transition: border-color .15s, color .15s, background .15s; }
+.cvs-hero-dots a:hover { border-color: var(--gold); color: var(--gold); }
+.cvs-hero-dots a[data-on] { background: var(--gold); border-color: var(--gold); color: var(--page-plane); }
+.cvs-hero-dots a[data-mark] { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold-dim); }
+.cvs .cvr-show { margin-top: 1.2rem; }
+
+.cvs-sec { padding-top: 2.4rem; }
+.cvs-head { gap: .4rem; border-bottom-color: var(--border-strong); }
+.cvs-n { font-size: 2.2rem; }
+.cvs-read { gap: .5rem; height: 2.2rem; padding: 0 .2rem 0 .5rem; color: var(--text-secondary); }
+.cvs-read > i { width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--gold-dim); color: var(--page-plane); transition: background .15s, border-color .15s; }
+.cvs-read[data-on] > i { background: var(--gold); border-color: var(--gold); }
+.cvs-read[data-on] { color: var(--gold); }
+
+/* The lines: each a centred leaf — the Arabic over its reading. The names
+   stand two by two on a wide screen; the opening plea and the refrain
+   stand alone, the refrain in gold between two fine lines. */
+.cvs .cvr-lines { margin-top: 0; }
+.cvs .cvr-lines li { text-align: center; padding: 1rem .6rem 1.05rem; }
+.cvs .cvr-ar { text-align: center; }
+.cvr-names { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+    .cvr-names { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.6rem; }
+    .cvr-names li:nth-child(odd) { border-right: 0; }
+}
+.cvr-lead .cvr-ar { color: var(--gold); }
+.cvr-refrain { margin-top: .3rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim) !important; background: color-mix(in oklab, var(--gold) 4%, transparent); }
+.cvr-refrain .cvr-ar { color: var(--gold); }
+
+/* ══ Жевшен (2026-12, final) ══════════════════════════════════════════
+   Read for comfort: the Arabic in Scheherazade New (made for fully
+   vowelled text, every mark clear) at the size the reader chose, with air
+   between the lines; the reading under it in the text face, quiet. */
+.cv-ar { font-family: 'Scheherazade New', 'Noto Naskh Arabic', serif; font-size: var(--cv-size, 2.1rem); line-height: 1.95; word-spacing: .06em; font-feature-settings: 'kern'; }
+
+/* The contents */
+.cvh { max-width: 46rem; margin: 0 auto; padding-top: 1.6rem; }
+.cvh-h { font-weight: 400; font-size: 1.28rem; line-height: 1.2; color: var(--text-primary); padding-bottom: .6rem; border-bottom: 1px solid var(--border-strong); }
+.cvh-sec { margin-top: 2.6rem; }
+.cvh-today { margin-top: 2.2rem; padding: 1.4rem 0 1.3rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; row-gap: 1.1rem; }
+.cvh-today-h { display: flex; flex-direction: column; }
+.cvh-k { font-size: .9rem; font-style: italic; color: var(--text-muted); }
+.cvh-today-h b { font-weight: 400; font-size: clamp(2.4rem, 9vw, 3.2rem); line-height: 1.05; color: var(--gold); }
+.cvh-today-h small { font-size: .85rem; color: var(--text-muted); }
+.cvh-today .bar-act { margin-left: 0; }
+.cvh-pace { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.1rem; }
+.cvh-pace > span { font-size: .85rem; font-style: italic; color: var(--text-muted); margin-right: .2rem; }
+.cvh-pace button { padding: .25rem 0; font-size: .92rem; color: var(--text-secondary); border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
+.cvh-pace button:hover { color: var(--gold); }
+.cvh-pace button[data-on] { color: var(--gold); border-bottom-color: var(--gold); }
+
+.cvh-map { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .4rem; }
+.cvh-map a { width: 100%; max-width: 2.6rem; aspect-ratio: 1; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-family: var(--font-display); font-size: .8rem; color: var(--text-muted); transition: border-color .15s, color .15s, background .15s; }
+.cvh-map a:hover { border-color: var(--gold); color: var(--gold); }
+.cvh-map a[data-today] { border-color: var(--gold); color: var(--gold); }
+.cvh-map a[data-on] { background: var(--gold); border-color: var(--gold); color: var(--page-plane); }
+.cvh-map a[data-mark] { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold-dim); }
+.cvh-map-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; margin-top: 1rem; font-size: .82rem; color: var(--text-muted); }
+.cvh-key { display: inline-flex; align-items: center; gap: .4rem; }
+.cvh-key i { width: .7rem; height: .7rem; border-radius: 50%; border: 1px solid var(--border-strong); }
+.cvh-key i[data-on] { background: var(--gold); border-color: var(--gold); }
+.cvh-key i[data-today] { border-color: var(--gold); }
+.cvh-key i[data-mark] { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold-dim); }
+.cvh-closing { margin-left: auto; display: inline-flex; align-items: center; gap: .3rem; font-family: var(--font-display); font-size: 1.02rem; color: var(--gold); }
+
+.cvh-search { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; padding: 0 .1rem .5rem; border-bottom: 1px solid var(--border-strong); color: var(--text-muted); }
+.cvh-search:focus-within { border-bottom-color: var(--gold); color: var(--gold); }
+.cvh-search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 1rem; color: var(--text-primary); }
+.cvh-search input::-webkit-search-cancel-button { display: none; }
+.cvh-count, .cvh-empty { margin-top: .8rem; font-size: .85rem; font-style: italic; color: var(--text-muted); }
+.cvh-found { list-style: none; margin: .4rem 0 0; padding: 0; }
+.cvh-found a { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; column-gap: .9rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+.cvh-found a:hover .cvh-found-n { color: var(--gold); }
+.cvh-found-n { font-size: 1.6rem; line-height: 1; text-align: right; color: var(--text-muted); }
+.cvh-found-l { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; }
+.cvh-found-l .cv-ar { --cv-size: 1.5rem; line-height: 1.6; color: var(--text-primary); }
+.cvh-found-l small { align-self: stretch; font-size: .88rem; font-style: italic; color: var(--gold-dim); }
+.cvh-marks { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: .9rem; }
+.cvh-marks a { display: inline-flex; align-items: center; gap: .4rem; font-size: .95rem; color: var(--text-secondary); }
+.cvh-marks a:hover, .cvh-marks svg { color: var(--gold); }
+
+/* A reading */
+.cvs-to { display: inline-flex; align-items: center; gap: .25rem; }
+.cvs-size { gap: .15rem; }
+.cvs-size button { width: 2.2rem; height: 2.2rem; }
+.cvs-aa { font-family: 'Scheherazade New', serif; line-height: 1; color: currentColor; }
+.cvs-aa.is-s { font-size: 1.05rem; }
+.cvs-aa.is-l { font-size: 1.6rem; }
+.cvs-hero { padding: 1.8rem 0 1.2rem; }
+.cvs-hero-n { font-weight: 400; font-size: clamp(2.6rem, 10vw, 3.6rem); line-height: 1; color: var(--gold); }
+.cvs-hero .cvr-show { margin-top: .2rem; }
+.cvs-sec { padding-top: 2.6rem; }
+.cvs .cvr-lines li { padding: 1.1rem .4rem 1.15rem; }
+.cvs .cvr-ar { color: var(--text-primary); }
+.cvs .cvr-tr { margin-top: .15rem; font-size: 1.02rem; }
+.cvs .cvr-meal { max-width: 34rem; margin-left: auto; margin-right: auto; }
+.cvr-lead .cvr-ar, .cvr-refrain .cvr-ar { color: var(--gold) !important; }
+.cvr-refrain { margin-top: .4rem; }
+.cvs-flow { margin-top: 1.1rem; line-height: 2.15; text-align: justify; text-align-last: center; color: var(--text-primary); }
+.cvs-sep { width: .32em; height: .32em; margin: 0 .45em; }
+@media (max-width: 639px) { .cvs-bar .chip { padding-left: .55rem; padding-right: .55rem; } }
+/* A long line found (the closing prayer) shows its start only. */
+.cvh-found-l .cv-ar, .cvh-found-l small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

@@ -26,7 +26,7 @@ export const STATIONS: Station[] = [
     { n: 4, at: 1200, name: () => t('Тырышчаак'), meaning: () => t('Амма парасына же бир хатмга жакын.'), emblem: 'hourglass', tier: 'silver' },
     { n: 5, at: 2500, name: () => t('Талыкпас'), meaning: () => t('Миң аят же бир нече хатм.'), emblem: 'lattice', tier: 'silver' },
     { n: 6, at: 4500, name: () => t('Илим ашыгы'), meaning: () => t('Жаттоо, хадис, дуба жана китеп.'), emblem: 'mushaf', tier: 'silver' },
-    { n: 7, at: 7500, name: () => t('Нурдун ээси'), meaning: () => t('Жылдар бою үзгүлтүксүз эмгектин нуру.'), emblem: 'ayah', tier: 'gold' },
+    { n: 7, at: 7500, name: () => t('Нурдун ээси'), meaning: () => t('Жылдар бою үзгүлтүксүз эмгек.'), emblem: 'ayah', tier: 'gold' },
     { n: 8, at: 12000, name: () => t('Устаттын жолунда'), meaning: () => t('Жаттаганын үйрөтүүгө даяр.'), emblem: 'khatm', tier: 'gold' }
 ];
 /** Light needed to reach level n (1-based). */

@@ -1,9 +1,11 @@
 // The menu of the everyday pages: three lines and the person's own face in
 // the top bar. It opens a quiet drawer: who is here, then every place in the
 // app as a plain row (its name and one line on what it is), then the rest.
+import { cevsenOf } from '../utils/cevsen';
+import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Moon, NotebookPen, Pencil, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
+import { Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Moon, NotebookPen, Pencil, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
@@ -106,6 +108,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
 
     // The places one goes to, each with a line saying plainly what it is
     // (and, where it helps, what is there now).
+    const cevsenRead = cevsenOf(loadZikr()).parts.length;
     const groups: Array<{ title: string; items: Array<Item & { badge?: number }> }> = [
         ...(tools?.groups ?? []).filter(g => g.items.length),
         ...(person ? [{
@@ -131,6 +134,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' },
                 { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
                 { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
+                { key: 'cevsen', icon: Shield, label: t('Жевшен'), sub: cevsenRead ? t('{0} / 100 бөлүм окулду', cevsenRead) : t('100 бөлүм, араб тилинде окулушу менен'), to: '#/zikr/cevsen' },
                 { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Күндүн планы, майрамдар'), to: '#/calendar' },
                 { key: 'orozo', icon: Moon, label: t('Орозо'), sub: t('Сухур, ифтар, каза жана сүннөт орозолор'), to: '#/orozo' },
                 { key: 'notes', icon: NotebookPen, label: t('Жазмалар'), sub: t('Ойлор, тизмелер, сабактар'), to: '#/notes' },
