@@ -5306,3 +5306,13 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .league-form-cell::before { transform: none; border-radius: 50%; inset: 12%; }
 /* The house's edit button stands in the flow above its rating, never on it. */
 @media (min-width: 640px) { .house-hero-edit { position: static; display: flex !important; justify-content: flex-end; margin-bottom: .4rem; } }
+
+/* ── The way in, and the four gates (2026-12): the same calm marks ── */
+.lg-doors > i { width: 1px; height: 1.6rem; transform: none; border: 0; background: var(--border-strong); }
+.lg-doors > button[data-on]::after { transform: none; width: 1.6rem; height: 1px; margin-left: -.8rem; }
+.lg-or > span::before, .lg-or > span::after { display: none; }
+.dg-gate::before { display: none; }
+.dg-med::before { transform: scale(.86); border-radius: 50%; }
+/* The language code is a word everywhere, never a gem. */
+.lang-gem { display: none !important; }
+.lang-btn .lang-code-now { font-family: var(--font-serif); font-size: .72rem; font-weight: 500; letter-spacing: .18em; margin-right: -.18em; text-box: trim-both cap alphabetic; }
