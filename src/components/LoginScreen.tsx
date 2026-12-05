@@ -169,7 +169,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         <Mark size={50} className="pop-in" style={{ color: 'var(--gold)' }} />
                         <div className="font-display text-[2.3rem] sm:text-[3.2rem] leading-none mt-2 sm:mt-3 gold-sheen">tdJamaat</div>
                         <Crown className="draw-in w-[min(10rem,50%)] h-auto mt-3 max-sm:hidden" style={{ color: 'var(--gold)' }} />
-                        <p className="lg-tag eyebrow">{t('Күн сайын жакыныраак')}</p>
+                        <p className="lg-tag eyebrow">{t('Намаз, Куран, зикир жана жамаат')}</p>
                     </div>
 
                     {/* One card, two doors: the personal one (anyone) and the jamaat's (its own logins). */}
@@ -182,13 +182,13 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         <div className="lg-doors" role="tablist" aria-label={t('Ким катары кирүү')}>
                             <button type="button" role="tab" aria-selected={mode === 'member'} data-on={mode === 'member' || undefined} onClick={() => switchMode('member')}>
                                 <span className="lg-crest"><Tunduk size={34} strokeWidth={2} /></span>
-                                <b className="font-display">{t('Жеке')}</b><small>{t('ар бир адам үчүн')}</small>
+                                <b className="font-display">{t('Жеке')}</b><small>{t('өзүңүз үчүн')}</small>
                                 <span className="lg-horn"><Horn size={30} strokeWidth={3.4} /></span>
                             </button>
                             <i aria-hidden="true" />
                             <button type="button" role="tab" aria-selected={mode === 'staff'} data-on={mode === 'staff' || undefined} onClick={() => switchMode('staff')}>
                                 <span className="lg-crest"><Mark size={34} /></span>
-                                <b className="font-display">{t('Жамаат')}</b><small>{t('жамааттын аккаунту')}</small>
+                                <b className="font-display">{t('Жамаат')}</b><small>{t('капитан, icl, админ')}</small>
                                 <span className="lg-horn"><Horn size={30} strokeWidth={3.4} /></span>
                             </button>
                         </div>
@@ -256,7 +256,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
 
                     {/* The everyday pages need no account. */}
                     <nav className="login-open-band mt-auto pt-5 text-center" aria-label={t('Баарына ачык')}>
-                        <div className="open-head"><i aria-hidden="true" /><span>{t('Кирбей эле ачылат')}</span><i aria-hidden="true" /></div>
+                        <div className="open-head"><i aria-hidden="true" /><span>{t('Аккаунтсуз да иштейт')}</span><i aria-hidden="true" /></div>
                         {/* Four doors, as at the end of My Day: each an engraved arch with
                             its medallion and a line that is true right now. */}
                         <div className="dg-row login-gates">
