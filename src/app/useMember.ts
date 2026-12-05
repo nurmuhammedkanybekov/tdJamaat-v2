@@ -2,6 +2,9 @@
 // a captain wrote their address) or a personal account (unlinked). Either
 // way the app's own data is saved with the account (cloudStore); while
 // linked, the counts also go to the captain.
+import { pushRounds } from '../services/tahajjudService';
+import { cleanTahajjud } from '../utils/tahajjud';
+import { loadZikr } from '../utils/zikr';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { GoogleUser, MemberLink } from '../services/memberService';
@@ -35,6 +38,7 @@ export const useMember = (): MemberState => {
     }, []);
 
     usePracticeSync(state.status === 'linked' ? state.link.memberId : null);
+    useTahajjudSync(state.status === 'linked' ? state.link.memberId : null);
     useCloudSync(state.status === 'linked' || state.status === 'unlinked');
     return state;
 };
@@ -61,6 +65,27 @@ export const useCloudSync = (on: boolean) => {
         document.addEventListener('visibilitychange', onShow);
         return () => { window.clearTimeout(timer.current); window.removeEventListener(LOCAL_EVENT, soon); document.removeEventListener('visibilitychange', onShow); };
     }, [on]);
+};
+
+/** A member's Tahajjud rounds to the jamaat's table (for the captains' board):
+ *  only when they changed, a little after the last change. */
+export const useTahajjudSync = (memberId: string | null) => {
+    useEffect(() => {
+        if (!memberId) return;
+        let timer = 0;
+        const KEY = 'tdjamaat-tahajjud-sent';
+        const send = () => {
+            const s = cleanTahajjud(loadZikr().tahajjud);
+            if (!s.rounds.length) return;
+            const sig = JSON.stringify([memberId, s.rounds.map(r => r.start), s.nights.slice(-70)]);
+            try { if (localStorage.getItem(KEY) === sig) return; } catch { /* send anyway */ }
+            pushRounds(memberId, s).then(() => { try { localStorage.setItem(KEY, sig); } catch { /* not critical */ } }).catch(() => undefined);
+        };
+        const soon = () => { window.clearTimeout(timer); timer = window.setTimeout(send, 5000); };
+        send();
+        window.addEventListener('tdjamaat-zikr', soon);
+        return () => { window.clearTimeout(timer); window.removeEventListener('tdjamaat-zikr', soon); };
+    }, [memberId]);
 };
 
 /** Send this person's app counts: now, a little after each change, and when the app is put away. */

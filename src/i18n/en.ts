@@ -2503,4 +2503,8 @@ export const EN: Record<string, string> = {
     "кырк түн": "forty nights",
     "толук күн": "full days",
     "Өзүңүз үчүн: жыйынтыгыңызды сиз гана көрөсүз.": "Just for you: only you see your results.",
+    "Кошулду": "Joined",
+    "Орточо түн": "Average nights",
+    "Кырк түн толду": "Forty reached",
+    "кошулган жок": "not joined",
 };
