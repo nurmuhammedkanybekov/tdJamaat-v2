@@ -195,6 +195,19 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
     }, [month, off]);
     const thisMonth = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth();
     const go = (n: number) => setMonth(m => new Date(m.getFullYear(), m.getMonth() + n, 1, 12));
+    // On a keyboard, as in a desktop calendar: ← → turn the month, T comes back to today
+    // (never while typing in a field).
+    useEffect(() => {
+        const key = (e: KeyboardEvent) => {
+            const el = e.target as HTMLElement | null;
+            if (e.metaKey || e.ctrlKey || e.altKey || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); setMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1, 12)); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); setMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1, 12)); }
+            else if (e.key === 't' || e.key === 'T' || e.key === 'е' || e.key === 'Е') { setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12)); onPick(today); }
+        };
+        window.addEventListener('keydown', key);
+        return () => window.removeEventListener('keydown', key);
+    }, [setMonth, today, onPick]);
     // a swipe sideways turns the month (on a phone)
     const touch = useRef<number | null>(null);
 
