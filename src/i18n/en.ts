@@ -2234,7 +2234,6 @@ export const EN: Record<string, string> = {
     "{0} / {1} аткарылды": "{0} of {1} done",
     "Нафил орозо кармадым": "I kept a voluntary fast",
     "баары аткарылды": "all done",
-    "Ар бир адамдын жыйынтыгы өзүнө жана капитанына гана көрүнөт.": "Each person's results are seen only by them and their captain.",
     "{0}-беттен баштап": "from page {0}",
     "Бет менен": "By pages",
     "Бүтүрө турган күн": "Finish on",
@@ -2420,4 +2419,5 @@ export const EN: Record<string, string> = {
     "Дагы окуу": "Read more",
     "{0} бөлүм": "{0} parts",
     "Булагы:": "Source:",
+    "Үйдө {0} адам. Ар бир адамдын жыйынтыгы өзүнө жана капитанына гана көрүнөт.": "{0} people in the house. Each person's results are seen only by them and their captain.",
 };
