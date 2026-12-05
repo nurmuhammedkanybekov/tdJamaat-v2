@@ -2472,8 +2472,6 @@ export const EN: Record<string, string> = {
     "Дагы {0} түн керек · {1} түн калды": "{0} more nights needed · {1} nights left",
     "Кошулуу": "Join",
     "Кырк түн толду. Машаллах! Аллах кабыл кылсын.": "Forty nights complete. Mashallah! May Allah accept them.",
-    "Мурунку айлампа: {0} / {1} түн": "Last round: {0} / {1} nights",
-    "Мурунку айлампа: {0} түн. Машаллах!": "Last round: {0} nights. Mashallah!",
     "Ражаб, Шаабан жана Рамазан айларынын чакырыгы жамааттын мүчөлөрү үчүн.": "The challenge of Rajab, Sha'ban and Ramadan is for the jamaat's members.",
     "Тахажжуд · {0} түн": "Tahajjud · {0} nights",
     "Тахажжуд окудум": "I prayed tahajjud",
@@ -2486,4 +2484,6 @@ export const EN: Record<string, string> = {
     "Катары менен {0} толук күн": "{0} full days in a row",
     "Бүгүнкү тапшырма толук. Машаллах!": "Today's task is complete. Mashallah!",
     "{0} толук күн": "{0} full days",
+    "Хатмдар": "Khatms",
+    "Мурунку айлампалар": "Past rounds",
 };
