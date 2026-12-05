@@ -6,7 +6,7 @@
 import { baikeName } from '../utils/personName';
 import { isAdminRole } from '../services/authService';
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, MessageCircle, MessagesSquare, Pencil, Plus, Search, Shield, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChartNoAxesColumn, ChevronRight, Loader2, LogOut, Mail, MessageCircle, MessagesSquare, Pencil, Plus, Search, Shield, Trash2, Users, X } from 'lucide-react';
 import { latinName } from '../utils/personName';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
@@ -91,12 +91,20 @@ export const ChatsPage: React.FC<{ arg?: string | null; sub?: string | null; the
     if (arg === 'dm' && sub && access.all) return <DmChat key={sub} peer={sub} theme={theme} onToggleTheme={onToggleTheme} />;
     if (room) return <RoomChat key={room.id} room={room} theme={theme} onToggleTheme={onToggleTheme} />;
     return (
-        <AppFrame page="chat" title={t('Чаттар')} kicker={t('Чат')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="chat" title={t('Чаттар')} theme={theme} onToggleTheme={onToggleTheme}>
             {!access.all ? (
-                <div className="max-w-[36rem] mx-auto text-center pt-8">
-                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Чаттар жамааттын мүчөлөрү үчүн. Мүчө болсоңуз, аккаунтуңуз менен кириңиз.')}</p>
-                    <button className="btn btn-primary mt-6" onClick={() => { signInWithGoogle('#/chat').catch(() => undefined); }}>{t('Google менен кирүү')}</button>
-                </div>
+                <section className="chat-gate">
+                    <span className="chat-gate-mark" aria-hidden="true"><Mark size={44} /></span>
+                    <h2 className="font-display">{t('Жамааттын сүйлөшүүсү')}</h2>
+                    <p>{t('Чаттар жамааттын мүчөлөрү үчүн. Мүчө болсоңуз, аккаунтуңуз менен кириңиз.')}</p>
+                    <ul className="chat-gate-list">
+                        <li><MessageCircle className="w-4 h-4" strokeWidth={1.5} />{t('Үйүңүздүн чаты')}</li>
+                        <li><Users className="w-4 h-4" strokeWidth={1.5} />{t('Жамааттын жана топтордун чаттары')}</li>
+                        <li><Mail className="w-4 h-4" strokeWidth={1.5} />{t('Жеке каттар')}</li>
+                    </ul>
+                    <button className="btn btn-primary" onClick={() => { signInWithGoogle('#/chat').catch(() => undefined); }}>{t('Google менен кирүү')}</button>
+                    <a href="#/overview" className="chat-gate-alt">{t('Email менен кирүү')}</a>
+                </section>
             ) : rooms ? <ChatList rooms={rooms} onChanged={reload} /> : <Waiting />}
         </AppFrame>
     );

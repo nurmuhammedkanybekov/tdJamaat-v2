@@ -5332,3 +5332,14 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .ink-zoom .ink-zoom-n { width: auto; min-width: 3.2rem; padding: 0 .3rem; font-size: .8rem; }
 .ink-zoom button:disabled { opacity: .35; }
 .ink-color::after { transform: none; border-radius: 50%; }
+
+/* The chats, before signing in: one centred leaf, not a line at the top. */
+.chat-gate { max-width: 26rem; min-height: calc(100dvh - 22rem); margin: 0 auto; padding: 2.4rem 0 3rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.chat-gate-mark { color: var(--gold); }
+.chat-gate h2 { margin-top: .9rem; font-weight: 400; font-size: 1.8rem; line-height: 1.15; color: var(--text-primary); }
+.chat-gate > p { margin-top: .6rem; color: var(--text-secondary); line-height: 1.55; }
+.chat-gate-list { list-style: none; margin: 1.4rem 0 1.6rem; padding: .3rem 0; width: 100%; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.chat-gate-list li { display: flex; align-items: center; justify-content: center; gap: .55rem; padding: .55rem 0; color: var(--text-secondary); }
+.chat-gate-list svg { color: var(--gold); }
+.chat-gate-alt { margin-top: .9rem; font-size: .9rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-strong); }
+.chat-gate-alt:hover { color: var(--gold); border-bottom-color: var(--gold); }
