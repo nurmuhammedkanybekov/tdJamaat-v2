@@ -31,6 +31,8 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
     // The block the caret is in (or was last): the bar above acts on it.
     const [cur, setCur] = useState<string | null>(null);
     const [typing, setTyping] = useState(false);
+    // The whole note selected (a second Cmd/Ctrl+A), as in Notion: Cmd/Ctrl+C copies it all.
+    const [allSel, setAllSel] = useState(false);
     const last = useRef(body);
 
     // Another device (or the list) changed the note: take its text.
@@ -153,6 +155,20 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
             if (e.key === 'Escape') { e.preventDefault(); setSlash(null); return; }
         }
         const start = el.selectionStart, end = el.selectionEnd;
+        const mod = e.metaKey || e.ctrlKey;
+        if (mod && (e.key === 'a' || e.key === 'A')) {
+            // First press: this line (the browser's own). Again, with the line already whole: the note.
+            if (allSel || (start === 0 && end === el.value.length && blocks.length > 1)) { e.preventDefault(); setAllSel(true); return; }
+        } else if (allSel) {
+            if (mod && (e.key === 'c' || e.key === 'C' || e.key === 'x' || e.key === 'X')) {
+                e.preventDefault();
+                navigator.clipboard?.writeText(serializeBlocks(blocks)).catch(() => undefined);
+                if (e.key === 'x' || e.key === 'X') { const fresh: Block = { id: blockId(), kind: 'text', text: '' }; commit([fresh], { id: fresh.id, at: 0 }); }
+                setAllSel(false);
+                return;
+            }
+            if (e.key !== 'Shift' && e.key !== 'Meta' && e.key !== 'Control') setAllSel(false);
+        }
         if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             // An empty list line ends the list.
@@ -201,7 +217,7 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
 
     let n = 0;
     return (
-        <div className="blk">
+        <div className="blk" data-all={allSel || undefined} onMouseDown={() => { if (allSel) setAllSel(false); }}>
             <div className="blk-bar" role="toolbar" aria-label={t('Блоктун түрү')} data-typing={typing || undefined} onMouseDown={e => e.preventDefault()}>
                 {KINDS.map(k => (
                     <button key={k.kind} type="button" title={k.hint ? `${k.label()}  ${k.hint}` : k.label()} aria-label={k.label()}

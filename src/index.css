@@ -5645,3 +5645,4 @@ button.th-line { padding: .25rem .2rem; }
 .th-history b { font-weight: 400; font-size: 1.1rem; color: var(--text-secondary); }
 .th-history b small { font-size: .72rem; color: var(--text-muted); }
 .th-history li[data-won] b { color: var(--gold); }
+.blk[data-all] .blk-in, .blk[data-all] .blk-row { background: color-mix(in oklab, var(--gold) 16%, transparent); }
