@@ -10,7 +10,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Bookmark, Check, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { t } from '../i18n';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, CLOSING, PACES, portionOf, readToday, searchKey } from '../utils/cevsen';
+import { CEVSEN_PARTS, CLOSING, PACES, nextPart, portionOf, readToday, searchKey } from '../utils/cevsen';
 import type { CevsenView } from './cevsenView';
 import { CEVSEN_SIZES as SIZES, useCevsenView } from './cevsenView';
 import { go } from './route';
@@ -46,6 +46,8 @@ export const CevsenHome: React.FC<{ store: CevsenStore }> = ({ store: c }) => {
     const { all } = useCevsenText();
     const [q, setQ] = useState('');
     const p = portionOf(c, v.days);
+    const done = p.read >= p.to - p.from + 1;
+    const next = nextPart(c);
     const inPortion = (n: number) => n >= p.from && n <= p.to;
 
     // The names: every line whose reading holds what was typed.
@@ -72,11 +74,13 @@ export const CevsenHome: React.FC<{ store: CevsenStore }> = ({ store: c }) => {
             {/* Today's portion, at the chosen pace */}
             <section className="cvh-today">
                 <div className="cvh-today-h">
-                    <span className="cvh-k">{t('Бүгүнкү үлүш')}</span>
+                    <span className="cvh-k">{done ? t('Бүгүнкү үлүш окулду') : t('Бүгүнкү үлүш')}</span>
                     <b className="font-display tabular">{p.from === p.to ? p.from : `${p.from}–${p.to}`}</b>
-                    <small>{t('{0} бөлүм', p.to - p.from + 1)}</small>
+                    <small className="tabular">{t('{0} / {1} окулду', p.read, p.to - p.from + 1)}</small>
                 </div>
-                <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${p.from}-${p.to}`)}>{c.parts.length ? t('Улантуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                {done
+                    ? <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}>{t('Дагы окуу')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                    : <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${p.from}-${p.to}`)}>{p.read || c.parts.length ? t('Улантуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></button>}
                 <div className="cvh-pace" role="radiogroup" aria-label={t('Бир хатм')}>
                     <span>{t('Бир хатм')}</span>
                     {PACES.map(d => (

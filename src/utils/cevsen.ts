@@ -15,6 +15,9 @@ export interface CevsenStore {
     khatms: string[];
     /** Sections bookmarked to come back to. */
     marks: number[];
+    /** The sections of this round read on one day (the last day anything was
+     *  read): today's portion is counted from where the day began. */
+    day?: { k: string; parts: number[] };
 }
 
 export const CLOSING = CEVSEN_PARTS + 1;
@@ -31,7 +34,9 @@ const clean = (v: unknown): CevsenStore => {
     if (o.log && typeof o.log === 'object') for (const [k, n] of Object.entries(o.log as Record<string, unknown>)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof n === 'number' && n > 0) log[k] = Math.round(n);
     const khatms = Array.isArray(o.khatms) ? o.khatms.filter((k): k is string => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k)) : [];
     const marks = Array.isArray(o.marks) ? [...new Set(o.marks.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= CLOSING))].sort((a, b) => a - b) : [];
-    return { parts, log, khatms, marks };
+    const d = (o.day && typeof o.day === 'object' ? o.day : null) as { k?: unknown; parts?: unknown } | null;
+    const day = d && typeof d.k === 'string' && Array.isArray(d.parts) ? { k: d.k, parts: d.parts.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= CEVSEN_PARTS) } : undefined;
+    return day ? { parts, log, khatms, marks, day } : { parts, log, khatms, marks };
 };
 
 export const cevsenOf = (s: Pick<ZikrStore, 'cevsen'>): CevsenStore => clean(s.cevsen);
@@ -47,16 +52,18 @@ export const nextPart = (c: CevsenStore): number => {
 export const toggleCevsen = (c: CevsenStore, part: number, now = new Date()): CevsenStore => {
     if (!Number.isInteger(part) || part < 1 || part > CEVSEN_PARTS) return c;
     const k = dayKey(now);
+    const todays = c.day?.k === k ? c.day.parts : [];
     if (c.parts.includes(part)) {
         const today = c.log[k] ?? 0;
         const log = { ...c.log };
         if (today > 1) log[k] = today - 1; else delete log[k];
-        return { ...c, parts: c.parts.filter(p => p !== part), log };
+        return { ...c, parts: c.parts.filter(p => p !== part), log, day: { k, parts: todays.filter(p => p !== part) } };
     }
     const parts = [...c.parts, part].sort((a, b) => a - b);
     const log = { ...c.log, [k]: (c.log[k] ?? 0) + 1 };
-    if (parts.length >= CEVSEN_PARTS) return { ...c, parts: [], log, khatms: [...c.khatms, k] };
-    return { ...c, parts, log };
+    // The round closes: a new one begins, and today's portion with it.
+    if (parts.length >= CEVSEN_PARTS) return { ...c, parts: [], log, khatms: [...c.khatms, k], day: { k, parts: [] } };
+    return { ...c, parts, log, day: { k, parts: [...todays, part] } };
 };
 
 /** Mark every section from `from` to `to` still unread (in order). */
@@ -66,10 +73,18 @@ export const readRange = (c: CevsenStore, from: number, to: number, now = new Da
     return acc;
 };
 
-/** Today's portion: from the first unread section, as many as the pace gives. */
-export const portionOf = (c: CevsenStore, days: number): { from: number; to: number } => {
-    const from = nextPart(c);
-    return { from, to: Math.min(CEVSEN_PARTS, from + perDay(days) - 1) };
+/** Today's portion: as many sections as the pace gives, from the first one
+ *  that was still unread when the day began, so reading today fills the
+ *  portion instead of moving it on. `read` is how many of it are read. */
+export const portionOf = (c: CevsenStore, days: number, now = new Date()): { from: number; to: number; read: number } => {
+    const todays = c.day?.k === dayKey(now) ? c.day.parts : [];
+    const before = c.parts.filter(p => !todays.includes(p));
+    let from = 1;
+    while (from < CEVSEN_PARTS && before.includes(from)) from++;
+    const to = Math.min(CEVSEN_PARTS, from + perDay(days) - 1);
+    let read = 0;
+    for (let n = from; n <= to; n++) if (c.parts.includes(n)) read++;
+    return { from, to, read };
 };
 
 /** A name or word as it is searched: Turkish letters without their marks,
@@ -98,7 +113,8 @@ export const mergeCevsen = (a: unknown, b: unknown): CevsenStore => {
     const khatms = x.khatms.length >= y.khatms.length ? x.khatms : y.khatms;
     const parts = x.khatms.length !== y.khatms.length ? (x.khatms.length > y.khatms.length ? x.parts : y.parts) : (x.parts.length >= y.parts.length ? x.parts : y.parts);
     // Bookmarks are this device's (the first argument) when it has any, as with favourites.
-    return { parts, log, khatms, marks: x.marks.length || !y.marks.length ? x.marks : y.marks };
+    const day = x.day && (!y.day || x.day.k >= y.day.k) ? x.day : y.day;
+    return { parts, log, khatms, marks: x.marks.length || !y.marks.length ? x.marks : y.marks, ...(day ? { day } : {}) };
 };
 
 /** `#/zikr/cevsen/<sub>`: nothing → the contents; `14-23` → those sections;

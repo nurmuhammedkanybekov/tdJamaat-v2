@@ -47,8 +47,24 @@ describe('Jawshan', () => {
         expect(perDay(3)).toBe(34);
         expect(perDay(1)).toBe(100);
         const c = toggleCevsen(toggleCevsen(emptyCevsen(), 1, day(5)), 2, day(5));
-        expect(portionOf(c, 10)).toEqual({ from: 3, to: 12 });
-        expect(portionOf(c, 1)).toEqual({ from: 3, to: 100 });
+        // Read yesterday: today's portion starts after them.
+        expect(portionOf(c, 10, day(6))).toEqual({ from: 3, to: 12, read: 0 });
+        expect(portionOf(c, 1, day(6))).toEqual({ from: 3, to: 100, read: 0 });
+    });
+    it('reading today fills today\'s portion; it does not move on', () => {
+        let c = readRange(emptyCevsen(), 1, 5, day(4));      // yesterday: 1–5
+        expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 0 });
+        c = toggleCevsen(c, 6, day(5));
+        expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 1 });
+        c = readRange(c, 6, 10, day(5));
+        expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 5 });
+        c = toggleCevsen(c, 11, day(5));                     // read ahead
+        expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 5 });
+        // The next day the portion begins where today ended.
+        expect(portionOf(c, 20, day(6))).toEqual({ from: 12, to: 16, read: 0 });
+        // Taking a section back today puts it back in the portion.
+        c = toggleCevsen(c, 7, day(5));
+        expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 4 });
     });
     it('a run read at once marks only what was unread', () => {
         let c = toggleCevsen(emptyCevsen(), 12, day(5));
