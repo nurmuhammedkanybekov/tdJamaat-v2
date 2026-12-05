@@ -63,6 +63,9 @@ export const loadTranslit = async (n: number): Promise<string[]> => {
 export const basmalaOf = (fatiha: Ayah[]) => fatiha[0][0].replace(/[\s\u00a0]*[\u0660-\u0669]+\s*$/, '');
 
 /** An ayah's Arabic without its end-of-verse number (for copying). */
+/** A meaning without its footnote marks ("…жараттым.[1]" → "…жараттым."), for
+ *  places that show the meaning alone, without the footnote under it. */
+export const plainMeaning = (text: string) => text.replace(/\s*\[\d+\]/g, '').replace(/\s{2,}/g, ' ').trim();
 export const withoutNumber = (text: string) => text.replace(/[\s\u00a0]*[\u0660-\u0669]+\s*$/, '');
 
 /** Ayahs that stand well on their own: on remembrance, mercy, patience,
