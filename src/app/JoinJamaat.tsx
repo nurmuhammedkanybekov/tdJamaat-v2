@@ -2,6 +2,7 @@
 // jamaat: the way in, as three steps on a gold thread. It says nothing about
 // how the jamaat is run (houses, captains), only that the part is for members.
 import React, { useContext, useState } from 'react';
+import { shareText } from '../utils/shareText';
 import { Check, Copy, RefreshCw, Share2 } from 'lucide-react';
 import { t } from '../i18n';
 import { go } from './route';
@@ -21,7 +22,10 @@ export const JoinJamaat: React.FC<{ what: 'house' | 'jamaat' }> = () => {
     const copy = async () => {
         try { await navigator.clipboard.writeText(email); setCopied(true); window.setTimeout(() => setCopied(false), 2200); } catch { /* the address is on screen to copy by hand */ }
     };
-    const share = () => { navigator.share?.({ text: t('Ассалому алейкум! Менин tdJamaat дарегим: {0}. Жамаатка кошуп коюңузчу.', email) }).catch(() => undefined); };
+    const share = async () => {
+        const r = await shareText(t('Ассалому алейкум! Менин tdJamaat дарегим: {0}. Жамаатка кошуп коюңузчу.', email));
+        if (r === 'copied') { setCopied(true); window.setTimeout(() => setCopied(false), 2200); }
+    };
     const check = async () => {
         setChecking('busy');
         const link = await linkMember().catch(() => null);
@@ -60,7 +64,7 @@ export const JoinJamaat: React.FC<{ what: 'house' | 'jamaat' }> = () => {
                     <div className="jj-addr">
                         <span className="tabular">{email}</span>
                         <button type="button" onClick={copy} aria-label={t('Көчүрүү')} title={t('Көчүрүү')}>{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}</button>
-                        {typeof navigator !== 'undefined' && 'share' in navigator && <button type="button" onClick={share} aria-label={t('Бөлүшүү')} title={t('Бөлүшүү')}><Share2 className="w-4 h-4" /></button>}
+                        <button type="button" onClick={share} aria-label={t('Бөлүшүү')} title={t('Бөлүшүү')}><Share2 className="w-4 h-4" /></button>
                     </div>
                     {copied && <p className="jj-small" role="status">{t('Көчүрүлдү')}</p>}
                     <button type="button" className="jj-check" onClick={check} disabled={checking === 'busy'}>

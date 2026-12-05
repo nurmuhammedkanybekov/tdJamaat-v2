@@ -362,7 +362,6 @@ export const EN: Record<string, string> = {
     "{0}-аптанын жыйынтыгы": "Week {0} results",
     "{0}: {1}-апта": "{0}: week {1}",
     "{0}: сезон": "{0}: season",
-    "Бөлүшүү ачылган жок. Сүрөттү жүктөп алып, өзүңүз жибериңиз.": "Couldn't open sharing. Download the image and send it yourself.",
     "Бөлүшүү": "Share",
     "Сүрөттү жүктөп алуу": "Download image",
     "WhatsApp же Telegram үчүн даяр сүрөт": "An image ready for WhatsApp or Telegram",
@@ -2422,4 +2421,7 @@ export const EN: Record<string, string> = {
     "Үйдө {0} адам. Ар бир адамдын жыйынтыгы өзүнө жана капитанына гана көрүнөт.": "{0} people in the house. Each person's results are seen only by them and their captain.",
     "Масштаб": "Zoom",
     "Баштапкы өлчөм": "Original size",
+    "Сүрөт даярдалган жок. Кайра ачып көрүңүз.": "The picture could not be made. Try opening it again.",
+    "Бөлүшүү ачылган жок, сүрөт жүктөлдү. Аны өзүңүз жибериңиз.": "Sharing didn't open, so the picture was downloaded. Send it yourself.",
+    "Сүрөттү басып кармасаңыз, сактап алса болот.": "Press and hold the picture to save it.",
 };

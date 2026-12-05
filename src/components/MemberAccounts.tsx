@@ -2,6 +2,7 @@
 // person then signs in with Google and sees their own results, and the app's
 // counts reach the captain's form. The admin can do it for every house.
 import React, { useEffect, useMemo, useState } from 'react';
+import { shareText } from '../utils/shareText';
 import { Check, Loader2, Send } from 'lucide-react';
 import type { DataFile } from '../types';
 import type { MemberAccount } from '../services/memberService';
@@ -25,8 +26,7 @@ const Row: React.FC<{ name: string; account?: MemberAccount; onSave: (email: str
     // An invitation the captain can send as it is: where to go and with which address.
     const invite = () => {
         const text = t('Ассалому алейкум, {0}! tdJamaat: {1} — «Жеке» эшигинен ушул дарек менен кириңиз (Google же email): {2}', name, window.location.origin, account?.email ?? email.trim());
-        if (navigator.share) navigator.share({ text }).catch(() => undefined);
-        else navigator.clipboard?.writeText(text).then(() => setMessage(t('Чакыруу көчүрүлдү'))).catch(() => undefined);
+        shareText(text).then(r => { if (r === 'copied') setMessage(t('Чакыруу көчүрүлдү')); }).catch(() => undefined);
     };
     return (
         <li className="account-row" data-status={status}>
