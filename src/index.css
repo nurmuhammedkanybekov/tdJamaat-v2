@@ -5686,3 +5686,9 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .cv-grid button[data-on] { background: var(--gold); border-color: var(--gold); color: var(--page-plane); }
 .cv-grid button[data-next] { border-color: var(--gold); color: var(--gold); }
 .cv-note { margin-top: .9rem; font-size: .85rem; font-style: italic; color: var(--text-muted); }
+
+/* ── The Quran in Latin letters (2026-12): under the Arabic, in the text
+   face, italic and quiet, aligned with the meaning below it. ── */
+.q-translit { margin: .7rem 0 0 2.6rem; font-style: italic; font-size: 1.02rem; line-height: 1.6; color: var(--gold-dim); }
+.q-tl-ic { width: 2.6rem; font-family: var(--font-display); font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--gold); }
+.q-tl-note { margin-top: .6rem; font-size: .8rem; font-style: italic; color: var(--text-muted); }

@@ -47,6 +47,18 @@ export const loadTranslation = async (n: number, lang = translationLang()): Prom
     return rows;
 };
 
+/** Each verse in Latin letters (quran.com's word-by-word transliteration;
+ *  public/quran/tr, built by scripts/build-translit.mjs). */
+const tlCache = new Map<number, string[]>();
+export const cachedTranslit = (n: number) => tlCache.get(n) ?? null;
+export const loadTranslit = async (n: number): Promise<string[]> => {
+    const hit = tlCache.get(n);
+    if (hit) return hit;
+    const rows = await json<string[]>(`/quran/tr/${n}.json`);
+    tlCache.set(n, rows);
+    return rows;
+};
+
 /** The basmala as it stands at the head of a surah: al-Fatihah 1:1 without its verse-number sign. */
 export const basmalaOf = (fatiha: Ayah[]) => fatiha[0][0].replace(/[\s\u00a0]*[\u0660-\u0669]+\s*$/, '');
 

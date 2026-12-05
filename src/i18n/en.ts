@@ -2391,4 +2391,6 @@ export const EN: Record<string, string> = {
     "Өз китебиңизден окуйсуз, бул жерде бөлүмдөрдү белгилейсиз. 100 бөлүм бир хатм.": "Read from your own book and mark the sections here. 100 sections make one khatm.",
     "Зикир бетинен {0} хатм кошулду.": "{0} khatm came from the Zikr page.",
     "Зикир бетинде окуган бөлүмдөрүңүз кошулат.": "Sections you mark on the Zikr page are added.",
+    "Транскрипция": "Transcription",
+    "Латын тамгалары менен, «Мааниси» көрүнүшүндө. Туура окуу үчүн мугалимден үйрөнүңүз.": "In Latin letters, in the Meaning view. Learn correct reading from a teacher.",
 };
