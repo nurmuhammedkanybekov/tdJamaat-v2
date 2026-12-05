@@ -264,7 +264,6 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
     // No plan yet: an invitation, with the jamaat's own numbers one tap away.
     if (!rows.length && !editing) return (
         <section className="zp zp-empty">
-            <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Зикир планым')}</div>
             <h2 className="font-display">{t('Апталык план')}</h2>
             <p>{t('Ар бир зикирге апталык сан коюңуз: бүгүн канча калганын көрөсүз.')}</p>
             <div className="zp-acts">
