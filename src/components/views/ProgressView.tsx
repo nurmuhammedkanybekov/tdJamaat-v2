@@ -44,7 +44,7 @@ const EndLabels: React.FC<{ items: EndLabel[] }> = ({ items }) => {
         <g aria-hidden="true">
             {placed.map(p => (
                 <text key={p.id} x={area.x + area.width + 12} y={p.y} dy="0.35em" fill={p.color} fontSize={10.5} letterSpacing="0.14em"
-                    style={{ fontFamily: 'Spectral, Georgia, serif', textTransform: 'uppercase', opacity: p.dim ? 0.18 : p.stale ? 0.6 : 1, transition: 'opacity 250ms ease' }}>
+                    style={{ fontFamily: '"Source Serif 4 Variable", Georgia, serif', textTransform: 'uppercase', opacity: p.dim ? 0.18 : p.stale ? 0.6 : 1, transition: 'opacity 250ms ease' }}>
                     {p.name}
                 </text>
             ))}
