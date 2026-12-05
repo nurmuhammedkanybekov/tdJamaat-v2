@@ -5551,3 +5551,70 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
    writing app; the type bar sits under the page's sticky tabs, not over them. */
 .blk-tail { min-height: 38vh !important; }
 @media (min-width: 768px) { .blk-bar { top: 52px; } }
+
+/* ── Challenges page (#/challenges) ───────────────────────────────────────
+   The Tahajjud forty: the count leads in gold, the meter with today's tick,
+   one line in words, the night's mark, then the sixty nights as round marks. */
+.chl { max-width: 44rem; margin: 0 auto; padding-top: 1.6rem; }
+.th { position: relative; padding: 1.3rem 0 1.4rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); }
+.th-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.th-k { font-size: .6rem; letter-spacing: .26em; color: var(--gold); }
+.th-dates { font-size: .78rem; color: var(--text-muted); }
+.th-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.th-fig { display: flex; align-items: baseline; gap: .45rem; }
+.th-fig b { font-weight: 400; font-size: clamp(3.4rem, 15vw, 4.6rem); line-height: .95; color: var(--gold); }
+.th-fig small { font-size: .95rem; color: var(--text-muted); }
+.th-facts { display: flex; gap: 1.4rem; margin: 0; }
+.th-facts > div { display: flex; flex-direction: column; align-items: flex-end; }
+.th-facts dd { margin: 0; font-size: 1.7rem; line-height: 1; color: var(--text-primary); }
+.th-facts dd small { font-size: .8rem; color: var(--text-muted); }
+.th-facts dt { margin-top: .3rem; font-size: .74rem; font-style: italic; color: var(--text-muted); }
+.th-meter { position: relative; height: 1px; margin: 1.1rem 0 .8rem; background: var(--border-strong); }
+.th-meter > i { position: absolute; left: 0; top: -.5px; height: 2px; background: var(--gold); transition: width .5s ease; }
+.th-meter > u { position: absolute; top: -4px; width: 1px; height: 9px; background: var(--text-secondary); text-decoration: none; }
+.th-say { font-size: .9rem; color: var(--text-secondary); }
+.th-say .is-ok { color: var(--gold); font-family: var(--font-display); font-size: 1.15rem; }
+.th-say .is-behind { color: var(--text-muted); font-style: italic; }
+.th-tonight { display: flex; align-items: center; gap: .8rem; width: 100%; margin-top: 1.1rem; padding: .85rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: left; color: var(--text-primary); }
+.th-tonight > i { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 1px solid var(--gold); color: var(--page-plane); transition: background-color .25s; }
+.th-tonight[data-done] > i { background: var(--gold); }
+.th-tonight > span { flex: 1 1 auto; font-family: var(--font-display); font-size: 1.2rem; }
+.th-tonight > small { font-size: .76rem; font-style: italic; color: var(--text-muted); }
+.th-grid { list-style: none; margin: 1.3rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .55rem .3rem; justify-items: center; }
+.th-grid button { display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 1px solid transparent; color: var(--page-plane); transition: background-color .2s, border-color .2s, transform .15s; }
+.th-grid button::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: var(--border-strong); }
+.th-grid button[data-past]::before, .th-grid button[data-today]::before, .th-grid button[data-done]::before { content: none; }
+.th-grid button[data-past] { border-color: var(--border-strong); }
+.th-grid button[data-today] { border-color: var(--gold); }
+.th-grid button[data-done] { background: var(--gold); border-color: var(--gold); }
+.th-grid button:not(:disabled):active { transform: scale(.9); }
+.th-leave { display: block; margin: 1.2rem 0 0 auto; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
+.th-leave:hover { color: var(--danger); }
+.th-soon { display: flex; flex-direction: column; align-items: center; padding: 1.4rem 0 .4rem; text-align: center; }
+.th-soon .th-fig { flex-direction: column; align-items: center; gap: .3rem; }
+.th-when { margin-top: .4rem; font-size: .86rem; font-style: italic; color: var(--text-secondary); }
+/* not joined: the invitation, the number leading in a slow medallion */
+.th-invite { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2.2rem 0 2rem; overflow: hidden; isolation: isolate; }
+.th-orn { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: -1; color: var(--gold); opacity: .1; pointer-events: none; }
+.th-moon { width: 1.4rem; height: 1.4rem; color: var(--gold); }
+.th-invite .th-fig { flex-direction: column; align-items: center; gap: .1rem; margin-top: .6rem; }
+.th-invite .th-fig b { font-size: 5.2rem; }
+.th-lead { margin-top: .2rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--text-primary); }
+.th-last { margin-top: .5rem; font-size: .8rem; color: var(--text-muted); }
+.th-join { margin-top: 1.3rem; min-width: 11rem; justify-content: center; }
+/* the month's challenge below */
+.chl-month { margin-top: 2.6rem; }
+.chl-month .mct { margin-top: .9rem; }
+.chl-more { display: inline-flex; align-items: center; gap: .3rem; margin-top: .7rem; font-size: .8rem; color: var(--gold); }
+.chl-note { margin-top: .8rem; font-size: .9rem; font-style: italic; color: var(--text-muted); }
+/* My Day: the round's line under the Tahajjud time */
+.th-line { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; margin: .2rem auto 0; font-size: .82rem; color: var(--text-muted); }
+button.th-line { padding: .25rem .2rem; }
+.th-line small { font-style: italic; }
+.th-line-tick { display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 1px solid var(--gold); color: var(--page-plane); }
+.th-line-tick[data-done] { background: var(--gold); }
+.th-line-go { display: inline-flex; align-items: baseline; gap: .5rem; padding: .25rem 0; color: var(--text-secondary); }
+.th-line-go b { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; color: var(--gold); }
+.th-line-go b small { font-size: .75rem; color: var(--text-muted); }
+.th-line svg { align-self: center; color: var(--gold-dim); }
+.th-line { display: flex; width: fit-content; }
