@@ -65,9 +65,9 @@ export const LevelSeal: React.FC<{ level: Level; size?: number; on?: boolean; pc
                 <circle cx="50" cy="50" r={R} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"
                     strokeDasharray={`${(Math.min(100, pct) / 100) * C} ${C}`} transform="rotate(-90 50 50)" className="lvl-seal-arc" />
             )}
-            {should !== undefined && should > 0 && (() => { const [x, y] = at(should); return <rect x={x - 2.2} y={y - 2.2} width="4.4" height="4.4" transform={`rotate(45 ${x} ${y})`} fill="var(--page-plane)" stroke="currentColor" strokeWidth=".8" />; })()}
+            {should !== undefined && should > 0 && (() => { const [x, y] = at(should); return <circle cx={x} cy={y} r="2.4" fill="var(--page-plane)" stroke="currentColor" strokeWidth=".8" />; })()}
             <circle cx="50" cy="50" r="33" fill="none" stroke="currentColor" strokeWidth=".4" opacity=".5" />
-            <rect x="36" y="36" width="28" height="28" transform="rotate(45 50 50)" fill={on ? 'currentColor' : 'none'} fillOpacity={on ? .16 : 0} stroke="currentColor" strokeWidth=".9" />
+            <circle cx="50" cy="50" r="17" fill={on ? 'currentColor' : 'none'} fillOpacity={on ? .16 : 0} stroke="currentColor" strokeWidth=".9" />
             <text x="50" y="55.5" textAnchor="middle" className="lvl-seal-n" fill="currentColor">{ROMAN[level]}</text>
         </svg>
     );

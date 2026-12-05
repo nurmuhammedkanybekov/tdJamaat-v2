@@ -14,7 +14,10 @@ import { go } from './route';
 import { ChallengeLink } from '../components/MonthChallenge';
 import { Planner } from './Planner';
 import { WeekPlanner } from './WeekPlanner';
-import { Check, ChevronLeft, ChevronRight, Minus, Moon, Plus, Undo2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Minus, Moon, MoonStar, Plus, Undo2 } from 'lucide-react';
+import { useTahajjud } from './tahajjudStore';
+import { toggleNight } from '../utils/tahajjud';
+import { dayKey } from '../utils/zikr';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -287,9 +290,28 @@ const DayLeaf: React.FC<{ store: CalendarStore; day: Date; today: Date }> = ({ s
             <h2 className="font-display text-[1.9rem] sm:text-[2.2rem] leading-tight mt-2" style={{ color: 'var(--text-primary)' }}>{dayLabel(day)}</h2>
             {holy.map(x => <p key={x.key} className="cal-pick-holy"><b>{x.name()}</b>{x.note && <span>{x.note()}</span>}</p>)}
             <FastControl store={store} day={day} today={today} h={h} />
+            <TahajjudDay day={day} today={today} />
             <Planner store={store} day={day} today={today} />
             <DayNote store={store} day={day} />
         </>
+    );
+};
+
+/** The night before this day's Fajr: was tahajjud prayed? One tap, into the same
+ *  night log the Tahajjud challenge and the month's challenge read. */
+const TahajjudDay: React.FC<{ day: Date; today: Date }> = ({ day, today }) => {
+    const [th, update] = useTahajjud();
+    if (daysBetween(today, day) > 0) return null;
+    const eve = new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1);
+    const key = dayKey(eve);
+    const done = th.nights.includes(key);
+    return (
+        <div className="fx-day is-quiet cal-th">
+            <span className="fx-day-q"><MoonStar className="w-4 h-4" />{t('Тахажжуд')}</span>
+            <button type="button" className="cal-th-tick" data-done={done || undefined} aria-pressed={done} onClick={() => update(x => toggleNight(x, key))}>
+                <i aria-hidden="true">{done && <Check className="w-3 h-3" strokeWidth={3} />}</i>{done ? t('түнү окулду') : t('белгилөө')}
+            </button>
+        </div>
     );
 };
 
