@@ -5656,3 +5656,33 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .app-sec-h::after { right: 0; }
 .app-sec-h > .eyebrow { font-family: var(--font-display); font-size: 1.28rem; line-height: 1.2; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--text-primary) !important; }
 .vol-ic::before { inset: 8%; }
+
+/* Calendar · Fasting · Notes: three equal columns, each name centred in
+   its own, so the row stands even whatever the names' lengths. */
+.fam-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 10.5rem)); justify-content: center; gap: 0; }
+.fam-tabs > button { justify-content: center; padding-inline: .2rem; }
+@media (max-width: 639px) { .fam-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ── Жевшен on the Zikr page (2026-12): the round's count large, a fine
+   gold meter, one action for the next section, the hundred on request. ── */
+.cv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: .9rem; }
+.cv-fig { display: flex; align-items: baseline; gap: .4rem; }
+.cv-fig b { font-weight: 400; font-size: 3rem; line-height: 1; color: var(--gold); }
+.cv-fig small { font-size: .95rem; color: var(--text-muted); }
+.cv-facts { display: flex; gap: 1.6rem; margin: 0; }
+.cv-facts > div { display: flex; flex-direction: column; align-items: flex-end; }
+.cv-facts dt { order: 2; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.cv-facts dd { margin: 0; font-size: 1.6rem; line-height: 1; color: var(--text-primary); }
+.cv-meter { height: 1px; margin-top: .9rem; background: var(--border-strong); }
+.cv-meter > i { display: block; height: 1px; background: var(--gold); transition: width .4s; }
+.cv-acts { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.cv-acts .bar-act { margin-left: 0; }
+.cv-more { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; color: var(--text-secondary); }
+.cv-more:hover { color: var(--gold); }
+.cv-more svg { transition: transform .2s; }
+.cv-grid { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .35rem; }
+.cv-grid button { width: 100%; aspect-ratio: 1; max-width: 2.4rem; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-family: var(--font-display); font-size: .78rem; color: var(--text-muted); transition: background .15s, border-color .15s, color .15s; }
+.cv-grid button:hover { border-color: var(--gold-dim); color: var(--gold); }
+.cv-grid button[data-on] { background: var(--gold); border-color: var(--gold); color: var(--page-plane); }
+.cv-grid button[data-next] { border-color: var(--gold); color: var(--gold); }
+.cv-note { margin-top: .9rem; font-size: .85rem; font-style: italic; color: var(--text-muted); }

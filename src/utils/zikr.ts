@@ -94,6 +94,8 @@ export interface ZikrStore {
     /** Counts corrected by hand ("day|id" → the count and when): another
      *  device's older, larger count does not undo a correction. */
     fixed?: Record<string, { n: number; at: number }>;
+    /** Жевшен: the hundred sections read in turn (src/utils/cevsen.ts). */
+    cevsen?: unknown;
 }
 
 /** A zikr the person adds: how it is read (Kyrgyz letters) and its English

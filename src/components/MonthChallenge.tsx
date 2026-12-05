@@ -107,7 +107,7 @@ const DeedTotal: React.FC<{ c: Challenge; l: Line; onSet: (total: number) => voi
                 <input type="number" inputMode="numeric" min={0} max={100000} value={v} onChange={e => setV(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
                 <span>{pages ? t('бет') : k === 'cevsen' ? t('хатм') : k === 'nafl' ? t('жолу') : t('бет')}</span>
             </label>
-            <p className="mc2-open-note">{pages ? (auto ? t('Куран окугучтан {0} бет кошулду. 20 бет — бир пара.', auto) : t('20 бет — бир пара. Куран окугучта окугандарыңыз кошулат.')) : t('Ушул айдагы жалпысын жазыңыз.')}</p>
+            <p className="mc2-open-note">{pages ? (auto ? t('Куран окугучтан {0} бет кошулду. 20 бет — бир пара.', auto) : t('20 бет — бир пара. Куран окугучта окугандарыңыз кошулат.')) : k === 'cevsen' ? (auto ? t('Зикир бетинен {0} хатм кошулду.', auto) : t('Зикир бетинде окуган бөлүмдөрүңүз кошулат.')) : t('Ушул айдагы жалпысын жазыңыз.')}</p>
         </div>
     );
 };

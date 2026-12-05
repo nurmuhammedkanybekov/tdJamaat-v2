@@ -1,10 +1,12 @@
 // What the app already knows about a month challenge, read on the person's
 // own device: the fasts they marked kept, the Qur'an pages read in the
-// reader, and the days their istighfar and salawat reached the day's number.
+// reader, the days their istighfar and salawat reached the day's number,
+// and the Jawshan sections read (as khatms).
 import type { ItemKey, MonthSpan, Progress } from '../utils/challenges';
 import { loadCalendar } from './fasting';
 import { loadPractice } from './practice';
 import { dayKey, loadZikr } from '../utils/zikr';
+import { cevsenOf, khatmsBetween } from '../utils/cevsen';
 
 export const autoProgress = (span: MonthSpan, daily: Partial<Record<ItemKey, number>>): NonNullable<Progress['auto']> => {
     const cal = loadCalendar(), practice = loadPractice(), zikr = loadZikr();
@@ -21,5 +23,6 @@ export const autoProgress = (span: MonthSpan, daily: Partial<Record<ItemKey, num
             if (need > 0 && (said[id] ?? 0) >= need) d[id]!.push(day);
         }
     }
-    return { d, n: { quran: pages } };
+    const last = new Date(span.start.getFullYear(), span.start.getMonth(), span.start.getDate() + span.days - 1);
+    return { d, n: { quran: pages, cevsen: khatmsBetween(cevsenOf(zikr), span.start, last) } };
 };

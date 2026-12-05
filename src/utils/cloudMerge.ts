@@ -8,6 +8,7 @@ export type CloudKey = 'zikr' | 'practice' | 'quran' | 'tasbihat' | 'city' | 'ca
 export const CLOUD_KEYS: CloudKey[] = ['zikr', 'practice', 'quran', 'tasbihat', 'city', 'calendar', 'prefs', 'ink'];
 
 import { mergeCalendarStores } from './calendarStore';
+import { mergeCevsen } from './cevsen';
 import { mergeMarks } from './chatSeen';
 import { mergeInk } from './ink';
 
@@ -61,7 +62,7 @@ export const mergeZikr = (local: unknown, saved: unknown) => {
         const [d, id] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
         (days[d] ??= {})[id] = f.n;
     }
-    return { ...s, ...l, days, fixed, current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) } };
+    return { ...s, ...l, days, fixed, current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) }, cevsen: mergeCevsen(l.cevsen, s.cevsen) };
 };
 
 /** key → time: the later time of each. */
