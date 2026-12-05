@@ -381,6 +381,9 @@ const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every
 const CevsenSection: React.FC<{ store: ZikrStore }> = ({ store }) => {
     const c = cevsenOf(store);
     const next = nextPart(c);
+    // With a khatm plan, the button opens today's portion.
+    const ps = planState(c);
+    const portion = ps && !ps.done && ps.portion.read < ps.portion.to - ps.portion.from + 1 ? ps.portion : null;
     return (
         <Section eyebrow={t('Жевшен')}>
             <div className="cv-head">
@@ -392,7 +395,9 @@ const CevsenSection: React.FC<{ store: ZikrStore }> = ({ store }) => {
             </div>
             <div className="cv-meter" aria-hidden="true"><i style={{ width: `${c.parts.length}%` }} /></div>
             <div className="cv-acts">
-                <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}><BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />{t('{0}-бөлүмдөн окуу', next)}</button>
+                {portion
+                    ? <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${portion.from}-${portion.to}`)}><BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Бүгүнкү үлүш')} · <span className="tabular">{portion.from === portion.to ? portion.from : `${portion.from}–${portion.to}`}</span></button>
+                    : <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}><BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />{t('{0}-бөлүмдөн окуу', next)}</button>}
                 <button type="button" className="cv-more" onClick={() => go('#/zikr/cevsen')}>{t('Мазмуну')}<ChevronRight className="w-3.5 h-3.5" /></button>
             </div>
         </Section>
