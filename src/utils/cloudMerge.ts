@@ -10,6 +10,21 @@ export const CLOUD_KEYS: CloudKey[] = ['zikr', 'practice', 'quran', 'tasbihat', 
 import { mergeCalendarStores } from './calendarStore';
 import { mergeCevsen } from './cevsen';
 import { mergeTahajjud } from './tahajjud';
+import { mergeProgress, normalizeProgress } from './challenges';
+
+/** A personal month challenge on two devices: the later level, every day of either. */
+const mergeMonths = (a: unknown, b: unknown): Record<string, unknown> => {
+    const x = (a && typeof a === 'object' ? a : {}) as Record<string, Record<string, unknown>>;
+    const y = (b && typeof b === 'object' ? b : {}) as Record<string, Record<string, unknown>>;
+    const out: Record<string, unknown> = { ...y };
+    for (const [k, v] of Object.entries(x)) {
+        const w = y[k];
+        if (!w) { out[k] = v; continue; }
+        const newer = String(v.updatedAt ?? '') >= String(w.updatedAt ?? '') ? v : w;
+        out[k] = { ...newer, progress: mergeProgress(normalizeProgress(v.progress), normalizeProgress(w.progress)) };
+    }
+    return out;
+};
 import { mergeMarks } from './chatSeen';
 import { mergeInk } from './ink';
 
@@ -63,7 +78,7 @@ export const mergeZikr = (local: unknown, saved: unknown) => {
         const [d, id] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
         (days[d] ??= {})[id] = f.n;
     }
-    return { ...s, ...l, days, fixed, current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) }, cevsen: mergeCevsen(l.cevsen, s.cevsen), tahajjud: mergeTahajjud(l.tahajjud, s.tahajjud) };
+    return { ...s, ...l, days, fixed, current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) }, cevsen: mergeCevsen(l.cevsen, s.cevsen), tahajjud: mergeTahajjud(l.tahajjud, s.tahajjud), months: mergeMonths(l.months, s.months) };
 };
 
 /** key → time: the later time of each. */

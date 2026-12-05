@@ -5701,3 +5701,35 @@ button.th-line { padding: .25rem .2rem; }
 .nav-find button { color: var(--text-muted); }
 .nav-found { list-style: none; margin: .4rem 0 0; padding: 0; }
 .nav-none { padding: 1rem 1.2rem; font-size: .9rem; font-style: italic; color: var(--text-muted); }
+
+/* ── Challenges page, redesigned ───────────────────────────────────────── */
+.chp { max-width: 46rem; }
+.chp-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 1.6rem 0 1.4rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); text-align: center; }
+.chp-hero-orn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; color: var(--gold); opacity: .09; pointer-events: none; }
+.chp-hero-k { color: var(--gold); font-size: .62rem; letter-spacing: .26em; }
+.chp-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin-top: 1.1rem; }
+.chp-figs > button { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .4rem .2rem; color: var(--text-primary); transition: color .2s; }
+.chp-figs > button + button { border-left: 1px solid var(--border); }
+.chp-figs > button:hover b { color: var(--gold); }
+.chp-figs b { font-weight: 400; font-size: clamp(1.9rem, 8.5vw, 2.8rem); line-height: 1; color: var(--text-primary); transition: color .2s; }
+.chp-figs b small { font-size: .45em; color: var(--text-muted); margin-left: .05em; }
+.chp-figs > button:first-child b { color: var(--gold); }
+.chp-figs span { font-size: .74rem; font-style: italic; color: var(--text-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chp-part { margin-top: 2.8rem; scroll-margin-top: 4.5rem; }
+.chp-part-h { display: flex; flex-direction: column; gap: .3rem; padding-bottom: .7rem; margin-bottom: .2rem; }
+.chp-part-h .eyebrow { color: var(--gold); font-size: .6rem; letter-spacing: .26em; }
+.chp-part-h h2 { font-weight: 400; font-size: clamp(1.7rem, 6vw, 2.2rem); line-height: 1.1; color: var(--text-primary); }
+.chp-part .th { margin-top: .4rem; }
+.chp-own { margin: 0 0 .6rem; font-size: .84rem; font-style: italic; color: var(--text-muted); }
+.chp-part .mc2 { margin-top: .4rem; }
+.chp-medals { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.chp-medals li { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: 1.1rem .3rem 1rem; text-align: center; color: var(--text-muted); }
+.chp-medals li + li { border-left: 1px solid var(--border); }
+.chp-medals i { display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--border-strong); color: var(--text-muted); }
+.chp-medals li[data-on] i { border-color: var(--gold); color: var(--gold-ink, #1d1b18); background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--gold) 55%, white), var(--gold) 65%); box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px color-mix(in oklab, var(--gold) 40%, transparent); }
+.chp-medals b { font-weight: 400; font-size: 1.8rem; line-height: 1; color: var(--text-primary); }
+.chp-medals li[data-on] b { color: var(--gold); }
+.chp-medals span { font-size: .76rem; font-style: italic; }
+/* inside the page the Tahajjud block needs no frame of its own */
+.chp .th { border-top: 0; padding-top: .4rem; }
+.chp .chl-month { margin-top: 0; }

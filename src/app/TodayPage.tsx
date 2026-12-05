@@ -22,6 +22,7 @@ import { calculateHouseRating } from '../utils/scoring';
 import { weekComplete } from '../utils/insights';
 import { formatWeekRange } from '../utils/weekDates';
 import { ChallengeToday } from '../components/ChallengeToday';
+import { PERSONAL } from '../services/challengeService';
 import { TahajjudLine } from './ChallengesPage';
 import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
@@ -419,7 +420,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <Section eyebrow={t('Бүгүнкү пландар')}>
                     <TodayPlans now={now} />
                     {/* The holy months: the month's challenge, one line. */}
-                    {linked && <div className="mt-5"><ChallengeToday memberId={linked.memberId} /></div>}
+                    <div className="mt-5"><ChallengeToday memberId={linked?.memberId ?? PERSONAL} /></div>
                 </Section>
 
                 {(linked || signedIn) && (
