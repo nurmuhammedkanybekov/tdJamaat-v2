@@ -29,7 +29,7 @@ import { LoginScreen } from './components/LoginScreen';
 import type { ShareTarget } from './components/ShareSheet';
 import type { CompareInit } from './components/CompareSheet';
 import { AdminDeskPanel, CaptainDesk } from './components/Desk';
-import { ChallengeBoard } from './components/ChallengeBoard';
+import { ChallengeBoard, TahajjudBoard } from './components/ChallengeBoard';
 import { currentChallenge } from './utils/challenges';
 import { setWeekLocked } from './services/dataService';
 import { OrnamentDivider, SunMark } from './components/Ornament';
@@ -276,8 +276,13 @@ const TeamPerformanceTracker: React.FC = () => {
         );
 
     // The month challenge across the jamaat: the admin and the captains (a captain changes only their own house's).
-    const board = (isAdminRole(authUser.role) || authUser.role === 'leader') && currentChallenge(new Date())
-        ? <ChallengeBoard houses={currentWeekData.teams.map(tm => ({ id: tm.id, name: tm.name, members: tm.members.map(m => ({ id: m.id, name: m.name })) }))} ownHouse={authUser.role === 'leader' ? authUser.houseId ?? null : null} admin={isAdminRole(authUser.role)} />
+    const boardHouses = currentWeekData.teams.map(tm => ({ id: tm.id, name: tm.name, members: tm.members.map(m => ({ id: m.id, name: m.name })) }));
+    const boardOwn = authUser.role === 'leader' ? authUser.houseId ?? null : null;
+    const board = isAdminRole(authUser.role) || authUser.role === 'leader'
+        ? <>
+            {currentChallenge(new Date()) && <ChallengeBoard houses={boardHouses} ownHouse={boardOwn} admin={isAdminRole(authUser.role)} />}
+            <TahajjudBoard houses={boardHouses} ownHouse={boardOwn} />
+        </>
         : null;
 
     return (

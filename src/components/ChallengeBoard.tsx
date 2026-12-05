@@ -11,6 +11,9 @@ import { LEVELS, LEVEL_NAME, MONTH_NAME, currentChallenge, expectedPct, linesOf,
 import { fetchChallenges } from '../services/challengeService';
 import { loadCalendar } from '../app/fasting';
 import { ChallengeDesk, LevelMark } from './MonthChallenge';
+import type { RoundRow } from '../services/tahajjudService';
+import { fetchRounds } from '../services/tahajjudService';
+import { GOAL as TH_GOAL, SPAN as TH_SPAN } from '../utils/tahajjud';
 
 interface House { id: string; name: string; members: Array<{ id: string; name: string }> }
 
@@ -84,6 +87,87 @@ export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null
                                 <div className="mcb-open">
                                     <ChallengeDesk people={r.h.members} canAct={canAct} list={all} onChanged={reload} bare />
                                 </div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
+    );
+};
+
+/* ── The Tahajjud forty across the jamaat ─────────────────────────────── */
+
+const dayK = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const plusDays = (k: string, n: number) => { const [y, m, d] = k.split('-').map(Number); return dayK(new Date(y, m - 1, d + n)); };
+const daysFrom = (a: string, b: string) => { const [y1, m1, d1] = a.split('-').map(Number); const [y2, m2, d2] = b.split('-').map(Number); return Math.round((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 86400000); };
+
+/** Who joined the round on now (or the coming one), and how each house goes:
+ *  the nights against forty, and against where they should be by today. */
+export const TahajjudBoard: React.FC<{ houses: House[]; ownHouse: string | null }> = ({ houses, ownHouse }) => {
+    const [rows, setRows] = useState<RoundRow[] | null | 'off'>(null);
+    const [open, setOpen] = useState<string | null>(ownHouse);
+    const today = dayK(new Date());
+    useEffect(() => { fetchRounds(plusDays(today, -120)).then(r => setRows(r ?? 'off')).catch(() => setRows('off')); }, [today]);
+    if (rows === null || rows === 'off' || !houses.length) return null;
+    // The round: the one running today, else the coming one, else the last.
+    const starts = [...new Set(rows.map(r => r.start))].sort();
+    const running = starts.filter(s => s <= today && plusDays(s, TH_SPAN - 1) >= today).pop();
+    const start = running ?? starts.find(s => s > today) ?? starts[starts.length - 1];
+    if (!start) return null;
+    const these = rows.filter(r => r.start === start);
+    const byMember = new Map(these.map(r => [r.memberId, r.nights.length]));
+    const day = today < start ? 0 : Math.min(TH_SPAN, daysFrom(start, today) + 1);
+    const should = Math.round((TH_GOAL * day) / TH_SPAN);
+    const everyone = houses.reduce((n, h) => n + h.members.length, 0);
+    const joined = these.length;
+    const avg = joined ? Math.round(these.reduce((n, r) => n + r.nights.length, 0) / joined) : 0;
+    const won = these.filter(r => r.nights.length >= TH_GOAL).length;
+    const list = houses.map(h => {
+        const mine = h.members.filter(m => byMember.has(m.id));
+        const a = mine.length ? Math.round(mine.reduce((n, m) => n + (byMember.get(m.id) ?? 0), 0) / mine.length) : 0;
+        return { h, n: mine.length, avg: a };
+    }).sort((x, y) => (x.h.id === ownHouse ? -1 : y.h.id === ownHouse ? 1 : y.avg - x.avg));
+    return (
+        <section className="mcb" aria-label={t('Тахажжуд · {0} түн', TH_GOAL)}>
+            <div className="mcb-h">
+                <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Тахажжуд · {0} түн', TH_GOAL)} · {t('Жамаат')}</span>
+                <span className="mcb-when tabular">{day ? t('{0}-күн · {1} күн калды', day, TH_SPAN - day) : t('{0} күндөн кийин башталат', daysFrom(today, start))}</span>
+            </div>
+            <dl className="mcb-facts">
+                <div><dt>{t('Кошулду')}</dt><dd className="font-display tabular">{joined}<small> / {everyone}</small></dd></div>
+                <div><dt>{t('Орточо түн')}</dt><dd className="font-display tabular">{avg}<small>{day ? ` / ${should}` : ` / ${TH_GOAL}`}</small></dd></div>
+                <div><dt>{t('Кырк түн толду')}</dt><dd className="font-display tabular" style={{ color: won ? 'var(--gold)' : undefined }}>{won}</dd></div>
+            </dl>
+            <ul className="mcb-list">
+                {list.map(r => {
+                    const isOpen = open === r.h.id;
+                    return (
+                        <li key={r.h.id} data-open={isOpen || undefined} data-own={r.h.id === ownHouse || undefined}>
+                            <button type="button" className="mcb-row" onClick={() => setOpen(isOpen ? null : r.h.id)} aria-expanded={isOpen}>
+                                <span className="mcb-name font-display">{r.h.name}</span>
+                                <span className="mcb-lvs"><small className="tabular">{r.n}/{r.h.members.length}</small></span>
+                                <span className={`mcb-meter${r.n ? '' : ' is-empty'}`} aria-hidden="true">{r.n > 0 && <><i style={{ width: `${(r.avg / TH_GOAL) * 100}%` }} />{day > 0 && <u style={{ left: `${(should / TH_GOAL) * 100}%` }} />}</>}</span>
+                                <b className="mcb-v tabular">{r.n ? r.avg : '—'}</b>
+                                <ChevronDown className="mcb-chev w-4 h-4" aria-hidden="true" />
+                            </button>
+                            {isOpen && (
+                                <ul className="mcb-open mcd-list">
+                                    {r.h.members.map(m => {
+                                        const c = byMember.get(m.id);
+                                        return (
+                                            <li key={m.id}>
+                                                <div className="mcd-row">
+                                                    <span className="mcd-name">{m.name}</span>
+                                                    {c === undefined ? <em>{t('кошулган жок')}</em> : <>
+                                                        <span className="mcd-bar" aria-hidden="true"><i style={{ width: `${(c / TH_GOAL) * 100}%` }} />{day > 0 && <u style={{ left: `${(should / TH_GOAL) * 100}%` }} />}</span>
+                                                        <b className="tabular" data-behind={(day > 0 && c < should) || undefined}>{c}<small>/{TH_GOAL}</small></b>
+                                                    </>}
+                                                </div>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
                             )}
                         </li>
                     );
