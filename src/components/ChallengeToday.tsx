@@ -6,10 +6,9 @@
 // reader, the Jawshan, the dhikr counter) fills in as it is done there.
 // Before the month or before a level is chosen: the one line to choose it.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronRight, Plus } from 'lucide-react';
 import { t } from '../i18n';
 import type { Challenge, ItemKey, TodayStep } from '../utils/challenges';
-import { ITEMS, LEVEL_NAME, MONTH_NAME, addAmount, currentChallenge, expectedPct, linesOf, overall, toggleDay, todayPlan } from '../utils/challenges';
+import { ITEMS, MONTH_NAME, addAmount, currentChallenge, expectedPct, linesOf, overall, toggleDay, todayPlan } from '../utils/challenges';
 import { ChallengesMissing, fetchMyChallenge, localChallenge, saveChallenge } from '../services/challengeService';
 import { autoProgress } from '../app/challengeAuto';
 import { loadCalendar } from '../app/fasting';
@@ -30,21 +29,10 @@ const writeAdded = (month: string, k: string, n: Partial<Record<ItemKey, number>
     try { localStorage.setItem(ADDED, JSON.stringify({ k, month, n })); } catch { /* the step shows again tomorrow anyway */ }
 };
 
-/** How many steps show at first: the ones that matter most today (the rest behind a tap). */
-const FIRST = 5;
+const METAL_OF: Record<string, string> = { gold: 'var(--metal-gold)', silver: 'var(--metal-silver)', bronze: 'var(--metal-bronze)' };
 
 /** Where a step is done in the app. */
 const PLACE: Partial<Record<ItemKey, string>> = { quran: '#/quran', cevsen: '#/zikr/cevsen', istighfar: '#/zikr', salawat: '#/zikr' };
-
-const stepLine = (s: TodayStep): string => {
-    const d = ITEMS[s.key];
-    if (d.mode === 'day') return s.done ? t('бүгүн белгиленди') : s.must ? t('бүгүн керек') : t('бүгүн болсо жакшы');
-    if (d.mode === 'daily') return `${s.got} / ${s.need}`;
-    if (s.key === 'quran') return t('{0} / {1} бет', s.got, s.need);
-    if (s.key === 'cevsen') return t('{0} / {1} бөлүм', s.got, s.need);
-    if (s.key === 'nafl') return t('{0} / {1} жолу', s.got, s.need);
-    return t('{0} / {1} бет', s.got, s.need);
-};
 
 export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => {
     const now = useMemo(() => new Date(), []);
@@ -54,7 +42,6 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     const [c, setC] = useState<Challenge | null>(() => (span ? localChallenge(memberId, span.key) : null));
     const [off, setOff] = useState(false);
     const [tick, setTick] = useState(0);
-    const [all, setAll] = useState(false);
     useEffect(() => {
         if (!span) return;
         let live = true;
@@ -120,41 +107,44 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
         save({ ...c, progress: addAmount(c.progress, s.key, by) });
     };
 
+    // Units, small and in words only where a number needs one.
+    const unit = (st: TodayStep) => st.key === 'quran' || st.key === 'risale' || st.key === 'pirlanta' ? t('бет') : st.key === 'cevsen' ? t('бөлүм') : st.key === 'nafl' ? t('жолу') : '';
     return (
         <section className="mct" data-level={c.level} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
-            <button type="button" className="mct-head" onClick={open}>
-                <LevelMark level={c.level} size={12} />
-                <span className="min-w-0 flex-1">
-                    <span className="mct-k eyebrow">{t('{0} чакырыгы', MONTH_NAME[span.month]())} · {t('{0}-күн', day)}</span>
-                    <b className="font-display">{t('Бүгүнкү белес')}</b>
-                </span>
-                <span className="mct-count font-display tabular" data-all={(steps.length > 0 && done === steps.length) || undefined}>{done}<small> / {steps.length}</small></span>
+            <button type="button" className="mct-head" onClick={open} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
+                <span className="mct-k eyebrow">{MONTH_NAME[span.month]()} · {t('{0}-күн', day)}</span>
+                <LevelMark level={c.level} size={10} />
+                <span className="mct-count font-display tabular" data-all={(steps.length > 0 && done === steps.length) || undefined}>{done}<small>/{steps.length}</small></span>
             </button>
-            <div className="mct-meter" aria-label={t('Ай: {0}% · бүгүнкү күнгө {1}%', pct, should)}>
-                <span className="mct-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /><u style={{ left: `${should}%` }} /></span>
-                <small className="tabular">{LEVEL_NAME[c.level]()} · {t('айдын {0}%', pct)}{pct < should ? ` · ${t('{0}% артта', should - pct)}` : ''}</small>
+            {/* The month: a gold hairline filling, a fine tick where it should be by today. */}
+            <div className="mct-meter" role="img" aria-label={t('Ай: {0}% · бүгүнкү күнгө {1}%', pct, should)}>
+                <span className="mct-bar"><i style={{ width: `${pct}%` }} /><u style={{ left: `${should}%` }} /></span>
+                <small className="tabular">{pct}%</small>
             </div>
             {steps.length === 0
-                ? <p className="mct-empty">{t('Бүгүнкү белес аткарылды: айдын максаттарына жетиштиңиз.')}</p>
+                ? <p className="mct-empty">{t('Айдын максаттарына жетиштиңиз.')}</p>
                 : (
-                    <ul className="mct-list">
-                        {(all ? steps : steps.slice(0, FIRST)).map(s => (
-                            <li key={s.key} data-done={s.done || undefined} data-must={(s.must && !s.done) || undefined}>
-                                <button type="button" onClick={() => act(s)} aria-pressed={s.kind !== 'read' ? s.done : undefined}>
-                                    <i className="mct-tick" aria-hidden="true">{s.done ? <Check className="w-3 h-3" strokeWidth={3} /> : s.kind === 'add' ? <Plus className="w-3 h-3" strokeWidth={2.5} /> : null}</i>
-                                    <span className="mct-name">{ITEMS[s.key].name()}</span>
-                                    <span className="mct-v tabular">{stepLine(s)}</span>
-                                    {s.kind === 'read' && !s.done && <ChevronRight className="mct-go w-4 h-4" aria-hidden="true" />}
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
+                    <ol className="mct-grid">
+                        {steps.map(st => {
+                            const mark = ITEMS[st.key].mode === 'day';
+                            const fill = st.need ? Math.min(100, (st.got / st.need) * 100) : 0;
+                            return (
+                                <li key={st.key} data-done={st.done || undefined} data-must={(st.must && !st.done) || undefined}>
+                                    <button type="button" onClick={() => act(st)} aria-pressed={st.kind !== 'read' ? st.done : undefined}
+                                        aria-label={`${ITEMS[st.key].name()}: ${mark ? (st.done ? t('бүгүн белгиленди') : t('белгилөө')) : `${st.got} / ${st.need} ${unit(st)}`}`}>
+                                        <span className="mct-fig">
+                                            {mark
+                                                ? <i className="mct-dot" aria-hidden="true" />
+                                                : <><span className="mct-n font-display tabular" style={{ color: METAL_OF[c.level] }}>{st.done ? st.need : st.need - st.got}</span>{unit(st) && <small>{unit(st)}</small>}</>}
+                                        </span>
+                                        <span className="mct-line" aria-hidden="true"><i style={{ width: `${mark ? (st.done ? 100 : 0) : fill}%` }} /></span>
+                                        <b>{ITEMS[st.key].name()}</b>
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ol>
                 )}
-            {steps.length > FIRST && (
-                <button type="button" className="mct-more" onClick={() => setAll(v => !v)} aria-expanded={all}>
-                    {all ? t('Азыраак') : t('Дагы {0}', steps.length - FIRST)}<ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-            )}
             {c.note && <p className="mct-note">«{c.note}»</p>}
         </section>
     );

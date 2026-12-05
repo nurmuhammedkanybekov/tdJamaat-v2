@@ -35,7 +35,7 @@ export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null
         const mine = h.members.map(m => byId.get(m.id)).filter((c): c is Challenge => !!c);
         const avg = mine.length ? Math.round(mine.reduce((s, c) => s + pctOf(c), 0) / mine.length) : 0;
         const levels = Object.fromEntries(LEVELS.map(l => [l, mine.filter(c => c.level === l).length])) as Record<Level, number>;
-        return { h, chosen: mine.length, total: h.members.length, avg, levels, behind: day ? mine.filter(c => pctOf(c) < should).length : 0 };
+        return { h, chosen: mine.length, total: h.members.length, avg, levels };
     });
     const everyone = houses.reduce((s, h) => s + h.members.length, 0);
     const chosen = rows.reduce((s, r) => s + r.chosen, 0);
@@ -52,14 +52,14 @@ export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null
                 <span className="mcb-when tabular">{day ? t('{0}-күн · {1} күн калды', day, cur.daysLeft) : t('{0} күндөн кийин башталат', cur.daysLeft)}</span>
             </div>
             <dl className="mcb-facts">
-                <div><dt className="eyebrow">{t('Тандады')}</dt><dd className="font-display tabular">{chosen}<small> / {everyone}</small></dd></div>
+                <div><dt>{t('Тандады')}</dt><dd className="font-display tabular">{chosen}<small> / {everyone}</small></dd></div>
                 <div>
-                    <dt className="eyebrow">{t('Деңгээлдер')}</dt>
+                    <dt>{t('Деңгээлдер')}</dt>
                     <dd className="mcb-lv">{LEVELS.map(l => <span key={l} title={LEVEL_NAME[l]()}><LevelMark level={l} size={10} /><b className="tabular">{levelsAll[l]}</b></span>)}</dd>
                 </div>
                 {day > 0
-                    ? <div><dt className="eyebrow">{t('Орточо')}</dt><dd className="font-display tabular" style={{ color: jamaatAvg >= should ? 'var(--gold)' : 'var(--text-primary)' }}>{jamaatAvg}<small>% / {should}%</small></dd></div>
-                    : <div><dt className="eyebrow">{t('Тандай элек')}</dt><dd className="font-display tabular">{everyone - chosen}</dd></div>}
+                    ? <div><dt>{t('Орточо')}</dt><dd className="font-display tabular" style={{ color: jamaatAvg >= should ? 'var(--gold)' : 'var(--text-primary)' }}>{jamaatAvg}<small>% / {should}%</small></dd></div>
+                    : <div><dt>{t('Тандай элек')}</dt><dd className="font-display tabular">{everyone - chosen}</dd></div>}
             </dl>
             <ul className="mcb-list">
                 {order.map(r => {
@@ -82,9 +82,6 @@ export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null
                             </button>
                             {isOpen && (
                                 <div className="mcb-open">
-                                    <p className="mcb-sub tabular">
-                                        {t('{0} / {1} тандады', r.chosen, r.total)}{day > 0 && r.chosen > 0 ? ` · ${t('артта: {0}', r.behind)}` : ''}
-                                    </p>
                                     <ChallengeDesk people={r.h.members} canAct={canAct} list={all} onChanged={reload} bare />
                                 </div>
                             )}
@@ -92,7 +89,6 @@ export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null
                     );
                 })}
             </ul>
-            {day > 0 && <p className="mcb-foot">{t('Сызык: бүгүнкү күнгө чейин болушу керек болгон үлүш.')}</p>}
         </section>
     );
 };
