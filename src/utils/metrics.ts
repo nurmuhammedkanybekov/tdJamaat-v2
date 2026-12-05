@@ -52,11 +52,11 @@ const CARD_KY: Record<keyof MiniCard, string> = {
 const CARD_EN: Record<keyof MiniCard, { code: string; name: string }> = {
     'БГМДТ': { code: 'FAJR', name: 'Fajr prayer' },
     'КПТ': { code: 'ISHA', name: 'Isha prayer' },
-    'И-Н.2': { code: 'IN-2', name: '"Islam Negizderi" book' },
+    'И-Н.2': { code: 'IN-2', name: '“Islam Negizderi” book' },
     'КИТЕП': { code: 'BOOK', name: 'Book' },
     'СПОРТ': { code: 'SPORT', name: 'Sport' },
     'ТСПХ': { code: 'TSB', name: 'Tasbihat' },
-    'БАБХ': { code: '1A1H', name: '"One Ayah, One Hadith"' }
+    'БАБХ': { code: '1A1H', name: '“One Ayah, One Hadith”' }
 };
 
 const CARD_RU: Record<keyof MiniCard, string> = {
