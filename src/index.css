@@ -5537,3 +5537,13 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 /* The Bismillah under the name on the sign-in page. */
 .lg-basmala { margin-top: .7rem; font-size: 1.45rem; line-height: 1.6; color: var(--gold); opacity: .9; }
 @media (min-width: 640px) { .lg-basmala { font-size: 1.7rem; } }
+
+/* Login card: the two doors centred in their band - the same air above (from
+   the hem) and below (to the Google button); the chosen one underlined by a
+   short gold hairline (the horn's reserved space taken out). */
+.lg-card .lg-doors { margin: 1.35rem 0 1.5rem !important; }
+.lg-doors > button { padding-bottom: .95rem !important; gap: .3rem !important; }
+.lg-doors .lg-horn { display: none; }
+.lg-doors > button::before { display: block !important; left: 30%; right: 30%; bottom: 0; height: 1px; background: var(--gold); opacity: 0; }
+.lg-doors > button[data-on]::before { opacity: 1; }
+.lg-doors > i { width: 1px !important; height: 2.6rem !important; transform: none !important; border: 0 !important; background: linear-gradient(180deg, transparent, var(--gold-dim), transparent); }
