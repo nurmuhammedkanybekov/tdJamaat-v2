@@ -49,12 +49,10 @@ export const Reveal: React.FC<React.HTMLAttributes<HTMLElement> & { as?: 'sectio
 const rand = (i: number) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 
 /** Faint twinkling stars (dark theme only; hidden by CSS in the light one).
- *  `rich`: the night of My Day — three depths of stars, a faint band of the
- *  Milky Way, Үркөр (the Pleiades, by which the Kyrgyz kept their year) and
+ *  `rich`: the night of My Day — three depths of stars, the Milky Way's dust, Үркөр (the Pleiades, by which the Kyrgyz kept their year) and
  *  meteors that come from anywhere, now and then. */
 export const StarField: React.FC<{ count?: number; className?: string; rich?: boolean }> = ({ count = 46, className = '', rich = false }) => (
     <div className={`starfield ${rich ? 'is-rich' : ''} ${className}`} aria-hidden="true">
-        {rich && <span className="milky" />}
         {Array.from({ length: count }, (_, i) => {
             // More stars high up, fewer toward the page; one in nine a four-pointed
             // star (the шырдак's star), the rest fine points of three sizes.
@@ -270,7 +268,7 @@ export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress
                     </svg>
                 )}
                 {body === 'moon' && (
-                    <svg viewBox="0 0 40 40" width="100%" height="100%"><defs><mask id="sky-moon"><rect width="40" height="40" fill="#fff" /><circle cx="26" cy="15" r="13" fill="#000" /></mask></defs><circle cx="20" cy="20" r="15" fill="currentColor" mask="url(#sky-moon)" /></svg>
+                    <svg viewBox="0 0 40 40" width="100%" height="100%"><defs><mask id="sky-moon"><rect width="40" height="40" fill="#fff" /><circle cx="26" cy="15" r="13" fill="#000" /></mask></defs><circle cx="20" cy="20" r="15" fill="currentColor" opacity="0.1" /><circle cx="20" cy="20" r="15" fill="currentColor" mask="url(#sky-moon)" /></svg>
                 )}
             </span>
         )}
