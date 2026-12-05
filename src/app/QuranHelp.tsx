@@ -139,7 +139,10 @@ export const KhatmPlan: React.FC<{ page: number }> = ({ page }) => {
     const daysLeft = Math.max(1, plan.days - passed);
     const at = Math.max(page || 0, plan.start);
     const pagesLeft = Math.max(0, PAGES - at);
-    const perDay = Math.ceil(pagesLeft / daysLeft);
+    // Today's share is set by where the day began, so reading today fills it
+    // instead of shrinking it.
+    const atDayStart = Math.max(plan.start, at - todayRead);
+    const perDay = Math.ceil(Math.max(0, PAGES - atDayStart) / daysLeft);
     const ahead = perDay - todayRead;
     // Where the plan says one should be at the start of today (today's share is
     // shown on its own), and the pace so far.
