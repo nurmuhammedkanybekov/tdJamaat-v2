@@ -70,7 +70,7 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
         <AppFrame page="qibla" title={t('Кыбла')} kicker={place.label} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="qibla-page">
                 <div className="qibla-left">
-                <div className={`qibla ${facing ? 'is-facing' : ''}`} aria-label={t('Кыбла: түндүктөн {0}°', Math.round(bearing))}>
+                <div className={`qibla ${facing ? 'is-facing' : ''}`} role="img" aria-label={t('Кыбла: түндүктөн {0}°', Math.round(bearing))}>
                     <svg viewBox="-120 -120 240 240" className="qibla-dial" style={{ transform: `rotate(${dial}deg)` }} aria-hidden="true">
                         <circle r="112" className="qibla-ring" />
                         <circle r="96" className="qibla-ring is-thin" />
