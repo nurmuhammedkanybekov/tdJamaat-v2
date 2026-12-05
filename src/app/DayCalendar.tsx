@@ -29,7 +29,7 @@ export const DayCalendar: React.FC<{ now: Date }> = ({ now }) => {
             <dl className="acct-held daycal2-figs">
                 <div><dt>{t('күн үзбөй')}</dt><dd className="tabular" style={{ color: run > 0 ? 'var(--gold)' : 'var(--text-muted)' }}>{run}</dd></div>
                 <div><dt>{t('эң узун үзгүлтүксүз')}</dt><dd className="tabular">{best}</dd></div>
-                <div><dt>{t('{0} күндөн', marks.length)}</dt><dd className="tabular">{kept}</dd></div>
+                <div><dt>{t('акыркы {0} күндө', marks.length)}</dt><dd className="tabular">{kept}</dd></div>
             </dl>
             <div className="daycal2-grid" role="img" aria-label={t('Акыркы {0} күндүн {1} күнүндө практика болду', marks.length, kept)}>
                 {names.map(d => <span key={d} className="daycal2-head">{d}</span>)}

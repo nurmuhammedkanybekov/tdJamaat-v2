@@ -42,7 +42,7 @@ export const MyWeek: React.FC<{ totals: WeekTotals; synced?: boolean }> = ({ tot
                 ))}
             </ul>
             <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
-                <span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('{0} · бейшембиден шаршембиге', formatWeekRange(totals.start, totals.end))}{synced && <><br />{t('Капитаныңыз бул сандарды өзү көрөт.')}</>}</span>
+                <span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('{0} · бейшембиден шаршембиге', formatWeekRange(totals.start, totals.end))}{synced && <><br />{t('Бул сандарды капитаныңыз да көрөт.')}</>}</span>
                 {/* Synced (a member signed in, or a captain who is their own person):
                     the numbers reach the form by themselves — no copying. */}
                 {!synced && staff && <button className="btn btn-ghost" onClick={share}>{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? t('Көчүрүлдү') : t('Капитанга көчүрүү')}</button>}
@@ -110,7 +110,7 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
                 })}
             </div>
             <div className="wk7-foot">
-                <span>{synced ? <em>{t('Капитаныңыз бул сандарды өзү көрөт.')}</em> : t('Бүгүн {0} зикир', zikrToday)}</span>
+                <span>{synced ? <em>{t('Бул сандарды капитаныңыз да көрөт.')}</em> : t('Бүгүн {0} зикир', zikrToday)}</span>
                 <span className="wk7-acts">
                     <button type="button" onClick={() => setFixing(true)}>{t('Оңдоо')}</button>
                     {!synced && <CopyWeek totals={totals} />}
