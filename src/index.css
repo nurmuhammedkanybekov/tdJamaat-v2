@@ -5733,3 +5733,10 @@ button.th-line { padding: .25rem .2rem; }
 /* inside the page the Tahajjud block needs no frame of its own */
 .chp .th { border-top: 0; padding-top: .4rem; }
 .chp .chl-month { margin-top: 0; }
+.chp-figs b small { margin-left: .18em; }
+/* calendar day: the night before, tahajjud */
+.cal-th { margin-top: 0; border-top: 0; }
+.cal-th-tick { display: inline-flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--text-secondary); padding: .3rem 0; }
+.cal-th-tick i { width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid var(--gold-dim); display: grid; place-items: center; }
+.cal-th-tick[data-done] { color: var(--gold); }
+.cal-th-tick[data-done] i { background: var(--gold); border-color: var(--gold); color: var(--bg-primary, #fff); }

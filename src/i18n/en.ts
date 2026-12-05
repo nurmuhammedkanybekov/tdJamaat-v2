@@ -2507,4 +2507,5 @@ export const EN: Record<string, string> = {
     "Орточо түн": "Average nights",
     "Кырк түн толду": "Forty reached",
     "кошулган жок": "not joined",
+    "түнү окулду": "prayed that night",
 };
