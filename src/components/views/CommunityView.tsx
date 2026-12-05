@@ -14,6 +14,8 @@ import { t } from '../../i18n';
 import { JattooCommunity } from '../Jattoo';
 
 interface CommunityViewProps {
+    /** The month and Tahajjud challenges across the houses (admin and captains only). */
+    challenges?: React.ReactNode;
     /** Opens the share window with the jamaat's week image. */
     onShareWeek?: (weekIndex: number) => void;
     /** Opens the share window with the jamaat's season image. */
@@ -32,7 +34,7 @@ const ROMAN = ['I', 'II', 'III'];
 // 12400 → "12 400" (narrow no-break space, so a number never splits).
 const big = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
-export const CommunityView: React.FC<CommunityViewProps> = ({ data, allData, insights, awards, seasonName, onOpenProfile, onShareWeek, onShareSeason }) => {
+export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, allData, insights, awards, seasonName, onOpenProfile, onShareWeek, onShareSeason }) => {
     const totals = useMemo(() => seasonTotals(data, insights), [data, insights]);
     const last = data.weeks.length - 1;
     const records = useMemo(() => seasonRecords(insights, awards), [insights, awards]);
@@ -147,6 +149,13 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ data, allData, ins
                 </div>
             </section>
             <JattooCommunity data={allData} />
+            {/* The challenges across the houses: for the admin and the captains, at the end. */}
+            {challenges && (
+                <section id="jm-challenges" className="jm-ch">
+                    <SectionHeader eyebrow={t('Админ жана капитандар')} title={t('Чакырыктар')} sub={t('Ай чакырыгы жана Тахажжуд, үйлөр боюнча. Үйдү ачсаңыз, адамдары көрүнөт.')} />
+                    {challenges}
+                </section>
+            )}
         </div>
     );
 };
