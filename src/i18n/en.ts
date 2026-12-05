@@ -2486,4 +2486,12 @@ export const EN: Record<string, string> = {
     "{0} толук күн": "{0} full days",
     "Хатмдар": "Khatms",
     "Мурунку айлампалар": "Past rounds",
+    "1 ай": "1 month",
+    "3 ай": "3 months",
+    "6 ай": "6 months",
+    "1 жыл": "1 year",
+    "мөөнөтсүз": "no deadline",
+    "күнү…": "a date…",
+    "Мөөнөтү": "Deadline",
+    "{0} аяттан": "of {0} ayahs",
 };

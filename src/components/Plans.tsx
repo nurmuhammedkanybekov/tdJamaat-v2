@@ -93,9 +93,8 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; s
     return (
         <li className={`plan ${v.state === 'done' ? 'is-done' : ''} ${!live ? 'is-closed' : ''}`} data-kind={kindOfGoal(g)}>
             <div className="plan-head">
-                <KindIcon kind={kindOfGoal(g)} size="lg">{v.track === 'hifz' && s ? <span className="quran-text">{s.ar}</span> : undefined}</KindIcon>
                 <span className="min-w-0 flex-1">
-                    <span className="plan-title font-display">{g.title}</span>
+                    <span className="plan-title font-display">{g.title}{v.track === 'hifz' && s && <span className="plan-ar quran-text" lang="ar">{s.ar}</span>}</span>
                     <span className="plan-sub"><KindTag kind={kindOfGoal(g)} />{subtitle(v) && v.track !== 'hifz' || (v.track === 'hifz' && g.category === 'quran') ? <span>{subtitle(v)}</span> : null}</span>
                 </span>
                 <span className="plan-state" style={{ color: st.tone }}>{st.label()}</span>
@@ -245,6 +244,14 @@ const ExtendForm: React.FC<{ v: PlanView; busy: boolean; onSave: (due: string | 
 };
 
 // ---------------------------------------------------------------- a new plan
+/** A deadline as a few quiet words (a month, three, six, a year, none) or a day of one's own. */
+const DUE_CHOICES: Array<{ m: number; label: () => string }> = [
+    { m: 1, label: () => t('1 ай') }, { m: 3, label: () => t('3 ай') }, { m: 6, label: () => t('6 ай') }, { m: 12, label: () => t('1 жыл') }, { m: 0, label: () => t('мөөнөтсүз') }
+];
+const inMonths = (m: number) => { const d = new Date(); d.setMonth(d.getMonth() + m); return isoDay(d); };
+
+/** A new plan, written as one ruled leaf: what (a kind, then its few fields), how
+ *  much, by when; then the plan in one line before it is kept. */
 const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void }> = ({ memberId, track, onDone }) => {
     const [surahN, setSurahN] = useState(67);
     const s = surahOf(surahN)!;
@@ -253,15 +260,21 @@ const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void
     const [category, setCategory] = useState<JattooCategory>('quran');
     const [title, setTitle] = useState('');
     const [author, setAuthor] = useState('');
-    const [amount, setAmount] = useState(track === 'reading' ? 604 : 100);
+    const [amount, setAmount] = useState(track === 'reading' ? 604 : track === 'book' ? 200 : 40);
     const [pFrom, setPFrom] = useState(1);
-    const [due, setDue] = useState('');
+    const [dueM, setDueM] = useState<number | 'own'>(track === 'reading' ? 1 : 3);
+    const [own, setOwn] = useState('');
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
+    const due = dueM === 'own' ? own : dueM ? inMonths(dueM) : '';
+    const quran = track === 'hifz' && category === 'quran';
+    const size = quran ? Math.max(0, to - from + 1) : Math.max(0, amount);
+    const unitOf = (n: number) => (track === 'hifz' ? unitLabel(category, n) : t('{0} бет', n));
+    const weeks = due ? Math.max(1, Math.round((Date.parse(due) - Date.now()) / (7 * 86400000))) : 0;
     const save = async () => {
         setBusy(true); setErr('');
         try {
-            if (track === 'hifz') await addPlan(category === 'quran'
+            if (track === 'hifz') await addPlan(quran
                 ? { memberId, track, category, title: s.name, surah: surahN, ayahFrom: from, ayahTo: Math.max(from, to), target: Math.max(from, to) - from + 1, dueDate: due || null }
                 : { memberId, track, category, title, target: amount, dueDate: due || null });
             else if (track === 'reading') await addPlan({ memberId, track, title: title || (pFrom === 1 && amount === 604 ? t('Толук Куран (хатм)') : t('Куран окуу')), pageFrom: pFrom, pageTo: Math.min(604, pFrom + amount - 1), target: amount, dueDate: due || null });
@@ -269,30 +282,63 @@ const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void
             onDone();
         } catch (e) { setErr((e as Error)?.message ?? String(e)); } finally { setBusy(false); }
     };
-    const ok = track === 'hifz' ? (category === 'quran' ? to >= from : title.trim().length > 0 && amount > 0) : track === 'book' ? title.trim().length > 0 && amount > 0 : amount > 0;
+    const ok = (quran ? to >= from : track === 'reading' ? amount > 0 : title.trim().length > 0 && amount > 0) && (dueM !== 'own' || !!own);
     return (
-        <div className="plan-new pop-in">
+        <div className="np pop-in">
             {track === 'hifz' && (
-                <div className="jattoo-kinds is-grid" role="radiogroup" aria-label={t('Эмнени жаттайсыз?')}>
-                    {(['quran', 'hadith', 'dua', 'zikr', 'names', 'other'] as JattooCategory[]).map(c => <button key={c} type="button" role="radio" aria-checked={category === c} data-on={category === c || undefined} data-kind={c} onClick={() => setCategory(c)}><KindIcon kind={c} size="sm" /><span><b>{CATEGORY_LABEL[c]}</b><small>{KIND_HINT[c]()}</small></span></button>)}
+                <div className="np-kinds" role="radiogroup" aria-label={t('Эмнени жаттайсыз?')}>
+                    {(['quran', 'hadith', 'dua', 'zikr', 'names', 'other'] as JattooCategory[]).map(c => (
+                        <button key={c} type="button" role="radio" aria-checked={category === c} data-on={category === c || undefined} onClick={() => setCategory(c)}>{c === 'names' ? t('99 ысым') : CATEGORY_LABEL[c]}</button>
+                    ))}
                 </div>
             )}
-            <div className="plan-form">
-                {track === 'hifz' && category === 'quran' ? <>
-                    <label className="flex-1 min-w-[12rem]">{t('Сүрө')}<select value={surahN} onChange={e => { const n = Number(e.target.value); setSurahN(n); setFrom(1); setTo(surahOf(n)!.ayahs); }} className="w-full px-2.5 py-2" style={field}>{SURAHS.map(([name, , ayahs], i) => <option key={i} value={i + 1}>{`${i + 1}. ${name} (${ayahs})`}</option>)}</select></label>
-                    <label>{t('Аяттан')}<input type="number" min={1} max={s.ayahs} value={from} onChange={e => setFrom(Number(e.target.value))} className="w-[4.8rem] px-2.5 py-2 tabular" style={field} /></label>
-                    <label>{t('Аятка')}<input type="number" min={1} max={s.ayahs} value={to} onChange={e => setTo(Number(e.target.value))} className="w-[4.8rem] px-2.5 py-2 tabular" style={field} /></label>
-                </> : track === 'reading' ? <>
-                    <label>{t('Кайсы беттен')}<input type="number" min={1} max={604} value={pFrom} onChange={e => setPFrom(Number(e.target.value))} className="w-[5rem] px-2.5 py-2 tabular" style={field} /></label>
-                    <label>{t('Канча бет')}<input type="number" min={1} max={604} value={amount} onChange={e => setAmount(Number(e.target.value))} className="w-[5rem] px-2.5 py-2 tabular" style={field} /></label>
-                    <span className="plan-quick">{[[604, t('Толук Куран')], [20, t('1 пара')], [100, t('5 пара')]].map(([n, l]) => <button key={String(n)} type="button" onClick={() => { setPFrom(1); setAmount(n as number); }}>{l}</button>)}</span>
-                </> : <>
-                    <label className="flex-1 min-w-[12rem]">{track === 'book' ? t('Китептин аты') : t('Эмнени жаттайт')}<input value={title} onChange={e => setTitle(e.target.value)} maxLength={160} className="w-full px-3 py-2" style={field} placeholder={track === 'book' ? t('мис. Рияду-с-салихин') : t('мис. Нававинин 40 хадиси')} /></label>
-                    {track === 'book' && <label className="min-w-[10rem]">{t('Автору')}<input value={author} onChange={e => setAuthor(e.target.value)} maxLength={120} className="w-full px-3 py-2" style={field} /></label>}
-                    <label>{track === 'book' ? t('Канча бет') : t('Канча')}<input type="number" min={1} value={amount} onChange={e => setAmount(Number(e.target.value))} className="w-[5rem] px-2.5 py-2 tabular" style={field} /></label>
-                </>}
-                <label>{t('Мөөнөтү (милдеттүү эмес)')}<input type="date" value={due} min={today()} onChange={e => setDue(e.target.value)} className="px-2.5 py-2" style={{ ...field, colorScheme: 'light dark' }} /></label>
-                <button className="btn btn-primary" disabled={busy || !ok} onClick={save}><Plus className="w-4 h-4" />{t('План коюу')}</button>
+
+            {quran ? <>
+                <label className="np-field"><span>{t('Сүрө')}</span>
+                    <select value={surahN} onChange={e => { const n = Number(e.target.value); setSurahN(n); setFrom(1); setTo(surahOf(n)!.ayahs); }}>{SURAHS.map(([name, , ayahs], i) => <option key={i} value={i + 1}>{`${i + 1}. ${name} · ${ayahs}`}</option>)}</select>
+                </label>
+                <div className="np-range">
+                    <label><span>{t('Аяттан')}</span><input type="number" inputMode="numeric" min={1} max={s.ayahs} value={from} onChange={e => setFrom(Math.max(1, Math.min(s.ayahs, Number(e.target.value) || 1)))} className="font-display tabular" /></label>
+                    <i aria-hidden="true">–</i>
+                    <label><span>{t('Аятка')}</span><input type="number" inputMode="numeric" min={1} max={s.ayahs} value={to} onChange={e => setTo(Math.max(1, Math.min(s.ayahs, Number(e.target.value) || 1)))} className="font-display tabular" /></label>
+                    <small>{t('{0} аяттан', s.ayahs)}</small>
+                </div>
+            </> : track === 'reading' ? <>
+                <div className="np-quick">
+                    {([[604, t('Толук Куран')], [100, t('5 пара')], [20, t('1 пара')]] as Array<[number, string]>).map(([n, l]) => <button key={n} type="button" data-on={(pFrom === 1 && amount === n) || undefined} onClick={() => { setPFrom(1); setAmount(n); }}>{l}</button>)}
+                </div>
+                <div className="np-range">
+                    <label><span>{t('Кайсы беттен')}</span><input type="number" inputMode="numeric" min={1} max={604} value={pFrom} onChange={e => setPFrom(Math.max(1, Math.min(604, Number(e.target.value) || 1)))} className="font-display tabular" /></label>
+                    <i aria-hidden="true">·</i>
+                    <label><span>{t('Канча бет')}</span><input type="number" inputMode="numeric" min={1} max={604} value={amount} onChange={e => setAmount(Math.max(1, Math.min(604, Number(e.target.value) || 1)))} className="font-display tabular" /></label>
+                </div>
+            </> : <>
+                <label className="np-field"><span>{track === 'book' ? t('Китептин аты') : t('Эмнени жаттайсыз?')}</span>
+                    <input value={title} onChange={e => setTitle(e.target.value)} maxLength={160} placeholder={track === 'book' ? t('мис. Рияду-с-салихин') : KIND_HINT[category]()} />
+                </label>
+                <div className="np-range">
+                    {track === 'book' && <label className="is-wide"><span>{t('Автору')}</span><input value={author} onChange={e => setAuthor(e.target.value)} maxLength={120} /></label>}
+                    <label><span>{track === 'book' ? t('Канча бет') : t('Канча')}</span><input type="number" inputMode="numeric" min={1} value={amount} onChange={e => setAmount(Math.max(1, Number(e.target.value) || 1))} className="font-display tabular" /></label>
+                </div>
+            </>}
+
+            <div className="np-due" role="radiogroup" aria-label={t('Мөөнөтү')}>
+                <span>{t('Мөөнөтү')}</span>
+                {DUE_CHOICES.map(c => <button key={c.m} type="button" role="radio" aria-checked={dueM === c.m} data-on={dueM === c.m || undefined} onClick={() => setDueM(c.m)}>{c.label()}</button>)}
+                <button type="button" role="radio" aria-checked={dueM === 'own'} data-on={dueM === 'own' || undefined} onClick={() => setDueM('own')}>{t('күнү…')}</button>
+                {dueM === 'own' && <input type="date" value={own} min={today()} onChange={e => setOwn(e.target.value)} aria-label={t('Мөөнөтү')} />}
+            </div>
+
+            {/* The plan in one line, before it is kept: the number leads. */}
+            {size > 0 && (
+                <p className="np-preview">
+                    <b className="font-display tabular">{size}</b> {unitOf(size).replace(/^\d+\s*/, '')}
+                    {due && <> · {t('{0} чейин', dateLabel(due))}</>}
+                    {due && weeks > 0 && <> · {t('жумасына ~{0}', unitOf(Math.max(1, Math.ceil(size / weeks))))}</>}
+                </p>
+            )}
+            <div className="np-acts">
+                <button className="btn btn-primary" disabled={busy || !ok} onClick={save}>{t('Планды баштоо')}</button>
             </div>
             <Err e={err} />
         </div>
