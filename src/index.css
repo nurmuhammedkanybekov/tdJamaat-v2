@@ -5316,3 +5316,5 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 /* The language code is a word everywhere, never a gem. */
 .lang-gem { display: none !important; }
 .lang-btn .lang-code-now { font-family: var(--font-serif); font-size: .72rem; font-weight: 500; letter-spacing: .18em; margin-right: -.18em; text-box: trim-both cap alphabetic; }
+/* The dot that parts a line, inside the line's own flow. */
+.cvr-ar .cvs-sep, .cvr-tr .cvs-sep { width: .2em; height: .2em; margin: 0 .45em; background: var(--gold); opacity: .7; }

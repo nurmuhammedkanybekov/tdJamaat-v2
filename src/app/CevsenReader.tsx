@@ -30,6 +30,14 @@ const useCevsenText = () => {
     return { all, failed };
 };
 
+/** The source parts some lines with a star (٭ in the Arabic, * in the
+ *  reading); it is drawn as the page's own small dot. The text itself is
+ *  shown as stored. */
+const Parted: React.FC<{ text: string }> = ({ text }) => {
+    const parts = text.split(/\s*[٭*]\s*/).filter(Boolean);
+    return <>{parts.map((x, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}{x}</React.Fragment>)}</>;
+};
+
 const rangeName = (from: number, to: number) => (from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? t('{0}-бөлүм', from) : t('{0}-бөлүмдөр', `${from}–${to}`));
 
 /** The contents. */
@@ -140,8 +148,8 @@ export const CevsenHome: React.FC<{ store: CevsenStore }> = ({ store: c }) => {
 const SectionLines: React.FC<{ s: CevsenSection; v: CevsenView }> = ({ s, v }) => {
     const line = (i: number, cls = '') => (
         <li key={i} className={cls}>
-            <p dir="rtl" lang="ar" className="cv-ar cvr-ar">{s.ar[i]}</p>
-            {v.tr && <p className="cvr-tr" lang="tr">{s.tr[i]}</p>}
+            <p dir="rtl" lang="ar" className="cv-ar cvr-ar"><Parted text={s.ar[i]} /></p>
+            {v.tr && <p className="cvr-tr" lang="tr"><Parted text={s.tr[i]} /></p>}
             {v.meal && <p className="cvr-meal" lang="tr">{s.meal[i]}</p>}
         </li>
     );
@@ -201,7 +209,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
             <div className="cvs-in">
                 {/* The run: its range, and a mark for each of its sections */}
                 <header className="cvs-hero">
-                    <b className="font-display tabular cvs-hero-n">{from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? from : `${from}–${to}`}</b>
+                    {counted.length > 1 && <b className="font-display tabular cvs-hero-n">{`${from}–${to}`}</b>}
                     {counted.length > 1 && (
                         <nav className="cvs-hero-dots" aria-label={t('Бөлүмдөр')}>
                             {counted.map(n => <a key={n} href={`#cv${n}`} onClick={e => { e.preventDefault(); document.getElementById(`cv${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} data-on={c.parts.includes(n) || undefined} data-mark={c.marks.includes(n) || undefined} aria-label={t('{0}-бөлүм', n)}>{n}</a>)}
@@ -228,7 +236,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                             </header>
                             {v.mode === 'lines'
                                 ? <SectionLines s={s} v={v} />
-                                : <p dir="rtl" lang="ar" className="cv-ar cvs-flow">{s.ar.map((ar, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}{ar}</React.Fragment>)}</p>}
+                                : <p dir="rtl" lang="ar" className="cv-ar cvs-flow">{s.ar.map((ar, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}<Parted text={ar} /></React.Fragment>)}</p>}
                         </section>
                     );
                 })}
