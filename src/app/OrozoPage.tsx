@@ -80,7 +80,7 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const sunnahToday = sunnahFast(today, h);
 
     return (
-        <AppFrame page="orozo" title={t('Орозо')} kicker={inRamadan && h ? t('Рамазан, {0}-күн', h.day) : t('Сухур, ифтар жана эсеп')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="orozo" title={t('Орозо')} kicker={inRamadan && h ? t('Рамазан, {0}-күн', h.day) : undefined} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto pt-4">
                 <section className={`oz2 ${fastToday ? 'is-fasting' : ''}`}>
                     <svg viewBox="0 0 300 160" className="oz2-arc" aria-hidden="true">
@@ -150,7 +150,7 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
 
                 {/* Two weeks ahead: one tap to intend a fast; the sunnah days are marked. */}
                 <section className="oz2-ahead">
-                    <div className="oz2-h"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Алдыдагы эки апта')}</span><small>{t('◆ сүннөт күн')}</small></div>
+                    <div className="oz2-h"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Алдыдагы эки апта')}</span><small className="oz2-key"><i aria-hidden="true" />{t('сүннөт күн')}</small></div>
                     <ol>
                         {ahead.map(x => {
                             const on = x.f && x.f.s !== 'off';
