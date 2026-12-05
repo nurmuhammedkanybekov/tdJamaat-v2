@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planChatEvents } from './chatEvents';
+import { dmEventsTouch, planChatEvents } from './chatEvents';
 import type { LiveEvent } from './live';
 
 const T = { messages: 'm', reactions: 'r', votes: 'v', who: 'who' };
@@ -35,5 +35,17 @@ describe('planChatEvents', () => {
         expect(planChatEvents([ev('m', 'UPDATE', { id: 1 })], T, shown, toMsg).reload).toBe(true);
         expect(planChatEvents([ev('m', 'DELETE', {}, { id: 1 })], T, shown, toMsg).reload).toBe(true);
         expect(planChatEvents([ev('v', 'INSERT', { message_id: 1 })], T, shown, toMsg).reload).toBe(true);
+    });
+});
+
+describe('dmEventsTouch', () => {
+    const e = (n: Record<string, unknown>, type: LiveEvent['eventType'] = 'INSERT'): LiveEvent => ({ table: 'direct_messages', eventType: type, new: type === 'DELETE' ? {} : n, old: type === 'DELETE' ? n : {} });
+    it('a letter with someone else does not concern this conversation', () => {
+        expect(dmEventsTouch([e({ sender: 'me', recipient: 'other' })], 'peer')).toBe(false);
+    });
+    it('a letter from or to the peer does, and so may a deletion (id only) or a wake', () => {
+        expect(dmEventsTouch([e({ sender: 'peer', recipient: 'me' })], 'peer')).toBe(true);
+        expect(dmEventsTouch([e({ id: 4 }, 'DELETE')], 'peer')).toBe(true);
+        expect(dmEventsTouch([], 'peer')).toBe(true);
     });
 });
