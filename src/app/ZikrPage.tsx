@@ -19,7 +19,7 @@ import { useSelf } from './self';
 import { useWeekTotals } from './useWeekTotals';
 import { toLatin } from './tasbihat/lang';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, cevsenOf, nextPart, parseCevsenSub, readRange, readToday as cevsenToday, toggleCevsen, toggleMark } from '../utils/cevsen';
+import { CEVSEN_PARTS, cevsenOf, nextPart, parseCevsenSub, planState, readRange, setPlan as setCevsenPlan, readToday as cevsenToday, toggleCevsen, toggleMark } from '../utils/cevsen';
 import { CevsenHome, CevsenRead } from './CevsenReader';
 import { loadCevsenView } from './cevsenView';
 
@@ -468,12 +468,13 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     if (arg === 'cevsen') {
         const cv = cevsenOf(store);
         const set = (f: (c: CevsenStore) => CevsenStore) => update(s => ({ ...s, cevsen: f(cevsenOf(s)) }));
-        const where = parseCevsenSub(sub, loadCevsenView().days);
+        const ps = planState(cv);
+        const where = parseCevsenSub(sub, loadCevsenView().days, ps ? ps.perDay : 10);
         return (
             <AppFrame page="zikr" title={t('Жевшен')} back={where ? '#/zikr/cevsen' : '#/zikr'} theme={theme} onToggleTheme={onToggleTheme}>
                 {where
                     ? <CevsenRead from={where.from} to={where.to} store={cv} onToggle={k => set(c => toggleCevsen(c, k))} onMark={k => set(c => toggleMark(c, k))} onReadAll={(a, b) => set(c => readRange(c, a, b))} />
-                    : <CevsenHome store={cv} />}
+                    : <CevsenHome store={cv} onPlan={days => set(c => setCevsenPlan(c, days))} />}
             </AppFrame>
         );
     }
