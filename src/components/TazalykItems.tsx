@@ -8,6 +8,7 @@ import { ArrowDown, ArrowUp, Check, Loader2, Plus, X } from 'lucide-react';
 import { saveTazalykItems } from '../services/dataService';
 import { ITEM_MAX, TAZALYK_MAX } from '../utils/tazalyk';
 import { t } from '../i18n';
+import { tazKnown } from '../utils/tazName';
 
 const MAX_ITEMS = 12;
 const MAX_LEN = 60;
@@ -48,6 +49,7 @@ export const TazalykItems: React.FC<{ items: string[]; onSaved: () => void }> = 
                         <input value={r.name} maxLength={MAX_LEN + 10} onChange={e => edit(i, e.target.value)} aria-label={t('Пункт {0}', i + 1)} className="login-field" />
                         {r.orig && r.orig !== r.name.trim() && r.name.trim() && <small className="taz-items-was">{t('мурун: {0}', r.orig)}</small>}
                         {!r.orig && <small className="taz-items-was">{t('жаңы')}</small>}
+                        {r.name.trim() && !tazKnown(r.name) && <small className="taz-items-was">{t('англисче жана орусча да ушундай жазылат')}</small>}
                         <span className="taz-items-acts">
                             <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t('Жогору')}><ArrowUp className="w-4 h-4" /></button>
                             <button type="button" disabled={i === rows.length - 1} onClick={() => move(i, 1)} aria-label={t('Төмөн')}><ArrowDown className="w-4 h-4" /></button>

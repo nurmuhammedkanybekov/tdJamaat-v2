@@ -2444,4 +2444,5 @@ export const EN: Record<string, string> = {
     "Азыр булар ушул түзмөктө гана. Кирсеңиз, аккаунтка сакталып, башка түзмөктө да ачылат.": "For now this is kept on this device only. Sign in and it's saved to your account and opens on your other devices too.",
     "Календарга чейинки карыз. Мында белгиленген {0} Рамазан күнү да кошулат.": "Owed from before the calendar. The {0} Ramadan days marked here are added too.",
     "Календарга чейинки карыз.": "Owed from before the calendar.",
+    "англисче жана орусча да ушундай жазылат": "shown as typed in English and Russian too",
 };
