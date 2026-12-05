@@ -13,9 +13,10 @@ import { go } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Ayah, Rendering, Surah } from './quranData';
 import { QuranGoTo } from './QuranGoTo';
-import { basmalaOf, cachedIndex, cachedSurah, cachedTajweed, loadIndex, loadJuz, loadSurah, loadTajweed, loadTranslation, sourceNote, translationLang, withoutNumber, type TajweedRanges } from './quranData';
+import { basmalaOf, cachedIndex, cachedSurah, cachedTajweed, cachedTranslit, loadIndex, loadJuz, loadSurah, loadTajweed, loadTranslation, loadTranslit, sourceNote, translationLang, withoutNumber, type TajweedRanges } from './quranData';
 import { TajweedSwitch, TajweedVerse } from './QuranTajweed';
 import { useTajweed } from './useTajweed';
+import { useTranslit } from './useTranslit';
 import type { PageFlow, ReadMode } from './quranStore';
 import { isMarked, loadFlow, loadLastRead, loadMarks, loadMode, loadSize, saveFlow, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
 import { juzOf, juzPages } from './quranPages';
@@ -232,6 +233,21 @@ const ModeBar: React.FC<{ mode: ReadMode; onMode: (m: ReadMode) => void; label: 
     </div>
 );
 
+/** The transcription switch, drawn like the tajweed one. */
+const TranslitSwitch: React.FC = () => {
+    const [on, set] = useTranslit();
+    return (
+        <div className="tj-switch">
+            <button type="button" role="switch" aria-checked={on} onClick={() => set(!on)} className="tj-toggle" data-on={on || undefined}>
+                <span className="q-tl-ic" aria-hidden="true">Aa</span>
+                <span className="flex-1 text-left">{t('Транскрипция')}</span>
+                <span className="tj-knob" aria-hidden="true"><i /></span>
+            </button>
+            {on && <p className="q-tl-note">{t('Латын тамгалары менен, «Мааниси» көрүнүшүндө. Туура окуу үчүн мугалимден үйрөнүңүз.')}</p>}
+        </div>
+    );
+};
+
 /** Text size and the reciter, in a small panel over the bottom bar. */
 const Settings: React.FC<{ size: number; onResize: (by: number) => void; onClose: () => void; flow?: PageFlow; onFlow?: (f: PageFlow) => void }> = ({ size, onResize, onClose, flow, onFlow }) => {
     const [reciter, setReciter] = useState(loadReciter().id);
@@ -262,6 +278,7 @@ const Settings: React.FC<{ size: number; onResize: (by: number) => void; onClose
                     </>
                 )}
                 <TajweedSwitch />
+                <TranslitSwitch />
                 <div className="eyebrow mt-5">{t('Кари')}</div>
                 <div className="mt-2">
                     {RECITERS.map(r => (
@@ -428,6 +445,10 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
     const [tajRows, setTajRows] = useState(cachedTajweed(n));
     useEffect(() => { if (!taj) return; let on = true; loadTajweed(n).then(r => { if (on) setTajRows(r); }).catch(() => undefined); return () => { on = false; }; }, [taj, n]);
     const verse = (i: number, text: string) => (taj && tajRows?.[i] ? <TajweedVerse text={text} ranges={tajRows[i]} /> : text);
+    // The transcription in Latin letters, loaded only when asked for.
+    const [tl] = useTranslit();
+    const [tlRows, setTlRows] = useState(cachedTranslit(n));
+    useEffect(() => { if (!tl) return; let on = true; loadTranslit(n).then(r => { if (on) setTlRows(r); }).catch(() => undefined); return () => { on = false; }; }, [tl, n]);
     const [meaning, setMeaning] = useState<Rendering[] | null>(null);
     const [basmala, setBasmala] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
@@ -533,6 +554,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                                                 <button onClick={() => pick(i)} aria-label={t('{0}-аят: угуу, сактоо, көчүрүү', i + 1)} aria-expanded={picked === i} className="mt-1"><Diamond n={i + 1} size={28} /></button>
                                                 <p dir="rtl" lang="ar" className="quran-text flex-1 leading-[2.15]" style={{ fontSize: `${size}rem`, color: 'var(--text-primary)' }}>{verse(i, text)}</p>
                                             </div>
+                                            {tl && tlRows?.[i] && <p className="q-translit" lang="ar-Latn" dir="ltr">{tlRows[i]}</p>}
                                             {sajda ? <div className="sajda-line"><b>۩</b>{t('Тиловат саждасы: бул аятты окуган же уккан адамга бир сажда вожиб.')}</div> : null}
                                             {m && (
                                                 <div className="mt-3 pl-[2.6rem]" style={{ fontSize: `${Math.max(0.95, Math.min(1.35, size * 0.55))}rem` }} lang={translationLang()}>

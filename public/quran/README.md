@@ -36,3 +36,10 @@ rule is kept. Rules are grouped as a tajweed mushaf colours them: `m6` madd
 lazim, `m4` madd muttasil, `m2` madd jaiz, `m1` natural madd, `gh` ghunnah
 (ikhfa, idgham with ghunnah, iqlab), `qq` qalqalah, `id` idgham without
 ghunnah, `sl` letters not pronounced.
+
+`tr/<n>.json` — each verse in Latin letters (one string per verse), from the
+quran.com API's word-by-word transliteration (`/api/v4/verses/by_chapter/…`
+with `words=true`): the words of a verse joined by a space, each stored
+exactly as received. Built by `scripts/build-translit.mjs`, checked against
+the verse count of every surah (6236). The word-by-word data comes from the
+Quranic Arabic Corpus project via quran.com.
