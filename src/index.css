@@ -5921,3 +5921,16 @@ button.th-line { padding: .25rem .2rem; }
 .dial-name { animation: dial-name-in 420ms ease-out both; text-shadow: 0 0 14px color-mix(in oklab, var(--page-plane) 85%, transparent), 0 1px 0 color-mix(in oklab, var(--gold) 35%, transparent); }
 @keyframes dial-name-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dial-name { animation: none; } }
+/* Menu: a job still to do this week (the captain's entry) */
+.nav-dot { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 22%, transparent); }
+/* My Day: a captain's or the admin's week, one slim ruled line */
+.duty { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; margin-top: 1.4rem; padding: .85rem 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.duty-k { flex: 1 1 100%; color: var(--gold); }
+.duty-say { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: .4rem; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; color: var(--text-secondary); }
+.duty[data-todo] .duty-say { color: var(--text-primary); }
+.duty-say svg { color: var(--gold); flex-shrink: 0; }
+.duty-go, .duty-link { margin-left: auto; }
+.duty-go { flex-shrink: 0; }
+.duty-link { flex-shrink: 0; display: inline-flex; align-items: center; gap: .25rem; font-size: .85rem; color: var(--text-muted); }
+@media (hover: hover) { .duty-link:hover { color: var(--gold); } }
+@media (min-width: 640px) { .duty-k { flex: 0 0 auto; } }

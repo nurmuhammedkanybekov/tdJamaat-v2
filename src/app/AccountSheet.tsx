@@ -5,7 +5,7 @@ import { cevsenOf } from '../utils/cevsen';
 import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Moon, NotebookPen, Pencil, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
+import { Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
@@ -15,6 +15,7 @@ import { PRAYER_NAMES, clock, nextPrayer } from '../utils/prayer';
 import { useModal } from '../hooks/useModal';
 import { useBackCloses } from '../hooks/useBackCloses';
 import { AppContext } from './context';
+import { dutyOf } from './duty';
 import { useSelf } from './self';
 import { useMyPhoto } from './myPhoto';
 import { useDmUnread } from './dmUnread';
@@ -56,9 +57,13 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     const staffUrl = ctx.signedIn && !self && uid ? staffPhotos.get(uid) ?? null : null;
     const photo = own ?? guest?.photo ?? null;
     const unread = useDmUnread(!!ctx.signedIn || ctx.member?.status === 'linked');
+    // A captain's week not entered yet: the same gold point, on every page.
+    const d = ctx.signedIn ? dutyOf(ctx.data, ctx.role, ctx.houseId) : null;
+    const todo = d?.kind === 'captain' && !d.entered && !d.locked;
+    const said = [t('Меню'), unread ? t('{0} жаңы жеке кат', unread) : '', todo && d ? t('{0}-апта киргизиле элек', d.week) : ''].filter(Boolean).join(' · ');
     return (
-        <button onClick={onClick} aria-label={unread ? `${t('Меню')} · ${t('{0} жаңы жеке кат', unread)}` : t('Меню')} title={t('Меню')} className="menu-pill mr-1 relative">
-            {unread > 0 && <i className="menu-dot" aria-hidden="true" />}
+        <button onClick={onClick} aria-label={said} title={t('Меню')} className="menu-pill mr-1 relative">
+            {(unread > 0 || todo) && <i className="menu-dot" aria-hidden="true" />}
             <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
             {staffUrl ? <Face name={name} url={staffUrl} size={28} />
                 : (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 28, height: 28 }}><Mark size={15} /></span>
@@ -81,6 +86,7 @@ const KEYWORDS: Record<string, string> = {
     calendar: 'calendar календарь plan план tasks иш задачи holidays майрам', orozo: 'fasting fast oroza orozo sawm орозо пост ramadan ramazan рамазан рамадан сухур ифтар iftar suhur qaza каза',
     notes: 'notes жазма заметки ink pen калем', me: 'my page profile менин барагым профиль results', jattoo: 'memorize hifz жаттоо заучивание plans пландар',
     talk: 'chat messages чат сообщения кат письма', results: 'results жыйынтык результаты houses', jamaat: 'jamaat жамаат джамаат',
+    enter: 'enter week results киргизүү апта ввести неделю данные маалымат', adminpanel: 'admin panel админ панель settings', hch: 'challenges houses чакырык үйлөр челлендж дома', hplans: 'plans hifz жаттоо планы пландар',
     install: 'install app колдонмо приложение', help: 'help жардам помощь how', account: 'account аккаунт'
 };
 const runAfterClose = (run: () => void, close: () => void) => {
@@ -120,7 +126,28 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     // The places one goes to, each with a line saying plainly what it is
     // (and, where it helps, what is there now).
     const cevsenRead = cevsenOf(loadZikr()).parts.length;
+    // A captain's or the admin's work, first of all (on the results side the
+    // same tools come from the page itself): this week, with its state.
+    const duty = !tools && ctx.signedIn ? dutyOf(ctx.data, role ?? undefined, ctx.houseId) : null;
+    const challengesItem: Item = { key: 'hch', icon: MoonStar, label: t('Үйлөрдүн чакырыктары'), sub: t('Ай чакырыгы жана Тахажжуд, үйлөр боюнча'), to: '#/community?do=challenges' };
+    const plansItem: Item[] = ctx.data?.jattoo ? [{ key: 'hplans', icon: BookOpenCheck, label: t('Үйдүн пландары'), sub: t('Жаттоону угуу, пландарды текшерүү'), to: '#/overview?do=plans' }] : [];
+    const resultsItem: Item = { key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: t('Апта, үйлөр жана сезондун жыйынтыгы'), to: '#/overview' };
+    const dutyGroup = duty?.kind === 'captain' ? [{
+        title: t('Капитан'), items: [
+            { key: 'enter', icon: PenLine, label: t('{0}-аптаны киргизүү', duty.week), dot: !duty.entered && !duty.locked,
+                sub: duty.entered ? t('{0}: киргизилди · оңдосо болот', ctx.houseName ?? '') : duty.locked ? t('Апта жабылды') : t('{0}: киргизиле элек', ctx.houseName ?? ''), to: '#/overview?do=enter' },
+            resultsItem, ...plansItem, challengesItem
+        ]
+    }] : duty?.kind === 'admin' ? [{
+        title: t('Админ'), items: [
+            { key: 'enter', icon: PenLine, label: t('{0}-апта', duty.week), dot: duty.done < duty.total, sub: t('{0} / {1} үй киргизди', duty.done, duty.total), to: '#/overview' },
+            resultsItem,
+            { key: 'adminpanel', icon: Settings2, label: t('Админ панели'), sub: t('Апталар, үйлөр, адамдар жана аккаунттар'), to: '#/overview?do=admin' },
+            ...plansItem, challengesItem
+        ]
+    }] : [];
     const groups: Array<{ title: string; items: Array<Item & { badge?: number }> }> = [
+        ...dutyGroup,
         ...(tools?.groups ?? []).filter(g => g.items.length),
         ...(person ? [{
             title: t('Мен'), items: [
@@ -132,7 +159,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         ...(ctx.signedIn || linked ? [{
             title: t('Жамаат'), items: [
                 { key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: unread > 0 ? t('{0} жаңы жеке кат', unread) : t('Жамааттын, капитандардын жана үйдүн чаты'), to: '#/chat', badge: unread },
-                ...(staff ? [{ key: 'results', icon: Trophy, label: t('Жыйынтыктар'), sub: t('Апта, үйлөр жана сезондун жыйынтыгы'), to: '#/overview' }] : []),
+                ...(staff && !dutyGroup.length ? [resultsItem] : []),
                 ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдү баалоо'), to: '#/overview' }] : []),
                 ...(role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамааттын жыйынтыгы'), sub: t('Үйлөрдүн жарышы жана жамааттын жыйынтыгы'), to: '#/jamaat' }] : []),
                 ...(isAdminRole(role) ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үй жана анын чаты'), to: '#/house' }] : []),
@@ -212,6 +239,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                     {!small && it.sub && <span className="nav-row-s">{it.sub}</span>}
                 </span>
                 {it.badge ? <b className="nav-badge tabular">{it.badge}</b> : null}
+                {it.dot ? <i className="nav-dot" aria-label={t('кылына элек')} /> : null}
             </button>
         </li>
     );

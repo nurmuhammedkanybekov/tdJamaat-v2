@@ -158,6 +158,32 @@ const TeamPerformanceTracker: React.FC = () => {
         document.title = authUser && tab && activeView !== 'overview' ? `${tab.label} · tdJamaat` : 'tdJamaat';
     }, [activeView, authUser]);
 
+    // A link from elsewhere in the app opens one tool straight away (the duty
+    // line on My Day, the menu's "Кызмат"): #/overview?do=enter, ?do=admin,
+    // ?do=plans, #/community?do=challenges. The address is tidied after.
+    const hasJattoo = !!allData?.jattoo;
+    const role = authUser?.role, ownHouse = authUser?.houseId ?? null;
+    useEffect(() => {
+        if (!role || !hasData || appRoute) return;
+        const act = () => {
+            const [path, q] = window.location.hash.split('?');
+            const what = new URLSearchParams(q ?? '').get('do');
+            if (!what) return;
+            history.replaceState(null, '', path || '#/overview');
+            if (what === 'enter') { setEntry({ houseId: role === 'leader' ? ownHouse : null, week: null }); setModal('entry'); }
+            else if (what === 'admin' && isAdminRole(role)) setModal('admin');
+            else if (what === 'plans' && hasJattoo) setModal('plans');
+            else if (what === 'challenges') {
+                let tries = 0;
+                const look = () => { const el = document.getElementById('jm-challenges'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (++tries < 30) window.setTimeout(look, 150); };
+                window.setTimeout(look, 200);
+            }
+        };
+        act();
+        window.addEventListener('hashchange', act);
+        return () => window.removeEventListener('hashchange', act);
+    }, [role, ownHouse, hasData, hasJattoo, appRoute]);
+
     // The everyday pages (Бүгүн, Куран, Тасбихат, Зикир): open to everyone.
     if (appRoute) {
         const ctxHouse = authUser?.houseId ? houses.find(h => h.id === authUser.houseId)?.name ?? null : null;

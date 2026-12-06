@@ -4,7 +4,7 @@
 // a captain or the admin, how the houses stand.
 import { useStanding } from './useStanding';
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar } from 'lucide-react';
+import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar, PenLine } from 'lucide-react';
 import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
 import { Arch } from '../components/Arch';
 import type { Theme } from '../theme';
@@ -28,6 +28,7 @@ import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { AppContext } from './context';
+import { dutyOf } from './duty';
 import { useSelf, useUnread } from './self';
 import { useDmUnread } from './dmUnread';
 import { go } from './route';
@@ -94,6 +95,31 @@ const DailyAyah: React.FC<{ now: Date }> = ({ now }) => {
                     {state.surah.name} · {state.surah.n}:{state.ayah}
                 </button>
             </div>
+        </div>
+    );
+};
+
+/** A captain's or the admin's week, the first thing under the sky: what is
+ *  still to do, and one tap to do it (the entry form, or who is missing). */
+const DutyLine: React.FC = () => {
+    const { signedIn, data, houseId, houseName, role } = useContext(AppContext);
+    const d = signedIn ? dutyOf(data, role, houseId) : null;
+    if (!d) return null;
+    const todo = !d.entered && !d.locked;
+    // The heading names who and which week; the line says only the state.
+    const who = [d.kind === 'captain' ? t('Капитан') : t('Админ'), d.kind === 'captain' ? houseName : null, t('{0}-апта', d.week)].filter(Boolean).join(' · ');
+    const say = d.kind === 'captain'
+        ? (d.entered ? t('Киргизилди') : d.locked ? t('Апта жабылды') : t('Киргизиле элек'))
+        : (d.entered ? t('Баары киргизди') : t('{0} / {1} үй киргизди', d.done, d.total));
+    const to = d.kind === 'captain' && todo ? '#/overview?do=enter' : '#/overview';
+    const act = d.kind === 'captain' ? (todo ? t('Киргизүү') : t('Жыйынтыктар')) : (todo ? t('Карап чыгуу') : t('Жыйынтыктар'));
+    return (
+        <div className="duty" data-todo={todo || undefined}>
+            <span className="duty-k eyebrow">{who}</span>
+            <span className="duty-say">{!todo && <Check className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />}{say}</span>
+            <button type="button" className={todo ? 'bar-act duty-go' : 'duty-link'} onClick={() => go(to)}>
+                {todo && d.kind === 'captain' && <PenLine className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />}{act}{!todo && <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />}
+            </button>
         </div>
     );
 };
@@ -383,6 +409,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     return (
         <AppFrame page="today" title={t('Менин күнүм')} hero={hero} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto">
+                <DutyLine />
                 {authError && (
                     <div role="alert" className="mt-6 px-4 py-3 text-[0.92rem]" style={{ borderLeft: '2px solid var(--danger)', color: 'var(--text-secondary)' }}>
                         {authError.text}
