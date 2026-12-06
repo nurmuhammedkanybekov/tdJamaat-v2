@@ -22,7 +22,7 @@ import { calculateHouseRating } from '../utils/scoring';
 import { weekComplete } from '../utils/insights';
 import { formatWeekRange } from '../utils/weekDates';
 import { ChallengeToday } from '../components/ChallengeToday';
-import { PERSONAL } from '../services/challengeService';
+import { useMyMemberId } from './myPerson';
 import { TahajjudLine } from './ChallengesPage';
 import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
@@ -356,6 +356,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const totals = useWeekTotals();
     const { member, signedIn } = useContext(AppContext);
     const linked = member?.status === 'linked' ? member.link : null;
+    const myMember = useMyMemberId();
     const { self } = useSelf();
     const zikrToday = todayTotal(zikr);
     const chatNew = useUnread(self) + useDmUnread(!!(linked || signedIn));
@@ -447,7 +448,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <Section eyebrow={t('Бүгүнкү пландар')}>
                     <TodayPlans now={now} />
                     {/* The holy months: the month's challenge, one line. */}
-                    <div className="mt-5"><ChallengeToday memberId={linked?.memberId ?? PERSONAL} /></div>
+                    <div className="mt-5"><ChallengeToday memberId={myMember} /></div>
                 </Section>
 
                 {(linked || signedIn) && (

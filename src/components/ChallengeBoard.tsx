@@ -17,7 +17,8 @@ import { GOAL as TH_GOAL, SPAN as TH_SPAN } from '../utils/tahajjud';
 
 interface House { id: string; name: string; members: Array<{ id: string; name: string }> }
 
-export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null; admin: boolean }> = ({ houses, ownHouse, admin }) => {
+/** `selfId`: a captain's own person (whose level only the admin changes). */
+export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null; admin: boolean; selfId?: string | null }> = ({ houses, ownHouse, admin, selfId }) => {
     const offset = useMemo(() => loadCalendar().offset, []);
     const cur = useMemo(() => currentChallenge(new Date(), offset), [offset]);
     const span = cur?.span ?? null;
@@ -85,7 +86,7 @@ export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null
                             </button>
                             {isOpen && (
                                 <div className="mcb-open">
-                                    <ChallengeDesk people={r.h.members} canAct={canAct} list={all} onChanged={reload} bare />
+                                    <ChallengeDesk people={r.h.members} canAct={canAct} list={all} onChanged={reload} bare selfId={selfId} />
                                 </div>
                             )}
                         </li>

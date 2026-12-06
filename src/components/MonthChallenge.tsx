@@ -6,21 +6,21 @@
 // figures; then the deeds against their goals, in three families, each with
 // one quiet action. What the app already knows (fasts, Qur'an pages,
 // istighfar and salawat) fills in by itself.
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Medallion } from './Ornament';
 import { HornBand } from './motion';
 import { dateLocale, t } from '../i18n';
 import type { Challenge, ItemKey, Level, Line, MonthSpan } from '../utils/challenges';
 import { fullStreak, ITEMS, LEVELS, LEVEL_NAME, MONTH_NAME, PLANS, WHOLE, addAmount, currentChallenge, expectedPct, linesOf, markable, monthSpan, overall, parseMonthKey, resultOf, setTotal, toggleDay } from '../utils/challenges';
-import { ChallengesMissing, adjustChallenge, fetchChallenges, fetchMyChallenge, fetchMyChallenges, localChallenge, saveChallenge } from '../services/challengeService';
+import { ChallengesMissing, LevelLocked, PERSONAL, adjustChallenge, fetchChallenges, fetchMyChallenge, fetchMyChallenges, localChallenge, saveChallenge } from '../services/challengeService';
+import { AppContext } from '../app/context';
+import { dayKey } from '../utils/zikr';
 import { autoProgress } from '../app/challengeAuto';
 import { loadCalendar } from '../app/fasting';
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const dm = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`);
-/** The level can still be changed in the first ten days of the month (and any time before it). */
-const CHANGE_UNTIL = 10;
 
 /** A level's mark: a diamond in its own metal. */
 export const LevelMark: React.FC<{ level: Level; size?: number; on?: boolean }> = ({ level, size = 14, on = true }) => (
@@ -157,6 +157,15 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     const [open, setOpen] = useState<ItemKey | null>(null);
     // The months gone (for the history, and the level to start the next month from).
     const [past, setPast] = useState<Challenge[]>([]);
+    // A member's level is theirs until the month begins; from its first day
+    // their captain changes it (a captain's own: the admin). One's own month
+    // outside the jamaat stays one's own to change.
+    const role = useContext(AppContext).role;
+    const personal = memberId === PERSONAL;
+    const asker = role === 'leader' ? t('админге') : t('капитаныңызга');
+    const startsOn = span ? dayKey(span.start) : undefined;
+    const startsRef = useRef(startsOn);
+    startsRef.current = startsOn;
     useEffect(() => {
         let live = true;
         fetchMyChallenges(memberId).then(all => { if (live) setPast(all.filter(x => !span || x.month < span.key)); }).catch(e => { if (live && e instanceof ChallengesMissing) setMissing(true); });
@@ -166,7 +175,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     useEffect(() => {
         if (!span) return;
         let live = true;
-        fetchMyChallenge(memberId, span.key).then(x => { if (live) { setC(x); setLoaded(true); } })
+        fetchMyChallenge(memberId, span.key, dayKey(span.start)).then(x => { if (live) { setC(x); setLoaded(true); } })
             .catch(e => { if (!live) return; if (e instanceof ChallengesMissing) setMissing(true); setLoaded(true); });
         return () => { live = false; };
     }, [memberId, span]);
@@ -180,10 +189,18 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => {
             const p = pending.current; pending.current = null;
-            if (p) saveChallenge(p).then(() => setErr('')).catch(e => setErr(e instanceof ChallengesMissing ? '' : t('Сакталбай калды: интернет келгенде кайра аракет кылат.')));
+            if (p) saveChallenge(p, startsRef.current).then(() => setErr('')).catch(e => {
+                if (e instanceof LevelLocked) {
+                    // The month began before this change reached the jamaat: the saved level stands.
+                    setErr(t('Ай башталып калды: деңгээлди эми {0} айтып алмаштырасыз. Аткарганыңыз сакталат.', asker));
+                    fetchMyChallenge(p.memberId, p.month, startsRef.current).then(x => { if (x) setC(x); }).catch(() => undefined);
+                    return;
+                }
+                setErr(e instanceof ChallengesMissing ? '' : t('Сакталбай калды: интернет келгенде кайра аракет кылат.'));
+            });
         }, 700);
-    }, []);
-    useEffect(() => () => { window.clearTimeout(timer.current); if (pending.current) saveChallenge(pending.current).catch(() => undefined); }, []);
+    }, [asker]);
+    useEffect(() => () => { window.clearTimeout(timer.current); if (pending.current) saveChallenge(pending.current, startsRef.current).catch(() => undefined); }, []);
 
     // What the app knows by itself, kept fresh as the person fasts, reads and counts.
     useEffect(() => {
@@ -206,7 +223,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     if (!loaded && !c) return null;
     const prev = past[0] ?? null;
     const prevSpan = prev ? (() => { const m = parseMonthKey(prev.month); return m ? monthSpan(m.year, m.month, offset) : null; })() : null;
-    const canChange = cur.state === 'soon' || cur.day <= CHANGE_UNTIL;
+    const canChange = personal || role === 'admin' || role === 'admin2' || cur.state === 'soon';
     const choose = (level: Level) => {
         const next: Challenge = c ? { ...c, level } : { memberId, month: span.key, level, targets: {}, progress: {}, note: null, chosenAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
         setPicking(null);
@@ -282,7 +299,8 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                         <button type="button" className="btn btn-primary" onClick={() => choose(view)}>{c ? t('{0} деңгээлине өтүү', LEVEL_NAME[view]()) : t('{0} деңгээлин тандоо', LEVEL_NAME[view]())}</button>
                         {c && <button type="button" className="btn btn-ghost" onClick={() => setPicking(null)}>{t('Жок')}</button>}
                     </div>
-                    {cur.state === 'now' && <p className="mc-foot">{t('Айдын {0}-күнүнө чейин алмаштырсаңыз болот.', CHANGE_UNTIL)}</p>}
+                    {/* Said before the choice, not after: from the first day the level is fixed. */}
+                    {!personal && <p className="mc2-rule">{t('Ай башталгандан кийин деңгээлди {0} айтып гана алмаштырса болот. Аткарганыңыз эч качан өчпөйт.', asker)}</p>}
                 </div>
             </section>
         );
@@ -312,7 +330,10 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                     <div className="eyebrow mt-1" style={{ color: 'var(--gold)' }}>{t('Ай чакырыгы')}</div>
                     <h2 className="font-display text-[2.3rem] sm:text-[2.7rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{MONTH_NAME[span.month]()}</h2>
                     <div className="eyebrow mt-1">{LEVEL_NAME[c.level]()} · {dm(span.start)} – {dm(span.end)}</div>
-                    <p className="text-[0.85rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{when}{canChange && <> · <button type="button" className="mc2-change" onClick={() => setPicking(c.level)}>{t('деңгээлди алмаштыруу')}</button></>}</p>
+                    <p className="text-[0.85rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{when}{canChange
+                        ? <> · <button type="button" className="mc2-change" onClick={() => setPicking(c.level)}>{t('деңгээлди алмаштыруу')}</button></>
+                        : <> · {t('деңгээлди алмаштыруу үчүн {0} айтыңыз', asker)}</>}
+                        {c.levelBy === 'leader' && <> · {t('деңгээлди капитан өзгөрттү')}</>}{c.levelBy === 'admin' && <> · {t('деңгээлди админ өзгөрттү')}</>}</p>
                 </div>
                 {live ? (
                     <div className="text-center mt-6 mine-rise">
@@ -400,7 +421,8 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
  *  one person's targets and leave them a word; anyone else at the desk only looks. */
 /** `list` and `onChanged`: the month's rows already loaded by the jamaat board
  *  (no second request); `bare`: without the heading (the board has its own). */
-export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string }>; canAct: boolean; list?: Challenge[] | null; onChanged?: () => void; bare?: boolean }> = ({ people, canAct, list, onChanged, bare }) => {
+/** `selfId`: the captain's own person (their own level is the admin's to change). */
+export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string }>; canAct: boolean; list?: Challenge[] | null; onChanged?: () => void; bare?: boolean; selfId?: string | null }> = ({ people, canAct, list, onChanged, bare, selfId }) => {
     const offset = useMemo(() => loadCalendar().offset, []);
     const cur = useMemo(() => currentChallenge(new Date(), offset), [offset]);
     const span = cur?.span ?? null;
@@ -450,7 +472,7 @@ export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string 
                                 <b className="tabular" data-behind={(day > 0 && pct < should) || undefined}>{pct}%</b>
                             </> : <em>{t('тандай элек')}</em>}
                         </button>
-                        {open === p.id && c && <DeskPerson c={c} span={span} lines={lines} canAct={canAct} onSaved={reload} />}
+                        {open === p.id && c && <DeskPerson c={c} span={span} lines={lines} canAct={canAct} isSelf={!!selfId && selfId === p.id} onSaved={reload} />}
                     </li>
                 ))}
             </ul>
@@ -458,8 +480,19 @@ export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string 
     );
 };
 
-const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAct: boolean; onSaved: () => void }> = ({ c, span, lines, canAct, onSaved }) => {
+const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAct: boolean; isSelf?: boolean; onSaved: () => void }> = ({ c, span, lines, canAct, isSelf, onSaved }) => {
     const [edit, setEdit] = useState(false);
+    // Changing the level: a person's own choice until the month begins; then
+    // the captain's (what was done stays, the captain's changed numbers give
+    // way to the new level's).
+    const [lvl, setLvl] = useState<Level | null>(null);
+    const begun = new Date() >= span.start;
+    const changeLevel = async (to: Level) => {
+        setBusy(true); setErr('');
+        try { await adjustChallenge(c.memberId, span.key, {}, c.note, to); setLvl(null); onSaved(); }
+        catch (e) { setErr((e as Error)?.message === 'no-access' ? t('Бул адамдын планын өзгөртүүгө укук жок.') : (e as Error)?.message ?? String(e)); }
+        setBusy(false);
+    };
     const [vals, setVals] = useState<Partial<Record<ItemKey, number>>>(() => Object.fromEntries(lines.map(l => [l.def.key, l.target])));
     const [note, setNote] = useState(c.note ?? '');
     const [busy, setBusy] = useState(false);
@@ -501,7 +534,27 @@ const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAc
             ) : (
                 <>
                     {c.note && <p className="mc-note">{c.note}</p>}
-                    {canAct && <div className="mcd-acts"><button type="button" className="btn btn-ghost" onClick={() => setEdit(true)}>{t('Максатты өзгөртүү')}</button></div>}
+                    {canAct && <div className="mcd-acts">
+                        <button type="button" className="btn btn-ghost" onClick={() => setEdit(true)}>{t('Максатты өзгөртүү')}</button>
+                        {begun && !isSelf && !lvl && <button type="button" className="btn btn-ghost" onClick={() => setLvl(c.level)}>{t('Деңгээлди алмаштыруу')}</button>}
+                    </div>}
+                    {canAct && begun && isSelf && <p className="mc-foot">{t('Өз деңгээлиңизди админ алмаштырат.')}</p>}
+                    {lvl && (
+                        <div className="mcd-lv">
+                            <div className="mcd-lv-pick" role="radiogroup" aria-label={t('Деңгээл')}>
+                                {LEVELS.map(l => (
+                                    <button key={l} type="button" role="radio" aria-checked={lvl === l} data-on={lvl === l || undefined} onClick={() => setLvl(l)}>
+                                        <LevelMark level={l} size={12} />{LEVEL_NAME[l]()}{l === c.level && <small>{t('азыркы')}</small>}
+                                    </button>
+                                ))}
+                            </div>
+                            {lvl !== c.level && <p className="mc-foot">{t('Аткарганы сакталат. Өзгөртүлгөн максаттар {0} деңгээлинин сандарына кайтат.', LEVEL_NAME[lvl]())}</p>}
+                            <div className="mcd-acts">
+                                <button type="button" className="btn btn-primary" disabled={busy || lvl === c.level} onClick={() => changeLevel(lvl)}>{t('{0} деңгээлине өткөрүү', LEVEL_NAME[lvl]())}</button>
+                                <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setLvl(null)}>{t('Жок')}</button>
+                            </div>
+                        </div>
+                    )}
                 </>
             )}
             {err && <p className="mc-foot" style={{ color: 'var(--danger)' }}>{err}</p>}

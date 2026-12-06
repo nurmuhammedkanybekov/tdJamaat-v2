@@ -440,7 +440,7 @@ export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onCh
                 )}
                 {!canAct && <p className="pb-look"><Eye className="w-4 h-4" />{t('Башка үйдүн пландары, көрүү үчүн гана.')}</p>}
                 {/* The holy months: the month challenge first, then the year's plans. */}
-                <ChallengeDesk key={house} people={members.map(m => ({ id: m.id, name: m.name }))} canAct={canAct} />
+                <ChallengeDesk key={house} people={members.map(m => ({ id: m.id, name: m.name }))} canAct={canAct} selfId={own && house === own ? members.find(m => m.role === 'imam')?.id ?? null : null} />
 
                 {/* The house in four numbers, each one a filter. */}
                 <div className="pb-figs">

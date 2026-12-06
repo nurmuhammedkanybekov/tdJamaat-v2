@@ -177,6 +177,12 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     // Where the house stands among all houses this week (before any early return: a hook).
     const standingAll = useStanding(data, link?.houseId ?? null);
 
+    // admin2 and icl as people (the admin listed them as a member): their own
+    // page, with their month challenge and plans.
+    if (ctx.signedIn && (ctx.role === 'inspector' || ctx.role === 'admin2') && link?.server && arg === 'me') {
+        return <MyResults link={link} theme={theme} onToggleTheme={onToggleTheme} />;
+    }
+
     // icl rates every house's Тазалык and sees no results: no "my house" here.
     if (ctx.signedIn && ctx.role === 'inspector') {
         return (
