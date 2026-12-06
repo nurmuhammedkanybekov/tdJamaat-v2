@@ -31,7 +31,12 @@ export interface CevsenStore {
      *  divide the Jawshan between them), and when they were last chosen. */
     mine?: number[];
     mineAt?: number;
+    /** The share's days: from which day, and for how many (null: no end). */
+    share?: Share;
 }
+
+/** A share read every day: begun on `from`, for `days` days (null: no end). */
+export interface Share { from: string; days: number | null }
 
 /** A khatm in `days` days, begun on `from` with `start` sections of the round
  *  already read; `khatms` is how many were finished before it, so the plan
@@ -68,10 +73,14 @@ const clean = (v: unknown): CevsenStore => {
     if (o.readsAt && typeof o.readsAt === 'object') for (const [k, v] of Object.entries(o.readsAt as Record<string, unknown>)) if (DAY_KEY.test(k) && typeof v === 'number' && Number.isFinite(v)) readsAt[k] = v;
     const mine = Array.isArray(o.mine) ? [...new Set(o.mine.filter(sec))].sort((a, b) => a - b) : undefined;
     const mineAt = typeof o.mineAt === 'number' && Number.isFinite(o.mineAt) ? o.mineAt : undefined;
+    const sh = (o.share && typeof o.share === 'object' ? o.share : null) as { from?: unknown; days?: unknown } | null;
+    const share: Share | undefined = sh && typeof sh.from === 'string' && DAY_KEY.test(sh.from)
+        ? { from: sh.from, days: Number.isInteger(sh.days) && (sh.days as number) >= 1 && (sh.days as number) <= 1000 ? sh.days as number : null }
+        : undefined;
     return {
         parts, log, khatms, marks, ...(day ? { day } : {}), ...(plan ? { plan } : o.plan === null ? { plan: null } : {}), ...(planAt !== undefined ? { planAt } : {}),
         ...(Object.keys(reads).length ? { reads } : {}), ...(Object.keys(readsAt).length ? { readsAt } : {}),
-        ...(mine ? { mine } : {}), ...(mineAt !== undefined ? { mineAt } : {})
+        ...(mine ? { mine } : {}), ...(mineAt !== undefined ? { mineAt } : {}), ...(share ? { share } : {})
     };
 };
 
@@ -140,7 +149,80 @@ export const sectionsLabel = (l: number[]): string => {
     return out.join(', ');
 };
 
-export const setMine = (c: CevsenStore, list: number[], now = new Date()): CevsenStore => ({ ...c, mine: list, mineAt: now.getTime() });
+export const setMine = (c: CevsenStore, list: number[], now = new Date(), share?: Share | null): CevsenStore => {
+    const { share: _old, ...rest } = c;
+    void _old;
+    const next: CevsenStore = { ...rest, mine: list, mineAt: now.getTime() };
+    if (list.length && share) next.share = share;
+    else if (list.length && c.share && share === undefined) next.share = c.share;
+    return next;
+};
+
+/* ── the share: the same sections read every day, for a number of days ── */
+
+const shiftKey = (k: string, n: number) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
+const keyDays = (a: string, b: string) => { const [y1, m1, d1] = a.split('-').map(Number); const [y2, m2, d2] = b.split('-').map(Number); return Math.round((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 86400000); };
+
+/** The share as it stands (or the day the sections were chosen, for a share
+ *  set before days could be given). */
+export const shareOf = (c: CevsenStore): Share | null => {
+    if (!c.mine?.length) return null;
+    return c.share ?? { from: c.mineAt ? dayKey(new Date(c.mineAt)) : dayKey(new Date()), days: null };
+};
+
+/** Mark (or unmark) one's whole share on a day: every section of it. */
+export const setShareDay = (c: CevsenStore, k: string, on: boolean, now = new Date()): CevsenStore => {
+    let acc = c;
+    for (const n of c.mine ?? []) if (readOn(acc, n, k) !== on) acc = toggleRead(acc, n, k, now);
+    return acc;
+};
+
+/** Every day from `from` up to `to` (both included) marked as read. */
+export const fillShare = (c: CevsenStore, from: string, to: string, now = new Date()): CevsenStore => {
+    let acc = c;
+    for (let k = from, i = 0; k <= to && i < 1000; k = shiftKey(k, 1), i++) acc = setShareDay(acc, k, true, now);
+    return acc;
+};
+
+export type ShareDay = { k: string; state: 'full' | 'part' | 'miss' | 'open' | 'soon'; today: boolean };
+export interface ShareState {
+    from: string; days: number | null;
+    /** Today's day of the share (1 the first day; 0 before it begins). */
+    day: number;
+    /** The last day (null: no end). */
+    end: string | null;
+    /** Days read in full, and days missed, so far. */
+    full: number; missed: number;
+    /** The days to draw: the whole share, or (no end) the last ones. */
+    grid: ShareDay[];
+    finished: boolean;
+}
+
+/** Where the share stands today. */
+export const shareState = (c: CevsenStore, today: string, show = 70): ShareState | null => {
+    const sh = shareOf(c);
+    const mine = c.mine ?? [];
+    if (!sh || !mine.length) return null;
+    const end = sh.days ? shiftKey(sh.from, sh.days - 1) : null;
+    const day = today < sh.from ? 0 : keyDays(sh.from, today) + 1;
+    const last = end ?? today;
+    const stateOf = (k: string): ShareDay['state'] => {
+        const read = mine.filter(n => readOn(c, n, k)).length;
+        if (read === mine.length) return 'full';
+        if (k > today) return 'soon';
+        if (read > 0) return 'part';
+        return k < today ? 'miss' : 'open';
+    };
+    let full = 0, missed = 0;
+    const grid: ShareDay[] = [];
+    for (let k = sh.from, i = 0; k <= last && i < 1000; k = shiftKey(k, 1), i++) {
+        const st = stateOf(k);
+        if (st === 'full') full++;
+        if (st === 'miss' || (st === 'part' && k < today)) missed++;
+        grid.push({ k, state: st, today: k === today });
+    }
+    return { from: sh.from, days: sh.days, day, end, full, missed, grid: grid.slice(-Math.max(show, sh.days ?? 0)), finished: !!end && today > end };
+};
 
 /** Mark a section read or unread. The hundredth read closes the khatm and
  *  opens a new round. A section taken back today is taken off today's count. */
@@ -233,7 +315,7 @@ export const mergeCevsen = (a: unknown, b: unknown): CevsenStore => {
         if (at) readsAt[k] = at;
     }
     const minePick = (x.mineAt ?? 0) >= (y.mineAt ?? 0) ? x : y;
-    const mineBits = minePick.mine ? { mine: minePick.mine, ...(minePick.mineAt !== undefined ? { mineAt: minePick.mineAt } : {}) } : {};
+    const mineBits = minePick.mine ? { mine: minePick.mine, ...(minePick.mineAt !== undefined ? { mineAt: minePick.mineAt } : {}), ...(minePick.share ? { share: minePick.share } : {}) } : {};
     return {
         parts, log, khatms, marks: x.marks.length || !y.marks.length ? x.marks : y.marks, ...(day ? { day } : {}), ...planBits,
         ...(Object.keys(reads).length ? { reads } : {}), ...(Object.keys(readsAt).length ? { readsAt } : {}), ...mineBits

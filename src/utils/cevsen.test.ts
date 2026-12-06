@@ -197,3 +197,53 @@ describe('each section counted on its own', () => {
         expect(m.mine).toEqual([20, 21, 22]);
     });
 });
+
+describe('the share: the same sections every day, for a number of days', () => {
+    const at = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+    it('begun three days ago, those days filled in at once; today still open', async () => {
+        const { emptyCevsen, setMine, fillShare, shareState, timesRead } = await import('./cevsen');
+        let c = setMine(emptyCevsen(), [20, 21, 22], at('2026-12-06'), { from: '2026-12-03', days: 40 });
+        c = fillShare(c, '2026-12-03', '2026-12-05', at('2026-12-06'));
+        const s = shareState(c, '2026-12-06')!;
+        expect(s.day).toBe(4);
+        expect(s.full).toBe(3);
+        expect(s.missed).toBe(0);
+        expect(s.end).toBe('2027-01-11');
+        expect(s.grid).toHaveLength(40);
+        expect(s.grid[3]).toMatchObject({ k: '2026-12-06', state: 'open', today: true });
+        expect(timesRead(c, 21)).toBe(3);
+    });
+    it('a day tapped is the whole share; a part read day counts as missed once it is gone', async () => {
+        const { emptyCevsen, setMine, setShareDay, toggleRead, shareState } = await import('./cevsen');
+        let c = setMine(emptyCevsen(), [5, 6], at('2026-12-01'), { from: '2026-12-01', days: 7 });
+        c = setShareDay(c, '2026-12-01', true, at('2026-12-03'));
+        c = toggleRead(c, 5, '2026-12-02', at('2026-12-03'));
+        const s = shareState(c, '2026-12-03')!;
+        expect(s.grid.map(d => d.state)).toEqual(['full', 'part', 'open', 'soon', 'soon', 'soon', 'soon']);
+        expect(s.missed).toBe(1);
+        const off = setShareDay(c, '2026-12-01', false, at('2026-12-03'));
+        expect(shareState(off, '2026-12-03')!.grid[0].state).toBe('miss');
+    });
+    it('finished when the days are over; no end shows the last days', async () => {
+        const { emptyCevsen, setMine, shareState } = await import('./cevsen');
+        const c = setMine(emptyCevsen(), [1], at('2026-11-01'), { from: '2026-11-01', days: 7 });
+        expect(shareState(c, '2026-11-08')!.finished).toBe(true);
+        const open = setMine(emptyCevsen(), [1], at('2026-01-01'), { from: '2026-01-01', days: null });
+        const s = shareState(open, '2026-12-06')!;
+        expect(s.finished).toBe(false);
+        expect(s.grid).toHaveLength(70);
+        expect(s.grid[69].today).toBe(true);
+    });
+    it('a share set before days could be given counts from the day it was chosen; changing it keeps the readings', async () => {
+        const { emptyCevsen, setMine, toggleRead, shareOf, timesRead } = await import('./cevsen');
+        let c = setMine(emptyCevsen(), [20], at('2026-12-02'));
+        expect(shareOf(c)).toEqual({ from: '2026-12-02', days: null });
+        c = toggleRead(c, 20, '2026-12-02', at('2026-12-02'));
+        c = setMine(c, [20, 21], at('2026-12-04'), { from: '2026-12-02', days: 40 });
+        expect(timesRead(c, 20)).toBe(1);
+        expect(shareOf(c)).toEqual({ from: '2026-12-02', days: 40 });
+        // sections changed again, nothing said of the days: they stay
+        c = setMine(c, [20], at('2026-12-05'));
+        expect(shareOf(c)?.days).toBe(40);
+    });
+});
