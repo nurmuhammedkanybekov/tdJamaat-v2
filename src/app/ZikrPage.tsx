@@ -19,7 +19,7 @@ import { useSelf } from './self';
 import { useWeekTotals } from './useWeekTotals';
 import { toLatin } from './tasbihat/lang';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, setMine, toggleRead, cevsenOf, nextPart, parseCevsenSub, planState, readRange, setPlan as setCevsenPlan, readToday as cevsenToday, toggleCevsen, toggleMark } from '../utils/cevsen';
+import { CEVSEN_PARTS, fillShare, setMine, setShareDay, toggleRead, cevsenOf, nextPart, parseCevsenSub, planState, readRange, setPlan as setCevsenPlan, readToday as cevsenToday, toggleCevsen, toggleMark } from '../utils/cevsen';
 import { CevsenHome, CevsenRead } from './CevsenReader';
 import { loadCevsenView } from './cevsenView';
 
@@ -479,7 +479,11 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
             <AppFrame page="zikr" title={t('Жевшен')} back={where ? '#/zikr/cevsen' : '#/zikr'} theme={theme} onToggleTheme={onToggleTheme}>
                 {where
                     ? <CevsenRead from={where.from} to={where.to} store={cv} onToggle={k => set(c => (c.mine?.includes(k) ? toggleRead(c, k, dayKey(new Date())) : toggleCevsen(c, k)))} onMark={k => set(c => toggleMark(c, k))} onReadAll={(a, b) => set(c => readRange(c, a, b))} />
-                    : <CevsenHome store={cv} onPlan={days => set(c => setCevsenPlan(c, days))} onMine={l => set(c => setMine(c, l))} onRead={(n, k) => set(c => toggleRead(c, n, k))} />}
+                    : <CevsenHome store={cv} onPlan={days => set(c => setCevsenPlan(c, days))} onShare={(l, sh, fillTo) => set(c => {
+                        // The share set (or taken off); the days said to be read filled in.
+                        const x = setMine(c, l, new Date(), l.length ? sh : null);
+                        return fillTo && sh && l.length ? fillShare(x, sh.from, fillTo) : x;
+                    })} onDay={(k, on) => set(c => setShareDay(c, k, on))} onRead={(n, k) => set(c => toggleRead(c, n, k))} />}
             </AppFrame>
         );
     }

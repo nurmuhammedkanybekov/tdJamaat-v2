@@ -10,7 +10,8 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { Bookmark, Check, ChevronLeft, ChevronRight, Pencil, Search, X } from 'lucide-react';
 import { dateLocale, t } from '../i18n';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, CLOSING, nextPart, planState, readOn, readToday, searchKey, sectionsLabel, timesRead } from '../utils/cevsen';
+import { CEVSEN_PARTS, CLOSING, nextPart, planState, readOn, readToday, searchKey, sectionsLabel, shareOf, shareState, timesRead } from '../utils/cevsen';
+import type { Share } from '../utils/cevsen';
 import { dayKey } from '../utils/zikr';
 import type { CevsenView } from './cevsenView';
 import { CEVSEN_SIZES as SIZES, useCevsenView } from './cevsenView';
@@ -137,32 +138,90 @@ const rangeName = (from: number, to: number) => (from >= CLOSING ? t('Бүтүр
 /** Choosing one's sections: the hundred as a grid (and the closing prayer).
  *  A tap takes a section or gives it back; a finger drawn across the grid
  *  takes (or gives back) every section it passes, so 20–30 is one stroke. */
-const SectionPicker: React.FC<{ initial: number[]; onDone: (l: number[]) => void; onCancel: () => void }> = ({ initial, onDone, onCancel }) => {
-    const [sel, setSel] = useState<Set<number>>(() => new Set(initial));
+const SectionGrid: React.FC<{ sel: Set<number>; onSel: (s: Set<number>) => void }> = ({ sel, onSel }) => {
     const drag = useRef<{ on: boolean; last: number } | null>(null);
-    const apply = (n: number, on: boolean) => setSel(prev => { if (prev.has(n) === on) return prev; const next = new Set(prev); if (on) next.add(n); else next.delete(n); return next; });
+    const cur = useRef(sel);
+    cur.current = sel;
+    const apply = (n: number, on: boolean) => { const prev = cur.current; if (prev.has(n) === on) return; const next = new Set(prev); if (on) next.add(n); else next.delete(n); cur.current = next; onSel(next); };
     const at = (x: number, y: number) => { const el = document.elementFromPoint(x, y) as HTMLElement | null; const n = Number(el?.closest<HTMLElement>('[data-n]')?.dataset.n); return Number.isInteger(n) && n > 0 ? n : 0; };
+    return (
+        <div className="cvpk-grid" role="group" aria-label={t('Менин бөлүмдөрүм')}
+            onPointerDown={e => { const n = at(e.clientX, e.clientY); if (!n) return; e.preventDefault(); const on = !sel.has(n); drag.current = { on, last: n }; apply(n, on); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+            onPointerMove={e => { const d = drag.current; if (!d) return; const n = at(e.clientX, e.clientY); if (n && n !== d.last) { d.last = n; apply(n, d.on); } }}
+            onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+            onKeyDown={e => { if (e.key !== 'Enter' && e.key !== ' ') return; const n = Number((e.target as HTMLElement).dataset.n); if (n) { e.preventDefault(); apply(n, !sel.has(n)); } }}>
+            {Array.from({ length: CEVSEN_PARTS }, (_, i) => i + 1).map(n => (
+                <span key={n} data-n={n} role="checkbox" tabIndex={0} aria-checked={sel.has(n)} aria-label={t('{0}-бөлүм', n)} className="cvpk-c tabular">{n}</span>
+            ))}
+            <span data-n={CLOSING} role="checkbox" tabIndex={0} aria-checked={sel.has(CLOSING)} className="cvpk-c cvpk-close">{t('Бүтүрүү дубасы')}</span>
+        </div>
+    );
+};
+
+const SHARE_DAYS = [7, 21, 40, 100] as const;
+const plusDays = (k: string, n: number) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
+const keyDate = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+
+/** Setting one's share, or changing it: the sections, the day it began (today
+ *  or earlier), for how many days, and, when it began earlier, whether those
+ *  days were read. Readings are kept per day, so a change never loses any. */
+const ShareSetup: React.FC<{ mine: number[]; share: Share | null; restart?: boolean; onDone: (list: number[], share: Share, fillTo: string | null) => void; onStop: () => void; onCancel: () => void }> = ({ mine, share, restart, onDone, onStop, onCancel }) => {
+    const today = dayKey(new Date());
+    const [sel, setSel] = useState<Set<number>>(() => new Set(mine));
+    const [from, setFrom] = useState(() => (restart || !share ? today : share.from));
+    const [days, setDays] = useState<number | null>(() => share?.days ?? 40);
+    const [own, setOwn] = useState(() => (share?.days && !(SHARE_DAYS as readonly number[]).includes(share.days) ? String(share.days) : ''));
+    const [fill, setFill] = useState(true);
     const list = [...sel].sort((a, b) => a - b);
+    const isNew = !mine.length || restart;
+    // Days to fill in: from the new start up to yesterday when the share is new;
+    // when it is changed, only the days the start was moved back over (the
+    // days already there keep whatever was marked on them).
+    const oldFrom = !isNew && share ? share.from : null;
+    const fillTo = oldFrom && oldFrom <= today ? plusDays(oldFrom, -1) : plusDays(today, -1);
+    const before = from <= fillTo ? Math.round((keyDate(fillTo).getTime() - keyDate(from).getTime()) / 86400000) + 1 : 0;
+    const yesterday = plusDays(today, -1);
     return (
         <div className="cvpk">
+            <h3 className="cvpk-q">{t('Кайсы бөлүмдөр?')}</h3>
             <p className="cvpk-hint">{t('Басып тандаңыз. Бир нечесин катары менен алуу үчүн манжаңызды сүйрөп өтүңүз.')}</p>
-            <div className="cvpk-grid" role="group" aria-label={t('Менин бөлүмдөрүм')}
-                onPointerDown={e => { const n = at(e.clientX, e.clientY); if (!n) return; e.preventDefault(); const on = !sel.has(n); drag.current = { on, last: n }; apply(n, on); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-                onPointerMove={e => { const d = drag.current; if (!d) return; const n = at(e.clientX, e.clientY); if (n && n !== d.last) { d.last = n; apply(n, d.on); } }}
-                onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
-                onKeyDown={e => { if (e.key !== 'Enter' && e.key !== ' ') return; const n = Number((e.target as HTMLElement).dataset.n); if (n) { e.preventDefault(); apply(n, !sel.has(n)); } }}>
-                {Array.from({ length: CEVSEN_PARTS }, (_, i) => i + 1).map(n => (
-                    <span key={n} data-n={n} role="checkbox" tabIndex={0} aria-checked={sel.has(n)} aria-label={t('{0}-бөлүм', n)} className="cvpk-c tabular">{n}</span>
-                ))}
-                <span data-n={CLOSING} role="checkbox" tabIndex={0} aria-checked={sel.has(CLOSING)} className="cvpk-c cvpk-close">{t('Бүтүрүү дубасы')}</span>
-            </div>
+            <SectionGrid sel={sel} onSel={setSel} />
             <p className="cvpk-sum" aria-live="polite">
                 {list.length ? <><b className="font-display tabular">{list.length}</b><span className="tabular">{sectionsLabel(list)}</span></> : <span>{t('Азырынча эч нерсе тандалган жок')}</span>}
                 {list.length > 0 && <button type="button" onClick={() => setSel(new Set())}>{t('Тазалоо')}</button>}
             </p>
+
+            <h3 className="cvpk-q">{t('Качан баштадыңыз?')}</h3>
+            <div className="cvpk-chips" role="radiogroup" aria-label={t('Качан баштадыңыз?')}>
+                <button type="button" role="radio" aria-checked={from === today} data-on={from === today || undefined} onClick={() => setFrom(today)}>{t('Бүгүн')}</button>
+                <button type="button" role="radio" aria-checked={from === yesterday} data-on={from === yesterday || undefined} onClick={() => setFrom(yesterday)}>{t('Кечээ')}</button>
+                <label className="cvpk-date" data-on={(from < yesterday) || undefined}>
+                    <span>{from < yesterday ? shortDate(keyDate(from)) : t('Башка күн')}</span>
+                    <input type="date" value={from} max={today} min={plusDays(today, -365)} onChange={e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value) && e.target.value <= today) setFrom(e.target.value); }} aria-label={t('Башка күн')} />
+                </label>
+            </div>
+            {before > 0 && (
+                <div className="cvpk-chips is-sub" role="radiogroup" aria-label={t('Мурунку күндөр')}>
+                    <button type="button" role="radio" aria-checked={fill} data-on={fill || undefined} onClick={() => setFill(true)}>{t('Ал {0} күндүн баарын окудум', before)}</button>
+                    <button type="button" role="radio" aria-checked={!fill} data-on={!fill || undefined} onClick={() => setFill(false)}>{t('Өзүм белгилейм')}</button>
+                </div>
+            )}
+
+            <h3 className="cvpk-q">{t('Канча күн окуйсуз?')}</h3>
+            <div className="cvpk-chips" role="radiogroup" aria-label={t('Канча күн окуйсуз?')}>
+                {SHARE_DAYS.map(n => <button key={n} type="button" role="radio" aria-checked={days === n && !own} data-on={(days === n && !own) || undefined} onClick={() => { setDays(n); setOwn(''); }}><b className="tabular">{n}</b></button>)}
+                <label className="cvpk-own" data-on={!!own || undefined}>
+                    <input type="number" inputMode="numeric" min={1} max={1000} value={own} placeholder={t('башка')} aria-label={t('Күндүн саны')}
+                        onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 4); setOwn(v); const n = Number(v); if (n >= 1 && n <= 1000) setDays(n); }} />
+                </label>
+                <button type="button" role="radio" aria-checked={days === null} data-on={days === null || undefined} onClick={() => { setDays(null); setOwn(''); }}>{t('мөөнөтсүз')}</button>
+            </div>
+            {days !== null && <p className="cvpk-end">{t('{0} чейин', shortDate(keyDate(plusDays(from, days - 1))))}</p>}
+
             <div className="cvpk-act">
-                <button type="button" className="bar-act" onClick={() => onDone(list)} disabled={!list.length && !initial.length}>{t('Сактоо')}</button>
+                <button type="button" className="bar-act" disabled={!list.length} onClick={() => onDone(list, { from, days }, before > 0 && fill ? fillTo : null)}>{isNew ? t('Баштоо') : t('Сактоо')}</button>
                 <button type="button" className="cvm-cancel" onClick={onCancel}>{t('Жокко чыгаруу')}</button>
+                {!isNew && <button type="button" className="cvm-stop" onClick={() => { if (window.confirm(t('Бөлүмдөрүңүздү алып салсаңыз, окулгандары сакталат. Алып саласызбы?'))) onStop(); }}>{t('Бөлүмдөрдү алып салуу')}</button>}
             </div>
         </div>
     );
@@ -179,88 +238,121 @@ const runsOf = (l: number[]): Array<[number, number]> => {
 };
 /** "times" after a count, in the form the number asks for ("1 раз", "2 раза"). */
 const timesWord = (n: number) => t('{0} жолу', n).replace(String(n), '').trim();
-const STRIP = 14;
-const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => void; onRead: (n: number, k: string) => void }> = ({ store: c, onMine, onRead }) => {
+
+/* ── My sections: one's share, read every day for a number of days ───────
+   On top, how far: days read in full against the days set, and the end.
+   Then the days themselves, one round mark each (read in full, partly,
+   missed, still to come); a tap on a past day marks or clears the whole share
+   for it. Then today, section by section, each with how many times it has
+   been read in all. */
+const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share: Share | null, fillTo: string | null) => void; onRead: (n: number, k: string) => void; onDay: (k: string, on: boolean) => void }> = ({ store: c, onShare, onRead, onDay }) => {
     const { all } = useCevsenText();
     const mine = c.mine ?? [];
-    const [edit, setEdit] = useState(false);
-    const now = new Date();
-    const days = Array.from({ length: STRIP }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (STRIP - 1 - i)); return { d, k: dayKey(d) }; });
-    const today = days[STRIP - 1].k;
-    // Days before the sections were chosen are not "missed".
-    const since = c.mineAt ? dayKey(new Date(c.mineAt)) : today;
-    const open = () => setEdit(true);
+    const [edit, setEdit] = useState<false | 'edit' | 'restart'>(false);
+    const today = dayKey(new Date());
+    const st = shareState(c, today);
 
-    if (!mine.length && !edit) {
+    if (edit || !mine.length) {
+        if (!edit) {
+            return (
+                <button type="button" className="cvm-invite" onClick={() => setEdit('edit')}>
+                    <span className="cvm-invite-k eyebrow">{t('Менин бөлүмдөрүм')}</span>
+                    <span>{t('Жевшенди достор менен бөлүп окуйсузбу? Өз бөлүмдөрүңүздү тандаңыз.')}</span>
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+            );
+        }
         return (
-            <button type="button" className="cvm-invite" onClick={open}>
-                <span className="cvm-invite-k eyebrow">{t('Менин бөлүмдөрүм')}</span>
-                <span>{t('Жевшенди достор менен бөлүп окуйсузбу? Өз бөлүмдөрүңүздү тандаңыз.')}</span>
-                <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            <section className="cvm" aria-label={t('Менин бөлүмдөрүм')}>
+                <header className="cvm-h"><h2 className="cvh-h font-display">{t('Менин бөлүмдөрүм')}</h2></header>
+                <ShareSetup mine={mine} share={shareOf(c)} restart={edit === 'restart'}
+                    onDone={(l, sh, fillTo) => { onShare(l, sh, fillTo); setEdit(false); }}
+                    onStop={() => { onShare([], null, null); setEdit(false); }}
+                    onCancel={() => setEdit(false)} />
+            </section>
         );
     }
+    if (!st) return null;
     const doneToday = mine.filter(n => readOn(c, n, today)).length;
-    const missed = mine.reduce((m, n) => m + days.filter(x => x.k < today && x.k >= since && !readOn(c, n, x.k)).length, 0);
+    const pct = st.days ? Math.min(100, Math.round((st.full / st.days) * 100)) : 0;
+    const left = st.end && !st.finished ? Math.max(0, Math.round((keyDate(st.end).getTime() - keyDate(today).getTime()) / 86400000) + 1) : 0;
     return (
         <section className="cvm" aria-label={t('Менин бөлүмдөрүм')}>
             <header className="cvm-h">
                 <h2 className="cvh-h font-display">{t('Менин бөлүмдөрүм')}</h2>
-                {!edit && <span className="cvm-today tabular" data-all={(mine.length > 0 && doneToday === mine.length) || undefined}>{t('бүгүн {0}/{1}', doneToday, mine.length)}</span>}
-                {!edit && <button type="button" className="cvm-edit" onClick={open} aria-label={t('Өзгөртүү')} title={t('Өзгөртүү')}><Pencil className="w-3.5 h-3.5" strokeWidth={1.6} /></button>}
+                <span className="cvm-today tabular" data-all={(doneToday === mine.length) || undefined}>{t('бүгүн {0}/{1}', doneToday, mine.length)}</span>
+                <button type="button" className="cvm-edit" onClick={() => setEdit('edit')} aria-label={t('Өзгөртүү')} title={t('Өзгөртүү')}><Pencil className="w-3.5 h-3.5" strokeWidth={1.6} /></button>
             </header>
-            {edit ? (
-                <SectionPicker initial={mine} onDone={l => { onMine(l); setEdit(false); }} onCancel={() => setEdit(false)} />
-            ) : (
-                <>
-                    <ol className="cvm-list">
-                        {mine.map(n => {
-                            const on = readOn(c, n, today);
-                            const name = n === CLOSING ? t('Бүтүрүү дубасы') : all?.[n - 1]?.tr[1];
-                            return (
-                                <li key={n} data-on={on || undefined}>
-                                    <a className="cvm-n font-display tabular" href={`#/zikr/cevsen/${n}`} aria-label={t('{0}-бөлүмдү окуу', n)}>{n === CLOSING ? '101' : n}</a>
-                                    <div className="cvm-mid">
-                                        <span className="cvm-name" lang="tr">{name ?? ' '}</span>
-                                        <ol className="cvm-days" aria-label={t('Акыркы {0} күн', STRIP)}>
-                                            {days.map(({ d, k }) => {
-                                                const r = readOn(c, n, k);
-                                                const miss = !r && k < today && k >= since;
-                                                return (
-                                                    <li key={k}>
-                                                        <button type="button" onClick={() => onRead(n, k)} data-on={r || undefined} data-miss={miss || undefined} data-today={k === today || undefined} aria-pressed={r}
-                                                            aria-label={`${shortDate(d)}: ${r ? t('окулду') : t('окулган жок')}`} title={`${shortDate(d)}: ${r ? t('окулду') : t('окулган жок')}`} />
-                                                    </li>
-                                                );
-                                            })}
-                                        </ol>
-                                    </div>
-                                    <span className="cvm-total"><b className="font-display tabular">{timesRead(c, n)}</b><small>{timesWord(timesRead(c, n))}</small></span>
-                                    <button type="button" className="cvm-tick" aria-pressed={on} onClick={() => onRead(n, today)} aria-label={on ? t('{0}-бөлүм: бүгүн окулду', n) : t('{0}-бөлүм: бүгүн окудум', n)}>
-                                        {on && <Check className="w-4 h-4" strokeWidth={2.2} />}
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ol>
-                    <footer className="cvm-f">
-                        {/* One way in per run of sections that follow each other (20–22, then 35). */}
-                        <nav className="cvm-go" aria-label={t('Окуу')}>
-                            <span>{t('Окуу')}</span>
-                            {runsOf(mine).map(([a, b]) => (
-                                <a key={a} href={`#/zikr/cevsen/${a}-${b}`} className="tabular">{a === CLOSING ? t('Бүтүрүү дубасы') : a === b ? a : `${a}–${b}`}<ChevronRight className="w-3.5 h-3.5" aria-hidden="true" /></a>
-                            ))}
-                        </nav>
-                        <span className="cvm-miss tabular">{missed ? t('Акыркы {0} күндө {1} жолу окулбай калды', STRIP, missed) : t('Акыркы {0} күндө бир да жолу калтырган жоксуз', STRIP)}</span>
-                    </footer>
-                </>
+
+            {/* How far: days read in full, against the days set. */}
+            <div className="cvm-sum">
+                <div className="cvm-big"><b className="font-display tabular">{st.full}</b><small>{st.days ? `/ ${st.days} ${t('күн')}` : t('күн толук')}</small></div>
+                <div className="cvm-meta">
+                    <span className="tabular">{sectionsLabel(mine)}</span>
+                    <span>{st.finished ? t('{0} күн бүттү', st.days ?? 0) : st.day ? t('{0}-күн', st.day) : ''}{st.end && !st.finished ? ` · ${t('{0} күн калды', left)}` : ''}</span>
+                </div>
+            </div>
+            {st.days ? <div className="cvm-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></div> : null}
+
+            {st.finished && (
+                <div className="cvm-fin">
+                    <p className="font-display">{st.full >= (st.days ?? 0) ? t('Машаллах! Бардык күндөр толук окулду.') : t('{0} күндүн {1} күнү толук окулду.', st.days ?? 0, st.full)}</p>
+                    <button type="button" className="bar-act" onClick={() => setEdit('restart')}>{t('Кайра баштоо')}</button>
+                </div>
             )}
+
+            {/* The days: a tap marks or clears the whole share on that day. */}
+            <ol className="cvm-grid" aria-label={t('Күндөр')}>
+                {st.grid.map(d => (
+                    <li key={d.k}>
+                        <button type="button" data-state={d.state} data-today={d.today || undefined} disabled={d.state === 'soon'}
+                            onClick={() => onDay(d.k, d.state !== 'full')} aria-pressed={d.state === 'full'}
+                            aria-label={`${shortDate(keyDate(d.k))}: ${d.state === 'full' ? t('окулду') : d.state === 'part' ? t('жарым-жартылай') : t('окулган жок')}`}
+                            title={shortDate(keyDate(d.k))} />
+                    </li>
+                ))}
+            </ol>
+            <p className="cvm-key">
+                <span><i data-state="full" />{t('толук')}</span>
+                <span><i data-state="part" />{t('жарым-жартылай')}</span>
+                <span><i data-state="miss" />{t('калтырылды')}{st.missed ? ` · ${st.missed}` : ''}</span>
+                <span className="cvm-key-tip">{t('Күндү басып белгилеңиз же өчүрүңүз.')}</span>
+            </p>
+
+            {/* Today, section by section. */}
+            {!st.finished && (
+                <ol className="cvm-list">
+                    {mine.map(n => {
+                        const on = readOn(c, n, today);
+                        const name = n === CLOSING ? t('Бүтүрүү дубасы') : all?.[n - 1]?.tr[1];
+                        return (
+                            <li key={n} data-on={on || undefined}>
+                                <a className="cvm-n font-display tabular" href={`#/zikr/cevsen/${n}`} aria-label={t('{0}-бөлүмдү окуу', n)}>{n === CLOSING ? '101' : n}</a>
+                                <span className="cvm-name" lang="tr">{name ?? ' '}</span>
+                                <span className="cvm-total"><b className="font-display tabular">{timesRead(c, n)}</b><small>{timesWord(timesRead(c, n))}</small></span>
+                                <button type="button" className="cvm-tick" aria-pressed={on} onClick={() => onRead(n, today)} aria-label={on ? t('{0}-бөлүм: бүгүн окулду', n) : t('{0}-бөлүм: бүгүн окудум', n)}>
+                                    {on && <Check className="w-4 h-4" strokeWidth={2.2} />}
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ol>
+            )}
+            <footer className="cvm-f">
+                {/* One way in per run of sections that follow each other (20–22, then 35). */}
+                <nav className="cvm-go" aria-label={t('Окуу')}>
+                    <span>{t('Окуу')}</span>
+                    {runsOf(mine).map(([a, b]) => (
+                        <a key={a} href={`#/zikr/cevsen/${a}-${b}`} className="tabular">{a === CLOSING ? t('Бүтүрүү дубасы') : a === b ? a : `${a}–${b}`}<ChevronRight className="w-3.5 h-3.5" aria-hidden="true" /></a>
+                    ))}
+                </nav>
+            </footer>
         </section>
     );
 };
 
 /** The contents. */
-export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void; onMine?: (list: number[]) => void; onRead?: (n: number, k: string) => void }> = ({ store: c, onPlan, onMine, onRead }) => {
+export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void; onShare?: (list: number[], share: Share | null, fillTo: string | null) => void; onRead?: (n: number, k: string) => void; onDay?: (k: string, on: boolean) => void }> = ({ store: c, onPlan, onShare, onRead, onDay }) => {
     const { all } = useCevsenText();
     const [q, setQ] = useState('');
     const ps = planState(c);
@@ -288,7 +380,7 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
             </section>
 
             {/* My sections, when friends share the Jawshan: each counted on its own. */}
-            {onMine && onRead && <MySections store={c} onMine={onMine} onRead={onRead} />}
+            {onShare && onRead && onDay && <MySections store={c} onShare={onShare} onRead={onRead} onDay={onDay} />}
 
             {/* The khatm plan: chosen, or not (reading goes on either way). */}
             <CevsenPlanBox store={c} onPlan={onPlan} />
