@@ -130,8 +130,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         items: [...work, ...look],
         groups: [
             // What a captain does every week, apart from what is only now and then.
-            { title: t('Ар жума'), items: work.filter(w => w.key === 'entry' || w.key === 'jattoo') },
-            { title: t('Керек болгондо'), items: work.filter(w => w.key !== 'entry' && w.key !== 'jattoo') },
+            { title: t('Ар апта'), items: work.filter(w => w.key === 'entry' || w.key === 'jattoo') },
+            { title: t('Башкаруу'), items: work.filter(w => w.key !== 'entry' && w.key !== 'jattoo') },
             { title: t('Жыйынтыктар'), items: look }
         ]
     };
