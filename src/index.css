@@ -5834,3 +5834,10 @@ button.th-line { padding: .25rem .2rem; }
 .dark .sun-shafts.is-b { opacity: .12; }
 @media (max-width: 639px) { .sun-shafts { width: 700px; height: 700px; margin: -350px 0 0 -350px; } }
 .dark .day-haze { opacity: .35; }
+/* Jawshan: a whole reading from a book, counted with one tap */
+.cvh-book { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; font-size: .85rem; color: var(--text-muted); }
+.cvh-book > button:only-child { display: inline-flex; align-items: baseline; gap: .55rem; padding: .35rem 0; color: var(--text-secondary); font-style: italic; }
+.cvh-book > button:only-child:hover { color: var(--gold); }
+.cvh-book-plus { font-style: normal; font-size: 1.15rem; color: var(--gold); }
+.cvh-book > span { display: inline-flex; align-items: center; gap: .4rem; color: var(--gold); }
+.cvh-book > span + button { text-decoration: underline; text-underline-offset: 3px; color: var(--text-muted); }

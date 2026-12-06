@@ -110,6 +110,23 @@ export const searchKey = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD
 export const toggleMark = (c: CevsenStore, n: number): CevsenStore =>
     Number.isInteger(n) && n >= 1 && n <= CLOSING ? { ...c, marks: c.marks.includes(n) ? c.marks.filter(x => x !== n) : [...c.marks, n].sort((a, b) => a - b) } : c;
 
+/** A whole reading done outside the app (from a book): one khatm today, and
+ *  its hundred sections in today's count (the month's challenge reads it);
+ *  the round in the app stays where it is. */
+export const addKhatm = (c: CevsenStore, now = new Date()): CevsenStore => {
+    const k = dayKey(now);
+    return { ...c, khatms: [...c.khatms, k], log: { ...c.log, [k]: (c.log[k] ?? 0) + CEVSEN_PARTS } };
+};
+/** Takes back a khatm just added by hand today. */
+export const undoKhatm = (c: CevsenStore, now = new Date()): CevsenStore => {
+    const k = dayKey(now);
+    const i = c.khatms.lastIndexOf(k);
+    if (i < 0 || (c.log[k] ?? 0) < CEVSEN_PARTS) return c;
+    const log = { ...c.log, [k]: (c.log[k] ?? 0) - CEVSEN_PARTS };
+    if (!log[k]) delete log[k];
+    return { ...c, khatms: [...c.khatms.slice(0, i), ...c.khatms.slice(i + 1)], log };
+};
+
 export const readToday = (c: CevsenStore, now = new Date()) => c.log[dayKey(now)] ?? 0;
 
 /** Sections read from `from` to `to` (inclusive), as khatms to one decimal. */
