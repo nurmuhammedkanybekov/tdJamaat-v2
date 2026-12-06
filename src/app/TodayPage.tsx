@@ -355,7 +355,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         the next one), its time, and the minutes left only
                         when they are few enough to matter. */}
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{shown ? t('Азыр') : t('Кийинки намаз')}</div>
-                    <h1 className="font-display leading-[1] mt-2 text-[3.2rem] sm:text-[4.6rem] dial-name animate-view-in">{PRAYER_NAMES[focus.key]}</h1>
+                    <h1 key={focus.key} className="font-display leading-[1] mt-2 text-[3.2rem] sm:text-[4.6rem] dial-name">{PRAYER_NAMES[focus.key]}</h1>
                     <div className="font-display tabular mt-2 text-[1.3rem] sm:text-[1.55rem]" style={{ color: 'var(--text-primary)' }}>
                         {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
                     </div>
