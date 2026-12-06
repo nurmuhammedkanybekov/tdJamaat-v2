@@ -4143,8 +4143,8 @@ img, svg { -webkit-user-drag: none; }
 /* the three kinds of plan fit on a phone, side by side */
 @media (max-width: 520px) {
     .plans-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; width: 100%; }
-    .plans-tabs > button[role="tab"] { font-size: .98rem !important; justify-content: center; white-space: normal; text-align: center; line-height: 1.15; gap: .3rem; }
-    .plans-tabs > button[role="tab"] svg, .plans-tabs > button[role="tab"] .kind-icon { display: none; }
+    /* the icon above the word, as in the bottom bar */
+    .plans-tabs > button[role="tab"] { flex-direction: column; font-size: .98rem !important; justify-content: center; align-items: center; white-space: normal; text-align: center; line-height: 1.15; gap: .35rem; }
     .plans-head { flex-wrap: wrap; }
 }
 
@@ -4612,7 +4612,8 @@ img, svg { -webkit-user-drag: none; }
 .fam-tabs > button:hover { color: var(--text-primary); }
 .fam-tabs > button[data-on] { color: var(--gold); }
 .fam-tabs > button[data-on]::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); background: var(--gold); box-shadow: 0 0 0 3px var(--page-plane); }
-@media (max-width: 639px) { .fam-tabs > button { font-size: .64rem; letter-spacing: .14em; } .fam-tabs svg { display: none; } }
+/* On a phone the icon stands above its word (as in the bottom bar), so it fits. */
+@media (max-width: 639px) { .fam-tabs > button { flex-direction: column; gap: .3rem; padding: .65rem .1rem .8rem; font-size: .62rem; letter-spacing: .14em; } }
 .cal-agenda > li[data-today] .cal-next-date b { color: var(--gold); }
 .cal-agenda > li[data-friday] { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 6%, transparent), transparent 70%); }
 .cal-agenda-more { display: block; font-size: .76rem; font-style: italic; color: var(--text-muted); }
@@ -5795,9 +5796,13 @@ button.th-line { padding: .25rem .2rem; }
 .starfield .cons-orion circle:first-of-type { fill: #ffc98f; }
 .starfield .cons-orion circle:nth-of-type(8) { fill: #dfe6ff; }
 .starfield .cons-cassiopeia { right: 9%; top: 470px; width: 84px; }
+/* On a phone: two, in the open sky clear of the header, measured from under
+   the status bar (an iPhone's notch moves the page down; fixed pixels from
+   the very top put the Plough behind the menu button). */
 @media (max-width: 639px) {
-  .starfield .cons-urkor { left: 5%; top: 176px; width: 34px; }
-  .starfield .cons-jetigen { right: 5%; top: 92px; width: 62px; }
+  .starfield .cons-jetigen { right: 4%; top: calc(env(safe-area-inset-top, 0px) + 84px); width: 66px; }
+  .starfield .cons-urkor { left: 4%; top: calc(env(safe-area-inset-top, 0px) + 168px); width: 42px; }
+  .starfield .cons-urkor circle { opacity: .95; }
   .starfield .cons-orion, .starfield .cons-cassiopeia { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .starfield .cons circle { animation: none; } }
