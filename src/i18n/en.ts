@@ -2550,8 +2550,6 @@ export const EN: Record<string, string> = {
     "Сыр сөздү коюу": "Set the password",
     "админге": "the admin",
     "капитаныңызга": "your captain",
-    "Ай башталып калды: деңгээлди эми {0} айтып алмаштырасыз. Аткарганыңыз сакталат.": "The month has begun: to change the level now, ask {0}. What you've done is kept.",
-    "Ай башталгандан кийин деңгээлди {0} айтып гана алмаштырса болот. Аткарганыңыз эч качан өчпөйт.": "Once the month begins, the level can only be changed by asking {0}. What you've done is never lost.",
     "деңгээлди алмаштыруу үчүн {0} айтыңыз": "to change the level, ask {0}",
     "деңгээлди капитан өзгөрттү": "level changed by the captain",
     "деңгээлди админ өзгөрттү": "level changed by the admin",
@@ -2559,4 +2557,9 @@ export const EN: Record<string, string> = {
     "Өз деңгээлиңизди админ алмаштырат.": "Your own level is changed by the admin.",
     "Аткарганы сакталат. Өзгөртүлгөн максаттар {0} деңгээлинин сандарына кайтат.": "What they've done is kept. Adjusted targets go back to the {0} level's numbers.",
     "{0} деңгээлине өткөрүү": "Move to {0}",
+    "Ай башталгандан кийин деңгээлди {0} айтып гана алмаштырса болот.": "Once the month begins, the level can only be changed by asking {0}.",
+    "Ай башталып калды: деңгээлди эми {0} айтып алмаштырасыз.": "The month has begun: to change the level now, ask {0}.",
+    "катышпай калуу": "leave",
+    "{0} чакырыгына катышпай каласызбы? Ай башталганга чейин кайра тандасаңыз болот.": "Leave the {0} challenge? You can choose again until the month begins.",
+    "Ай башталып калды: эми катышуудан чыгууга болбойт.": "The month has begun: you can't leave it now.",
 };
