@@ -10,7 +10,8 @@ import { thursdayOf } from '../utils/weekDates';
 import { localChanged } from '../utils/localEvent';
 
 const KEY = 'tdjamaat-practice-v1';
-const KEEP_DAYS = 400;
+// Three years: a khatm read slowly keeps its first pages (src/utils/quranKhatm).
+const KEEP_DAYS = 1100;
 
 export interface PracticeStore {
     /** day → prayers whose tasbihat was read that day */

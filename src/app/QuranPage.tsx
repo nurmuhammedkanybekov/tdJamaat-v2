@@ -24,6 +24,7 @@ import { loadPractice, pageReadToday, pagesOn } from './practice';
 import { ReadSheet } from './ReadSheet';
 import { createPortal } from 'react-dom';
 import { KhatmPlan, TajweedSheet } from './QuranHelp';
+import { MUSHAF_PAGES, khatmOf } from '../utils/quranKhatm';
 
 const useIndex = () => {
     const [index, setIndex] = useState<Surah[] | null>(cachedIndex());
@@ -89,7 +90,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                         mushaf's pages, and the record of what was read. */}
                     <KhatmRing page={last?.page ?? 0} />
                 </section>
-                <KhatmPlan page={last?.page ?? 0} />
+                <KhatmPlan />
                 <div className="q-tools">
                     <button type="button" className="q-tool" onClick={() => setTajweed(true)}>{t('Тажвид эрежелери')}<ChevronRight className="w-3.5 h-3.5" /></button>
                 </div>
@@ -389,7 +390,9 @@ const KhatmRing: React.FC<{ page: number }> = ({ page }) => {
     }, []);
     const store = loadPractice();
     const today = pagesOn(store);
-    const read = new Set(Object.values(store.pages).flat());
+    // The khatm now being read: the pages marked since the last khatm closed.
+    const kh = khatmOf(store.pages);
+    const read = kh.round;
     const R = 84, gap = 2.2;
     const arc = (a0: number, a1: number, r: number) => {
         const p = (a: number) => { const rad = (a - 90) * Math.PI / 180; return `${(100 + r * Math.cos(rad)).toFixed(2)},${(100 + r * Math.sin(rad)).toFixed(2)}`; };
@@ -430,7 +433,7 @@ const KhatmRing: React.FC<{ page: number }> = ({ page }) => {
                 <i aria-hidden="true" />
                 <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog">{t('Окудум')}{today > 0 && <em className="tabular"> · {today}</em>}</button>
             </div>
-            <div className="kr-khatm tabular">{t('хатм {0}%', Math.round((read.size / 604) * 100))}</div>
+            <div className="kr-khatm tabular">{t('хатм {0}%', Math.floor((read.size / MUSHAF_PAGES) * 100))}{kh.khatms.length > 0 && <span className="kr-count"> · {t('{0} хатм бүттү', kh.khatms.length)}</span>}</div>
             {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
         </div>
     );

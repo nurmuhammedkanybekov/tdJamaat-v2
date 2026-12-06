@@ -6,11 +6,11 @@
 // Hayırhah's (public/cevsen/README.md), shown exactly as stored; a section
 // read here is the same mark as on the Zikr page's tracker.
 import '@fontsource/scheherazade-new/arabic-400.css';
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, Check, ChevronLeft, ChevronRight, Pencil, Search, X } from 'lucide-react';
 import { dateLocale, t } from '../i18n';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, CLOSING, nextPart, parseSections, planState, readOn, readToday, searchKey, sectionsLabel, timesRead } from '../utils/cevsen';
+import { CEVSEN_PARTS, CLOSING, nextPart, planState, readOn, readToday, searchKey, sectionsLabel, timesRead } from '../utils/cevsen';
 import { dayKey } from '../utils/zikr';
 import type { CevsenView } from './cevsenView';
 import { CEVSEN_SIZES as SIZES, useCevsenView } from './cevsenView';
@@ -133,21 +133,62 @@ const rangeName = (from: number, to: number) => (from >= CLOSING ? t('Бүтүр
    day. Each gets a line: its number, its first name, the last fourteen days
    (a day missed is an open ring, and can be made up with a tap), how many
    times it has been read in all, and today's tick. */
+
+/** Choosing one's sections: the hundred as a grid (and the closing prayer).
+ *  A tap takes a section or gives it back; a finger drawn across the grid
+ *  takes (or gives back) every section it passes, so 20–30 is one stroke. */
+const SectionPicker: React.FC<{ initial: number[]; onDone: (l: number[]) => void; onCancel: () => void }> = ({ initial, onDone, onCancel }) => {
+    const [sel, setSel] = useState<Set<number>>(() => new Set(initial));
+    const drag = useRef<{ on: boolean; last: number } | null>(null);
+    const apply = (n: number, on: boolean) => setSel(prev => { if (prev.has(n) === on) return prev; const next = new Set(prev); if (on) next.add(n); else next.delete(n); return next; });
+    const at = (x: number, y: number) => { const el = document.elementFromPoint(x, y) as HTMLElement | null; const n = Number(el?.closest<HTMLElement>('[data-n]')?.dataset.n); return Number.isInteger(n) && n > 0 ? n : 0; };
+    const list = [...sel].sort((a, b) => a - b);
+    return (
+        <div className="cvpk">
+            <p className="cvpk-hint">{t('Бөлүмдөрдү басып тандаңыз. Катары менен тандоо үчүн манжаңызды сүйрөңүз.')}</p>
+            <div className="cvpk-grid" role="group" aria-label={t('Менин бөлүмдөрүм')}
+                onPointerDown={e => { const n = at(e.clientX, e.clientY); if (!n) return; e.preventDefault(); const on = !sel.has(n); drag.current = { on, last: n }; apply(n, on); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+                onPointerMove={e => { const d = drag.current; if (!d) return; const n = at(e.clientX, e.clientY); if (n && n !== d.last) { d.last = n; apply(n, d.on); } }}
+                onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+                onKeyDown={e => { if (e.key !== 'Enter' && e.key !== ' ') return; const n = Number((e.target as HTMLElement).dataset.n); if (n) { e.preventDefault(); apply(n, !sel.has(n)); } }}>
+                {Array.from({ length: CEVSEN_PARTS }, (_, i) => i + 1).map(n => (
+                    <span key={n} data-n={n} role="checkbox" tabIndex={0} aria-checked={sel.has(n)} aria-label={t('{0}-бөлүм', n)} className="cvpk-c tabular">{n}</span>
+                ))}
+                <span data-n={CLOSING} role="checkbox" tabIndex={0} aria-checked={sel.has(CLOSING)} className="cvpk-c cvpk-close">{t('Бүтүрүү дубасы')}</span>
+            </div>
+            <p className="cvpk-sum" aria-live="polite">
+                {list.length ? <><b className="font-display tabular">{list.length}</b><span className="tabular">{sectionsLabel(list)}</span></> : <span>{t('Тандала элек')}</span>}
+                {list.length > 0 && <button type="button" onClick={() => setSel(new Set())}>{t('Тазалоо')}</button>}
+            </p>
+            <div className="cvpk-act">
+                <button type="button" className="bar-act" onClick={() => onDone(list)} disabled={!list.length && !initial.length}>{t('Сактоо')}</button>
+                <button type="button" className="cvm-cancel" onClick={onCancel}>{t('Жокко чыгаруу')}</button>
+            </div>
+        </div>
+    );
+};
+
+/** [20, 21, 22, 35] → [[20, 22], [35, 35]]; the closing prayer is a run of its own. */
+const runsOf = (l: number[]): Array<[number, number]> => {
+    const out: Array<[number, number]> = [];
+    for (const n of l) {
+        const last = out[out.length - 1];
+        if (last && n === last[1] + 1 && n !== CLOSING) last[1] = n; else out.push([n, n]);
+    }
+    return out;
+};
 const STRIP = 14;
 const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => void; onRead: (n: number, k: string) => void }> = ({ store: c, onMine, onRead }) => {
     const { all } = useCevsenText();
     const mine = c.mine ?? [];
     const [edit, setEdit] = useState(false);
-    const [draft, setDraft] = useState('');
     const now = new Date();
     const days = Array.from({ length: STRIP }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (STRIP - 1 - i)); return { d, k: dayKey(d) }; });
     const today = days[STRIP - 1].k;
     // Days before the sections were chosen are not "missed".
     const since = c.mineAt ? dayKey(new Date(c.mineAt)) : today;
     const firstRead = (n: number) => Object.keys(c.reads ?? {}).filter(k => c.reads![k].includes(n)).sort()[0];
-    const parsed = parseSections(draft);
-    const open = () => { setDraft(mine.length ? sectionsLabel(mine) : ''); setEdit(true); };
-    const save = () => { onMine(parsed); setEdit(false); };
+    const open = () => setEdit(true);
 
     if (!mine.length && !edit) {
         return (
@@ -168,17 +209,7 @@ const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => voi
                 {!edit && <button type="button" className="cvm-edit" onClick={open} aria-label={t('Өзгөртүү')} title={t('Өзгөртүү')}><Pencil className="w-3.5 h-3.5" strokeWidth={1.6} /></button>}
             </header>
             {edit ? (
-                <form className="cvm-form" onSubmit={e => { e.preventDefault(); save(); }}>
-                    <label>
-                        <span className="sr-only">{t('Менин бөлүмдөрүм')}</span>
-                        <input autoFocus inputMode="numeric" value={draft} onChange={e => setDraft(e.target.value)} placeholder={t('мис. 20-22 же 5, 17, 40')} />
-                    </label>
-                    <p className="cvm-preview tabular">{parsed.length ? `${sectionsLabel(parsed)} · ${t('{0} бөлүм', parsed.length)}` : t('Бөлүмдөрдүн номерин жазыңыз (1–100, бүтүрүү дубасы 101).')}</p>
-                    <div className="cvm-form-act">
-                        <button type="submit" className="bar-act" disabled={!parsed.length && !mine.length}>{parsed.length ? t('Сактоо') : t('Тазалоо')}</button>
-                        <button type="button" className="cvm-cancel" onClick={() => setEdit(false)}>{t('Жокко чыгаруу')}</button>
-                    </div>
-                </form>
+                <SectionPicker initial={mine} onDone={l => { onMine(l); setEdit(false); }} onCancel={() => setEdit(false)} />
             ) : (
                 <>
                     <ol className="cvm-list">
@@ -213,7 +244,13 @@ const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => voi
                         })}
                     </ol>
                     <footer className="cvm-f">
-                        <a className="cvm-go" href={`#/zikr/cevsen/${mine[0]}-${mine[mine.length - 1]}`}>{t('Окуу')} · <span className="tabular">{sectionsLabel(mine)}</span><ChevronRight className="w-3.5 h-3.5" aria-hidden="true" /></a>
+                        {/* One way in per run of sections that follow each other (20–22, then 35). */}
+                        <nav className="cvm-go" aria-label={t('Окуу')}>
+                            <span>{t('Окуу')}</span>
+                            {runsOf(mine).map(([a, b]) => (
+                                <a key={a} href={`#/zikr/cevsen/${a}-${b}`} className="tabular">{a === CLOSING ? t('Бүтүрүү дубасы') : a === b ? a : `${a}–${b}`}<ChevronRight className="w-3.5 h-3.5" aria-hidden="true" /></a>
+                            ))}
+                        </nav>
                         <span className="cvm-miss tabular">{missed ? t('{0} күндө {1} жолу калтырылды', STRIP, missed) : t('{0} күндө калтырылган жок', STRIP)}</span>
                     </footer>
                 </>
@@ -223,8 +260,7 @@ const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => voi
 };
 
 /** The contents. */
-export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void; onKhatm?: (undo: boolean) => void; onMine?: (list: number[]) => void; onRead?: (n: number, k: string) => void }> = ({ store: c, onPlan, onKhatm, onMine, onRead }) => {
-    const [added, setAdded] = useState(false);
+export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void; onMine?: (list: number[]) => void; onRead?: (n: number, k: string) => void }> = ({ store: c, onPlan, onMine, onRead }) => {
     const { all } = useCevsenText();
     const [q, setQ] = useState('');
     const ps = planState(c);
@@ -249,16 +285,6 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                     <div><dd className="font-display tabular">{readToday(c)}</dd><dt>{t('бүгүн')}</dt></div>
                 </dl>
                 <div className="cv-meter" aria-hidden="true"><i style={{ width: `${c.parts.length}%` }} /></div>
-                {/* A whole reading from a book counts too: one tap, taken back as easily. */}
-                {onKhatm && (
-                    <div className="cvh-book" role="status">
-                        {added
-                            ? <><span><Check className="w-3.5 h-3.5" strokeWidth={2.2} />{t('Бир хатм кошулду.')}</span><button type="button" onClick={() => { onKhatm(true); setAdded(false); }}>{t('Артка кайтаруу')}</button></>
-                            : <button type="button" onClick={() => { if (window.confirm(t('Жевшенди башынан аягына чейин толук окудуңузбу? Бир хатм кошулат.'))) { onKhatm(false); setAdded(true); } }}>
-                                <span className="cvh-book-plus font-display tabular">+1</span>{t('Китептен толук окудум')}
-                            </button>}
-                    </div>
-                )}
             </section>
 
             {/* My sections, when friends share the Jawshan: each counted on its own. */}
@@ -273,7 +299,7 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                 <ol className="cvh-map">
                     {Array.from({ length: CEVSEN_PARTS }, (_, i) => i + 1).map(n => (
                         <li key={n}>
-                            <a href={`#/zikr/cevsen/${n}`} data-on={c.parts.includes(n) || undefined} data-mark={c.marks.includes(n) || undefined} data-today={inPortion(n) || undefined} aria-label={t('{0}-бөлүм', n)}>{n}</a>
+                            <a href={`#/zikr/cevsen/${n}`} data-on={c.parts.includes(n) || undefined} data-mark={c.marks.includes(n) || undefined} data-today={inPortion(n) || undefined} data-mine={c.mine?.includes(n) || undefined} aria-label={t('{0}-бөлүм', n)}>{n}</a>
                         </li>
                     ))}
                 </ol>
@@ -281,6 +307,7 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                     <span className="cvh-key"><i data-on="" />{t('окулду')}</span>
                     <span className="cvh-key"><i data-today="" />{t('бүгүнкү үлүш')}</span>
                     <span className="cvh-key"><i data-mark="" />{t('белгиленди')}</span>
+                    {(c.mine?.length ?? 0) > 0 && <span className="cvh-key"><i data-mine="" />{t('менин бөлүмдөрүм')}</span>}
                     <a href={`#/zikr/cevsen/${CLOSING}`} className="cvh-closing">{t('Бүтүрүү дубасы')}<ChevronRight className="w-3.5 h-3.5" /></a>
                 </div>
             </section>

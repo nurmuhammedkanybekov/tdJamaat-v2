@@ -3,12 +3,13 @@
 // month) and the holy months' challenge (today's milestone, for members).
 import React, { useContext, useMemo, useState } from 'react';
 import { KhatmPlan } from './QuranHelp';
-import { loadLastRead } from './quranStore';
+import { loadPractice } from './practice';
+import { MUSHAF_PAGES, khatmOf } from '../utils/quranKhatm';
 import { CevsenPlanBox } from './CevsenReader';
 import type { CevsenStore } from '../utils/cevsen';
 import { cevsenOf, setPlan } from '../utils/cevsen';
 import { loadZikr, saveZikr } from '../utils/zikr';
-import { Check, ChevronRight, Flame, MoonStar, Shield } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Flame, MoonStar, Shield } from 'lucide-react';
 import { MonthChallenge } from '../components/MonthChallenge';
 import { PERSONAL, localChallenge } from '../services/challengeService';
 import { MONTH_NAME, currentChallenge, linesOf, overall } from '../utils/challenges';
@@ -149,7 +150,8 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     const round = currentRound(th, tonight);
     const month = cur ? localChallenge(who, cur.span.key) : null;
     const monthPct = cur && month && cur.state === 'now' ? overall(linesOf(month, cur.span, cur.day)) : null;
-    const last = loadLastRead();
+    // The Quran khatm as the pages marked read add up (not the page left open).
+    const quran = khatmOf(loadPractice().pages);
     const h = hijriOf(now, offset);
     // What was won, as medals: forty nights, Jawshan khatms, full days of the month.
     const roundsWon = th.rounds.filter(r => roundState(th, r.start, tonight).count >= GOAL).length;
@@ -173,7 +175,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
                             <span>{t('Тахажжуд')}</span>
                         </button>
                         <button type="button" onClick={() => jump('chp-khatm')}>
-                            <b className="font-display tabular">{last?.page ?? 0}<small>/604</small></b>
+                            <b className="font-display tabular">{quran.round.size}<small>/{MUSHAF_PAGES}</small></b>
                             <span>{t('Куран')}</span>
                         </button>
                         <button type="button" onClick={() => jump('chp-khatm')}>
@@ -199,7 +201,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
                 <Part id="chp-khatm" k={t('Окуу')} title={t('Хатмдар')}>
                     <div className="chl-khatm">
                         <span className="chl-sub">{t('Куран')}</span>
-                        <KhatmPlan page={last?.page ?? 0} />
+                        <KhatmPlan />
                         <span className="chl-sub">{t('Жевшен')}</span>
                         <CevsenPlanBox store={cevsen} onPlan={days => setCevsen(setPlan(cevsen, days))} />
                     </div>
@@ -208,6 +210,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
                 <Part id="chp-won" k={t('Жетишкендиктер')} title={t('Жеңиштер')}>
                     <ol className="chp-medals">
                         <li data-on={roundsWon > 0 || undefined}><i aria-hidden="true"><MoonStar className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{roundsWon}</b><span>{t('кырк түн')}</span></li>
+                        <li data-on={quran.khatms.length > 0 || undefined}><i aria-hidden="true"><BookOpen className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{quran.khatms.length}</b><span>{t('Куран хатмы')}</span></li>
                         <li data-on={cevsen.khatms.length > 0 || undefined}><i aria-hidden="true"><Shield className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{cevsen.khatms.length}</b><span>{t('Жевшен хатмы')}</span></li>
                         <li data-on={fullDays > 0 || undefined}><i aria-hidden="true"><Flame className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{fullDays}</b><span>{t('толук күн')}</span></li>
                     </ol>

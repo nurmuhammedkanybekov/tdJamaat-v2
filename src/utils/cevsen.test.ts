@@ -156,22 +156,6 @@ describe('the Jawshan khatm plan', () => {
     });
 });
 
-describe('a khatm read from a book', () => {
-    it('counts one khatm and a hundred sections today, the round untouched, and can be taken back', async () => {
-        const { addKhatm, undoKhatm, emptyCevsen, toggleCevsen, readToday } = await import('./cevsen');
-        const now = new Date(2026, 11, 6, 10);
-        const start = toggleCevsen(emptyCevsen(), 1, now);
-        const a = addKhatm(start, now);
-        expect(a.khatms).toEqual(['2026-12-06']);
-        expect(readToday(a, now)).toBe(101);
-        expect(a.parts).toEqual([1]);
-        const b = undoKhatm(a, now);
-        expect(b.khatms).toEqual([]);
-        expect(readToday(b, now)).toBe(1);
-        expect(undoKhatm(b, now)).toBe(b);
-    });
-});
-
 describe('each section counted on its own', () => {
     it('counts the days a section was read, made-up days too, once a day however it is marked', async () => {
         const { emptyCevsen, toggleRead, toggleCevsen, readRange, timesRead, readOn, readToday } = await import('./cevsen');
