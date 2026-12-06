@@ -145,7 +145,7 @@ const SectionPicker: React.FC<{ initial: number[]; onDone: (l: number[]) => void
     const list = [...sel].sort((a, b) => a - b);
     return (
         <div className="cvpk">
-            <p className="cvpk-hint">{t('Бөлүмдөрдү басып тандаңыз. Катары менен тандоо үчүн манжаңызды сүйрөңүз.')}</p>
+            <p className="cvpk-hint">{t('Басып тандаңыз. Бир нечесин катары менен алуу үчүн манжаңызды сүйрөп өтүңүз.')}</p>
             <div className="cvpk-grid" role="group" aria-label={t('Менин бөлүмдөрүм')}
                 onPointerDown={e => { const n = at(e.clientX, e.clientY); if (!n) return; e.preventDefault(); const on = !sel.has(n); drag.current = { on, last: n }; apply(n, on); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
                 onPointerMove={e => { const d = drag.current; if (!d) return; const n = at(e.clientX, e.clientY); if (n && n !== d.last) { d.last = n; apply(n, d.on); } }}
@@ -157,7 +157,7 @@ const SectionPicker: React.FC<{ initial: number[]; onDone: (l: number[]) => void
                 <span data-n={CLOSING} role="checkbox" tabIndex={0} aria-checked={sel.has(CLOSING)} className="cvpk-c cvpk-close">{t('Бүтүрүү дубасы')}</span>
             </div>
             <p className="cvpk-sum" aria-live="polite">
-                {list.length ? <><b className="font-display tabular">{list.length}</b><span className="tabular">{sectionsLabel(list)}</span></> : <span>{t('Тандала элек')}</span>}
+                {list.length ? <><b className="font-display tabular">{list.length}</b><span className="tabular">{sectionsLabel(list)}</span></> : <span>{t('Азырынча эч нерсе тандалган жок')}</span>}
                 {list.length > 0 && <button type="button" onClick={() => setSel(new Set())}>{t('Тазалоо')}</button>}
             </p>
             <div className="cvpk-act">
@@ -177,6 +177,8 @@ const runsOf = (l: number[]): Array<[number, number]> => {
     }
     return out;
 };
+/** "times" after a count, in the form the number asks for ("1 раз", "2 раза"). */
+const timesWord = (n: number) => t('{0} жолу', n).replace(String(n), '').trim();
 const STRIP = 14;
 const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => void; onRead: (n: number, k: string) => void }> = ({ store: c, onMine, onRead }) => {
     const { all } = useCevsenText();
@@ -187,20 +189,19 @@ const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => voi
     const today = days[STRIP - 1].k;
     // Days before the sections were chosen are not "missed".
     const since = c.mineAt ? dayKey(new Date(c.mineAt)) : today;
-    const firstRead = (n: number) => Object.keys(c.reads ?? {}).filter(k => c.reads![k].includes(n)).sort()[0];
     const open = () => setEdit(true);
 
     if (!mine.length && !edit) {
         return (
             <button type="button" className="cvm-invite" onClick={open}>
                 <span className="cvm-invite-k eyebrow">{t('Менин бөлүмдөрүм')}</span>
-                <span>{t('Достор менен бөлүп окусаңыз, өз бөлүмдөрүңүздү белгилеңиз: ар бири канча жолу окулганы саналат.')}</span>
+                <span>{t('Жевшенди достор менен бөлүп окуйсузбу? Өз бөлүмдөрүңүздү тандаңыз.')}</span>
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
         );
     }
     const doneToday = mine.filter(n => readOn(c, n, today)).length;
-    const missed = mine.reduce((m, n) => m + days.filter(x => x.k < today && x.k >= since && x.k >= (firstRead(n) ?? today) && !readOn(c, n, x.k)).length, 0);
+    const missed = mine.reduce((m, n) => m + days.filter(x => x.k < today && x.k >= since && !readOn(c, n, x.k)).length, 0);
     return (
         <section className="cvm" aria-label={t('Менин бөлүмдөрүм')}>
             <header className="cvm-h">
@@ -215,7 +216,6 @@ const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => voi
                     <ol className="cvm-list">
                         {mine.map(n => {
                             const on = readOn(c, n, today);
-                            const first = firstRead(n) ?? today;
                             const name = n === CLOSING ? t('Бүтүрүү дубасы') : all?.[n - 1]?.tr[1];
                             return (
                                 <li key={n} data-on={on || undefined}>
@@ -225,7 +225,7 @@ const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => voi
                                         <ol className="cvm-days" aria-label={t('Акыркы {0} күн', STRIP)}>
                                             {days.map(({ d, k }) => {
                                                 const r = readOn(c, n, k);
-                                                const miss = !r && k < today && k >= since && k >= first;
+                                                const miss = !r && k < today && k >= since;
                                                 return (
                                                     <li key={k}>
                                                         <button type="button" onClick={() => onRead(n, k)} data-on={r || undefined} data-miss={miss || undefined} data-today={k === today || undefined} aria-pressed={r}
@@ -235,7 +235,7 @@ const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => voi
                                             })}
                                         </ol>
                                     </div>
-                                    <span className="cvm-total"><b className="font-display tabular">{timesRead(c, n)}</b><small>{t('жолу')}</small></span>
+                                    <span className="cvm-total"><b className="font-display tabular">{timesRead(c, n)}</b><small>{timesWord(timesRead(c, n))}</small></span>
                                     <button type="button" className="cvm-tick" aria-pressed={on} onClick={() => onRead(n, today)} aria-label={on ? t('{0}-бөлүм: бүгүн окулду', n) : t('{0}-бөлүм: бүгүн окудум', n)}>
                                         {on && <Check className="w-4 h-4" strokeWidth={2.2} />}
                                     </button>
@@ -251,7 +251,7 @@ const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => voi
                                 <a key={a} href={`#/zikr/cevsen/${a}-${b}`} className="tabular">{a === CLOSING ? t('Бүтүрүү дубасы') : a === b ? a : `${a}–${b}`}<ChevronRight className="w-3.5 h-3.5" aria-hidden="true" /></a>
                             ))}
                         </nav>
-                        <span className="cvm-miss tabular">{missed ? t('{0} күндө {1} жолу калтырылды', STRIP, missed) : t('{0} күндө калтырылган жок', STRIP)}</span>
+                        <span className="cvm-miss tabular">{missed ? t('Акыркы {0} күндө {1} жолу окулбай калды', STRIP, missed) : t('Акыркы {0} күндө бир да жолу калтырган жоксуз', STRIP)}</span>
                     </footer>
                 </>
             )}
