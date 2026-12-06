@@ -133,7 +133,7 @@ export const KhatmPlan: React.FC = () => {
                     {mode === 'pages' && <div className="kp2-choices">{[2, 4, 5, 10, 20, 40].map(n => <button key={n} type="button" data-on={perDayPick === n || undefined} onClick={() => setPerDayPick(n)}><b className="tabular">{n}</b><small>{n === 20 ? t('бет · бир пара') : t('бет күнүнө')}</small></button>)}</div>}
                     {mode === 'date' && <label className="kp2-date"><span>{t('Бүтүрө турган күн')}</span><input type="date" value={until} min={dayKey(new Date(Date.now() + DAY))} onChange={e => setUntil(e.target.value)} /></label>}
                     <p className="kp2-preview">
-                        {from > 0 && <span>{t('Бул хатмда {0} бет окулган', from)} · </span>}
+                        {from > 0 && <span>{t('Бул хатмда {0} бет окулуп калган', from)} · </span>}
                         <b className="tabular">{Math.ceil(left0 / chosenDays)}</b> {t('бет күнүнө')} · <b className="tabular">{chosenDays}</b> {t('күн')} · {t('{0} чейин', shortDate(addDays(dayKey(new Date()), chosenDays)))}
                     </p>
                     <div className="kp2-acts">
@@ -171,7 +171,7 @@ export const KhatmPlan: React.FC = () => {
                 {/* The thirty juz as the pages read add up; the plan's mark where one should be. */}
                 <div className="kp2-juz" aria-label={t('{0} бет окулду, {1} беттен', ps.read, MUSHAF_PAGES)}>
                     {juz.map(i => <i key={i} data-done={juzAt(ps.read) >= i + 1 || undefined} data-now={Math.floor(juzAt(ps.read)) === i || undefined} />)}
-                    <b className="kp2-should" style={{ left: `${(ps.should / MUSHAF_PAGES) * 100}%` }} title={t('План боюнча: {0} бет', ps.should)} />
+                    <b className="kp2-should" style={{ left: `${(ps.should / MUSHAF_PAGES) * 100}%` }} title={t('План боюнча ушул күнгө {0} бет', ps.should)} />
                 </div>
                 <p className="kp2-say">
                     <span className="tabular">{t('{0} / {1} бет', ps.read, MUSHAF_PAGES)}</span>
@@ -179,7 +179,7 @@ export const KhatmPlan: React.FC = () => {
                     {ps.gap >= 0 ? <span className="is-ok">{ps.gap > 0 ? t('Пландан {0} бет алдыдасыз', ps.gap) : t('Так план боюнча')}</span> : <span className="is-behind">{t('Пландан {0} бет артта', -ps.gap)}</span>}
                     {ps.endsAt && <span> · {t('ушул ылдамдык менен {0} бүтөт', shortDate(ps.endsAt))}</span>}
                 </p>
-                {silent && <p className="kp2-hint">{t('План белгиленген беттер менен эсептелет: окуганыңызды «Окудум» менен белгилеңиз.')}</p>}
+                {silent && <p className="kp2-hint">{t('Окуганыңызды «Окудум» менен белгилеп туруңуз, план ошол беттерди санайт.')}</p>}
             </>)}
             <button type="button" className="kp-x" onClick={() => { if (window.confirm(t('Хатм планын алып саласызбы?'))) keep(null); }}>{t('Планды алып салуу')}</button>
         </section>

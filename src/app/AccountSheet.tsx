@@ -142,7 +142,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         title: t('Админ'), items: [
             { key: 'enter', icon: PenLine, label: t('{0}-апта', duty.week), dot: duty.done < duty.total, sub: t('{0} / {1} үй киргизди', duty.done, duty.total), to: '#/overview' },
             resultsItem,
-            { key: 'adminpanel', icon: Settings2, label: t('Админ панели'), sub: t('Апталар, үйлөр, адамдар жана аккаунттар'), to: '#/overview?do=admin' },
+            { key: 'adminpanel', icon: Settings2, label: t('Админ панели'), sub: t('Апталар, үйлөр, адамдар, аккаунттар'), to: '#/overview?do=admin' },
             ...plansItem, challengesItem
         ]
     }] : [];

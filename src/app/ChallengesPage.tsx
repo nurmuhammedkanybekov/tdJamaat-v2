@@ -106,7 +106,7 @@ const TahajjudChallenge: React.FC = () => {
                     </div>
                     <p className="th-say">
                         {st.status === 'won' ? <span className="is-ok">{t('Кырк түн толду. Машаллах! Аллах кабыл кылсын.')}</span>
-                            : !st.possible ? <span className="is-behind">{t('Бул айлампада {0} түнгө жетүү мүмкүн эмес калды. Түндөрдү белгилей бериңиз.', GOAL)}</span>
+                            : !st.possible ? <span className="is-behind">{t('Бул айлампада {0} түн толбой калат, бирок ар бир түн эсептелет.', GOAL)}</span>
                                 : <span>{t('Дагы {0} түн керек · {1} түн калды', st.need, st.nightsLeft)}</span>}
                     </p>
                     {st.status === 'on' && (
