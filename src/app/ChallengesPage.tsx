@@ -1,7 +1,7 @@
 // #/challenges — the person's challenges in one place: the Tahajjud forty
 // (forty nights within sixty days, joined by choice, beginning with a hijri
 // month) and the holy months' challenge (today's milestone, for members).
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { KhatmPlan } from './QuranHelp';
 import { loadPractice } from './practice';
 import { MUSHAF_PAGES, khatmOf } from '../utils/quranKhatm';
@@ -12,11 +12,11 @@ import { loadZikr, saveZikr } from '../utils/zikr';
 import { BookOpen, Check, ChevronRight, Flame, MoonStar, Shield } from 'lucide-react';
 import { MonthChallenge } from '../components/MonthChallenge';
 import { PERSONAL, localChallenge } from '../services/challengeService';
+import { useMyMemberId } from './myPerson';
 import { MONTH_NAME, currentChallenge, linesOf, overall } from '../utils/challenges';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
-import { AppContext } from './context';
 import { go } from './route';
 import { loadCalendar } from './fasting';
 import { useTahajjud, tonightKey } from './tahajjudStore';
@@ -134,10 +134,9 @@ const Part: React.FC<{ id: string; k: string; title: string; bare?: boolean; chi
 );
 
 export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg = null, theme, onToggleTheme }) => {
-    const { member } = useContext(AppContext);
-    const linked = member?.status === 'linked' ? member.link : null;
-    // A member's month challenge is the jamaat's (the captain sees it); anyone else's is their own.
-    const who = linked?.memberId ?? PERSONAL;
+    // A member's month challenge is the jamaat's (the captain sees it): their
+    // own account's, or a staff login's the jamaat knows as them; anyone else's is their own.
+    const who = useMyMemberId();
     const offset = useMemo(() => loadCalendar().offset, []);
     const now = useMemo(() => new Date(), []);
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
@@ -187,7 +186,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
 
                 {cur && (
                     <Part id="chp-month" k={t('Ай чакырыгы')} title={MONTH_NAME[cur.span.month]()} bare={!(month && cur.state === 'now' && !full)}>
-                        {!linked && <p className="chp-own">{t('Өзүңүз үчүн: жыйынтыгыңызды сиз гана көрөсүз.')}</p>}
+                        {who === PERSONAL && <p className="chp-own">{t('Өзүңүз үчүн: жыйынтыгыңызды сиз гана көрөсүз.')}</p>}
                         {month && cur.state === 'now' && !full
                             ? <><ChallengeToday memberId={who} /><button type="button" className="chl-more" onClick={() => setFull(true)}>{t('Толук план')}<ChevronRight className="w-3.5 h-3.5" /></button></>
                             : <MonthChallenge memberId={who} />}

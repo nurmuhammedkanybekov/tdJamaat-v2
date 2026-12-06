@@ -8,8 +8,9 @@
 //   · below: the seven days ahead, the fasting record (Ramadan, make-up
 //     fasts owed and made up) and the dates of the year.
 // Everything is saved at once, on this device and (with an account) to it.
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AppContext } from './context';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useMyMemberId } from './myPerson';
+import { PERSONAL } from '../services/challengeService';
 import { go } from './route';
 import { ChallengeLink } from '../components/MonthChallenge';
 import { Planner } from './Planner';
@@ -80,8 +81,7 @@ type Tab = 'week' | 'year';
 export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const store = useCalendar();
     const today = useMemo(() => noon(new Date()), []);
-    const { member } = useContext(AppContext);
-    const linked = member?.status === 'linked' ? member.link : null;
+    const myMember = useMyMemberId();
         // Another page (Orozo) can ask the calendar to open on a given day.
     const [picked, setPicked] = useState<Date>(() => {
         try { const k = sessionStorage.getItem('tdjamaat-cal-open'); sessionStorage.removeItem('tdjamaat-cal-open'); if (k && /^\d{4}-\d{2}-\d{2}$/.test(k)) return noon(new Date(`${k}T12:00:00`)); } catch { /* not critical */ }
@@ -122,7 +122,7 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
                                 : sunnahToday ? t('Бүгүн орозо кармоо сүннөт: {0}', sunnahToday)
                                     : nextHoly ? t('{0}: {1} күндөн кийин', nextHoly.day.name(), nextHoly.inDays) : ''}
                     </p>
-                    {linked && <ChallengeLink memberId={linked.memberId} onOpen={() => go('#/house/me?jattoo')} />}
+                    {myMember !== PERSONAL && <ChallengeLink memberId={myMember} onOpen={() => go('#/house/me?jattoo')} />}
                 </header>
 
                 {/* What is waiting from earlier days */}

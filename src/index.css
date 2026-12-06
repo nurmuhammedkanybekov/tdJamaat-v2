@@ -5934,3 +5934,19 @@ button.th-line { padding: .25rem .2rem; }
 .duty-link { flex-shrink: 0; display: inline-flex; align-items: center; gap: .25rem; font-size: .85rem; color: var(--text-muted); }
 @media (hover: hover) { .duty-link:hover { color: var(--gold); } }
 @media (min-width: 640px) { .duty-k { flex: 0 0 auto; } }
+/* Menu: what a house login is */
+.nav-house-key { margin: .2rem 1rem .4rem; font-size: .78rem; font-style: italic; line-height: 1.45; color: var(--text-muted); }
+/* Admin · roster: handing a house login to its new captain */
+.hand-over { margin-top: .9rem; }
+.hand-over-open { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--text-muted); }
+@media (hover: hover) { .hand-over-open:hover { color: var(--gold); } }
+.hand-over-form { display: flex; flex-direction: column; gap: .6rem; padding: .8rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.hand-over-form p { margin: 0; font-size: .85rem; line-height: 1.5; color: var(--text-secondary); }
+.hand-over-form input { padding: .5rem .6rem; font-size: .95rem; max-width: 22rem; }
+/* Month challenge: the rule said before choosing; the captain changing a level */
+.mc2-rule { max-width: 30rem; margin: 1rem auto 0; text-align: center; font-size: .85rem; font-style: italic; line-height: 1.5; color: var(--text-secondary); }
+.mcd-lv { margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--border); }
+.mcd-lv-pick { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mcd-lv-pick button { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .85rem; color: var(--text-secondary); }
+.mcd-lv-pick button[data-on] { border-color: var(--gold); color: var(--text-primary); }
+.mcd-lv-pick small { font-size: .7rem; font-style: italic; color: var(--text-muted); }

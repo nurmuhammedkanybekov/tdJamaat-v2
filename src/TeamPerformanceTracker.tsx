@@ -306,7 +306,7 @@ const TeamPerformanceTracker: React.FC = () => {
     const boardOwn = authUser.role === 'leader' ? authUser.houseId ?? null : null;
     const board = isAdminRole(authUser.role) || authUser.role === 'leader'
         ? <>
-            {currentChallenge(new Date()) && <ChallengeBoard houses={boardHouses} ownHouse={boardOwn} admin={isAdminRole(authUser.role)} />}
+            {currentChallenge(new Date()) && <ChallengeBoard houses={boardHouses} ownHouse={boardOwn} admin={isAdminRole(authUser.role)} selfId={boardOwn ? currentWeekData.teams.find(tm => tm.id === boardOwn)?.members.find(m => m.role === 'imam')?.id ?? null : null} />}
             <TahajjudBoard houses={boardHouses} ownHouse={boardOwn} />
         </>
         : null;

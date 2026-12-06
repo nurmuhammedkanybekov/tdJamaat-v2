@@ -7,7 +7,8 @@ import { t } from '../i18n';
 import type { AppRoute } from './route';
 import type { AppCtx } from './context';
 import { AppContext } from './context';
-import { useMember, usePracticeSync } from './useMember';
+import { useMember, usePracticeSync, useTahajjudSync } from './useMember';
+import { useMyPerson } from './myPerson';
 import { readStaff, saveStaffSelf, useSelf } from './self';
 import { useMemberData } from './memberData';
 
@@ -57,12 +58,21 @@ const CaptainIsSelf: React.FC<{ houseId: string }> = ({ houseId }) => {
     const { data } = useMemberData();
     useEffect(() => {
         if (!data) return;
+        // Always the roster's captain now: when the captain changes, the house
+        // login's person changes with it (it never stays the old captain).
         const current = readStaff();
-        if (current && current.houseId === houseId) return;
         const team = data.weeks[data.weeks.length - 1]?.teams.find(tm => tm.id === houseId);
         const captain = team?.members.find(m => m.role === 'imam');
-        if (team && captain) saveStaffSelf({ memberId: captain.id, name: captain.name, houseId: team.id, houseName: team.name });
+        if (team && captain && !(current && current.houseId === houseId && current.memberId === captain.id)) saveStaffSelf({ memberId: captain.id, name: captain.name, houseId: team.id, houseName: team.name });
     }, [data, houseId]);
+    return null;
+};
+
+/** A staff login the jamaat knows as a person: their Tahajjud rounds go to
+ *  the captains' board like a member's (a member's own account does this in useMember). */
+const PersonSync: React.FC = () => {
+    const { person } = useMyPerson();
+    useTahajjudSync(person?.memberId ?? null);
     return null;
 };
 
@@ -77,6 +87,7 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
     return (
         <AppContext.Provider value={{ ...ctx, member }}>
             <StaffSync />
+            {ctx.signedIn && ctx.role !== 'admin' && <PersonSync />}
             {ctx.signedIn && isAdminRole(ctx.role) && <AdminIsAdmin />}
             {ctx.signedIn && ctx.role === 'leader' && ctx.houseId && <CaptainIsSelf houseId={ctx.houseId} />}
             <Suspense fallback={<Waiting />}>

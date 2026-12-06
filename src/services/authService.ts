@@ -207,3 +207,11 @@ export const subscribeToAuthChanges = (callback: (user: AuthUser | null) => void
     });
     return () => data.subscription.unsubscribe();
 };
+
+/** The main admin hands a house to its new captain (supabase/people-2026-12.sql):
+ *  a new password, the house's own login address back, every device signed out. */
+export const handOverHouse = async (houseId: string, password: string): Promise<string> => {
+    const { data, error } = await supabase.rpc('hand_over_house', { p_house: houseId, p_password: password });
+    if (error) throw error;
+    return String(data ?? '');
+};

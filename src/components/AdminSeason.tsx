@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRightLeft, CheckCircle2, History, Loader2, Plus, Save, Search, UserMinus, UserPlus, X } from 'lucide-react';
+import { ArrowRightLeft, CheckCircle2, History, KeyRound, Loader2, Plus, Save, Search, UserMinus, UserPlus, X } from 'lucide-react';
 import type { DataFile, House, Member, Role } from '../types';
 import { rosterHistory } from '../utils/rosterHistory';
 import { addHouse, addMember, applyRosterChangeFrom, fetchHouses, fetchMembers, fetchSeasonSettings, renameSeason, startNewSeason, updateHouse, updateMember } from '../services/dataService';
@@ -7,6 +7,7 @@ import type { SeasonSettings } from '../services/dataService';
 import { runningSeason } from '../utils/seasons';
 import { ROLE_LABEL } from '../utils/insights';
 import { t } from '../i18n';
+import { handOverHouse } from '../services/authService';
 
 // Admin: the season lifecycle and the roster (who is in which house).
 // People change houses after each season — the roster tab is where that
@@ -145,6 +146,8 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
     // Finding someone in a long roster: by name, or one house at a time.
     const [q, setQ] = useState('');
     const [onlyHouse, setOnlyHouse] = useState<string | null>(null);
+    // Handing a house's login to a new captain: which house is open, its new password.
+    const [handing, setHanding] = useState<{ house: string; pass: string } | null>(null);
 
     const reload = async () => {
         const [h, m, st] = await Promise.all([fetchHouses(true), fetchMembers(true, true), fetchSeasonSettings()]);
@@ -380,6 +383,31 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
                         </div>
                         <div className="eyebrow mb-1">{t('{0} адам', people.length)}</div>
                         <ul>{people.map(memberRow)}</ul>
+                        {/* The house login is the house's: when the captain changes, it is
+                            handed over with a new password (the old captain is signed out). */}
+                        {h.active && (
+                            <div className="hand-over">
+                                {handing?.house !== h.id ? (
+                                    <button type="button" className="hand-over-open" onClick={() => setHanding({ house: h.id, pass: '' })}>
+                                        <KeyRound className="w-3.5 h-3.5" strokeWidth={1.6} />{t('Жаңы капитанга берүү')}
+                                    </button>
+                                ) : (
+                                    <div className="hand-over-form">
+                                        <p>{t('{0} үйүнүн логинине жаңы сыр сөз коюлат. Мурунку капитан бардык түзмөктөн чыгат, логин кайра үйдүн өз дареги болот. Жаңы сыр сөздү жаңы капитанга бериңиз.', h.name)}</p>
+                                        <input type="text" autoComplete="new-password" minLength={8} value={handing.pass} onChange={e => setHanding({ house: h.id, pass: e.target.value })} placeholder={t('Жаңы сыр сөз (эң аз 8 белги)')} aria-label={t('Жаңы сыр сөз')} style={input} />
+                                        <div className="flex flex-wrap gap-2">
+                                            <button className="btn btn-primary" disabled={handing.pass.trim().length < 8 || busy === `ho${h.id}`} onClick={() => run(`ho${h.id}`, async () => {
+                                                const pass = handing.pass.trim();
+                                                await handOverHouse(h.id, pass);
+                                                setHanding(null);
+                                                return t('{0}: логин жаңы капитанга берилди. Кирүү: «{0}» жана жаңы сыр сөз.', h.name);
+                                            })}>{t('Сыр сөздү коюу')}</button>
+                                            <button className="btn btn-ghost" onClick={() => setHanding(null)}>{t('Жок')}</button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                         {h.active && (
                             <div className="flex flex-wrap gap-2 mt-3">
                                 <input placeholder={t('Жаңы адамдын аты')} value={nm.name} onChange={e => setNewMember(n => ({ ...n, [h.id]: { ...nm, name: e.target.value } }))} className="px-2 py-1.5 flex-1 min-w-[10rem] text-[0.95rem]" style={input} />

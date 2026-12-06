@@ -69,7 +69,11 @@ export interface Progress {
     n?: Partial<Record<ItemKey, number>>;
     auto?: { d?: Partial<Record<ItemKey, number[]>>; n?: Partial<Record<ItemKey, number>> };
 }
-export interface Challenge { memberId: string; month: string; level: Level; targets: Partial<Record<ItemKey, number>>; progress: Progress; note: string | null; chosenAt: string; updatedAt: string }
+export interface Challenge {
+    memberId: string; month: string; level: Level; targets: Partial<Record<ItemKey, number>>; progress: Progress; note: string | null; chosenAt: string; updatedAt: string;
+    /** Who set the level last: the person, their captain or the admin. */
+    levelBy?: 'member' | 'leader' | 'admin';
+}
 
 export const monthKey = (year: number, month: number) => `${year}-${String(month).padStart(2, '0')}`;
 export const parseMonthKey = (k: string): { year: number; month: 7 | 8 | 9 } | null => {

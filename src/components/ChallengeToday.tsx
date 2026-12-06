@@ -49,20 +49,22 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     useEffect(() => {
         if (!span) return;
         let live = true;
-        fetchMyChallenge(memberId, span.key).then(x => { if (live && x) setC(x); }).catch(e => { if (live && e instanceof ChallengesMissing) setOff(true); });
+        fetchMyChallenge(memberId, span.key, dayKey(span.start)).then(x => { if (live && x) setC(x); }).catch(e => { if (live && e instanceof ChallengesMissing) setOff(true); });
         return () => { live = false; };
     }, [memberId, span]);
 
     // Saving a moment after the last tap: a row of taps is one write.
     const pending = useRef<Challenge | null>(null);
+    const startsRef = useRef(span ? dayKey(span.start) : undefined);
+    startsRef.current = span ? dayKey(span.start) : undefined;
     const timer = useRef(0);
     const save = useCallback((next: Challenge) => {
         setC(next);
         pending.current = next;
         window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => { const p = pending.current; pending.current = null; if (p) saveChallenge(p).catch(() => undefined); }, 700);
+        timer.current = window.setTimeout(() => { const p = pending.current; pending.current = null; if (p) saveChallenge(p, startsRef.current).catch(() => undefined); }, 700);
     }, []);
-    useEffect(() => () => { window.clearTimeout(timer.current); if (pending.current) saveChallenge(pending.current).catch(() => undefined); }, []);
+    useEffect(() => () => { window.clearTimeout(timer.current); if (pending.current) saveChallenge(pending.current, startsRef.current).catch(() => undefined); }, []);
 
     // The app's own counts (fasts, pages, dhikr, Jawshan) kept fresh while the page is open.
     useEffect(() => {

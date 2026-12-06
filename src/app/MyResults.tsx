@@ -86,7 +86,8 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
     const ready = !!view;
     useHashAnchor(['jattoo', 'account']);
     void ready;
-    const { member } = useContext(AppContext);
+    const ctx = useContext(AppContext);
+    const { member } = ctx;
     const [email, setEmail] = useState<string | null>(null);
     useEffect(() => { if (member?.status === 'linked') googleSession().then(g => setEmail(g?.email ?? null)).catch(() => undefined); }, [member?.status]);
     const account = link.via === 'google' ? <AccountSection linked email={email} /> : null;
@@ -107,9 +108,10 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                         <h1 className="font-display text-[2.3rem] sm:text-[2.7rem] leading-tight mt-3" style={{ color: 'var(--text-primary)' }}>{link.name}</h1>
                         <div className="eyebrow mt-1">{link.houseName}</div>
                     </div>
-                    <p className="text-center py-10 max-w-[30rem] mx-auto" style={{ color: 'var(--text-muted)' }}>{t('Азырынча сиздин жыйынтыгыңыз жок. Капитан аптанын маалыматын киргизгенде бул жерде көрүнөт.')}</p>
+                    {/* icl sees no weekly results by design: only their plans and challenge. */}
+                    {ctx.role !== 'inspector' && <p className="text-center py-10 max-w-[30rem] mx-auto" style={{ color: 'var(--text-muted)' }}>{t('Азырынча сиздин жыйынтыгыңыз жок. Капитан аптанын маалыматын киргизгенде бул жерде көрүнөт.')}</p>}
                 </section>
-                <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google'} onChanged={reload} />
+                <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google' || !!link.server} onChanged={reload} />
                 {account}
             </div>
         );
@@ -138,7 +140,7 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                 <SeasonNumbers series={series} ins={view.ins} total={view.d.weeks.length} onPick={i => { pick(i); setTab('week'); }} />
                 <Awards memberId={link.memberId} awards={view.awards} weeks={weeks} />
             </>}
-            {tab === 'plans' && <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google'} onChanged={reload} />}
+            {tab === 'plans' && <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google' || !!link.server} onChanged={reload} />}
             {tab === 'account' && account}
             <div className="text-center mt-10"><button className="btn btn-ghost" onClick={() => go('#/house')}>{t('Үйгө кайтуу')}</button></div>
             {share && (

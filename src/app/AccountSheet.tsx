@@ -279,7 +279,11 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                     <button onClick={onClose} aria-label={t('Жабуу')} className="nav-x self-start mt-1"><X className="w-5 h-5" strokeWidth={1.4} /></button>
                 </header>
 
-                {staffAcct && <div className="px-4 pt-1"><EmailLink /></div>}
+                {/* A house login is the house's, not one person's: it takes no personal
+                    email (a new captain gets its password from the admin). The
+                    admin2 and icl accounts are each one person's and may. */}
+                {staffAcct && role !== 'leader' && <div className="px-4 pt-1"><EmailLink /></div>}
+                {staffAcct && role === 'leader' && <p className="nav-house-key">{t('Бул {0} үйүнүн логини. Капитан алмашса, админ сыр сөздү жаңы капитанга берет. Өз аккаунтуңуз (Google же email) менен да кирсеңиз болот.', ctx.houseName ?? '')}</p>}
                 <label className="nav-find">
                     <Search className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                     <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Издөө: Куран, кыбла, орозо…')} aria-label={t('Менюдан издөө')}
