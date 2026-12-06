@@ -127,7 +127,8 @@ export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number
 const rangeName = (from: number, to: number) => (from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? t('{0}-бөлүм', from) : t('{0}-бөлүмдөр', `${from}–${to}`));
 
 /** The contents. */
-export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void }> = ({ store: c, onPlan }) => {
+export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void; onKhatm?: (undo: boolean) => void }> = ({ store: c, onPlan, onKhatm }) => {
+    const [added, setAdded] = useState(false);
     const { all } = useCevsenText();
     const [q, setQ] = useState('');
     const ps = planState(c);
@@ -152,6 +153,16 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                     <div><dd className="font-display tabular">{readToday(c)}</dd><dt>{t('бүгүн')}</dt></div>
                 </dl>
                 <div className="cv-meter" aria-hidden="true"><i style={{ width: `${c.parts.length}%` }} /></div>
+                {/* A whole reading from a book counts too: one tap, taken back as easily. */}
+                {onKhatm && (
+                    <div className="cvh-book" role="status">
+                        {added
+                            ? <><span><Check className="w-3.5 h-3.5" strokeWidth={2.2} />{t('Бир хатм кошулду.')}</span><button type="button" onClick={() => { onKhatm(true); setAdded(false); }}>{t('Артка кайтаруу')}</button></>
+                            : <button type="button" onClick={() => { if (window.confirm(t('Жевшенди башынан аягына чейин толук окудуңузбу? Бир хатм кошулат.'))) { onKhatm(false); setAdded(true); } }}>
+                                <span className="cvh-book-plus font-display tabular">+1</span>{t('Китептен толук окудум')}
+                            </button>}
+                    </div>
+                )}
             </section>
 
             {/* The khatm plan: chosen, or not (reading goes on either way). */}

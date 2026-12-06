@@ -2511,4 +2511,7 @@ export const EN: Record<string, string> = {
     "Админ жана капитандар": "Admin and captains",
     "Ай чакырыгы жана Тахажжуд, үйлөр боюнча. Үйдү ачсаңыз, адамдары көрүнөт.": "The month challenge and Tahajjud, house by house. Open a house to see its people.",
     "Ай чакырыгы жана Тахажжуд, үйлөр боюнча": "The month challenge and Tahajjud, by house",
+    "Бир хатм кошулду.": "One khatm added.",
+    "Китептен толук окудум": "I read it all from a book",
+    "Жевшенди башынан аягына чейин толук окудуңузбу? Бир хатм кошулат.": "Did you read the whole Jawshan, from beginning to end? One khatm will be added.",
 };
