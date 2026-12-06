@@ -5834,13 +5834,6 @@ button.th-line { padding: .25rem .2rem; }
 .dark .sun-shafts.is-b { opacity: .12; }
 @media (max-width: 639px) { .sun-shafts { width: 700px; height: 700px; margin: -350px 0 0 -350px; } }
 .dark .day-haze { opacity: .35; }
-/* Jawshan: a whole reading from a book, counted with one tap */
-.cvh-book { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; font-size: .85rem; color: var(--text-muted); }
-.cvh-book > button:only-child { display: inline-flex; align-items: baseline; gap: .55rem; padding: .35rem 0; color: var(--text-secondary); font-style: italic; }
-.cvh-book > button:only-child:hover { color: var(--gold); }
-.cvh-book-plus { font-style: normal; font-size: 1.15rem; color: var(--gold); }
-.cvh-book > span { display: inline-flex; align-items: center; gap: .4rem; color: var(--gold); }
-.cvh-book > span + button { text-decoration: underline; text-underline-offset: 3px; color: var(--text-muted); }
 
 /* ── Jawshan: my sections, each counted on its own ─────────────────────── */
 .cvm-invite { display: flex; align-items: baseline; gap: .9rem; width: 100%; padding: 1rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: left; font-size: .88rem; font-style: italic; color: var(--text-secondary); }
@@ -5867,22 +5860,17 @@ button.th-line { padding: .25rem .2rem; }
 .cvm-days button[data-miss]::before { background: transparent; box-shadow: inset 0 0 0 1px var(--danger, #b3543d); opacity: .8; }
 .cvm-days button[data-today]::before { width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold-dim); }
 .cvm-days button[data-today][data-on]::before { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold); }
-.cvm-days button:hover::before { transform: scale(1.35); }
 .cvm-total { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
 .cvm-total b { font-weight: 400; font-size: 1.75rem; color: var(--text-primary); }
 .cvm-total small { margin-top: .25rem; font-size: .7rem; font-style: italic; color: var(--text-muted); }
 .cvm-tick { justify-self: end; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--gold-dim); color: var(--page-plane); transition: background-color .16s ease, border-color .16s ease; }
-.cvm-tick:hover { border-color: var(--gold); }
 .cvm-tick[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); }
 .cvm-f { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; padding-top: .9rem; }
-.cvm-go { display: inline-flex; align-items: center; gap: .35rem; font-size: .88rem; color: var(--gold); text-decoration: none; }
-.cvm-go:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cvm-go { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; font-size: .88rem; }
+.cvm-go > span { color: var(--text-muted); font-style: italic; }
+.cvm-go a { display: inline-flex; align-items: center; gap: .2rem; color: var(--gold); text-decoration: none; }
+.cvm-go a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .cvm-miss { font-size: .8rem; font-style: italic; color: var(--text-muted); }
-.cvm-form { margin-top: .8rem; }
-.cvm-form input { width: 100%; padding: .55rem 0; border: 0; border-bottom: 1px solid var(--gold-dim); background: transparent; font-family: var(--font-display); font-size: 1.6rem; color: var(--text-primary); outline: none; }
-.cvm-form input:focus { border-bottom-color: var(--gold); }
-.cvm-preview { margin: .5rem 0 0; font-size: .82rem; font-style: italic; color: var(--text-muted); }
-.cvm-form-act { display: flex; align-items: center; gap: 1.2rem; margin-top: 1rem; }
 .cvm-cancel { font-size: .85rem; color: var(--text-muted); }
 .cvs-times { font-size: .85rem; color: var(--text-muted); }
 .cvs-times + .cvs-mark { margin-left: .4rem; }
@@ -5891,3 +5879,40 @@ button.th-line { padding: .25rem .2rem; }
   .cvm-n { font-size: 1.7rem; }
   .cvm-total b { font-size: 1.45rem; }
 }
+
+/* Choosing one's sections: the hundred as a grid, a tap or a stroke */
+.cvpk { margin-top: .9rem; }
+.cvpk-hint { margin: 0 0 1rem; font-size: .85rem; font-style: italic; color: var(--text-muted); }
+.cvpk-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .3rem; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cvpk-c { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--border-strong); font-family: var(--font-display); font-size: .82rem; color: var(--text-secondary); cursor: pointer; transition: background-color .12s ease, border-color .12s ease, color .12s ease; }
+.cvpk-c[aria-checked="true"] { background: var(--gold); border-color: var(--gold); color: var(--page-plane); }
+.cvpk-c:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cvpk-close { grid-column: 1 / -1; aspect-ratio: auto; padding: .55rem 0; border-radius: 999px; font-family: var(--font-serif); font-size: .85rem; font-style: italic; margin-top: .3rem; }
+.cvpk-sum { display: flex; align-items: baseline; gap: .7rem; min-height: 2.2rem; margin: 1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--border); font-size: .88rem; color: var(--text-secondary); }
+.cvpk-sum b { font-weight: 400; font-size: 1.6rem; line-height: 1; color: var(--gold); }
+.cvpk-sum span { min-width: 0; overflow-wrap: anywhere; }
+.cvpk-sum button { margin-left: auto; flex-shrink: 0; font-size: .8rem; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.cvpk-act { display: flex; align-items: center; gap: 1.2rem; margin-top: 1rem; }
+@media (min-width: 640px) { .cvpk-grid { max-width: 30rem; } .cvpk-c { font-size: .9rem; } }
+/* the map of the hundred: one's own sections carry a small gold point */
+.cvh-map a { position: relative; }
+.cvh-map a[data-mine]::after, .cvh-key i[data-mine]::after { content: ''; position: absolute; left: 50%; bottom: 12%; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: var(--gold); }
+.cvh-map a[data-mine][data-on]::after { background: var(--page-plane); }
+.cvh-key i[data-mine] { position: relative; }
+/* hover only where there is a mouse: on a phone it would stay stuck after a tap */
+@media (hover: hover) {
+  .cvpk-c:hover { border-color: var(--gold-dim); color: var(--text-primary); }
+  .cvm-days button:hover::before { transform: scale(1.35); }
+  .cvm-tick:hover { border-color: var(--gold); }
+}
+/* Four medals: two by two on a phone, four in a row from a tablet up */
+.chp-medals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chp-medals li:nth-child(3) { border-left: 0; }
+.chp-medals li:nth-child(n+3) { border-top: 1px solid var(--border); }
+@media (min-width: 640px) { .chp-medals { grid-template-columns: repeat(4, minmax(0, 1fr)); } .chp-medals li:nth-child(3) { border-left: 1px solid var(--border); } .chp-medals li:nth-child(n+3) { border-top: 0; } }
+/* The khatm: finished, with its day; how the plan counts; the khatms done */
+.kp2-fin { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.kp2-fin-d { margin: 0; font-size: .85rem; font-style: italic; color: var(--text-muted); }
+.kp2-fin .bar-act { margin-top: .5rem; }
+.kp2-hint { margin: .6rem 0 0; font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.kr-count { color: var(--gold); }
