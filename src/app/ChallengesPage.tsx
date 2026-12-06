@@ -1,7 +1,7 @@
 // #/challenges — the person's challenges in one place: the Tahajjud forty
 // (forty nights within sixty days, joined by choice, beginning with a hijri
 // month) and the holy months' challenge (today's milestone, for members).
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { KhatmPlan } from './QuranHelp';
 import { loadPractice } from './practice';
 import { MUSHAF_PAGES, khatmOf } from '../utils/quranKhatm';
@@ -141,6 +141,13 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     const now = useMemo(() => new Date(), []);
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
     const [full, setFull] = useState(arg === 'month');
+    // Opened at the month (from My Day, the calendar): straight to it.
+    useEffect(() => {
+        if (arg !== 'month') return;
+        setFull(true);
+        const tm = window.setTimeout(() => document.getElementById('chp-month')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+        return () => window.clearTimeout(tm);
+    }, [arg]);
     // The Jawshan's plan lives in the zikr store, as on the Jawshan page.
     const [cevsen, setCevsenState] = useState(() => cevsenOf(loadZikr()));
     const setCevsen = (c: CevsenStore) => { const z = loadZikr(); saveZikr({ ...z, cevsen: c }); setCevsenState(c); window.dispatchEvent(new Event('tdjamaat-zikr')); };

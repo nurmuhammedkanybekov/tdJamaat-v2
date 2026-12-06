@@ -10,7 +10,6 @@
 // Everything is saved at once, on this device and (with an account) to it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useMyMemberId } from './myPerson';
-import { PERSONAL } from '../services/challengeService';
 import { go } from './route';
 import { ChallengeLink } from '../components/MonthChallenge';
 import { Planner } from './Planner';
@@ -122,7 +121,7 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
                                 : sunnahToday ? t('Бүгүн орозо кармоо сүннөт: {0}', sunnahToday)
                                     : nextHoly ? t('{0}: {1} күндөн кийин', nextHoly.day.name(), nextHoly.inDays) : ''}
                     </p>
-                    {myMember !== PERSONAL && <ChallengeLink memberId={myMember} onOpen={() => go('#/house/me?jattoo')} />}
+                    <ChallengeLink memberId={myMember} onOpen={() => go('#/challenges/month')} />
                 </header>
 
                 {/* What is waiting from earlier days */}

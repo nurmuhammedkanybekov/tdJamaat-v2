@@ -12,7 +12,7 @@ import { ITEMS, MONTH_NAME, addAmount, currentChallenge, expectedPct, fullStreak
 import { toggleNight } from '../utils/tahajjud';
 import { useTahajjud } from '../app/tahajjudStore';
 import { Flame } from 'lucide-react';
-import { ChallengesMissing, PERSONAL, fetchMyChallenge, localChallenge, saveChallenge } from '../services/challengeService';
+import { ChallengesMissing, fetchMyChallenge, localChallenge, saveChallenge } from '../services/challengeService';
 import { autoProgress } from '../app/challengeAuto';
 import { loadCalendar } from '../app/fasting';
 import { loadPractice } from '../app/practice';
@@ -105,7 +105,8 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     }, [live, allDone, day, c, save]);
 
     if (off || !cur || !span) return null;
-    const open = () => go(memberId === PERSONAL ? '#/challenges/month' : '#/house/me?jattoo');
+    // The month challenge has one home: the Challenges page, opened at the month.
+    const open = () => go('#/challenges/month');
     // Before the month, or no level yet: the line that leads to choosing.
     if (cur.state !== 'now' || !c) return <ChallengeLink memberId={memberId} onOpen={open} />;
 
