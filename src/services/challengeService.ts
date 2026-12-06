@@ -35,6 +35,7 @@ const personalAll = (): Record<string, Challenge> => {
     if (raw && typeof raw === 'object') for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
         if (!/^1\d{3}-0[789]$/.test(k) || !v || typeof v !== 'object') continue;
         const o = v as Record<string, unknown>;
+        if (o.left) continue; // left before the month began
         out[k] = { memberId: PERSONAL, month: k, level: LEVELS.includes(o.level as Level) ? o.level as Level : 'bronze', targets: {}, progress: normalizeProgress(o.progress), note: null, chosenAt: String(o.chosenAt ?? ''), updatedAt: String(o.updatedAt ?? '') };
     }
     return out;
@@ -44,6 +45,26 @@ const savePersonal = (c: Challenge) => {
     const months = { ...((z as { months?: Record<string, unknown> }).months ?? {}), [c.month]: { level: c.level, progress: c.progress, chosenAt: c.chosenAt, updatedAt: new Date().toISOString() } };
     saveZikr({ ...z, months } as typeof z);
     window.dispatchEvent(new Event('tdjamaat-zikr'));
+};
+
+/** Leaving the month before it begins: the jamaat's row goes (the database
+ *  allows it only before the first day); one's own is marked as left, with
+ *  its time, so another device's older copy does not bring it back. */
+export const leaveChallenge = async (memberId: string, month: string): Promise<void> => {
+    if (memberId !== PERSONAL) {
+        const { error, count } = await supabase.from('month_challenges').delete({ count: 'exact' }).eq('member_id', memberId).eq('month', month);
+        if (error) throw error;
+        if (count === 0) throw new Error('no-access');
+        const all = readLocal(); delete all[id(memberId, month)]; writeLocal(all);
+    }
+    // One's own copy is marked as left too, so it is never taken up again.
+    const z = loadZikr();
+    const has = (z as { months?: Record<string, unknown> }).months?.[month];
+    if (memberId === PERSONAL || has) {
+        const months = { ...((z as { months?: Record<string, unknown> }).months ?? {}), [month]: { left: true, updatedAt: new Date().toISOString() } };
+        saveZikr({ ...z, months } as typeof z);
+        window.dispatchEvent(new Event('tdjamaat-zikr'));
+    }
 };
 
 /** The table is not there yet (the setup file has not run). */

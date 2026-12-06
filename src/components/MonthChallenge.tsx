@@ -13,7 +13,7 @@ import { HornBand } from './motion';
 import { dateLocale, t } from '../i18n';
 import type { Challenge, ItemKey, Level, Line, MonthSpan } from '../utils/challenges';
 import { fullStreak, ITEMS, LEVELS, LEVEL_NAME, MONTH_NAME, PLANS, WHOLE, addAmount, currentChallenge, expectedPct, linesOf, markable, monthSpan, overall, parseMonthKey, resultOf, setTotal, toggleDay } from '../utils/challenges';
-import { ChallengesMissing, LevelLocked, PERSONAL, adjustChallenge, fetchChallenges, fetchMyChallenge, fetchMyChallenges, localChallenge, saveChallenge } from '../services/challengeService';
+import { ChallengesMissing, LevelLocked, PERSONAL, adjustChallenge, leaveChallenge, fetchChallenges, fetchMyChallenge, fetchMyChallenges, localChallenge, saveChallenge } from '../services/challengeService';
 import { AppContext } from '../app/context';
 import { dayKey } from '../utils/zikr';
 import { autoProgress } from '../app/challengeAuto';
@@ -192,7 +192,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
             if (p) saveChallenge(p, startsRef.current).then(() => setErr('')).catch(e => {
                 if (e instanceof LevelLocked) {
                     // The month began before this change reached the jamaat: the saved level stands.
-                    setErr(t('Ай башталып калды: деңгээлди эми {0} айтып алмаштырасыз. Аткарганыңыз сакталат.', asker));
+                    setErr(t('Ай башталып калды: деңгээлди эми {0} айтып алмаштырасыз.', asker));
                     fetchMyChallenge(p.memberId, p.month, startsRef.current).then(x => { if (x) setC(x); }).catch(() => undefined);
                     return;
                 }
@@ -228,6 +228,13 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
         const next: Challenge = c ? { ...c, level } : { memberId, month: span.key, level, targets: {}, progress: {}, note: null, chosenAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
         setPicking(null);
         save(next);
+    };
+    const leave = () => {
+        if (!c || cur.state !== 'soon' || !window.confirm(t('{0} чакырыгына катышпай каласызбы? Ай башталганга чейин кайра тандасаңыз болот.', MONTH_NAME[span.month]()))) return;
+        window.clearTimeout(timer.current); pending.current = null;
+        leaveChallenge(memberId, span.key)
+            .then(() => { setC(null); setPicking(null); setErr(''); })
+            .catch(e => setErr((e as Error)?.message === 'no-access' ? t('Ай башталып калды: эми катышуудан чыгууга болбойт.') : t('Сакталбай калды: интернет келгенде кайра аракет кылат.')));
     };
     const when = cur.state === 'soon'
         ? (cur.daysLeft <= 1 ? t('эртең башталат') : t('{0} күндөн кийин башталат', cur.daysLeft))
@@ -300,7 +307,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                         {c && <button type="button" className="btn btn-ghost" onClick={() => setPicking(null)}>{t('Жок')}</button>}
                     </div>
                     {/* Said before the choice, not after: from the first day the level is fixed. */}
-                    {!personal && <p className="mc2-rule">{t('Ай башталгандан кийин деңгээлди {0} айтып гана алмаштырса болот. Аткарганыңыз эч качан өчпөйт.', asker)}</p>}
+                    {!personal && <p className="mc2-rule">{t('Ай башталгандан кийин деңгээлди {0} айтып гана алмаштырса болот.', asker)}</p>}
                 </div>
             </section>
         );
@@ -331,7 +338,9 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                     <h2 className="font-display text-[2.3rem] sm:text-[2.7rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{MONTH_NAME[span.month]()}</h2>
                     <div className="eyebrow mt-1">{LEVEL_NAME[c.level]()} · {dm(span.start)} – {dm(span.end)}</div>
                     <p className="text-[0.85rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{when}{canChange
-                        ? <> · <button type="button" className="mc2-change" onClick={() => setPicking(c.level)}>{t('деңгээлди алмаштыруу')}</button></>
+                        ? <> · <button type="button" className="mc2-change" onClick={() => setPicking(c.level)}>{t('деңгээлди алмаштыруу')}</button>
+                            {/* Until the month begins one may also step out of it altogether. */}
+                            {cur.state === 'soon' && <> · <button type="button" className="mc2-change" onClick={leave}>{t('катышпай калуу')}</button></>}</>
                         : <> · {t('деңгээлди алмаштыруу үчүн {0} айтыңыз', asker)}</>}
                         {c.levelBy === 'leader' && <> · {t('деңгээлди капитан өзгөрттү')}</>}{c.levelBy === 'admin' && <> · {t('деңгээлди админ өзгөрттү')}</>}</p>
                 </div>
