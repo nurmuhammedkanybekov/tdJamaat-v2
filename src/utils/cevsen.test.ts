@@ -171,3 +171,45 @@ describe('a khatm read from a book', () => {
         expect(undoKhatm(b, now)).toBe(b);
     });
 });
+
+describe('each section counted on its own', () => {
+    it('counts the days a section was read, made-up days too, once a day however it is marked', async () => {
+        const { emptyCevsen, toggleRead, toggleCevsen, readRange, timesRead, readOn, readToday } = await import('./cevsen');
+        const d1 = new Date(2026, 11, 4, 9), d2 = new Date(2026, 11, 5, 9), d3 = new Date(2026, 11, 6, 9);
+        let c = emptyCevsen();
+        c = toggleRead(c, 20, '2026-12-04', d1);
+        c = toggleRead(c, 20, '2026-12-06', d3);
+        c = toggleRead(c, 20, '2026-12-05', d3); // a missed day, made up
+        expect(timesRead(c, 20)).toBe(3);
+        // marked in the reader on a day it was already ticked: still once
+        c = toggleCevsen(c, 20, d3);
+        expect(readToday(c, d3)).toBe(1);
+        expect(timesRead(c, 20)).toBe(3);
+        // read again from the reader the next day, though it is in the round already
+        const d4 = new Date(2026, 11, 7, 9);
+        c = readRange(c, 20, 22, d4);
+        expect([20, 21, 22].every(n => readOn(c, n, '2026-12-07'))).toBe(true);
+        expect(timesRead(c, 20)).toBe(4);
+        expect(readToday(c, d4)).toBe(3);
+        // untick
+        c = toggleRead(c, 20, '2026-12-07', d4);
+        expect(timesRead(c, 20)).toBe(3);
+        expect(readToday(c, d4)).toBe(2);
+        void d2;
+    });
+    it('parses and writes a share of sections', async () => {
+        const { parseSections, sectionsLabel } = await import('./cevsen');
+        expect(parseSections('20-22, 35 101 0 300')).toEqual([20, 21, 22, 35, 101]);
+        expect(parseSections('22–20')).toEqual([20, 21, 22]);
+        expect(sectionsLabel([20, 21, 22, 35, 101])).toBe('20–22, 35, 101');
+    });
+    it('two devices: each day the list changed last wins; the later choice of sections', async () => {
+        const { mergeCevsen, emptyCevsen, toggleRead, setMine, timesRead } = await import('./cevsen');
+        const base = toggleRead(emptyCevsen(), 20, '2026-12-06', new Date(1000));
+        const phone = toggleRead(base, 20, '2026-12-06', new Date(3000)); // taken back later
+        const laptop = setMine(base, [20, 21, 22], new Date(2000));
+        const m = mergeCevsen(phone, laptop);
+        expect(timesRead(m, 20)).toBe(0);
+        expect(m.mine).toEqual([20, 21, 22]);
+    });
+});

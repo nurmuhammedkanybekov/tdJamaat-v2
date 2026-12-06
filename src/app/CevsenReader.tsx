@@ -7,10 +7,11 @@
 // read here is the same mark as on the Zikr page's tracker.
 import '@fontsource/scheherazade-new/arabic-400.css';
 import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { Bookmark, Check, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { Bookmark, Check, ChevronLeft, ChevronRight, Pencil, Search, X } from 'lucide-react';
 import { dateLocale, t } from '../i18n';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, CLOSING, nextPart, planState, readToday, searchKey } from '../utils/cevsen';
+import { CEVSEN_PARTS, CLOSING, nextPart, parseSections, planState, readOn, readToday, searchKey, sectionsLabel, timesRead } from '../utils/cevsen';
+import { dayKey } from '../utils/zikr';
 import type { CevsenView } from './cevsenView';
 import { CEVSEN_SIZES as SIZES, useCevsenView } from './cevsenView';
 import { go } from './route';
@@ -126,8 +127,103 @@ export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number
 
 const rangeName = (from: number, to: number) => (from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? t('{0}-бөлүм', from) : t('{0}-бөлүмдөр', `${from}–${to}`));
 
+
+/* ── My sections: a person's share, each section counted on its own ───────
+   When friends divide the Jawshan, each reads the same few sections every
+   day. Each gets a line: its number, its first name, the last fourteen days
+   (a day missed is an open ring, and can be made up with a tap), how many
+   times it has been read in all, and today's tick. */
+const STRIP = 14;
+const MySections: React.FC<{ store: CevsenStore; onMine: (list: number[]) => void; onRead: (n: number, k: string) => void }> = ({ store: c, onMine, onRead }) => {
+    const { all } = useCevsenText();
+    const mine = c.mine ?? [];
+    const [edit, setEdit] = useState(false);
+    const [draft, setDraft] = useState('');
+    const now = new Date();
+    const days = Array.from({ length: STRIP }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (STRIP - 1 - i)); return { d, k: dayKey(d) }; });
+    const today = days[STRIP - 1].k;
+    // Days before the sections were chosen are not "missed".
+    const since = c.mineAt ? dayKey(new Date(c.mineAt)) : today;
+    const firstRead = (n: number) => Object.keys(c.reads ?? {}).filter(k => c.reads![k].includes(n)).sort()[0];
+    const parsed = parseSections(draft);
+    const open = () => { setDraft(mine.length ? sectionsLabel(mine) : ''); setEdit(true); };
+    const save = () => { onMine(parsed); setEdit(false); };
+
+    if (!mine.length && !edit) {
+        return (
+            <button type="button" className="cvm-invite" onClick={open}>
+                <span className="cvm-invite-k eyebrow">{t('Менин бөлүмдөрүм')}</span>
+                <span>{t('Достор менен бөлүп окусаңыз, өз бөлүмдөрүңүздү белгилеңиз: ар бири канча жолу окулганы саналат.')}</span>
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+        );
+    }
+    const doneToday = mine.filter(n => readOn(c, n, today)).length;
+    const missed = mine.reduce((m, n) => m + days.filter(x => x.k < today && x.k >= since && x.k >= (firstRead(n) ?? today) && !readOn(c, n, x.k)).length, 0);
+    return (
+        <section className="cvm" aria-label={t('Менин бөлүмдөрүм')}>
+            <header className="cvm-h">
+                <h2 className="cvh-h font-display">{t('Менин бөлүмдөрүм')}</h2>
+                {!edit && <span className="cvm-today tabular" data-all={(mine.length > 0 && doneToday === mine.length) || undefined}>{t('бүгүн {0}/{1}', doneToday, mine.length)}</span>}
+                {!edit && <button type="button" className="cvm-edit" onClick={open} aria-label={t('Өзгөртүү')} title={t('Өзгөртүү')}><Pencil className="w-3.5 h-3.5" strokeWidth={1.6} /></button>}
+            </header>
+            {edit ? (
+                <form className="cvm-form" onSubmit={e => { e.preventDefault(); save(); }}>
+                    <label>
+                        <span className="sr-only">{t('Менин бөлүмдөрүм')}</span>
+                        <input autoFocus inputMode="numeric" value={draft} onChange={e => setDraft(e.target.value)} placeholder={t('мис. 20-22 же 5, 17, 40')} />
+                    </label>
+                    <p className="cvm-preview tabular">{parsed.length ? `${sectionsLabel(parsed)} · ${t('{0} бөлүм', parsed.length)}` : t('Бөлүмдөрдүн номерин жазыңыз (1–100, бүтүрүү дубасы 101).')}</p>
+                    <div className="cvm-form-act">
+                        <button type="submit" className="bar-act" disabled={!parsed.length && !mine.length}>{parsed.length ? t('Сактоо') : t('Тазалоо')}</button>
+                        <button type="button" className="cvm-cancel" onClick={() => setEdit(false)}>{t('Жокко чыгаруу')}</button>
+                    </div>
+                </form>
+            ) : (
+                <>
+                    <ol className="cvm-list">
+                        {mine.map(n => {
+                            const on = readOn(c, n, today);
+                            const first = firstRead(n) ?? today;
+                            const name = n === CLOSING ? t('Бүтүрүү дубасы') : all?.[n - 1]?.tr[1];
+                            return (
+                                <li key={n} data-on={on || undefined}>
+                                    <a className="cvm-n font-display tabular" href={`#/zikr/cevsen/${n}`} aria-label={t('{0}-бөлүмдү окуу', n)}>{n === CLOSING ? '101' : n}</a>
+                                    <div className="cvm-mid">
+                                        <span className="cvm-name" lang="tr">{name ?? ' '}</span>
+                                        <ol className="cvm-days" aria-label={t('Акыркы {0} күн', STRIP)}>
+                                            {days.map(({ d, k }) => {
+                                                const r = readOn(c, n, k);
+                                                const miss = !r && k < today && k >= since && k >= first;
+                                                return (
+                                                    <li key={k}>
+                                                        <button type="button" onClick={() => onRead(n, k)} data-on={r || undefined} data-miss={miss || undefined} data-today={k === today || undefined} aria-pressed={r}
+                                                            aria-label={`${shortDate(d)}: ${r ? t('окулду') : t('окулган жок')}`} title={`${shortDate(d)}: ${r ? t('окулду') : t('окулган жок')}`} />
+                                                    </li>
+                                                );
+                                            })}
+                                        </ol>
+                                    </div>
+                                    <span className="cvm-total"><b className="font-display tabular">{timesRead(c, n)}</b><small>{t('жолу')}</small></span>
+                                    <button type="button" className="cvm-tick" aria-pressed={on} onClick={() => onRead(n, today)} aria-label={on ? t('{0}-бөлүм: бүгүн окулду', n) : t('{0}-бөлүм: бүгүн окудум', n)}>
+                                        {on && <Check className="w-4 h-4" strokeWidth={2.2} />}
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                    <footer className="cvm-f">
+                        <a className="cvm-go" href={`#/zikr/cevsen/${mine[0]}-${mine[mine.length - 1]}`}>{t('Окуу')} · <span className="tabular">{sectionsLabel(mine)}</span><ChevronRight className="w-3.5 h-3.5" aria-hidden="true" /></a>
+                        <span className="cvm-miss tabular">{missed ? t('{0} күндө {1} жолу калтырылды', STRIP, missed) : t('{0} күндө калтырылган жок', STRIP)}</span>
+                    </footer>
+                </>
+            )}
+        </section>
+    );
+};
+
 /** The contents. */
-export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void; onKhatm?: (undo: boolean) => void }> = ({ store: c, onPlan, onKhatm }) => {
+export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void; onKhatm?: (undo: boolean) => void; onMine?: (list: number[]) => void; onRead?: (n: number, k: string) => void }> = ({ store: c, onPlan, onKhatm, onMine, onRead }) => {
     const [added, setAdded] = useState(false);
     const { all } = useCevsenText();
     const [q, setQ] = useState('');
@@ -164,6 +260,9 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                     </div>
                 )}
             </section>
+
+            {/* My sections, when friends share the Jawshan: each counted on its own. */}
+            {onMine && onRead && <MySections store={c} onMine={onMine} onRead={onRead} />}
 
             {/* The khatm plan: chosen, or not (reading goes on either way). */}
             <CevsenPlanBox store={c} onPlan={onPlan} />
@@ -263,7 +362,9 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
     if (failed) return <p className="text-center py-16" style={{ color: 'var(--text-secondary)' }}>{t('Жүктөлгөн жок. Интернетти текшериңиз.')}</p>;
     if (!all) return <div className="py-20 flex justify-center" aria-busy="true"><div className="skeleton h-1 w-24" /></div>;
     const counted = list.filter(n => n <= CEVSEN_PARTS);
-    const left = counted.filter(n => !c.parts.includes(n)).length;
+    const today = dayKey(new Date());
+    // Left: not yet in the round, or (a share read every day) not yet read today.
+    const left = counted.filter(n => !c.parts.includes(n) || !readOn(c, n, today)).length;
     const span = Math.max(1, to - from + 1);
     const prev = from > 1 && from <= CEVSEN_PARTS ? { from: Math.max(1, from - span), to: from - 1 } : null;
     const next = to < CEVSEN_PARTS ? { from: to + 1, to: Math.min(CEVSEN_PARTS, to + span) } : null;
@@ -293,7 +394,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                     {counted.length > 1 && <b className="font-display tabular cvs-hero-n">{`${from}–${to}`}</b>}
                     {counted.length > 1 && (
                         <nav className="cvs-hero-dots" aria-label={t('Бөлүмдөр')}>
-                            {counted.map(n => <a key={n} href={`#cv${n}`} onClick={e => { e.preventDefault(); document.getElementById(`cv${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} data-on={c.parts.includes(n) || undefined} data-mark={c.marks.includes(n) || undefined} aria-label={t('{0}-бөлүм', n)}>{n}</a>)}
+                            {counted.map(n => <a key={n} href={`#cv${n}`} onClick={e => { e.preventDefault(); document.getElementById(`cv${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} data-on={(c.mine?.includes(n) ? readOn(c, n, today) : c.parts.includes(n)) || undefined} data-mark={c.marks.includes(n) || undefined} aria-label={t('{0}-бөлүм', n)}>{n}</a>)}
                         </nav>
                     )}
                     {v.mode === 'lines' && (
@@ -307,12 +408,14 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
 
                 {list.map(n => {
                     const s = all[n - 1];
-                    const read = c.parts.includes(n);
+                    // One's own sections are read every day: read means read today.
+                    const read = c.mine?.includes(n) ? readOn(c, n, today) : c.parts.includes(n);
                     return (
                         <section key={n} id={`cv${n}`} className="cvs-sec" data-read={read || undefined}>
                             <header className="cvs-head">
                                 <span className="cvs-n font-display tabular">{n === CLOSING ? t('Бүтүрүү дубасы') : n}</span>
                                 <button type="button" className="cvs-mark" aria-pressed={c.marks.includes(n)} data-on={c.marks.includes(n) || undefined} aria-label={t('Белгилөө')} title={t('Белгилөө')} onClick={() => onMark(n)}><Bookmark className="w-4 h-4" strokeWidth={1.5} /></button>
+                                {timesRead(c, n) > 0 && <span className="cvs-times tabular" title={t('{0} жолу окулду', timesRead(c, n))}>×{timesRead(c, n)}</span>}
                                 {n !== CLOSING && <button type="button" className="cvs-read" aria-pressed={read} data-on={read || undefined} onClick={() => onToggle(n)}><i aria-hidden="true">{read && <Check className="w-3.5 h-3.5" strokeWidth={2} />}</i><span>{read ? t('Окулду') : t('Окудум')}</span></button>}
                             </header>
                             {v.mode === 'lines'

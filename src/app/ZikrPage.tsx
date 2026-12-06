@@ -19,7 +19,7 @@ import { useSelf } from './self';
 import { useWeekTotals } from './useWeekTotals';
 import { toLatin } from './tasbihat/lang';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, addKhatm, undoKhatm, cevsenOf, nextPart, parseCevsenSub, planState, readRange, setPlan as setCevsenPlan, readToday as cevsenToday, toggleCevsen, toggleMark } from '../utils/cevsen';
+import { CEVSEN_PARTS, addKhatm, undoKhatm, setMine, toggleRead, cevsenOf, nextPart, parseCevsenSub, planState, readRange, setPlan as setCevsenPlan, readToday as cevsenToday, toggleCevsen, toggleMark } from '../utils/cevsen';
 import { CevsenHome, CevsenRead } from './CevsenReader';
 import { loadCevsenView } from './cevsenView';
 
@@ -478,8 +478,8 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
         return (
             <AppFrame page="zikr" title={t('Жевшен')} back={where ? '#/zikr/cevsen' : '#/zikr'} theme={theme} onToggleTheme={onToggleTheme}>
                 {where
-                    ? <CevsenRead from={where.from} to={where.to} store={cv} onToggle={k => set(c => toggleCevsen(c, k))} onMark={k => set(c => toggleMark(c, k))} onReadAll={(a, b) => set(c => readRange(c, a, b))} />
-                    : <CevsenHome store={cv} onPlan={days => set(c => setCevsenPlan(c, days))} onKhatm={undo => set(c => (undo ? undoKhatm(c) : addKhatm(c)))} />}
+                    ? <CevsenRead from={where.from} to={where.to} store={cv} onToggle={k => set(c => (c.mine?.includes(k) ? toggleRead(c, k, dayKey(new Date())) : toggleCevsen(c, k)))} onMark={k => set(c => toggleMark(c, k))} onReadAll={(a, b) => set(c => readRange(c, a, b))} />
+                    : <CevsenHome store={cv} onPlan={days => set(c => setCevsenPlan(c, days))} onKhatm={undo => set(c => (undo ? undoKhatm(c) : addKhatm(c)))} onMine={l => set(c => setMine(c, l))} onRead={(n, k) => set(c => toggleRead(c, n, k))} />}
             </AppFrame>
         );
     }
