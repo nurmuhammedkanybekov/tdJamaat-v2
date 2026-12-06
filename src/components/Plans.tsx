@@ -6,7 +6,7 @@ import { ChallengeDesk } from './MonthChallenge';
 import { Eye, Check, ChevronDown, Ear, MessageCircleWarning, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Avatar } from './Avatar';
 import type { DataFile } from '../types';
-import { t } from '../i18n';
+import { dateLocale, t } from '../i18n';
 import type { JattooCategory, JattooRecord, PlanTrack } from '../utils/jattoo';
 import { CATEGORY_LABEL, unitLabel } from '../utils/jattoo';
 import type { PlanEvent, PlanView, StudyEntry } from '../utils/plans';
@@ -30,7 +30,11 @@ const KIND_HINT: Record<JattooCategory, () => string> = {
 };
 const today = () => isoDay(new Date());
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-const dateLabel = (iso: string) => { const [, m, d] = iso.slice(0, 10).split('-').map(Number); return `${d}-${KY_MONTHS[m - 1]}`; };
+const dateLabel = (iso: string) => {
+    const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+    const loc = dateLocale();
+    return loc ? new Date(y, m - 1, d).toLocaleDateString(loc, { day: 'numeric', month: 'long' }) : `${d}-${KY_MONTHS[m - 1]}`;
+};
 
 const TRACKS: Array<{ key: PlanTrack; label: () => string; kind: 'quran' | 'reading' | 'book' }> = [
     { key: 'hifz', label: () => t('Жаттоо'), kind: 'quran' }, { key: 'reading', label: () => t('Куран окуу'), kind: 'reading' }, { key: 'book', label: () => t('Китептер'), kind: 'book' }

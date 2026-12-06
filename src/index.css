@@ -4143,9 +4143,12 @@ img, svg { -webkit-user-drag: none; }
 /* the three kinds of plan fit on a phone, side by side */
 @media (max-width: 520px) {
     .plans-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; width: 100%; }
-    /* the icon above the word, as in the bottom bar */
-    .plans-tabs > button[role="tab"] { flex-direction: column; font-size: .98rem !important; justify-content: center; align-items: center; white-space: normal; text-align: center; line-height: 1.15; gap: .35rem; }
+    /* one line each, the same height: the word and its count */
+    .plans-tabs { gap: .5rem; }
+    .plans-tabs > button[role="tab"] { justify-content: center; align-items: baseline; font-size: clamp(.8rem, 3.6vw, .95rem) !important; white-space: nowrap; gap: .3rem; padding: .85rem 0; }
+    .plans-tabs > button[role="tab"] .kind-icon { display: none; }
     .plans-head { flex-wrap: wrap; }
+    .plans-add { margin: .8rem 0 .8rem auto; }
 }
 
 /* The menu: three quick doors first, then the day's places as a grid of two */
@@ -5659,6 +5662,16 @@ button.th-line { padding: .25rem .2rem; }
 .np-due button { padding: .2rem 0; font-size: .95rem; color: var(--text-secondary); border-bottom: 1px solid transparent; }
 .np-due button[data-on] { color: var(--gold); border-bottom-color: var(--gold); }
 .np-due input { padding: .2rem 0; border: 0; border-bottom: 1px solid var(--gold); background: transparent; color: var(--text-primary); color-scheme: light dark; }
+@media (max-width: 520px) {
+    /* what to memorize: three to a row, even */
+    .np-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem .8rem; }
+    .np-kinds button { justify-self: start; font-size: 1rem; }
+    /* the deadline: its word above, the choices three to a row */
+    .np-due { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem .8rem; }
+    .np-due > span { grid-column: 1 / -1; }
+    .np-due button { justify-self: start; }
+    .np-due input { grid-column: 1 / -1; }
+}
 .np-preview { margin-top: 1.3rem; padding-top: .9rem; border-top: 1px solid var(--border); font-size: .95rem; color: var(--text-secondary); }
 .np-preview b { font-weight: 400; font-size: 1.9rem; line-height: 1; color: var(--gold); margin-right: .15rem; }
 .np-acts { margin-top: 1rem; }
