@@ -22,6 +22,15 @@ export interface CevsenStore {
      *  last set, so two devices agree on the newer choice. */
     plan?: CevsenPlan | null;
     planAt?: number;
+    /** Which sections were read on each day ("2026-12-05" → [20, 21, 22]): how
+     *  many times a section was read is the days it was read on. */
+    reads?: Record<string, number[]>;
+    /** When each day's list was last changed, so two devices agree on it. */
+    readsAt?: Record<string, number>;
+    /** The sections this person reads every day (their share, when friends
+     *  divide the Jawshan between them), and when they were last chosen. */
+    mine?: number[];
+    mineAt?: number;
 }
 
 /** A khatm in `days` days, begun on `from` with `start` sections of the round
@@ -33,6 +42,8 @@ export const CLOSING = CEVSEN_PARTS + 1;
 /** How many days a round is read in, as the reader chose: the day's portion follows. */
 export const PACES = [1, 3, 5, 10, 20] as const;
 export const perDay = (days: number) => Math.ceil(CEVSEN_PARTS / Math.max(1, days));
+
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 export const emptyCevsen = (): CevsenStore => ({ parts: [], log: {}, khatms: [], marks: [] });
 
@@ -50,7 +61,18 @@ const clean = (v: unknown): CevsenStore => {
         ? { days: pl.days as number, from: pl.from, start: Number.isInteger(pl.start) ? Math.max(0, Math.min(CEVSEN_PARTS, pl.start as number)) : 0, khatms: Number.isInteger(pl.khatms) ? Math.max(0, pl.khatms as number) : khatms.length }
         : null;
     const planAt = typeof o.planAt === 'number' && Number.isFinite(o.planAt) ? o.planAt : undefined;
-    return { parts, log, khatms, marks, ...(day ? { day } : {}), ...(plan ? { plan } : o.plan === null ? { plan: null } : {}), ...(planAt !== undefined ? { planAt } : {}) };
+    const sec = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= CLOSING;
+    const reads: Record<string, number[]> = {};
+    if (o.reads && typeof o.reads === 'object') for (const [k, v] of Object.entries(o.reads as Record<string, unknown>)) if (DAY_KEY.test(k) && Array.isArray(v)) { const l = [...new Set(v.filter(sec))].sort((a, b) => a - b); if (l.length) reads[k] = l; }
+    const readsAt: Record<string, number> = {};
+    if (o.readsAt && typeof o.readsAt === 'object') for (const [k, v] of Object.entries(o.readsAt as Record<string, unknown>)) if (DAY_KEY.test(k) && typeof v === 'number' && Number.isFinite(v)) readsAt[k] = v;
+    const mine = Array.isArray(o.mine) ? [...new Set(o.mine.filter(sec))].sort((a, b) => a - b) : undefined;
+    const mineAt = typeof o.mineAt === 'number' && Number.isFinite(o.mineAt) ? o.mineAt : undefined;
+    return {
+        parts, log, khatms, marks, ...(day ? { day } : {}), ...(plan ? { plan } : o.plan === null ? { plan: null } : {}), ...(planAt !== undefined ? { planAt } : {}),
+        ...(Object.keys(reads).length ? { reads } : {}), ...(Object.keys(readsAt).length ? { readsAt } : {}),
+        ...(mine ? { mine } : {}), ...(mineAt !== undefined ? { mineAt } : {})
+    };
 };
 
 export const cevsenOf = (s: Pick<ZikrStore, 'cevsen'>): CevsenStore => clean(s.cevsen);
@@ -60,6 +82,65 @@ export const nextPart = (c: CevsenStore): number => {
     for (let i = 1; i <= CEVSEN_PARTS; i++) if (!c.parts.includes(i)) return i;
     return CEVSEN_PARTS;
 };
+
+/* ── each section's own count ──────────────────────────────────────────── */
+
+/** The day's list with `n` read (or not), and when it changed. */
+const withRead = (c: CevsenStore, k: string, n: number, on: boolean, now: Date): Pick<CevsenStore, 'reads' | 'readsAt'> => {
+    const was = c.reads?.[k] ?? [];
+    const list = on ? [...new Set([...was, n])].sort((a, b) => a - b) : was.filter(x => x !== n);
+    const reads = { ...c.reads };
+    if (list.length) reads[k] = list; else delete reads[k];
+    return { reads, readsAt: { ...c.readsAt, [k]: now.getTime() } };
+};
+
+/** Was section `n` read on day `k`? */
+export const readOn = (c: CevsenStore, n: number, k: string) => (c.reads?.[k] ?? []).includes(n);
+
+/** How many times section `n` was read: the days it was read on. */
+export const timesRead = (c: CevsenStore, n: number) => {
+    let t = 0;
+    for (const l of Object.values(c.reads ?? {})) if (l.includes(n)) t++;
+    return t;
+};
+
+/** Section `n` read (or not) on day `k`, today or a day missed and made up.
+ *  The day's count of sections follows (the month's challenge reads it); the
+ *  round of the hundred is left as it is. */
+export const toggleRead = (c: CevsenStore, n: number, k: string, now = new Date()): CevsenStore => {
+    if (!Number.isInteger(n) || n < 1 || n > CLOSING || !DAY_KEY.test(k)) return c;
+    const on = !readOn(c, n, k);
+    const log = { ...c.log };
+    const v = (log[k] ?? 0) + (on ? 1 : -1);
+    if (v > 0) log[k] = v; else delete log[k];
+    return { ...c, ...withRead(c, k, n, on, now), log };
+};
+
+/** "20-22, 35" → [20, 21, 22, 35] (the closing prayer is 101). */
+export const parseSections = (s: string): number[] => {
+    const out = new Set<number>();
+    for (const bit of s.split(/[,;\s]+/).filter(Boolean)) {
+        const m = bit.match(/^(\d{1,3})(?:[-–—](\d{1,3}))?$/);
+        if (!m) continue;
+        const a = +m[1], b = m[2] ? +m[2] : a;
+        for (let n = Math.min(a, b); n <= Math.max(a, b) && n <= CLOSING; n++) if (n >= 1) out.add(n);
+    }
+    return [...out].sort((a, b) => a - b);
+};
+
+/** "20–22, 35": the sections as a person would write them. */
+export const sectionsLabel = (l: number[]): string => {
+    const out: string[] = [];
+    for (let i = 0; i < l.length; i++) {
+        let j = i;
+        while (j + 1 < l.length && l[j + 1] === l[j] + 1) j++;
+        out.push(j > i ? `${l[i]}–${l[j]}` : `${l[i]}`);
+        i = j;
+    }
+    return out.join(', ');
+};
+
+export const setMine = (c: CevsenStore, list: number[], now = new Date()): CevsenStore => ({ ...c, mine: list, mineAt: now.getTime() });
 
 /** Mark a section read or unread. The hundredth read closes the khatm and
  *  opens a new round. A section taken back today is taken off today's count. */
@@ -71,19 +152,26 @@ export const toggleCevsen = (c: CevsenStore, part: number, now = new Date()): Ce
         const today = c.log[k] ?? 0;
         const log = { ...c.log };
         if (today > 1) log[k] = today - 1; else delete log[k];
-        return { ...c, parts: c.parts.filter(p => p !== part), log, day: { k, parts: todays.filter(p => p !== part) } };
+        const rd = (c.reads?.[k] ?? []).includes(part) ? withRead(c, k, part, false, now) : {};
+        return { ...c, ...rd, parts: c.parts.filter(p => p !== part), log, day: { k, parts: todays.filter(p => p !== part) } };
     }
     const parts = [...c.parts, part].sort((a, b) => a - b);
-    const log = { ...c.log, [k]: (c.log[k] ?? 0) + 1 };
+    // Read today already (ticked on "my sections"): counted once, not twice.
+    const had = (c.reads?.[k] ?? []).includes(part);
+    const log = had ? c.log : { ...c.log, [k]: (c.log[k] ?? 0) + 1 };
+    const rd = had ? {} : withRead(c, k, part, true, now);
     // The round closes: a new one begins, and today's portion with it.
-    if (parts.length >= CEVSEN_PARTS) return { ...c, parts: [], log, khatms: [...c.khatms, k], day: { k, parts: [] } };
-    return { ...c, parts, log, day: { k, parts: [...todays, part] } };
+    if (parts.length >= CEVSEN_PARTS) return { ...c, ...rd, parts: [], log, khatms: [...c.khatms, k], day: { k, parts: [] } };
+    return { ...c, ...rd, parts, log, day: { k, parts: [...todays, part] } };
 };
 
 /** Mark every section from `from` to `to` still unread (in order). */
 export const readRange = (c: CevsenStore, from: number, to: number, now = new Date()): CevsenStore => {
     let acc = c;
     for (let n = Math.max(1, from); n <= Math.min(CEVSEN_PARTS, to); n++) if (!acc.parts.includes(n)) acc = toggleCevsen(acc, n, now);
+    // Read again today (a share read every day): each section counted for today too.
+    const k = dayKey(now);
+    for (let n = Math.max(1, from); n <= Math.min(CLOSING, to); n++) if (!readOn(acc, n, k)) acc = toggleRead(acc, n, k, now);
     return acc;
 };
 
@@ -150,7 +238,23 @@ export const mergeCevsen = (a: unknown, b: unknown): CevsenStore => {
     // The plan: the one set (or taken off) last.
     const pick = (x.planAt ?? 0) >= (y.planAt ?? 0) ? x : y;
     const planBits = pick.plan !== undefined ? { plan: pick.plan, ...(pick.planAt !== undefined ? { planAt: pick.planAt } : {}) } : {};
-    return { parts, log, khatms, marks: x.marks.length || !y.marks.length ? x.marks : y.marks, ...(day ? { day } : {}), ...planBits };
+    // Each day's sections: the list changed last wins; one with no time is joined.
+    const reads: Record<string, number[]> = {}, readsAt: Record<string, number> = {};
+    for (const k of new Set([...Object.keys(x.reads ?? {}), ...Object.keys(y.reads ?? {}), ...Object.keys(x.readsAt ?? {}), ...Object.keys(y.readsAt ?? {})])) {
+        const tx = x.readsAt?.[k], ty = y.readsAt?.[k];
+        const l = tx !== undefined || ty !== undefined
+            ? ((tx ?? 0) >= (ty ?? 0) ? x.reads?.[k] : y.reads?.[k]) ?? []
+            : [...new Set([...(x.reads?.[k] ?? []), ...(y.reads?.[k] ?? [])])].sort((p, q) => p - q);
+        if (l.length) reads[k] = l;
+        const at = Math.max(tx ?? 0, ty ?? 0);
+        if (at) readsAt[k] = at;
+    }
+    const minePick = (x.mineAt ?? 0) >= (y.mineAt ?? 0) ? x : y;
+    const mineBits = minePick.mine ? { mine: minePick.mine, ...(minePick.mineAt !== undefined ? { mineAt: minePick.mineAt } : {}) } : {};
+    return {
+        parts, log, khatms, marks: x.marks.length || !y.marks.length ? x.marks : y.marks, ...(day ? { day } : {}), ...planBits,
+        ...(Object.keys(reads).length ? { reads } : {}), ...(Object.keys(readsAt).length ? { readsAt } : {}), ...mineBits
+    };
 };
 
 /* ── the khatm plan ─────────────────────────────────────────────────────── */
