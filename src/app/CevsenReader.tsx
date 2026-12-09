@@ -327,7 +327,7 @@ const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share
                         const name = n === CLOSING ? t('Бүтүрүү дубасы') : all?.[n - 1]?.tr[1];
                         return (
                             <li key={n} data-on={on || undefined}>
-                                <a className="cvm-n font-display tabular" href={`#/zikr/cevsen/${n}`} aria-label={t('{0}-бөлүмдү окуу', n)}>{n === CLOSING ? '101' : n}</a>
+                                <a className="cvm-n font-display tabular" href={`#/zikr/cevsen/${n}-${n}`} aria-label={t('{0}-бөлүмдү окуу', n)}>{n === CLOSING ? '101' : n}</a>
                                 <span className="cvm-name" lang="tr">{name ?? ' '}</span>
                                 <span className="cvm-total"><b className="font-display tabular">{timesRead(c, n)}</b><small>{timesWord(timesRead(c, n))}</small></span>
                                 <button type="button" className="cvm-tick" aria-pressed={on} onClick={() => onRead(n, today)} aria-label={on ? t('{0}-бөлүм: бүгүн окулду', n) : t('{0}-бөлүм: бүгүн окудум', n)}>
@@ -483,7 +483,8 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
     const counted = list.filter(n => n <= CEVSEN_PARTS);
     const today = dayKey(new Date());
     // Left: not yet in the round, or (a share read every day) not yet read today.
-    const left = counted.filter(n => !c.parts.includes(n) || !readOn(c, n, today)).length;
+    const isRead = (n: number) => (c.mine?.includes(n) ? readOn(c, n, today) : c.parts.includes(n));
+    const left = counted.filter(n => !isRead(n)).length;
     const span = Math.max(1, to - from + 1);
     const prev = from > 1 && from <= CEVSEN_PARTS ? { from: Math.max(1, from - span), to: from - 1 } : null;
     const next = to < CEVSEN_PARTS ? { from: to + 1, to: Math.min(CEVSEN_PARTS, to + span) } : null;
@@ -494,7 +495,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
             {/* The bar: where, the size of the Arabic, the view */}
             <div className="sticky top-0 z-30 quran-modebar cvs-bar">
                 <div className="mx-auto max-w-[46rem] flex items-center gap-2 h-12">
-                    <button type="button" className="cvs-to" onClick={() => go('#/zikr/cevsen')}><ChevronLeft className="w-4 h-4 flex-shrink-0" /><span className="truncate">{rangeName(from, to)}</span></button>
+                    <button type="button" className="cvs-to" onClick={() => go('#/zikr/cevsen')}><ChevronLeft className="w-4 h-4 flex-shrink-0" /><span className="truncate">{from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? from : `${from}–${to}`}</span></button>
                     <div className="cvs-size" role="group" aria-label={t('Тамганын өлчөмү')}>
                         <button type="button" aria-label={t('Кичирээк')} disabled={v.size <= SIZES.min} onClick={() => size(-SIZES.step)}><span className="cvs-aa is-s" aria-hidden="true">ب</span></button>
                         <button type="button" aria-label={t('Чоңураак')} disabled={v.size >= SIZES.max} onClick={() => size(SIZES.step)}><span className="cvs-aa is-l" aria-hidden="true">ب</span></button>
@@ -513,7 +514,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                     {counted.length > 1 && <b className="font-display tabular cvs-hero-n">{`${from}–${to}`}</b>}
                     {counted.length > 1 && (
                         <nav className="cvs-hero-dots" aria-label={t('Бөлүмдөр')}>
-                            {counted.map(n => <a key={n} href={`#cv${n}`} onClick={e => { e.preventDefault(); document.getElementById(`cv${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} data-on={(c.mine?.includes(n) ? readOn(c, n, today) : c.parts.includes(n)) || undefined} data-mark={c.marks.includes(n) || undefined} aria-label={t('{0}-бөлүм', n)}>{n}</a>)}
+                            {counted.map(n => <a key={n} href={`#cv${n}`} onClick={e => { e.preventDefault(); document.getElementById(`cv${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} data-on={isRead(n) || undefined} data-mark={c.marks.includes(n) || undefined} aria-label={t('{0}-бөлүм', n)}>{n}</a>)}
                         </nav>
                     )}
                     {v.mode === 'lines' && (
@@ -528,26 +529,33 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                 {list.map(n => {
                     const s = all[n - 1];
                     // One's own sections are read every day: read means read today.
-                    const read = c.mine?.includes(n) ? readOn(c, n, today) : c.parts.includes(n);
+                    const read = isRead(n);
                     return (
                         <section key={n} id={`cv${n}`} className="cvs-sec" data-read={read || undefined}>
                             <header className="cvs-head">
                                 <span className="cvs-n font-display tabular">{n === CLOSING ? t('Бүтүрүү дубасы') : n}</span>
                                 <button type="button" className="cvs-mark" aria-pressed={c.marks.includes(n)} data-on={c.marks.includes(n) || undefined} aria-label={t('Белгилөө')} title={t('Белгилөө')} onClick={() => onMark(n)}><Bookmark className="w-4 h-4" strokeWidth={1.5} /></button>
                                 {timesRead(c, n) > 0 && <span className="cvs-times tabular" title={t('{0} жолу окулду', timesRead(c, n))}>×{timesRead(c, n)}</span>}
-                                {n !== CLOSING && <button type="button" className="cvs-read" aria-pressed={read} data-on={read || undefined} onClick={() => onToggle(n)}><i aria-hidden="true">{read && <Check className="w-3.5 h-3.5" strokeWidth={2} />}</i><span>{read ? t('Окулду') : t('Окудум')}</span></button>}
+                                {read && <span className="cvs-ok" title={t('Окулду')}><Check className="w-3.5 h-3.5" strokeWidth={2} /></span>}
                             </header>
                             {v.mode === 'lines'
                                 ? <SectionLines s={s} v={v} />
                                 : <p dir="rtl" lang="ar" className="cv-ar cvs-flow">{s.ar.map((ar, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}<Parted text={ar} /></React.Fragment>)}</p>}
+                            {/* Marked where the reading ends, not back at the top. */}
+                            {n !== CLOSING && (
+                                <div className="cvs-fin">
+                                    <button type="button" className="cvs-read" aria-pressed={read} data-on={read || undefined} onClick={() => onToggle(n)} aria-label={read ? t('{0}-бөлүм: бүгүн окулду', n) : t('{0}-бөлүм: бүгүн окудум', n)}>
+                                        <i aria-hidden="true">{read && <Check className="w-3.5 h-3.5" strokeWidth={2} />}</i><span>{read ? t('Окулду') : t('Окудум')}</span>
+                                    </button>
+                                </div>
+                            )}
                         </section>
                     );
                 })}
 
                 <footer className="cvs-end">
-                    {counted.length > 0 && (left > 0
-                        ? <button type="button" className="bar-act" onClick={() => { onReadAll(from, to); go(next ? `#/zikr/cevsen/${next.from}-${next.to}` : '#/zikr/cevsen'); }}><Check className="w-3.5 h-3.5" strokeWidth={1.5} />{counted.length > 1 ? t('Баары окулду') : t('Окудум')}</button>
-                        : <p className="cvs-done"><Check className="w-4 h-4" strokeWidth={1.5} />{t('Окулду')}</p>)}
+                    {/* "All read" only when more than the last section's own button is left. */}
+                    {left > 1 || (left === 1 && isRead(counted[counted.length - 1])) ? <button type="button" className="bar-act" onClick={() => { onReadAll(from, to); go(next ? `#/zikr/cevsen/${next.from}-${next.to}` : '#/zikr/cevsen'); }}><Check className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Баары окулду')}</button> : null}
                     <nav className="cvs-nav">
                         <button type="button" disabled={!prev} onClick={() => prev && go(`#/zikr/cevsen/${prev.from}-${prev.to}`)}><ChevronLeft className="w-4 h-4" />{prev ? rangeName(prev.from, prev.to) : ''}</button>
                         <button type="button" disabled={!next} onClick={() => next && go(`#/zikr/cevsen/${next.from}-${next.to}`)}>{next ? rangeName(next.from, next.to) : ''}<ChevronRight className="w-4 h-4" /></button>

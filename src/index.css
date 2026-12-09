@@ -5128,7 +5128,6 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .cvs-sep { display: inline-block; width: 5px; height: 5px; margin: 0 .55em; border-radius: 50%; background: var(--gold-dim); vertical-align: middle; }
 .cvs-end { margin-top: 2.6rem; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; }
 .cvs-end .bar-act { margin-left: 0; }
-.cvs-done { display: inline-flex; align-items: center; gap: .45rem; color: var(--gold); }
 .cvs-nav { width: 100%; display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: .9rem; }
 .cvs-nav button { display: inline-flex; align-items: center; gap: .35rem; font-family: var(--font-display); font-size: 1.05rem; color: var(--text-secondary); }
 .cvs-nav button:hover:not(:disabled) { color: var(--gold); }
@@ -6002,3 +6001,20 @@ button.th-line { padding: .25rem .2rem; }
 .cvpk-own input { width: 4.2rem; border: 0; background: transparent; text-align: center; font-family: var(--font-display); font-size: 1.05rem; color: var(--text-primary); outline: none; }
 .cvpk-end { margin: .5rem 0 0; font-size: .82rem; font-style: italic; color: var(--text-muted); }
 .cvm-stop { margin-left: auto; font-size: .8rem; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Жевшен reader: "read" at the end of each section (2026-12) ── */
+.cvs-ok { width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: var(--page-plane); margin-left: .3rem; }
+.cvs-fin { display: flex; justify-content: center; padding: 1.4rem 0 .4rem; }
+.cvs-fin .cvs-read { height: 2.75rem; padding: 0 1.3rem 0 1rem; border: 1px solid var(--gold-dim); border-radius: 999px; font-size: .95rem; transition: color .15s, border-color .15s, background .15s; }
+.cvs-fin .cvs-read[data-on] { border-color: transparent; background: color-mix(in oklab, var(--gold) 10%, transparent); }
+@media (hover: hover) { .cvs-fin .cvs-read:hover { border-color: var(--gold); color: var(--gold); } }
+/* On a phone the Arabic runs from the right, unjustified: no holes between words. */
+@media (max-width: 640px) { .cvs-flow { text-align: start; text-align-last: start; } }
+/* On a wide screen the sections bar stays at the top, and a reader's own bar
+   (Quran, Jawshan, Tasbihat) sticks just under it instead of over it. */
+@media (min-width: 768px) {
+    .app-deskbar { height: 3.15rem; }
+    .app-deskbar > div, .app-deskbar button { height: 100%; }
+    .app-deskbar button { padding-top: 0 !important; padding-bottom: 0 !important; }
+    .quran-modebar { top: 3.15rem !important; }
+}

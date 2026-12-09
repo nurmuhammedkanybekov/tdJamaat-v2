@@ -144,7 +144,7 @@ export const AppFrame: React.FC<{
             </header>
 
             {/* Wide screen: the sections as letterspaced text tabs. */}
-            <nav className="hidden md:block sticky top-0 z-30 page-gutter" aria-label={t('Бөлүмдөр')} style={{ backgroundColor: 'color-mix(in oklab, var(--page-plane) 90%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
+            <nav className="app-deskbar hidden md:block sticky top-0 z-30 page-gutter" aria-label={t('Бөлүмдөр')} style={{ backgroundColor: 'color-mix(in oklab, var(--page-plane) 90%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
                 <div className="app-container flex justify-center gap-2 lg:gap-6">
                     {wideSections.map(s => {
                         const active = s.page === page || (s.page === 'calendar' && inPlanner(page));
