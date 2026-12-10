@@ -73,7 +73,9 @@ export class ChallengesMissing extends Error { constructor() { super('month_chal
 const KEY = 'tdjamaat-challenge-v1';
 type Local = { c: Challenge; dirty: boolean };
 const readLocal = (): Record<string, Local> => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; } };
-const writeLocal = (all: Record<string, Local>) => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* not critical */ } };
+const writeLocal = (all: Record<string, Local>) => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* not critical */ } window.dispatchEvent(new Event(CHALLENGE_EVENT)); };
+/** Sent when this device's copy of a month changes (the page's figures follow). */
+export const CHALLENGE_EVENT = 'tdjamaat-challenge';
 const id = (memberId: string, month: string) => `${memberId}|${month}`;
 export const localChallenge = (memberId: string, month: string): Challenge | null => (memberId === PERSONAL ? personalAll()[month] ?? null : readLocal()[id(memberId, month)]?.c ?? null);
 const keepLocal = (c: Challenge, dirty: boolean) => { const all = readLocal(); all[id(c.memberId, c.month)] = { c, dirty }; writeLocal(all); };

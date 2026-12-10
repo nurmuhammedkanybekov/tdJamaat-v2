@@ -89,7 +89,7 @@ export const WeekPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: 
                     <span className="wk-corner" />
                     {days.map((d, i) => {
                         const h = hijriOf(d, store.offset);
-                        const holy = holyDaysOf(h)[0];
+                        const holy = holyDaysOf(h, d)[0];
                         const fast = fastOn(store, d);
                         const list = tasksOn(store, d);
                         const done = list.filter(x => isDone(x, d)).length;
@@ -158,7 +158,7 @@ const WeekList: React.FC<{ store: CalendarStore; days: Date[]; times: Array<Reco
         <ol className="wl">
             {days.map((d, i) => {
                 const h = hijriOf(d, store.offset);
-                const holy = holyDaysOf(h);
+                const holy = holyDaysOf(h, d);
                 const fast = fastOn(store, d);
                 const order = (x: Task) => PARTS.indexOf(partOf(x.when, times[i])) + (x.when.includes(':') ? 0 : .5);
                 const list = [...tasksOn(store, d)].sort((a, b) => ((a.when ? order(a) : 9) - (b.when ? order(b) : 9)));

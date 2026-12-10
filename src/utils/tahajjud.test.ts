@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GOAL, currentRound, emptyTahajjud, joinRound, leaveRound, mergeTahajjud, nextRoundStart, nightOf, roundState, toggleNight } from './tahajjud';
+import { GOAL, currentRound, emptyTahajjud, joinRound, leaveRound, mergeTahajjud, joinStart, nextRoundStart, nightOf, roundState, toggleNight } from './tahajjud';
 import { hijriOf } from './islamicCalendar';
 
 const at = (s: string) => new Date(s);
@@ -17,6 +17,11 @@ describe('the Tahajjud challenge', () => {
         const [y, m, d] = k.split('-').map(Number);
         expect(hijriOf(new Date(y, m - 1, d))?.day).toBe(1);
         expect(k > '2026-12-05').toBe(true);
+    });
+    it('a round that has begun can be joined while forty nights are still possible', () => {
+        expect(joinStart(at('2026-12-10T09:00:00'))).toBe('2026-12-10');
+        expect(joinStart(at('2026-12-20T09:00:00'))).toBe('2026-12-10');
+        expect(joinStart(at('2026-12-31T09:00:00')) > '2026-12-31').toBe(true);
     });
     it('forty nights of sixty: soon, on, then won', () => {
         let s = joinRound(emptyTahajjud(), '2026-12-11');
