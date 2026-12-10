@@ -15,6 +15,7 @@ export const HOLY_DAYS: HolyDay[] = [
     { key: 'newyear', month: 1, day: 1, name: () => t('Хижрий жаңы жыл'), kind: 'day' },
     { key: 'ashura', month: 1, day: 10, name: () => t('Ашура'), kind: 'fast', note: () => t('Сүннөт орозо. 9 же 11-күнү менен кошо кармалат') },
     { key: 'mawlid', month: 3, day: 12, name: () => t('Мавлид'), kind: 'day', note: () => t('Пайгамбарыбыздын ﷺ туулган күнү') },
+    { key: 'rajab', month: 7, day: 1, name: () => t('Үч ай башталат'), kind: 'month', note: () => t('Ражаб, Шаабан, Рамазан') },
     { key: 'miraj', month: 7, day: 27, name: () => t('Мираж түнү'), kind: 'night', note: () => t('26-дан 27-ге караган түнү') },
     { key: 'baraat', month: 8, day: 15, name: () => t('Бараат түнү'), kind: 'night', note: () => t('14-төн 15-ке караган түнү') },
     { key: 'ramadan', month: 9, day: 1, name: () => t('Рамазан башталат'), kind: 'month', note: () => t('Биринчи орозо. Таравих мурунку кечте башталат') },
@@ -30,7 +31,18 @@ export const shift = (d: Date, days: number) => { const x = new Date(d); x.setDa
 /** The hijri date of a day, moved by the person's correction (−1, 0, +1). */
 export const hijriOf = (date: Date, offset = 0): HijriDate | null => toHijri(shift(date, offset));
 
-export const holyDaysOf = (h: HijriDate | null) => (h ? HOLY_DAYS.filter(x => x.month === h.month && x.day === h.day) : []);
+/** Ragaib: the night before the first Friday of Rajab (it moves, so it is
+ *  found by the weekday, not by a date). */
+export const RAGAIB: HolyDay = { key: 'ragaib', month: 7, day: 0, name: () => t('Рагаиб түнү'), kind: 'night', note: () => t('Ражабдын биринчи жума түнү') };
+
+/** The dates that matter on a day (with the civil date, the nights that go by
+ *  the weekday too). */
+export const holyDaysOf = (h: HijriDate | null, date?: Date) => {
+    if (!h) return [];
+    const list = HOLY_DAYS.filter(x => x.month === h.month && x.day === h.day);
+    if (date && h.month === 7 && h.day <= 7 && date.getDay() === 5) list.push(RAGAIB);
+    return list;
+};
 
 /** Fasting is not kept on the two Eids and the three days after Kurman ait. */
 export const noFast = (h: HijriDate | null) => !!h && ((h.month === 10 && h.day === 1) || (h.month === 12 && h.day >= 10 && h.day <= 13));
@@ -54,7 +66,7 @@ export const upcoming = (from: Date, offset = 0, count = 6) => {
     const start = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12);
     for (let i = 0; i < 400 && out.length < count; i++) {
         const d = shift(start, i);
-        for (const x of holyDaysOf(hijriOf(d, offset))) out.push({ date: d, day: x, inDays: i });
+        for (const x of holyDaysOf(hijriOf(d, offset), d)) out.push({ date: d, day: x, inDays: i });
     }
     return out;
 };

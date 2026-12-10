@@ -106,6 +106,11 @@ describe('todayPlan', () => {
         const r = steps.find(s => s.key === 'risale')!; // 150 pages
         expect(r.need).toBe(15);
     });
+    it('far behind on the last day, a day asks at most three days\' share', () => {
+        const steps = todayPlan(gold(), span, 30, none);
+        expect(steps.find(s => s.key === 'quran')!.need).toBe(6); // not 60
+        expect(steps.find(s => s.key === 'cevsen')!.need).toBe(42); // 400 sections: 14 a day, not 400
+    });
     it('reading today fills the share instead of shrinking it', () => {
         const before = todayPlan(gold(), span, 21, none).find(s => s.key === 'quran')!;
         const after = todayPlan(gold({ auto: { n: { quran: 4 } } }), span, 21, { ...none, pages: 4 }).find(s => s.key === 'quran')!;

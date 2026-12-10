@@ -101,7 +101,7 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
     };
 
     const h = hijriOf(today, off);
-    const holyToday = holyDaysOf(h);
+    const holyToday = holyDaysOf(h, today);
     const sunnahToday = sunnahFast(today, h);
     const nextHoly = useMemo(() => upcoming(today, off, 1)[0], [today, off]);
     const left = leftOver(store, today);
@@ -229,7 +229,7 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
                 const sun = ds.filter(d => { const hd = hijriOf(d, off); return markedSunnah(d, hd) && !noFast(hd); }).length;
                 const kept = ds.filter(d => fastOn(store, d)?.s === 'kept').length;
                 const tasks = ds.flatMap(d => tasksOn(store, d).map(x => isDone(x, d)));
-                const holyList = ds.flatMap(d => holyDaysOf(hijriOf(d, off)).map(x => ({ d, name: x.name() })));
+                const holyList = ds.flatMap(d => holyDaysOf(hijriOf(d, off), d).map(x => ({ d, name: x.name() })));
                 return (<>
                     <div className="cal-sum">
                         <span><b className="font-display tabular">{sun}</b><small>{t('сүннөт күн')}</small></span>
@@ -244,7 +244,7 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
                 {cells.map((d, i) => {
                     if (!d) return <span key={`e${i}`} />;
                     const hd = hijriOf(d, off);
-                    const holy = holyDaysOf(hd);
+                    const holy = holyDaysOf(hd, d);
                     const fast = fastOn(store, d);
                     const tasks = tasksOn(store, d);
                     const open = tasks.filter(x => !isDone(x, d)).length;
@@ -281,7 +281,7 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
 const DayLeaf: React.FC<{ store: CalendarStore; day: Date; today: Date }> = ({ store, day, today }) => {
     const off = store.offset;
     const h = hijriOf(day, off);
-    const holy = holyDaysOf(h);
+    const holy = holyDaysOf(h, day);
     const rel = daysBetween(today, day);
     return (
         <>
@@ -395,7 +395,7 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
         <ul className="cal-agenda mt-6">
             {days.map((d, i) => {
                 const hd = hijriOf(d, store.offset);
-                const holy = holyDaysOf(hd);
+                const holy = holyDaysOf(hd, d);
                 const fast = fastOn(store, d);
                 const sunnah = sunnahFast(d, hd);
                 const tasks = tasksOn(store, d);

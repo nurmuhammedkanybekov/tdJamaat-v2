@@ -4,6 +4,7 @@
 // (the same rows the captain sees on the plans page), where the captain of
 // that house (or the admin) may change a person's targets.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useToday } from '../hooks/useNow';
 import { ChevronDown } from 'lucide-react';
 import { t } from '../i18n';
 import type { Challenge, Level } from '../utils/challenges';
@@ -20,7 +21,8 @@ interface House { id: string; name: string; members: Array<{ id: string; name: s
 /** `selfId`: a captain's own person (whose level only the admin changes). */
 export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null; admin: boolean; selfId?: string | null }> = ({ houses, ownHouse, admin, selfId }) => {
     const offset = useMemo(() => loadCalendar().offset, []);
-    const cur = useMemo(() => currentChallenge(new Date(), offset), [offset]);
+    const today = useToday();
+    const cur = useMemo(() => currentChallenge(today, offset), [today, offset]);
     const span = cur?.span ?? null;
     const [all, setAll] = useState<Challenge[] | null>(null);
     const [open, setOpen] = useState<string | null>(ownHouse);

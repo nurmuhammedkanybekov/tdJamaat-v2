@@ -6,6 +6,7 @@
 // reader, the Jawshan, the dhikr counter) fills in as it is done there.
 // Before the month or before a level is chosen: the one line to choose it.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useToday } from '../hooks/useNow';
 import { t } from '../i18n';
 import type { Challenge, ItemKey, TodayStep } from '../utils/challenges';
 import { ITEMS, MONTH_NAME, addAmount, currentChallenge, expectedPct, fullStreak, linesOf, overall, setFullDay, toggleDay, todayPlan } from '../utils/challenges';
@@ -38,11 +39,13 @@ const METAL_OF: Record<string, string> = { gold: 'var(--metal-gold)', silver: 'v
 const PLACE: Partial<Record<ItemKey, string>> = { quran: '#/quran', cevsen: '#/zikr/cevsen', istighfar: '#/zikr', salawat: '#/zikr' };
 
 export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => {
-    const now = useMemo(() => new Date(), []);
+    const now = useToday();
     const offset = useMemo(() => loadCalendar().offset, []);
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
     const span = cur?.span ?? null;
-    const [c, setC] = useState<Challenge | null>(() => (span ? localChallenge(memberId, span.key) : null));
+    const [held, setC] = useState<Challenge | null>(() => (span ? localChallenge(memberId, span.key) : null));
+    // Only this month's: when the date crosses into the next month, last month's is never shown or written to.
+    const c = held && span && held.month === span.key ? held : null;
     const [off, setOff] = useState(false);
     const [tick, setTick] = useState(0);
     const [, toggleTahajjud] = useTahajjud();

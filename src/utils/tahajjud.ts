@@ -54,6 +54,15 @@ export const nightOf = (now: Date, isha: Date): string => {
     return dayKey(y);
 };
 
+/** The round one can still join: this hijri month's, while forty nights are
+ *  still possible in it (they begin on the 1st and the nights before joining
+ *  can be marked); else the next month's. */
+export const joinStart = (now: Date, offset = 0): string => {
+    const h = hijriOf(now, offset);
+    if (h && SPAN - (h.day - 1) >= GOAL) return dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (h.day - 1)));
+    return nextRoundStart(now, offset);
+};
+
 /** The first day of the next hijri month (today, if today is the first). */
 export const nextRoundStart = (now: Date, offset = 0): string => {
     for (let i = 0; i < 32; i++) {

@@ -285,7 +285,8 @@ export interface TodayKnown {
 const READ_IN_APP: Partial<Record<ItemKey, true>> = { quran: true, cevsen: true, istighfar: true, salawat: true };
 
 /** Today's share of every goal: what is left of it as the day began, spread
- *  over the days left (today included). Doing today's share does not shrink
+ *  over the days left (today included), at most three ordinary days' share.
+ *  Doing today's share does not shrink
  *  it while the day lasts; a deed whose goal is reached drops out. Steps that
  *  must be done today come first, those done today last. */
 export const todayPlan = (c: Pick<Challenge, 'level' | 'targets' | 'progress'>, span: Pick<MonthSpan, 'month' | 'days'>, day: number, k: TodayKnown): TodayStep[] => {
@@ -318,7 +319,10 @@ export const todayPlan = (c: Pick<Challenge, 'level' | 'targets' | 'progress'>, 
         const doneNow = key === 'quran' ? (c.progress.n?.quran ?? 0) + (c.progress.auto?.n?.quran ?? 0) : key === 'cevsen' ? Math.round(l.done * 100) : l.done;
         const rest = goal - (doneNow - got);
         if (rest <= 0) continue;
-        const need = Math.max(1, Math.ceil(rest / left));
+        // Behind near the end, the rest spread over the last days becomes a
+        // number no one can read in a day: a day asks at most three days' share.
+        const even = Math.ceil(goal / span.days);
+        const need = Math.max(1, Math.min(Math.ceil(rest / left), even * 3));
         out.push({ key, kind, need, got: Math.min(got, need), done: got >= need, must: false });
     }
     const rank = (s: TodayStep) => (s.done ? 2 : s.must ? 0 : 1);

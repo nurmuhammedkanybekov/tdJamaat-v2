@@ -2,16 +2,17 @@
 // (forty nights within sixty days, joined by choice, beginning with a hijri
 // month) and the holy months' challenge (today's milestone, for members).
 import React, { useEffect, useMemo, useState } from 'react';
+import { useToday } from '../hooks/useNow';
 import { KhatmPlan } from './QuranHelp';
 import { loadPractice } from './practice';
 import { MUSHAF_PAGES, khatmOf } from '../utils/quranKhatm';
 import { CevsenPlanBox } from './CevsenReader';
 import type { CevsenStore } from '../utils/cevsen';
 import { cevsenOf, setPlan } from '../utils/cevsen';
-import { loadZikr, saveZikr } from '../utils/zikr';
+import { dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import { BookOpen, Check, ChevronRight, Flame, MoonStar, Shield } from 'lucide-react';
 import { MonthChallenge } from '../components/MonthChallenge';
-import { PERSONAL, localChallenge } from '../services/challengeService';
+import { CHALLENGE_EVENT, PERSONAL, localChallenge } from '../services/challengeService';
 import { useMyMemberId } from './myPerson';
 import { MONTH_NAME, currentChallenge, linesOf, overall } from '../utils/challenges';
 import type { Theme } from '../theme';
@@ -20,7 +21,7 @@ import { AppFrame } from './AppFrame';
 import { go } from './route';
 import { loadCalendar } from './fasting';
 import { useTahajjud, tonightKey } from './tahajjudStore';
-import { GOAL, SPAN, currentRound, joinRound, leaveRound, nextRoundStart, roundState, toggleNight } from '../utils/tahajjud';
+import { GOAL, SPAN, currentRound, joinRound, joinStart, leaveRound, roundState, toggleNight } from '../utils/tahajjud';
 import type { RoundState } from '../utils/tahajjud';
 import { hijriOf } from '../utils/islamicCalendar';
 import { HIJRI_MONTHS } from '../utils/hijri';
@@ -54,7 +55,8 @@ const TahajjudChallenge: React.FC = () => {
     const offset = useMemo(() => loadCalendar().offset, []);
     const tonight = tonightKey();
     const st = currentRound(s, tonight);
-    const next = nextRoundStart(new Date(), offset);
+    const next = joinStart(new Date(), offset);
+    const today = dayKey(new Date());
     const toggle = (key: string) => update(x => toggleNight(x, key));
 
     // Not joined (or the last round is over): the invitation.
@@ -65,7 +67,7 @@ const TahajjudChallenge: React.FC = () => {
                 <MoonStar className="th-moon" strokeWidth={1.2} aria-hidden="true" />
                 <div className="th-fig"><b className="font-display tabular">{GOAL}</b><small>{t('түн')}</small></div>
                 <p className="th-lead">{t('{0} күндүн ичинде', SPAN)}</p>
-                <p className="th-when">{t('Башталат: {0} · {1}', hijriName(next, offset), civil(next))}</p>
+                <p className="th-when">{next === today ? t('Бүгүн башталат: {0}', hijriName(next, offset)) : next < today ? t('Башталды: {0} · {1}', hijriName(next, offset), civil(next)) : t('Башталат: {0} · {1}', hijriName(next, offset), civil(next))}</p>
                 {s.rounds.length > 0 && (
                     <ol className="th-history" aria-label={t('Мурунку айлампалар')}>
                         {s.rounds.slice(-4).map(r => { const rs = roundState(s, r.start, tonight); return (
@@ -89,7 +91,9 @@ const TahajjudChallenge: React.FC = () => {
 
             {st.status === 'soon' ? (
                 <div className="th-soon">
-                    <div className="th-fig"><b className="font-display tabular">{st.until}</b><small>{st.until === 1 ? t('күндөн кийин') : t('күндөн кийин башталат')}</small></div>
+                    {st.start === dayKey(new Date())
+                        ? <p className="th-lead">{t('Бүгүн кечинде башталат')}</p>
+                        : <div className="th-fig"><b className="font-display tabular">{st.until}</b><small>{t('күндөн кийин башталат')}</small></div>}
                     <p className="th-when">{hijriName(st.start, offset)} · {civil(st.start)}</p>
                 </div>
             ) : (
@@ -138,7 +142,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     // own account's, or a staff login's the jamaat knows as them; anyone else's is their own.
     const who = useMyMemberId();
     const offset = useMemo(() => loadCalendar().offset, []);
-    const now = useMemo(() => new Date(), []);
+    const now = useToday();
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
     const [full, setFull] = useState(arg === 'month');
     // Opened at the month (from My Day, the calendar): straight to it.
@@ -154,6 +158,13 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     const [th] = useTahajjud();
     const tonight = tonightKey();
     const round = currentRound(th, tonight);
+    // The figures at the top follow the month as it is marked below.
+    const [, bump] = useState(0);
+    useEffect(() => {
+        const on = () => bump(n => n + 1);
+        window.addEventListener(CHALLENGE_EVENT, on); window.addEventListener('tdjamaat-zikr', on);
+        return () => { window.removeEventListener(CHALLENGE_EVENT, on); window.removeEventListener('tdjamaat-zikr', on); };
+    }, []);
     const month = cur ? localChallenge(who, cur.span.key) : null;
     const monthPct = cur && month && cur.state === 'now' ? overall(linesOf(month, cur.span, cur.day)) : null;
     // The Quran khatm as the pages marked read add up (not the page left open).

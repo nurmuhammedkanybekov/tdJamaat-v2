@@ -7,6 +7,7 @@
 // one quiet action. What the app already knows (fasts, Qur'an pages,
 // istighfar and salawat) fills in by itself.
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useToday } from '../hooks/useNow';
 import { Check } from 'lucide-react';
 import { Medallion } from './Ornament';
 import { HornBand } from './motion';
@@ -145,11 +146,14 @@ const PastMonths: React.FC<{ list: Challenge[]; offset: number }> = ({ list, off
 };
 
 export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ memberId, now: at }) => {
-    const now = useMemo(() => at ?? new Date(), [at]);
+    const today = useToday();
+    const now = at ?? today;
     const offset = useMemo(() => loadCalendar().offset, []);
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
     const span = cur?.span ?? null;
-    const [c, setC] = useState<Challenge | null>(() => (span ? localChallenge(memberId, span.key) : null));
+    const [held, setC] = useState<Challenge | null>(() => (span ? localChallenge(memberId, span.key) : null));
+    // Only this month's: when the date crosses into the next month, last month's is never shown or written to.
+    const c = held && span && held.month === span.key ? held : null;
     const [missing, setMissing] = useState(false);
     const [loaded, setLoaded] = useState(false);
     const [picking, setPicking] = useState<Level | null>(null);
@@ -318,6 +322,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     const lines = linesOf(c, span, live ? cur.day : 0);
     const total = overall(lines);
     const should = live ? expectedPct(cur.day, span.days) : 0;
+    const sinceYesterday = live ? expectedPct(cur.day - 1, span.days) : 0;
     const full = lines.filter(l => l.pct >= 100).length;
     const todayDone = lines.filter(l => l.today).length;
     const todayAll = lines.filter(l => l.def.mode === 'day' || l.def.mode === 'daily').length;
@@ -351,7 +356,8 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                             <span className="mine-meter-fill" style={{ width: `${total}%` }} />
                             <span className="mine-meter-plan" style={{ left: `${should}%` }}><span>{t('бүгүн {0}%', should)}</span></span>
                         </div>
-                        <div className="text-[0.9rem] mt-7" style={{ color: total >= should ? 'var(--gold)' : 'var(--text-secondary)' }}>{total >= should ? t('Мөөнөттөн алдыдасыз') : t('Бүгүнкү күнгө чейин {0}% болушу керек эле', should)}</div>
+                        {/* Behind only by the days that are over: today is still open. */}
+                        <div className="text-[0.9rem] mt-7" style={{ color: total >= should ? 'var(--gold)' : 'var(--text-secondary)' }}>{total >= should ? t('Мөөнөттөн алдыдасыз') : total >= sinceYesterday ? t('Бүгүнкү максат: {0}%', should) : t('Кечээге чейин {0}% болушу керек эле', sinceYesterday)}</div>
                     </div>
                 ) : (
                     <p className="text-center mt-6 text-[0.95rem]" style={{ color: 'var(--text-secondary)' }}>{t('Ай башталганда ушул жерден белгилейсиз.')}</p>
@@ -359,7 +365,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                 {live && (
                     <dl className="mine-facts mt-7">
                         <div><dt className="eyebrow">{t('Ай')}</dt><dd className="font-display tabular">{cur.day}<small> / {span.days}</small></dd></div>
-                        <div><dt className="eyebrow">{t('Толук')}</dt><dd className="font-display tabular">{full}<small> / {lines.length}</small></dd></div>
+                        <div><dt className="eyebrow">{t('Аткарылды')}</dt><dd className="font-display tabular">{full}<small> / {lines.length}</small></dd></div>
                         <div><dt className="eyebrow">{t('Бүгүн')}</dt><dd className="font-display tabular" style={{ color: todayDone ? 'var(--gold)' : undefined }}>{todayDone}<small> / {todayAll}</small></dd></div>
                     </dl>
                 )}
@@ -433,7 +439,8 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
 /** `selfId`: the captain's own person (their own level is the admin's to change). */
 export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string }>; canAct: boolean; list?: Challenge[] | null; onChanged?: () => void; bare?: boolean; selfId?: string | null }> = ({ people, canAct, list, onChanged, bare, selfId }) => {
     const offset = useMemo(() => loadCalendar().offset, []);
-    const cur = useMemo(() => currentChallenge(new Date(), offset), [offset]);
+    const today = useToday();
+    const cur = useMemo(() => currentChallenge(today, offset), [today, offset]);
     const span = cur?.span ?? null;
     const [own, setOwn] = useState<Challenge[] | null>(null);
     const [open, setOpen] = useState<string | null>(null);
@@ -575,7 +582,8 @@ const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAc
 
 /** "Rajab challenge · Gold · 34%" (or "choose your level"), a tap to the plans. */
 export const ChallengeLink: React.FC<{ memberId: string; now?: Date; onOpen: () => void }> = ({ memberId, now: at, onOpen }) => {
-    const now = useMemo(() => at ?? new Date(), [at]);
+    const today = useToday();
+    const now = at ?? today;
     const cur = useMemo(() => currentChallenge(now, loadCalendar().offset), [now]);
     const [c, setC] = useState<Challenge | null>(() => (cur ? localChallenge(memberId, cur.span.key) : null));
     // Before the setup file has run, nothing to show.
