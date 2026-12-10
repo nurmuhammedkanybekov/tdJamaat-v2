@@ -15,7 +15,7 @@ import { clock, prayerTimes, untilText } from '../utils/prayer';
 import { hijriOf, noFast, shift, sunnahFast } from '../utils/islamicCalendar';
 import { dayKey } from '../utils/zikr';
 import { FastRecord, RamadanView } from './CalendarPage';
-import { useNow } from '../hooks/useNow';
+import { useNow, useToday } from '../hooks/useNow';
 
 const useStore = () => {
     const [store, setStore] = useState<CalendarStore>(loadCalendar);
@@ -43,7 +43,8 @@ const streakOf = (s: CalendarStore, today: Date) => {
 export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const store = useStore();
     const now = useNow(1000);
-    const today = useMemo(() => noon(new Date()), []);
+    const day0 = useToday();
+    const today = useMemo(() => noon(day0), [day0]);
     const city = loadCity();
     const h = hijriOf(today, store.offset);
     const times = prayerTimes(city, now);

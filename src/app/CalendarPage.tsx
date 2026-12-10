@@ -9,6 +9,7 @@
 //     fasts owed and made up) and the dates of the year.
 // Everything is saved at once, on this device and (with an account) to it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useToday } from '../hooks/useNow';
 import { useMyMemberId } from './myPerson';
 import { go } from './route';
 import { ChallengeLink } from '../components/MonthChallenge';
@@ -79,7 +80,8 @@ type Tab = 'week' | 'year';
 
 export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const store = useCalendar();
-    const today = useMemo(() => noon(new Date()), []);
+    const day0 = useToday();
+    const today = useMemo(() => noon(day0), [day0]);
     const myMember = useMyMemberId();
         // Another page (Orozo) can ask the calendar to open on a given day.
     const [picked, setPicked] = useState<Date>(() => {
