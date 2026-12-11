@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLANS, ITEMS, LEVELS, WHOLE, addAmount, currentChallenge, doneOf, linesOf, monthSpan, normalizeProgress, normalizeTargets, overall, targetOf, toggleDay, todayPlan, setFullDay, fullStreak } from './challenges';
+import { PLANS, ITEMS, LEVELS, WHOLE, addAmount, paceOf, currentChallenge, doneOf, linesOf, monthSpan, normalizeProgress, normalizeTargets, overall, targetOf, toggleDay, todayPlan, setFullDay, fullStreak } from './challenges';
 import type { Level, Progress } from './challenges';
 
 describe('month challenges', () => {
@@ -147,5 +147,48 @@ describe('the month as a game: full days and the streak', () => {
         expect(fullStreak(p, 7)).toBe(0);
         expect(normalizeProgress(JSON.parse(JSON.stringify(p))).full).toEqual([3, 4, 5]);
         expect(setFullDay(p, 4, false).full).toEqual([3, 5]);
+    });
+});
+
+describe('joining late', () => {
+    const span = { month: 7 as const, days: 30 };
+    const none = { said: {}, pages: 0, sections: 0, added: {} };
+    it('fits the goals to the days left and counts only from the day of joining', () => {
+        const c = { level: 'gold' as Level, targets: {}, progress: { from: 16, d: { fast: [3, 16] } } };
+        const l = linesOf(c, span, 16);
+        expect(l.find(x => x.def.key === 'fast')).toMatchObject({ target: 4, done: 1 }); // 7 fasts in 30 days → 4 in 15
+        expect(l.find(x => x.def.key === 'quran')!.target).toBe(2); // 3 juz → 2 (1.5 rounded)
+        expect(l.find(x => x.def.key === 'istighfar')!.target).toBe(100); // the daily number stays
+        expect(paceOf(c.progress, 16, 30)).toBe(7); // the first of fifteen days
+        expect(todayPlan(c, span, 15, none)).toEqual([]); // before joining: nothing asked
+    });
+    it('a captain\'s own number is kept as given', () => {
+        const c = { level: 'gold' as Level, targets: { fast: 7 }, progress: { from: 16 } };
+        expect(linesOf(c, span, 16).find(x => x.def.key === 'fast')!.target).toBe(7);
+    });
+});
+
+describe('the Jawshan in sections', () => {
+    it('every section read counts, to a tenth of a khatm', () => {
+        const c = { level: 'gold' as Level, targets: {}, progress: { auto: { n: { cevsen: 35 } }, n: { cevsen: 10 } } };
+        const l = linesOf(c, { month: 7, days: 30 }).find(x => x.def.key === 'cevsen')!;
+        expect(l.done).toBe(0.5);
+        expect(l.pct).toBeCloseTo(11.25);
+    });
+});
+
+describe('amounts written by hand today', () => {
+    it('setting today\'s number moves the month by the difference, and other devices see it', async () => {
+        const { setHand, handOn, mergeProgress, normalizeProgress, rawOf } = await import('./challenges');
+        let p = setHand({}, 2, 'risale', 12);
+        p = setHand(p, 2, 'risale', 20); // wrote more later
+        expect(rawOf('risale', p)).toBe(20);
+        expect(handOn(p, 2)).toEqual({ risale: 20 });
+        expect(handOn(p, 3)).toEqual({});
+        const back = normalizeProgress(JSON.parse(JSON.stringify(p)));
+        expect(back.hand).toEqual({ day: 2, n: { risale: 20 } });
+        const next = setHand(back, 3, 'risale', 5); // a new day starts from nothing
+        expect(rawOf('risale', next)).toBe(25);
+        expect(mergeProgress(p, next).hand).toEqual({ day: 3, n: { risale: 5 } });
     });
 });
