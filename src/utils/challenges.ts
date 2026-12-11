@@ -65,6 +65,8 @@ export const isChallengeMonth = (m: number): m is 7 | 8 | 9 => m === 7 || m === 
  *  is what the app found by itself (kept apart so a hand-made change never
  *  fights with it). */
 export interface Progress {
+    /** The units' version (2: the Jawshan in sections). */
+    u?: number;
     /** The day of the month the person joined, when it was after the first:
      *  the goals are for the days from it, and only those days count. */
     from?: number;
@@ -183,15 +185,16 @@ export const linesOf = (c: Pick<Challenge, 'level' | 'targets' | 'progress'>, sp
         const have = ownDays(c.progress, span.days);
         const own = typeof c.targets[key] === 'number';
         // Joined late: the level's goal for the days left (a captain's own number stays as given).
-        const full = targetOf(span.month, c.level, key, span.days, c.targets);
-        const target = own || ITEMS[key].mode === 'daily' ? full : base === WHOLE ? have : scaled(full, have, span.days);
+        // The level's goal for this person (fitted to a late start), and theirs if the captain set one.
+        const fitted = base === WHOLE ? have : ITEMS[key].mode === 'daily' ? base : scaled(base, have, span.days);
+        const target = own ? targetOf(span.month, c.level, key, span.days, c.targets) : fitted;
         const done = doneOf(key, c.progress);
         // The share from the exact amount (pages, sections), not the rounded juz or khatm.
         const exact = key === 'quran' ? rawOf(key, c.progress) / JUZ : key === 'cevsen' ? rawOf(key, c.progress) / SECTIONS : done;
         // A daily dhikr is for every day of one's month; its "target" is the number to say.
         const goal = ITEMS[key].mode === 'daily' ? have : target;
         return {
-            def: ITEMS[key], target, base: base === WHOLE ? span.days : base, changed: typeof c.targets[key] === 'number' && c.targets[key] !== (base === WHOLE ? span.days : base),
+            def: ITEMS[key], target, base: fitted, changed: own && c.targets[key] !== fitted,
             done, pct: goal > 0 ? Math.min(100, (exact / goal) * 100) : 100, today: day > 0 && doneToday(key, c.progress, day)
         };
     });
@@ -237,7 +240,10 @@ export const normalizeProgress = (raw: unknown): Progress => {
     const from = typeof o.from === 'number' && Number.isInteger(o.from) && o.from > 1 && o.from <= 30 ? o.from : undefined;
     const h = (o.hand && typeof o.hand === 'object' ? o.hand : null) as { day?: unknown; n?: unknown } | null;
     const hand = h && typeof h.day === 'number' && Number.isInteger(h.day) && h.day >= 1 && h.day <= 30 ? { day: h.day, n: nums(h.n) } : undefined;
-    return { ...(from ? { from } : {}), d: days(o.d), n: nums(o.n), auto: { d: days(auto.d), n: nums(auto.n) }, ...(full.length ? { full } : {}), ...(hand ? { hand } : {}) };
+    // Until December 2026 the Jawshan written by hand was in khatms (1, 2…); it is in sections now.
+    const n = nums(o.n);
+    if (o.u !== 2 && !hand && n.cevsen && n.cevsen < 10) n.cevsen *= SECTIONS;
+    return { u: 2, ...(from ? { from } : {}), d: days(o.d), n, auto: { d: days(auto.d), n: nums(auto.n) }, ...(full.length ? { full } : {}), ...(hand ? { hand } : {}) };
 };
 export const normalizeTargets = (raw: unknown): Partial<Record<ItemKey, number>> => {
     const out: Partial<Record<ItemKey, number>> = {};
@@ -262,7 +268,7 @@ export const mergeProgress = (a: Progress, b: Progress): Progress => {
     const ha = a.hand, hb = b.hand;
     const hand = !ha ? hb : !hb ? ha : ha.day !== hb.day ? (ha.day > hb.day ? ha : hb)
         : { day: ha.day, n: Object.fromEntries([...new Set([...Object.keys(ha.n), ...Object.keys(hb.n)])].map(k => [k, Math.max(ha.n[k as ItemKey] ?? 0, hb.n[k as ItemKey] ?? 0)])) as Partial<Record<ItemKey, number>> };
-    return { ...(from ? { from } : {}), d, n, auto: a.auto ?? b.auto, ...(full.length ? { full } : {}), ...(hand ? { hand } : {}) };
+    return { u: 2, ...(from ? { from } : {}), d, n, auto: a.auto ?? b.auto, ...(full.length ? { full } : {}), ...(hand ? { hand } : {}) };
 };
 
 /** Mark (or unmark) a day of the month as done in full. */
@@ -363,7 +369,9 @@ export const todayPlan = (c: Pick<Challenge, 'level' | 'targets' | 'progress'>, 
         const goal = key === 'quran' ? l.target * JUZ : key === 'cevsen' ? l.target * SECTIONS : l.target;
         const doneNow = rawOf(key, c.progress);
         const rest = goal - (doneNow - got);
-        if (rest <= 0) continue;
+        // The month's goal was reached before today: nothing is asked, but what
+        // is done today still shows (and can be written, more is always more).
+        if (rest <= 0) { if (got > 0) out.push({ key, kind, need: got, got, done: true, must: false }); continue; }
         // Behind near the end, the rest spread over the last days becomes a
         // number no one can read in a day: a day asks at most three days' share.
         const even = Math.ceil(goal / have);

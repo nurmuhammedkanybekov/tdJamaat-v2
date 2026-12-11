@@ -13,7 +13,7 @@ import { Medallion } from './Ornament';
 import { HornBand } from './motion';
 import { dateLocale, t } from '../i18n';
 import type { Challenge, ItemKey, Level, Line, MonthSpan } from '../utils/challenges';
-import { fromOf, fullStreak, ITEMS, LEVELS, LEVEL_NAME, MONTH_NAME, PLANS, WHOLE, addAmount, currentChallenge, linesOf, markable, monthSpan, overall, ownDays, paceOf, parseMonthKey, resultOf, scaled, setTotal, toggleDay } from '../utils/challenges';
+import { fromOf, fullStreak, handOn, setHand, ITEMS, LEVELS, LEVEL_NAME, MONTH_NAME, PLANS, WHOLE, addAmount, currentChallenge, linesOf, markable, monthSpan, overall, ownDays, paceOf, parseMonthKey, resultOf, scaled, setTotal, toggleDay } from '../utils/challenges';
 import { ChallengesMissing, LevelLocked, PERSONAL, adjustChallenge, leaveChallenge, fetchChallenges, fetchMyChallenge, fetchMyChallenges, localChallenge, saveChallenge } from '../services/challengeService';
 import { AppContext } from '../app/context';
 import { dayKey } from '../utils/zikr';
@@ -334,7 +334,11 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     const tap = (l: Line, dir = 1) => {
         if (!live) return;
         if (l.def.mode === 'day' || l.def.mode === 'daily') save({ ...c, progress: toggleDay(c.progress, l.def.key, cur.day) });
-        else save({ ...c, progress: addAmount(c.progress, l.def.key, dir * l.def.step) });
+        else {
+            // Added today: part of today's own amount (My Day shows it); taken back past today's, from the month's total.
+            const k = l.def.key, mine = (handOn(c.progress, cur.day)[k] ?? 0) + dir * l.def.step;
+            save({ ...c, progress: mine >= 0 ? setHand(c.progress, cur.day, k, mine) : addAmount(c.progress, k, dir * l.def.step) });
+        }
     };
     return (
         <section className="mc2" aria-label={t('Ай чакырыгы')}>

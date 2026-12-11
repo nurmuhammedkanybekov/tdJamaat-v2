@@ -70,7 +70,7 @@ describe('month challenges', () => {
         expect(overall(lines)).toBe(Math.round(200 / 11));
     });
     it('cleans what comes from outside', () => {
-        expect(normalizeProgress({ d: { fast: [1, 99, 'x', 2.5, 3], nope: [1] }, n: { risale: -4, quran: 1e9 } })).toEqual({ d: { fast: [1, 3] }, n: { risale: 0, quran: 100000 }, auto: { d: {}, n: {} } });
+        expect(normalizeProgress({ d: { fast: [1, 99, 'x', 2.5, 3], nope: [1] }, n: { risale: -4, quran: 1e9 } })).toEqual({ u: 2, d: { fast: [1, 3] }, n: { risale: 0, quran: 100000 }, auto: { d: {}, n: {} } });
         expect(normalizeTargets({ quran: 2, x: 3, risale: -1, fast: 2.6 })).toEqual({ quran: 2, fast: 3 });
     });
 });
@@ -190,5 +190,24 @@ describe('amounts written by hand today', () => {
         const next = setHand(back, 3, 'risale', 5); // a new day starts from nothing
         expect(rawOf('risale', next)).toBe(25);
         expect(mergeProgress(p, next).hand).toEqual({ day: 3, n: { risale: 5 } });
+    });
+});
+
+describe('beyond the goal', () => {
+    it('a deed whose goal was met before today still shows what is done today', () => {
+        const span = { month: 7 as const, days: 30 };
+        const c = { level: 'bronze' as Level, targets: {}, progress: { n: { risale: 58 } } }; // 50 pages was the goal
+        const none = { said: {}, pages: 0, sections: 0, added: {} };
+        expect(todayPlan(c, span, 10, none).find(s => s.key === 'risale')).toBeUndefined();
+        expect(todayPlan(c, span, 10, { ...none, added: { risale: 8 } }).find(s => s.key === 'risale')).toMatchObject({ done: true, got: 8 });
+    });
+});
+
+describe('the Jawshan unit', () => {
+    it('a khatm written by hand before sections is read as a hundred sections, once', () => {
+        const old = normalizeProgress({ n: { cevsen: 2 } });
+        expect(old.n?.cevsen).toBe(200);
+        expect(normalizeProgress(JSON.parse(JSON.stringify(old))).n?.cevsen).toBe(200);
+        expect(normalizeProgress({ u: 2, n: { cevsen: 7 } }).n?.cevsen).toBe(7);
     });
 });
