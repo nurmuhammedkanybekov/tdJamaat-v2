@@ -359,9 +359,10 @@ export const todayPlan = (c: Pick<Challenge, 'level' | 'targets' | 'progress'>, 
             continue;
         }
         if (l.def.mode === 'daily') {
-            const got = key === 'istighfar' || key === 'salawat' ? Math.min(l.target, k.said[key] ?? 0) : l.today ? l.target : 0;
-            const done = l.today || got >= l.target;
-            out.push({ key, kind: READ_IN_APP[key] ? 'read' : 'mark', need: l.target, got: done ? l.target : got, done, must: true });
+            // What was said, as it was: more than the day's number is more, never cut to it.
+            const said = key === 'istighfar' || key === 'salawat' ? k.said[key] ?? 0 : 0;
+            const done = l.today || said >= l.target;
+            out.push({ key, kind: READ_IN_APP[key] ? 'read' : 'mark', need: l.target, got: Math.max(said, done ? l.target : 0), done, must: true });
             continue;
         }
         // Amounts: in pages for the Qur'an, sections for the Jawshan, the deed's unit otherwise.
@@ -376,7 +377,7 @@ export const todayPlan = (c: Pick<Challenge, 'level' | 'targets' | 'progress'>, 
         // number no one can read in a day: a day asks at most three days' share.
         const even = Math.ceil(goal / have);
         const need = Math.max(1, Math.min(Math.ceil(rest / left), even * 3));
-        out.push({ key, kind, need, got: Math.min(got, need), done: got >= need, must: false });
+        out.push({ key, kind, need, got, done: got >= need, must: false });
     }
     const rank = (s: TodayStep) => (s.done ? 2 : s.must ? 0 : 1);
     return out.sort((a, b) => rank(a) - rank(b));

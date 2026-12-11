@@ -211,3 +211,14 @@ describe('the Jawshan unit', () => {
         expect(normalizeProgress({ u: 2, n: { cevsen: 7 } }).n?.cevsen).toBe(7);
     });
 });
+
+describe('more than planned', () => {
+    it('dhikr said past the day\'s number shows as said, pages past the share as read', () => {
+        const span = { month: 7 as const, days: 30 };
+        const c = { level: 'bronze' as Level, targets: {}, progress: {} };
+        const steps = todayPlan(c, span, 2, { said: { istighfar: 100, salawat: 20 }, pages: 9, sections: 0, added: {} });
+        expect(steps.find(s => s.key === 'istighfar')).toMatchObject({ need: 33, got: 100, done: true });
+        expect(steps.find(s => s.key === 'salawat')).toMatchObject({ need: 33, got: 20, done: false });
+        expect(steps.find(s => s.key === 'quran')).toMatchObject({ got: 9, done: true });
+    });
+});
