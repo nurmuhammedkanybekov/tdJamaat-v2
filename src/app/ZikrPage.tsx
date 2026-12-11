@@ -243,7 +243,10 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
     const rows = planRows(store);
     // The long salawat reads by its short name here; the rest by their reading.
     const name = (id: string) => (id === 'salawat' ? t('Салават') : every.find(z => z.id === id)?.reading ?? id);
+    // `done` counts each zikr up to its own number (extra of one does not fill another);
+    // the figure shown is everything said, more than planned included.
     const total = rows.reduce((n, r) => n + r.target, 0), done = rows.reduce((n, r) => n + Math.min(r.done, r.target), 0);
+    const said = rows.reduce((n, r) => n + r.done, 0);
     const left = rows[0]?.daysLeft ?? 7 - ((new Date().getDay() + 3) % 7);
     const todayLeft = rows.reduce((n, r) => n + r.todayPace, 0);
     const takeJamaat = () => jamaat && update(s => setPlan(setPlan(s, 'salawat', jamaat.salawat), 'istighfar', jamaat.zikr));
@@ -279,7 +282,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Бул аптанын планы')}</div>
                     <h2 className="font-display">{t('Зикир планым')}</h2>
                 </div>
-                {rows.length > 0 && <div className="zp-total"><b className="font-display tabular">{done}</b><small className="tabular">/ {total}</small></div>}
+                {rows.length > 0 && <div className="zp-total"><b className="font-display tabular">{said}</b><small className="tabular">/ {total}</small></div>}
             </header>
 
             {rows.length > 0 && !editing && (<>

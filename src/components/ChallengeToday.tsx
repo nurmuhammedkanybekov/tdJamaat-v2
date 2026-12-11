@@ -160,7 +160,7 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
                             const amt = amount(st);
                             const fill = st.need ? Math.min(100, (st.got / st.need) * 100) : 0;
                             // Done: what was done (more than asked shows as more); not yet: what is left today.
-                            const shown = amt ? (st.done ? todayOf(st.key) : st.need - st.got) : st.need;
+                            const shown = st.done ? (amt ? todayOf(st.key) : st.got) : st.need - st.got;
                             return (
                                 <li key={st.key} data-done={st.done || undefined} data-must={(st.must && !st.done) || undefined} data-open={editing === st.key || undefined}>
                                     <button type="button" onClick={() => act(st)} aria-pressed={amt ? undefined : st.kind !== 'read' ? st.done : undefined} aria-expanded={amt ? editing === st.key : undefined}
