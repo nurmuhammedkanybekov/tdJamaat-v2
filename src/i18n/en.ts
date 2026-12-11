@@ -1804,7 +1804,7 @@ export const EN: Record<string, string> = {
     "Өсүү керек": "Room to grow",
     "Эң көп өскөн": "Rose the most",
     "Мини-картада": "On the mini-card",
-    "{0} күн катары менен": "{0} days in a row",
+    "{0} күн катары менен": "{0|day|days} in a row",
     "ушул апта": "this week",
     "толук күн катары менен": "full days in a row",
     "эң узун катар": "longest run",
