@@ -250,7 +250,12 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     // Choosing after the first day: the goals are for the days left, today included.
     const lateDays = c ? ownDays(c.progress, span.days) : cur.state === 'now' ? span.days - cur.day + 1 : span.days;
     if (!c || picking) {
-        const view = picking ?? c?.level ?? prev?.level ?? 'gold';
+        // Last month's result suggests this month's level: a step up after a full month, a step down after a hard one.
+        const prevPct = prev && prevSpan ? resultOf(prev, prevSpan).pct : null;
+        const suggest: Level | null = prev && prevPct !== null
+            ? (prevPct >= 90 && prev.level !== 'gold' ? LEVELS[LEVELS.indexOf(prev.level) - 1] : prevPct < 50 && prev.level !== 'bronze' ? LEVELS[LEVELS.indexOf(prev.level) + 1] : prev.level)
+            : null;
+        const view = picking ?? c?.level ?? suggest ?? 'gold';
         const order: Level[] = ['silver', 'gold', 'bronze'];
         // Under each level, two of its numbers: the fasts (or the nights) and the Qur'an.
         const summary = (l: Level) => {
@@ -270,7 +275,8 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                             <p className="mc2-when">{dm(span.start)} – {dm(span.end)} · {when}</p>
                             <p className="mc2-lead">{t('Өзүңүзгө ылайыктуусун тандаңыз.')}</p>
                             {!c && lateDays < span.days && <p className="mc2-late">{t('Кеч эмес: максаттар калган {0} күнгө ылайыкталды.', lateDays)}</p>}
-                            {prev && prevSpan && !c && <p className="mc2-prev">{t('Мурунку айда: {0} · {1} · {2}%', MONTH_NAME[prevSpan.month](), LEVEL_NAME[prev.level](), resultOf(prev, prevSpan).pct)}</p>}
+                            {prev && prevSpan && !c && <p className="mc2-prev">{t('Мурунку айда: {0} · {1} · {2}%', MONTH_NAME[prevSpan.month](), LEVEL_NAME[prev.level](), prevPct)}
+                                {suggest && suggest !== prev.level && <><br />{LEVELS.indexOf(suggest) < LEVELS.indexOf(prev.level) ? t('Толук аткардыңыз: {0} деңгээлин сынап көрүңүз.', LEVEL_NAME[suggest]()) : t('Бул айда {0} деңгээли ылайыктуураак болушу мүмкүн.', LEVEL_NAME[suggest]())}</>}</p>}
                         </div>
                         <div className="mc2-pod" role="radiogroup" aria-label={t('Деңгээл')}>
                             {order.map(l => (
