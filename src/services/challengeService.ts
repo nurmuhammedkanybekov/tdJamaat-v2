@@ -153,3 +153,18 @@ export const fetchMyChallenges = async (memberId: string): Promise<Challenge[]> 
     if (error) { if (isMissingSchema(error)) throw new ChallengesMissing(); return []; }
     return ((data ?? []) as Row[]).map(toChallenge);
 };
+
+/** The jamaat together this month: sums only (no names, no order). One request
+ *  per ten minutes at most; nothing when the setup file has not run. */
+export interface Together { people: number; fasts: number; nights: number; tarawih: number; pages: number; sections: number; books: number }
+const TOGETHER = 'tdjamaat-together-v1';
+export const fetchTogether = async (month: string): Promise<Together | null> => {
+    try {
+        const hit = JSON.parse(sessionStorage.getItem(TOGETHER) ?? 'null') as { month: string; at: number; v: Together | null } | null;
+        if (hit && hit.month === month && Date.now() - hit.at < 600000) return hit.v;
+    } catch { /* ask again */ }
+    const { data, error } = await supabase.rpc('month_together', { p_month: month });
+    const v = error ? null : (data as Together | null);
+    try { sessionStorage.setItem(TOGETHER, JSON.stringify({ month, at: Date.now(), v })); } catch { /* not critical */ }
+    return v;
+};

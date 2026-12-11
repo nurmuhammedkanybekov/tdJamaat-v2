@@ -13,7 +13,7 @@ import { Medallion } from './Ornament';
 import { HornBand } from './motion';
 import { dateLocale, t } from '../i18n';
 import type { Challenge, ItemKey, Level, Line, MonthSpan } from '../utils/challenges';
-import { fullStreak, ITEMS, LEVELS, LEVEL_NAME, MONTH_NAME, PLANS, WHOLE, addAmount, currentChallenge, expectedPct, linesOf, markable, monthSpan, overall, parseMonthKey, resultOf, setTotal, toggleDay } from '../utils/challenges';
+import { fromOf, fullStreak, ITEMS, LEVELS, LEVEL_NAME, MONTH_NAME, PLANS, WHOLE, addAmount, currentChallenge, linesOf, markable, monthSpan, overall, ownDays, paceOf, parseMonthKey, resultOf, scaled, setTotal, toggleDay } from '../utils/challenges';
 import { ChallengesMissing, LevelLocked, PERSONAL, adjustChallenge, leaveChallenge, fetchChallenges, fetchMyChallenge, fetchMyChallenges, localChallenge, saveChallenge } from '../services/challengeService';
 import { AppContext } from '../app/context';
 import { dayKey } from '../utils/zikr';
@@ -83,7 +83,7 @@ const DeedDays: React.FC<{ c: Challenge; l: Line; span: MonthSpan; today: number
         <div className="mc2-open">
             <ol className="mc2-days" aria-label={t('Айдын күндөрү')}>
                 {Array.from({ length: span.days }, (_, i) => i + 1).map(d => {
-                    const isAuto = auto.has(d), on = isAuto || mine.has(d), can = markable(d, today) && !isAuto;
+                    const isAuto = auto.has(d), on = isAuto || mine.has(d), can = markable(d, today) && !isAuto && d >= fromOf(c.progress);
                     return (
                         <li key={d}>
                             <button type="button" disabled={!can} aria-pressed={on} data-on={on || undefined} data-auto={isAuto || undefined} data-today={d === today || undefined}
@@ -110,9 +110,9 @@ const DeedTotal: React.FC<{ c: Challenge; l: Line; onSet: (total: number) => voi
             <label className="mc2-total">
                 <span>{t('Жалпы')}</span>
                 <input type="number" inputMode="numeric" min={0} max={100000} value={v} onChange={e => setV(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
-                <span>{pages ? t('бет') : k === 'cevsen' ? t('хатм') : k === 'nafl' ? t('жолу') : t('бет')}</span>
+                <span>{pages ? t('бет') : k === 'cevsen' ? t('бөлүм') : k === 'nafl' ? t('жолу') : t('бет')}</span>
             </label>
-            <p className="mc2-open-note">{pages ? (auto ? t('Куран окугучтан {0} бет кошулду. 20 бет — бир пара.', auto) : t('20 бет — бир пара. Куран окугучта окугандарыңыз кошулат.')) : k === 'cevsen' ? (auto ? t('Зикир бетинен {0} хатм кошулду.', auto) : t('Зикир бетинде окуган бөлүмдөрүңүз кошулат.')) : t('Ушул айдагы жалпысын жазыңыз.')}</p>
+            <p className="mc2-open-note">{pages ? (auto ? t('Куран окугучтан {0} бет кошулду. 20 бет — бир пара.', auto) : t('20 бет — бир пара. Куран окугучта окугандарыңыз кошулат.')) : k === 'cevsen' ? (auto ? t('Жевшен окугучтан {0} бөлүм кошулду. 100 бөлүм — бир хатм.', auto) : t('Зикир бетинде окуган бөлүмдөрүңүз кошулат.')) : t('Ушул айдагы жалпысын жазыңыз.')}</p>
         </div>
     );
 };
@@ -212,7 +212,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
         const refresh = () => {
             const daily: Partial<Record<ItemKey, number>> = {};
             for (const l of linesOf(c, span)) if (l.def.mode === 'daily') daily[l.def.key] = l.target;
-            const auto = autoProgress(span, daily);
+            const auto = autoProgress(span, daily, fromOf(c.progress));
             if (!same(auto, c.progress.auto ?? {})) save({ ...c, progress: { ...c.progress, auto } });
         };
         refresh();
@@ -229,7 +229,9 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     const prevSpan = prev ? (() => { const m = parseMonthKey(prev.month); return m ? monthSpan(m.year, m.month, offset) : null; })() : null;
     const canChange = personal || role === 'admin' || role === 'admin2' || cur.state === 'soon';
     const choose = (level: Level) => {
-        const next: Challenge = c ? { ...c, level } : { memberId, month: span.key, level, targets: {}, progress: {}, note: null, chosenAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        // Joined after the first day: the month counts from today, the goals fitted to the days left.
+        const late = cur.state === 'now' && cur.day > 1 ? { from: cur.day } : {};
+        const next: Challenge = c ? { ...c, level } : { memberId, month: span.key, level, targets: {}, progress: late, note: null, chosenAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
         setPicking(null);
         save(next);
     };
@@ -245,6 +247,8 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
         : t('{0}-күн · {1} күн калды', cur.day, cur.daysLeft);
 
     /* ── choosing: the three levels on the stage, as the week's top three ── */
+    // Choosing after the first day: the goals are for the days left, today included.
+    const lateDays = c ? ownDays(c.progress, span.days) : cur.state === 'now' ? span.days - cur.day + 1 : span.days;
     if (!c || picking) {
         const view = picking ?? c?.level ?? prev?.level ?? 'gold';
         const order: Level[] = ['silver', 'gold', 'bronze'];
@@ -265,6 +269,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                             <h2 className="font-display stage-title mt-2">{MONTH_NAME[span.month]()}</h2>
                             <p className="mc2-when">{dm(span.start)} – {dm(span.end)} · {when}</p>
                             <p className="mc2-lead">{t('Өзүңүзгө ылайыктуусун тандаңыз.')}</p>
+                            {!c && lateDays < span.days && <p className="mc2-late">{t('Кеч эмес: максаттар калган {0} күнгө ылайыкталды.', lateDays)}</p>}
                             {prev && prevSpan && !c && <p className="mc2-prev">{t('Мурунку айда: {0} · {1} · {2}%', MONTH_NAME[prevSpan.month](), LEVEL_NAME[prev.level](), resultOf(prev, prevSpan).pct)}</p>}
                         </div>
                         <div className="mc2-pod" role="radiogroup" aria-label={t('Деңгээл')}>
@@ -293,7 +298,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                                     <ol>
                                         {rows.map(([key, ...vals]) => {
                                             const raw = vals[LEVELS.indexOf(view)] as number;
-                                            const n = raw === WHOLE ? span.days : raw;
+                                            const n = raw === WHOLE ? lateDays : ITEMS[key].mode === 'daily' ? raw : scaled(raw, lateDays, span.days);
                                             return (
                                                 <li key={key}>
                                                     <span className="mc2-lv-fig"><span key={view} className="mc2-lv-n font-display tabular" style={{ color: METAL[view] }}>{n}</span><small>{raw === WHOLE ? `${unitWord(key, n)} · ${t('бүт ай')}` : unitWord(key, n)}</small></span>
@@ -321,8 +326,8 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     const live = cur.state === 'now';
     const lines = linesOf(c, span, live ? cur.day : 0);
     const total = overall(lines);
-    const should = live ? expectedPct(cur.day, span.days) : 0;
-    const sinceYesterday = live ? expectedPct(cur.day - 1, span.days) : 0;
+    const should = live ? paceOf(c.progress, cur.day, span.days) : 0;
+    const sinceYesterday = live ? paceOf(c.progress, cur.day - 1, span.days) : 0;
     const full = lines.filter(l => l.pct >= 100).length;
     const todayDone = lines.filter(l => l.today).length;
     const todayAll = lines.filter(l => l.def.mode === 'day' || l.def.mode === 'daily').length;
@@ -341,7 +346,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                     </span>
                     <div className="eyebrow mt-1" style={{ color: 'var(--gold)' }}>{t('Ай чакырыгы')}</div>
                     <h2 className="font-display text-[2.3rem] sm:text-[2.7rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{MONTH_NAME[span.month]()}</h2>
-                    <div className="eyebrow mt-1">{LEVEL_NAME[c.level]()} · {dm(span.start)} – {dm(span.end)}</div>
+                    <div className="eyebrow mt-1">{LEVEL_NAME[c.level]()} · {fromOf(c.progress) > 1 ? t('{0}-күндөн тартып', fromOf(c.progress)) : `${dm(span.start)} – ${dm(span.end)}`}</div>
                     <p className="text-[0.85rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{when}{canChange
                         ? <> · <button type="button" className="mc2-change" onClick={() => setPicking(c.level)}>{t('деңгээлди алмаштыруу')}</button>
                             {/* Until the month begins one may also step out of it altogether. */}
@@ -383,10 +388,10 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                             {rows.map(l => {
                                 const k = l.def.key;
                                 const dayish = l.def.mode === 'day' || l.def.mode === 'daily';
-                                const goal = l.def.mode === 'daily' ? span.days : l.target;
+                                const goal = l.def.mode === 'daily' ? ownDays(c.progress, span.days) : l.target;
                                 const met = l.pct >= 100;
                                 const autoToday = live && !!l.def.auto && dayish && (c.progress.auto?.d?.[k] ?? []).includes(cur.day);
-                                const done = k === 'quran' ? l.done.toFixed(1).replace(/\.0$/, '') : l.done;
+                                const done = k === 'quran' || k === 'cevsen' ? l.done.toFixed(1).replace(/\.0$/, '') : l.done;
                                 return (
                                     <li key={k} className={met ? 'is-met' : ''}>
                                         <div className="flex items-baseline gap-2 min-w-0">
@@ -460,10 +465,11 @@ export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string 
         return { p, c, lines, pct: c ? overall(lines) : -1 };
     }).sort((a, b) => b.pct - a.pct || a.p.name.localeCompare(b.p.name));
     const chosen = rows.filter(r => r.c).length;
-    const should = day ? expectedPct(day, span.days) : 0;
+    const should = day ? paceOf(undefined, day, span.days) : 0;
     const counted = rows.filter(r => r.c);
     const avg = counted.length ? Math.round(counted.reduce((s2, r) => s2 + r.pct, 0) / counted.length) : 0;
-    const behind = day ? counted.filter(r => r.pct < should).length : 0;
+    // Behind by each one's own month (a late start has its own pace).
+    const behind = day ? counted.filter(r => r.pct < paceOf(r.c!.progress, day, span.days)).length : 0;
     return (
         <section className="mcd" data-bare={bare || undefined}>
             {!bare && <div className="mcd-h">
@@ -484,8 +490,8 @@ export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string 
                             {c ? <LevelMark level={c.level} size={11} /> : <i className="lvl-mark is-none" aria-hidden="true" style={{ width: 11, height: 11 }} />}
                             <span className="mcd-name">{p.name}{c && day > 0 && quietDays(c.updatedAt) >= 2 ? <small className="mcd-quiet">{t('{0} күн мурун', quietDays(c.updatedAt))}</small> : c && day > 0 && fullStreak(c.progress, day) > 1 ? <small className="mcd-quiet is-streak">{t('Катары менен {0} толук күн', fullStreak(c.progress, day))}</small> : null}</span>
                             {c ? <>
-                                <span className="mcd-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} />{day > 0 && <u style={{ left: `${should}%` }} />}</span>
-                                <b className="tabular" data-behind={(day > 0 && pct < should) || undefined}>{pct}%</b>
+                                <span className="mcd-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} />{day > 0 && <u style={{ left: `${paceOf(c.progress, day, span.days)}%` }} />}</span>
+                                <b className="tabular" data-behind={(day > 0 && pct < paceOf(c.progress, day, span.days)) || undefined}>{pct}%</b>
                             </> : <em>{t('тандай элек')}</em>}
                         </button>
                         {open === p.id && c && <DeskPerson c={c} span={span} lines={lines} canAct={canAct} isSelf={!!selfId && selfId === p.id} onSaved={reload} />}
@@ -533,7 +539,7 @@ const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAc
                             <input type="number" inputMode="numeric" min={0} max={10000} value={vals[l.def.key] ?? ''} aria-label={l.def.name()}
                                 onChange={e => setVals(v => ({ ...v, [l.def.key]: Math.max(0, Math.round(Number(e.target.value) || 0)) }))} />
                         ) : (
-                            <b className="tabular">{l.def.key === 'quran' ? l.done.toFixed(1).replace(/\.0$/, '') : l.done}<small> / {l.def.mode === 'daily' ? span.days : l.target}</small></b>
+                            <b className="tabular">{l.def.key === 'quran' || l.def.key === 'cevsen' ? l.done.toFixed(1).replace(/\.0$/, '') : l.done}<small> / {l.def.mode === 'daily' ? ownDays(c.progress, span.days) : l.target}</small></b>
                         )}
                     </li>
                 ))}

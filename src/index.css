@@ -6018,3 +6018,36 @@ button.th-line { padding: .25rem .2rem; }
     .app-deskbar button { padding-top: 0 !important; padding-bottom: 0 !important; }
     .quran-modebar { top: 3.15rem !important; }
 }
+
+/* ── Month challenge on My Day: an amount written as it was (2026-12) ── */
+.mct-dot { display: grid; place-items: center; color: var(--page-plane); }
+.mct-ok { align-self: center; color: var(--gold); flex-shrink: 0; }
+li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
+.mct-grid li[data-open] .mct-line { background: var(--gold); }
+.mct-amt { margin-top: 1.2rem; padding: 1rem 0 .2rem; border-top: 1px solid var(--gold-dim); animation: pop-in .25s ease both; }
+.mct-amt-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.mct-amt-k { flex: 1 1 100%; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.mct-amt-step { display: inline-flex; align-items: center; gap: .4rem; }
+.mct-amt-step button { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--text-secondary); transition: border-color .15s, color .15s; }
+.mct-amt-step button:disabled { opacity: .35; }
+@media (hover: hover) { .mct-amt-step button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); } }
+.mct-amt-step input { width: 4.6rem; padding: .1rem 0; border: 0; border-bottom: 1px solid var(--gold); background: transparent; text-align: center; font-size: 2rem; line-height: 1.1; color: var(--text-primary); -moz-appearance: textfield; appearance: textfield; }
+.mct-amt-step input::-webkit-outer-spin-button, .mct-amt-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.mct-amt-step input:focus { outline: none; border-bottom-width: 2px; }
+.mct-amt-u { font-size: .9rem; font-style: italic; color: var(--text-muted); }
+.mct-amt-foot { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.1rem; margin-top: .9rem; font-size: .84rem; color: var(--text-muted); }
+.mct-amt-share { color: var(--gold); border-bottom: 1px solid var(--gold-dim); padding-bottom: 1px; }
+.mct-amt-go { display: inline-flex; align-items: center; gap: .15rem; color: var(--text-secondary); }
+.mct-amt-done { margin-left: auto; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); padding: .4rem 0; }
+.mc2-late { margin-top: .5rem; font-size: .88rem; font-style: italic; color: var(--gold); }
+
+/* The jamaat together: sums, quiet, under one's own month */
+.tog { margin-top: 2.2rem; padding-top: 1.1rem; border-top: 1px solid var(--gold-dim); }
+.tog-k { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.tog-k .eyebrow { color: var(--gold); }
+.tog-k small { font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.tog-figs { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem .9rem; }
+.tog-figs li { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.tog-figs b { font-weight: 400; font-size: 1.7rem; line-height: 1; color: var(--text-primary); }
+.tog-figs span { font-size: .82rem; color: var(--text-muted); }
+.mct-path li[data-before] { opacity: .25; }

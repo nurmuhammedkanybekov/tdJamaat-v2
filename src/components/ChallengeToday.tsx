@@ -9,10 +9,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useToday } from '../hooks/useNow';
 import { t } from '../i18n';
 import type { Challenge, ItemKey, TodayStep } from '../utils/challenges';
-import { ITEMS, MONTH_NAME, addAmount, currentChallenge, expectedPct, fullStreak, linesOf, overall, setFullDay, toggleDay, todayPlan } from '../utils/challenges';
+import { ITEMS, MONTH_NAME, currentChallenge, handOn, setHand, fromOf, fullStreak, linesOf, overall, paceOf, setFullDay, toggleDay, todayPlan } from '../utils/challenges';
 import { toggleNight } from '../utils/tahajjud';
 import { useTahajjud } from '../app/tahajjudStore';
-import { Flame } from 'lucide-react';
+import { Check, ChevronRight, Flame, Minus, Plus } from 'lucide-react';
 import { ChallengesMissing, fetchMyChallenge, localChallenge, saveChallenge } from '../services/challengeService';
 import { autoProgress } from '../app/challengeAuto';
 import { loadCalendar } from '../app/fasting';
@@ -21,17 +21,6 @@ import { dayKey, loadZikr } from '../utils/zikr';
 import { cevsenOf, readToday } from '../utils/cevsen';
 import { go } from '../app/route';
 import { ChallengeLink, LevelMark } from './MonthChallenge';
-
-/* What was added by hand today (pages of a book, prayers): kept on this phone
-   for the day only, so a share added is shown as done until midnight. */
-const ADDED = 'tdjamaat-mc-today-v1';
-type Added = { k: string; month: string; n: Partial<Record<ItemKey, number>> };
-const readAdded = (month: string, k: string): Partial<Record<ItemKey, number>> => {
-    try { const a = JSON.parse(localStorage.getItem(ADDED) ?? 'null') as Added | null; return a && a.k === k && a.month === month ? a.n : {}; } catch { return {}; }
-};
-const writeAdded = (month: string, k: string, n: Partial<Record<ItemKey, number>>) => {
-    try { localStorage.setItem(ADDED, JSON.stringify({ k, month, n })); } catch { /* the step shows again tomorrow anyway */ }
-};
 
 const METAL_OF: Record<string, string> = { gold: 'var(--metal-gold)', silver: 'var(--metal-silver)', bronze: 'var(--metal-bronze)' };
 
@@ -75,7 +64,7 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
         const refresh = () => {
             const daily: Partial<Record<ItemKey, number>> = {};
             for (const l of linesOf(c, span)) if (l.def.mode === 'daily') daily[l.def.key] = l.target;
-            const auto = autoProgress(span, daily);
+            const auto = autoProgress(span, daily, fromOf(c.progress));
             if (JSON.stringify(auto) !== JSON.stringify(c.progress.auto ?? {})) save({ ...c, progress: { ...c.progress, auto } });
             setTick(x => x + 1);
         };
@@ -91,13 +80,17 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     void tick;
     const zikr = loadZikr();
     const said = zikr.days[k] ?? {};
-    const added = span ? readAdded(span.key, k) : {};
+    const added = c ? handOn(c.progress, day) : {};
+    // Read in the app today; what was written by hand comes on top (a paper mushaf, a printed Jawshan).
+    const inApp: Partial<Record<ItemKey, number>> = { quran: (loadPractice().pages[k] ?? []).length, cevsen: readToday(cevsenOf(zikr), now) };
+    const todayOf = (key: ItemKey) => (inApp[key] ?? 0) + (added[key] ?? 0);
     const steps = live && span && c ? todayPlan(c, span, day, {
         said: { istighfar: said.istighfar ?? 0, salawat: said.salawat ?? 0 },
-        pages: (loadPractice().pages[k] ?? []).length,
-        sections: readToday(cevsenOf(zikr), now),
+        pages: todayOf('quran'),
+        sections: todayOf('cevsen'),
         added
     }) : [];
+    const [editing, setEditing] = useState<ItemKey | null>(null);
     const done = steps.filter(s => s.done).length;
     const allDone = steps.length > 0 && done === steps.length;
     // A day whose milestone is done in full is kept (the streak, the path, the captain's view).
@@ -114,25 +107,30 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     if (cur.state !== 'now' || !c) return <ChallengeLink memberId={memberId} onOpen={open} />;
 
     const lines = linesOf(c, span, day);
-    const pct = overall(lines), should = expectedPct(day, span.days);
+    const pct = overall(lines), should = paceOf(c.progress, day, span.days);
+    const from = fromOf(c.progress);
     const streak = fullStreak(c.progress, day);
     const fullSet = new Set(c.progress.full ?? []);
 
+    // Today's amount as the person writes it: never below what the app itself counted today.
+    const setToday = (key: ItemKey, total: number) => {
+        const next = setHand(c.progress, day, key, total - (inApp[key] ?? 0));
+        if (next !== c.progress) save({ ...c, progress: next });
+    };
+    const amount = (s: TodayStep) => ITEMS[s.key].mode === 'amount' || ITEMS[s.key].mode === 'count';
     const act = (s: TodayStep) => {
+        // An amount opens its line: today's number, as much as was done.
+        if (amount(s)) { setEditing(e => (e === s.key ? null : s.key)); return; }
         if (s.kind === 'read') { const to = PLACE[s.key]; if (to) go(to); return; }
         // Tahajjud: the one night log (the night before today's Fajr), read back by the app's own count.
         if (s.key === 'tahajjud') { const eve = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1); toggleTahajjud(x => toggleNight(x, dayKey(eve))); return; }
-        if (s.kind === 'mark') { save({ ...c, progress: toggleDay(c.progress, s.key, day) }); return; }
-        // add: today's share at once (a second tap takes it back)
-        const by = s.done ? -(added[s.key] ?? 0) : s.need - s.got;
-        if (!by) return;
-        const next = { ...added, [s.key]: Math.max(0, (added[s.key] ?? 0) + by) };
-        writeAdded(span.key, k, next);
-        save({ ...c, progress: addAmount(c.progress, s.key, by) });
+        save({ ...c, progress: toggleDay(c.progress, s.key, day) });
     };
 
-    // Units, small and in words only where a number needs one.
-    const unit = (st: TodayStep) => st.key === 'quran' || st.key === 'risale' || st.key === 'pirlanta' ? t('бет') : st.key === 'cevsen' ? t('бөлүм') : st.key === 'nafl' ? t('жолу') : '';
+    // Units, small and in words only where a number needs one (in the number's own plural).
+    const unitN = (key: ItemKey, n: number) => (key === 'quran' || key === 'risale' || key === 'pirlanta' ? t('{0} бет', n) : key === 'cevsen' ? t('{0} бөлүм', n) : key === 'nafl' ? t('{0} жолу', n) : '');
+    const unit = (key: ItemKey, n: number) => unitN(key, n).replace(/^\d+\s*/, '');
+    const opened = editing ? steps.find(st => st.key === editing) ?? null : null;
     return (
         <section className="mct" data-level={c.level} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
             <button type="button" className="mct-head" onClick={open} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
@@ -150,7 +148,7 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
             {/* The month as a path: a full day gold, today a ring, a day gone faint, the days to come a dot. */}
             <ol className="mct-path" aria-label={t('{0} толук күн', fullSet.size)}>
                 {Array.from({ length: span.days }, (_, i) => i + 1).map(d => (
-                    <li key={d} data-full={fullSet.has(d) || undefined} data-today={d === day || undefined} data-past={(d < day && !fullSet.has(d)) || undefined} title={t('{0}-күн', d)} />
+                    <li key={d} data-full={fullSet.has(d) || undefined} data-today={d === day || undefined} data-past={(d < day && d >= from && !fullSet.has(d)) || undefined} data-before={d < from || undefined} title={t('{0}-күн', d)} />
                 ))}
             </ol>
             {steps.length === 0
@@ -159,15 +157,22 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
                     <ol className="mct-grid">
                         {steps.map(st => {
                             const mark = ITEMS[st.key].mode === 'day';
+                            const amt = amount(st);
                             const fill = st.need ? Math.min(100, (st.got / st.need) * 100) : 0;
+                            // Done: what was done (more than asked shows as more); not yet: what is left today.
+                            const shown = amt ? (st.done ? todayOf(st.key) : st.need - st.got) : st.need;
                             return (
-                                <li key={st.key} data-done={st.done || undefined} data-must={(st.must && !st.done) || undefined}>
-                                    <button type="button" onClick={() => act(st)} aria-pressed={st.kind !== 'read' ? st.done : undefined}
-                                        aria-label={`${ITEMS[st.key].name()}: ${mark ? (st.done ? t('бүгүн белгиленди') : t('белгилөө')) : `${st.got} / ${st.need} ${unit(st)}`}`}>
+                                <li key={st.key} data-done={st.done || undefined} data-must={(st.must && !st.done) || undefined} data-open={editing === st.key || undefined}>
+                                    <button type="button" onClick={() => act(st)} aria-pressed={amt ? undefined : st.kind !== 'read' ? st.done : undefined} aria-expanded={amt ? editing === st.key : undefined}
+                                        aria-label={`${ITEMS[st.key].name()}: ${mark ? (st.done ? t('бүгүн белгиленди') : t('белгилөө')) : amt ? `${todayOf(st.key)} / ${unitN(st.key, st.need)}` : `${st.got} / ${st.need}`}`}>
                                         <span className="mct-fig">
                                             {mark
-                                                ? <i className="mct-dot" aria-hidden="true" />
-                                                : <><span className="mct-n font-display tabular" style={{ color: METAL_OF[c.level] }}>{st.done ? st.need : st.need - st.got}</span>{unit(st) && <small>{unit(st)}</small>}</>}
+                                                ? <i className="mct-dot" aria-hidden="true">{st.done && <Check className="w-3 h-3" strokeWidth={3} />}</i>
+                                                : <>
+                                                    {st.done && <Check className="mct-ok w-3.5 h-3.5" strokeWidth={2.4} aria-hidden="true" />}
+                                                    <span className="mct-n font-display tabular" style={{ color: METAL_OF[c.level] }}>{shown}</span>
+                                                    {unit(st.key, shown) && <small>{unit(st.key, shown)}</small>}
+                                                </>}
                                         </span>
                                         <span className="mct-line" aria-hidden="true"><i style={{ width: `${mark ? (st.done ? 100 : 0) : fill}%` }} /></span>
                                         <b>{ITEMS[st.key].name()}</b>
@@ -177,7 +182,43 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
                         })}
                     </ol>
                 )}
+            {opened && <TodayAmount key={opened.key} item={opened.key} total={todayOf(opened.key)} inApp={inApp[opened.key] ?? 0} need={opened.need} unit={n => unit(opened.key, n)}
+                onSet={n => setToday(opened.key, n)} onClose={() => setEditing(null)} />}
+            {from > 1 && <p className="mct-note">{t('{0}-күндөн тартып: максаттар калган күндөргө ылайыкталды.', from)}</p>}
             {c.note && <p className="mct-note">«{c.note}»</p>}
         </section>
+    );
+};
+
+/** One amount for today, written as it was: the steppers move by a few, the
+ *  field takes any number; what the app counted itself (pages read in the
+ *  reader, sections in the Jawshan) is the least it can be. */
+const STEP: Partial<Record<ItemKey, number>> = { quran: 1, cevsen: 1, nafl: 1, risale: 5, pirlanta: 5 };
+const TodayAmount: React.FC<{ item: ItemKey; total: number; inApp: number; need: number; unit: (n: number) => string; onSet: (n: number) => void; onClose: () => void }> = ({ item, total, inApp, need, unit, onSet, onClose }) => {
+    const [v, setV] = useState(String(total));
+    useEffect(() => { setV(String(total)); }, [total]);
+    const step = STEP[item] ?? 1;
+    const set = (n: number) => { const x = Math.max(inApp, Math.min(100000, Math.round(n))); setV(String(x)); onSet(x); };
+    const commit = () => { const n = Number(v); if (Number.isFinite(n)) set(n); else setV(String(total)); };
+    const reader = PLACE[item];
+    return (
+        <div className="mct-amt" role="group" aria-label={ITEMS[item].name()}>
+            <div className="mct-amt-row">
+                <span className="mct-amt-k">{ITEMS[item].name()} · {t('бүгүн')}</span>
+                <span className="mct-amt-step">
+                    <button type="button" onClick={() => set(total - step)} disabled={total <= inApp} aria-label={t('Азайтуу')}><Minus className="w-4 h-4" /></button>
+                    <input type="number" inputMode="numeric" min={inApp} max={100000} value={v} onChange={e => setV(e.target.value)} onBlur={commit}
+                        onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} className="font-display tabular" aria-label={t('Бүгүн канча')} />
+                    <button type="button" onClick={() => set(total + step)} aria-label={t('Көбөйтүү')}><Plus className="w-4 h-4" /></button>
+                </span>
+                <span className="mct-amt-u">{unit(Number(v) || 0)}</span>
+            </div>
+            <div className="mct-amt-foot">
+                {total < need && <button type="button" className="mct-amt-share" onClick={() => set(need)}>{t('Бүгүнкү үлүш: {0}', need)}</button>}
+                {inApp > 0 && <span>{t('Колдонмодо: {0}', inApp)}</span>}
+                {reader && <a href={reader} className="mct-amt-go">{t('Окуу')}<ChevronRight className="w-3.5 h-3.5" /></a>}
+                <button type="button" className="mct-amt-done" onClick={onClose}>{t('Даяр')}</button>
+            </div>
+        </div>
     );
 };

@@ -12,6 +12,7 @@ import { cevsenOf, setPlan } from '../utils/cevsen';
 import { dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import { BookOpen, Check, ChevronRight, Flame, MoonStar, Shield } from 'lucide-react';
 import { MonthChallenge } from '../components/MonthChallenge';
+import { Together } from '../components/Together';
 import { CHALLENGE_EVENT, PERSONAL, localChallenge } from '../services/challengeService';
 import { useMyMemberId } from './myPerson';
 import { MONTH_NAME, currentChallenge, linesOf, overall } from '../utils/challenges';
@@ -208,6 +209,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
                         {month && cur.state === 'now' && !full
                             ? <><ChallengeToday memberId={who} /><button type="button" className="chl-more" onClick={() => setFull(true)}>{t('Толук план')}<ChevronRight className="w-3.5 h-3.5" /></button></>
                             : <MonthChallenge memberId={who} />}
+                        {cur.state === 'now' && <Together month={cur.span.key} />}
                     </Part>
                 )}
 
