@@ -2595,4 +2595,6 @@ export const EN: Record<string, string> = {
     "түн тахажжуд": "nights of tahajjud",
     "таравих": "tarawih",
     "бөлүм Жевшен": "Jawshan sections",
+    "Толук аткардыңыз: {0} деңгээлин сынап көрүңүз.": "You did it in full: try {0} this month.",
+    "Бул айда {0} деңгээли ылайыктуураак болушу мүмкүн.": "{0} may suit you better this month.",
 };

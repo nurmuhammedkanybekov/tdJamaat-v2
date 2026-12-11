@@ -75,3 +75,13 @@ describe('mergePrefs', () => {
         expect(m.steps.later).toEqual(['zikr']);
     });
 });
+
+describe('the month challenge between devices', () => {
+    it('a day taken back on the newer device stays taken back', async () => {
+        const { mergeZikr } = await import('./cloudMerge');
+        const older = { months: { '1448-07': { level: 'gold', updatedAt: '2026-12-11T08:00:00Z', progress: { d: { qaza: [1, 2] } } } } };
+        const newer = { months: { '1448-07': { level: 'gold', updatedAt: '2026-12-11T09:00:00Z', progress: { d: { qaza: [1] } } } } };
+        const m = (mergeZikr as (a: unknown, b: unknown) => { months: Record<string, { progress: { d: Record<string, number[]> } }> })(older, newer);
+        expect(m.months['1448-07'].progress.d.qaza).toEqual([1]);
+    });
+});

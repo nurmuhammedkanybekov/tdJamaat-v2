@@ -10,7 +10,7 @@ export const CLOUD_KEYS: CloudKey[] = ['zikr', 'practice', 'quran', 'tasbihat', 
 import { mergeCalendarStores } from './calendarStore';
 import { mergeCevsen } from './cevsen';
 import { mergeTahajjud } from './tahajjud';
-import { mergeProgress, normalizeProgress } from './challenges';
+import { normalizeProgress } from './challenges';
 
 /** A personal month challenge on two devices: the later level, every day of either. */
 const mergeMonths = (a: unknown, b: unknown): Record<string, unknown> => {
@@ -20,8 +20,11 @@ const mergeMonths = (a: unknown, b: unknown): Record<string, unknown> => {
     for (const [k, v] of Object.entries(x)) {
         const w = y[k];
         if (!w) { out[k] = v; continue; }
+        // The copy changed last wins whole: a day taken back or a number lowered
+        // stays so (a union would bring them back from the other device). What
+        // the app counts by itself is counted again on each device anyway.
         const newer = String(v.updatedAt ?? '') >= String(w.updatedAt ?? '') ? v : w;
-        out[k] = { ...newer, progress: mergeProgress(normalizeProgress(v.progress), normalizeProgress(w.progress)) };
+        out[k] = { ...newer, progress: normalizeProgress(newer.progress) };
     }
     return out;
 };
