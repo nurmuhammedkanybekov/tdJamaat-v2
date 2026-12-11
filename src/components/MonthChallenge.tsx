@@ -423,7 +423,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                                             {live && !dayish && (
                                                 <span className="mc2-amt">
                                                     <button type="button" onClick={() => tap(l, -1)} aria-label={t('Азайтуу')}>−</button>
-                                                    <button type="button" onClick={() => tap(l, 1)}>+{k === 'quran' ? ` ${t('пара')}` : l.def.step > 1 ? ` ${l.def.step}` : ''}</button>
+                                                    <button type="button" onClick={() => tap(l, 1)}>+{k === 'quran' ? ` ${t('пара')}` : k === 'cevsen' ? ` ${t('{0} бөлүм', l.def.step)}` : l.def.step > 1 ? ` ${t('{0} бет', l.def.step)}` : ''}</button>
                                                 </span>
                                             )}
                                         </div>
