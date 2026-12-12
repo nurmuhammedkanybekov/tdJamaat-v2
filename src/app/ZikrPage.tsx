@@ -22,6 +22,7 @@ import type { CevsenStore } from '../utils/cevsen';
 import { CEVSEN_PARTS, fillShare, setMine, setShareDay, toggleRead, cevsenOf, nextPart, parseCevsenSub, planState, readRange, setPlan as setCevsenPlan, readToday as cevsenToday, toggleCevsen, toggleMark } from '../utils/cevsen';
 import { CevsenHome, CevsenRead } from './CevsenReader';
 import { loadCevsenView } from './cevsenView';
+import { Medallion } from '../components/Ornament';
 
 /** Why it is said — one tap away, so the counting screen stays calm. */
 const Virtue: React.FC<{ zikr: Zikr }> = ({ zikr }) => {
@@ -45,19 +46,33 @@ const TARGETS = [33, 99, 100, 1000, 0];
 const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch { /* no vibration on this device */ } };
 const WEEKDAY = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
-// The ring fills as the count nears the target.
-const Ring: React.FC<{ value: number; target: number; full?: boolean; children: React.ReactNode }> = ({ value, target, full, children }) => {
-    const R = 138, C = 2 * Math.PI * R;
+// The ring as a tasbih: thirty-three beads that light one by one as the count
+// goes round, a gold arc to the target with a bright bead at its tip, a soft
+// ripple at each tap; behind it a warm halo and the slow medallion.
+const BEADS = 33;
+const Ring: React.FC<{ value: number; target: number; full?: boolean; pulse: number; children: React.ReactNode }> = ({ value, target, full, pulse, children }) => {
+    const R = 136, C = 2 * Math.PI * R, BR = R - 15;
     const part = full ? 1 : target > 0 ? (value % target) / target : 0;
+    // Lit beads: the share of the target; with no target, the round of thirty-three.
+    const lit = full ? BEADS : target > 0 ? Math.floor(part * BEADS) : value % BEADS;
+    const tip = part * 2 * Math.PI;
     return (
-        <div className="relative mx-auto" style={{ width: 'min(19rem, 78vw)', aspectRatio: '1' }}>
-            <svg viewBox="0 0 300 300" className="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true">
-                <circle cx="150" cy="150" r={R} fill="none" stroke="var(--border-strong)" strokeWidth="1.5" />
-                {/* 33 fine ticks, like the beads of a tasbih */}
-                <circle cx="150" cy="150" r={R - 9} fill="none" stroke="var(--gold-dim)" strokeWidth="5" strokeDasharray={`1 ${(2 * Math.PI * (R - 9)) / 33 - 1}`} opacity="0.45" />
-                {target > 0 && <circle cx="150" cy="150" r={R} fill="none" stroke="var(--gold)" strokeWidth="4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - part)} style={{ transition: 'stroke-dashoffset 260ms cubic-bezier(0.2, 0.7, 0.2, 1)' }} />}
+        <div className="zr" data-full={full || undefined} style={{ width: 'min(19.5rem, 80vw)' }}>
+            <span className="zr-halo" aria-hidden="true" />
+            <span className="zr-orn" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span>
+            {pulse > 0 && <span key={pulse} className="zr-ripple" aria-hidden="true" />}
+            <svg viewBox="0 0 300 300" className="zr-svg" aria-hidden="true">
+                <circle cx="150" cy="150" r="148" className="zr-hair" />
+                <circle cx="150" cy="150" r={R} className="zr-track" />
+                {target > 0 && <circle cx="150" cy="150" r={R} className="zr-arc" strokeDasharray={C} strokeDashoffset={C * (1 - part)} transform="rotate(-90 150 150)" />}
+                {target > 0 && part > 0 && <circle cx={150 + R * Math.sin(tip)} cy={150 - R * Math.cos(tip)} r="5.5" className="zr-tip" />}
+                {Array.from({ length: BEADS }, (_, i) => {
+                    const a = (i / BEADS) * 2 * Math.PI;
+                    return <circle key={i} cx={150 + BR * Math.sin(a)} cy={150 - BR * Math.cos(a)} r={i === 0 ? 3.2 : 2.3} className="zr-bead" data-on={i < lit || undefined} />;
+                })}
+                <circle cx="150" cy="150" r={R - 30} className="zr-inner" />
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
+            <div className="zr-in">{children}</div>
         </div>
     );
 };
@@ -126,7 +141,7 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
                 {zikr.arabic && <div dir="rtl" lang="ar" className="quran-text text-[2.4rem] sm:text-[2.9rem] leading-[1.8] px-2" style={{ color: 'var(--text-primary)' }}>{zikr.arabic}</div>}
                 <div className={`font-display leading-tight mt-1 px-2 ${zikr.arabic ? 'text-[1.5rem] sm:text-[1.7rem]' : 'text-[2rem] sm:text-[2.4rem]'}`} style={{ color: 'var(--gold)' }}>{zikr.reading}</div>
                 <div className="text-[0.85rem] italic mt-0.5 mb-6 max-w-[26rem]" style={{ color: 'var(--text-muted)' }}>{zikr.meaning}</div>
-                <Ring value={count} target={target} full={done}>
+                <Ring value={count} target={target} full={done} pulse={pulse}>
                     <span key={pulse} className="zikr-number font-display tabular leading-none" style={{ fontSize: 'clamp(4.5rem, 24vw, 7rem)', color: done ? 'var(--gold)' : 'var(--text-primary)' }}>{target > 0 && !done ? inRound : target > 0 ? target : count}</span>
                     <span className="text-[0.9rem] mt-2 tabular" style={{ color: 'var(--text-muted)' }}>
                         {done ? <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--gold)' }}><Check className="w-4 h-4" />{t('Толду')}</span>
