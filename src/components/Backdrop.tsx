@@ -44,6 +44,8 @@ const Lattice: React.FC = () => (
 const MoonSky: React.FC = () => (
     <div className="bd bd-moon" aria-hidden="true">
         <NightSky quiet count={60} glow={false} clear={{ x: 86, y: 30, rx: 14, ry: 8 }} />
+        {/* by day: a pale sky, two thin clouds passing */}
+        <span className="bd-day-sky" /><span className="bd-cloud is-a" /><span className="bd-cloud is-b" />
         <span className="bd-moon-body"><Moon /></span>
     </div>
 );

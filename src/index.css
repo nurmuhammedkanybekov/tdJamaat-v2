@@ -6192,3 +6192,48 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .bd-lattice svg { opacity: .045; -webkit-mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .5)); mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .5)); }
 :root:not(.dark) .bd-lattice svg { opacity: .07; }
 .dark .bd-lattice svg { opacity: .075; }
+
+/* ── The skies by day (2026-12) ── */
+.zsky-day, .bd-day-sky, .bd-cloud, .bd-dawn-sun { display: none; }
+:root:not(.dark) .zsky-day { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.bd .zsky-day { position: absolute !important; }
+/* morning light from the upper corner */
+.zsky-sun { position: absolute; right: -18%; top: -14%; width: 85vmax; height: 85vmax; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 233, 186, .55) 0%, rgba(246, 214, 160, .22) 30%, transparent 62%); }
+/* soft circles of light, drifting very slowly */
+.zsky-day b { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(232, 196, 128, .22), rgba(232, 196, 128, .06) 60%, transparent 72%);
+    animation: zsky-drift var(--d, 34s) ease-in-out var(--delay, 0s) infinite alternate; }
+@keyframes zsky-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(2.5rem, -3rem) scale(1.12); } }
+.zsky-day[data-quiet] b { opacity: .55; }
+.zsky-day[data-quiet] .zsky-sun { opacity: .7; }
+:root:not(.dark) .zsky { opacity: .7; }
+
+/* the calendar by day: a pale sky, two clouds, the day moon */
+:root:not(.dark) .bd-day-sky { display: block; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(178, 202, 222, .30) 0%, rgba(214, 224, 228, .14) 30%, transparent 58%); }
+:root:not(.dark) .bd-cloud { display: block; position: absolute; height: 3.2rem; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0));
+    filter: blur(6px); animation: bd-cloud 90s linear infinite; }
+.bd-cloud.is-a { width: 16rem; top: 13rem; left: -18rem; }
+.bd-cloud.is-b { width: 11rem; top: 22rem; left: -12rem; height: 2.4rem; animation-duration: 130s !important; animation-delay: -60s !important; }
+@keyframes bd-cloud { to { transform: translateX(calc(100vw + 30rem)); } }
+:root:not(.dark) .bd-moon-body { opacity: .9; color: #fbf8f1; }
+:root:not(.dark) .bd-moon-body svg { filter: drop-shadow(0 0 1px rgba(120, 140, 170, .5)) drop-shadow(0 0 12px rgba(255, 255, 255, .9)); }
+:root:not(.dark) .bd-moon .zsky { display: none; }
+
+/* the challenges by day: the sun rising on the horizon */
+:root:not(.dark) .bd-dawn-sun { display: block; position: absolute; left: 50%; top: calc(74vh - 2.8rem); width: 5.6rem; height: 5.6rem; margin-left: -2.8rem; border-radius: 50%;
+    background: radial-gradient(circle, #fff6df 0%, #f6d79a 55%, #eebd73 100%);
+    box-shadow: 0 0 3rem 1.2rem rgba(246, 205, 140, .55), 0 0 9rem 5rem rgba(246, 205, 140, .25);
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 50.5%); mask-image: linear-gradient(to bottom, #000 50%, transparent 50.5%); }
+:root:not(.dark) .bd-dawn-sky { background:
+    linear-gradient(to top, rgba(240, 190, 140, .38) 0%, rgba(240, 170, 150, .16) 24%, rgba(200, 214, 228, .18) 55%, transparent 80%); }
+:root:not(.dark) .bd-dawn-arc { border-top-color: rgba(190, 140, 80, .45); box-shadow: 0 -2.5rem 6rem rgba(246, 205, 140, .35); }
+
+/* the Qur'an and the Jawshan by day: a little warmer */
+:root:not(.dark) .bd-nur-glow { background: radial-gradient(62% 40% at 50% 0%, rgba(246, 214, 160, .45), transparent 72%); }
+:root:not(.dark) .bd-nur-rays { background: repeating-conic-gradient(from 160deg at 50% 0%, rgba(214, 170, 96, .13) 0deg 2.5deg, transparent 2.5deg 9deg); }
+@media (prefers-reduced-motion: reduce) { .zsky-day b, .bd-cloud { animation: none !important; } }
+.bd-moon .zsky-day { display: none !important; }
+:root:not(.dark) .bd-day-sky { display: none; }
+:root:not(.dark) .bd-dawn-sky { background: linear-gradient(to top, rgba(240, 190, 140, .36) 0%, rgba(240, 175, 150, .14) 26%, transparent 55%); }
+.zsky-day b { background: radial-gradient(circle, rgba(232, 196, 128, .15), rgba(232, 196, 128, .04) 60%, transparent 72%); filter: blur(2px); }
