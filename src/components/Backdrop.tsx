@@ -1,0 +1,66 @@
+// Each part of the app under its own sky, in one language (fine light, gold,
+// quiet): the night of remembrance for the dhikr, the light from above for
+// the Qur'an, the woven armour of the Jawshan, the moon the calendar runs on,
+// the dawn of the challenges. Work pages (the house, chats, notes) stay plain.
+import React from 'react';
+import { NightSky } from './NightSky';
+import { Moon } from './motion';
+
+export type Sky = 'night' | 'nur' | 'lattice' | 'moon' | 'dawn' | 'none';
+
+const rnd = (n: number) => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
+
+/** The Qur'an: light falling from above, a few motes rising slowly through it. */
+const Nur: React.FC = () => (
+    <div className="bd bd-nur" aria-hidden="true">
+        <span className="bd-nur-glow" /><span className="bd-nur-rays" />
+        {Array.from({ length: 22 }, (_, i) => (
+            <i key={i} style={{ left: `${(8 + rnd(i) * 84).toFixed(1)}%`, top: `${(25 + rnd(i + 40) * 70).toFixed(1)}%`, ['--d' as string]: `${(14 + rnd(i + 9) * 14).toFixed(1)}s`, ['--delay' as string]: `${(-rnd(i + 3) * 20).toFixed(1)}s`, ['--s' as string]: `${(1.5 + rnd(i + 7) * 2).toFixed(1)}px` }} />
+        ))}
+    </div>
+);
+
+/** The Jawshan ("armour"): eight-pointed stars woven as mail, fading toward the text. */
+const Lattice: React.FC = () => (
+    <div className="bd bd-lattice" aria-hidden="true">
+        <span className="bd-nur-glow" />
+        <svg width="100%" height="100%">
+            <defs>
+                <pattern id="bd-khatam" width="56" height="56" patternUnits="userSpaceOnUse">
+                    <g fill="none" stroke="currentColor" strokeWidth=".7">
+                        <rect x="16" y="16" width="24" height="24" />
+                        <rect x="16" y="16" width="24" height="24" transform="rotate(45 28 28)" />
+                        <circle cx="28" cy="28" r="4" />
+                        <path d="M0 28h11M45 28h11M28 0v11M28 45v11" />
+                    </g>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#bd-khatam)" />
+        </svg>
+    </div>
+);
+
+/** The calendar: tonight's moon (its true phase), a quiet sky around it. */
+const MoonSky: React.FC = () => (
+    <div className="bd bd-moon" aria-hidden="true">
+        <NightSky quiet count={60} glow={false} clear={{ x: 86, y: 30, rx: 14, ry: 8 }} />
+        <span className="bd-moon-body"><Moon /></span>
+    </div>
+);
+
+/** The challenges: a dawn rising from the horizon, the last stars fading above. */
+const Dawn: React.FC = () => (
+    <div className="bd bd-dawn" aria-hidden="true">
+        <span className="bd-dawn-sky" /><span className="bd-dawn-arc" />
+        <div className="bd-dawn-stars"><NightSky quiet count={50} glow={false} /></div>
+    </div>
+);
+
+export const Backdrop: React.FC<{ sky: Sky }> = ({ sky }) => {
+    if (sky === 'none') return null;
+    if (sky === 'night') return <div className="bd" aria-hidden="true"><NightSky quiet count={90} /></div>;
+    if (sky === 'nur') return <Nur />;
+    if (sky === 'lattice') return <Lattice />;
+    if (sky === 'moon') return <MoonSky />;
+    return <Dawn />;
+};
