@@ -6115,3 +6115,21 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 :root:not(.dark) .zsky i.is-spark { display: none; }
 :root:not(.dark) .zsky i { width: 1.3px; height: 1.3px; --o: .45; }
 :root:not(.dark) .zsky i.is-mid { width: 1.8px; height: 1.8px; }
+
+/* The shared sky (NightSky): a page that shows it is its own layer */
+.sky-stage { position: relative; isolation: isolate; }
+.zsky-glow { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(70% 40% at 50% 18%, color-mix(in oklab, var(--gold) 9%, transparent), transparent 72%),
+        radial-gradient(120% 90% at 50% 40%, transparent 55%, color-mix(in oklab, var(--page-plane) 70%, #000) 100%); }
+.dark .zsky-glow { background:
+    radial-gradient(70% 40% at 50% 18%, color-mix(in oklab, var(--gold) 9%, transparent), transparent 72%),
+    radial-gradient(90% 45% at 50% 0%, rgba(40, 52, 92, .32), transparent 75%),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, color-mix(in oklab, var(--page-plane) 70%, #000) 100%); }
+:root:not(.dark) .zsky-glow { background:
+    radial-gradient(70% 40% at 50% 18%, color-mix(in oklab, var(--gold-bright) 14%, transparent), transparent 72%),
+    radial-gradient(120% 90% at 50% 40%, transparent 60%, color-mix(in oklab, var(--gold) 9%, transparent) 100%); }
+/* under text to be read: fewer and dimmer, no breathing stars */
+.zsky[data-quiet] i { --o: .45; }
+.zsky[data-quiet] i.is-mid { --o: .6; }
+.zsky[data-quiet] i.is-spark { opacity: .45; animation-name: zsky-tw; }
+.sky-stage .quran-modebar { background: color-mix(in oklab, var(--page-plane) 74%, transparent); }

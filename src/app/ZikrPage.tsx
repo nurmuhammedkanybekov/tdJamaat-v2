@@ -23,6 +23,9 @@ import { CEVSEN_PARTS, fillShare, setMine, setShareDay, toggleRead, cevsenOf, ne
 import { CevsenHome, CevsenRead } from './CevsenReader';
 import { loadCevsenView } from './cevsenView';
 import { Medallion } from '../components/Ornament';
+import { NightSky } from '../components/NightSky';
+// The counter's ring sits a little below the middle: no stars there.
+const RING_CLEAR = { x: 50, y: 52, rx: 42, ry: 24 };
 
 /** Why it is said — one tap away, so the counting screen stays calm. */
 const Virtue: React.FC<{ zikr: Zikr }> = ({ zikr }) => {
@@ -51,22 +54,6 @@ const WEEKDAY = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'
 // ripple at each tap; behind it a warm halo and the slow medallion.
 // One bead per count for a tasbih-sized target (33, 34…), else a round of 33.
 const beadsFor = (target: number) => (target >= 3 && target <= 40 ? target : 33);
-
-// The sky behind the counter: fine stars over the whole screen, kept clear of
-// the ring, a few four-pointed ones that breathe slowly; by day, gold dust.
-const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-const SKY = Array.from({ length: 200 }, (_, i) => ({ x: rnd(i) * 100, y: rnd(i + 999) * 100, k: rnd(i + 77), d: 3 + rnd(i + 31) * 6, delay: rnd(i + 53) * 8 }))
-    // the ring's own place stays dark (it sits a little below the middle)
-    .filter(st => ((st.x - 50) / 42) ** 2 + ((st.y - 52) / 24) ** 2 > 1)
-    .slice(0, 130);
-const CounterSky: React.FC = () => (
-    <div className="zsky" aria-hidden="true">
-        {SKY.map((st, i) => (
-            <i key={i} className={st.k > 0.93 ? 'is-spark' : st.k > 0.7 ? 'is-mid' : ''}
-                style={{ left: `${st.x.toFixed(2)}%`, top: `${st.y.toFixed(2)}%`, ['--d' as string]: `${st.d.toFixed(2)}s`, ['--delay' as string]: `${st.delay.toFixed(2)}s` }} />
-        ))}
-    </div>
-);
 
 const Ring: React.FC<{ value: number; target: number; full?: boolean; pulse: number; children: React.ReactNode }> = ({ value, target, full, pulse, children }) => {
     const R = 136, C = 2 * Math.PI * R, BR = R - 15, BEADS = beadsFor(target);
@@ -137,7 +124,7 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
 
     return (
         <div className="flex flex-col lg:max-w-[40rem] lg:mx-auto zikr-stage">
-            <CounterSky />
+            <NightSky clear={RING_CLEAR} glow={false} />
             {/* The set's three steps: tap one to go straight to it. */}
             {sequence?.onPick && (
                 <div className="grid grid-cols-3 gap-3 px-4 pt-2 w-full max-w-[26rem] mx-auto" role="tablist" aria-label={t('Намаздан кийинки тасбих')}>
