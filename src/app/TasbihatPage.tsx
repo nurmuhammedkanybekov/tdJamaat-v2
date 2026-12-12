@@ -15,6 +15,7 @@ import { local, toLatin } from './tasbihat/lang';
 import MEANINGS from './tasbihat/meanings.json';
 import { AppFrame, Problem, Section, Waiting } from './AppFrame';
 import { Medallion } from '../components/Ornament';
+import { NightSky } from '../components/NightSky';
 import { go } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Block, Line, Part, Tasbihat, TasbihatId } from './tasbihat';
@@ -99,7 +100,8 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
     const weekCount = Array.from({ length: back + 1 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)).reduce((sum, d) => sum + TASBIHAT_ORDER.filter(id => (practice.tasbihat[dayKey(d)] ?? []).includes(id)).length, 0);
     return (
         <AppFrame page="tasbihat" title={t('Тасбихат')} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[46rem] mx-auto">
+            <div className="max-w-[46rem] mx-auto sky-stage">
+                <NightSky />
                 {/* The prayer whose time it is: the one to open. */}
                 <button onClick={() => go(`#/tasbihat/${current}`)} className="t-now">
                     <span className="eyebrow block" style={{ color: 'var(--gold)' }}>{doneNow ? t('Азыр · окулду') : t('Азыр')}</span>
@@ -375,6 +377,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
         <ScriptCtx.Provider value={script}>
         <AppFrame page="tasbihat" title={title} back="#/tasbihat" theme={theme} onToggleTheme={onToggleTheme} ownBar>
             <div ref={bar} className="tasbihat-progress" aria-hidden="true" />
+            <div className="sky-stage"><NightSky quiet />
             {failed && <Problem onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} />}
             {!data && !failed && <Waiting />}
             {data && (
@@ -462,6 +465,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                 <button onClick={toggleAll} aria-pressed={all} data-on={all || undefined}><BookText className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} /><span>{t('Мааниси')}</span></button>
                 <button onClick={() => setSizing(v => !v)} aria-expanded={sizing} data-on={sizing || undefined}><Type className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.4} /><span>{t('Тамга')}</span></button>
             </nav>
+            </div>
         </AppFrame>
         </ScriptCtx.Provider>
     );
