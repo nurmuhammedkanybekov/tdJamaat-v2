@@ -6083,3 +6083,35 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .zr[data-full] .zr-arc { stroke-width: 4; }
 @media (prefers-reduced-motion: reduce) { .zr-ripple { display: none; } .zr-orn svg { animation: none; } }
 .zr-orn { -webkit-mask-image: radial-gradient(circle, transparent 34%, #000 48%); mask-image: radial-gradient(circle, transparent 34%, #000 48%); }
+
+/* The counter's sky: stars at night, gold dust by day, never over the ring */
+.zsky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.zsky i { position: absolute; width: 1.5px; height: 1.5px; border-radius: 50%; background: #f4ecd8; opacity: .35;
+    animation: zsky-tw var(--d, 5s) ease-in-out var(--delay, 0s) infinite alternate; }
+.zsky i.is-mid { width: 2.2px; height: 2.2px; opacity: .6; box-shadow: 0 0 4px rgba(244, 236, 216, .55); }
+/* a four-pointed star: two thin rays crossing, a bright heart */
+.zsky i.is-spark { width: 9px; height: 9px; margin: -4px 0 0 -4px; border-radius: 0; background:
+    radial-gradient(circle, #fff8e6 0 1.2px, transparent 1.6px),
+    linear-gradient(90deg, transparent 0 46%, color-mix(in oklab, var(--gold-bright) 80%, #fff) 46% 54%, transparent 54%),
+    linear-gradient(0deg, transparent 0 46%, color-mix(in oklab, var(--gold-bright) 80%, #fff) 46% 54%, transparent 54%);
+    -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%); mask-image: radial-gradient(circle, #000 20%, transparent 70%);
+    opacity: .8; animation-name: zsky-spark; }
+@keyframes zsky-tw { from { opacity: .12; } to { opacity: var(--o, .7); } }
+@keyframes zsky-spark { 0%, 100% { opacity: .35; transform: scale(.75) rotate(0deg); } 50% { opacity: .95; transform: scale(1.15) rotate(12deg); } }
+/* by day: warm gold dust instead of stars */
+:root:not(.dark) .zsky i { background: var(--gold); --o: .4; }
+:root:not(.dark) .zsky i.is-mid { box-shadow: none; --o: .5; }
+:root:not(.dark) .zsky i.is-spark { --o: .55; opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .zsky i { animation: none; } }
+/* the medallion only around the ring, never across its beads */
+.zr-orn { -webkit-mask-image: radial-gradient(circle closest-side, transparent 76%, #000 82%); mask-image: radial-gradient(circle closest-side, transparent 76%, #000 82%); opacity: .12; }
+.zsky i { --o: .85; }
+.zsky i.is-mid { --o: 1; }
+/* night: a deep blue high up, as the sky over a late prayer */
+.dark .zikr-stage::before { background:
+    radial-gradient(60% 42% at 50% 52%, color-mix(in oklab, var(--gold) 13%, transparent), transparent 70%),
+    radial-gradient(90% 45% at 50% 0%, rgba(40, 52, 92, .32), transparent 75%),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, color-mix(in oklab, var(--page-plane) 70%, #000) 100%); }
+:root:not(.dark) .zsky i.is-spark { display: none; }
+:root:not(.dark) .zsky i { width: 1.3px; height: 1.3px; --o: .45; }
+:root:not(.dark) .zsky i.is-mid { width: 1.8px; height: 1.8px; }
