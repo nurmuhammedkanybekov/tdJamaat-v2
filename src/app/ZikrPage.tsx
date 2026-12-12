@@ -49,12 +49,30 @@ const WEEKDAY = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'
 // The ring as a tasbih: thirty-three beads that light one by one as the count
 // goes round, a gold arc to the target with a bright bead at its tip, a soft
 // ripple at each tap; behind it a warm halo and the slow medallion.
-const BEADS = 33;
+// One bead per count for a tasbih-sized target (33, 34…), else a round of 33.
+const beadsFor = (target: number) => (target >= 3 && target <= 40 ? target : 33);
+
+// The sky behind the counter: fine stars over the whole screen, kept clear of
+// the ring, a few four-pointed ones that breathe slowly; by day, gold dust.
+const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const SKY = Array.from({ length: 200 }, (_, i) => ({ x: rnd(i) * 100, y: rnd(i + 999) * 100, k: rnd(i + 77), d: 3 + rnd(i + 31) * 6, delay: rnd(i + 53) * 8 }))
+    // the ring's own place stays dark (it sits a little below the middle)
+    .filter(st => ((st.x - 50) / 42) ** 2 + ((st.y - 52) / 24) ** 2 > 1)
+    .slice(0, 130);
+const CounterSky: React.FC = () => (
+    <div className="zsky" aria-hidden="true">
+        {SKY.map((st, i) => (
+            <i key={i} className={st.k > 0.93 ? 'is-spark' : st.k > 0.7 ? 'is-mid' : ''}
+                style={{ left: `${st.x.toFixed(2)}%`, top: `${st.y.toFixed(2)}%`, ['--d' as string]: `${st.d.toFixed(2)}s`, ['--delay' as string]: `${st.delay.toFixed(2)}s` }} />
+        ))}
+    </div>
+);
+
 const Ring: React.FC<{ value: number; target: number; full?: boolean; pulse: number; children: React.ReactNode }> = ({ value, target, full, pulse, children }) => {
-    const R = 136, C = 2 * Math.PI * R, BR = R - 15;
+    const R = 136, C = 2 * Math.PI * R, BR = R - 15, BEADS = beadsFor(target);
     const part = full ? 1 : target > 0 ? (value % target) / target : 0;
     // Lit beads: the share of the target; with no target, the round of thirty-three.
-    const lit = full ? BEADS : target > 0 ? Math.floor(part * BEADS) : value % BEADS;
+    const lit = full ? BEADS : target > 0 ? Math.round(part * BEADS) : value % BEADS;
     const tip = part * 2 * Math.PI;
     return (
         <div className="zr" data-full={full || undefined} style={{ width: 'min(19.5rem, 80vw)' }}>
@@ -68,7 +86,7 @@ const Ring: React.FC<{ value: number; target: number; full?: boolean; pulse: num
                 {target > 0 && part > 0 && <circle cx={150 + R * Math.sin(tip)} cy={150 - R * Math.cos(tip)} r="5.5" className="zr-tip" />}
                 {Array.from({ length: BEADS }, (_, i) => {
                     const a = (i / BEADS) * 2 * Math.PI;
-                    return <circle key={i} cx={150 + BR * Math.sin(a)} cy={150 - BR * Math.cos(a)} r={i === 0 ? 3.2 : 2.3} className="zr-bead" data-on={i < lit || undefined} />;
+                    return <circle key={i} cx={150 + BR * Math.sin(a)} cy={150 - BR * Math.cos(a)} r={i === 0 ? 3.2 : BEADS > 36 ? 2 : 2.3} className="zr-bead" data-on={i < lit || undefined} />;
                 })}
                 <circle cx="150" cy="150" r={R - 30} className="zr-inner" />
             </svg>
@@ -119,6 +137,7 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
 
     return (
         <div className="flex flex-col lg:max-w-[40rem] lg:mx-auto zikr-stage">
+            <CounterSky />
             {/* The set's three steps: tap one to go straight to it. */}
             {sequence?.onPick && (
                 <div className="grid grid-cols-3 gap-3 px-4 pt-2 w-full max-w-[26rem] mx-auto" role="tablist" aria-label={t('Намаздан кийинки тасбих')}>
