@@ -3,6 +3,8 @@
 // under them, and the sections as text tabs (wide screen) or a bar within
 // thumb reach (phone). The last section is the results themselves.
 import React, { useContext, useState } from 'react';
+import { Backdrop } from '../components/Backdrop';
+import type { Sky } from '../components/Backdrop';
 import { ArrowLeft, BookOpen, CircleDot, Moon, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays, NotebookPen } from 'lucide-react';
 import { Crown, Mark, Medallion } from '../components/Ornament';
 import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
@@ -38,6 +40,9 @@ const TAB_PAGES = new Set<AppPage | 'results'>(SECTIONS.map(s => s.page));
 
 const quiet = 'transition-colors hover:text-[var(--gold)]';
 
+/** Each part of the app under its own sky; the pages of work stay plain. */
+const SKY_OF: Partial<Record<AppPage, Sky>> = { quran: 'nur', zikr: 'night', calendar: 'moon', orozo: 'moon', challenges: 'dawn', namaz: 'moon', qibla: 'night' };
+
 export const AppFrame: React.FC<{
     page: AppPage;
     /** The page's name. */
@@ -54,8 +59,10 @@ export const AppFrame: React.FC<{
     ownBar?: boolean;
     /** A full hero in place of the page's name (the first page): the sun or moon is drawn on the sky. */
     hero?: React.ReactNode;
+    /** The sky behind the page (by its part of the app unless given). */
+    backdrop?: Sky;
     children: React.ReactNode;
-}> = ({ page, title, kicker, sub, back, theme, onToggleTheme, ownBar, hero, children }) => {
+}> = ({ page, title, kicker, sub, back, theme, onToggleTheme, ownBar, hero, backdrop, children }) => {
     const { signedIn, member } = useContext(AppContext);
     const now = useNow(60_000);
     const sky = skyAt(loadCity(), now);
@@ -79,6 +86,7 @@ export const AppFrame: React.FC<{
     return (
         <div className="ins-page min-h-[100dvh] flex flex-col" style={{ backgroundColor: 'var(--page-plane)', color: 'var(--text-primary)' }}>
             {/* On a wide screen the margins are not left bare: two medallions turn slowly on the edges. */}
+            <Backdrop sky={backdrop ?? SKY_OF[page] ?? 'none'} />
             <span className="ins-orn is-left" aria-hidden="true"><Medallion size={560} /></span>
             <span className="ins-orn is-right" aria-hidden="true"><Medallion size={560} /></span>
             <header className={`hero page-gutter ${hero ? 'app-hero' : ''}`} style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>

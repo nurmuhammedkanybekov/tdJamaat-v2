@@ -6133,3 +6133,62 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .zsky[data-quiet] i.is-mid { --o: .6; }
 .zsky[data-quiet] i.is-spark { opacity: .45; animation-name: zsky-tw; }
 .sky-stage .quran-modebar { background: color-mix(in oklab, var(--page-plane) 74%, transparent); }
+
+/* ── Each part under its own sky (Backdrop, 2026-12) ── */
+.ins-page { isolation: isolate; }
+.bd { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.bd .zsky, .bd .zsky-glow { position: absolute; }
+
+/* The Qur'an: light from above, motes rising through it */
+.bd-nur-glow { position: absolute; inset: 0; background: radial-gradient(62% 40% at 50% 0%, color-mix(in oklab, var(--gold) 15%, transparent), transparent 72%); }
+.bd-nur-rays { position: absolute; left: -25%; right: -25%; top: -6%; height: 78%; transform-origin: 50% 0;
+    background: repeating-conic-gradient(from 160deg at 50% 0%, color-mix(in oklab, var(--gold) 9%, transparent) 0deg 2.5deg, transparent 2.5deg 9deg);
+    -webkit-mask-image: radial-gradient(62% 85% at 50% 0%, #000 8%, transparent 78%); mask-image: radial-gradient(62% 85% at 50% 0%, #000 8%, transparent 78%);
+    animation: bd-sway 22s ease-in-out infinite alternate; }
+@keyframes bd-sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+.bd-nur i { position: absolute; width: var(--s, 2px); height: var(--s, 2px); border-radius: 50%; background: var(--gold-bright);
+    box-shadow: 0 0 6px color-mix(in oklab, var(--gold) 70%, transparent); opacity: 0; animation: bd-mote var(--d, 18s) linear var(--delay, 0s) infinite; }
+@keyframes bd-mote { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .5; } 80% { opacity: .35; } 100% { transform: translateY(-22vh); opacity: 0; } }
+:root:not(.dark) .bd-nur i { background: var(--gold); box-shadow: none; }
+
+/* The Jawshan: eight-pointed stars woven as mail, fading toward the text */
+.bd-lattice svg { position: absolute; inset: 0; color: var(--gold); opacity: .085;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 35%, transparent 80%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 35%, transparent 80%); }
+:root:not(.dark) .bd-lattice svg { opacity: .11; }
+
+/* The calendar: tonight's moon, high on the right */
+.bd-moon-body { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 5.6rem); right: max(5%, calc(50% - 22rem)); width: 3.4rem; height: 3.4rem; color: #efe2bf; }
+.bd-moon-body .moon-halo { position: absolute; inset: -140%; border-radius: 50%; background: radial-gradient(circle, rgba(239, 226, 191, .16), transparent 60%); }
+.dark .bd-moon .zsky-glow, .bd-moon { background: radial-gradient(80% 45% at 80% 0%, rgba(40, 52, 92, .28), transparent 75%); }
+:root:not(.dark) .bd-moon { background: radial-gradient(70% 40% at 82% 0%, color-mix(in oklab, var(--gold-bright) 12%, transparent), transparent 75%); }
+:root:not(.dark) .bd-moon-body { color: #e4d6b4; opacity: .6; }
+
+/* The challenges: dawn rising from the horizon, the last stars fading above */
+.bd-dawn-sky { position: absolute; inset: 0; background:
+    linear-gradient(to top, color-mix(in oklab, var(--gold) 20%, transparent) 0%, color-mix(in oklab, #c4785a 9%, transparent) 24%, transparent 58%); }
+.dark .bd-dawn-sky { background:
+    linear-gradient(to top, color-mix(in oklab, var(--gold) 20%, transparent) 0%, color-mix(in oklab, #c4785a 9%, transparent) 24%, transparent 58%),
+    radial-gradient(90% 45% at 50% 0%, rgba(40, 52, 92, .3), transparent 75%); }
+.bd-dawn-arc { position: absolute; left: -35%; right: -35%; top: 80vh; height: 80vh; border-radius: 50%;
+    border-top: 1px solid color-mix(in oklab, var(--gold) 40%, transparent);
+    box-shadow: 0 -2.5rem 6rem color-mix(in oklab, var(--gold) 16%, transparent); }
+.bd-dawn-stars { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 52%); mask-image: linear-gradient(to bottom, #000 0%, transparent 52%); }
+:root:not(.dark) .bd-dawn-stars { display: none; }
+@media (prefers-reduced-motion: reduce) { .bd-nur-rays, .bd-nur i { animation: none; } .bd-nur i { opacity: .3; } }
+/* refinements: the moon in open sky under the header, the mail even and faint, a stronger dawn */
+.bd-moon-body { top: calc(env(safe-area-inset-top, 0px) + 14.5rem); right: max(7%, calc(50% - 21rem)); width: 3rem; height: 3rem; }
+.bd-lattice svg { opacity: .05; -webkit-mask-image: radial-gradient(120% 75% at 50% 0%, #000 30%, transparent 85%); mask-image: radial-gradient(120% 75% at 50% 0%, #000 30%, transparent 85%); }
+:root:not(.dark) .bd-lattice svg { opacity: .075; }
+.bd-dawn-sky { background: linear-gradient(to top, color-mix(in oklab, var(--gold) 28%, transparent) 0%, color-mix(in oklab, #c4785a 12%, transparent) 26%, transparent 62%); }
+.dark .bd-dawn-sky { background:
+    linear-gradient(to top, color-mix(in oklab, var(--gold) 26%, transparent) 0%, color-mix(in oklab, #c4785a 12%, transparent) 26%, transparent 62%),
+    radial-gradient(90% 45% at 50% 0%, rgba(40, 52, 92, .3), transparent 75%); }
+.bd-dawn-arc { top: 74vh; border-top-color: color-mix(in oklab, var(--gold) 55%, transparent); box-shadow: 0 -3rem 7rem color-mix(in oklab, var(--gold) 22%, transparent); }
+.dark .bd-moon { background: radial-gradient(60% 30% at 82% 30%, rgba(40, 52, 92, .26), transparent 75%); }
+:root:not(.dark) .bd-moon { background: radial-gradient(55% 28% at 84% 30%, color-mix(in oklab, var(--gold-bright) 12%, transparent), transparent 75%); }
+.dark .bd-moon, :root:not(.dark) .bd-moon, .bd-moon { background: none; }
+.bd-moon-body .moon-halo { display: none; }
+.bd-moon-body svg { filter: drop-shadow(0 0 10px rgba(239, 226, 191, .25)); }
+.bd-lattice svg { opacity: .045; -webkit-mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .5)); mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .5)); }
+:root:not(.dark) .bd-lattice svg { opacity: .07; }
+.dark .bd-lattice svg { opacity: .075; }

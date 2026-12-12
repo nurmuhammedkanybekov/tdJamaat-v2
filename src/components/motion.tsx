@@ -266,7 +266,7 @@ const litPath = (r: number, cx: number, cy: number, waxing: boolean, cos: number
         ? `M${top} A${r} ${r} 0 0 1 ${bottom} A${rx.toFixed(2)} ${r} 0 0 ${crescent ? 0 : 1} ${top} Z`
         : `M${top} A${r} ${r} 0 0 0 ${bottom} A${rx.toFixed(2)} ${r} 0 0 ${crescent ? 1 : 0} ${top} Z`;
 };
-const Moon: React.FC = () => {
+export const Moon: React.FC = () => {
     const { waxing, lit, cos } = useMemo(() => moonPhase(), []);
     const d = litPath(15, 20, 20, waxing, cos);
     return (<>
