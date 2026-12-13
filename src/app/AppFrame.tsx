@@ -86,7 +86,7 @@ export const AppFrame: React.FC<{
     return (
         <div className="ins-page min-h-[100dvh] flex flex-col" style={{ backgroundColor: 'var(--page-plane)', color: 'var(--text-primary)' }}>
             {/* On a wide screen the margins are not left bare: two medallions turn slowly on the edges. */}
-            <Backdrop sky={backdrop ?? SKY_OF[page] ?? 'none'} reading={ownBar} />
+            <Backdrop sky={backdrop ?? (hero ? (sky.phase === 'night' || sky.phase === 'dawn' || sky.phase === 'sunset' ? 'night' : 'none') : SKY_OF[page] ?? 'none')} reading={ownBar} />
             <span className="ins-orn is-left" aria-hidden="true"><Medallion size={560} /></span>
             <span className="ins-orn is-right" aria-hidden="true"><Medallion size={560} /></span>
             <header className={`hero page-gutter ${hero ? 'app-hero' : ''}`} style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
