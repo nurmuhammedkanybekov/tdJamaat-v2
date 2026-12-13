@@ -93,6 +93,89 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------- the address, as Gmail reads it
+-- Gmail ignores dots and anything after a "+" in the name, and capitals
+-- anywhere: kadyrov.muhammed@gmail.com, KadyrovMuhammed@gmail.com and
+-- kadyrovmuhammed+tdj@gmail.com are one inbox. The address the admin wrote and
+-- the one Google reports are compared the way Gmail reads them, so a dot more
+-- or less never keeps a member (or a captain) out.
+create or replace function norm_email(e text) returns text
+language sql immutable as $$
+  select case
+    when split_part(lower(btrim(e)), '@', 2) in ('gmail.com', 'googlemail.com')
+      then replace(split_part(split_part(lower(btrim(e)), '@', 1), '+', 1), '.', '') || '@gmail.com'
+    else lower(btrim(e)) end;
+$$;
+
+-- Tying the account when the person signs in (as before, by the Gmail-wise address).
+create or replace function link_member_account() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+  addr text;
+  confirmed boolean;
+  rec record;
+begin
+  if uid is null or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') <> '' then
+    return null;
+  end if;
+  select lower(u.email), u.email_confirmed_at is not null into addr, confirmed from auth.users u where u.id = uid;
+  if addr is null or not confirmed then
+    return null;
+  end if;
+  -- One member per account: the first one written with this address.
+  update member_accounts a set user_id = uid, linked_at = coalesce(a.linked_at, now())
+   where a.member_id = (select a2.member_id from member_accounts a2
+                         where norm_email(a2.email) = norm_email(addr) and (a2.user_id is null or a2.user_id = uid)
+                         order by (a2.user_id = uid) desc nulls last, a2.created_at limit 1)
+     and not exists (select 1 from member_accounts b where b.user_id = uid and b.member_id <> a.member_id);
+  select m.id, m.name, m.house_id, h.name as house_name into rec
+    from member_accounts a join members m on m.id = a.member_id join houses h on h.id = m.house_id
+   where a.user_id = uid;
+  if not found then
+    return null;
+  end if;
+  return jsonb_build_object('member_id', rec.id, 'name', rec.name, 'house_id', rec.house_id, 'house_name', rec.house_name);
+end;
+$$;
+revoke all on function link_member_account() from public, anon;
+grant execute on function link_member_account() to authenticated;
+
+-- Writing an address ties an account already signed in with it (Gmail-wise too).
+create or replace function prepare_member_account() returns trigger
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  new.email := lower(btrim(new.email));
+  if tg_op = 'INSERT' or new.email is distinct from old.email then
+    new.user_id := null;
+    new.linked_at := null;
+    select u.id, now() into new.user_id, new.linked_at
+      from auth.users u
+     where norm_email(u.email) = norm_email(new.email)
+       and u.email_confirmed_at is not null
+       and coalesce(u.raw_app_meta_data ->> 'role', '') = ''
+       and not exists (select 1 from member_accounts a where a.user_id = u.id and a.member_id <> new.member_id)
+     order by u.created_at
+     limit 1;
+  end if;
+  new.created_by_role := coalesce(auth.jwt() -> 'app_metadata' ->> 'role', 'database');
+  return new;
+end;
+$$;
+
+-- Those still waiting whose Google address differs only by a dot or a capital.
+update member_accounts a
+   set user_id = x.uid, linked_at = now()
+  from (select distinct on (u.id) u.id as uid, a2.member_id
+          from member_accounts a2
+          join auth.users u on norm_email(u.email) = norm_email(a2.email)
+         where a2.user_id is null
+           and u.email_confirmed_at is not null
+           and coalesce(u.raw_app_meta_data ->> 'role', '') = ''
+           and not exists (select 1 from member_accounts b where b.user_id = u.id)
+         order by u.id, a2.created_at) x
+ where a.member_id = x.member_id;
+
 notify pgrst, 'reload schema';
 
 -- Check: each house's captain, and whether they can already sign in as themselves.
