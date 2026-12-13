@@ -22,6 +22,15 @@ import { cevsenOf, readToday } from '../utils/cevsen';
 import { go } from '../app/route';
 import { ChallengeLink, LevelMark } from './MonthChallenge';
 
+/* Today's steps in three kinds: what is marked once (a fast, a night, a prayer
+   made up), today's share of an amount (pages, sections, prayers), and the
+   dhikr counted on the counter. */
+type Group = 'mark' | 'share' | 'dhikr';
+const GROUPS: Array<{ key: Group; label: () => string }> = [
+    { key: 'mark', label: () => t('Белгилөө') }, { key: 'share', label: () => t('Бүгүнкү үлүш') }, { key: 'dhikr', label: () => t('Зикир') }
+];
+const groupOf = (st: TodayStep): Group => (ITEMS[st.key].mode === 'amount' || ITEMS[st.key].mode === 'count' ? 'share' : st.kind === 'read' ? 'dhikr' : 'mark');
+
 const METAL_OF: Record<string, string> = { gold: 'var(--metal-gold)', silver: 'var(--metal-silver)', bronze: 'var(--metal-bronze)' };
 
 /** Where a step is done in the app. */
@@ -133,18 +142,15 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     const opened = editing ? steps.find(st => st.key === editing) ?? null : null;
     return (
         <section className="mct" data-level={c.level} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
-            <button type="button" className="mct-head" onClick={open} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
-                <span className="mct-k eyebrow">{MONTH_NAME[span.month]()} · {t('{0}-күн', day)}</span>
-                <LevelMark level={c.level} size={10} />
-                {streak > 1 && <span className="mct-streak tabular" title={t('Катары менен {0} толук күн', streak)}><Flame className="w-3.5 h-3.5" strokeWidth={1.6} />{streak}</span>}
-                <span className="mct-count font-display tabular" data-all={allDone || undefined}>{done}<small>/{steps.length}</small></span>
+            <button type="button" className="mct-head2" onClick={open} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
+                <span className="mct-head2-l">
+                    <span className="mct-k eyebrow"><LevelMark level={c.level} size={9} />{t('{0} чакырыгы', MONTH_NAME[span.month]())}</span>
+                    <span className="mct-day"><b className="font-display">{t('{0}-күн', day)}</b><small>{t('{0} күн калды', span.days - day)}</small>
+                        {streak > 1 && <span className="mct-streak tabular" title={t('Катары менен {0} толук күн', streak)}><Flame className="w-3.5 h-3.5" strokeWidth={1.6} />{streak}</span>}</span>
+                </span>
+                <span className="mct-pct" data-ahead={pct >= should || undefined}><b className="font-display tabular">{pct}<small>%</small></b><small>{pct >= should ? t('пландан алдыда') : t('пландан {0}% артта', should - pct)}</small></span>
             </button>
             {allDone && <p className="mct-won" role="status">{t('Бүгүнкү тапшырма толук. Машаллах!')}</p>}
-            {/* The month: a gold hairline filling, a fine tick where it should be by today. */}
-            <div className="mct-meter" role="img" aria-label={t('Ай: {0}% · бүгүнкү күнгө {1}%', pct, should)}>
-                <span className="mct-bar"><i style={{ width: `${pct}%` }} /><u style={{ left: `${should}%` }} /></span>
-                <small className="tabular">{pct}%</small>
-            </div>
             {/* The month as a path: a full day gold, today a ring, a day gone faint, the days to come a dot. */}
             <ol className="mct-path" aria-label={t('{0} толук күн', fullSet.size)}>
                 {Array.from({ length: span.days }, (_, i) => i + 1).map(d => (
@@ -154,8 +160,16 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
             {steps.length === 0
                 ? <p className="mct-empty">{t('Айдын максаттарына жетиштиңиз.')}</p>
                 : (
-                    <ol className="mct-grid">
-                        {steps.map(st => {
+                    <div className="mct-groups">
+                        <p className="mct-today">{t('Бүгүн')} <b className="tabular" data-all={allDone || undefined}>{done} / {steps.length}</b></p>
+                        {GROUPS.map(g => {
+                            const list = steps.filter(st => groupOf(st) === g.key);
+                            if (!list.length) return null;
+                            return (
+                                <section key={g.key} className="mct-group">
+                                    <h4 className="mct-group-h">{g.label()}</h4>
+                                    <ol className="mct-grid">
+                        {list.map(st => {
                             const mark = ITEMS[st.key].mode === 'day';
                             const amt = amount(st);
                             const fill = st.need ? Math.min(100, (st.got / st.need) * 100) : 0;
@@ -180,7 +194,11 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
                                 </li>
                             );
                         })}
-                    </ol>
+                                    </ol>
+                                </section>
+                            );
+                        })}
+                    </div>
                 )}
             {opened && <TodayAmount key={opened.key} item={opened.key} total={todayOf(opened.key)} inApp={inApp[opened.key] ?? 0} need={opened.need} unit={n => unit(opened.key, n)}
                 onSet={n => setToday(opened.key, n)} onClose={() => setEditing(null)} />}

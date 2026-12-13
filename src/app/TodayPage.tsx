@@ -176,7 +176,7 @@ const Jamaat: React.FC = () => {
 /** The whole day as a ring: midnight below, noon above, the sky's colours
  *  around it (night, dawn, day, dusk), each prayer a diamond at its hour,
  *  the running prayer's time in gold, and the sun or the moon where we are. */
-const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; nextAt: Date; night: { from: Date; to: Date; midnight: Date; running: boolean } }> = ({ times, now, focus, night }) => {
+const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; nextAt: Date; night: { from: Date; to: Date; midnight: Date; running: boolean } }> = ({ times, now, span, focus, night }) => {
     const R = 94;
     const mins = (d: Date) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
     const ang = (d: Date) => ((mins(d) / 1440) * 360 + 180) % 360;
@@ -216,13 +216,18 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
                 <path id="dd-night-arc" d={arc(night.from, night.to, RN)} className="dd-night-line" />
                 <path id="dd-night-text" d={namePath} fill="none" stroke="none" />
                 {stars.map((a, i) => <path key={i} d={star(a, RN, i === 0 ? 2.1 : 1.1)} className={`dd-star ${i === 0 ? 'is-first' : ''}`} style={{ animationDelay: `${i * 0.35}s` }} />)}
-                {n1 - n0 > 24 && <text className="dd-night-name"><textPath href="#dd-night-text" startOffset="50%" textAnchor="middle">{t('тахажжуд')}</textPath></text>}
                 <g transform={`rotate(45 ${mx} ${my})`}><rect x={mx - 1.3} y={my - 1.3} width="2.6" height="2.6" className="dd-midnight" /></g>
             </g>
             {/* The sun's own road, and at night the moon's: drawn behind it as it
                 goes — from sunrise (or from maghrib) to where it is now. Nothing
                 is drawn ahead: the way still to go stays the sky's plain line. */}
             <path d={arc(day ? times.sunrise : times.maghrib, now, R)} className={`dd-trail ${day ? 'is-sun' : 'is-moon'}`} />
+            {/* The prayer whose time it is, as a window on the ring: the part gone
+                filled in gold, the part left an outline — how much time is left, at a glance. */}
+            {span && span[1].getTime() > now.getTime() && <>
+                <path d={arc(span[0], span[1], R)} className="dd-win" />
+                {now.getTime() > span[0].getTime() && <path d={arc(span[0], now, R)} className="dd-win-done" />}
+            </>}
             {PRAYER_ORDER.map(k => {
                 const [x, y] = pt(ang(times[k])); const big = k === focus; const s2 = big ? 4.2 : 2.5;
                 // Sunrise is not a prayer: a small sun, not a diamond.

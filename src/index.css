@@ -6255,3 +6255,37 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 /* on a phone the frame's own arrow is the way back: no second one */
 @media (max-width: 767px) { .note-top .note-back { display: none; } }
 .notes-undo { left: 1rem; right: 1rem; margin: 0 auto; width: fit-content; transform: none; }
+
+/* ── My Day's clock, clearer (2026-12) ── */
+/* the running prayer's window: the time left as a bright outline, the time gone filled */
+.day-dial .dd-win { fill: none; stroke: var(--gold); stroke-width: 4.2; stroke-linecap: round; opacity: .28; }
+.day-dial .dd-win-done { fill: none; stroke: var(--gold); stroke-width: 4.2; stroke-linecap: round; filter: drop-shadow(0 0 2px color-mix(in oklab, var(--gold) 60%, transparent)); }
+/* the centre stays clear: the medallion only as a faint ring outside the dial */
+.dial-medallion { -webkit-mask-image: radial-gradient(circle closest-side, transparent 80%, #000 86%); mask-image: radial-gradient(circle closest-side, transparent 80%, #000 86%); }
+/* the sun's (or moon's) road: a fine line now, so the prayer's window is what shines */
+.day-dial .dd-trail { stroke-width: 1.1 !important; opacity: .55 !important; filter: none !important; }
+.day-dial .dd-win { stroke-width: 5; opacity: .3; }
+.day-dial .dd-win-done { stroke-width: 5; }
+
+/* ── My Day's month block, in order (2026-12): the month and the day, its share large; the days; three kinds of step ── */
+.mct-head2 { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; width: 100%; text-align: left; padding-bottom: .9rem; }
+.mct-head2-l { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.mct-head2 .mct-k { display: inline-flex; align-items: center; gap: .45rem; color: var(--gold); }
+.mct-day { display: flex; align-items: baseline; gap: .55rem; flex-wrap: wrap; }
+.mct-day b { font-weight: 400; font-size: 1.7rem; line-height: 1; color: var(--text-primary); }
+.mct-day small { font-size: .82rem; font-style: italic; color: var(--text-muted); }
+.mct-day .mct-streak { font-size: .8rem; }
+.mct-pct { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.mct-pct b { font-weight: 400; font-size: 2.6rem; line-height: .9; color: var(--text-secondary); }
+.mct-pct[data-ahead] b { color: var(--gold); }
+.mct-pct b small { font-size: .45em; margin-left: .05em; }
+.mct-pct > small { margin-top: .3rem; font-size: .74rem; color: var(--text-muted); white-space: nowrap; }
+.mct-groups { margin-top: 1.1rem; }
+.mct-today { display: flex; align-items: baseline; justify-content: space-between; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); padding-bottom: .4rem; border-bottom: 1px solid var(--gold-dim); }
+.mct-today b { font-weight: 400; font-family: var(--font-display); font-size: 1.05rem; letter-spacing: 0; color: var(--text-secondary); }
+.mct-today b[data-all] { color: var(--gold); }
+.mct-group { padding-top: 1rem; }
+.mct-group + .mct-group { margin-top: .4rem; border-top: 1px solid var(--border); }
+.mct-group-h { margin: 0 0 .75rem; font-weight: 400; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+/* a long name in two lines, never cut */
+.mct-grid b { white-space: normal !important; overflow: visible !important; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

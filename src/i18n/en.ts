@@ -2432,7 +2432,6 @@ export const EN: Record<string, string> = {
     "Календарга чейинки карыз.": "Owed from before the calendar.",
     "англисче жана орусча да ушундай жазылат": "shown as typed in English and Russian too",
     "бүгүн белгиленди": "marked today",
-    "Ай: {0}% · бүгүнкү күнгө {1}%": "Month: {0}% · by today {1}%",
     "Тандады": "Chose",
     "Деңгээлдер": "Levels",
     "Тандай элек": "Not chosen",
@@ -2601,4 +2600,6 @@ export const EN: Record<string, string> = {
     "Себет бош.": "The trash is empty.",
     "Себеттеги баарын биротоло өчүрөсүзбү? Кайтаруу мүмкүн болбойт.": "Delete everything in the trash for good? This can’t be undone.",
     "Себетти тазалоо": "Empty the trash",
+    "пландан алдыда": "ahead of plan",
+    "пландан {0}% артта": "{0}% behind plan",
 };

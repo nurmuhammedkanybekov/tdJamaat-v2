@@ -207,7 +207,8 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
     const found = searching ? docs
         .filter(d => d.kind !== 'folder' || needle)
         .filter(d => (!tag || d.tags.includes(tag)) && (!needle || `${d.title}\n${d.body}\n${d.tags.join(' ')}`.toLowerCase().includes(needle)))
-        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.at - a.at) : [];
+        // A match in the title first, then the pinned, then the latest.
+        .sort((a, b) => Number(!!needle && b.title.toLowerCase().includes(needle)) - Number(!!needle && a.title.toLowerCase().includes(needle)) || Number(b.pinned) - Number(a.pinned) || b.at - a.at) : [];
     const here = childrenOf(store, folder?.id ?? null);
     const folders = here.filter(d => d.kind === 'folder');
     // At the top: the pinned notes from anywhere, first; then what lives here.
