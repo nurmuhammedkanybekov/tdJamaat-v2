@@ -41,7 +41,7 @@ const TAB_PAGES = new Set<AppPage | 'results'>(SECTIONS.map(s => s.page));
 const quiet = 'transition-colors hover:text-[var(--gold)]';
 
 /** Each part of the app under its own sky; the pages of work stay plain. */
-const SKY_OF: Partial<Record<AppPage, Sky>> = { quran: 'nur', zikr: 'night', calendar: 'moon', orozo: 'moon', challenges: 'dawn', namaz: 'moon', qibla: 'night' };
+const SKY_OF: Partial<Record<AppPage, Sky>> = { quran: 'nur', zikr: 'night', calendar: 'moon', orozo: 'moon', challenges: 'dawn', namaz: 'night', qibla: 'night', house: 'hearth', jamaat: 'hearth', news: 'hearth', chat: 'hearth' };
 
 export const AppFrame: React.FC<{
     page: AppPage;

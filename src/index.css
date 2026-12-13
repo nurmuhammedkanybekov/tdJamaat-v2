@@ -6289,3 +6289,10 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .mct-group-h { margin: 0 0 .75rem; font-weight: 400; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
 /* a long name in two lines, never cut */
 .mct-grid b { white-space: normal !important; overflow: visible !important; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* The jamaat's pages: lamplight from above, warm, still */
+.bd-hearth-lamp { position: absolute; inset: 0; background:
+    radial-gradient(58% 34% at 50% 0%, color-mix(in oklab, var(--gold) 15%, transparent), transparent 72%),
+    radial-gradient(90% 60% at 50% 110%, color-mix(in oklab, var(--gold) 5%, transparent), transparent 70%); }
+:root:not(.dark) .bd-hearth-lamp { background:
+    radial-gradient(58% 34% at 50% 0%, rgba(246, 210, 150, .42), transparent 72%),
+    radial-gradient(90% 60% at 50% 110%, rgba(246, 210, 150, .18), transparent 70%); }
