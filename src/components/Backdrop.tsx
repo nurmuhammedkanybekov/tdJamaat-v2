@@ -6,7 +6,7 @@ import React from 'react';
 import { NightSky } from './NightSky';
 import { Moon } from './motion';
 
-export type Sky = 'night' | 'nur' | 'lattice' | 'moon' | 'dawn' | 'none';
+export type Sky = 'night' | 'nur' | 'lattice' | 'moon' | 'dawn' | 'hearth' | 'none';
 
 const rnd = (n: number) => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
 
@@ -64,5 +64,7 @@ export const Backdrop: React.FC<{ sky: Sky }> = ({ sky }) => {
     if (sky === 'nur') return <Nur />;
     if (sky === 'lattice') return <Lattice />;
     if (sky === 'moon') return <MoonSky />;
+    // The jamaat's own pages: lamplight in the room where it gathers.
+    if (sky === 'hearth') return <div className="bd bd-hearth" aria-hidden="true"><span className="bd-hearth-lamp" /></div>;
     return <Dawn />;
 };
