@@ -8,7 +8,7 @@ const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
 
 const BOKEH = Array.from({ length: 9 }, (_, i) => ({ x: Math.round(rnd(i + 300) * 90), y: Math.round(rnd(i + 400) * 85), s: +(3 + rnd(i + 500) * 6).toFixed(1), d: Math.round(26 + rnd(i + 600) * 24), delay: -Math.round(rnd(i + 700) * 30) }));
 
-export const NightSky: React.FC<{ clear?: { x: number; y: number; rx: number; ry: number }; quiet?: boolean; glow?: boolean; count?: number }> = ({ clear, quiet, glow = true, count = 130 }) => {
+const Sky: React.FC<{ clear?: { x: number; y: number; rx: number; ry: number }; quiet?: boolean; glow?: boolean; count?: number }> = ({ clear, quiet, glow = true, count = 130 }) => {
     const stars = useMemo(() => Array.from({ length: count * 2 }, (_, i) => ({ x: rnd(i) * 100, y: rnd(i + 999) * 100, k: rnd(i + 77), d: 3 + rnd(i + 31) * 6, delay: rnd(i + 53) * 8 }))
         .filter(st => !clear || ((st.x - clear.x) / clear.rx) ** 2 + ((st.y - clear.y) / clear.ry) ** 2 > 1)
         .slice(0, count), [clear, count]);
@@ -29,3 +29,6 @@ export const NightSky: React.FC<{ clear?: { x: number; y: number; rx: number; ry
         </>
     );
 };
+
+/** Drawn once: a tap on the counter (or any change of the page) does not draw the sky again. */
+export const NightSky = React.memo(Sky, (a, b) => a.quiet === b.quiet && a.glow === b.glow && a.count === b.count && JSON.stringify(a.clear) === JSON.stringify(b.clear));

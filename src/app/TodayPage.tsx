@@ -342,7 +342,8 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     // A holy night begins the evening before its date: it shows the day it falls on.
     const offset = loadCalendar().offset;
     const tomorrow = shift(now, 1);
-    const tonight = holyDaysOf(hijriOf(tomorrow, offset), tomorrow).find(x => x.kind === 'night');
+    // After midnight and before Fajr the night that began last evening is still tonight.
+    const tonight = (times.fajr && now.getTime() < times.fajr.getTime() ? holyDaysOf(hijri, now) : holyDaysOf(hijriOf(tomorrow, offset), tomorrow)).find(x => x.kind === 'night');
     const holy = holyDaysOf(hijri, now).find(x => x.kind !== 'night');
     const sunnah = sunnahFast(now, hijri);
     const ramadan = isRamadan(hijri);
