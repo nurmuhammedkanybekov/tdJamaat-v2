@@ -58,8 +58,12 @@ const Dawn: React.FC = () => (
     </div>
 );
 
-export const Backdrop: React.FC<{ sky: Sky }> = ({ sky }) => {
+/** `reading`: a page read at length (the Quran, the Jawshan): the sky stays quieter behind the text. */
+export const Backdrop: React.FC<{ sky: Sky; reading?: boolean }> = ({ sky, reading }) => {
     if (sky === 'none') return null;
+    return <div className="bd-wrap" data-reading={reading || undefined}><SkyOf sky={sky} /></div>;
+};
+const SkyOf: React.FC<{ sky: Sky }> = ({ sky }) => {
     if (sky === 'night') return <div className="bd" aria-hidden="true"><NightSky quiet count={90} /></div>;
     if (sky === 'nur') return <Nur />;
     if (sky === 'lattice') return <Lattice />;

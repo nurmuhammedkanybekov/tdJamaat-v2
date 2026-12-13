@@ -6296,3 +6296,7 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 :root:not(.dark) .bd-hearth-lamp { background:
     radial-gradient(58% 34% at 50% 0%, rgba(246, 210, 150, .42), transparent 72%),
     radial-gradient(90% 60% at 50% 110%, rgba(246, 210, 150, .18), transparent 70%); }
+/* a page read at length: the sky quieter behind the text */
+.bd-wrap[data-reading] .bd-nur-rays { opacity: .45; }
+.bd-wrap[data-reading] .bd-nur i { display: none; }
+.bd-wrap[data-reading] .bd-lattice svg { opacity: .04; }

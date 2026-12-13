@@ -116,7 +116,8 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     if (cur.state !== 'now' || !c) return <ChallengeLink memberId={memberId} onOpen={open} />;
 
     const lines = linesOf(c, span, day);
-    const pct = overall(lines), should = paceOf(c.progress, day, span.days);
+    // Where one should be by the end of today, and by the end of yesterday: behind only by the days that are over.
+    const pct = overall(lines), should = paceOf(c.progress, day, span.days), due = paceOf(c.progress, day - 1, span.days);
     const from = fromOf(c.progress);
     const streak = fullStreak(c.progress, day);
     const fullSet = new Set(c.progress.full ?? []);
@@ -148,7 +149,7 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
                     <span className="mct-day"><b className="font-display">{t('{0}-күн', day)}</b><small>{t('{0} күн калды', span.days - day)}</small>
                         {streak > 1 && <span className="mct-streak tabular" title={t('Катары менен {0} толук күн', streak)}><Flame className="w-3.5 h-3.5" strokeWidth={1.6} />{streak}</span>}</span>
                 </span>
-                <span className="mct-pct" data-ahead={pct >= should || undefined}><b className="font-display tabular">{pct}<small>%</small></b><small>{pct >= should ? t('пландан алдыда') : t('пландан {0}% артта', should - pct)}</small></span>
+                <span className="mct-pct" data-ahead={pct >= due || undefined}><b className="font-display tabular">{pct}<small>%</small></b><small>{pct >= should ? t('пландан алдыда') : pct >= due ? t('Бүгүнкү максат: {0}%', should) : t('пландан {0}% артта', due - pct)}</small></span>
             </button>
             {allDone && <p className="mct-won" role="status">{t('Бүгүнкү тапшырма толук. Машаллах!')}</p>}
             {/* The month as a path: a full day gold, today a ring, a day gone faint, the days to come a dot. */}
