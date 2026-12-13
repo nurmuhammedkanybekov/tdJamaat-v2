@@ -59,7 +59,7 @@ const Dawn: React.FC = () => (
 );
 
 /** `reading`: a page read at length (the Quran, the Jawshan): the sky stays quieter behind the text. */
-export const Backdrop: React.FC<{ sky: Sky; reading?: boolean }> = ({ sky, reading }) => {
+const BackdropIn: React.FC<{ sky: Sky; reading?: boolean }> = ({ sky, reading }) => {
     if (sky === 'none') return null;
     return <div className="bd-wrap" data-reading={reading || undefined}><SkyOf sky={sky} /></div>;
 };
@@ -72,3 +72,6 @@ const SkyOf: React.FC<{ sky: Sky }> = ({ sky }) => {
     if (sky === 'hearth') return <div className="bd bd-hearth" aria-hidden="true"><span className="bd-hearth-lamp" /></div>;
     return <Dawn />;
 };
+
+/** Drawn once per sky: the page's own changes (the clock each minute) do not draw it again. */
+export const Backdrop = React.memo(BackdropIn);
