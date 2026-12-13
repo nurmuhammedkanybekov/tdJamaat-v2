@@ -6,6 +6,7 @@ import type { MetricValues } from '../types';
 import { t } from '../i18n';
 import { isMissingSchema } from './dataService';
 import { personName } from '../utils/personName';
+import { cleanEmail } from '../utils/email';
 import { dayKey, loadZikr } from '../utils/zikr';
 import { SALAWAT_IDS, loadPractice } from '../app/practice';
 
@@ -15,7 +16,9 @@ const LINK_KEY = 'tdjamaat-member-v1';
 /** A link with the name as this language writes it (it is stored as in the database). */
 const shown = (link: MemberLink | null): MemberLink | null => (link ? { ...link, name: personName(link.name) } : null);
 export const cachedLink = (): MemberLink | null => { try { return shown(JSON.parse(localStorage.getItem(LINK_KEY) ?? 'null') as MemberLink | null); } catch { return null; } };
-const cacheLink = (link: MemberLink | null) => { try { if (link) localStorage.setItem(LINK_KEY, JSON.stringify(link)); else localStorage.removeItem(LINK_KEY); } catch { /* not critical */ } };
+const OWNER_KEY = 'tdjamaat-member-owner';
+const cachedOwner = () => { try { return localStorage.getItem(OWNER_KEY); } catch { return null; } };
+const cacheLink = (link: MemberLink | null) => { try { if (link) localStorage.setItem(LINK_KEY, JSON.stringify(link)); else { localStorage.removeItem(LINK_KEY); localStorage.removeItem(OWNER_KEY); } } catch { /* not critical */ } };
 
 /** Why the last Google sign-in failed, in words a member understands (once). */
 export const takeAuthError = (): { text: string; detail: string } | null => {
@@ -23,7 +26,7 @@ export const takeAuthError = (): { text: string; detail: string } | null => {
     try { detail = sessionStorage.getItem('tdjamaat-auth-error'); sessionStorage.removeItem('tdjamaat-auth-error'); } catch { /* not critical */ }
     if (!detail) return null;
     const text = /code verifier|flow state|both auth code and code verifier/i.test(detail)
-        ? t('Кирүү башка браузерде аяктады. Сайтты Safari же Chrome\'до ачып, ошол жерден кайра «Google менен кирүү» басыңыз (Gmail, Telegram, Instagram ичиндеги браузерден эмес).')
+        ? t('Кирүү башка браузерде аяктады. Катыңыздагы шилтемени ачкан болсоңуз, почтаңыз ырасталды: эми ушул жерден email жана сыр сөз менен кириңиз. Google менен кирсеңиз, сайтты Safari же Chrome\'до ачып, кайра «Google менен кирүү» басыңыз.')
         : /signups? not allowed|signup.*disabled/i.test(detail)
         ? t('Google менен кирүү азырынча жабык: админ Supabase\'те «Allow new users to sign up» күйгүзүшү керек.')
         : /provider is not enabled|unsupported provider/i.test(detail)
@@ -59,15 +62,19 @@ export const googleSession = async (): Promise<GoogleUser | null> => {
 
 /** Ties the signed-in Google account to its member (null: no member has this address). */
 export const linkMember = async (): Promise<MemberLink | null> => {
+    const uid = (await supabase.auth.getSession()).data.session?.user.id ?? '';
     const { data, error } = await supabase.rpc('link_member_account');
     if (error) {
-        if (!isMissingSchema(error)) console.warn('[tdJamaat] member link:', error.message);
-        cacheLink(null);
-        return null;
+        if (isMissingSchema(error)) { cacheLink(null); return null; }
+        // A dropped network or a slow token refresh is not "not a member":
+        // keep what we knew, so a member is never shown the way in by mistake.
+        console.warn('[tdJamaat] member link:', error.message);
+        return uid && cachedOwner() === uid ? cachedLink() : null;
     }
     const row = data as { member_id: string; name: string; house_id: string; house_name: string } | null;
     const link = row ? { memberId: row.member_id, name: row.name, houseId: row.house_id, houseName: row.house_name } : null;
     cacheLink(link);
+    try { if (link) localStorage.setItem(OWNER_KEY, uid); else localStorage.removeItem(OWNER_KEY); } catch { /* not critical */ }
     return shown(link);
 };
 
@@ -100,17 +107,24 @@ export const syncPractice = async (memberId: string): Promise<boolean> => {
 // ---------------------------------------------------------------------------
 // Captains and the admin
 // ---------------------------------------------------------------------------
-export interface MemberAccount { memberId: string; email: string; linked: boolean }
+/** Why someone with an address is not in yet (captain-person-2026-12.sql). */
+export type AccountState = 'no-account' | 'unconfirmed' | 'staff' | 'other-member' | 'ready';
+export interface MemberAccount { memberId: string; email: string; linked: boolean; state?: AccountState }
 
-/** Addresses written so far (null: members-2026-11.sql has not run). */
+/** Addresses written so far (null: members-2026-11.sql has not run), and for
+ *  those not in yet, why (when the database can say). */
 export const fetchMemberAccounts = async (): Promise<MemberAccount[] | null> => {
-    const { data, error } = await supabase.from('member_accounts').select('member_id, email, user_id');
-    if (error) { if (!isMissingSchema(error)) console.warn('[tdJamaat] member accounts:', error.message); return null; }
-    return (data ?? []).map(r => ({ memberId: r.member_id as string, email: r.email as string, linked: !!r.user_id }));
+    const [rows, states] = await Promise.all([
+        supabase.from('member_accounts').select('member_id, email, user_id'),
+        supabase.rpc('member_account_states')
+    ]);
+    if (rows.error) { if (!isMissingSchema(rows.error)) console.warn('[tdJamaat] member accounts:', rows.error.message); return null; }
+    const why = new Map<string, AccountState>(states.error ? [] : ((states.data ?? []) as Array<{ member_id: string; state: AccountState }>).map(r => [r.member_id, r.state]));
+    return (rows.data ?? []).map(r => ({ memberId: r.member_id as string, email: r.email as string, linked: !!r.user_id, state: r.user_id ? undefined : why.get(r.member_id as string) }));
 };
 
 export const saveMemberAccount = async (memberId: string, email: string) => {
-    const clean = email.trim().toLowerCase();
+    const clean = cleanEmail(email);
     if (!clean) {
         const { error } = await supabase.from('member_accounts').delete().eq('member_id', memberId);
         if (error) throw error;

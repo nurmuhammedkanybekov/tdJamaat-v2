@@ -1,4 +1,5 @@
 import React from 'react';
+import { inAppBrowser } from '../utils/inApp';
 import { MoreHorizontal, MoreVertical, Share } from 'lucide-react';
 import { isIos } from '../pwa';
 import { Sheet } from './ui';
@@ -9,7 +10,6 @@ import { t } from '../i18n';
 // "Add to Home Screen", so this explains where to find it.
 
 // Apps that open links in their own window (no "Add to Home Screen" there).
-const inAppBrowser = () => /Instagram|FBAN|FBAV|Telegram|WhatsApp|Line\//i.test(navigator.userAgent);
 const otherIosBrowser = () => /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(navigator.userAgent);
 
 const Name: React.FC<{ children: React.ReactNode }> = ({ children }) => (
