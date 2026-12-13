@@ -6,7 +6,7 @@ import React from 'react';
 import { NightSky } from './NightSky';
 import { Moon } from './motion';
 
-export type Sky = 'night' | 'nur' | 'lattice' | 'moon' | 'dawn' | 'hearth' | 'none';
+export type Sky = 'night' | 'cosmos' | 'nur' | 'lattice' | 'moon' | 'dawn' | 'hearth' | 'none';
 
 const rnd = (n: number) => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
 
@@ -65,6 +65,9 @@ const BackdropIn: React.FC<{ sky: Sky; reading?: boolean }> = ({ sky, reading })
 };
 const SkyOf: React.FC<{ sky: Sky }> = ({ sky }) => {
     if (sky === 'night') return <div className="bd" aria-hidden="true"><NightSky quiet count={90} /></div>;
+    // My Day at night: the full sky, stars of every brightness and a few of colour,
+    // deep blue clouds of light at the edges (never across the middle).
+    if (sky === 'cosmos') return <div className="bd bd-cosmos" aria-hidden="true"><span className="bd-neb is-a" /><span className="bd-neb is-b" /><span className="bd-neb is-c" /><NightSky count={190} glow={false} /></div>;
     if (sky === 'nur') return <Nur />;
     if (sky === 'lattice') return <Lattice />;
     if (sky === 'moon') return <MoonSky />;

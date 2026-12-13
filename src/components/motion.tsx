@@ -51,12 +51,13 @@ const rand = (i: number) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5
 /** Faint twinkling stars (dark theme only; hidden by CSS in the light one).
  *  `rich`: the night of My Day — three depths of stars, the Milky Way's dust, Үркөр (the Pleiades, by which the Kyrgyz kept their year) and
  *  meteors that come from anywhere, now and then. */
-export const StarField: React.FC<{ count?: number; className?: string; rich?: boolean }> = ({ count = 46, className = '', rich = false }) => (
+/** `even`: the stars spread over the whole field (My Day at night, where the sky goes down to the horizon), not gathered high up. */
+export const StarField: React.FC<{ count?: number; className?: string; rich?: boolean; even?: boolean }> = ({ count = 46, className = '', rich = false, even = false }) => (
     <div className={`starfield ${rich ? 'is-rich' : ''} ${className}`} aria-hidden="true">
         {Array.from({ length: count }, (_, i) => {
             // More stars high up, fewer toward the page; one in nine a four-pointed
             // star (the шырдак's star), the rest fine points of three sizes.
-            const y = Math.pow(rand(i + 101), 1.7) * 100;
+            const y = even ? rand(i + 101) * 100 : Math.pow(rand(i + 101), 1.7) * 100;
             const x = rand(i) * 100;
             // The four-pointed stars are big enough to read as marks, so they
             // keep to the sides of the sky, clear of the logo, the buttons and
@@ -70,7 +71,7 @@ export const StarField: React.FC<{ count?: number; className?: string; rich?: bo
                         top: `${y.toFixed(2)}%`,
                         ['--d' as string]: `${(4 + rand(i + 33) * 6).toFixed(2)}s`,
                         ['--delay' as string]: `${(rand(i + 55) * 7).toFixed(2)}s`,
-                        ['--o' as string]: ((0.3 + rand(i + 77) * 0.6) * (1 - y / 160)).toFixed(2)
+                        ['--o' as string]: ((0.3 + rand(i + 77) * 0.6) * (even ? 1 : 1 - y / 160)).toFixed(2)
                     }}
                 />
             );
