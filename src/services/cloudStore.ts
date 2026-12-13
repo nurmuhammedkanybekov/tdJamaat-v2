@@ -142,6 +142,6 @@ export const deleteMyAccount = async () => {
     const { error } = await supabase.rpc('delete_my_account');
     if (error) throw error;
     forgetCloud();
-    try { localStorage.removeItem('tdjamaat-member-v1'); } catch { /* not critical */ }
+    try { localStorage.removeItem('tdjamaat-member-v1'); localStorage.removeItem('tdjamaat-member-owner'); } catch { /* not critical */ }
     await supabase.auth.signOut().catch(() => undefined);
 };

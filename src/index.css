@@ -3158,6 +3158,9 @@ img, svg { -webkit-user-drag: none; }
 .lg-eye { position: absolute; right: 0; top: 0; height: 100%; width: 2.4rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
 .lg-eye:hover { color: var(--gold); }
 .lg-error { font-size: .86rem; padding: .3rem 0 .3rem .8rem; border-left: 2px solid var(--danger); color: var(--danger); }
+.lg-fix { margin-left: .5rem; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.lg-webview { padding: .75rem .9rem; border-left: 2px solid var(--gold); background: var(--gold-soft); font-size: .86rem; line-height: 1.5; color: var(--text-secondary); }
+.lg-webview button { margin-top: .5rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--gold-dim); }
 .lg-notice { display: flex; gap: .5rem; font-size: .86rem; padding: .3rem 0 .3rem .8rem; border-left: 2px solid var(--success); color: var(--text-secondary); }
 .lg-notice svg { color: var(--success); margin-top: .15rem; }
 .lg-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; }
@@ -3705,6 +3708,7 @@ img, svg { -webkit-user-drag: none; }
 .account-ok { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; color: var(--success); white-space: nowrap; }
 .account-error { padding-left: 1.3rem; font-size: .8rem; color: var(--danger); }
 .account-error[data-ok] { color: var(--gold); }
+.account-fix { margin-left: .5rem; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .desk-lock { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; }
 .desk-lock-quiet { display: inline-flex; align-items: center; gap: .45rem; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
 .desk-lock-quiet:hover { color: var(--gold); }

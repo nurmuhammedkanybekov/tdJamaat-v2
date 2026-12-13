@@ -5,27 +5,47 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { shareText } from '../utils/shareText';
 import { Check, Loader2, Send } from 'lucide-react';
 import type { DataFile } from '../types';
-import type { MemberAccount } from '../services/memberService';
+import type { AccountState, MemberAccount } from '../services/memberService';
+import { checkEmail, cleanEmail, sameMailbox } from '../utils/email';
 import { fetchMemberAccounts, saveMemberAccount } from '../services/memberService';
 import { Sheet } from './ui';
 import { t } from '../i18n';
 
-const Row: React.FC<{ name: string; account?: MemberAccount; onSave: (email: string) => Promise<void> }> = ({ name, account, onSave }) => {
+/** Why a written address has not let the person in yet, in plain words. */
+const WHY: Record<AccountState, () => string> = {
+    'no-account': () => t('бул дарек менен аккаунт али ачыла элек'),
+    unconfirmed: () => t('аккаунт ачылган, бирок почтасы ырастала элек'),
+    staff: () => t('бул жамааттын логини, жеке дарек жазыңыз'),
+    'other-member': () => t('бул аккаунт башка мүчөгө байланган'),
+    ready: () => t('аккаунт даяр, сайтты ачканда кошулат')
+};
+
+const Row: React.FC<{ name: string; account?: MemberAccount; ownerOf: (email: string) => string | null; onSave: (email: string) => Promise<void> }> = ({ name, account, ownerOf, onSave }) => {
     const [email, setEmail] = useState(account?.email ?? '');
     const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
     const [message, setMessage] = useState('');
     useEffect(() => { setEmail(account?.email ?? ''); }, [account?.email]);
-    const changed = email.trim().toLowerCase() !== (account?.email ?? '');
-    const valid = !email.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+    const changed = cleanEmail(email) !== (account?.email ?? '');
+    const check = email.trim() ? checkEmail(email) : null;
+    const valid = !check || check.ok;
+    // Said as soon as it is typed: the wrong alphabet, or gmail misspelt.
+    const hint = check && !check.ok && changed && email.includes('@')
+        ? check.reason === 'letters' ? t('Дарек латын тамгалары менен жазылат') : check.reason === 'typo' ? t('Ушуну айткансызбы:') : ''
+        : '';
+    const fix = check && !check.ok && changed ? check.fix : undefined;
     const save = async () => {
         setState('saving'); setMessage('');
         try { await onSave(email); setState('saved'); }
-        catch (e) { setState('error'); setMessage(/duplicate|unique/i.test(String((e as Error)?.message)) ? t('Бул дарек башка адамга жазылган') : (e as Error)?.message ?? ''); }
+        catch (e) {
+            setState('error');
+            const who = ownerOf(email);
+            setMessage(/duplicate|unique/i.test(String((e as Error)?.message)) ? (who ? t('Бул дарек {0} үчүн жазылган', who) : t('Бул дарек башка адамга жазылган')) : (e as Error)?.message ?? '');
+        }
     };
     const status = account?.linked ? 'in' : account ? 'wait' : 'none';
     // An invitation the captain can send as it is: where to go and with which address.
     const invite = () => {
-        const text = t('Ассалому алейкум, {0}! tdJamaat: {1} — «Жеке» эшигинен ушул дарек менен кириңиз (Google же email): {2}', name, window.location.origin, account?.email ?? email.trim());
+        const text = t('Ассалому алейкум, {0}! tdJamaat: {1} — шилтемени Safari же Chrome\'до ачып, «Жеке» эшигинен ушул дарек менен кириңиз (Google же email): {2}', name, window.location.origin, account?.email ?? cleanEmail(email));
         shareText(text).then(r => { if (r === 'copied') setMessage(t('Чакыруу көчүрүлдү')); }).catch(() => undefined);
     };
     return (
@@ -34,7 +54,7 @@ const Row: React.FC<{ name: string; account?: MemberAccount; onSave: (email: str
                 <i aria-hidden="true" />
                 <span className="min-w-0">
                     <b className="font-display">{name}</b>
-                    <small>{status === 'in' ? t('кирди') : status === 'wait' ? t('дарек жазылды, али кире элек') : t('дарек жок')}</small>
+                    <small>{status === 'in' ? t('кирди') : status === 'wait' ? (account?.state ? WHY[account.state]() : t('дарек жазылды, али кире элек')) : t('дарек жок')}</small>
                 </span>
                 {status === 'wait' && !changed && <button type="button" className="account-invite" onClick={invite} title={t('Чакыруу жөнөтүү')} aria-label={t('Чакыруу жөнөтүү')}><Send className="w-4 h-4" /></button>}
             </div>
@@ -43,7 +63,8 @@ const Row: React.FC<{ name: string; account?: MemberAccount; onSave: (email: str
                 {(changed || state === 'saving') && <button type="submit" disabled={!valid || state === 'saving'} aria-label={t('Сактоо')}>{state === 'saving' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}</button>}
                 {state === 'saved' && !changed && <span className="account-ok"><Check className="w-3.5 h-3.5" />{t('Сакталды')}</span>}
             </form>
-            {(state === 'error' || message) && <p className="account-error" data-ok={state !== 'error' || undefined}>{message}</p>}
+            {hint && <p className="account-error">{hint}{fix && <button type="button" className="account-fix" onClick={() => setEmail(fix)}>{fix}</button>}</p>}
+            {!hint && (state === 'error' || message) && <p className="account-error" data-ok={state !== 'error' || undefined}>{message}</p>}
         </li>
     );
 };
@@ -57,6 +78,9 @@ export const MemberAccountsSheet: React.FC<{ data: DataFile; houseId: string | n
     useEffect(() => { load(); }, []);
     const team = teams.find(tm => tm.id === pick) ?? teams[0];
     const byMember = new Map((accounts ?? []).map(a => [a.memberId, a]));
+    // Whose the address already is (a mistake: two people, one address).
+    const nameOf = useMemo(() => new Map(teams.flatMap(tm => tm.members.map(m => [m.id, m.name] as const))), [teams]);
+    const ownerOf = (email: string) => { const a = (accounts ?? []).find(x => sameMailbox(x.email, email)); return a ? nameOf.get(a.memberId) ?? null : null; };
     return (
         <Sheet title={t('Мүчөлөрдүн кирүүсү')} onClose={onClose} width="34rem">
             <div className="px-5 sm:px-7 py-6">
@@ -96,7 +120,7 @@ export const MemberAccountsSheet: React.FC<{ data: DataFile; houseId: string | n
                 {accounts && team && (
                     <ul className="mt-4">
                         {team.members.map(m => (
-                            <Row key={m.id} name={m.name} account={byMember.get(m.id)} onSave={async email => { await saveMemberAccount(m.id, email); await load(); }} />
+                            <Row key={m.id} name={m.name} account={byMember.get(m.id)} ownerOf={ownerOf} onSave={async email => { await saveMemberAccount(m.id, email); await load(); }} />
                         ))}
                     </ul>
                 )}

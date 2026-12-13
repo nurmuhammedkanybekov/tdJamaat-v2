@@ -11,6 +11,8 @@ import { loadCity } from '../utils/city';
 import { PRAYER_NAMES, clock, nextPrayer, prayerTimes } from '../utils/prayer';
 import { Arch } from './Arch';
 import { t } from '../i18n';
+import { checkEmail, cleanEmail } from '../utils/email';
+import { inAppBrowser, isIos } from '../utils/inApp';
 import { LangSwitch } from './LangSwitch';
 
 // The site is private, and so is this page: it says nothing about the
@@ -56,6 +58,10 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const [name, setName] = useState('');
     const [email, setEmail] = useState(() => { const l = readLastLogin(); return l.includes('@') ? l : ''; });
     const [notice, setNotice] = useState('');
+    // A suggested address ("gmail.con" → "gmail.com"), applied with one tap.
+    const [fix, setFix] = useState('');
+    const [linkCopied, setLinkCopied] = useState(false);
+    const webview = inAppBrowser();
 
     const switchMode = (next: Mode) => { setMode(next); setError(''); setNotice(''); try { localStorage.setItem(MODE_KEY, next); } catch { /* not critical */ } };
 
@@ -108,20 +114,27 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
             catch (err) { setError(/invalid login credentials/i.test(err instanceof Error ? err.message : '') ? t('Email, логин же сыр сөз туура эмес') : failText(err)); setLoading(false); }
             return;
         }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) { setError(t('Email туура эмес жазылды')); return; }
+        const checked = checkEmail(addr);
+        setFix('');
+        if (!checked.ok) {
+            setError(checked.reason === 'letters' ? t('Дарек латын тамгалары менен жазылат') : checked.reason === 'typo' ? t('Ушуну айткансызбы:') : t('Email туура эмес жазылды'));
+            if (checked.fix) setFix(checked.fix);
+            return;
+        }
+        const clean = checked.email;
         if (step !== 'forgot' && password.length < (step === 'up' ? 8 : 1)) { setError(step === 'up' ? t('Сыр сөз кеминде 8 белги болсун') : t('Сыр сөздү жазыңыз')); return; }
         setLoading(true);
         try {
             if (step === 'in') {
-                await signInWithEmail(addr, password);
-                try { localStorage.setItem(LAST_LOGIN, addr); } catch { /* not critical */ }
+                await signInWithEmail(clean, password);
+                try { localStorage.setItem(LAST_LOGIN, clean); } catch { /* not critical */ }
                 return; // the app shell takes it from here; the button keeps spinning
             }
             if (step === 'up') {
-                const r = await signUpWithEmail(addr, password, name);
-                if (!r.signedIn) { setNotice(t('Катка шилтеме жөнөтүлдү: {0}. Аны ачсаңыз, аккаунтуңуз даяр болот.', addr)); setFollow('resend'); }
+                const r = await signUpWithEmail(clean, password, name);
+                if (!r.signedIn) { setNotice(t('Катка шилтеме жөнөтүлдү: {0}. Аны ачсаңыз, аккаунтуңуз даяр болот.', clean)); setFollow('resend'); }
                 else return;
-            } else { await sendPasswordReset(addr); setNotice(t('Сыр сөздү жаңылоо шилтемеси {0} дарегине жөнөтүлдү.', addr)); }
+            } else { await sendPasswordReset(clean); setNotice(t('Сыр сөздү жаңылоо шилтемеси {0} дарегине жөнөтүлдү.', clean)); }
         } catch (err) {
             const message = err instanceof Error ? err.message : '';
             const code = (err as { code?: string })?.code;
@@ -139,7 +152,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     };
     const resend = async () => {
         setLoading(true); setError('');
-        try { await resendConfirmation(email); setNotice(t('Шилтеме кайра жөнөтүлдү: {0}. Спам папкасын да караңыз.', email.trim())); setFollow(''); }
+        try { await resendConfirmation(cleanEmail(email)); setNotice(t('Шилтеме кайра жөнөтүлдү: {0}. Спам папкасын да караңыз.', cleanEmail(email))); setFollow(''); }
         catch (err) { setError(failText(err)); }
         setLoading(false);
     };
@@ -206,6 +219,12 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
 
                         {mode === 'member' ? (
                             <form onSubmit={personal} noValidate className="lg-form">
+                                {step !== 'forgot' && webview && (
+                                    <div className="lg-webview" role="note">
+                                        <p>{t('Бул бет Telegram, WhatsApp же Instagram\'дын ичинде ачылып турат: Google бул жерде кирүүгө уруксат бербейт. Сайтты {0}\'де ачыңыз (⋯ меню → «{1}»), же төмөндө email менен кириңиз.', isIos() ? 'Safari' : 'Chrome', isIos() ? 'Open in Safari' : 'Open in Chrome')}</p>
+                                        <button type="button" onClick={() => { navigator.clipboard?.writeText(window.location.origin).then(() => setLinkCopied(true)).catch(() => undefined); }}>{linkCopied ? t('Көчүрүлдү') : t('Шилтемени көчүрүү')}</button>
+                                    </div>
+                                )}
                                 {step !== 'forgot' && (<>
                                     <button type="button" onClick={() => { setLoading(true); signInWithGoogle().catch(err => { setLoading(false); setError(t('Кирүү мүмкүн болгон жок: {0}', err instanceof Error ? err.message : String(err))); }); }} disabled={loading} className="btn gsi-btn">
                                         <svg className="gsi-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>{t('Google менен кирүү')}</span>
@@ -215,7 +234,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                 {step === 'up' && (
                                     <label className="lg-field"><span>{t('Атыңыз')}</span><input type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={40} /></label>
                                 )}
-                                <label className="lg-field"><span>Email</span><input type={step === 'in' ? 'text' : 'email'} inputMode="email" autoComplete={step === 'in' ? 'username' : 'email'} autoCapitalize="none" spellCheck={false} value={email} onChange={e => { setEmail(e.target.value); setError(''); }} placeholder="siz@gmail.com" /></label>
+                                <label className="lg-field"><span>Email</span><input type={step === 'in' ? 'text' : 'email'} inputMode="email" autoComplete={step === 'in' ? 'username' : 'email'} autoCapitalize="none" spellCheck={false} value={email} onChange={e => { setEmail(e.target.value); setError(''); setFix(''); }} placeholder="siz@gmail.com" /></label>
                                 {step !== 'forgot' && (
                                     <label className="lg-field">
                                         <span>{t('Сыр сөз')}{step === 'up' && <em>{t('кеминде 8 белги')}</em>}</span>
@@ -225,7 +244,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                         </span>
                                     </label>
                                 )}
-                                {error && <p id="login-error" role="alert" className="lg-error">{error}</p>}
+                                {error && <p id="login-error" role="alert" className="lg-error">{error}{fix && <button type="button" className="lg-fix" onClick={() => { setEmail(fix); setFix(''); setError(''); }}>{fix}</button>}</p>}
                                 {notice && <p role="status" className="lg-notice"><Check className="w-4 h-4 flex-shrink-0" />{notice}</p>}
                                 {follow === 'resend' && <button type="button" className="lg-resend" onClick={resend} disabled={loading}>{t('Шилтеме келген жокпу? Кайра жөнөтүү')}</button>}
                                 <button type="submit" disabled={loading} className="btn btn-primary w-full" style={{ minHeight: '3rem' }}>
@@ -255,7 +274,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                         <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? t('Сыр сөздү жашыруу') : t('Сыр сөздү көрсөтүү')} aria-pressed={showPassword} className="lg-eye">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
                                     </span>
                                 </label>
-                                {error && <p id="login-error" role="alert" className="lg-error">{error}</p>}
+                                {error && <p id="login-error" role="alert" className="lg-error">{error}{fix && <button type="button" className="lg-fix" onClick={() => { setEmail(fix); setFix(''); setError(''); }}>{fix}</button>}</p>}
                                 <button type="submit" disabled={loading} className="btn btn-primary w-full" style={{ minHeight: '3rem' }}>
                                     {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                                     {loading ? t('Кирүүдө…') : t('Кирүү')}

@@ -176,6 +176,29 @@ update member_accounts a
          order by u.id, a2.created_at) x
  where a.member_id = x.member_id;
 
+-- Why a member is not in yet, for the captain who wrote the address (and
+-- the admin): no account with this address yet / the account's email is
+-- not confirmed / it is a jamaat (staff) login / it is already tied to
+-- another member / ready (it ties itself the next time they open the app).
+create or replace function member_account_states() returns table (member_id uuid, state text)
+language sql stable security definer set search_path = public, auth as $$
+  select a.member_id,
+         case when u.id is null then 'no-account'
+              when coalesce(u.raw_app_meta_data ->> 'role', '') <> '' then 'staff'
+              when u.email_confirmed_at is null then 'unconfirmed'
+              when exists (select 1 from member_accounts b where b.user_id = u.id) then 'other-member'
+              else 'ready' end
+    from member_accounts a
+    left join lateral (select u.* from auth.users u
+                        where norm_email(u.email) = norm_email(a.email)
+                        order by (u.email_confirmed_at is not null) desc, u.created_at
+                        limit 1) u on true
+   where a.user_id is null
+     and (is_admin() or is_my_member(a.member_id));
+$$;
+revoke all on function member_account_states() from public, anon;
+grant execute on function member_account_states() to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- Check: each house's captain, and whether they can already sign in as themselves.

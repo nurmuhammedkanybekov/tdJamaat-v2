@@ -20,6 +20,8 @@ export type MemberState =
 
 export const useMember = (): MemberState => {
     const [state, setState] = useState<MemberState>(() => { const c = cachedLink(); return c ? { status: 'linked', link: c } : { status: 'checking' }; });
+    const statusRef = useRef(state.status);
+    useEffect(() => { statusRef.current = state.status; }, [state.status]);
     useEffect(() => {
         let alive = true;
         const check = async () => {
@@ -34,7 +36,17 @@ export const useMember = (): MemberState => {
         };
         check();
         const { data } = supabase.auth.onAuthStateChange(event => { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') check(); });
-        return () => { alive = false; data.subscription.unsubscribe(); };
+        // Signed in but not linked yet: the captain may write the address
+        // while the app sits in the background. Ask again on coming back
+        // (at most once a minute), so the member gets in without a restart.
+        let asked = Date.now();
+        const onShow = () => {
+            if (document.visibilityState !== 'visible' || Date.now() - asked < 60000) return;
+            if (statusRef.current !== 'unlinked') return;
+            asked = Date.now(); void check();
+        };
+        document.addEventListener('visibilitychange', onShow);
+        return () => { alive = false; data.subscription.unsubscribe(); document.removeEventListener('visibilitychange', onShow); };
     }, []);
 
     usePracticeSync(state.status === 'linked' ? state.link.memberId : null);
