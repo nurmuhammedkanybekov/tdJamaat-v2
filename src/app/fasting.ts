@@ -14,12 +14,23 @@ export type { CalendarStore, Doc, DocColor, DocKind, Paper, FastKind, FastState,
 export { emptyCalendar, normalizeCalendar, mergeCalendarStores } from '../utils/calendarStore';
 
 const KEY = 'tdjamaat-calendar-v1';
+// The store is read by many parts of the app at every change (the notes as
+// they are typed, the calendar, My Day); it is parsed once per saved text and
+// shared, never again while the text is the same. The stores are never
+// changed in place, only replaced, so the one parsed copy is safe to share.
+let cached: { raw: string | null; s: CalendarStore } | null = null;
 export const loadCalendar = (): CalendarStore => {
-    try { return normalizeCalendar(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return emptyCalendar(); }
+    let raw: string | null;
+    try { raw = localStorage.getItem(KEY); } catch { return emptyCalendar(); }
+    if (cached && cached.raw === raw) return cached.s;
+    let s: CalendarStore;
+    try { s = normalizeCalendar(JSON.parse(raw ?? 'null')); } catch { s = emptyCalendar(); }
+    cached = { raw, s };
+    return s;
 };
 
 export const saveCalendar = (s: CalendarStore) => {
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage blocked */ }
+    try { const raw = JSON.stringify(s); localStorage.setItem(KEY, raw); cached = { raw, s }; } catch { /* storage blocked */ }
     localChanged();
     try { window.dispatchEvent(new Event('tdjamaat-calendar')); } catch { /* not in a browser */ }
 };
@@ -132,7 +143,9 @@ export const removeTask = (s: CalendarStore, id: string, from: Date): CalendarSt
 
 /* ── the notes book ───────────────────────────────────────────────────── */
 
-export const docsOf = (s: CalendarStore) => Object.values(s.docs).filter(d => !d.gone);
+/** A doc that is neither removed nor in the trash. */
+export const alive = (d: Doc | undefined): d is Doc => !!d && !d.gone && !d.trashed;
+export const docsOf = (s: CalendarStore) => Object.values(s.docs).filter(alive);
 export const newDoc = (s: CalendarStore, init: Partial<Pick<Doc, 'title' | 'body' | 'color' | 'tags' | 'kind' | 'parent' | 'icon' | 'paper'>> = {}): { store: CalendarStore; id: string } => {
     const id = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const now = Date.now();
@@ -157,16 +170,52 @@ export const editDoc = (s: CalendarStore, id: string, change: Partial<Pick<Doc, 
  *  A folder or page takes everything inside it along. */
 export const removeDoc = (s: CalendarStore, id: string): CalendarStore => {
     if (!s.docs[id]) return s;
-    const gone = new Set([id, ...descendantsOf(s, id)]);
+    const gone = new Set([id, ...descendantsOf(s, id, true)]);
     const now = Date.now();
     const docs = { ...s.docs };
     for (const k of gone) { const d = docs[k]; if (d) docs[k] = { ...d, title: '', body: '', tags: [], gone: true, at: now }; }
     return { ...s, docs };
 };
+/* ── the trash: a removed note can be brought back for thirty days ── */
+export const TRASH_DAYS = 30;
+/** To the trash, with everything inside it (all at the same moment, so they come back together). */
+export const trashDoc = (s: CalendarStore, id: string, now = Date.now()): CalendarStore => {
+    if (!alive(s.docs[id])) return s;
+    const docs = { ...s.docs };
+    for (const k of [id, ...descendantsOf(s, id)]) docs[k] = { ...docs[k], trashed: now, at: now };
+    return { ...s, docs };
+};
+/** Back from the trash with what went with it; to the top if its folder is gone. */
+export const restoreDoc = (s: CalendarStore, id: string, now = Date.now()): CalendarStore => {
+    const d = s.docs[id];
+    if (!d || d.gone || !d.trashed) return s;
+    const when = d.trashed;
+    const docs = { ...s.docs };
+    for (const k of [id, ...descendantsOf(s, id, true)]) {
+        const x = docs[k];
+        if (x.trashed !== when) continue;
+        const { trashed: _t, ...rest } = x; void _t;
+        docs[k] = { ...rest, at: now };
+    }
+    if (d.parent && !alive(docs[d.parent])) { const { parent: _p, order: _o, ...rest } = docs[id]; void _p; void _o; docs[id] = rest; }
+    return { ...s, docs };
+};
+/** What is in the trash, as it was thrown: the outermost of each, the latest first. */
+export const trashOf = (s: CalendarStore): Doc[] => Object.values(s.docs)
+    .filter(d => !d.gone && d.trashed && !(d.parent && s.docs[d.parent]?.trashed === d.trashed))
+    .sort((a, b) => (b.trashed ?? 0) - (a.trashed ?? 0));
+/** Emptied for good: what has been in the trash longer than thirty days (or all of it). */
+export const emptyTrash = (s: CalendarStore, all = false, now = Date.now()): { store: CalendarStore; ids: string[] } => {
+    const ids = Object.values(s.docs).filter(d => !d.gone && d.trashed && (all || now - d.trashed > TRASH_DAYS * 86400000)).map(d => d.id);
+    if (!ids.length) return { store: s, ids };
+    const docs = { ...s.docs };
+    for (const k of ids) docs[k] = { ...docs[k], title: '', body: '', tags: [], gone: true, at: now, trashed: undefined };
+    return { store: { ...s, docs }, ids };
+};
 /** What lives directly inside a folder or page (none: the top): first in the
  *  order the person arranged by hand, then the rest: folders first, the newest first. */
 export const childrenOf = (s: CalendarStore, parent: string | null) => docsOf(s)
-    .filter(d => (parent ? d.parent === parent : !d.parent || !s.docs[d.parent] || s.docs[d.parent].gone))
+    .filter(d => (parent ? d.parent === parent : !d.parent || !alive(s.docs[d.parent])))
     .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || Number(b.kind === 'folder') - Number(a.kind === 'folder') || Number(b.pinned) - Number(a.pinned) || b.created - a.created || a.id.localeCompare(b.id));
 /** Put a doc into a folder or page (or the top) at a place among what is
  *  already there; its neighbours are numbered again so the order holds on
@@ -183,9 +232,9 @@ export const placeDoc = (s: CalendarStore, id: string, parent: string | null, in
     return { ...moved, docs };
 };
 /** Everything inside, at any depth. */
-export const descendantsOf = (s: CalendarStore, id: string): string[] => {
+export const descendantsOf = (s: CalendarStore, id: string, withTrash = false): string[] => {
     const out: string[] = [];
-    const walk = (p: string) => { for (const d of Object.values(s.docs)) if (d.parent === p && !d.gone && !out.includes(d.id)) { out.push(d.id); walk(d.id); } };
+    const walk = (p: string) => { for (const d of Object.values(s.docs)) if (d.parent === p && !d.gone && (withTrash || !d.trashed) && !out.includes(d.id)) { out.push(d.id); walk(d.id); } };
     walk(id);
     return out;
 };
@@ -194,7 +243,7 @@ export const pathOf = (s: CalendarStore, id: string): Doc[] => {
     const out: Doc[] = [];
     let cur = s.docs[id]?.parent;
     const seen = new Set<string>();
-    while (cur && s.docs[cur] && !s.docs[cur].gone && !seen.has(cur)) { seen.add(cur); out.unshift(s.docs[cur]); cur = s.docs[cur].parent; }
+    while (cur && alive(s.docs[cur]) && !seen.has(cur)) { seen.add(cur); out.unshift(s.docs[cur]); cur = s.docs[cur].parent; }
     return out;
 };
 /** Move a doc into a folder or page (or to the top); never into itself or what is inside it. */

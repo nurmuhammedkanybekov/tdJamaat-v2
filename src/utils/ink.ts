@@ -83,18 +83,28 @@ export const mergeInk = (local: unknown, saved: unknown): InkStore => {
     return out;
 };
 
-export const loadInk = (): InkStore => { try { return normalizeInk(JSON.parse(localStorage.getItem(KEY) ?? '{}')); } catch { return {}; } };
+// Handwriting is the heaviest thing kept (every stroke of every page): parsed
+// once per saved text and shared, never once per note on the screen.
+let cached: { raw: string | null; s: InkStore } | null = null;
+export const loadInk = (): InkStore => {
+    let raw: string | null;
+    try { raw = localStorage.getItem(KEY); } catch { return {}; }
+    if (cached && cached.raw === raw) return cached.s;
+    let s: InkStore;
+    try { s = normalizeInk(JSON.parse(raw ?? '{}')); } catch { s = {}; }
+    cached = { raw, s };
+    return s;
+};
 export const inkOf = (id: string): InkDoc => loadInk()[id] ?? { pages: 1, strokes: [], at: 0 };
 export const saveInkDoc = (id: string, doc: InkDoc) => {
-    const all = loadInk();
-    all[id] = { ...doc, at: Date.now() };
+    const all = { ...loadInk(), [id]: { ...doc, at: Date.now() } };
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* storage full: kept on screen only */ }
     window.dispatchEvent(new Event(INK_EVENT));
     try { window.dispatchEvent(new Event('tdjamaat-local')); } catch { /* not in a browser */ }
 };
 /** A doc removed from the notes book takes its strokes with it. */
 export const dropInk = (ids: string[]) => {
-    const all = loadInk();
+    const all = { ...loadInk() };
     let changed = false;
     for (const id of ids) if (all[id] && all[id].strokes.length) { all[id] = { pages: 1, strokes: [], at: Date.now() }; changed = true; }
     if (!changed) return;
