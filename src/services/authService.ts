@@ -18,7 +18,42 @@ export const isAdminRole = (role: string | null | undefined): boolean => role ==
 export interface AuthUser {
     role: SessionRole;
     houseId: string | null;
+    /** A captain signed in with their own account (the roster names them the
+     *  house's captain), not with the house's shared login. */
+    person?: boolean;
 }
+
+/* ── the captain as a person (supabase/captain-person-2026-12.sql) ──────────
+   A personal account whose member the roster names as a house's captain has
+   the captain's rights for that house. Asked once per session (and kept for
+   it, so the app opens at once next time), then asked again quietly. */
+const CAPTAIN_KEY = 'tdjamaat-captain-v1';
+export const CAPTAIN_EVENT = 'tdjamaat-captain';
+type CaptainCache = { uid: string; v: AuthUser | null };
+const cachedCaptain = (uid: string): AuthUser | null | undefined => {
+    try { const c = JSON.parse(sessionStorage.getItem(CAPTAIN_KEY) ?? 'null') as CaptainCache | null; return c && c.uid === uid ? c.v : undefined; } catch { return undefined; }
+};
+const askCaptain = async (uid: string): Promise<AuthUser | null> => {
+    const { data, error } = await supabase.rpc('my_captain');
+    // Before the file has run (or offline): a personal account, as before.
+    const row = error ? null : (data as { house_id?: string } | null);
+    const v: AuthUser | null = row?.house_id ? { role: 'leader', houseId: row.house_id, person: true } : null;
+    if (!error) { try { sessionStorage.setItem(CAPTAIN_KEY, JSON.stringify({ uid, v } satisfies CaptainCache)); } catch { /* not critical */ } }
+    return v;
+};
+/** The captain's rights of a personal account, if it has them: from this
+ *  session's memory at once (asked again behind), or asked now. */
+const personCaptain = async (uid: string): Promise<AuthUser | null> => {
+    const known = cachedCaptain(uid);
+    if (known !== undefined) {
+        void askCaptain(uid).then(v => { if (JSON.stringify(v) !== JSON.stringify(known)) window.dispatchEvent(new Event(CAPTAIN_EVENT)); }).catch(() => undefined);
+        return known;
+    }
+    return askCaptain(uid).catch(() => null);
+};
+/** Who this session is: a staff login, a captain by their own account, or nobody special. */
+export const resolveAuthUser = async (session: Session | null): Promise<AuthUser | null> =>
+    getAuthUserFromSession(session) ?? (session?.user ? personCaptain(session.user.id) : null);
 
 export const signInAsHouse = async (houseSlug: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -197,15 +232,21 @@ export const getInitialAuthUser = async (): Promise<AuthUser | null> => {
         const refreshed = await supabase.auth.refreshSession();
         if (!refreshed.error && refreshed.data.session) session = refreshed.data.session;
     }
-    return getAuthUserFromSession(session);
+    return resolveAuthUser(session);
 };
 
 // Returns an unsubscribe function — call it in a useEffect cleanup.
 export const subscribeToAuthChanges = (callback: (user: AuthUser | null) => void) => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-        callback(getAuthUserFromSession(session));
+        // Staff at once; a person's captaincy after asking (never blocking the event).
+        const staff = getAuthUserFromSession(session);
+        if (staff || !session?.user) { callback(staff); return; }
+        void resolveAuthUser(session).then(callback).catch(() => callback(null));
     });
-    return () => data.subscription.unsubscribe();
+    // The roster may have changed (a new captain): answer again.
+    const again = () => { void supabase.auth.getSession().then(({ data: d }) => resolveAuthUser(d.session)).then(callback).catch(() => undefined); };
+    window.addEventListener(CAPTAIN_EVENT, again);
+    return () => { data.subscription.unsubscribe(); window.removeEventListener(CAPTAIN_EVENT, again); };
 };
 
 /** The main admin hands a house to its new captain (supabase/people-2026-12.sql):

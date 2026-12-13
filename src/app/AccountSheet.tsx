@@ -212,7 +212,10 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
 
     const leave = async () => {
         setBusy(true);
-        try { if (ctx.signedIn) await signOut(); else await signOutMember(); } catch { /* signed out anyway */ }
+        // One's own account (a member, or a captain signed in as themselves) leaves
+        // with its personal copies too; a shared staff login just signs out.
+        const own = ctx.member?.status === 'linked' || ctx.member?.status === 'unlinked';
+        try { if (own) await signOutMember(); else await signOut(); } catch { /* signed out anyway */ }
         onClose();
         go('#/today');
         window.location.reload();
