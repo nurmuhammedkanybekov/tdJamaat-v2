@@ -50,6 +50,8 @@ export interface Doc {
     created: number;
     at: number;
     gone?: boolean;
+    /** In the trash since then (restorable for 30 days, then emptied for good). */
+    trashed?: number;
     /** 'page' (text, the default), 'folder', or 'ink' (written by hand; the strokes are kept apart, utils/ink.ts) */
     kind?: DocKind;
     /** the folder or page it lives in; none: the top */
@@ -125,10 +127,11 @@ export const normalizeCalendar = (raw: unknown): CalendarStore => {
     for (const [id, v] of Object.entries(isObj(s.docs) ? s.docs : {})) {
         if (!isObj(v)) continue;
         docs[id] = {
-            id, title: typeof v.title === 'string' ? v.title.slice(0, 200) : '', body: typeof v.body === 'string' ? v.body.slice(0, 20000) : '',
+            id, title: typeof v.title === 'string' ? v.title.slice(0, 200) : '', body: typeof v.body === 'string' ? v.body.slice(0, 200000) : '',
             color: DOC_COLORS.includes(v.color as DocColor) ? v.color as DocColor : 'plain', pinned: v.pinned === true,
             tags: Array.isArray(v.tags) ? v.tags.filter((x): x is string => typeof x === 'string').slice(0, 8) : [],
             created: num(v.created, num(v.at)), at: num(v.at), gone: v.gone === true || undefined,
+            ...(typeof v.trashed === 'number' && v.trashed > 0 && v.gone !== true ? { trashed: v.trashed } : {}),
             ...(v.kind === 'folder' || v.kind === 'ink' ? { kind: v.kind } : {}),
             ...(typeof v.parent === 'string' && v.parent && v.parent !== id ? { parent: v.parent.slice(0, 40) } : {}),
             ...(typeof v.icon === 'string' && v.icon ? { icon: [...v.icon].slice(0, 2).join('') } : {}),

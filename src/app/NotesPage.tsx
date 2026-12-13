@@ -3,15 +3,15 @@
 // as in Notion. #/notes/<id> opens one (a folder opens to what is inside).
 // Kept with the calendar, on this device and, with an account, on every
 // device; handwriting is kept apart (utils/ink.ts).
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { shareText } from '../utils/shareText';
-import { ArrowLeft, Check, ClipboardCopy, ChevronRight, Copy, CalendarPlus, FileText, Folder, FolderInput, Feather, ListChecks, MoreHorizontal, Mic, PenLine, Pin, PinOff, Plus, Search, Share2, Tag, Trash2, X, BookOpen } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCopy, RotateCcw, Undo2, ChevronRight, Copy, CalendarPlus, FileText, Folder, FolderInput, Feather, ListChecks, MoreHorizontal, Mic, PenLine, Pin, PinOff, Plus, Search, Share2, Tag, Trash2, X, BookOpen } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
 import { go } from './route';
 import type { CalendarStore, Doc, DocColor, Paper } from './fasting';
-import { CHECK, addTask, childrenOf, descendantsOf, docChecks, docsOf, editDoc, loadCalendar, moveDoc, newDoc, pathOf, placeDoc, removeDoc, saveCalendar } from './fasting';
+import { CHECK, TRASH_DAYS, addTask, alive, childrenOf, descendantsOf, docChecks, docsOf, editDoc, emptyTrash, loadCalendar, moveDoc, newDoc, pathOf, placeDoc, restoreDoc, saveCalendar, trashDoc, trashOf } from './fasting';
 import type { DropAt } from './notes/drag';
 import { useDocDrag } from './notes/drag';
 import { DOC_COLORS, PAPERS } from '../utils/calendarStore';
@@ -39,12 +39,19 @@ const dropDoc = ({ id, target, zone }: DropAt) => save(s => {
     if (zone === 'into') return placeDoc(s, id, target, Number.MAX_SAFE_INTEGER);
     const near = target ? s.docs[target] : null;
     if (!near) return s;
-    const parent = near.parent && s.docs[near.parent] && !s.docs[near.parent].gone ? near.parent : null;
+    const parent = near.parent && alive(s.docs[near.parent]) ? near.parent : null;
     const row = childrenOf(s, parent).filter(x => x.id !== id);
     const i = row.findIndex(x => x.id === near.id);
     return placeDoc(s, id, parent, zone === 'after' ? i + 1 : i);
 });
-const removeWithAll = (id: string) => { const s = loadCalendar(); dropInk([id, ...descendantsOf(s, id)]); saveCalendar(removeDoc(s, id)); };
+/** Emptied for good: the notes go, and their handwriting with them. */
+const purge = (all: boolean) => { const { store, ids } = emptyTrash(loadCalendar(), all); if (ids.length) { dropInk(ids); saveCalendar(store); } };
+
+/* Removing a note puts it in the trash and offers to undo it, for a few
+   seconds, at the bottom of the screen. */
+type Trashed = { id: string; title: string } | null;
+const TrashCtx = createContext<(id: string) => void>(() => undefined);
+const useTrash = () => useContext(TrashCtx);
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const when = (ms: number) => {
@@ -76,24 +83,44 @@ const create = (init: Partial<Doc>) => {
 
 export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg, theme, onToggleTheme }) => {
     const store = useStore();
-    const doc = arg && store.docs[arg] && !store.docs[arg].gone ? store.docs[arg] : null;
-    const title = doc ? (doc.title || (doc.kind === 'folder' ? t('Папка') : t('Жазма'))) : t('Жазмалар');
+    const doc = arg && alive(store.docs[arg]) ? store.docs[arg] : null;
+    const [undo, setUndo] = useState<Trashed>(null);
+    // What has been in the trash for thirty days is emptied, once per visit.
+    useEffect(() => { purge(false); }, []);
+    useEffect(() => { if (!undo) return; const h = window.setTimeout(() => setUndo(null), 6000); return () => window.clearTimeout(h); }, [undo]);
+    const trash = useCallback((id: string) => {
+        const s = loadCalendar(), d = s.docs[id];
+        if (!d) return;
+        saveCalendar(trashDoc(s, id));
+        setUndo({ id, title: d.title || (d.kind === 'folder' ? t('Папка') : t('Жазма')) });
+        if (arg === id || (arg && descendantsOf(s, id).includes(arg))) go(d.parent && alive(s.docs[d.parent]) ? `#/notes/${d.parent}` : '#/notes');
+    }, [arg]);
+    const title = arg === 'trash' ? t('Себет') : doc ? (doc.title || (doc.kind === 'folder' ? t('Папка') : t('Жазма'))) : t('Жазмалар');
     const shell = useRef<HTMLDivElement>(null);
     useDocDrag(shell, dropDoc);
     return (
-        <AppFrame page="notes" title={title} back={doc ? (doc.parent ? `#/notes/${doc.parent}` : '#/notes') : undefined} theme={theme} onToggleTheme={onToggleTheme} ownBar={!!doc}>
+        <AppFrame page="notes" title={title} back={doc ? (doc.parent ? `#/notes/${doc.parent}` : '#/notes') : arg === 'trash' ? '#/notes' : undefined} theme={theme} onToggleTheme={onToggleTheme} ownBar={!!doc}>
+            <TrashCtx.Provider value={trash}>
             <div className="notes-shell" ref={shell}>
                 <aside className="notes-side">
                     <NotesTree store={store} current={doc?.id ?? null} onAdd={parent => create({ parent })} />
                 </aside>
                 <div className="notes-main">
-                    {!doc || doc.kind === 'folder'
+                    {arg === 'trash' ? <TrashView store={store} />
+                        : !doc || doc.kind === 'folder'
                         ? <NotesHome key={doc?.id ?? 'top'} store={store} folder={doc} />
                         : doc.kind === 'ink'
                             ? <InkView key={doc.id} store={store} doc={doc} />
                             : <PageView key={doc.id} store={store} doc={doc} />}
                 </div>
             </div>
+            </TrashCtx.Provider>
+            {undo && (
+                <div className="notes-undo pop-in" role="status">
+                    <span>{t('«{0}» себетке салынды', undo.title)}</span>
+                    <button type="button" onClick={() => { saveCalendar(restoreDoc(loadCalendar(), undo.id)); setUndo(null); }}><Undo2 className="w-4 h-4" />{t('Кайтаруу')}</button>
+                </div>
+            )}
         </AppFrame>
     );
 };
@@ -169,6 +196,7 @@ const DocCard: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag
 };
 
 const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ store, folder }) => {
+    const trash = useTrash();
     const [q, setQ] = useState('');
     const [tag, setTag] = useState('');
     const [moving, setMoving] = useState(false);
@@ -182,8 +210,11 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
         .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.at - a.at) : [];
     const here = childrenOf(store, folder?.id ?? null);
     const folders = here.filter(d => d.kind === 'folder');
-    const pages = here.filter(d => d.kind !== 'folder');
-    const recent = !folder ? docs.filter(d => d.kind !== 'folder' && d.parent).sort((a, b) => b.at - a.at).slice(0, 4) : [];
+    // At the top: the pinned notes from anywhere, first; then what lives here.
+    const pinned = !folder ? docs.filter(d => d.pinned && d.kind !== 'folder').sort((a, b) => b.at - a.at) : [];
+    const pages = here.filter(d => d.kind !== 'folder' && !(pinned.length && d.pinned));
+    const inTrash = !folder ? trashOf(store).length : 0;
+    const recent = !folder ? docs.filter(d => d.kind !== 'folder' && d.parent && !d.pinned).sort((a, b) => b.at - a.at).slice(0, 4) : [];
     const journal = () => {
         const title = todayLine();
         const f = docs.find(d => d.title === title && d.tags.includes(t('дептер')));
@@ -204,10 +235,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                         <Folder className="w-6 h-6" strokeWidth={1.3} />
                         <input className="font-display" value={folder.title} onChange={e => save(s => editDoc(s, folder.id, { title: e.target.value }))} placeholder={t('Папканын аты')} aria-label={t('Папканын аты')} />
                         <button type="button" onClick={() => setMoving(true)} aria-label={t('Жылдыруу')} title={t('Жылдыруу')}><FolderInput className="w-4 h-4" /></button>
-                        <button type="button" className="is-danger" aria-label={t('Папканы өчүрүү')} title={t('Папканы өчүрүү')} onClick={() => {
-                            const n = descendantsOf(store, folder.id).length;
-                            if (window.confirm(n ? t('Папканы ичиндеги {0} жазма менен өчүрөсүзбү?', n) : t('Бул папканы өчүрөсүзбү?'))) { removeWithAll(folder.id); go(folder.parent ? `#/notes/${folder.parent}` : '#/notes'); }
-                        }}><Trash2 className="w-4 h-4" /></button>
+                        <button type="button" className="is-danger" aria-label={t('Себетке салуу')} title={t('Себетке салуу')} onClick={() => trash(folder.id)}><Trash2 className="w-4 h-4" /></button>
                     </div>
                 </div>
             )}
@@ -238,6 +266,12 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                 </div>
             ) : (
                 <>
+                    {pinned.length > 0 && (
+                        <section className="notes-group">
+                            <h3 className="notes-group-h"><span><Pin className="w-3 h-3 inline -mt-0.5 mr-1" />{t('Бекитилгендер')}</span><i /><b className="tabular">{pinned.length}</b></h3>
+                            <ul className="notes-grid">{pinned.map(d => <DocCard key={d.id} store={store} d={d} showPath={!!d.parent} />)}</ul>
+                        </section>
+                    )}
                     {folders.length > 0 && (
                         <section className="notes-group">
                             <h3 className="notes-group-h"><span>{t('Папкалар')}</span><i /><b className="tabular">{folders.length}</b></h3>
@@ -265,6 +299,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                 </>
             )}
             {moving && folder && <MovePicker store={store} doc={folder} onClose={() => setMoving(false)} onPick={p => { save(s => moveDoc(s, folder.id, p)); setMoving(false); }} />}
+            {inTrash > 0 && !searching && <button type="button" className="notes-trash-link" onClick={() => go('#/notes/trash')}><Trash2 className="w-3.5 h-3.5" />{t('Себет')}<b className="tabular">{inTrash}</b></button>}
             {docs.length > 1 && !searching && <p className="notes-hint">{t('Жазманы сүйрөп жылдырыңыз (телефондо бир аз басып туруп). Папкага таштасаңыз, ичине кирет.')}</p>}
             <p className="text-[0.78rem] italic text-center mt-10" style={{ color: 'var(--text-muted)' }}>{t('Жазмалар ушул түзмөктө сакталат. Аккаунтка кирсеңиз, ар бир түзмөгүңүздө бирдей болот.')}</p>
         </div>
@@ -274,6 +309,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
 /* ── what can be done with a note ──────────────────────────────────────── */
 
 const DocMenu: React.FC<{ doc: Doc; onMove: () => void; extra?: React.ReactNode }> = ({ doc, onMove, extra }) => {
+    const trash = useTrash();
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -295,10 +331,7 @@ const DocMenu: React.FC<{ doc: Doc; onMove: () => void; extra?: React.ReactNode 
                     {doc.kind !== 'ink' && <button role="menuitem" onClick={() => act(() => { navigator.clipboard?.writeText(text).catch(() => { void shareText(text); }); })}><ClipboardCopy className="w-4 h-4" />{t('Текстти көчүрүү')}</button>}
                     {doc.kind !== 'ink' && <button role="menuitem" onClick={() => act(() => { void shareText(text); })}><Share2 className="w-4 h-4" />{t('Бөлүшүү')}</button>}
                     {extra}
-                    <button role="menuitem" className="is-danger" onClick={() => act(() => {
-                        const n = descendantsOf(loadCalendar(), doc.id).length;
-                        if (window.confirm(n ? t('Бул жазманы ичиндеги {0} барак менен өчүрөсүзбү?', n) : t('Бул жазманы өчүрөсүзбү?'))) { removeWithAll(doc.id); go(doc.parent ? `#/notes/${doc.parent}` : '#/notes'); }
-                    })}><Trash2 className="w-4 h-4" />{t('Өчүрүү')}</button>
+                    <button role="menuitem" className="is-danger" onClick={() => act(() => trash(doc.id))}><Trash2 className="w-4 h-4" />{t('Себетке салуу')}</button>
                 </div>
             )}
         </div>
@@ -394,7 +427,7 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
 
             {/* Pages inside this page, as in Notion. */}
             <section className="note-kids">
-                <h3 className="notes-group-h"><span>{t('Ичиндеги барактар')}</span><i />{kids.length > 0 && <b className="tabular">{kids.length}</b>}</h3>
+                {kids.length > 0 && <h3 className="notes-group-h"><span>{t('Ичиндеги барактар')}</span><i /><b className="tabular">{kids.length}</b></h3>}
                 {kids.length > 0 && (
                     <ul className="note-kids-list">
                         {kids.map(k => <li key={k.id} data-doc-id={k.id} data-doc-kind={k.kind ?? 'page'} data-doc-axis="y"><button type="button" onClick={() => go(`#/notes/${k.id}`)}><DocMark doc={k} /><span data-doc-label>{k.title || t('Аталышы жок')}</span><ChevronRight className="w-4 h-4" /></button></li>)}
@@ -433,6 +466,35 @@ const InkView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) =
                 <InkPage id={doc.id} paper={paper} />
             </Suspense>
             {moving && <MovePicker store={store} doc={doc} onClose={() => setMoving(false)} onPick={p => { save(s => moveDoc(s, doc.id, p)); setMoving(false); }} />}
+        </div>
+    );
+};
+
+/* ── the trash ────────────────────────────────────────────────────────── */
+
+const TrashView: React.FC<{ store: CalendarStore }> = ({ store }) => {
+    const list = trashOf(store);
+    const left = (d: Doc) => Math.max(1, TRASH_DAYS - Math.floor((Date.now() - (d.trashed ?? 0)) / 86400000));
+    return (
+        <div className="notes-home notes-trash">
+            <p className="notes-trash-note">{t('Себеттеги жазмалар {0} күндөн кийин биротоло өчөт.', TRASH_DAYS)}</p>
+            {list.length === 0
+                ? <p className="py-10 text-center italic" style={{ color: 'var(--text-muted)' }}>{t('Себет бош.')}</p>
+                : (
+                    <ul className="notes-trash-list">
+                        {list.map(d => {
+                            const n = descendantsOf(store, d.id, true).length;
+                            return (
+                                <li key={d.id}>
+                                    <DocMark doc={d} className="w-5 h-5 flex-shrink-0" />
+                                    <span className="min-w-0 flex-1"><b>{d.title || t('Аталышы жок')}</b><small>{n ? `${t('{0} ичинде', n)} · ` : ''}{t('{0} күн калды', left(d))}</small></span>
+                                    <button type="button" onClick={() => saveCalendar(restoreDoc(loadCalendar(), d.id))}><RotateCcw className="w-4 h-4" /><span>{t('Кайтаруу')}</span></button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            {list.length > 0 && <button type="button" className="notes-trash-empty" onClick={() => { if (window.confirm(t('Себеттеги баарын биротоло өчүрөсүзбү? Кайтаруу мүмкүн болбойт.'))) purge(true); }}><Trash2 className="w-4 h-4" />{t('Себетти тазалоо')}</button>}
         </div>
     );
 };

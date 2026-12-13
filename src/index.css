@@ -6237,3 +6237,21 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 :root:not(.dark) .bd-day-sky { display: none; }
 :root:not(.dark) .bd-dawn-sky { background: linear-gradient(to top, rgba(240, 190, 140, .36) 0%, rgba(240, 175, 150, .14) 26%, transparent 55%); }
 .zsky-day b { background: radial-gradient(circle, rgba(232, 196, 128, .15), rgba(232, 196, 128, .04) 60%, transparent 72%); filter: blur(2px); }
+
+/* ── Notes: the trash, the undo, pinned (2026-12) ── */
+.notes-undo { position: fixed; left: 50%; bottom: calc(5.4rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 1rem;
+    max-width: calc(100vw - 2rem); padding: .7rem .8rem .7rem 1.1rem; border-radius: 999px; background: var(--text-primary); color: var(--page-plane); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); font-size: .9rem; }
+.notes-undo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-undo button { display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; padding: .35rem .8rem; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+.notes-trash-link { display: flex; align-items: center; gap: .45rem; margin: 2rem auto 0; font-size: .85rem; color: var(--text-muted); }
+.notes-trash-link b { font-weight: 400; font-size: .75rem; padding: 0 .45rem; border-radius: 999px; border: 1px solid var(--border-strong); }
+.notes-trash-note { font-size: .86rem; font-style: italic; color: var(--text-muted); padding: .4rem 0 1rem; }
+.notes-trash-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.notes-trash-list li { display: flex; align-items: center; gap: .9rem; padding: .9rem 0; border-bottom: 1px solid var(--border); }
+.notes-trash-list b { display: block; font-weight: 400; font-family: var(--font-display); font-size: 1.1rem; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-trash-list small { font-size: .8rem; color: var(--text-muted); }
+.notes-trash-list button { display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.notes-trash-empty { display: flex; align-items: center; gap: .45rem; margin: 1.8rem auto 0; font-size: .85rem; color: var(--danger); }
+/* on a phone the frame's own arrow is the way back: no second one */
+@media (max-width: 767px) { .note-top .note-back { display: none; } }
+.notes-undo { left: 1rem; right: 1rem; margin: 0 auto; width: fit-content; transform: none; }
