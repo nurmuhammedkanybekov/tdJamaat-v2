@@ -155,7 +155,7 @@ const NewMenu: React.FC<{ parent: string | null }> = ({ parent }) => {
             <button type="button" className="notes-new" aria-label={t('Жаңы')} onClick={() => setOpen(o => !o)} aria-expanded={open}><Plus className="w-5 h-5" /><span>{t('Жаңы')}</span></button>
             {open && (
                 <div className="notes-newmenu pop-in" role="menu">
-                    <button role="menuitem" onClick={() => create({ ...p })}><FileText className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /><span><b>{t('Барак')}</b><small>{t('текст, тизме, башкы сөздөр')}</small></span></button>
+                    <button role="menuitem" onClick={() => create({ ...p })}><FileText className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /><span><b>{t('Текст барагы')}</b><small>{t('текст, тизме, башкы сөздөр')}</small></span></button>
                     <button role="menuitem" onClick={() => create({ ...p, kind: 'ink', paper: 'lined' })}><PenLine className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /><span><b>{t('Колжазма')}</b><small>{t('iPad жана калем менен')}</small></span></button>
                     <button role="menuitem" onClick={() => create({ ...p, kind: 'folder' })}><Folder className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /><span><b>{t('Папка')}</b><small>{t('жазмаларды бир жерге')}</small></span></button>
                     <i aria-hidden="true" />
@@ -257,7 +257,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                     <h2 className="font-display">{t('Биринчи жазмаңыз')}</h2>
                     <p>{t('Ойлор, сабактар, тизмелер жана папкалар.')}</p>
                     <div className="notes-templates">
-                        <button type="button" onClick={() => create({})}><FileText className="w-5 h-5" strokeWidth={1.5} /><span><b>{t('Барак')}</b><small>{t('текст, тизме, башкы сөздөр')}</small></span></button>
+                        <button type="button" onClick={() => create({})}><FileText className="w-5 h-5" strokeWidth={1.5} /><span><b>{t('Текст барагы')}</b><small>{t('текст, тизме, башкы сөздөр')}</small></span></button>
                         <button type="button" onClick={() => create({ kind: 'ink', paper: 'lined' })}><PenLine className="w-5 h-5" strokeWidth={1.5} /><span><b>{t('Колжазма')}</b><small>{t('iPad жана калем менен')}</small></span></button>
                         <button type="button" onClick={() => create({ kind: 'folder' })}><Folder className="w-5 h-5" strokeWidth={1.5} /><span><b>{t('Папка')}</b><small>{t('жазмаларды бир жерге')}</small></span></button>
                         {TEMPLATES.map(tp => (
@@ -435,7 +435,7 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
                     </ul>
                 )}
                 <div className="note-kids-add">
-                    <button type="button" onClick={() => create({ parent: doc.id })}><Plus className="w-4 h-4" />{t('Барак')}</button>
+                    <button type="button" onClick={() => create({ parent: doc.id })}><Plus className="w-4 h-4" />{t('Текст барагы')}</button>
                     <button type="button" onClick={() => create({ parent: doc.id, kind: 'ink', paper: 'lined' })}><PenLine className="w-4 h-4" />{t('Колжазма')}</button>
                 </div>
             </section>

@@ -2602,4 +2602,5 @@ export const EN: Record<string, string> = {
     "Себетти тазалоо": "Empty the trash",
     "пландан алдыда": "ahead of plan",
     "пландан {0}% артта": "{0}% behind plan",
+    "Текст барагы": "Text page",
 };
