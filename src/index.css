@@ -5330,9 +5330,9 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 @media (max-height: 760px) { .lg-brand { padding-top: .5rem; } .lg-stage > .lg-brand { margin-bottom: 1.25rem !important; } .lg-name { font-size: 2.1rem; } .lg-brand .lg-mark { width: 44px; height: 44px; } }
 .q-fn-mark { font-size: .68em; color: var(--gold); margin-left: .1em; font-variant-numeric: tabular-nums; }
 /* Phone: six prayers in a row leave ~60px each. The names whole (never cut
-   to "БАГЫМД…"): small normal letters, a two-word name on two lines. */
+   to "БАГЫМД…"): small normal letters, one line each so the row stays level. */
 @media (max-width: 639px) {
-  .dp2-name { text-transform: none; letter-spacing: .01em; font-size: .72rem; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; text-align: center; min-height: 2.2em; display: flex; align-items: flex-end; justify-content: center; }
+  .dp2-name { text-transform: none; letter-spacing: 0; font-size: .7rem; white-space: nowrap; overflow: visible; text-overflow: clip; line-height: 1.1; text-align: center; max-width: none; }
 }
 /* My page, not signed in: what this phone holds, large. */
 .acct-gate { min-height: calc(100dvh - 20rem); }
@@ -6309,7 +6309,9 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 /* My Day's clock: a fine hand to the sun or the moon; what comes next, always */
 .day-dial .dd-hand line { stroke: var(--gold); stroke-width: .45; stroke-linecap: round; opacity: .55; }
 .day-dial .dd-hand circle { fill: var(--gold); opacity: .7; }
-.dial-left { color: var(--text-muted); }
+.dial-left { color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: .1rem; max-width: 13.5rem; margin-inline: auto; line-height: 1.25; text-align: center; }
+.dial-left b { font-weight: 500; color: var(--text-secondary); font-size: 1.05em; }
+.dial-left[data-soon] b { color: var(--gold); }
 .dial-left[data-soon] { color: var(--gold); }
 .day-dial .dd-hand line { stroke-width: .8; opacity: .8; filter: drop-shadow(0 0 1.5px color-mix(in oklab, var(--gold) 60%, transparent)); }
 
@@ -6341,3 +6343,12 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 :root:not(.dark) .horizon .sk-win { fill: var(--gold); opacity: .7; animation: none; }
 @media (prefers-reduced-motion: reduce) { .horizon .sk-win { animation: none; } }
 .horizon { align-self: stretch; width: calc(100% + 2rem); }
+/* Narrow phones: the prayer names and the almanac line kept whole and level. */
+@media (max-width: 400px) {
+  .almanac { max-width: 100%; }
+  .almanac button span { letter-spacing: .07em; font-size: .6rem; }
+  .almanac button { padding-left: .45rem; gap: .3rem; }
+  .almanac button + button::before { margin-right: .45rem; }
+}
+@media (max-width: 430px) { .dp2-name { font-size: .64rem; } }
+@media (max-width: 380px) { .dp2-name { font-size: .6rem; } }

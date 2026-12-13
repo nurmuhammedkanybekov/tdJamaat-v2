@@ -400,7 +400,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
                     </div>
                     {/* What comes next, always: in gold when it is near. */}
-                    {left > 0 && <div className="mt-1 text-[0.82rem] sm:text-[0.9rem] dial-left" data-soon={soon || undefined}>{goalLabel} · <Countdown ms={left} /></div>}
+                    {left > 0 && <div className="mt-1 text-[0.82rem] sm:text-[0.9rem] dial-left" data-soon={soon || undefined}><span>{goalLabel}</span><b><Countdown ms={left} /></b></div>}
                 </div>
             </div>
             <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />
