@@ -6300,3 +6300,5 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .bd-wrap[data-reading] .bd-nur-rays { opacity: .45; }
 .bd-wrap[data-reading] .bd-nur i { display: none; }
 .bd-wrap[data-reading] .bd-lattice svg { opacity: .04; }
+/* on a wide screen the header is taller (the sections bar): the moon sits lower, beside the page */
+@media (min-width: 768px) { .bd-moon-body { top: 21rem; right: max(6%, calc(50% - 33rem)); width: 3.6rem; height: 3.6rem; } }
