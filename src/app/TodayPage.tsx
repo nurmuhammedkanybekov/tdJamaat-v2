@@ -3,6 +3,7 @@
 // where you stopped in the Quran, today's zikr, your jamaat week — and, for
 // a captain or the admin, how the houses stand.
 import { useStanding } from './useStanding';
+import { Skyline } from '../components/Skyline';
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
 import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar, PenLine } from 'lucide-react';
 import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
@@ -417,6 +418,8 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <button onClick={() => go('#/qibla')}><Compass className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Кыбла')}</span></button>
                 <button onClick={() => setSheet(true)} title={t('шаарды алмаштыруу')}><MapPin className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{city.name}</span></button>
             </nav>
+            {/* The horizon: the sky of the day above, the day's work below. */}
+            <Skyline />
         </div>
     );
 

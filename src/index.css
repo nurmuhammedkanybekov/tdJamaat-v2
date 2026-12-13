@@ -6308,3 +6308,32 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .dial-left { color: var(--text-muted); }
 .dial-left[data-soon] { color: var(--gold); }
 .day-dial .dd-hand line { stroke-width: .8; opacity: .8; filter: drop-shadow(0 0 1.5px color-mix(in oklab, var(--gold) 60%, transparent)); }
+
+/* ── My Day at night: the whole sky (2026-12) ── */
+.bd-cosmos .zsky i:nth-child(7n) { background: #cfe0ff; }
+.bd-cosmos .zsky i:nth-child(11n) { background: #ffe2a8; }
+.bd-cosmos .zsky i:nth-child(13n) { width: 2.6px; height: 2.6px; box-shadow: 0 0 6px rgba(255, 244, 220, .7); --o: 1; }
+.bd-neb { position: absolute; border-radius: 50%; filter: blur(30px); pointer-events: none; }
+.bd-neb.is-a { left: -30%; top: 30%; width: 75vw; height: 60vh; background: radial-gradient(closest-side, rgba(52, 70, 130, .22), transparent); }
+.bd-neb.is-b { right: -32%; top: 58%; width: 80vw; height: 55vh; background: radial-gradient(closest-side, rgba(84, 62, 120, .16), transparent); }
+.bd-neb.is-c { left: 20%; bottom: -25%; width: 70vw; height: 45vh; background: radial-gradient(closest-side, rgba(201, 169, 97, .07), transparent); }
+:root:not(.dark) .bd-neb { display: none; }
+
+/* ── The horizon: a city of domes and minarets in one gold line ── */
+.horizon { position: relative; margin: 2.4rem -1rem 0; pointer-events: none; }
+.horizon svg { position: relative; display: block; width: 100%; max-width: 64rem; height: auto; margin: 0 auto; overflow: visible; }
+.horizon rect, .horizon path { fill: var(--page-plane); stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.horizon .sk-far rect, .horizon .sk-far path { stroke: var(--gold-dim); }
+.horizon .sk-far { opacity: .55; }
+.horizon .sk-fin { stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.horizon .sk-moon { fill: var(--gold); stroke: none; }
+.horizon .sk-ground { stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .8; }
+.horizon .sk-door { fill: color-mix(in oklab, var(--gold) 30%, var(--page-plane)); }
+/* the windows: a warm light that breathes now and then */
+.horizon .sk-win { fill: var(--gold-bright); stroke: none; animation: sk-win 7s ease-in-out infinite; }
+@keyframes sk-win { 0%, 100% { opacity: .95; } 50% { opacity: .45; } }
+/* the earth's glow along the horizon */
+.horizon-glow { position: absolute; left: 0; right: 0; bottom: 0; height: 3.4rem; background: radial-gradient(50% 50% at 50% 80%, color-mix(in oklab, var(--gold) 13%, transparent), transparent 100%); }
+:root:not(.dark) .horizon .sk-win { fill: var(--gold); opacity: .7; animation: none; }
+@media (prefers-reduced-motion: reduce) { .horizon .sk-win { animation: none; } }
+.horizon { align-self: stretch; width: calc(100% + 2rem); }
