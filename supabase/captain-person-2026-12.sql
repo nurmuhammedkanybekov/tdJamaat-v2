@@ -201,13 +201,17 @@ grant execute on function member_account_states() to authenticated;
 
 notify pgrst, 'reload schema';
 
--- Check: each house's captain, and whether they can already sign in as themselves.
-select h.name as house, m.name as captain,
-       case when a.user_id is not null then 'yes: ' || a.email
-            when a.email is not null then 'address written, not signed in yet: ' || a.email
-            else 'no address written for the captain' end as own_account
-  from houses h
-  left join lateral (select m.* from members m where m.house_id = h.id and m.role = 'imam' and coalesce(m.active, true)
-                      order by m.display_order, m.created_at limit 1) m on true
-  left join member_accounts a on a.member_id = m.id
- order by h.name;
+-- Check: everyone with an address written who is not in yet, and why.
+select h.name as house, m.name as member, a.email,
+       case when u.id is null then 'no account with this address yet (they must sign up or use Google)'
+            when coalesce(u.raw_app_meta_data ->> 'role', '') <> '' then 'this is a jamaat login, write a personal address'
+            when u.email_confirmed_at is null then 'account made, email not confirmed (link in their inbox or spam)'
+            when exists (select 1 from member_accounts b where b.user_id = u.id) then 'this account is tied to another member'
+            else 'ready: ties itself when they open the site' end as why
+  from member_accounts a
+  join members m on m.id = a.member_id
+  join houses h on h.id = m.house_id
+  left join lateral (select u.* from auth.users u where norm_email(u.email) = norm_email(a.email)
+                      order by (u.email_confirmed_at is not null) desc, u.created_at limit 1) u on true
+ where a.user_id is null
+ order by h.name, m.name;
