@@ -239,6 +239,8 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
                     </g>
                 );
             })}
+            {/* The hand: from the centre to where the sun (or the moon) is now. */}
+            {(() => { const [hx0, hy0] = pt(ang(now), 74), [hx1, hy1] = pt(ang(now), R - 7.5); return <g className="dd-hand"><line x1={hx0} y1={hy0} x2={hx1} y2={hy1} /><circle cx={hx0} cy={hy0} r="1.15" /></g>; })()}
             <g className={`dd-body ${day ? 'is-sun' : 'is-moon'}`} transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`}>
                 {day ? <>
                     {rays.map(r => <line key={r} x1="0" y1="-5.4" x2="0" y2="-7.6" transform={`rotate(${r})`} className="dd-ray" />)}
@@ -396,7 +398,8 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     <div className="font-display tabular mt-2 text-[1.3rem] sm:text-[1.55rem]" style={{ color: 'var(--text-primary)' }}>
                         {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
                     </div>
-                    {soon && <div className="mt-1 text-[0.82rem] sm:text-[0.9rem]" style={{ color: 'var(--text-muted)' }}>{goalLabel} · <Countdown ms={left} /></div>}
+                    {/* What comes next, always: in gold when it is near. */}
+                    {left > 0 && <div className="mt-1 text-[0.82rem] sm:text-[0.9rem] dial-left" data-soon={soon || undefined}>{goalLabel} · <Countdown ms={left} /></div>}
                 </div>
             </div>
             <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />

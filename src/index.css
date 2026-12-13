@@ -6302,3 +6302,9 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .bd-wrap[data-reading] .bd-lattice svg { opacity: .04; }
 /* on a wide screen the header is taller (the sections bar): the moon sits lower, beside the page */
 @media (min-width: 768px) { .bd-moon-body { top: 21rem; right: max(6%, calc(50% - 33rem)); width: 3.6rem; height: 3.6rem; } }
+/* My Day's clock: a fine hand to the sun or the moon; what comes next, always */
+.day-dial .dd-hand line { stroke: var(--gold); stroke-width: .45; stroke-linecap: round; opacity: .55; }
+.day-dial .dd-hand circle { fill: var(--gold); opacity: .7; }
+.dial-left { color: var(--text-muted); }
+.dial-left[data-soon] { color: var(--gold); }
+.day-dial .dd-hand line { stroke-width: .8; opacity: .8; filter: drop-shadow(0 0 1.5px color-mix(in oklab, var(--gold) 60%, transparent)); }
