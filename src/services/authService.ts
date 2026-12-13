@@ -102,10 +102,11 @@ export const signInStaff = async (login: string, password: string, houses: Array
         // The account's email may have been changed to a real one: the database
         // tells us the current address, but only for the right password
         // (supabase/login-2026-12.sql).
-        if (!(first instanceof Error) || !/invalid login credentials/i.test(first.message)) throw first;
+        // (A house's name in Cyrillic makes no valid address at all: the same way round.)
+        if (!(first instanceof Error) || !/invalid login credentials|invalid format|validate email|email address/i.test(first.message)) throw first;
         const { data: email, error } = await supabase.rpc('staff_email', { p_login: raw, p_password: password });
         if (error) { if (/too many/i.test(error.message)) throw Object.assign(new Error('too many'), { status: 429 }); throw first; }
-        if (typeof email !== 'string' || !email) throw first;
+        if (typeof email !== 'string' || !email) throw /invalid login credentials/i.test(first.message) ? first : Object.assign(new Error('Invalid login credentials'), { status: 400 });
         const again = await supabase.auth.signInWithPassword({ email, password });
         if (again.error) throw again.error;
         return again.data;
