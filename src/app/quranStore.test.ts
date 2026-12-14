@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { searchKey } from './quranStore';
 
 const finds = (typed: string, name: string) => searchKey(name).includes(searchKey(typed));
@@ -32,5 +32,28 @@ describe('parseRef', () => {
         expect(parseRef(' 36 ')).toEqual({ surah: 36, ayah: null });
         expect(parseRef('115')).toBeNull();
         expect(parseRef('Бакара')).toBeNull();
+    });
+});
+
+const mem = () => {
+    const m = new Map<string, string>();
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, String(v)); }, removeItem: (k: string) => { m.delete(k); }, clear: () => m.clear() };
+};
+const g = globalThis as unknown as { localStorage?: unknown; window?: unknown };
+beforeEach(() => { g.localStorage = mem(); g.window = { dispatchEvent: () => true, innerWidth: 390 }; });
+afterEach(() => { delete g.localStorage; delete g.window; });
+
+describe('reading mode', () => {
+    it('opens the older choices in their new names', async () => {
+        const { loadMode, saveMode } = await import('./quranStore');
+        const KEY = 'tdjamaat-quran-v1';
+        localStorage.setItem(KEY, JSON.stringify({ mode: 'translation' }));
+        expect(loadMode()).toBe('surah');
+        localStorage.setItem(KEY, JSON.stringify({ mode: 'pages' }));
+        expect(loadMode()).toBe('mushaf');
+        localStorage.removeItem(KEY);
+        expect(loadMode()).toBe('surah');
+        saveMode('page');
+        expect(loadMode()).toBe('page');
     });
 });

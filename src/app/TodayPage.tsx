@@ -455,7 +455,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                             <span className="now3-s tabular">33 · 33 · 34</span>
                         </button>
                         {/* Where the reading goes on: after the pages marked read, or the place last opened (as on the Quran page). */}
-                        <button onClick={() => go(byMark ? `#/quran/p/${resume.page}` : last ? (last.page && loadMode() === 'pages' ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran')} className="now3-col">
+                        <button onClick={() => go(byMark ? `#/quran/p/${resume.page}` : last ? (last.page && loadMode() !== 'surah' ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran')} className="now3-col">
                             <span className="now3-ar quran-text" aria-hidden="true">ق</span>
                             <span className="now3-t font-display">{byMark ? t('{0}-бет', resume.page) : last ? last.name : t('Куран')}</span>
                             <span className="now3-s">{byMark ? t('{0}-пара · бүгүн {1} бет', juzOf(resume.page), pagesOn(practice)) : last ? t('{0}-аят · бүгүн {1} бет', last.ayah, pagesOn(practice)) : t('Окуп баштоо')}</span>

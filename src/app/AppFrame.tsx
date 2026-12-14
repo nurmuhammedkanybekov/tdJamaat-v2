@@ -57,12 +57,14 @@ export const AppFrame: React.FC<{
     onToggleTheme: () => void;
     /** Leave room at the bottom for the page's own bar (reader controls). */
     ownBar?: boolean;
+    /** A reading page with its own frame (the Quran): no header, no section bar. */
+    bare?: boolean;
     /** A full hero in place of the page's name (the first page): the sun or moon is drawn on the sky. */
     hero?: React.ReactNode;
     /** The sky behind the page (by its part of the app unless given). */
     backdrop?: Sky;
     children: React.ReactNode;
-}> = ({ page, title, kicker, sub, back, theme, onToggleTheme, ownBar, hero, backdrop, children }) => {
+}> = ({ page, title, kicker, sub, back, theme, onToggleTheme, ownBar, bare, hero, backdrop, children }) => {
     const { signedIn, member } = useContext(AppContext);
     const now = useNow(60_000);
     const sky = skyAt(loadCity(), now);
@@ -89,6 +91,7 @@ export const AppFrame: React.FC<{
             <Backdrop sky={backdrop ?? (hero ? (sky.phase === 'night' || sky.phase === 'dawn' || sky.phase === 'sunset' ? 'cosmos' : 'none') : SKY_OF[page] ?? 'none')} reading={ownBar} />
             <span className="ins-orn is-left" aria-hidden="true"><Medallion size={560} /></span>
             <span className="ins-orn is-right" aria-hidden="true"><Medallion size={560} /></span>
+            {!bare && <>
             <header className={`hero page-gutter ${hero ? 'app-hero' : ''}`} style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
                 {/* The same sky as the results: tinted by the hour, stars at night. */}
                 <SkyLayer phase={sky.phase} body={hero ? sky.body : undefined} progress={sky.progress} />
@@ -166,6 +169,7 @@ export const AppFrame: React.FC<{
                 </div>
             </nav>
 
+            </>}
             {inPlanner(page) && back === undefined && (
                 <nav className="fam-tabs page-gutter" aria-label={t('Пландоо')}>
                     {PLANNER.map(x => (
@@ -175,12 +179,12 @@ export const AppFrame: React.FC<{
                     ))}
                 </nav>
             )}
-            <main className="page-gutter flex-1 w-full" style={{ paddingBottom: ownBar ? '9rem' : 'calc(4.6rem + env(safe-area-inset-bottom))' }}>
+            <main className="page-gutter flex-1 w-full" style={{ paddingBottom: bare ? 0 : ownBar ? '9rem' : 'calc(4.6rem + env(safe-area-inset-bottom))' }}>
                 <div className="app-container">{children}</div>
             </main>
 
             {/* Phone: the same sections in a bar at the bottom. */}
-            {!ownBar && (
+            {!ownBar && !bare && (
                 <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40" aria-label={t('Бөлүмдөр')} style={{ backgroundColor: 'color-mix(in oklab, var(--page-plane) 94%, transparent)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderTop: '1px solid var(--border)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
                     <div className="grid" style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}>
                         {sections.map(({ page: p, label, icon: Icon }) => {

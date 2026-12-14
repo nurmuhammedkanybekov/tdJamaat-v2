@@ -4,11 +4,13 @@ import { localChanged } from '../utils/localEvent';
 export interface LastRead { surah: number; ayah: number; name: string; page?: number; /** when, so two devices agree on the later place */ at?: string }
 const KEY = 'tdjamaat-quran-v1';
 export interface Bookmark { surah: number; ayah: number; name: string; at: string }
-export type ReadMode = 'mushaf' | 'translation' | 'pages';
+/** Бет: a mushaf page, verse by verse with the meaning. Сүрө: a whole surah,
+ *  verse by verse. Мусхаф: the printed page itself. */
+export type ReadMode = 'page' | 'surah' | 'mushaf';
 export type PageFlow = 'scroll' | 'page';
 /** The last page of the reading marked read (the reading sheet), and when. */
 export interface MarkedAt { page: number; at: string }
-interface Store { last?: LastRead; size?: number; mode?: ReadMode; marks?: Bookmark[]; flow?: PageFlow; marked?: MarkedAt }
+interface Store { last?: LastRead; size?: number; mode?: ReadMode | 'translation' | 'pages'; marks?: Bookmark[]; flow?: PageFlow; marked?: MarkedAt }
 const read = (): Store => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Store; } catch { return {}; } };
 const write = (s: Store) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* not critical */ } localChanged(); };
 export const loadLastRead = (): LastRead | null => read().last ?? null;
@@ -17,8 +19,8 @@ export const loadMarkedAt = (): MarkedAt | null => read().marked ?? null;
 export const saveMarkedAt = (page: number) => write({ ...read(), marked: { page, at: new Date().toISOString() } });
 export const loadSize = (): number => read().size ?? (window.innerWidth < 640 ? 1.6 : 2);
 export const saveSize = (size: number) => write({ ...read(), size });
-/** The meaning, or the mushaf's pages (the old whole-surah mushaf view opens as pages). */
-export const loadMode = (): ReadMode => { const m = read().mode; return m === 'mushaf' ? 'pages' : m ?? 'translation'; };
+/** The way of reading last chosen (older names: the meaning view is Сүрө, the pages Мусхаф). */
+export const loadMode = (): ReadMode => { const m = read().mode; return m === 'translation' || !m ? 'surah' : m === 'pages' ? 'mushaf' : m; };
 export const saveMode = (mode: ReadMode) => write({ ...read(), mode });
 /** The mushaf's pages: one continuous scroll, or one page at a time like a book. */
 export const loadFlow = (): PageFlow => read().flow ?? 'page';  // like a book, unless one chose to scroll
