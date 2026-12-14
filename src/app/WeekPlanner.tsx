@@ -18,7 +18,7 @@ const save = (fn: (s: CalendarStore) => CalendarStore) => { const before = loadC
 const noon = (d: Date) => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
 const monday = (d: Date) => noon(shift(d, -((d.getDay() + 6) % 7)));
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-const KY_WD = () => [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
+const KY_WD = () => [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
 /** Which part of the day a task sits in: its prayer, or where its clock time falls. */
 const partOf = (w: When, times: Record<string, Date>): Part => {

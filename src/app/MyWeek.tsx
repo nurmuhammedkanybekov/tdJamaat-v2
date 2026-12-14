@@ -90,9 +90,10 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
     const dayNo = Math.min(7, days.findIndex(d => dayKey(d) === todayKey) + 1 || 7);
     return (
         <div className="wk7">
-            {/* The week itself: seven diamonds, the days gone in gold, today ringed. */}
+            {/* The week itself: seven marks, gold on a day something was kept,
+                hollow on a day gone without; today ringed. */}
             <ol className="wk7-days" aria-label={t('{0}-күн / 7', dayNo)}>
-                {days.map((d, i) => <li key={i} data-past={i < dayNo - 1 || undefined} data-today={i === dayNo - 1 || undefined}><i /><small>{[t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')][d.getDay()]}</small></li>)}
+                {days.map((d, i) => <li key={i} data-past={(i < dayNo && rows.some(r => r.days[i] > 0)) || undefined} data-empty={(i < dayNo - 1 && !rows.some(r => r.days[i] > 0)) || undefined} data-today={i === dayNo - 1 || undefined}><i /><small>{[t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')][d.getDay()]}</small></li>)}
             </ol>
             <div className="wk7-figs">
                 {rows.map(r => {

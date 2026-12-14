@@ -53,7 +53,7 @@ const WeekGrid: React.FC<{ now: Date }> = ({ now }) => {
     const practice = loadPractice();
     const back = (now.getDay() - 4 + 7) % 7;
     const days = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + i));
-    const DAY = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
+    const DAY = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
     const total = days.reduce((sum, d) => sum + (practice.tasbihat[dayKey(d)] ?? []).filter(x => (TASBIHAT_ORDER as string[]).includes(x)).length, 0);
     return (
         <div className="pt-4">

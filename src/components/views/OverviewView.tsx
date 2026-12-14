@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { DataFile } from '../../types';
 import type { Insights, MemberSeries, MemberWeek } from '../../utils/insights';
-import { weekOf } from '../../utils/insights';
+import { weekComplete, weekOf } from '../../utils/insights';
 import { Laureate, Podium } from '../Podium';
 import { HouseTable, PeopleTable } from './Standings';
 import { t } from '../../i18n';
@@ -46,6 +46,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ data, weekIndex, ins
                     <div className="text-center mb-10 sm:mb-12">
                         <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта', week.weekNumber)}</div>
                         <h2 className="font-display stage-title mt-2">{t('Аптанын үч мыктысы')}</h2>
+                        {/* Before every house has entered, the three can still change. */}
+                        {!weekComplete(week) && <p className="stage-sofar">{t('Азырынча: {0} / {1} үй киргизди', week.teams.filter(x => x.submitted).length, week.teams.length)}</p>}
                     </div>
                     <div key={`podium-${weekIndex}`} className="hidden sm:block">
                         <Podium top={top} weekIndex={weekIndex} onOpen={onOpenProfile} />

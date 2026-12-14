@@ -37,7 +37,7 @@ const shortDay = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 const weekdayName = (d: Date) => cap(dateLocale() ? d.toLocaleDateString(dateLocale()!, { weekday: 'long' }) : KY_WD()[d.getDay()]);
 const monthShort = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { month: 'short' }).replace('.', '') : KY_MONTHS[d.getMonth()].slice(0, 3));
-const WEEK = () => [t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш'), t('Жш')];
+const WEEK = () => [t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш'), t('Жк')];
 const noon = (d: Date) => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
 
 /* ── names ─────────────────────────────────────────────────────────────── */
