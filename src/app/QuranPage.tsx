@@ -4,7 +4,7 @@
 // The Arabic is the King Fahd Complex's text in its own typeface; the meaning
 // is a published translation (quranData.ts). Nothing is typed in by hand.
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Bookmark, BookmarkCheck, Check, FileText, Repeat, ScrollText, ChevronLeft, ChevronRight, Copy, Languages, MoreHorizontal, Play, Search, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Check, Repeat, ChevronLeft, ChevronRight, Copy, Languages, MoreHorizontal, Play, Search, X } from 'lucide-react';
 import { recite, reciteRepeat, useRecitation } from './recitation';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
@@ -21,14 +21,13 @@ import { useTajweed } from './useTajweed';
 import { useTranslit } from './useTranslit';
 import type { PageFlow, ReadMode } from './quranStore';
 import { isMarked, loadFlow, loadLastRead, loadMarkedAt, loadMarks, loadMode, loadSize, saveFlow, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
-import { SURAH_PAGES, juzOf, juzPages, surahAt } from './quranPages';
-import { loadPractice, pagesOn } from './practice';
-import { ReadSheet } from './ReadSheet';
-import { createPortal } from 'react-dom';
-import { KhatmPlan, TajweedSheet } from './QuranHelp';
+import { SURAH_PAGES, juzOf, juzPages } from './quranPages';
+import { loadPractice } from './practice';
+import { TajweedSheet } from './QuranHelp';
+import { QuranToday } from './QuranToday';
 import { QuranMap } from './QuranMap';
 import { resumeOf } from '../utils/quranResume';
-import { MUSHAF_PAGES, khatmOf } from '../utils/quranKhatm';
+import { khatmOf } from '../utils/quranKhatm';
 
 const useIndex = () => {
     const [index, setIndex] = useState<Surah[] | null>(cachedIndex());
@@ -61,8 +60,6 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
     // Where the reading goes on: after the pages last marked read, or the
     // place last opened, whichever was later (src/utils/quranResume).
     const resume = resumeOf({ opened: last, marked: loadMarkedAt(), read: khatmOf(loadPractice().pages).round });
-    const byMark = resume.from === 'marked';
-    const resumeSurah = byMark ? surahAt(resume.page) : last?.surah ?? 1;
     useEffect(() => { if (tab === 'juz' && !juz) loadJuz().then(setJuz).catch(() => undefined); }, [tab, juz]);
 
     const ref = parseRef(q);
@@ -75,51 +72,11 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
     }, [index, q, ref]);
     const total = index?.length ?? 114;
     const [tajweed, setTajweed] = useState(false);
-    const [mode, setMode] = useState<ReadMode>(loadMode);
 
     return (
         <AppFrame page="quran" title={t('Куран')} sub={t('{0} сүрө · 30 пара · {1} бет', total, 604)} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto">
-                {/* Where I stopped: a bookmark ribbon, the surah's own name in Arabic,
-                    and how far through the 604 pages of the mushaf that is. */}
-                <section className="q-mark">
-                    <span className="q-ribbon" aria-hidden="true" />
-                    <button onClick={() => go(byMark ? `#/quran/p/${resume.page}` : last ? (loadMode() !== 'surah' && last.page ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran/1')} className="q-mark-main">
-                        <span className="eyebrow" style={{ color: 'var(--gold)' }}>{last || byMark ? t('Улантуу') : t('Баштоо')}</span>
-                        {index && <span dir="rtl" lang="ar" className="quran-text q-mark-ar">{index[resumeSurah - 1]?.ar}</span>}
-                        <span className="font-display q-mark-name">{byMark ? index?.[resumeSurah - 1]?.name ?? '' : last?.name ?? index?.[0]?.name ?? ''}</span>
-                        <span className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>
-                            {byMark ? t('{0}-пара · {1}-бет: окула элек биринчи бет', juzOf(resume.page), resume.page)
-                                : last ? t('{0}-сүрө, {1}-аят', last.surah, last.ayah) : index ? `${placeName(index[0])} · ${t('{0} аят', index[0].ayahs)}` : ''}
-                        </span>
-                    </button>
-                    {byMark && last && (last.page ?? 0) !== resume.page && (
-                        <button type="button" className="q-mark-alt" onClick={() => go(`#/quran/${last.surah}:${last.ayah}`)}>
-                            {t('Акыркы ачылган: {0}, {1}-аят', last.name, last.ayah)}
-                        </button>
-                    )}
-                    {(byMark || last?.page) && (() => {
-                        const pg = byMark ? resume.page : last!.page!;
-                        return (
-                            <div className="q-progress" aria-label={t('{0}-бет, 604 беттен', pg)}>
-                                <span className="q-progress-line"><i style={{ width: `${(pg / 604) * 100}%` }} /><b style={{ left: `${(pg / 604) * 100}%` }} /></span>
-                                <span className="q-progress-l tabular"><span>1</span><span style={{ color: 'var(--gold)' }}>{t('{0}-бет', pg)}</span><span>604</span></span>
-                            </div>
-                        );
-                    })()}
-                    {/* Two ways on from here, as two leaves of one spread: the
-                        mushaf's pages, and the record of what was read. */}
-                    <KhatmRing page={byMark ? resume.page : last?.page ?? 0} />
-                </section>
-                <KhatmPlan />
-                {/* How a surah opens: chosen here once, changed any time while reading (Aa). */}
-                <div className="q-modes" role="radiogroup" aria-label={t('Окуу түрү')}>
-                    {([['page', t('Бет'), FileText], ['surah', t('Сүрө'), ScrollText], ['mushaf', t('Мусхаф'), BookOpen]] as const).map(([m, l, Icon]) => (
-                        <button key={m} type="button" role="radio" aria-checked={mode === m} data-on={mode === m || undefined} onClick={() => { saveMode(m); setMode(m); }}>
-                            <Icon className="w-4 h-4" strokeWidth={1.6} />{l}
-                        </button>
-                    ))}
-                </div>
+                <QuranToday index={index} />
                 <div className="q-tools">
                     <button type="button" className="q-tool" onClick={() => setTajweed(true)}>{t('Тажвид эрежелери')}<ChevronRight className="w-3.5 h-3.5" /></button>
                 </div>
@@ -283,71 +240,6 @@ const useFlash = (ready: unknown) => {
         const run = () => { el.scrollIntoView({ block: 'center' }); el.classList.add('ayah-flash'); window.setTimeout(() => el.classList.remove('ayah-flash'), 2400); };
         (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(run), run);
     }, [ready]);
-};
-
-
-/** On the Quran's first page: today's pages, and the way to mark what was
- *  read (also from a paper mushaf). */
-/** The khatm as a rosette: thirty arcs, one for each juz, filling gold as
- *  its pages are read; a diamond where the reader stopped; the page in the
- *  middle. Under it two words: open the mushaf, mark today's reading. */
-const KhatmRing: React.FC<{ page: number }> = ({ page }) => {
-    const [, bump] = useState(0);
-    const [open, setOpen] = useState(false);
-    useEffect(() => {
-        const on = () => bump(n => n + 1);
-        window.addEventListener('tdjamaat-practice', on);
-        return () => window.removeEventListener('tdjamaat-practice', on);
-    }, []);
-    const store = loadPractice();
-    const today = pagesOn(store);
-    // The khatm now being read: the pages marked since the last khatm closed.
-    const kh = khatmOf(store.pages);
-    const read = kh.round;
-    const R = 84, gap = 2.2;
-    const arc = (a0: number, a1: number, r: number) => {
-        const p = (a: number) => { const rad = (a - 90) * Math.PI / 180; return `${(100 + r * Math.cos(rad)).toFixed(2)},${(100 + r * Math.sin(rad)).toFixed(2)}`; };
-        return `M${p(a0)} A${r},${r} 0 0 1 ${p(a1)}`;
-    };
-    const here = page ? juzOf(page) : 0;
-    const at = page ? ((page - 1) / 604) * 360 : 0;
-    const pos = (() => { const rad = (at - 90) * Math.PI / 180; return [100 + R * Math.cos(rad), 100 + R * Math.sin(rad)]; })();
-    return (
-        <div className="kr">
-            <button type="button" className="kr-ring" onClick={() => go(`#/quran/m/${page || 1}`)} aria-label={t('Мусхаф')}>
-                <svg viewBox="0 0 200 200" aria-hidden="true">
-                    <circle cx="100" cy="100" r="96" className="kr-out" />
-                    <circle cx="100" cy="100" r="70" className="kr-in" />
-                    {Array.from({ length: 30 }, (_, i) => {
-                        const [a2, b2] = juzPages(i + 1);
-                        let n = 0; for (let q = a2; q <= b2; q++) if (read.has(q)) n++;
-                        const f = n / (b2 - a2 + 1);
-                        const a0 = i * 12 + gap / 2, a1 = (i + 1) * 12 - gap / 2;
-                        return (
-                            <g key={i}>
-                                <path d={arc(a0, a1, R)} className="kr-seg" />
-                                {f > 0 && <path d={arc(a0, a0 + (a1 - a0) * f, R)} className={`kr-fill ${f >= 1 ? 'is-full' : ''}`} />}
-                                {i + 1 === here && <path d={arc(a0, a1, R + 7)} className="kr-here" />}
-                            </g>
-                        );
-                    })}
-                    {[0, 90, 180, 270].map(a => <rect key={a} x="97.5" y="-1" width="5" height="5" transform={`rotate(${a} 100 100) rotate(45 100 1.5)`} className="kr-pin" />)}
-                    {page > 0 && <rect x={pos[0] - 4.5} y={pos[1] - 4.5} width="9" height="9" transform={`rotate(45 ${pos[0]} ${pos[1]})`} className="kr-mark" />}
-                </svg>
-                <span className="kr-mid">
-                    <b className="font-display tabular">{page || 1}</b>
-                    <small>{t('{0}-пара', here || 1)}</small>
-                </span>
-            </button>
-            <div className="kr-acts">
-                <button type="button" onClick={() => go(`#/quran/m/${page || 1}`)}>{t('Мусхаф')}</button>
-                <i aria-hidden="true" />
-                <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog">{t('Окудум')}{today > 0 && <em className="tabular"> · {today}</em>}</button>
-            </div>
-            <div className="kr-khatm tabular">{t('хатм {0}%', Math.floor((read.size / MUSHAF_PAGES) * 100))}{kh.khatms.length > 0 && <span className="kr-count"> · {t('{0} хатм бүттү', kh.khatms.length)}</span>}</div>
-            {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
-        </div>
-    );
 };
 
 
