@@ -17,7 +17,8 @@ export const loadMarkedAt = (): MarkedAt | null => read().marked ?? null;
 export const saveMarkedAt = (page: number) => write({ ...read(), marked: { page, at: new Date().toISOString() } });
 export const loadSize = (): number => read().size ?? (window.innerWidth < 640 ? 1.6 : 2);
 export const saveSize = (size: number) => write({ ...read(), size });
-export const loadMode = (): ReadMode => read().mode ?? 'translation';
+/** The meaning, or the mushaf's pages (the old whole-surah mushaf view opens as pages). */
+export const loadMode = (): ReadMode => { const m = read().mode; return m === 'mushaf' ? 'pages' : m ?? 'translation'; };
 export const saveMode = (mode: ReadMode) => write({ ...read(), mode });
 /** The mushaf's pages: one continuous scroll, or one page at a time like a book. */
 export const loadFlow = (): PageFlow => read().flow ?? 'page';  // like a book, unless one chose to scroll
