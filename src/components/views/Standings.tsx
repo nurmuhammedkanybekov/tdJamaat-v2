@@ -69,7 +69,7 @@ export const HouseTable: React.FC<{ insights: Insights; weekIndex: number; scope
                                     {scope === 'season' && value !== null ? ` · ${t('{0} апта', weeks)}` : ''}
                                 </span>
                             </span>
-                            <span className="hr-track" aria-hidden="true">
+                            <span className="hr-track" aria-hidden="true" style={value !== null && !waiting ? { '--at': `${at(value)}%` } as React.CSSProperties : undefined}>
                                 {value !== null && !waiting && <i style={{ left: `${at(value)}%`, animationDelay: `${150 + i * 90}ms` }} />}
                             </span>
                             <span className="hr-num font-display tabular">
