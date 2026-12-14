@@ -2801,4 +2801,10 @@ export const EN: Record<string, string> = {
     "Ооба, {0} бет": "Yes, {0} pages",
     "{0} бет бир учурда белгиленет. Туурабы? Дагы бир жолу басыңыз.": "{0} pages would be marked at once. Is that right? Tap again.",
     "{0}-пара · бүгүн {1} бет": "juz {0} · {1} today",
+    "{0}-аптада колдонмо санады": "Counted in the app in week {0}",
+    "Бул аптада колдонмодо эч нерсе саналган эмес.": "Nothing was counted in the app this week.",
+    "Жыйынтыкка кирген сан": "The number that went into the results",
+    "жыйынтыкта {0}": "in results: {0}",
+    "Үстүндө колдонмо санаганы, астында капитан жыйынтыкка киргизген сан (кагаз менен колдонмонун чоңу).": "Above: what the app counted. Below: the number the captain entered in the results (the larger of paper and app).",
+    "Бул апта азырынча жыйынтыкка киргизиле элек. Капитан ушул сандарды кагаздын жанында көрөт.": "This week is not in the results yet. Your captain sees these numbers next to your paper sheet.",
 };
