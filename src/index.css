@@ -6443,3 +6443,10 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .dua-ar.is-naskh { font-family: 'Scheherazade New', 'Geeza Pro', 'Noto Naskh Arabic', 'Traditional Arabic', serif; font-size: 1.7rem; line-height: 2; }
 @media (min-width: 640px) { .dua-ar.is-naskh { font-size: 1.95rem; } }
 .dua-ch-row small.is-naskh { font-family: 'Scheherazade New', 'Geeza Pro', serif; font-size: 1.05rem; }
+/* Dhikrs from Hisn al-Muslim: the naskh face (not the mushaf's), and a long
+   phrase smaller on the counter so it fits above the count. */
+.naskh-text { font-family: 'Scheherazade New', 'Geeza Pro', 'Noto Naskh Arabic', 'Traditional Arabic', serif; font-weight: 400; }
+.zikr-tap .naskh-text.is-long { font-size: clamp(1.5rem, 5.6vw, 2.1rem) !important; line-height: 1.75 !important; max-width: 34rem; }
+.zp-ar.naskh-text.is-long { font-size: 1.15rem; }
+.bead-ar.naskh-text { font-size: 1.35rem; line-height: 1.8; }
+@media (min-width: 640px) { .bead-ar.naskh-text { font-size: 1.55rem; } }
