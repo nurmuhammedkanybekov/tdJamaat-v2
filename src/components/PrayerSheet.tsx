@@ -11,7 +11,7 @@ import { ChevronDown, MapPin } from 'lucide-react';
 import { t } from '../i18n';
 
 
-const WEEKDAYS = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
+const WEEKDAYS = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 // Short column heads so the week table fits a phone without scrolling.
 const SHORT: Record<string, string> = { fajr: t('Баг.'), sunrise: t('Күн ч.'), dhuhr: t('Беш.'), asr: t('Аср'), maghrib: t('Шам'), isha: t('Куп.') };
 const CELL: React.CSSProperties = { paddingLeft: '0.3rem', paddingRight: '0.3rem', textAlign: 'right' };

@@ -48,7 +48,16 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
     const [text, setText] = useState('');
     const parsed = parseQuickTask(text);
     const done = tasks.filter(x => isDone(x, day)).length;
-    const showInvite = !fast && !!sunnah && !skipped(key);
+    // After maghrib the day's fast is over: no invitation for it then; the
+    // invitation is for tomorrow, if tomorrow is a sunnah day (the intention
+    // is made at night, before suhoor).
+    const afterIftar = now.getTime() >= times.maghrib.getTime();
+    const tomorrow = useMemo(() => { const d = new Date(day); d.setDate(d.getDate() + 1); return d; }, [day]);
+    const tomorrowKey = dayKey(tomorrow);
+    const sunnahTomorrow = afterIftar ? sunnahFast(tomorrow, hijriOf(tomorrow, store.offset)) : null;
+    const fastTomorrow = afterIftar ? fastOn(store, tomorrow) : null;
+    const showInvite = !fast && !!sunnah && !skipped(key) && !afterIftar;
+    const showTomorrow = !!sunnahTomorrow && !fastTomorrow && !skipped(tomorrowKey);
     const add = () => {
         if (!parsed.text) return;
         save(s => addTask(s, day, parsed.text, parsed.when, parsed.repeat, { ...(parsed.prio ? { prio: 1 } : {}), ...(parsed.tag ? { tag: parsed.tag } : {}) }));
@@ -69,6 +78,19 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                     </span>
                 </div>
             )}
+            {showTomorrow && (
+                <div className="tp-invite">
+                    <Moon className="w-4 h-4" strokeWidth={1.5} />
+                    <span className="flex-1 min-w-0"><b>{t('Эртең сүннөт орозо күнү')}</b><small>{sunnahTomorrow}</small></span>
+                    <span className="tp-invite-acts">
+                        <button type="button" onClick={() => save(s => setFast(s, tomorrow, 'sunnah', 'plan'))}>{t('Ниет кылам')}</button>
+                        <button type="button" className="is-quiet" onClick={() => { try { localStorage.setItem(SKIP_KEY, tomorrowKey); } catch { /* not critical */ } bump(n => n + 1); }}>{t('Жок')}</button>
+                    </span>
+                </div>
+            )}
+            {afterIftar && fastTomorrow && fastTomorrow.s === 'plan' && (
+                <button type="button" className="tp-fast-off" onClick={() => go('#/orozo')}>{t('Эртең орозо: сухур {0}', clock(prayerTimes(loadCity(), tomorrow).fajr, loadCity().tz))}<ChevronRight className="w-3.5 h-3.5" /></button>
+            )}
             {fast && (fast.s === 'plan' || fast.s === 'kept') && (
                 <div className="tp-fast" data-kept={fast.s === 'kept' || undefined}>
                     <button className="cal-check" onClick={() => save(s => setFast(s, day, fast.k, fast.s === 'kept' ? 'plan' : 'kept'))} aria-pressed={fast.s === 'kept'} aria-label={fast.s === 'kept' ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}>
@@ -76,7 +98,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                     </button>
                     <button type="button" className="flex-1 min-w-0 text-left" onClick={() => go('#/orozo')}>
                         <b>{KIND[fast.k]()}</b>
-                        <small>{fast.s === 'kept' ? t('кармалды. Аллах кабыл кылсын') : t('ифтар {0}', clock(times.maghrib, loadCity().tz))}</small>
+                        <small>{fast.s === 'kept' ? t('кармалды. Аллах кабыл кылсын') : afterIftar ? t('ифтар өттү · кармаган болсоңуз, белгилеңиз') : t('ифтар {0}', clock(times.maghrib, loadCity().tz))}</small>
                     </button>
                     {fast.s === 'plan' && <button type="button" className="tp-fast-no" onClick={() => save(s => setFast(s, day, fast.k, fast.k === 'ramadan' ? 'missed' : 'off'))}>{fast.k === 'ramadan' ? t('Кармаган жокмун') : t('Жокко чыгаруу')}</button>}
                 </div>

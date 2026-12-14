@@ -45,7 +45,7 @@ export const ReaderTop: React.FC<{
                     <button type="button" onClick={onSettings} aria-label={t('Окуу жөндөөлөрү')} className="qr-ic qr-aa"><span className="font-display">Aa</span></button>
                 </span>
             </div>
-            {pct !== null && <span className="qr-juzline" aria-hidden="true"><i style={{ width: `${pct}%` }} /><b style={{ left: `clamp(6px, ${pct}%, calc(100% - 6px))` }} /></span>}
+            {pct !== null && <span className="qr-juzline" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>}
         </header>
     );
 };
@@ -64,7 +64,7 @@ export const PageMark: React.FC<{ page: number; big?: boolean }> = ({ page, big 
             <>
                 <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={`qr-gem ${done ? 'is-done' : ''}`}
                     aria-label={`${done ? t('Окулду') : t('Окудум')} · ${t('Бүгүн окулган беттер: {0}', share.read)}`}>
-                    <span className="qr-gem-d" aria-hidden="true">{done && <Check className="w-3.5 h-3.5" strokeWidth={2.6} />}</span>
+                    <span className="qr-gem-d" aria-hidden="true">{done && <Check className="w-3 h-3" strokeWidth={3} />}</span>
                     <span className="qr-gem-t">
                         <b>{done ? t('Окулду') : t('Окудум')}</b>
                         <small className="tabular">{share.target ? t('бүгүн {0}/{1}', share.read, share.target) : t('бүгүн {0}', share.read)}</small>

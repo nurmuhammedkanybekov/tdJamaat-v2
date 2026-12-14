@@ -73,7 +73,7 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const during = now.getTime() >= fajrT && now.getTime() <= magT;
     // The next two weeks: each day a diamond; the sunnah days marked; a tap intends it.
     const ahead = Array.from({ length: 14 }, (_, i) => { const d = shift(today, i + 1); const hd = hijriOf(d, store.offset); return { d, hd, sunnah: sunnahFast(d, hd), f: fastOn(store, d), no: noFast(hd) }; });
-    const WD = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
+    const WD = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
     const ns = ahead.find(x => x.sunnah && !x.no);
     // the sunnah's own name already says the weekday (Дүйшөмбү): the date beside it, once

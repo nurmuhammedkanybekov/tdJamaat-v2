@@ -49,7 +49,7 @@ const dayLabel = (d: Date, now = new Date()) => {
 const whenShort = (iso: string) => {
     const d = new Date(iso), now = new Date();
     if (d.toDateString() === now.toDateString()) return hm(d);
-    if (now.getTime() - d.getTime() < 6 * 86400000) return dateLocale() ? d.toLocaleDateString(dateLocale()!, { weekday: 'short' }) : [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')][d.getDay()];
+    if (now.getTime() - d.getTime() < 6 * 86400000) return dateLocale() ? d.toLocaleDateString(dateLocale()!, { weekday: 'short' }) : [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')][d.getDay()];
     return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

@@ -9,7 +9,7 @@ import { t, isEnglish } from '../i18n';
 import type { ZikrStore } from '../utils/zikr';
 import { allZikrs, dayKey, setDayCount } from '../utils/zikr';
 
-const WEEKDAY = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
+const WEEKDAY = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 const DAYS = 14;
 
 /** One count: typed freely, kept when the field is left (or Enter). */

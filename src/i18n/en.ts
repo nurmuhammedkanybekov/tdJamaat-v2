@@ -298,7 +298,7 @@ export const EN: Record<string, string> = {
     "Сыр сөз": "Password",
     "Кирүүдө…": "Logging in…",
     // components/PrayerSheet.tsx
-    "Жш": "Su",
+    "Жк": "Su",
     "Дш": "Mo",
     "Шш": "Tu",
     "Шр": "We",
@@ -1533,7 +1533,6 @@ export const EN: Record<string, string> = {
     "WhatsApp, Telegram үчүн сүрөт": "A picture for WhatsApp or Telegram",
     "Упай кантип эсептелет": "How the points are counted",
     "Проектор жана телевизор үчүн": "For a projector or TV",
-    "акыркы {0} күндө": "in the last {0|day|days}",
     "үчөө тең": "all three",
     "Бүгүн белгиленди": "Today is marked",
     "Бүгүн азырынча зикир, тасбихат же Куран жок": "No dhikr, tasbihat or Quran yet today",
@@ -2826,4 +2825,11 @@ export const EN: Record<string, string> = {
     "Аятты көрсөтүү": "Show the verse",
     "Бул хатмда окулган": "Read in this khatm",
     "Бул бет ушул хатмда окулган. Кайра белгилесеңиз, бүгүнкү окууга кошулат.": "This page has been read in this khatm. Marking it again adds it to today's reading.",
+    "ушул төрт аптада": "in these four weeks",
+    "эртең сүннөт орозо": "a sunnah fast tomorrow",
+    "Эртең сүннөт орозо күнү": "Tomorrow is a sunnah fasting day",
+    "Ниет кылам": "I intend to fast",
+    "Эртең орозо: сухур {0}": "Fasting tomorrow: suhoor until {0}",
+    "ифтар өттү · кармаган болсоңуз, белгилеңиз": "iftar has passed · if you fasted, mark it",
+    "Азырынча: {0} / {1} үй киргизди": "So far: {0} / {1} houses have entered",
 };

@@ -52,7 +52,7 @@ const Virtue: React.FC<{ zikr: Zikr }> = ({ zikr }) => {
 
 const TARGETS = [33, 99, 100, 1000, 0];
 const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch { /* no vibration on this device */ } };
-const WEEKDAY = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
+const WEEKDAY = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
 // The ring as a tasbih: thirty-three beads that light one by one as the count
 // goes round, a gold arc to the target with a bright bead at its tip, a soft
@@ -288,7 +288,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
         const metToday = i === back && n > 0 && rows.every(r => r.todayPace === 0);
         return { d, n, state: i > back ? 'ahead' : metToday || (i < back && n >= share * 0.95 && n > 0) ? 'met' : n > 0 ? 'part' : i < back ? 'miss' : 'today' };
     });
-    const WD = [t('Жш'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
+    const WD = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
     const step = (z: Zikr, by: number) => update(s => setPlan(s, z.id, Math.max(0, (s.weekPlan?.[z.id] ?? 0) + by)));
     // No plan yet: an invitation, with the jamaat's own numbers one tap away.
     if (!rows.length && !editing) return (

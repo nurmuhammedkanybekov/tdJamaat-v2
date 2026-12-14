@@ -408,7 +408,6 @@ const AyahRow: React.FC<{
             {divider}
             <div className={`qa ${picked ? 'is-picked' : ''}`}>
                 <button type="button" onClick={onPick} className="qa-ref" aria-expanded={!!picked} aria-label={t('{0}-аят: угуу, сактоо, көчүрүү', ayah)}>
-                    <Diamond n={ayah} size={30} />
                     <span className="tabular qa-ref-t">{surah}:{ayah}</span>
                     {kept && <BookmarkCheck className="w-3.5 h-3.5" style={{ color: 'var(--gold)' }} />}
                     <MoreHorizontal className="w-4 h-4 qa-more" />
@@ -691,7 +690,7 @@ const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basma
                     </React.Fragment>
                 ))}
             </div>
-            <div className="mushaf-foot"><Diamond n={p} size={fit ? 26 : 30} /></div>
+            <div className="mushaf-foot tabular">{p}</div>
         </section>
     );
 };
@@ -928,7 +927,7 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
                                     </ol>
                                     {/* The end of the page: mark it read, then the next. */}
                                     <div className="qp-end">
-                                        <span className="qp-end-n"><Diamond n={leaf.cur} size={30} /></span>
+                                        <span className="qp-end-n tabular">{leaf.cur}</span>
                                         <PageMark page={leaf.cur} big />
                                         {readOf(leaf.cur) === 'round' && <p className="qp-end-note">{t('Бул бет ушул хатмда окулган. Кайра белгилесеңиз, бүгүнкү окууга кошулат.')}</p>}
                                         {leaf.cur < 604

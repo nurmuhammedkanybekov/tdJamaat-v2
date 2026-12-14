@@ -351,7 +351,10 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     // After midnight and before Fajr the night that began last evening is still tonight.
     const tonight = (times.fajr && now.getTime() < times.fajr.getTime() ? holyDaysOf(hijri, now) : holyDaysOf(hijriOf(tomorrow, offset), tomorrow)).find(x => x.kind === 'night');
     const holy = holyDaysOf(hijri, now).find(x => x.kind !== 'night');
-    const sunnah = sunnahFast(now, hijri);
+    // A sunnah fast is today's until maghrib; after it, tomorrow's is the one to name.
+    const evening = !!times.maghrib && now.getTime() >= times.maghrib.getTime();
+    const sunnah = evening ? null : sunnahFast(now, hijri);
+    const sunnahNext = evening ? sunnahFast(tomorrow, hijriOf(tomorrow, offset)) : null;
     const ramadan = isRamadan(hijri);
     const hour = prayerNow(city, now);
     const shown = hour.active ?? null;
@@ -387,7 +390,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
             <div className="eyebrow mt-4 inline-flex items-center gap-2.5" style={{ color: 'var(--gold)' }}><span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span>{linked ? t('Ассалому алейкум, {0}', linked.name) : `${weekday(now)} · ${dayMonth(now)}`}<span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span></div>
             <div className="text-[0.85rem] italic mt-1.5" style={{ color: 'var(--text-muted)' }}>
                 {linked && `${weekday(now)}, ${dayMonth(now)} · `}<button onClick={() => go('#/calendar')} className="hijri-link">{hijri ? formatHijri(hijri) : t('Календарь')}</button>{ramadan && <span style={{ color: 'var(--gold)' }}> · {t('Рамазан мубарак')}</span>}
-                {!ramadan && (holy || tonight || sunnah) && <button onClick={() => go('#/calendar')} className="hijri-link" style={{ color: 'var(--gold)' }}> · {tonight && (!holy || now.getHours() >= 12) ? t('бүгүн кечинде: {0}', tonight.name()) : holy ? holy.name() : t('сүннөт орозо күнү')}</button>}
+                {!ramadan && (holy || tonight || sunnah || sunnahNext) && <button onClick={() => go('#/calendar')} className="hijri-link" style={{ color: 'var(--gold)' }}> · {tonight && (!holy || now.getHours() >= 12) ? t('бүгүн кечинде: {0}', tonight.name()) : holy ? holy.name() : sunnah ? t('сүннөт орозо күнү') : t('эртең сүннөт орозо')}</button>}
             </div>
             {/* The hour as a dial: the шырдак medallion turning behind it, a gold
                 ring that fills as the prayer's time passes, the prayer inside. */}
