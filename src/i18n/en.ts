@@ -1992,7 +1992,6 @@ export const EN: Record<string, string> = {
     "бет күнүнө": "pages a day",
     "бүгүнкү үлүш аткарылды": "today's share done",
     "Тиловат саждасы: бул аятты окуган же уккан адамга бир сажда вожиб.": "Prostration of recitation: whoever reads or hears this verse owes one prostration.",
-    "сажда": "sajdah",
     "Окуу ыңгайы": "Reading comfort",
     "Саптар": "Lines",
     "Тыгыз": "Snug",
@@ -2799,4 +2798,5 @@ export const EN: Record<string, string> = {
     "{0}: колдонмодогу {1} санын алуу": "{0}: take the app's {1}",
     "Бул аптада колдонмо санады": "Counted in the app this week",
     "Капитаныңыз ушул сандарды кагаздын жанында көрөт. Кагазга аптанын жалпы санын жазыңыз (колдонмодогусу менен кошо): капитан экөөнүн чоңун алат, кошпойт. Китеп, орозо жана нафил намаздар кагаздан гана.": "Your captain sees these numbers next to your paper sheet. On paper, write the week's whole number (including what the app counted): the captain takes the larger of the two and never adds them. Book reading, fasting and nafl prayers come from the paper only.",
+    "Сыдырып": "Scroll",
 };

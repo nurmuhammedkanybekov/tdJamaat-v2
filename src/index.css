@@ -6485,3 +6485,13 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .awc-grid dd { font-size: 1.6rem; line-height: 1.2; color: var(--text-primary); }
 .awc-note { margin-top: .8rem; font-size: .8rem; font-style: italic; line-height: 1.55; color: var(--text-muted); }
 .am-sep { opacity: .6; margin: 0 .05rem; }
+
+/* The mushaf: a page at a time, or one scroll — chosen in the bar itself. */
+.q-flowbar { display: flex; justify-content: center; gap: 0; padding: 0 0 .5rem; }
+.q-flowbar button { display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .85rem; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); border: 1px solid var(--border); transition: color .15s, background .15s, border-color .15s; }
+.q-flowbar button + button { border-left: 0; }
+.q-flowbar button[data-on] { color: var(--page-plane); background: var(--gold); border-color: var(--gold); }
+/* Two facing pages on a wide screen: the odd page on the right. */
+.leaf-pair { display: flex; flex-direction: row-reverse; gap: 2.2rem; align-items: flex-start; }
+.leaf-pair > .mushaf-sheet { flex: 1 1 0; min-width: 0; }
+.leaf-spread .leaf-hint { text-align: center; }
