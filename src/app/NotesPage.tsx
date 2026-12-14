@@ -64,7 +64,7 @@ const todayLine = () => { const d = new Date(); return dateLocale() ? d.toLocale
 const COLOR_NAME: Record<DocColor, () => string> = {
     plain: () => t('Ак'), gold: () => t('Алтын'), green: () => t('Жашыл'), blue: () => t('Көк'), rose: () => t('Кызгылт'), violet: () => t('Кызгылтым көк')
 };
-const PAPER_NAME: Record<Paper, () => string> = { plain: () => t('Таза'), lined: () => t('Сызыктуу'), grid: () => t('Чакмак'), dots: () => t('Чекит') };
+const PAPER_NAME: Record<Paper, () => string> = { plain: () => t('Таза'), lined: () => t('Сызыктуу'), grid: () => t('Торчолуу'), dots: () => t('Чекиттүү') };
 const ICONS = ['📖', '🕌', '🌙', '⭐', '🤲', '📿', '✍️', '💡', '🎯', '📚', '🗂️', '🏠', '💼', '🌿', '❤️', '🕰️'];
 
 /** Ways to begin: each fills the title and the first lines. */

@@ -94,7 +94,7 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                         <Check className="w-4 h-4" />{sure && fresh.length > 40 ? t('Ооба, {0} бет', fresh.length) : back === 1 ? t('Кечээ окудум') : t('Окудум')}
                     </button>
                 </div>
-                {sure && fresh.length > 40 && <p className="read-said" role="alert">{t('{0} бет бир эле жолу белгиленет. Туурабы? Дагы бир жолу басыңыз.', fresh.length)}</p>}
+                {sure && fresh.length > 40 && <p className="read-said" role="alert">{t('{0} бет бир учурда белгиленет. Туурабы? Дагы бир жолу басыңыз.', fresh.length)}</p>}
                 {said && <p className="read-said" role="status">{said}</p>}
             </>}>
             <div className="px-5 sm:px-7 pb-8">

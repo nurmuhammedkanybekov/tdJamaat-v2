@@ -109,7 +109,7 @@ const RecordForm: React.FC<{ memberId: string; mode: 'record' | 'goal'; onSaved:
                         <input type="number" inputMode="numeric" min={1} value={amount} onChange={e => { setAmount(Number(e.target.value)); setSaved(false); }} className="w-[4.6rem] px-2.5 py-2.5 text-[0.95rem] tabular" style={field} /></label>
                 </div>
             )}
-            <div className="jattoo-step pt-3"><span>3</span>{mode === 'record' ? t('Качан жана сактоо') : t('Мөөнөт жана сактоо')}</div>
+            <div className="jattoo-step pt-3"><span>3</span>{mode === 'record' ? t('Күнүн тандап, сактаңыз') : t('Мөөнөттү коюп, сактаңыз')}</div>
             <div className="flex flex-wrap items-end gap-2">
                 {mode === 'record'
                     ? <label><span className="eyebrow block mb-1.5">{t('Качан айтып берди')}</span><input type="date" value={date} max={today()} onChange={e => setDate(e.target.value)} className="px-2.5 py-2 text-[0.95rem]" style={{ ...field, colorScheme: 'light dark' }} /></label>

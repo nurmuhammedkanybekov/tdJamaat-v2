@@ -155,7 +155,7 @@ export const DuaPage: React.FC<{ theme: AppTheme; onToggleTheme: () => void }> =
                 {tab !== 'quran' && !found && (
                     <div className="dua-opts">
                         <button type="button" role="switch" aria-checked={reading} data-on={reading || undefined} onClick={() => setReading(r => !r)} className="dua-switch">{t('Латынча окулушу')}<span className="tj-knob" aria-hidden="true"><i /></span></button>
-                        {!english && <span className="dua-note">{t('Мааниси булактагыдай, англисче')}</span>}
+                        {!english && <span className="dua-note">{t('Мааниси булактагыдай, англис тилинде')}</span>}
                     </div>
                 )}
 
