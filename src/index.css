@@ -6495,3 +6495,11 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .leaf-pair { display: flex; flex-direction: row-reverse; gap: 2.2rem; align-items: flex-start; }
 .leaf-pair > .mushaf-sheet { flex: 1 1 0; min-width: 0; }
 .leaf-spread .leaf-hint { text-align: center; }
+/* Narrow phones: the three tabs of the Quran (and the plans) fit without a cut word;
+   the Jawshan's two actions wrap rather than run off the edge. */
+@media (max-width: 400px) {
+  .jattoo-kinds > button { font-size: .98rem; padding-left: .55rem; padding-right: .55rem; }
+  .jattoo-kinds > button[data-on]::after { left: .55rem; right: .55rem; }
+  .jattoo-kinds > button:first-child[data-on]::after { left: 0; }
+}
+.cv-acts { flex-wrap: wrap; row-gap: .6rem; }

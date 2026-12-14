@@ -9,6 +9,7 @@ import { BookOpen, Check, ChevronDown, ChevronRight, Flame, Minus, Plus, RotateC
 import type { Theme } from '../theme';
 import type { Zikr, ZikrStore } from '../utils/zikr';
 import { AFTER_PRAYER, ZIKRS, addCount, addCustom, allTime, allZikrs, dayKey, isFav, lastDays, loadZikr, planRows, removeCustom, resetCurrent, saveZikr, setPlan, setTarget, streak, targetOf, todayOf, todayTotal, toggleFav, weekCount } from '../utils/zikr';
+import { SALAWAT_IDS } from './practice';
 import { t, isEnglish } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { go } from './route';
@@ -25,6 +26,10 @@ import { loadCevsenView } from './cevsenView';
 import { Medallion } from '../components/Ornament';
 import { NightSky } from '../components/NightSky';
 // The counter's ring sits a little below the middle: no stars there.
+// The week's salawat as the captain's СВТ counts it: every salawat dhikr.
+const salawatWeek = (st: ReturnType<typeof loadZikr>) => [...SALAWAT_IDS].reduce((n, id) => n + weekCount(st, id), 0);
+const salawatToday = (st: ReturnType<typeof loadZikr>) => [...SALAWAT_IDS].reduce((n, id) => n + todayOf(st, id), 0);
+
 const RING_CLEAR = { x: 50, y: 52, rx: 42, ry: 24 };
 
 /** Why it is said — one tap away, so the counting screen stays calm. */
@@ -516,13 +521,13 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     if (zikr?.id === 'salawat') {
         // Salawat has a page of its own: the week's salawat against the plan
         // (the jamaat's СВТ), the counter, and the other salawat of the site.
-        const week = weekCount(store, 'salawat'), plan = store.weekPlan?.salawat ?? jamaatPlan?.salawat ?? 0;
+        const week = salawatWeek(store), plan = store.weekPlan?.salawat ?? jamaatPlan?.salawat ?? 0;
         return (
             <AppFrame page="zikr" backdrop="none" title={t('Салават')} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
                 <section className="salawat-head">
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Пайгамбарыбызга (с.а.в.) салават')}</div>
                     <div className="salawat-figs">
-                        <div><b className="tabular">{todayOf(store, 'salawat')}</b><span>{t('бүгүн')}</span></div>
+                        <div><b className="tabular">{salawatToday(store)}</b><span>{t('бүгүн')}</span></div>
                         <div><b className="tabular">{week}{plan > 0 && <small> / {plan}</small>}</b><span>{plan > 0 ? t('ушул аптада / план') : t('ушул аптада')}</span></div>
                     </div>
                     {plan > 0 && <div className="salawat-line" aria-hidden="true"><i style={{ width: `${Math.min(100, (week / plan) * 100)}%` }} /></div>}
@@ -571,7 +576,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                     {/* Salawat: a page of its own. */}
                     <button onClick={() => go('#/zikr/salawat')} className="salawat-leaf">
                         <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Салават')}</span>
-                        <span className="salawat-leaf-n font-display tabular">{weekCount(store, 'salawat')}{(store.weekPlan?.salawat ?? jamaatPlan?.salawat ?? 0) > 0 && <small> / {store.weekPlan?.salawat ?? jamaatPlan?.salawat}</small>}</span>
+                        <span className="salawat-leaf-n font-display tabular">{salawatWeek(store)}{(store.weekPlan?.salawat ?? jamaatPlan?.salawat ?? 0) > 0 && <small> / {store.weekPlan?.salawat ?? jamaatPlan?.salawat}</small>}</span>
                         <span className="salawat-leaf-l">{t('ушул аптада')}</span>
                         <ChevronRight className="w-4 h-4 salawat-leaf-go" />
                     </button>

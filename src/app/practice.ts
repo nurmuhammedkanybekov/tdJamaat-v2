@@ -102,7 +102,7 @@ export const pageReadToday = (s: PracticeStore, page: number, now = new Date()) 
 export const pagesOn = (s: PracticeStore, now = new Date()) => (s.pages[dayKey(now)] ?? []).length;
 
 /** The zikr ids counted as salawat (СВТ); every other zikr is ИСТГ. */
-export const SALAWAT_IDS = new Set(['salawat']);
+export const SALAWAT_IDS = new Set(['salawat', 'salli_sallim']);
 
 export interface WeekTotals {
     /** Thursday the week began */
