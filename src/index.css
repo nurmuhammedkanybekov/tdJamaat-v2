@@ -6776,62 +6776,6 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 @keyframes hr-fill { from { transform: scaleX(0); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hr-track::before { animation: none; } }
 
-/* ── My Day: the other clocks (src/app/DayClocks.tsx) ─────────────────── */
-.ck { width: 100%; max-width: 26rem; margin-left: auto; margin-right: auto; position: relative; }
-.ck-words { display: flex; flex-direction: column; align-items: center; }
-.ck-name { font-size: 2.6rem; line-height: 1; margin-top: .45rem; color: var(--text-primary); }
-.ck-name.is-big { font-size: 3.2rem; }
-.ck-span { margin-top: .45rem; font-size: 1.2rem; color: var(--text-primary); }
-.ck-span > span { color: var(--text-muted); }
-.ck .dial-left { margin-top: .3rem; font-size: .85rem; }
-
-/* Асман: the sun's or the moon's arc over a horizon. */
-.ck-horizon svg { width: 100%; height: auto; overflow: visible; display: block; }
-.ck-arc { fill: none; stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 2 4; }
-.ck-arc-gone { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; }
-.ck-ground { stroke: var(--gold-dim); stroke-width: 1; }
-.ck-mark circle { fill: var(--page-plane); stroke: var(--gold); stroke-width: 1.2; }
-.ck-mark.is-past circle { fill: var(--gold); }
-.ck-mark-n { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; fill: var(--text-muted); font-family: var(--font-serif, inherit); }
-.ck-mark-t { font-size: 11.5px; fill: var(--text-secondary); font-family: var(--font-display); }
-.ck-sun-halo { fill: var(--gold); opacity: .18; animation: ck-breathe 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.ck-sun-core { fill: var(--gold-bright); stroke: var(--gold); stroke-width: 1; }
-.ck-moon-lit { fill: var(--gold-bright); }
-.ck-moon-dark { fill: var(--page-plane); }
-@keyframes ck-breathe { 50% { transform: scale(1.25); opacity: .1; } }
-@media (prefers-reduced-motion: reduce) { .ck-sun-halo { animation: none; } }
-.ck-horizon .ck-words { margin-top: .6rem; }
-
-/* Сандар: the time left, large. */
-.ck-numbers { display: flex; flex-direction: column; align-items: center; padding: 1.2rem 0 .4rem; }
-.ck-big { display: flex; align-items: baseline; gap: .15em; margin-top: .5rem; font-size: 5.6rem; line-height: .95; color: var(--text-primary); }
-.ck-big small { font-family: var(--font-serif, inherit); font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); margin: 0 .5rem 0 .2rem; }
-.ck-numbers[data-soon] .ck-big { color: var(--gold); }
-.ck-numbers-now { display: flex; align-items: baseline; gap: .6rem; margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid var(--gold-dim); }
-.ck-numbers-now b { font-weight: 400; font-size: 1.35rem; color: var(--text-primary); }
-.ck-numbers-now > span:last-child { font-size: .95rem; color: var(--text-secondary); }
-
-/* Тизме: the timetable, the running row filling in gold. */
-.ck-list { text-align: left; border-top: 1px solid var(--gold-dim); }
-.ck-list li { position: relative; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .8rem; padding: .78rem .2rem; border-bottom: 1px solid var(--border); overflow: hidden; }
-.ck-list-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(to right, color-mix(in oklab, var(--gold) 6%, transparent), color-mix(in oklab, var(--gold) 16%, transparent)); border-right: 1px solid var(--gold); pointer-events: none; }
-.ck-list-name { position: relative; font-size: 1.25rem; color: var(--text-primary); }
-.ck-list-note { position: relative; font-size: .78rem; color: var(--text-muted); }
-.ck-list-note em { font-style: normal; letter-spacing: .12em; text-transform: uppercase; font-size: .68rem; color: var(--gold); }
-.ck-list-note [data-soon] { color: var(--gold); }
-.ck-list-time { position: relative; font-size: 1.3rem; color: var(--text-primary); min-width: 3.4rem; text-align: right; }
-.ck-list li[data-running] .ck-list-name { font-size: 1.6rem; }
-.ck-list li[data-running] .ck-list-time { color: var(--gold); }
-.ck-list li[data-past] .ck-list-name, .ck-list li[data-past] .ck-list-time { color: var(--text-muted); }
-.ck-list li[data-rise] .ck-list-name { font-style: italic; font-size: 1.05rem; }
-.ck-list li[data-next] { box-shadow: inset 2px 0 0 var(--gold-dim); }
-
-/* For choosing the clock (while we decide). */
-.ck-choose { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .5rem; margin-top: 1.1rem; }
-.ck-choose .eyebrow { width: 100%; text-align: center; font-size: .6rem; color: var(--text-muted); }
-.ck-choose button { padding: .3rem .75rem; font-size: .78rem; border: 1px solid var(--border-strong); color: var(--text-secondary); border-radius: 2px; }
-.ck-choose button[data-on] { border-color: var(--gold); color: var(--gold); }
-
 /* ── The Quran page's top: today's reading in one block (QuranToday.tsx) ── */
 .qt { margin-top: .5rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--border); }
 .qt-main { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 1.6rem .5rem 1.5rem; text-align: center; background: radial-gradient(ellipse 70% 80% at 50% 0%, color-mix(in oklab, var(--gold) 10%, transparent), transparent 70%); }
@@ -6867,4 +6811,3 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .qt-say { margin-top: .4rem; font-size: .82rem; color: var(--text-muted); line-height: 1.5; }
 .qt-say .is-ok { color: var(--success); }
 .qt-say .is-behind { color: var(--gold); }
-.ck-horizon .ck-words { margin-top: 1.4rem; }
