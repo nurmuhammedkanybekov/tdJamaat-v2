@@ -6665,3 +6665,88 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .q-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; margin-top: 1.4rem; padding: .25rem; border-radius: 12px; background: color-mix(in oklab, var(--text-primary) 5%, transparent); border: 1px solid var(--border); }
 .q-modes > button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .55rem .3rem; border-radius: 9px; font-size: .88rem; color: var(--text-secondary); transition: background .15s, color .15s; }
 .q-modes > button[data-on] { background: var(--surface); color: var(--gold); box-shadow: 0 1px 0 var(--border-strong), 0 4px 12px -8px rgba(0,0,0,.4); }
+
+/* ── The reader in its own language (Nurissimo): diamonds, gold hairlines,
+   square corners — not round pills. Overrides the first drawing above. ── */
+.qr-top { border-bottom: 0; }
+.qr-top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(to right, transparent, var(--border-strong) 12%, var(--border-strong) 88%, transparent); }
+.qr-top-in { height: 3.6rem; }
+.qr-top-title { border-radius: 3px; padding: .15rem .7rem; max-width: 56vw; }
+.qr-top-ar { font-size: 1.45rem; line-height: 1.35; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.qr-top-title > small { margin-top: 0; letter-spacing: .02em; }
+.qr-top-juz { display: inline-flex; flex-direction: column; line-height: 1.15; }
+.qr-top-juz > small { font-size: .66rem; letter-spacing: .08em; color: var(--gold-dim); }
+.qr-aa { border-radius: 3px; border-color: var(--gold-dim); }
+.qr-juzline { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; z-index: 1; pointer-events: none; }
+.qr-juzline > i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(to right, transparent, var(--gold)); transition: width .4s ease; }
+.qr-juzline > b { position: absolute; top: -3px; width: 7px; height: 7px; margin-left: -3.5px; transform: rotate(45deg); background: var(--page-plane); border: 1px solid var(--gold); transition: left .4s ease; }
+.qr-stage { padding-top: calc(4.5rem + env(safe-area-inset-top)); }
+.qr-stage.is-fit { padding-top: calc(3.95rem + env(safe-area-inset-top)); }
+
+.qr-dock { padding: 0; background: color-mix(in oklab, var(--page-plane) 90%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); pointer-events: auto; }
+.qr-dock::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(to right, transparent, var(--gold-dim) 20%, var(--gold) 50%, var(--gold-dim) 80%, transparent); }
+.qr-dock-in { height: 4.1rem; padding: 0 max(.9rem, env(safe-area-inset-right)) 0 max(.9rem, env(safe-area-inset-left)); margin-bottom: env(safe-area-inset-bottom); }
+.qr-turn { height: auto; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0; }
+.qr-turn-n { font-size: 1.45rem; min-width: 3rem; border-radius: 3px; }
+.qr-play { width: 2.75rem; height: 2.75rem; margin: 0 .3rem 0 .45rem; border-radius: 4px; transform: rotate(45deg); box-shadow: 0 0 0 1px var(--gold), 0 0 0 4px var(--page-plane), 0 0 0 5px var(--gold-dim), 0 10px 24px -10px color-mix(in oklab, var(--gold) 80%, transparent); }
+.qr-play > span { transform: rotate(-45deg); display: inline-flex; }
+.qr-play:active { transform: rotate(45deg) scale(.94); }
+.qr-play[data-on] { animation: qr-breathe 2.6s ease-in-out infinite; }
+@keyframes qr-breathe { 50% { box-shadow: 0 0 0 1px var(--gold), 0 0 0 4px var(--page-plane), 0 0 0 7px color-mix(in oklab, var(--gold) 45%, transparent), 0 10px 24px -10px var(--gold); } }
+@media (prefers-reduced-motion: reduce) { .qr-play[data-on] { animation: none; } }
+.qr-tjkey { width: 2.2rem; height: 2.2rem; border-radius: 3px; transform: rotate(45deg); background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--border-strong); grid-template-columns: repeat(2, .42rem); grid-auto-rows: .42rem; gap: .22rem; }
+.qr-tjkey .tj-key { width: .42rem; height: .42rem; border-radius: 1px; }
+.qr-dock-r { gap: .7rem; }
+.qr-pop { border-radius: 4px; bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
+.qr-voice { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 .4rem; }
+.qr-seal { position: absolute; left: 1rem; right: 1rem; bottom: calc(100% + .6rem); width: fit-content; margin: 0 auto; display: flex; align-items: center; gap: .6rem; padding: .55rem 1rem; font-size: .82rem; color: var(--text-primary); background: var(--surface); border: 1px solid var(--gold); box-shadow: var(--shadow-lift); animation: qr-pop .35s ease both; }
+.qr-seal > i { width: 10px; height: 10px; transform: rotate(45deg); background: var(--gold); flex-shrink: 0; }
+.qr-hint { border-radius: 3px; bottom: calc(4.9rem + env(safe-area-inset-bottom)); }
+
+/* "Окудум" in the dock: a gem for this page, today's count beside it. */
+.qr-gem { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.75rem; padding: 0 .3rem 0 .2rem; color: var(--text-secondary); text-align: left; }
+.qr-gem-d { width: 1.15rem; height: 1.15rem; flex-shrink: 0; transform: rotate(45deg); border: 1.5px solid var(--gold); display: inline-flex; align-items: center; justify-content: center; color: var(--page-plane); transition: background .2s; }
+.qr-gem-d > svg { transform: rotate(-45deg); }
+.qr-gem.is-done .qr-gem-d { background: var(--gold); }
+.qr-gem-t { display: flex; flex-direction: column; line-height: 1.15; }
+.qr-gem-t > b { font-weight: 500; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-primary); }
+.qr-gem.is-done .qr-gem-t > b { color: var(--gold); }
+.qr-gem-t > small { font-size: .7rem; color: var(--text-muted); }
+@media (max-width: 359px) { .qr-gem-t > small { display: none; } }
+
+/* The settings, squared. */
+.qs-modes > button, .qs-tones > button { border-radius: 3px; }
+.qs-modes > button[data-on], .qs-tones > button[data-on] { box-shadow: inset 0 2px 0 var(--gold); border-color: var(--gold-dim); }
+.qs-seg, .q-modes { border-radius: 3px; }
+.qs-seg > button, .q-modes > button { border-radius: 2px; }
+.qs-chip { border-radius: 3px; }
+.qs-check { border-radius: 1px; width: .95rem; height: .95rem; margin: 0 .15rem; transform: rotate(45deg); border-color: var(--gold-dim); }
+.qs-check > svg { transform: rotate(-45deg); }
+.qx-in { border-radius: 4px; padding: .6rem .7rem .7rem; }
+.qx-in::before { content: ''; position: absolute; }
+.qx-acts { gap: 0; border-top: 1px solid var(--border); padding-top: .3rem; }
+.qx-acts > button { border-radius: 3px; background: none; }
+.qx-acts > button + button { box-shadow: -1px 0 0 var(--border); }
+
+/* A verse: its number in the mushaf's star. */
+.qa-ref { padding: 0 .5rem 0 .2rem; margin-left: -.2rem; border-radius: 3px; gap: .5rem; }
+.qa-ref .q-star { color: var(--gold); }
+.qa-ref-t { font-size: .74rem; }
+
+/* Learning by heart: the rest of the verse under a veil until tapped. */
+.qa-memo-b { all: unset; display: block; width: 100%; text-align: right; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qa-memo-b:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+.qa-veil { filter: blur(.42em); opacity: .5; -webkit-user-select: none; user-select: none; transition: filter .3s, opacity .3s; }
+
+/* A page read: a gold ribbon today, a gold corner in this khatm. */
+.mushaf-read { position: absolute; z-index: 2; pointer-events: auto; }
+.mushaf-sheet[data-read="today"] .mushaf-read { top: -1px; right: 1.1rem; width: .7rem; height: 2.2rem; background: linear-gradient(var(--gold-bright), var(--gold)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+.mushaf-sheet[data-read="round"] .mushaf-read { top: 0; left: 0; width: 1.4rem; height: 1.4rem; background: linear-gradient(135deg, color-mix(in oklab, var(--gold) 55%, transparent) 50%, transparent 50%); }
+@media (max-width: 639px) {
+    .mushaf-sheet.is-fit[data-read="today"] .mushaf-read { top: -.9rem; right: -.85rem; height: 1.7rem; width: .55rem; }
+    .mushaf-sheet.is-fit[data-read="round"] .mushaf-read { top: -.7rem; left: -.9rem; width: 1rem; height: 1rem; }
+}
+.qp-end-note { max-width: 22rem; text-align: center; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.qr-play { width: 2.5rem; height: 2.5rem; margin: 0 .75rem 0 .6rem; }
+.qa-pills > span { border-radius: 2px; background: none; border-color: var(--border-strong); font-size: .72rem; letter-spacing: .04em; }
+.qr-ic { border-radius: 3px; }

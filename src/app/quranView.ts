@@ -1,6 +1,9 @@
 // How the reading pages look, on this device: what each verse shows, the
 // mushaf's paper, and whether a mushaf page is fitted to the screen.
 import { useEffect, useState } from 'react';
+import { loadPractice, pagesOfDay } from './practice';
+import { khatmOf, planState, type KhatmPlanShape } from '../utils/quranKhatm';
+import { loadPref } from '../utils/prefs';
 
 export interface QuranView {
     /** The Arabic text (Бет and Сүрө; the mushaf always shows it). */
@@ -11,10 +14,12 @@ export interface QuranView {
     tone: 'app' | 'paper';
     /** A mushaf page made to fit one screen, as a printed page does. */
     fit: boolean;
+    /** Learning by heart: each verse veiled after its first word, shown on a tap. */
+    memo: boolean;
 }
 const KEY = 'tdjamaat-quran-view';
 const EVENT = 'tdjamaat-quran-view';
-const DEFAULT: QuranView = { ar: true, tr: true, tone: 'app', fit: true };
+const DEFAULT: QuranView = { ar: true, tr: true, tone: 'app', fit: true, memo: false };
 
 export const loadView = (): QuranView => {
     try {
@@ -78,4 +83,35 @@ export const usePaperTone = (paper: boolean) => {
         el.classList.toggle('q-paper', paper);
         return () => el.classList.remove('q-paper');
     }, [paper]);
+};
+
+/** Follows the pages marked read, from any page of the app or another device. */
+const usePracticeTick = () => {
+    const [, bump] = useState(0);
+    useEffect(() => {
+        const on = () => bump(n => n + 1);
+        ['tdjamaat-practice', 'tdjamaat-cloud', 'focus'].forEach(e => window.addEventListener(e, on));
+        return () => ['tdjamaat-practice', 'tdjamaat-cloud', 'focus'].forEach(e => window.removeEventListener(e, on));
+    }, []);
+};
+
+/** The pages of the khatm now being read, and those read today. */
+export const useReadPages = (): { round: Set<number>; today: Set<number> } => {
+    usePracticeTick();
+    const store = loadPractice();
+    return { round: khatmOf(store.pages).round, today: new Set(pagesOfDay(store)) };
+};
+
+/** Today's reading: pages marked today and, with a khatm plan, today's share. */
+export const useTodayShare = (): { read: number; target: number | null } => {
+    usePracticeTick();
+    const store = loadPractice();
+    const read = pagesOfDay(store).length;
+    let plan: KhatmPlanShape | null = null;
+    try { plan = loadPref<KhatmPlanShape>('khatm') ?? (JSON.parse(localStorage.getItem('tdjamaat-khatm-plan') ?? 'null') as KhatmPlanShape | null); } catch { plan = null; }
+    if (!plan) return { read, target: null };
+    const ps = planState(plan, store.pages);
+    if (ps.done) return { read, target: null };
+    // Today's share counts the pages new to this khatm; shown as pages marked today.
+    return { read, target: read + ps.todayLeft };
 };
