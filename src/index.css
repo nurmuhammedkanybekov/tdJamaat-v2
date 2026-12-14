@@ -4086,11 +4086,14 @@ img, svg { -webkit-user-drag: none; }
 @media (prefers-reduced-motion: reduce) { .starfield.is-rich i { opacity: calc(var(--o, .6) * .85); } }
 
 /* Tajweed in colour (as in a tajweed mushaf), a shade softer in the dark */
-:root { --tj-m6: #a8182a; --tj-m4: #d8392b; --tj-m2: #e07b1f; --tj-m1: #b8892a; --tj-gh: #2f8a46; --tj-qq: #2a64b8; --tj-id: #8a8f98; --tj-sl: #9a9a9a; }
-.dark { --tj-m6: #ff5b6b; --tj-m4: #ff7a5c; --tj-m2: #ffa04d; --tj-m1: #e2c06a; --tj-gh: #5fcf7c; --tj-qq: #6aa6ff; --tj-id: #a9afb8; --tj-sl: #7d7d7d; }
+:root { --tj-m6: #a8182a; --tj-m4: #d8392b; --tj-m2: #e07b1f; --tj-m1: #b8892a; --tj-gh: #2f8a46; --tj-qq: #2a64b8; --tj-id: #8a8f98; --tj-sl: #9a9a9a; --tj-tf: #5b2fa6; }
+.dark { --tj-m6: #ff5b6b; --tj-m4: #ff7a5c; --tj-m2: #ffa04d; --tj-m1: #e2c06a; --tj-gh: #5fcf7c; --tj-qq: #6aa6ff; --tj-id: #a9afb8; --tj-sl: #7d7d7d; --tj-tf: #c4a2ff; }
 .tj-c { transition: color .2s; }
 .tj-m6 { color: var(--tj-m6); } .tj-m4 { color: var(--tj-m4); } .tj-m2 { color: var(--tj-m2); } .tj-m1 { color: var(--tj-m1); }
-.tj-gh { color: var(--tj-gh); } .tj-qq { color: var(--tj-qq); } .tj-id { color: var(--tj-id); } .tj-sl { color: var(--tj-sl); }
+.tj-gh { color: var(--tj-gh); } .tj-qq { color: var(--tj-qq); } .tj-id { color: var(--tj-id); } .tj-sl { color: var(--tj-sl); } .tj-tf { color: var(--tj-tf); }
+.tj-legend button { display: flex; align-items: center; gap: .55rem; text-align: left; line-height: 1.25; transition: opacity .15s; }
+.tj-legend button[data-off] { opacity: .38; text-decoration: line-through; }
+.tj-legend-hint { grid-column: 1 / -1; font-style: italic; color: var(--text-muted); font-size: .7rem; }
 .tj-key { display: inline-block; width: 8px; height: 8px; transform: rotate(45deg); background: currentColor; flex-shrink: 0; }
 .tj-legend { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem 1rem; margin-top: .8rem; font-size: .74rem; color: var(--text-secondary); }
 .tj-legend li { display: flex; align-items: center; gap: .55rem; line-height: 1.25; }

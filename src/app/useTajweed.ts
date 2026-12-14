@@ -15,3 +15,22 @@ export const useTajweed = (): [boolean, (v: boolean) => void] => {
     return [on, set];
 };
 
+
+const OFF_KEY = 'tdjamaat-quran-tajweed-off';
+const readOff = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(OFF_KEY) ?? '[]') as string[]); } catch { return new Set(); } };
+/** The rule groups the reader turned off (to practise one rule at a time). */
+export const useTajweedOff = (): [Set<string>, (group: string) => void] => {
+    const [off, setOff] = useState(readOff);
+    useEffect(() => {
+        const sync = () => setOff(readOff());
+        window.addEventListener('tdjamaat-tajweed', sync);
+        return () => window.removeEventListener('tdjamaat-tajweed', sync);
+    }, []);
+    const toggle = (group: string) => {
+        const next = readOff();
+        if (next.has(group)) next.delete(group); else next.add(group);
+        try { if (next.size) localStorage.setItem(OFF_KEY, JSON.stringify([...next])); else localStorage.removeItem(OFF_KEY); } catch { /* not critical */ }
+        window.dispatchEvent(new Event('tdjamaat-tajweed'));
+    };
+    return [off, toggle];
+};
