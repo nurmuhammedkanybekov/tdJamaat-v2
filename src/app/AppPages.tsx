@@ -13,6 +13,7 @@ import { readStaff, saveStaffSelf, useSelf } from './self';
 import { useMemberData } from './memberData';
 
 const TodayPage = lazy(withReload(() => import('./TodayPage').then(m => ({ default: m.TodayPage }))));
+const DuaPage = lazy(withReload(() => import('./DuaPage').then(m => ({ default: m.DuaPage }))));
 const QuranPage = lazy(withReload(() => import('./QuranPage').then(m => ({ default: m.QuranPage }))));
 const TasbihatPage = lazy(withReload(() => import('./TasbihatPage').then(m => ({ default: m.TasbihatPage }))));
 const HousePage = lazy(withReload(() => import('./HousePage').then(m => ({ default: m.HousePage }))));
@@ -77,7 +78,7 @@ const PersonSync: React.FC = () => {
 };
 
 const TITLES: Record<AppRoute['page'], () => string> = {
-    today: () => t('Менин күнүм'), house: () => t('Үйүм'), news: () => t('Жамааттан кабар'), quran: () => t('Куран'), tasbihat: () => t('Тасбихат'), zikr: () => t('Зикир'), kiruu: () => t('Кирүүнү текшерүү'), qibla: () => t('Кыбла'), chat: () => t('Чаттар'), namaz: () => t('Намаз убактылары'), jamaat: () => t('Жамаат'), help: () => t('Жардам'), account: () => t('Менин барагым'), calendar: () => t('Календарь'), install: () => t('Колдонмону орнотуу'), notes: () => t('Жазмалар'), orozo: () => t('Орозо'), challenges: () => t('Чакырыктар')
+    today: () => t('Менин күнүм'), house: () => t('Үйүм'), news: () => t('Жамааттан кабар'), quran: () => t('Куран'), tasbihat: () => t('Тасбихат'), zikr: () => t('Зикир'), kiruu: () => t('Кирүүнү текшерүү'), qibla: () => t('Кыбла'), chat: () => t('Чаттар'), namaz: () => t('Намаз убактылары'), jamaat: () => t('Жамаат'), help: () => t('Жардам'), account: () => t('Менин барагым'), calendar: () => t('Календарь'), install: () => t('Колдонмону орнотуу'), notes: () => t('Жазмалар'), orozo: () => t('Орозо'), challenges: () => t('Чакырыктар'), dua: () => t('Дубалар')
 };
 
 export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: () => void; ctx: AppCtx }> = ({ route, theme, onToggleTheme, ctx }) => {
@@ -108,6 +109,7 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
                                 : route.page === 'notes' ? <NotesPage arg={route.arg} {...props} />
                                 : route.page === 'orozo' ? <OrozoPage {...props} />
                                 : route.page === 'challenges' ? <ChallengesPage arg={route.arg} {...props} />
+                                : route.page === 'dua' ? <DuaPage {...props} />
                             : <TodayPage {...props} />}
             </Suspense>
         </AppContext.Provider>

@@ -7,6 +7,7 @@
 //    stale.
 //  - The Quran text and its translations (/quran/…) never change: cache
 //    first, so a surah opened once can be read with no connection.
+//  - The duas (/dua/…): network first, kept for offline.
 //  - Supabase (the data) is never cached here: scores must always be live.
 const CACHE = 'tdjamaat-v4';
 const SHELL = ['/', '/favicon.svg', '/manifest.webmanifest'];
@@ -39,6 +40,18 @@ self.addEventListener('fetch', event => {
                     return res;
                 })
                 .catch(() => caches.match('/'))
+        );
+        return;
+    }
+
+    // The duas (/dua/…): network first, the copy kept for reading offline
+    // (the collection may grow, so a cached copy is not served first).
+    if (url.pathname.startsWith('/dua/')) {
+        event.respondWith(
+            fetch(req).then(res => {
+                if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
+                return res;
+            }).catch(() => caches.match(req))
         );
         return;
     }
