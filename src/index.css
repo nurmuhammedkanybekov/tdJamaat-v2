@@ -30,6 +30,17 @@
     src: url('../node_modules/@fontsource/oranienbaum/files/oranienbaum-latin-ext-400-normal.woff2') format('woff2');
     unicode-range: U+00C0-00D6, U+00D8-00F6, U+00F8-024F;
 }
+/* Scheherazade New (SIL) — Arabic that is not the mushaf: the duas of Hisn
+   al-Muslim use the ordinary Arabic comma and marks, which the Quran face draws
+   as its own signs. */
+@font-face {
+    font-family: 'Scheherazade New';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../node_modules/@fontsource/scheherazade-new/files/scheherazade-new-arabic-400-normal.woff2') format('woff2');
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC;
+}
 @theme {
     --font-display: 'Oranienbaum', 'Prata', 'Source Serif 4 Variable', Georgia, serif;
     --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
@@ -6395,3 +6406,40 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .kp2-today .eyebrow { color: var(--gold); }
 .kp2-today-p { font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kp2-today-go { display: inline-flex; align-items: center; gap: .2rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+
+/* ── Duas (src/app/DuaPage.tsx) ────────────────────────────────── */
+.dua { padding: 1.4rem 0 1.3rem; border-bottom: 1px solid var(--border); }
+.dua-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.dua-head h3 { font-weight: 400; font-size: 1.25rem; line-height: 1.25; color: var(--text-primary); }
+.dua-tools { display: inline-flex; gap: .2rem; flex-shrink: 0; }
+.dua-save { width: 2.1rem; height: 2.1rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); transition: color .15s; }
+.dua-save:hover, .dua-save[data-on] { color: var(--gold); }
+.dua-ar { margin-top: .9rem; font-size: 1.75rem; line-height: 2.15; color: var(--text-primary); text-align: right; }
+.dua.is-hisn .dua-ar { font-size: 1.6rem; margin-top: .4rem; }
+@media (min-width: 640px) { .dua-ar { font-size: 2rem; } .dua.is-hisn .dua-ar { font-size: 1.8rem; } }
+.dua-tr { margin-top: .6rem; font-size: .88rem; font-style: italic; color: var(--gold); line-height: 1.55; }
+.dua-mean { margin-top: .7rem; font-size: .95rem; line-height: 1.65; color: var(--text-secondary); }
+.dua-ref { margin-top: .8rem; display: inline-flex; align-items: center; gap: .3rem; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.dua-times { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--page-plane); background: var(--gold); padding: .2rem .55rem; align-self: center; }
+.dua-opts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: 1.1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--gold-dim); }
+.dua-switch { display: inline-flex; align-items: center; gap: .7rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); }
+.dua-switch[data-on] { color: var(--gold); }
+.dua-switch[data-on] .tj-knob { border-color: var(--gold); }
+.dua-switch[data-on] .tj-knob i { left: calc(100% - .35rem - 7px); background: var(--gold); }
+.dua-note { font-size: .76rem; font-style: italic; color: var(--text-muted); }
+.dua-chs { margin-top: .4rem; }
+.dua-ch { border-bottom: 1px solid var(--border); }
+.dua-ch-row { width: 100%; display: flex; align-items: center; gap: .9rem; padding: .95rem .15rem; text-align: left; }
+.dua-ch-row b { display: block; font-weight: 400; font-size: 1.15rem; color: var(--text-primary); line-height: 1.25; }
+.dua-ch-row small { display: block; margin-top: .15rem; font-size: 1rem; color: var(--text-muted); text-align: left; }
+.dua-ch-n { font-size: .85rem; color: var(--text-muted); }
+.dua-chev { color: var(--text-muted); transition: transform .2s; flex-shrink: 0; }
+.dua-ch[data-open] .dua-chev { transform: rotate(180deg); color: var(--gold); }
+.dua-ch[data-open] .dua-ch-row b { color: var(--gold); }
+.dua-ch-open { padding: 0 .15rem .6rem; border-top: 1px solid var(--gold-dim); }
+.dua-ch-open .dua:last-child { border-bottom: 0; }
+
+/* The duas of Hisn al-Muslim in a naskh face (not the Quran's own). */
+.dua-ar.is-naskh { font-family: 'Scheherazade New', 'Geeza Pro', 'Noto Naskh Arabic', 'Traditional Arabic', serif; font-size: 1.7rem; line-height: 2; }
+@media (min-width: 640px) { .dua-ar.is-naskh { font-size: 1.95rem; } }
+.dua-ch-row small.is-naskh { font-family: 'Scheherazade New', 'Geeza Pro', serif; font-size: 1.05rem; }
