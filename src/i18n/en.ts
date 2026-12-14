@@ -2801,4 +2801,5 @@ export const EN: Record<string, string> = {
     "Сыдырып": "Scroll",
     "Ооба, {0} бет": "Yes, {0} pages",
     "{0} бет бир эле жолу белгиленет. Туурабы? Дагы бир жолу басыңыз.": "{0} pages would be marked at once. Is that right? Tap again.",
+    "{0}-пара · бүгүн {1} бет": "juz {0} · {1} today",
 };
