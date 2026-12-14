@@ -5,6 +5,7 @@
 // person's own awards with the next ones in reach. Computed from the member's
 // own house only (the database gives them nothing else).
 import { isAdminRole } from '../services/authService';
+import { AppWeekCard } from './AppWeekCard';
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, ChevronDown, ChevronLeft, ChevronRight, Loader2, Share2 } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -111,6 +112,7 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                     {/* icl sees no weekly results by design: only their plans and challenge. */}
                     {ctx.role !== 'inspector' && <p className="text-center py-10 max-w-[30rem] mx-auto" style={{ color: 'var(--text-muted)' }}>{t('Азырынча сиздин жыйынтыгыңыз жок. Капитан аптанын маалыматын киргизгенде бул жерде көрүнөт.')}</p>}
                 </section>
+                {member?.status === 'linked' && <AppWeekCard />}
                 <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google' || !!link.server} onChanged={reload} />
                 {account}
             </div>
@@ -127,6 +129,7 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
             <Hero link={link} onChanged={reload} series={series} cur={cur} pos={pos} weeks={weeks} data={view.d} ins={view.ins} onPick={i => pick(weeks[i])} />
             <MineTabs tab={tab} onTab={setTab} hasAccount={!!account} awards={myAwards(view.awards, link.memberId).length} />
             {tab === 'week' && <>
+                {member?.status === 'linked' && <AppWeekCard />}
                 {/* A picture of my week or my season, ready for WhatsApp / Telegram. */}
                 <nav className="almanac mine-share" aria-label={t('Бөлүшүү')}>
                     <button disabled={!cur.submitted} onClick={() => setShare('week')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Аптамды бөлүшүү')}</span></button>

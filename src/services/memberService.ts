@@ -2,11 +2,12 @@
 // (the captain writes it), and send the app's daily counts so the captain
 // can take a week's numbers with one tap. See supabase/members-2026-11.sql.
 import { supabase } from '../lib/supabase';
-import type { MetricValues } from '../types';
 import { t } from '../i18n';
 import { isMissingSchema } from './dataService';
 import { personName } from '../utils/personName';
 import { cleanEmail } from '../utils/email';
+import type { AppWeek, PracticeRow, Round } from '../utils/appWeek';
+import { appWeekOf } from '../utils/appWeek';
 import { dayKey, loadZikr } from '../utils/zikr';
 import { SALAWAT_IDS, loadPractice } from '../app/practice';
 
@@ -134,23 +135,34 @@ export const saveMemberAccount = async (memberId: string, email: string) => {
     if (error) throw error;
 };
 
-export interface AppNumbers { salawat: number; zikr: number; tasbihat: number; pages: number; days: number }
 
-/** The captain's form metric each app count goes to. */
-export const APP_METRICS: Array<[keyof MetricValues, keyof Omit<AppNumbers, 'days'>]> = [['СВТ', 'salawat'], ['ИСТГ', 'zikr'], ['ТСП', 'tasbihat'], ['К-К', 'pages']];
-
-/** What the app counted for these members between two days (inclusive). */
-export const fetchAppNumbers = async (memberIds: string[], start: string, end: string): Promise<Map<string, AppNumbers> | null> => {
+/** What the app counted for these members in the week [start, end], per member
+ *  (src/utils/appWeek): their daily counts and the tahajjud nights of their
+ *  rounds. Two requests for the whole house. Someone with nothing synced in
+ *  the last five weeks is left out (they do not use the app; no zeros shown).
+ *  null: the tables are not there yet. */
+export const fetchAppWeeks = async (memberIds: string[], start: string, end: string): Promise<Map<string, AppWeek> | null> => {
     if (!memberIds.length) return new Map();
-    const { data, error } = await supabase.from('member_practice')
-        .select('member_id, day, salawat, zikr, tasbihat, pages')
-        .in('member_id', memberIds).gte('day', start).lte('day', end);
-    if (error) { if (!isMissingSchema(error)) console.warn('[tdJamaat] app numbers:', error.message); return null; }
-    const out = new Map<string, AppNumbers>();
-    for (const r of data ?? []) {
+    const shift = (k: string, n: number) => { const [y, m, d] = k.split('-').map(Number); const x = new Date(y, m - 1, d + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+    const [practice, rounds] = await Promise.all([
+        supabase.from('member_practice').select('member_id, day, salawat, zikr, tasbihat, pages').in('member_id', memberIds).gte('day', shift(start, -28)).lte('day', end),
+        supabase.from('tahajjud_rounds').select('member_id, start, nights').in('member_id', memberIds).gte('start', shift(start, -60)).lte('start', end)
+    ]);
+    if (practice.error) { if (!isMissingSchema(practice.error)) console.warn('[tdJamaat] app weeks:', practice.error.message); return null; }
+    const rowsOf = new Map<string, PracticeRow[]>();
+    for (const r of practice.data ?? []) {
         const id = r.member_id as string;
-        const cur = out.get(id) ?? { salawat: 0, zikr: 0, tasbihat: 0, pages: 0, days: 0 };
-        out.set(id, { salawat: cur.salawat + (r.salawat as number), zikr: cur.zikr + (r.zikr as number), tasbihat: cur.tasbihat + (r.tasbihat as number), pages: cur.pages + (r.pages as number), days: cur.days + 1 });
+        (rowsOf.get(id) ?? rowsOf.set(id, []).get(id)!).push({ day: r.day as string, salawat: r.salawat as number, zikr: r.zikr as number, tasbihat: r.tasbihat as number, pages: r.pages as number });
+    }
+    const roundsOf = new Map<string, Round[]>();
+    if (!rounds.error) for (const r of rounds.data ?? []) {
+        const id = r.member_id as string;
+        (roundsOf.get(id) ?? roundsOf.set(id, []).get(id)!).push({ start: r.start as string, nights: (r.nights as string[] | null) ?? [] });
+    }
+    const out = new Map<string, AppWeek>();
+    for (const id of memberIds) {
+        const w = appWeekOf(rowsOf.get(id) ?? [], roundsOf.get(id) ?? [], start, end, rowsOf.has(id));
+        if (Object.keys(w).length) out.set(id, w);
     }
     return out;
 };
