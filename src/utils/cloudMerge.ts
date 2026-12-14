@@ -117,6 +117,10 @@ export const mergeQuran = (local: unknown, saved: unknown) => {
     }
     const out: Obj = { ...s, ...l, marks: [...marks.values()] };
     if (last) out.last = last; else delete out.last;
+    // The reading marked last: the later one.
+    const lm = isObj(l.marked) ? l.marked : null, sm = isObj(s.marked) ? s.marked : null;
+    const marked = lm && sm ? (String(sm.at ?? '') > String(lm.at ?? '') ? sm : lm) : lm ?? sm;
+    if (marked) out.marked = marked; else delete out.marked;
     return out;
 };
 
