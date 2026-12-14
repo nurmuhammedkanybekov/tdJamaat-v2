@@ -47,8 +47,6 @@ import { takeAuthError } from '../services/memberService';
 import { useWeekTotals } from './useWeekTotals';
 import { NewsTeaser } from './Community';
 import { DayCalendar } from './DayCalendar';
-import { ClockChooser, HorizonClock, ListClock, NumbersClock } from './DayClocks';
-import { useClockStyle } from './clockStyle';
 
 const CitySheet = lazy(withReload(() => import('../components/CitySheet').then(m => ({ default: m.CitySheet }))));
 
@@ -386,8 +384,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const readToday = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, now)).length;
     const doneNow = tasbihatDone(practice, prayer, now);
 
-    const [clockStyle] = useClockStyle();
-    const clockProps = { times, now, tz: city.tz, shown, next, goalLabel, left, soon, night: tahajjud };
     const hero = (
         <div className="monument relative flex flex-col items-center text-center pt-7 sm:pt-8 pb-8 sm:pb-12">
             <Crown className="draw-in h-auto w-[min(12rem,52%)]" style={{ color: 'var(--gold)' }} />
@@ -398,32 +394,24 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
             </div>
             {/* The hour as a dial: the шырдак medallion turning behind it, a gold
                 ring that fills as the prayer's time passes, the prayer inside. */}
-            {clockStyle === 'ring' ? (
-                <div className="dial mt-5" role="timer" data-sky-cover>
-                    <span className="dial-medallion" aria-hidden="true"><Medallion size={430} className="spin-slow" /></span>
-                    <span className="hero-glow" aria-hidden="true" />
-                    <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} nextAt={next.at} night={tahajjud} />
-                    <div className="dial-in">
-                        {/* One thing, said plainly: the prayer whose time it is (or
-                            the next one), its time, and the minutes left only
-                            when they are few enough to matter. */}
-                        <div className="eyebrow" style={{ color: 'var(--gold)' }}>{shown ? t('Азыр') : t('Кийинки намаз')}</div>
-                        <h1 key={focus.key} className="font-display leading-[1] mt-2 text-[3.2rem] sm:text-[4.6rem] dial-name">{PRAYER_NAMES[focus.key]}</h1>
-                        <div className="font-display tabular mt-2 text-[1.3rem] sm:text-[1.55rem]" style={{ color: 'var(--text-primary)' }}>
-                            {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
-                        </div>
-                        {/* What comes next, always: in gold when it is near. */}
-                        {left > 0 && <div className="mt-1 text-[0.82rem] sm:text-[0.9rem] dial-left" data-soon={soon || undefined}><span>{goalLabel}</span><b><Countdown ms={left} /></b></div>}
+            <div className="dial mt-5" role="timer" data-sky-cover>
+                <span className="dial-medallion" aria-hidden="true"><Medallion size={430} className="spin-slow" /></span>
+                <span className="hero-glow" aria-hidden="true" />
+                <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} nextAt={next.at} night={tahajjud} />
+                <div className="dial-in">
+                    {/* One thing, said plainly: the prayer whose time it is (or
+                        the next one), its time, and the minutes left only
+                        when they are few enough to matter. */}
+                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{shown ? t('Азыр') : t('Кийинки намаз')}</div>
+                    <h1 key={focus.key} className="font-display leading-[1] mt-2 text-[3.2rem] sm:text-[4.6rem] dial-name">{PRAYER_NAMES[focus.key]}</h1>
+                    <div className="font-display tabular mt-2 text-[1.3rem] sm:text-[1.55rem]" style={{ color: 'var(--text-primary)' }}>
+                        {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
                     </div>
+                    {/* What comes next, always: in gold when it is near. */}
+                    {left > 0 && <div className="mt-1 text-[0.82rem] sm:text-[0.9rem] dial-left" data-soon={soon || undefined}><span>{goalLabel}</span><b><Countdown ms={left} /></b></div>}
                 </div>
-            ) : (
-                <div className={`ck mt-5 ck-is-${clockStyle}`} role="timer">
-                    {clockStyle === 'horizon' && <HorizonClock {...clockProps} />}
-                    {clockStyle === 'numbers' && <NumbersClock {...clockProps} />}
-                    {clockStyle === 'list' && <ListClock {...clockProps} />}
-                </div>
-            )}
-            {clockStyle !== 'list' && <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />}
+            </div>
+            <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />
             <button className="night-line mt-5" onClick={() => go('#/namaz?nafil')} data-running={tahajjud.running || undefined}>
                 <MoonStar className="w-4 h-4" strokeWidth={1.4} aria-hidden="true" />
                 <span className="night-line-name">{t('Тахажжуд')}</span>
@@ -438,7 +426,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <button onClick={() => go('#/qibla')}><Compass className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Кыбла')}</span></button>
                 <button onClick={() => setSheet(true)} title={t('шаарды алмаштыруу')}><MapPin className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{city.name}</span></button>
             </nav>
-            <ClockChooser />
             {/* The horizon: the sky of the day above, the day's work below. */}
             <Skyline />
         </div>
