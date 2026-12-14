@@ -31,7 +31,7 @@ export const AppSummary: React.FC<{ weeks: Map<string, AppWeek>; actualOf: (id: 
             <ul className="appsum-key" aria-label={t('Белгилер')}>
                 <li><i className="am is-same"><Check className="w-3 h-3" /></i>{t('колдонмо менен бирдей')}</li>
                 <li><i className="am is-paper"><PenLine className="w-3 h-3" /></i>{t('кагазда көбүрөөк')}</li>
-                <li><i className="am is-app"><Smartphone className="w-3 h-3" /></i>{t('колдонмодо көбүрөөк: басып алыңыз')}</li>
+                <li><i className="am is-app"><Smartphone className="w-3 h-3" /></i>{t('колдонмодо көбүрөөк: бассаңыз, коюлат')}</li>
             </ul>
         </section>
     );

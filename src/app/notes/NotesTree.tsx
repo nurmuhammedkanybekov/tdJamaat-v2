@@ -31,7 +31,7 @@ export const NotesTree: React.FC<{ store: CalendarStore; current: string | null;
         return (
             <li key={d.id}>
                 <div className="nt-row" data-on={current === d.id || undefined} data-doc-id={d.id} data-doc-kind={d.kind ?? 'page'} data-doc-axis="y" style={{ paddingLeft: `${0.35 + depth * 0.95}rem` }}>
-                    <button type="button" className="nt-fold" aria-label={isOpen ? t('Жыйуу') : t('Ачуу')} aria-expanded={isOpen} disabled={!kids.length} onClick={() => toggle(d.id)}>
+                    <button type="button" className="nt-fold" aria-label={isOpen ? t('Жыюу') : t('Ачуу')} aria-expanded={isOpen} disabled={!kids.length} onClick={() => toggle(d.id)}>
                         {kids.length > 0 && <ChevronRight className="w-3.5 h-3.5" style={{ transform: isOpen ? 'rotate(90deg)' : undefined }} />}
                     </button>
                     <button type="button" className="nt-name" onClick={() => go(`#/notes/${d.id}`)}>

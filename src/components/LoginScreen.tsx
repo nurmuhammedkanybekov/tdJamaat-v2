@@ -203,7 +203,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         <span className="lg-hem" aria-hidden="true"><HornBand /></span>
                         <span className="lg-water" aria-hidden="true"><Medallion size={420} /></span>
                         <span className="lg-sweep" aria-hidden="true" />
-                        <div className="lg-doors" role="tablist" aria-label={t('Ким катары кирүү')}>
+                        <div className="lg-doors" role="tablist" aria-label={t('Ким болуп кирүү')}>
                             <button type="button" role="tab" aria-selected={mode === 'member'} data-on={mode === 'member' || undefined} onClick={() => switchMode('member')}>
                                 <span className="lg-crest"><Tunduk size={34} strokeWidth={2} /></span>
                                 <b className="font-display">{t('Жеке')}</b><small>{t('ар бир адам үчүн')}</small>

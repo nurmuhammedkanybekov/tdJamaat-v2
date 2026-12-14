@@ -8,7 +8,7 @@ export const PLAN_STATE: Record<PlanState, { label: () => string; tone: string }
     behind: { label: () => t('Артта калды'), tone: 'var(--danger)' },
     overdue: { label: () => t('Мөөнөтү өттү'), tone: 'var(--danger)' },
     open: { label: () => t('Мөөнөтсүз'), tone: 'var(--text-muted)' },
-    paused: { label: () => t('Тындырылган'), tone: 'var(--text-muted)' },
+    paused: { label: () => t('Токтотулган'), tone: 'var(--text-muted)' },
     dropped: { label: () => t('Ташталган'), tone: 'var(--text-muted)' },
     stalled: { label: () => t('Үч жумадан бери жылыш жок'), tone: 'var(--danger)' }
 };

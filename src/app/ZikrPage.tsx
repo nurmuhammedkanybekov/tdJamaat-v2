@@ -181,7 +181,7 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
                 </div>
                 {/* The counter's tools: three equal places, no boxes. */}
                 <div className="ctools">
-                    <button onClick={() => { if (finished.current) return; setDone(false); update(s => addCount(s, zikr.id, -1, new Date(), slot)); buzz(8); }} disabled={count === 0} aria-label={t('Бирди артка')}><Minus className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.4} /><span>{t('Бирди артка')}</span></button>
+                    <button onClick={() => { if (finished.current) return; setDone(false); update(s => addCount(s, zikr.id, -1, new Date(), slot)); buzz(8); }} disabled={count === 0} aria-label={t('Бирди кайтаруу')}><Minus className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.4} /><span>{t('Бирди кайтаруу')}</span></button>
                     {!sequence ? (
                         <label className="ctools-target">
                             <select value={target} onChange={e => update(s => setTarget(s, zikr.id, Number(e.target.value)))} className="font-display tabular" aria-label={t('Максат')}>
@@ -531,7 +531,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                         <div><b className="tabular">{week}{plan > 0 && <small> / {plan}</small>}</b><span>{plan > 0 ? t('ушул аптада / план') : t('ушул аптада')}</span></div>
                     </div>
                     {plan > 0 && <div className="salawat-line" aria-hidden="true"><i style={{ width: `${Math.min(100, (week / plan) * 100)}%` }} /></div>}
-                    <button type="button" className="fix-open" onClick={() => setFixing(true)}>{t('Санактарды оңдоо')}</button>
+                    <button type="button" className="fix-open" onClick={() => setFixing(true)}>{t('Эсепти оңдоо')}</button>
                     {fixing && <CountFixer store={store} update={update} onClose={() => setFixing(false)} />}
                 </section>
                 <Counter key={zikr.id} zikr={zikr} store={store} update={update} />
@@ -615,7 +615,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                         <div className="zw-month">
                             {month.map(d => <i key={d.key} title={`${d.date.getDate()}: ${d.total}`} data-l={d.total === 0 ? 0 : d.total < monthMax * 0.25 ? 1 : d.total < monthMax * 0.5 ? 2 : d.total < monthMax * 0.8 ? 3 : 4} data-today={d.key === todayKey || undefined} />)}
                         </div>
-                        <button type="button" className="fix-open" onClick={() => setFixing(true)}>{t('Санактарды оңдоо')}</button>
+                        <button type="button" className="fix-open" onClick={() => setFixing(true)}>{t('Эсепти оңдоо')}</button>
                         {fixing && <CountFixer store={store} update={update} onClose={() => setFixing(false)} />}
                     </Section>
                     <Section eyebrow={t('Менин аптам')}>

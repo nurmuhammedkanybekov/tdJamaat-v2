@@ -39,7 +39,7 @@ export const CountFixer: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore
     const label = (d: Date, i: number) => (i === 0 ? t('Бүгүн') : i === 1 ? t('Кечээ') : `${WEEKDAY[d.getDay()]} ${d.getDate()}`);
 
     return (
-        <Sheet title={t('Санактарды оңдоо')} onClose={onClose} width="32rem">
+        <Sheet title={t('Эсепти оңдоо')} onClose={onClose} width="32rem">
             <div className="px-5 sm:px-7 pb-8">
                 <p className="text-[0.9rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Жаңылыш саналганын оңдоңуз же өчүрүңүз, унутулганын кошуңуз.')}</p>
                 <div className="fix-days" role="tablist" aria-label={t('Күн')}>

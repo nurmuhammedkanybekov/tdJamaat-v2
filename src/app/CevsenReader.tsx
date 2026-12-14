@@ -431,7 +431,7 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
 
             {c.marks.length > 0 && (
                 <section className="cvh-sec">
-                    <h2 className="cvh-h font-display">{t('Белгилүүлөр')}</h2>
+                    <h2 className="cvh-h font-display">{t('Белгиленгендер')}</h2>
                     <div className="cvh-marks">
                         {c.marks.map(n => <a key={n} href={`#/zikr/cevsen/${n}-${n}`}><Bookmark className="w-3.5 h-3.5" strokeWidth={1.5} />{n === CLOSING ? t('Бүтүрүү дубасы') : t('{0}-бөлүм', n)}</a>)}
                     </div>

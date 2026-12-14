@@ -235,7 +235,7 @@ const ModeBar: React.FC<{ mode: ReadMode; onMode: (m: ReadMode) => void; label: 
         {/* In the mushaf: a page at a time like a book, or one long scroll. */}
         {flow && onFlow && (
             <div className="mx-auto max-w-[46rem] q-flowbar" role="radiogroup" aria-label={t('Барактар')}>
-                {([['page', t('Барактап'), BookOpen], ['scroll', t('Сыдырып'), ScrollText]] as const).map(([k, l, Icon]) => (
+                {([['page', t('Барактап'), BookOpen], ['scroll', t('Үзгүлтүксүз'), ScrollText]] as const).map(([k, l, Icon]) => (
                     <button key={k} type="button" role="radio" aria-checked={flow === k} data-on={flow === k || undefined} onClick={() => onFlow(k)}>
                         <Icon className="w-3.5 h-3.5" />{l}
                     </button>
@@ -279,7 +279,7 @@ const Settings: React.FC<{ size: number; onResize: (by: number) => void; onClose
                     <>
                         <div className="eyebrow mt-5">{t('Барактар')}</div>
                         <div className="q-flow mt-2" role="radiogroup" aria-label={t('Барактар')}>
-                            {([['scroll', t('Үзгүлтүксүз'), t('ылдый сыдырып окуйсуз')], ['page', t('Барактап'), t('китептей, бир барактан')]] as const).map(([k, l, note]) => (
+                            {([['scroll', t('Үзгүлтүксүз'), t('ылдый жылдырып окуйсуз')], ['page', t('Барактап'), t('китептей, бир барактан')]] as const).map(([k, l, note]) => (
                                 <button key={k} role="radio" aria-checked={flow === k} data-on={flow === k || undefined} onClick={() => onFlow(k)}>
                                     <span className="q-flow-pic" data-kind={k} aria-hidden="true"><i /><i /></span>
                                     <span className="q-flow-l">{l}</span>

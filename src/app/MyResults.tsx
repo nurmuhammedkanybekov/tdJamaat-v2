@@ -261,7 +261,7 @@ const Hero: React.FC<{ link: Self; onChanged: () => void; series: MemberSeries; 
 /* ── Every metric against its plan ───────────────────────────────────────── */
 
 const AgainstPlan: React.FC<{ w: MemberWeek }> = ({ w }) => w.submitted ? (
-    <Section eyebrow={t('Планга каршы')} action={<span className="text-[0.8rem] italic" style={{ color: 'var(--text-muted)' }}>{t('аткарылды / план')}</span>}>
+    <Section eyebrow={t('Планга салыштырмалуу')} action={<span className="text-[0.8rem] italic" style={{ color: 'var(--text-muted)' }}>{t('аткарылды / план')}</span>}>
         <PlanRows w={w} />
     </Section>
 ) : null;
@@ -438,7 +438,7 @@ const SealsFold: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     return (
         <div className="mt-12">
             <button type="button" className="seals-fold" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-                <span>{open ? t('Мөөрлөрдү жыйуу') : t('Бардык мөөрлөрдү көрүү')}</span><ChevronDown className="w-4 h-4" style={{ transform: open ? 'rotate(180deg)' : undefined }} />
+                <span>{open ? t('Мөөрлөрдү жыюу') : t('Бардык мөөрлөрдү көрүү')}</span><ChevronDown className="w-4 h-4" style={{ transform: open ? 'rotate(180deg)' : undefined }} />
             </button>
             {open && children}
         </div>

@@ -42,7 +42,7 @@ const TRACKS: Array<{ key: PlanTrack; label: () => string; kind: 'quran' | 'read
 
 
 const EVENT: Record<PlanEvent['kind'], () => string> = {
-    created: () => t('Пландалды'), extended: () => t('Мөөнөтү жылды'), paused: () => t('Тындырылды'), resumed: () => t('Уланды'),
+    created: () => t('Пландалды'), extended: () => t('Мөөнөтү жылды'), paused: () => t('Токтотулду'), resumed: () => t('Уланды'),
     done: () => t('Бүттү'), dropped: () => t('Ташталды'), reopened: () => t('Кайра ачылды'), changed: () => t('Өзгөрдү')
 };
 const BY: Record<string, () => string> = { admin: () => t('админ'), leader: () => t('капитан'), member: () => t('өзү') };
@@ -121,7 +121,7 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; s
             <div className="plan-acts">
                 {live && v.state !== 'paused' && <button onClick={() => setOpen(open === 'log' ? null : 'log')} className={`is-main ${open === 'log' ? 'is-on' : ''}`}><Plus className="w-3.5 h-3.5" />{v.track === 'hifz' ? (staff ? t('Угулду') : t('Жаттадым')) : t('Окудум')}</button>}
                 {live && <button onClick={() => setOpen(open === 'extend' ? null : 'extend')} className={open === 'extend' ? 'is-on' : ''}>{g.dueDate ? t('Мөөнөт') : t('Мөөнөт коюу')}</button>}
-                {live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: v.state === 'paused' ? 'active' : 'paused' }))}>{v.state === 'paused' ? t('Улантуу') : t('Тындыруу')}</button>}
+                {live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: v.state === 'paused' ? 'active' : 'paused' }))}>{v.state === 'paused' ? t('Улантуу') : t('Токтото туруу')}</button>}
                 {live && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: 'done' }))}>{t('Бүттү')}</button>}
                 {closed && <button disabled={busy} onClick={() => run(() => updatePlan(g.id, { status: 'active' }))}>{t('Кайра ачуу')}</button>}
                 {live && <button disabled={busy} onClick={() => { if (window.confirm(t('Бул планды таштайсызбы? Тарыхы сакталат.'))) run(() => updatePlan(g.id, { status: 'dropped' })); }}>{t('Таштоо')}</button>}
