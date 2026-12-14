@@ -32,6 +32,8 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
     const [q, setQ] = useState('');
     const [index, setIndex] = useState<Surah[] | null>(null);
     const [said, setSaid] = useState('');
+    // The second tap of a long stretch counts only for that same stretch and day.
+    const [sureFor, setSureFor] = useState('');
     const [, bump] = useState(0);
     useEffect(() => { loadIndex().then(setIndex).catch(() => undefined); }, []);
 
@@ -63,6 +65,8 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
         : tab === 'juz' ? [...juz].sort((a, b) => a - b).map(j => t('{0}-пара', j)).join(', ')
             : [...suras].sort((a, b) => a - b).map(n => index?.[n - 1]?.name ?? String(n)).join(', ');
 
+    const sig = `${back}|${what}|${fresh.length}`;
+    const sure = sureFor === sig;
     const found = useMemo(() => {
         if (!index) return [];
         const key = searchKey(q.trim());
@@ -81,10 +85,16 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                     <div className="min-w-0 text-[0.9rem]" style={{ color: 'var(--text-secondary)' }}>
                         {chosenSet.length ? <><span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-primary)' }}>{fresh.length ? t('+{0} бет', fresh.length) : t('Мурун белгиленген')}</span>{what ? <span className="block truncate">{what}</span> : null}</> : <span style={{ color: 'var(--text-muted)' }}>{tab === 'juz' ? t('Параны тандаңыз') : t('Сүрөнү тандаңыз')}</span>}
                     </div>
-                    <button className="btn btn-primary" disabled={!fresh.length} onClick={() => { mark(chosenSet, what); setJuz(new Set()); if (tab === 'surah') setSuras(new Set()); }}>
-                        <Check className="w-4 h-4" />{back === 1 ? t('Кечээ окудум') : t('Окудум')}
+                    <button className="btn btn-primary" disabled={!fresh.length} onClick={() => {
+                        // A long stretch typed by a slip ("9999") would mark the whole
+                        // mushaf: more than two juz asks for a second tap.
+                        if (fresh.length > 40 && !sure) { setSureFor(sig); return; }
+                        mark(chosenSet, what); setSureFor(''); setJuz(new Set()); if (tab === 'surah') setSuras(new Set());
+                    }}>
+                        <Check className="w-4 h-4" />{sure && fresh.length > 40 ? t('Ооба, {0} бет', fresh.length) : back === 1 ? t('Кечээ окудум') : t('Окудум')}
                     </button>
                 </div>
+                {sure && fresh.length > 40 && <p className="read-said" role="alert">{t('{0} бет бир эле жолу белгиленет. Туурабы? Дагы бир жолу басыңыз.', fresh.length)}</p>}
                 {said && <p className="read-said" role="status">{said}</p>}
             </>}>
             <div className="px-5 sm:px-7 pb-8">

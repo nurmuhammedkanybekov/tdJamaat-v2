@@ -2799,4 +2799,6 @@ export const EN: Record<string, string> = {
     "Бул аптада колдонмо санады": "Counted in the app this week",
     "Капитаныңыз ушул сандарды кагаздын жанында көрөт. Кагазга аптанын жалпы санын жазыңыз (колдонмодогусу менен кошо): капитан экөөнүн чоңун алат, кошпойт. Китеп, орозо жана нафил намаздар кагаздан гана.": "Your captain sees these numbers next to your paper sheet. On paper, write the week's whole number (including what the app counted): the captain takes the larger of the two and never adds them. Book reading, fasting and nafl prayers come from the paper only.",
     "Сыдырып": "Scroll",
+    "Ооба, {0} бет": "Yes, {0} pages",
+    "{0} бет бир эле жолу белгиленет. Туурабы? Дагы бир жолу басыңыз.": "{0} pages would be marked at once. Is that right? Tap again.",
 };

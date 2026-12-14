@@ -104,7 +104,10 @@ export const DuaPage: React.FC<{ theme: AppTheme; onToggleTheme: () => void }> =
         const s = q.trim().toLowerCase();
         if (!s) return null;
         const qd = QURAN_DUAS.filter(d => d.title().toLowerCase().includes(s) || `${d.s}:${d.a}`.startsWith(s));
-        const chapters = THEMES.flatMap(th => th.chapters).filter(([id, title]) => title().toLowerCase().includes(s) || (hisn?.[id]?.en ?? '').toLowerCase().includes(s) || (hisn?.[id]?.items ?? []).some(x => x.en.toLowerCase().includes(s)));
+        // A theme's name finds all its chapters ("сапар": every travel dua).
+        const chapters = THEMES.flatMap(th => th.chapters.map(c => [c, th.title().toLowerCase().includes(s)] as const))
+            .filter(([[id, title], byTheme]) => byTheme || title().toLowerCase().includes(s) || (hisn?.[id]?.en ?? '').toLowerCase().includes(s) || (hisn?.[id]?.items ?? []).some(x => x.en.toLowerCase().includes(s)))
+            .map(([c]) => c);
         return { qd, chapters };
     }, [q, hisn]);
 
