@@ -1,8 +1,9 @@
 // Tajweed in colour: our own mushaf text, unchanged, with the letters that
 // carry a rule (public/quran/tajweed, from quran.com's marked text, see
 // scripts/build-tajweed.mjs) in the colour a tajweed mushaf gives them.
-import React from 'react';
-import { useTajweed } from './useTajweed';
+import React, { useMemo } from 'react';
+import { useTajweed, useTajweedOff } from './useTajweed';
+import { withHeavy } from '../utils/tafkhim';
 import type { TajweedRanges } from './quranData';
 import { t } from '../i18n';
 
@@ -15,15 +16,23 @@ const RULES: Array<{ cls: string[]; group: string; name: () => string }> = [
     { cls: ['ghunnah', 'idgham_ghunnah', 'ikhafa', 'ikhafa_shafawi', 'iqlab', 'idgham_shafawi'], group: 'gh', name: () => t('Ганна: ихфа, идгам, иклаб') },
     { cls: ['qalaqah'], group: 'qq', name: () => t('Калкала') },
     { cls: ['idgham_wo_ghunnah', 'idgham_mutajanisayn', 'idgham_mutaqaribayn'], group: 'id', name: () => t('Идгам ганнасыз') },
-    { cls: ['ham_wasl', 'slnt', 'laam_shamsiyah'], group: 'sl', name: () => t('Окулбаган тамга') }
+    { cls: ['ham_wasl', 'slnt', 'laam_shamsiyah'], group: 'sl', name: () => t('Окулбаган тамга') },
+    // Worked out here from the text itself (src/utils/tafkhim.ts).
+    { cls: [], group: 'tf', name: () => t('Жоон тамга: «о» деп окулат') }
 ];
 
 const NAME = new Map(RULES.map(r => [r.group, r.name] as const));
 /** One verse, our own text unchanged, with its rules' letters in colour. */
 export const TajweedVerse: React.FC<{ text: string; ranges: TajweedRanges }> = ({ text, ranges }) => {
+    const [off] = useTajweedOff();
+    // The rules shown: the heavy letters added, the groups turned off left out.
+    const shown = useMemo(() => {
+        const all = off.has('tf') ? ranges : withHeavy(text, ranges as Array<[number, number, string]>);
+        return off.size ? all.filter(([, , g]) => !off.has(g)) : all;
+    }, [text, ranges, off]);
     const out: React.ReactNode[] = [];
     let at = 0;
-    ranges.forEach(([from, to, g], i) => {
+    shown.forEach(([from, to, g], i) => {
         if (from < at || to > text.length) return;
         if (from > at) out.push(text.slice(at, from));
         out.push(<span key={i} className={`tj-c tj-${g}`} title={NAME.get(g)?.()}>{text.slice(from, to)}</span>);
@@ -33,12 +42,22 @@ export const TajweedVerse: React.FC<{ text: string; ranges: TajweedRanges }> = (
     return <>{out}</>;
 };
 
-/** The colours, explained: a ruled row of keys under the switch. */
-export const TajweedLegend: React.FC<{ compact?: boolean }> = ({ compact }) => (
-    <ul className={`tj-legend ${compact ? 'is-compact' : ''}`}>
-        {RULES.map(r => <li key={r.group}><i className={`tj-key tj-${r.group}`} />{r.name()}</li>)}
-    </ul>
-);
+/** The colours, explained; each one a switch (to practise one rule at a time). */
+export const TajweedLegend: React.FC<{ compact?: boolean }> = ({ compact }) => {
+    const [off, toggle] = useTajweedOff();
+    return (
+        <ul className={`tj-legend ${compact ? 'is-compact' : ''}`}>
+            {RULES.map(r => (
+                <li key={r.group}>
+                    <button type="button" aria-pressed={!off.has(r.group)} data-off={off.has(r.group) || undefined} onClick={() => toggle(r.group)}>
+                        <i className={`tj-key tj-${r.group}`} />{r.name()}
+                    </button>
+                </li>
+            ))}
+            {compact && <li className="tj-legend-hint">{t('Түстү басып, аны жашырып же көрсөтсөңүз болот.')}</li>}
+        </ul>
+    );
+};
 
 /** The switch, with its legend when on. */
 export const TajweedSwitch: React.FC = () => {
