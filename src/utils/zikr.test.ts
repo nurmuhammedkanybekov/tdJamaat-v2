@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AFTER_PRAYER, ZIKRS, addCount, allTime, emptyStore, lastDays, resetCurrent, streak, todayOf, todayTotal, setDayCount } from './zikr';
 
@@ -47,7 +48,13 @@ describe('zikr counter', () => {
     it('the after-prayer set is 33 + 33 + 34 of known zikrs', () => {
         expect(AFTER_PRAYER.map(x => x.count)).toEqual([33, 33, 34]);
         expect(AFTER_PRAYER.every(x => ZIKRS.some(z => z.id === x.id))).toBe(true);
-        expect(ZIKRS.length).toBe(10);
+        expect(ZIKRS.length).toBe(22);
+    });
+    it('the dhikrs from Hisn al-Muslim are word for word the book as stored', () => {
+        const book = readFileSync('public/dua/hisn.json', 'utf8');
+        const from = ZIKRS.filter(z => z.naskh);
+        expect(from.length).toBe(12);
+        for (const z of from) expect(book.includes(JSON.stringify(z.arabic).slice(1, -1))).toBe(true);
     });
 });
 

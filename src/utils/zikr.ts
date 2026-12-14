@@ -3,6 +3,7 @@
 // houses' results.
 import { getLang, t } from '../i18n';
 import { localChanged } from './localEvent';
+import { HISN_ARABIC } from './zikrHisn';
 
 export interface Zikr {
     id: string;
@@ -16,6 +17,9 @@ export interface Zikr {
     virtue?: string;
     /** Where that hadith is found. */
     source?: string;
+    /** Taken from Hisn al-Muslim (src/utils/zikrHisn.ts): shown in a naskh face,
+     *  since its ordinary Arabic commas are signs of their own in the Quran face. */
+    naskh?: boolean;
 }
 
 // The virtues are retold briefly from well-known authentic hadiths; the
@@ -30,7 +34,18 @@ const V: Record<string, { virtue: string; source: string }> = {
     bihamdihi: { virtue: t('Күнүнө жүз жолу айткан адамдын күнөөлөрү деңиздин көбүгүндөй болсо да кечирилет.'), source: t('Бухари 6405, Муслим 2691') },
     azim: { virtue: t('Тилге жеңил, таразада оор, Рахманга сүйүктүү эки сөз: «Субханаллахи ва бихамдихи, субханаллахил-ъазим».'), source: t('Бухари 6406, Муслим 2694') },
     hawqala: { virtue: t('Бейиштин казыналарынын бири.'), source: t('Бухари 4205, Муслим 2704') },
-    hasbunallah: { virtue: t('Ибрахим (а.с.) отко ыргытылганда жана Пайгамбарыбыз (с.а.в.) коркутулганда ушул сөздү айтышкан.'), source: t('Бухари, 4563') }
+    hasbunallah: { virtue: t('Ибрахим (а.с.) отко ыргытылганда жана Пайгамбарыбыз (с.а.в.) коркутулганда ушул сөздү айтышкан.'), source: t('Бухари, 4563') },
+    tahlil_mulk: { virtue: t('Күнүнө жүз жолу айткан адамга он кул азат кылгандай сооп, жүз жакшылык жазылып, жүз күнөөсү өчүрүлөт, кечке чейин шайтандан корголот.'), source: t('Бухари 3293, Муслим 2691') },
+    juwayriya: { virtue: t('Пайгамбарыбыз (с.а.в.) бул төрт сөздү үч жолу айтып, таңдан бери айтылган зикирлердин баарынан салмактуу экенин айткан.'), source: t('Муслим, 2726') },
+    baqiyat: { virtue: t('Аллахка эң сүйүктүү төрт сөз; кайсынысынан баштасаң да болот.'), source: t('Муслим, 2137') },
+    azim_hamd: { virtue: t('Айткан адамга бейиште бир курма дарагы тигилет.'), source: t('Тирмизи, 3464') },
+    atubu: { virtue: t('Пайгамбарыбыз (с.а.в.) күнүнө жүз жолу Аллахка тообо кылчу.'), source: t('Муслим, 2702') },
+    istighfar_azim: { virtue: t('Айткан адамдын күнөөлөрү, согуштан качкан болсо да, кечирилет.'), source: t('Абу Давуд 1517, Тирмизи 3577') },
+    yunus: { virtue: t('Юнус (а.с.) балыктын ичинде ушул дуба менен Аллахка жалынган; кыйынчылыкта ушуну менен дуба кылган мусулмандын дубасы кабыл болот.'), source: t('Тирмизи, 3505') },
+    hasbiya: { virtue: t('Таң менен кечте жети жолу айткан адамга дүйнө менен акыреттин камынан Аллах жетиштүү болот.'), source: t('Абу Давуд, 5081') },
+    bismillah_la_yadurr: { virtue: t('Таң менен кечте үч жолу айткан адамга эч нерсе зыян бербейт.'), source: t('Абу Давуд 5088, Тирмизи 3388') },
+    raditu: { virtue: t('Таң менен кечте үч жолу айткан адамды Кыямат күнү ыраазы кылуу Аллахтын убадасы.'), source: t('Абу Давуд 5072, Тирмизи 3389') },
+    kalimat: { virtue: t('Бир жерге токтоп ушуну айткан адамга ал жерден кеткенче эч нерсе зыян бербейт.'), source: t('Муслим, 2708') }
 };
 
 
@@ -44,7 +59,22 @@ export const ZIKRS: Zikr[] = [
     { id: 'bihamdihi', arabic: 'سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ', reading: 'Субханаллахи ва бихамдихи', meaning: t('Аллах аруу, Ага мактоо'), target: 100 },
     { id: 'azim', arabic: 'سُبْحَانَ ٱللَّٰهِ ٱلْعَظِيمِ', reading: 'Субханаллахил-ъазим', meaning: t('Улуу Аллах аруу'), target: 100 },
     { id: 'hawqala', arabic: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ', reading: 'Лаа хавла ва лаа куввата иллаа биллах', meaning: t('Күч-кубат Аллахтан гана'), target: 100 },
-    { id: 'hasbunallah', arabic: 'حَسْبُنَا ٱللَّٰهُ وَنِعْمَ ٱلْوَكِيلُ', reading: 'Хасбуналлаху ва ниъмал-вакил', meaning: t('Бизге Аллах жетиштүү, Ал кандай жакшы коргоочу'), target: 100 }
+    { id: 'hasbunallah', arabic: 'حَسْبُنَا ٱللَّٰهُ وَنِعْمَ ٱلْوَكِيلُ', reading: 'Хасбуналлаху ва ниъмал-вакил', meaning: t('Бизге Аллах жетиштүү, Ал кандай жакшы коргоочу'), target: 100 },
+    // From Hisn al-Muslim: the Arabic as the book gives it (src/utils/zikrHisn.ts).
+    ...([
+        ['tahlil_mulk', 'Лаа илааха иллаллаху вахдаху лаа шарийка лах, лахул-мулку ва лахул-хамду ва хува ъалаа кулли шайин кодийр', t('Аллахтан башка кудай жок, Ал жалгыз, Анын шериги жок. Мүлк да, мактоо да Аныкы, Ал бардык нерсеге кудуреттүү')],
+        ['juwayriya', 'Субханаллахи ва бихамдихи ъадада холкихи, ва рида нафсихи, ва зината ъаршихи, ва мидаада калимаатих', t('Аллахты мактоо менен аруулаймын: жараткандарынын санынча, Анын ыраазылыгынча, Аршынын салмагынча, сөздөрүнүн сыясынча')],
+        ['baqiyat', 'Субханаллах, валхамдулиллах, ва лаа илааха иллаллах, валлаху акбар', t('Аллах аруу, мактоо Аллахка, Аллахтан башка кудай жок, Аллах улук')],
+        ['azim_hamd', 'Субханаллахил-ъазийми ва бихамдихи', t('Улуу Аллахты мактоо менен аруулаймын')],
+        ['atubu', 'Астагфируллаха ва атуубу илайх', t('Аллахтан кечирим сурап, Ага тообо кылам')],
+        ['istighfar_azim', 'Астагфируллахал-ъазийм аллазий лаа илааха иллаа хувал-хаййул-коййуму ва атуубу илайх', t('Андан башка кудай жок, Тирүү, Түбөлүк Улуу Аллахтан кечирим сурап, Ага тообо кылам')],
+        ['yunus', 'Лаа илааха иллаа анта субханака иннии кунту миназ-зоолимийн', t('Сенден башка кудай жок, Сен аруусуң, мен өзүмө зулум кылгандардан болдум')],
+        ['salli_sallim', 'Аллахумма солли ва саллим ъалаа набиййинаа Мухаммад', t('Аллахым, Пайгамбарыбыз Мухаммадга салават жана салам айта көр')],
+        ['hasbiya', 'Хасбийаллаху лаа илааха иллаа хув, ъалайхи таваккалту ва хува роббул-ъаршил-ъазийм', t('Мага Аллах жетиштүү, Андан башка кудай жок. Ага тобокел кылдым, Ал улуу Арштын Ээси')],
+        ['bismillah_la_yadurr', 'Бисмиллахиллазий лаа йадурру маъасмихи шайун фил-арди ва лаа фис-самаа, ва хувас-самийъул-ъалийм', t('Аты менен жерде да, асманда да эч нерсе зыян бере албаган Аллахтын аты менен. Ал Угуучу, Билүүчү')],
+        ['raditu', 'Родийту биллахи робба, ва бил-исламы дийна, ва би Мухаммадин набиййа', t('Аллахты Раббим, Исламды диним, Мухаммадды пайгамбарым деп ыраазы болдум')],
+        ['kalimat', 'Аъуузу би калимаатиллахит-таамматы мин шарри маа халак', t('Аллахтын толук сөздөрү менен Ал жараткан нерселердин жамандыгынан сактанам')]
+    ] as Array<[string, string, string]>).map(([id, reading, meaning]): Zikr => ({ id, arabic: HISN_ARABIC[id].arabic, reading, meaning, target: HISN_ARABIC[id].target, naskh: true }))
 ];
 
 for (const z of ZIKRS) Object.assign(z, V[z.id]);
@@ -61,7 +91,19 @@ const READING: Record<string, { ru: string; en: string }> = {
     bihamdihi: { ru: 'Субханаллахи ва бихамдихи', en: 'Subhanallahi wa bihamdihi' },
     azim: { ru: 'Субханаллахиль-азым', en: 'Subhanallahil-azim' },
     hawqala: { ru: 'Ля хауля ва ля куввата илля биллях', en: 'La hawla wa la quwwata illa billah' },
-    hasbunallah: { ru: 'Хасбуналлаху ва ни‘маль-вакиль', en: 'Hasbunallahu wa ni‘mal-wakil' }
+    hasbunallah: { ru: 'Хасбуналлаху ва ни‘маль-вакиль', en: 'Hasbunallahu wa ni‘mal-wakil' },
+    tahlil_mulk: { ru: 'Ля иляха илляллаху вахдаху ля шарика лях, ляхуль-мульку ва ляхуль-хамду ва хува ‘аля кулли шай’ин кадир', en: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa ‘ala kulli shay’in qadir' },
+    juwayriya: { ru: 'Субханаллахи ва бихамдихи ‘адада хальких, ва рида нафсих, ва зината ‘аршихи, ва мидада калиматих', en: 'Subhanallahi wa bihamdihi ‘adada khalqihi, wa rida nafsihi, wa zinata ‘arshihi, wa midada kalimatih' },
+    baqiyat: { ru: 'Субханаллах, валь-хамдулиллях, ва ля иляха илляллах, валлаху акбар', en: 'Subhanallah, walhamdulillah, wa la ilaha illallah, wallahu akbar' },
+    azim_hamd: { ru: 'Субханаллахиль-‘азыми ва бихамдихи', en: 'Subhanallahil-‘azimi wa bihamdihi' },
+    atubu: { ru: 'Астагфируллаха ва атубу иляйх', en: 'Astaghfirullaha wa atubu ilayh' },
+    istighfar_azim: { ru: 'Астагфируллахаль-‘азыма ллязи ля иляха илля хуваль-хайюль-кайюму ва атубу иляйх', en: 'Astaghfirullahal-‘azimal-ladhi la ilaha illa huwal-hayyul-qayyumu wa atubu ilayh' },
+    yunus: { ru: 'Ля иляха илля анта субханака инни кунту миназ-залимин', en: 'La ilaha illa anta subhanaka inni kuntu minaz-zalimin' },
+    salli_sallim: { ru: 'Аллахумма салли ва саллим ‘аля набийина Мухаммад', en: 'Allahumma salli wa sallim ‘ala nabiyyina Muhammad' },
+    hasbiya: { ru: 'Хасбияллаху ля иляха илля хув, ‘аляйхи таваккальту ва хува раббуль-‘аршиль-‘азым', en: 'Hasbiyallahu la ilaha illa huwa, ‘alayhi tawakkaltu wa huwa rabbul-‘arshil-‘azim' },
+    bismillah_la_yadurr: { ru: 'Бисмилляхи ллязи ля ядурру ма‘а-смихи шай’ун филь-арды ва ля фис-сама’, ва хувас-сами‘уль-‘алим', en: 'Bismillahil-ladhi la yadurru ma‘asmihi shay’un fil-ardi wa la fis-sama’, wa huwas-sami‘ul-‘alim' },
+    raditu: { ru: 'Радыту билляхи рабба, ва биль-ислями дина, ва би Мухаммадин набийя', en: 'Raditu billahi rabba, wa bil-islami dina, wa bi Muhammadin nabiyya' },
+    kalimat: { ru: 'А‘узу би калиматилляхи-ттаммати мин шарри ма халяк', en: 'A‘udhu bi kalimatillahit-tammati min sharri ma khalaq' }
 };
 {
     const lang = getLang();

@@ -144,7 +144,7 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
             {/* The whole upper area is the button. */}
             <button onClick={tap} className="zikr-tap flex-1 flex flex-col items-center justify-center text-center select-none py-6 w-full" aria-label={t('Саноо: {0}', zikr.reading)}>
                 {sequence && <div className="eyebrow mb-3" style={{ color: 'var(--gold)' }}>{t('Намаздан кийин · {0} / 3', sequence.index + 1)}</div>}
-                {zikr.arabic && <div dir="rtl" lang="ar" className="quran-text text-[2.4rem] sm:text-[2.9rem] leading-[1.8] px-2" style={{ color: 'var(--text-primary)' }}>{zikr.arabic}</div>}
+                {zikr.arabic && <div dir="rtl" lang="ar" className={`${zikr.naskh ? 'naskh-text is-long' : 'quran-text'} text-[2.4rem] sm:text-[2.9rem] leading-[1.8] px-2`} style={{ color: 'var(--text-primary)' }}>{zikr.arabic}</div>}
                 <div className={`font-display leading-tight mt-1 px-2 ${zikr.arabic ? 'text-[1.5rem] sm:text-[1.7rem]' : 'text-[2rem] sm:text-[2.4rem]'}`} style={{ color: 'var(--gold)' }}>{zikr.reading}</div>
                 <div className="text-[0.85rem] italic mt-0.5 mb-6 max-w-[26rem]" style={{ color: 'var(--text-muted)' }}>{zikr.meaning}</div>
                 <Ring value={count} target={target} full={done} pulse={pulse}>
@@ -201,7 +201,7 @@ const BeadRow: React.FC<{ z: Zikr; store: ZikrStore; onFav?: () => void }> = ({ 
             <button onClick={() => go(`#/zikr/${z.id}`)} className="bead-row">
                 <span className={`bead ${part >= 1 ? 'is-full' : ''}`} style={{ ['--p' as string]: `${part * 360}deg` }} aria-hidden="true"><i /></span>
                 <span className="flex-1 min-w-0">
-                    {z.arabic && <span dir="rtl" lang="ar" className="block quran-text bead-ar" style={{ color: 'var(--text-primary)' }}>{z.arabic}</span>}
+                    {z.arabic && <span dir="rtl" lang="ar" className={`block ${z.naskh ? 'naskh-text' : 'quran-text'} bead-ar`} style={{ color: 'var(--text-primary)' }}>{z.arabic}</span>}
                     <span className="flex items-baseline justify-between gap-3 mt-1">
                         <span className="font-display text-[1.2rem] leading-tight min-w-0" style={{ color: 'var(--gold)' }}>{z.reading}</span>
                         <span className="tabular text-[0.85rem] flex-shrink-0" style={{ color: today > 0 ? 'var(--gold)' : 'var(--text-muted)' }} aria-label={t('Бүгүн: {0}', today)}>{today}<span style={{ color: 'var(--text-muted)' }}> / {target > 0 ? target : '∞'}</span></span>
@@ -326,7 +326,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                                 <button onClick={() => go(`#/zikr/${r.id}`)} className="zp-row" data-met={met || undefined}>
                                     <span className="zp-name" title={name(r.id)}>
                                         {/* The words in Arabic (as kept with each dhikr), the reading under them. */}
-                                        {every.find(z => z.id === r.id)?.arabic && <span className={`zp-ar quran-text${r.id === 'salawat' ? ' is-long' : ''}`} lang="ar" dir="rtl">{every.find(z => z.id === r.id)!.arabic}</span>}
+                                        {every.find(z => z.id === r.id)?.arabic && <span className={`zp-ar ${every.find(z => z.id === r.id)?.naskh ? 'naskh-text is-long' : 'quran-text'}${r.id === 'salawat' ? ' is-long' : ''}`} lang="ar" dir="rtl">{every.find(z => z.id === r.id)!.arabic}</span>}
                                         <span className="zp-read">{name(r.id)}</span>
                                     </span>
                                     <span className="zp-n tabular">{r.done.toLocaleString()}<small> / {r.target.toLocaleString()}</small></span>
@@ -349,7 +349,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                         const v = store.weekPlan?.[z.id] ?? 0;
                         return (
                             <li key={z.id} data-on={v > 0 || undefined}>
-                                <span className="zp-name">{z.arabic && <span className={`zp-ar quran-text${z.id === 'salawat' ? ' is-long' : ''}`} lang="ar" dir="rtl">{z.arabic}</span>}<span className="zp-read">{z.id === 'salawat' ? t('Салават') : z.reading}</span></span>
+                                <span className="zp-name">{z.arabic && <span className={`zp-ar ${z.naskh ? 'naskh-text is-long' : 'quran-text'}${z.id === 'salawat' ? ' is-long' : ''}`} lang="ar" dir="rtl">{z.arabic}</span>}<span className="zp-read">{z.id === 'salawat' ? t('Салават') : z.reading}</span></span>
                                 <span className="zp-step">
                                     <button type="button" onClick={() => step(z, -100)} aria-label="−100" disabled={v === 0}><Minus className="w-3.5 h-3.5" /></button>
                                     <input type="number" inputMode="numeric" min={0} value={v || ''} placeholder="0" onChange={e => update(s => setPlan(s, z.id, Number(e.target.value)))} aria-label={t('{0}: апталык сан', z.reading)} className="tabular font-display" />
