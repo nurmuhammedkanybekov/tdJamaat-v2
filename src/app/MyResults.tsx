@@ -6,6 +6,7 @@
 // own house only (the database gives them nothing else).
 import { isAdminRole } from '../services/authService';
 import { AppWeekCard } from './AppWeekCard';
+import { thursdayOf, weekRange } from '../utils/weekDates';
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, ChevronDown, ChevronLeft, ChevronRight, Loader2, Share2 } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -35,6 +36,17 @@ import { AppContext } from './context';
 import { AccountSection } from './AccountPage';
 import { uploadMemberPhoto } from '../services/dataService';
 import { googleSession } from '../services/memberService';
+
+/** A week's dates: its own, or worked out from another week that has them
+ *  (weeks are seven days apart), or, with none set, from this week counting back. */
+const weekDatesOf = (weeks: Array<{ globalWeek?: number; weekNumber: number; startDate?: string | null; endDate?: string | null }>, i: number): { start: string; end: string } => {
+    const w = weeks[i];
+    if (w?.startDate && w.endDate) return { start: w.startDate, end: w.endDate };
+    const num = (x: { globalWeek?: number; weekNumber: number }) => x.globalWeek ?? x.weekNumber;
+    const known = weeks.find(x => x.startDate);
+    if (known?.startDate) return weekRange(known.startDate, num(w) - num(known));
+    return weekRange(thursdayOf(new Date()), num(w) - num(weeks[weeks.length - 1]));
+};
 
 const ShareSheet = lazy(() => import('../components/ShareSheet').then(m => ({ default: m.ShareSheet })));
 
@@ -112,7 +124,7 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                     {/* icl sees no weekly results by design: only their plans and challenge. */}
                     {ctx.role !== 'inspector' && <p className="text-center py-10 max-w-[30rem] mx-auto" style={{ color: 'var(--text-muted)' }}>{t('Азырынча сиздин жыйынтыгыңыз жок. Капитан аптанын маалыматын киргизгенде бул жерде көрүнөт.')}</p>}
                 </section>
-                {member?.status === 'linked' && <AppWeekCard />}
+                {member?.status === 'linked' && <AppWeekCard weekNumber={0} />}
                 <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google' || !!link.server} onChanged={reload} />
                 {account}
             </div>
@@ -129,7 +141,11 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
             <Hero link={link} onChanged={reload} series={series} cur={cur} pos={pos} weeks={weeks} data={view.d} ins={view.ins} onPick={i => pick(weeks[i])} />
             <MineTabs tab={tab} onTab={setTab} hasAccount={!!account} awards={myAwards(view.awards, link.memberId).length} />
             {tab === 'week' && <>
-                {member?.status === 'linked' && <AppWeekCard />}
+                {member?.status === 'linked' && (() => {
+                    // The week picked above: its own dates, and the numbers entered for it.
+                    const range = weekDatesOf(view.d.weeks, cur.weekIndex);
+                    return <AppWeekCard key={cur.weekIndex} weekNumber={cur.weekNumber} start={range.start} end={range.end} entered={cur.submitted ? cur.member.actual : null} />;
+                })()}
                 {/* A picture of my week or my season, ready for WhatsApp / Telegram. */}
                 <nav className="almanac mine-share" aria-label={t('Бөлүшүү')}>
                     <button disabled={!cur.submitted} onClick={() => setShare('week')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Аптамды бөлүшүү')}</span></button>
