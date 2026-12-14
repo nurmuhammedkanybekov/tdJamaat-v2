@@ -105,7 +105,7 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
                             {/* how far toward the week's plan, as one gold hairline */}
                             {r.plan > 0 && <span className="wk7-bar" data-met={r.total >= r.plan || undefined} aria-hidden="true"><i style={{ width: `${Math.min(100, (r.total / r.plan) * 100)}%` }} /></span>}
                             {/* the seven days under the number, as fine strokes */}
-                            <span className="wk7-spark" aria-hidden="true">{r.days.map((v, i) => <i key={i} data-future={i >= dayNo || undefined} style={{ height: `${v ? 25 + (v / max) * 75 : 0}%` }} />)}</span>
+                            <span className="wk7-spark" data-none={r.total === 0 || undefined} aria-hidden="true">{r.days.map((v, i) => <i key={i} data-future={i >= dayNo || undefined} style={{ height: `${v ? 25 + (v / max) * 75 : 0}%` }} />)}</span>
                         </button>
                     );
                 })}

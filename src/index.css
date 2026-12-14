@@ -6751,28 +6751,27 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .qa-pills > span { border-radius: 2px; background: none; border-color: var(--border-strong); font-size: .72rem; letter-spacing: .04em; }
 .qr-ic { border-radius: 3px; }
 
-/* Quieter: no diamonds, no boxes — text, a thin line, one round button. */
-.qr-aa { border: 0; }
-.qr-juzline > i { background: var(--gold); opacity: .7; }
-.qr-gem-d { transform: none; border-radius: 999px; width: 1.05rem; height: 1.05rem; border-width: 1.5px; border-color: var(--text-muted); }
-.qr-gem-d > svg { transform: none; }
-.qr-gem.is-done .qr-gem-d { border-color: var(--gold); }
-.qr-gem-t > b { font-size: .68rem; letter-spacing: .1em; font-weight: 500; }
-.qr-play { transform: none; border-radius: 999px; width: 2.6rem; height: 2.6rem; margin: 0; box-shadow: none; }
-.qr-play > span { transform: none; }
-.qr-play:active { transform: scale(.94); }
-.qr-play[data-on] { animation: none; }
-.qr-tjkey { transform: none; border: 0; width: 2.4rem; height: 2.4rem; }
-.qr-tjkey .tj-key { border-radius: 999px; }
-.qr-turn-n { font-size: 1.2rem; }
-.qa-ref { padding: 0 .4rem; margin-left: -.4rem; }
-.qa-ref-t { font-size: .78rem; color: var(--text-muted); }
-.qa-more { opacity: .35; }
-.mushaf-sheet[data-read="round"] .mushaf-read { display: none; }
 .wk7-days [data-empty] i { background: none; border-color: var(--border-strong); }
 .daycal2-of { font-size: .45em; color: var(--text-muted); letter-spacing: 0; }
 .stage-sofar { margin-top: .6rem; font-size: .8rem; font-style: italic; color: #a39b8a; }
-.qa-pills { gap: 0; }
-.qa-pills > span { border: 0; padding: 0 .55rem; font-size: .76rem; color: var(--text-muted); }
-.qa-pills > span + span { border-left: 1px solid var(--border-strong); border-radius: 0; }
-.mushaf-foot, .qp-end-n { font-size: .8rem; color: var(--text-muted); letter-spacing: .08em; }
+
+/* The play button: a gold disc with a fine ring around it — calm, round,
+   the one solid thing in the dock. */
+.qr-play { transform: none; width: 2.7rem; height: 2.7rem; margin: 0 .2rem 0 .35rem; border-radius: 999px; background: var(--gold); color: var(--page-plane); box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px var(--gold-dim); }
+.qr-play > span { transform: none; }
+.qr-play:active { transform: scale(.94); }
+.qr-play[data-on] { animation: qr-ring 2.4s ease-in-out infinite; }
+@keyframes qr-ring { 50% { box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 6px color-mix(in oklab, var(--gold) 40%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .qr-play[data-on] { animation: none; } }
+
+/* My Day: a week with nothing yet shows one quiet hairline, not a row of dashes. */
+.wk7-spark[data-none] { gap: 0; }
+.wk7-spark[data-none] i { display: none; }
+.wk7-spark[data-none]::after { content: ''; width: 46px; height: 1px; background: var(--border-strong); align-self: flex-end; }
+/* "5 Ражаб 1448 · сүннөт орозо күнү": the dot stands between two spaces. */
+.hijri-sep::before { content: '·'; margin: 0 .45em; color: var(--text-muted); }
+
+/* Results: each house's line fills in its own colour up to its place — a race. */
+.hr-track::before { content: ''; position: absolute; left: 0; top: -.5px; height: 2px; width: var(--at, 0%); background: linear-gradient(to right, transparent, color-mix(in oklab, var(--house) 70%, transparent)); transform-origin: left; animation: hr-fill 1s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes hr-fill { from { transform: scaleX(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hr-track::before { animation: none; } }
