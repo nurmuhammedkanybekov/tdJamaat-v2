@@ -6450,3 +6450,38 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .zp-ar.naskh-text.is-long { font-size: 1.15rem; }
 .bead-ar.naskh-text { font-size: 1.35rem; line-height: 1.8; }
 @media (min-width: 640px) { .bead-ar.naskh-text { font-size: 1.55rem; } }
+
+/* ── Captain's form: the app beside the paper (src/components/AppMarks.tsx) ── */
+.appsum { margin-bottom: 1.2rem; padding: .9rem 1rem .8rem; border-left: 2px solid var(--gold); background: var(--accent-soft); }
+.appsum-top { display: flex; align-items: flex-start; gap: .75rem; color: var(--gold); }
+.appsum-top p { color: var(--text-secondary); font-size: .9rem; line-height: 1.4; }
+.appsum-top p b { display: block; font-weight: 500; color: var(--text-primary); }
+.appsum-top p span { display: block; font-size: .8rem; color: var(--text-muted); margin-top: .1rem; }
+.appsum-all { flex-shrink: 0; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--page-plane); background: var(--gold); padding: .5rem .8rem; }
+.appsum-rule { margin-top: .6rem; font-size: .78rem; font-style: italic; line-height: 1.5; color: var(--text-muted); }
+.appsum-key { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; margin-top: .55rem; font-size: .74rem; color: var(--text-secondary); }
+.appsum-key li { display: inline-flex; align-items: center; gap: .4rem; }
+.amline { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: -.2rem 0 .9rem; padding: .45rem .1rem; border-top: 1px dashed var(--gold-dim); border-bottom: 1px dashed var(--gold-dim); font-size: .8rem; color: var(--text-muted); }
+.amline > svg { color: var(--gold); }
+.amline-n { flex: 1; min-width: 0; }
+.amline-n b { font-weight: 500; color: var(--text-primary); }
+.amline-take { display: inline-flex; align-items: center; gap: .35rem; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--gold); padding: .2rem 0; }
+.amline-ok { display: inline-flex; align-items: center; gap: .3rem; font-size: .74rem; font-style: italic; color: var(--gold); }
+.am-slot { display: flex; justify-content: center; height: 1.35rem; margin-top: .3rem; }
+.am { display: inline-flex; align-items: center; gap: .2rem; height: 1.3rem; padding: 0 .3rem; font-style: normal; font-size: .68rem; line-height: 1; }
+.am small { font-size: .7rem; }
+.am.is-same { color: var(--gold); }
+.am.is-paper { color: var(--text-muted); }
+.am.is-app { color: var(--page-plane); background: var(--gold); border-radius: 2px; }
+.am.is-app:disabled { opacity: .5; }
+.appsum-key .am.is-app { padding: 0 .25rem; }
+/* A member's own week in the app (src/app/AppWeekCard.tsx). */
+.awc { margin: 1.6rem 0 .4rem; padding: 1rem 0 .9rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.awc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
+.awc-head .eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: var(--gold); }
+.awc-range { font-size: .78rem; color: var(--text-muted); }
+.awc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr)); gap: .6rem; margin-top: .9rem; text-align: center; }
+.awc-grid dt { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.awc-grid dd { font-size: 1.6rem; line-height: 1.2; color: var(--text-primary); }
+.awc-note { margin-top: .8rem; font-size: .8rem; font-style: italic; line-height: 1.55; color: var(--text-muted); }
+.am-sep { opacity: .6; margin: 0 .05rem; }

@@ -33,9 +33,10 @@ import type { MemberDraft } from '../utils/drafts';
 import type { TypoWarning } from '../utils/typos';
 import { Avatar } from './Avatar';
 import { NumberInput } from './NumberInput';
-import { AppNumbersBar } from './AppNumbers';
-import { APP_METRICS } from '../services/memberService';
-import type { AppNumbers } from '../services/memberService';
+import { AppSummary, CellMark, MemberAppLine } from './AppMarks';
+import type { AppWeek } from '../utils/appWeek';
+import { takeApp } from '../utils/appWeek';
+import { fetchAppWeeks } from '../services/memberService';
 import { requireActiveSession, isAdminRole } from '../services/authService';
 import type { AuthUser } from '../services/authService';
 import { t } from '../i18n';
@@ -321,23 +322,30 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         }));
     };
 
-    // The members' app counts for this week: raise a number, never lower it.
-    const applyAppNumbers = (numbers: Map<string, AppNumbers>): number => {
+    // What each member's app counted this week (src/utils/appWeek): taken
+    // where it is larger than the typed number, never added to it.
+    const takeAppFor = (ids: string[]) => {
         let changed = 0;
         const next = { ...drafts };
-        for (const [memberId, n] of numbers) {
-            const d = next[memberId];
-            if (!d || d.excused) continue;
-            const actual = { ...d.actual };
-            for (const [metric, field] of APP_METRICS) {
-                if (n[field] > (actual[metric] ?? 0)) { actual[metric] = n[field]; changed++; }
-            }
-            next[memberId] = { ...d, actual };
+        for (const id of ids) {
+            const d = next[id], w = appWeeks?.get(id);
+            if (!d || d.excused || !w) continue;
+            const r = takeApp(d.actual, w);
+            if (r.changed) { next[id] = { ...d, actual: r.actual }; changed += r.changed; }
         }
         if (changed) { dirty.current = true; setDrafts(next); }
-        return changed;
     };
     const weekDates = data?.weeks.find(w => w.globalWeek === weekNumber);
+    const [appWeeks, setAppWeeks] = useState<Map<string, AppWeek> | null>(null);
+    const appKey = members.map(m => m.id).join(',');
+    useEffect(() => {
+        setAppWeeks(null);
+        const start = weekDates?.startDate, end = weekDates?.endDate;
+        if (!start || !end || !appKey) return;
+        let alive = true;
+        fetchAppWeeks(appKey.split(','), start, end).then(w => { if (alive) setAppWeeks(w); }).catch(() => undefined);
+        return () => { alive = false; };
+    }, [appKey, weekDates?.startDate, weekDates?.endDate]);
 
     const handlePhotoSelect = async (memberId: string, file: File | undefined) => {
         if (!file || !selectedHouseId) return;
@@ -653,7 +661,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                         })}
                                     </nav>
                                 )}
-                                {!weekLocked && <AppNumbersBar memberIds={members.map(m => m.id)} start={weekDates?.startDate} end={weekDates?.endDate} onApply={applyAppNumbers} />}
+                                {appWeeks && appWeeks.size > 0 && <AppSummary weeks={appWeeks} actualOf={id => (drafts[id] && !drafts[id].excused ? drafts[id].actual : null)} locked={lockedForMe} onTakeAll={() => takeAppFor(members.map(m => m.id))} />}
                                 {members.length === 0 ? (
                                     <p className="text-sm p-4" style={{ color: 'var(--text-muted)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}>
                                         
@@ -736,6 +744,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                                             )}
                                                         </div>
                                                     )}
+                                                    {!draft.excused && appWeeks?.get(member.id) && <MemberAppLine app={appWeeks.get(member.id)!} actual={draft.actual} locked={lockedForMe} onTake={() => takeAppFor([member.id])} />}
                                                     <div className="grid grid-cols-4 md:grid-cols-8 gap-x-2.5 gap-y-4" style={draft.excused ? { opacity: 0.4 } : undefined} aria-disabled={draft.excused || undefined}>
                                                         {(Object.keys(ZERO_METRICS) as Array<keyof MetricValues>).map(metric => (
                                                             <div key={metric} className="text-center min-w-0">
@@ -758,6 +767,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                                                     aria-label={t('{0} — {1} — План', member.name, metricName(metric))}
                                                                     title={t('План')}
                                                                 />
+                                                                {!draft.excused && appWeeks?.get(member.id) && <CellMark metric={metric} typed={draft.actual[metric]} app={appWeeks.get(member.id)} locked={lockedForMe} onTake={v => handleMemberChange(member.id, 'actual', metric, v)} />}
                                                                 <span className="pct-track mt-1.5" aria-hidden="true"><span style={{ width: `${Math.min(calculatePerformancePercentage(draft.actual[metric], draft.target[metric]), 100)}%`, backgroundColor: perfBarColor(calculatePerformancePercentage(draft.actual[metric], draft.target[metric])) }} /></span>
                                                             </div>
                                                         ))}
