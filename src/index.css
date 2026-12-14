@@ -6355,3 +6355,43 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 }
 @media (max-width: 430px) { .dp2-name { font-size: .64rem; } }
 @media (max-width: 380px) { .dp2-name { font-size: .6rem; } }
+
+/* ── Quran: the khatm map (src/app/QuranMap.tsx) ───────────────── */
+.q-mark-alt { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: .35rem auto 0; font-size: .78rem; font-style: italic; color: var(--text-muted); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.q-mark-alt:hover { color: var(--gold); }
+.qm-juz { border-bottom: 1px solid var(--border); }
+.qm-row { width: 100%; display: flex; align-items: center; gap: .9rem; padding: .85rem .15rem; text-align: left; }
+.qm-n { width: 2rem; flex-shrink: 0; text-align: center; font-size: 1.35rem; color: var(--text-muted); }
+.qm-juz[data-here] .qm-n { color: var(--gold); }
+.qm-juz[data-full] .qm-n { color: var(--gold); }
+.qm-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .45rem; }
+.qm-title { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
+.qm-title b { font-weight: 400; font-size: 1.12rem; color: var(--text-primary); white-space: nowrap; }
+.qm-title small { font-size: .74rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qm-ticks { display: flex; gap: 2px; height: 5px; }
+.qm-ticks i { flex: 1; background: var(--border); }
+.qm-ticks i[data-on] { background: var(--gold); }
+.qm-ticks i[data-here] { box-shadow: 0 0 0 1.5px var(--text-primary); }
+.qm-count { min-width: 2.6rem; text-align: right; font-size: .95rem; color: var(--text-secondary); display: inline-flex; justify-content: flex-end; align-items: baseline; }
+.qm-count small { font-size: .72rem; color: var(--text-muted); }
+.qm-juz[data-full] .qm-count { color: var(--gold); }
+.qm-chev { color: var(--text-muted); transition: transform .2s; flex-shrink: 0; }
+.qm-juz[data-open] .qm-chev { transform: rotate(180deg); color: var(--gold); }
+.qm-open { padding: .2rem 0 1.2rem 2.9rem; }
+@media (max-width: 480px) { .qm-open { padding-left: .15rem; } }
+.qm-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
+.qm-go, .qm-mode { display: inline-flex; align-items: center; gap: .45rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; padding: .45rem 0; color: var(--gold); border-bottom: 1px solid var(--gold-dim); }
+.qm-mode { color: var(--text-secondary); border-bottom-color: var(--border-strong); }
+.qm-mode[data-on] { color: var(--page-plane); background: var(--gold); border-bottom-color: var(--gold); padding: .45rem .75rem; }
+.qm-hint { margin-top: .6rem; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.qm-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: 5px; margin-top: .8rem; }
+.qm-page { height: 2.3rem; display: inline-flex; align-items: center; justify-content: center; font-size: .82rem; color: var(--text-secondary); border: 1px solid var(--border); transition: background .15s, color .15s, border-color .15s; }
+.qm-page:hover { border-color: var(--gold-dim); color: var(--gold); }
+.qm-page[data-on] { background: color-mix(in oklab, var(--gold) 22%, transparent); border-color: var(--gold-dim); color: var(--text-primary); }
+.qm-page[data-here] { box-shadow: inset 0 0 0 1.5px var(--gold); color: var(--gold); }
+.qm-gaps { margin-top: .7rem; font-size: .8rem; color: var(--text-muted); }
+.qm-foot { padding: 1rem .15rem 0; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.kp2-today { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; margin-top: 1rem; padding: .8rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: left; }
+.kp2-today .eyebrow { color: var(--gold); }
+.kp2-today-p { font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp2-today-go { display: inline-flex; align-items: center; gap: .2rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }

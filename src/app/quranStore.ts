@@ -6,11 +6,15 @@ const KEY = 'tdjamaat-quran-v1';
 export interface Bookmark { surah: number; ayah: number; name: string; at: string }
 export type ReadMode = 'mushaf' | 'translation' | 'pages';
 export type PageFlow = 'scroll' | 'page';
-interface Store { last?: LastRead; size?: number; mode?: ReadMode; marks?: Bookmark[]; flow?: PageFlow }
+/** The last page of the reading marked read (the reading sheet), and when. */
+export interface MarkedAt { page: number; at: string }
+interface Store { last?: LastRead; size?: number; mode?: ReadMode; marks?: Bookmark[]; flow?: PageFlow; marked?: MarkedAt }
 const read = (): Store => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Store; } catch { return {}; } };
 const write = (s: Store) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* not critical */ } localChanged(); };
 export const loadLastRead = (): LastRead | null => read().last ?? null;
 export const saveLastRead = (last: LastRead) => write({ ...read(), last: { ...last, at: new Date().toISOString() } });
+export const loadMarkedAt = (): MarkedAt | null => read().marked ?? null;
+export const saveMarkedAt = (page: number) => write({ ...read(), marked: { page, at: new Date().toISOString() } });
 export const loadSize = (): number => read().size ?? (window.innerWidth < 640 ? 1.6 : 2);
 export const saveSize = (size: number) => write({ ...read(), size });
 export const loadMode = (): ReadMode => read().mode ?? 'translation';

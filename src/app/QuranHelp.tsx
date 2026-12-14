@@ -9,6 +9,11 @@ import { loadPractice } from './practice';
 import { dayKey } from '../utils/zikr';
 import { loadPref, savePref } from '../utils/prefs';
 import { MUSHAF_PAGES, khatmOf, localDay, planState } from '../utils/quranKhatm';
+import { ChevronRight } from 'lucide-react';
+import { go } from './route';
+import { loadLastRead, loadMarkedAt } from './quranStore';
+import { toRanges } from './quranPages';
+import { resumeOf } from '../utils/quranResume';
 
 type Rule = { name: string; when: () => string; how: () => string };
 const RULES: Array<{ group: () => string; rules: Rule[] }> = [
@@ -189,6 +194,21 @@ export const KhatmPlan: React.FC = () => {
                     {ps.gap >= 0 ? <span className="is-ok">{ps.gap > 0 ? t('Пландан {0} бет алдыдасыз', ps.gap) : t('Так план боюнча')}</span> : <span className="is-behind">{t('Пландан {0} бет артта', -ps.gap)}</span>}
                     {ps.endsAt && <span> · {t('ушул ылдамдык менен {0} бүтөт', shortDate(ps.endsAt))}</span>}
                 </p>
+                {ps.todayLeft > 0 && (() => {
+                    // Today's share as pages: the unread ones from where the reading goes on.
+                    const at = resumeOf({ opened: loadLastRead(), marked: loadMarkedAt(), read: st.round }).page;
+                    const list: number[] = [];
+                    for (let k = 0, p = at; k < MUSHAF_PAGES && list.length < ps.todayLeft; k++, p = (p % MUSHAF_PAGES) + 1) if (!st.round.has(p)) list.push(p);
+                    if (!list.length) return null;
+                    const runs = toRanges(list).map(([x, y]) => (x === y ? `${x}` : `${x}–${y}`)).join(', ');
+                    return (
+                        <button type="button" className="kp2-today" onClick={() => go(`#/quran/p/${list[0]}`)}>
+                            <span className="eyebrow">{t('Бүгүн окуу')}</span>
+                            <span className="kp2-today-p tabular">{t('{0}-беттер', runs)}</span>
+                            <span className="kp2-today-go">{t('Окуу')}<ChevronRight className="w-4 h-4" /></span>
+                        </button>
+                    );
+                })()}
                 {silent && <p className="kp2-hint">{t('Окуганыңызды «Окудум» менен белгилеп туруңуз, план ошол беттерди санайт.')}</p>}
             </>)}
             <button type="button" className="kp-x" onClick={() => { if (window.confirm(t('Хатм планын алып саласызбы?'))) keep(null); }}>{t('Планды алып салуу')}</button>

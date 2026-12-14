@@ -18,12 +18,14 @@ import { TajweedSwitch, TajweedVerse } from './QuranTajweed';
 import { useTajweed } from './useTajweed';
 import { useTranslit } from './useTranslit';
 import type { PageFlow, ReadMode } from './quranStore';
-import { isMarked, loadFlow, loadLastRead, loadMarks, loadMode, loadSize, saveFlow, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
-import { juzOf, juzPages } from './quranPages';
+import { isMarked, loadFlow, loadLastRead, loadMarkedAt, loadMarks, loadMode, loadSize, saveFlow, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
+import { juzOf, juzPages, surahAt } from './quranPages';
 import { loadPractice, pageReadToday, pagesOn } from './practice';
 import { ReadSheet } from './ReadSheet';
 import { createPortal } from 'react-dom';
 import { KhatmPlan, TajweedSheet } from './QuranHelp';
+import { QuranMap } from './QuranMap';
+import { resumeOf } from '../utils/quranResume';
 import { MUSHAF_PAGES, khatmOf } from '../utils/quranKhatm';
 
 const useIndex = () => {
@@ -54,6 +56,11 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
     const [q, setQ] = useState('');
     const last = loadLastRead();
     const marks = loadMarks();
+    // Where the reading goes on: after the pages last marked read, or the
+    // place last opened, whichever was later (src/utils/quranResume).
+    const resume = resumeOf({ opened: last, marked: loadMarkedAt(), read: khatmOf(loadPractice().pages).round });
+    const byMark = resume.from === 'marked';
+    const resumeSurah = byMark ? surahAt(resume.page) : last?.surah ?? 1;
     useEffect(() => { if (tab === 'juz' && !juz) loadJuz().then(setJuz).catch(() => undefined); }, [tab, juz]);
 
     const ref = parseRef(q);
@@ -74,21 +81,32 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                     and how far through the 604 pages of the mushaf that is. */}
                 <section className="q-mark">
                     <span className="q-ribbon" aria-hidden="true" />
-                    <button onClick={() => go(last ? (loadMode() === 'pages' && last.page ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran/1')} className="q-mark-main">
-                        <span className="eyebrow" style={{ color: 'var(--gold)' }}>{last ? t('Улантуу') : t('Баштоо')}</span>
-                        {index && <span dir="rtl" lang="ar" className="quran-text q-mark-ar">{index[(last?.surah ?? 1) - 1]?.ar}</span>}
-                        <span className="font-display q-mark-name">{last?.name ?? index?.[0]?.name ?? ''}</span>
-                        <span className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{last ? t('{0}-сүрө, {1}-аят', last.surah, last.ayah) : index ? `${placeName(index[0])} · ${t('{0} аят', index[0].ayahs)}` : ''}</span>
+                    <button onClick={() => go(byMark ? `#/quran/p/${resume.page}` : last ? (loadMode() === 'pages' && last.page ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran/1')} className="q-mark-main">
+                        <span className="eyebrow" style={{ color: 'var(--gold)' }}>{last || byMark ? t('Улантуу') : t('Баштоо')}</span>
+                        {index && <span dir="rtl" lang="ar" className="quran-text q-mark-ar">{index[resumeSurah - 1]?.ar}</span>}
+                        <span className="font-display q-mark-name">{byMark ? index?.[resumeSurah - 1]?.name ?? '' : last?.name ?? index?.[0]?.name ?? ''}</span>
+                        <span className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>
+                            {byMark ? t('{0}-пара · {1}-бет: окула элек биринчи бет', juzOf(resume.page), resume.page)
+                                : last ? t('{0}-сүрө, {1}-аят', last.surah, last.ayah) : index ? `${placeName(index[0])} · ${t('{0} аят', index[0].ayahs)}` : ''}
+                        </span>
                     </button>
-                    {last?.page && (
-                        <div className="q-progress" aria-label={t('{0}-бет, 604 беттен', last.page)}>
-                            <span className="q-progress-line"><i style={{ width: `${(last.page / 604) * 100}%` }} /><b style={{ left: `${(last.page / 604) * 100}%` }} /></span>
-                            <span className="q-progress-l tabular"><span>1</span><span style={{ color: 'var(--gold)' }}>{t('{0}-бет', last.page)}</span><span>604</span></span>
-                        </div>
+                    {byMark && last && (last.page ?? 0) !== resume.page && (
+                        <button type="button" className="q-mark-alt" onClick={() => go(`#/quran/${last.surah}:${last.ayah}`)}>
+                            {t('Акыркы ачылган: {0}, {1}-аят', last.name, last.ayah)}
+                        </button>
                     )}
+                    {(byMark || last?.page) && (() => {
+                        const pg = byMark ? resume.page : last!.page!;
+                        return (
+                            <div className="q-progress" aria-label={t('{0}-бет, 604 беттен', pg)}>
+                                <span className="q-progress-line"><i style={{ width: `${(pg / 604) * 100}%` }} /><b style={{ left: `${(pg / 604) * 100}%` }} /></span>
+                                <span className="q-progress-l tabular"><span>1</span><span style={{ color: 'var(--gold)' }}>{t('{0}-бет', pg)}</span><span>604</span></span>
+                            </div>
+                        );
+                    })()}
                     {/* Two ways on from here, as two leaves of one spread: the
                         mushaf's pages, and the record of what was read. */}
-                    <KhatmRing page={last?.page ?? 0} />
+                    <KhatmRing page={byMark ? resume.page : last?.page ?? 0} />
                 </section>
                 <KhatmPlan />
                 <div className="q-tools">
@@ -136,24 +154,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                     </ol>
                 )}
 
-                {index && !q && tab === 'juz' && (
-                    juz ? (
-                        <ol className="mt-2 q-cols">
-                            {juz.map(([s, a], i) => (
-                                <li key={i} style={{ borderBottom: '1px solid var(--border)' }}>
-                                    <button onClick={() => go(`#/quran/${s}:${a}`)} className="row-link w-full text-left py-3.5 px-1 flex items-center gap-4">
-                                        <Diamond n={i + 1} />
-                                        <span className="flex-1 min-w-0 pl-1">
-                                            <span className="block font-display text-[1.25rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('{0}-пара', i + 1)}</span>
-                                            <span className="block text-[0.78rem] mt-0.5" style={{ color: 'var(--text-muted)' }}>{t('{0}, {1}-аяттан', index[s - 1].name, a)}</span>
-                                        </span>
-                                        <ChevronRight className="w-4 h-4" style={{ color: 'var(--text-muted)' }} />
-                                    </button>
-                                </li>
-                            ))}
-                        </ol>
-                    ) : <Waiting />
-                )}
+                {index && !q && tab === 'juz' && <QuranMap index={index} juzStarts={juz} here={resume.page} />}
 
                 {index && !q && tab === 'saved' && (
                     marks.length ? (

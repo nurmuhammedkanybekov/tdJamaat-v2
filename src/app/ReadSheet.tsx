@@ -9,7 +9,7 @@ import { Horn } from '../components/Ornament';
 import { dateLocale, t } from '../i18n';
 import type { Surah } from './quranData';
 import { loadIndex } from './quranData';
-import { searchKey } from './quranStore';
+import { saveMarkedAt, searchKey } from './quranStore';
 import { addPages, loadPractice, pagesOfDay, removePages, savePractice } from './practice';
 import { SURAH_PAGES, clampPage, surahAt, juzOf, juzPages, pageList, toRanges, wholeJuz } from './quranPages';
 
@@ -43,6 +43,8 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
     const mark = (pages: number[], what: string) => {
         const fresh = pages.filter(p => !have.has(p));
         savePractice(addPages(loadPractice(), pages, when));
+        // "Where I stopped" follows the reading marked (src/utils/quranResume).
+        if (pages.length) saveMarkedAt(Math.max(...pages));
         setSaid(fresh.length ? t('{0}: +{1} бет', what, fresh.length) : t('{0} мурун эле белгиленген', what));
         bump(n => n + 1);
     };
