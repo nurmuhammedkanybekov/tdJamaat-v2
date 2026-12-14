@@ -41,12 +41,19 @@ const isMark = c => /[ؐ-ًؚ-ٰٟٲۖ-ۭـ‌‍]/.test(c);
 const isLetter = c => /[ء-غف-يٮٯٱ-ۓە]/.test(c) && c !== 'ٲ';
 const same = (a, b) => a === b || ((a === 'ى' || a === 'ي' || a === 'ی') && (b === 'ى' || b === 'ي' || b === 'ی')) || ((a === 'ا' || a === 'ٱ') && (b === 'ا' || b === 'ٱ'));
 
-/** The letters of a text, each with where it starts and the rule over it. */
-const lettersOf = (chars, rules) => {
+/** The letters of a text, each with where it starts and the rule over it.
+ *  A marked stretch that holds a letter (the ي of «ـِي», the ا of «ـَا») is
+ *  that letter's rule alone: the vowel mark at its start sits on the letter
+ *  before, which is not part of the madd and stays uncoloured. Only a stretch
+ *  of marks alone (the small alif «ـٰ», a tanween) gives its rule to the
+ *  letter carrying them, since a browser colours a mark with its letter. */
+const lettersOf = (chars, rules, tags) => {
     const out = [];
+    const tagHasLetter = new Set();
+    if (tags) chars.forEach((c, i) => { if (tags[i] != null && isLetter(c)) tagHasLetter.add(tags[i]); });
     chars.forEach((c, i) => {
         if (isLetter(c)) out.push({ c, at: i, rule: rules ? rules[i] : null });
-        else if (rules && rules[i] && out.length && isMark(c)) out[out.length - 1].rule ??= rules[i]; // a rule on a mark is its letter's
+        else if (rules && rules[i] && out.length && isMark(c) && !(tags && tagHasLetter.has(tags[i]))) out[out.length - 1].rule ??= rules[i];
     });
     return out;
 };
@@ -75,15 +82,16 @@ for (const s of index) {
     if (T.length !== Q.length) throw new Error(`surah ${s.n}: verse counts differ`);
     const out = T.map((raw, v) => {
         // The marked text as characters, each with its rule.
-        const chars = [], rules = [];
+        const chars = [], rules = [], tags = [];
         const re = /<tajweed class=([a-z_]+)>([^<]*)<\/tajweed>|<span class=end>[^<]*<\/span>|<[^>]*>|([^<]+)/g;
-        let m;
+        let m, tag = 0;
         while ((m = re.exec(raw))) {
             const txt = m[2] ?? m[3] ?? '';
-            for (const c of txt) { chars.push(c); rules.push(m[1] ? GROUP[m[1]] ?? null : null); }
+            tag++;
+            for (const c of txt) { chars.push(c); rules.push(m[1] ? GROUP[m[1]] ?? null : null); tags.push(m[1] ? tag : null); }
         }
         const qText = [...Q[v][0]];
-        const a = lettersOf(chars, rules), b = lettersOf(qText, null);
+        const a = lettersOf(chars, rules, tags), b = lettersOf(qText, null, null);
         const { pairs, cost } = align(a, b);
         worst = Math.max(worst, cost / Math.max(1, b.length));
         letters += b.length; matched += pairs.length;
