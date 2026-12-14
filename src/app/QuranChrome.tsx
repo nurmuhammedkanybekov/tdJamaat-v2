@@ -3,7 +3,7 @@
 // the bottom (mark the page read, turn it, listen), the tajweed key, and the
 // settings sheet where the way of reading and what is shown are chosen.
 // In the mushaf the frame steps aside: a tap shows it, another hides it.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, FileText, Loader2, Minus, Pause, Play, Plus, ScrollText, X } from 'lucide-react';
 import { t } from '../i18n';
@@ -14,68 +14,109 @@ import { RECITERS, loadReciter, recite, saveReciter, stopRecitation, useRecitati
 import type { PageFlow, ReadMode } from './quranStore';
 import { useTajweed } from './useTajweed';
 import { useTranslit } from './useTranslit';
-import { useQuranView } from './quranView';
+import { useQuranView, useReadPages, useTodayShare } from './quranView';
 import { TajweedLegend } from './QuranTajweed';
 import { TajweedSheet } from './QuranHelp';
 import { ReadSheet } from './ReadSheet';
-import { loadPractice, pageReadToday, pagesOn } from './practice';
 
-/** The bar on top: the juz on the left, the surah in the middle (a tap goes
- *  anywhere), the settings on the right. */
-export const ReaderTop: React.FC<{ left: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; onTitle: () => void; onSettings: () => void; hidden?: boolean }> = ({ left, title, sub, onTitle, onSettings, hidden }) => (
-    <header className="qr-top" data-hidden={hidden || undefined}>
-        <div className="qr-top-in">
-            <span className="qr-top-l">
-                <button type="button" onClick={() => go('#/quran')} aria-label={t('Мазмуну')} className="qr-ic"><ArrowLeft className="w-5 h-5" strokeWidth={1.5} /></button>
-                <span className="qr-top-juz tabular">{left}</span>
-            </span>
-            <button type="button" className="qr-top-title" onClick={onTitle} aria-label={t('Өтүү')}>
-                <span className="font-display">{title}</span>
-                {sub ? <small className="tabular">{sub}<ChevronDown className="w-3 h-3" /></small> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
-            <span className="qr-top-r">
-                <button type="button" onClick={onSettings} aria-label={t('Окуу жөндөөлөрү')} className="qr-ic qr-aa"><span className="font-display">Aa</span></button>
-            </span>
-        </div>
-    </header>
-);
+/** The bar on top: the way back and the juz on the left, the surah in the
+ *  middle — its Arabic name in gold, a tap goes anywhere — the settings on
+ *  the right; under it a gold line: how far through this juz the page is. */
+export const ReaderTop: React.FC<{
+    left: React.ReactNode; ar?: string; title: React.ReactNode; sub?: React.ReactNode; onTitle: () => void; onSettings: () => void; hidden?: boolean;
+    /** A small count beside the juz (the page's place in it). */
+    count?: React.ReactNode;
+    /** How far through (0…1): the gold line under the bar. */
+    line?: number;
+}> = ({ left, ar, title, sub, onTitle, onSettings, hidden, count, line }) => {
+    const pct = line === undefined ? null : Math.min(100, Math.max(0, line * 100));
+    return (
+        <header className="qr-top" data-hidden={hidden || undefined}>
+            <div className="qr-top-in">
+                <span className="qr-top-l">
+                    <button type="button" onClick={() => go('#/quran')} aria-label={t('Мазмуну')} className="qr-ic"><ArrowLeft className="w-5 h-5" strokeWidth={1.5} /></button>
+                    <span className="qr-top-juz tabular">{left}{count ? <small>{count}</small> : null}</span>
+                </span>
+                <button type="button" className="qr-top-title" onClick={onTitle} aria-label={t('Өтүү')}>
+                    {ar ? <span dir="rtl" lang="ar" className="quran-text qr-top-ar">{ar}</span> : <span className="font-display">{title}</span>}
+                    <small className="tabular">{ar ? <>{title}{sub ? ' · ' : ''}</> : null}{sub}<ChevronDown className="w-3 h-3" /></small>
+                </button>
+                <span className="qr-top-r">
+                    <button type="button" onClick={onSettings} aria-label={t('Окуу жөндөөлөрү')} className="qr-ic qr-aa"><span className="font-display">Aa</span></button>
+                </span>
+            </div>
+            {pct !== null && <span className="qr-juzline" aria-hidden="true"><i style={{ width: `${pct}%` }} /><b style={{ left: `clamp(6px, ${pct}%, calc(100% - 6px))` }} /></span>}
+        </header>
+    );
+};
 
 /** "Окудум": a page counts only when the reader says so. Shows whether the
  *  page is marked and how many today; opens the sheet to mark this page, a
  *  range, a juz or a surah. */
 export const PageMark: React.FC<{ page: number; big?: boolean }> = ({ page, big }) => {
-    const [, bump] = useState(0);
     const [open, setOpen] = useState(false);
-    useEffect(() => {
-        const on = () => bump(n => n + 1);
-        window.addEventListener('tdjamaat-practice', on);
-        return () => window.removeEventListener('tdjamaat-practice', on);
-    }, []);
-    const done = pageReadToday(loadPractice(), page);
-    const today = pagesOn(loadPractice());
+    const { today } = useReadPages();
+    const share = useTodayShare();
+    const done = today.has(page);
+    if (!big) {
+        // In the dock: a gem for this page, and today's reading beside it.
+        return (
+            <>
+                <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={`qr-gem ${done ? 'is-done' : ''}`}
+                    aria-label={`${done ? t('Окулду') : t('Окудум')} · ${t('Бүгүн окулган беттер: {0}', share.read)}`}>
+                    <span className="qr-gem-d" aria-hidden="true">{done && <Check className="w-3.5 h-3.5" strokeWidth={2.6} />}</span>
+                    <span className="qr-gem-t">
+                        <b>{done ? t('Окулду') : t('Окудум')}</b>
+                        <small className="tabular">{share.target ? t('бүгүн {0}/{1}', share.read, share.target) : t('бүгүн {0}', share.read)}</small>
+                    </span>
+                </button>
+                {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
+            </>
+        );
+    }
     return (
         <>
-            <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" title={t('Бүгүн окулган беттер: {0}', today)}
-                className={`page-mark ${big ? 'is-big' : 'qr-fab-mark'} ${done ? 'is-done' : ''}`}>
+            <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" title={t('Бүгүн окулган беттер: {0}', share.read)}
+                className={`page-mark is-big ${done ? 'is-done' : ''}`}>
                 <span className="page-mark-gem" aria-hidden="true">{done && <Check className="w-3 h-3" strokeWidth={2.4} />}</span>
-                <span>{done ? t('Окулду') : big ? t('{0}-бетти окудум', page) : t('Окудум')}</span>
-                {today > 0 && <span className="page-mark-n tabular" aria-label={t('Бүгүн окулган беттер: {0}', today)}>{today}</span>}
+                <span>{done ? t('Окулду') : t('{0}-бетти окудум', page)}</span>
+                {share.read > 0 && <span className="page-mark-n tabular" aria-label={t('Бүгүн окулган беттер: {0}', share.read)}>{share.read}</span>}
             </button>
             {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
         </>
     );
 };
 
-/** The floating dock: mark the page, turn it (the number between the arrows
- *  goes anywhere), listen. In a mushaf the next page lies to the left. */
+/** Today's share read: said once, the moment it is. */
+const useShareDone = () => {
+    const share = useTodayShare();
+    const was = useRef(share.target !== null && share.read >= share.target);
+    const [say, setSay] = useState(false);
+    useEffect(() => {
+        const now = share.target !== null && share.read >= share.target;
+        if (now && !was.current) { setSay(true); const id = window.setTimeout(() => setSay(false), 4200); was.current = now; return () => window.clearTimeout(id); }
+        was.current = now;
+    }, [share.read, share.target]);
+    return say;
+};
+
+/** The dock: mark the page, turn it (the number between the arrows goes
+ *  anywhere), the tajweed key, listen. In a mushaf the next page lies to the left. */
 export const ReaderDock: React.FC<{
     page: number; label: React.ReactNode; onLabel: () => void;
     prev?: () => void; next?: () => void; prevLabel: string; nextLabel: string;
     listenFrom: () => { surah: number; ayah: number }; hidden?: boolean; tajweedKey?: boolean;
 }> = ({ page, label, onLabel, prev, next, prevLabel, nextLabel, listenFrom, hidden, tajweedKey }) => {
     const rec = useRecitation();
+    const shareDone = useShareDone();
     return (
         <div className="qr-dock" data-hidden={hidden || undefined}>
+            {shareDone && <p className="qr-seal" role="status"><i aria-hidden="true" />{t('Бүгүнкү үлүш окулду. Машаллах!')}</p>}
+            {(rec.playing || rec.failed) && rec.surah && (
+                <p className="qr-voice tabular" aria-live="polite" data-failed={rec.failed || undefined}>
+                    {rec.failed ? t('Үн ачылган жок: интернетти текшериңиз') : `${loadReciter().name} · ${rec.surah}:${rec.ayah}${rec.times ? ` · ${rec.round}/${rec.times}` : ''}`}
+                </p>
+            )}
             <div className="qr-dock-in">
                 {page > 0 ? <PageMark page={page} /> : <span />}
                 <div className="qr-turn" role="group" aria-label={t('Барактар')}>
@@ -86,16 +127,11 @@ export const ReaderDock: React.FC<{
                 <span className="qr-dock-r">
                     {tajweedKey && <TajweedKey />}
                     <button type="button" onClick={() => { if (rec.playing) stopRecitation(); else { const at = listenFrom(); recite(at.surah, at.ayah); } }}
-                        aria-label={rec.playing ? t('Токтотуу') : t('Угуу')} className="qr-play" data-failed={rec.failed || undefined}>
-                        {rec.loading ? <Loader2 className="w-5 h-5 animate-spin" /> : rec.playing ? <Pause className="w-5 h-5" fill="currentColor" /> : <Play className="w-5 h-5 ml-0.5" fill="currentColor" />}
+                        aria-label={rec.playing ? t('Токтотуу') : t('Угуу')} className="qr-play" data-failed={rec.failed || undefined} data-on={rec.playing || undefined}>
+                        <span>{rec.loading ? <Loader2 className="w-5 h-5 animate-spin" /> : rec.playing ? <Pause className="w-[1.1rem] h-[1.1rem]" fill="currentColor" /> : <Play className="w-[1.1rem] h-[1.1rem] ml-0.5" fill="currentColor" />}</span>
                     </button>
                 </span>
             </div>
-            {(rec.playing || rec.failed) && rec.surah && (
-                <p className="qr-voice tabular" aria-live="polite" data-failed={rec.failed || undefined}>
-                    {rec.failed ? t('Үн ачылган жок: интернетти текшериңиз') : `${loadReciter().name} · ${rec.surah}:${rec.ayah}`}
-                </p>
-            )}
         </div>
     );
 };
@@ -167,7 +203,7 @@ export const ReaderSettings: React.FC<{
                 <div className="eyebrow">{t('Окуу түрү')}</div>
                 <div className="qs-modes" role="radiogroup" aria-label={t('Окуу түрү')}>
                     {MODES.map(({ m, label, Icon }) => (
-                        <button key={m} type="button" role="radio" aria-checked={mode === m} data-on={mode === m || undefined} onClick={() => { if (m !== mode) { onClose(); onMode(m); } }}>
+                        <button key={m} type="button" role="radio" aria-checked={mode === m} data-on={mode === m || undefined} onClick={() => { if (m !== mode) { onMode(m); onClose(); } }}>
                             <Icon className="w-5 h-5" strokeWidth={1.6} /><span>{label()}</span>
                         </button>
                     ))}
@@ -191,8 +227,10 @@ export const ReaderSettings: React.FC<{
                     {mode !== 'mushaf' && <Chip on={view.tr} onClick={() => setView({ tr: !view.tr })}>{t('Мааниси')}</Chip>}
                     {mode !== 'mushaf' && <Chip on={tl} onClick={() => setTl(!tl)}>{t('Транскрипция')}</Chip>}
                     <Chip on={taj} onClick={() => setTaj(!taj)} disabled={mode !== 'mushaf' && !view.ar}>{t('Тажвид түстөрү')}</Chip>
+                    {mode !== 'mushaf' && <Chip on={view.memo} onClick={() => setView({ memo: !view.memo, ar: true })}>{t('Жаттоо')}</Chip>}
                     {mode === 'mushaf' && flow === 'page' && <Chip on={view.fit} onClick={() => setView({ fit: !view.fit })}>{t('Бетти экранга батыруу')}</Chip>}
                 </div>
+                {view.memo && mode !== 'mushaf' && <p className="qs-note">{t('Жаттоо: ар бир аяттын биринчи сөзү гана көрүнөт. Эсиңизден окуп, текшерүү үчүн аятты басыңыз. Аятты үч жолу угуу үчүн: аяттын номери → «3 жолу».')}</p>}
                 {tl && mode !== 'mushaf' && <p className="qs-note">{t('Транскрипция латын тамгалары менен. Туура окуу үчүн мугалимден үйрөнүңүз.')}</p>}
 
                 <div className="eyebrow mt-6">{t('Тамганын өлчөмү')}</div>
