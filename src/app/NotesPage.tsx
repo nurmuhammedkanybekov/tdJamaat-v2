@@ -5,7 +5,7 @@
 // device; handwriting is kept apart (utils/ink.ts).
 import React, { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { shareText } from '../utils/shareText';
-import { ArrowLeft, Check, ClipboardCopy, RotateCcw, Undo2, ChevronRight, Copy, CalendarPlus, FileText, Folder, FolderInput, Feather, ListChecks, MoreHorizontal, Mic, PenLine, Pin, PinOff, Plus, Search, Share2, Tag, Trash2, X, BookOpen } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCopy, LayoutGrid, List as ListIcon, AlignLeft, Maximize2, Type as TypeIcon, RotateCcw, Undo2, ChevronRight, Copy, CalendarPlus, FileText, Folder, FolderInput, Feather, ListChecks, MoreHorizontal, Mic, PenLine, Pin, PinOff, Plus, Search, Share2, Tag, Trash2, X, BookOpen } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -19,6 +19,10 @@ import { dropInk, inkOf } from '../utils/ink';
 import { BlockEditor } from './notes/BlockEditor';
 import { DocMark, MovePicker, NotesTree } from './notes/NotesTree';
 import { withReload } from '../lazyLoad';
+import { QuickFind } from './notes/QuickFind';
+import { outlineOf, parseBlocks } from './notes/blocks';
+import type { NoteFont, NotesView } from './notes/noteStyle';
+import { loadView, saveView, setStyle, useNoteStyle } from './notes/noteStyle';
 
 const InkPage = lazy(() => withReload(() => import('./notes/InkPage'))().then(m => ({ default: m.InkPage })));
 
@@ -52,6 +56,8 @@ const purge = (all: boolean) => { const { store, ids } = emptyTrash(loadCalendar
 type Trashed = { id: string; title: string } | null;
 const TrashCtx = createContext<(id: string) => void>(() => undefined);
 const useTrash = () => useContext(TrashCtx);
+/** Quick find (Ctrl/Cmd+K), from any button that asks for it. */
+const FindCtx = createContext<() => void>(() => undefined);
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const when = (ms: number) => {
@@ -98,9 +104,18 @@ export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
     const title = arg === 'trash' ? t('Себет') : doc ? (doc.title || (doc.kind === 'folder' ? t('Папка') : t('Жазма'))) : t('Жазмалар');
     const shell = useRef<HTMLDivElement>(null);
     useDocDrag(shell, dropDoc);
+    const [finding, setFinding] = useState(false);
+    useEffect(() => {
+        const on = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && !e.shiftKey && (e.key === 'k' || e.key === 'K' || e.key === 'p' || e.key === 'P')) { e.preventDefault(); setFinding(true); }
+        };
+        window.addEventListener('keydown', on);
+        return () => window.removeEventListener('keydown', on);
+    }, []);
     return (
         <AppFrame page="notes" title={title} back={doc ? (doc.parent ? `#/notes/${doc.parent}` : '#/notes') : arg === 'trash' ? '#/notes' : undefined} theme={theme} onToggleTheme={onToggleTheme} ownBar={!!doc}>
             <TrashCtx.Provider value={trash}>
+            <FindCtx.Provider value={() => setFinding(true)}>
             <div className="notes-shell" ref={shell}>
                 <aside className="notes-side">
                     <NotesTree store={store} current={doc?.id ?? null} onAdd={parent => create({ parent })} />
@@ -114,7 +129,9 @@ export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                             : <PageView key={doc.id} store={store} doc={doc} />}
                 </div>
             </div>
+            </FindCtx.Provider>
             </TrashCtx.Provider>
+            <QuickFind store={store} open={finding} onClose={() => setFinding(false)} />
             {undo && (
                 <div className="notes-undo pop-in" role="status">
                     <span>{t('«{0}» себетке салынды', undo.title)}</span>
@@ -172,7 +189,7 @@ const DocCard: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag
     const c = docChecks(d.body);
     const preview = d.kind === 'ink'
         ? ''
-        : d.body.split('\n').map(l => l.replace(CHECK, (_m, x: string, rest: string) => `${x.toLowerCase() === 'x' ? '☑' : '☐'} ${rest}`).replace(/^#{1,2}\s/, '').replace(/^>\s?/, '“').replace(/^-{3,}$/, '').replace(/^[-—]\s/, '· ')).filter(l => l.trim()).slice(0, 6).join('\n');
+        : d.body.split('\n').map(l => l.replace(/^(?: {2})+/, '').replace(CHECK, (_m, x: string, rest: string) => `${x.toLowerCase() === 'x' ? '☑' : '☐'} ${rest}`).replace(/^#{1,3}\s/, '').replace(/^💡\s?/u, '💡 ').replace(/^>\s?/, '“').replace(/^-{3,}$/, '').replace(/^[-—]\s/, '· ')).filter(l => l.trim()).slice(0, 6).join('\n');
     const inside = childrenOf(store, d.id).length;
     const ink = d.kind === 'ink' ? inkOf(d.id) : null;
     const path = showPath ? pathOf(store, d.id).map(p => p.title || '…').join(' / ') : '';
@@ -195,8 +212,34 @@ const DocCard: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag
     );
 };
 
+/** A note as one row (the list view). */
+const DocRow: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag?: boolean }> = ({ store, d, showPath, drag }) => {
+    const c = docChecks(d.body);
+    const inside = childrenOf(store, d.id).length;
+    const path = showPath ? pathOf(store, d.id).map(p => p.title || '…').join(' / ') : '';
+    return (
+        <li className="note-row" {...(drag ? { 'data-doc-id': d.id, 'data-doc-kind': d.kind ?? 'page', 'data-doc-axis': 'y' } : {})}>
+            <button type="button" onClick={() => go(`#/notes/${d.id}`)} data-color={d.color}>
+                <DocMark doc={d} className="w-[1.1rem] h-[1.1rem]" />
+                <span className="note-row-t"><b data-doc-label>{d.title || t('Аталышы жок')}</b>{path && <small>{path}</small>}</span>
+                {d.pinned && <Pin className="w-3.5 h-3.5 note-row-pin" />}
+                {c.all > 0 && <span className="note-row-c tabular">{c.done}/{c.all}</span>}
+                {inside > 0 && <span className="note-row-in tabular">{t('{0} ичинде', inside)}</span>}
+                {d.tags.slice(0, 1).map(x => <em key={x}>#{x}</em>)}
+                <span className="note-row-when tabular">{when(d.at)}</span>
+            </button>
+        </li>
+    );
+};
+
 const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ store, folder }) => {
     const trash = useTrash();
+    const find = useContext(FindCtx);
+    const [view, setViewState] = useState<NotesView>(loadView);
+    const setView = (patch: Partial<NotesView>) => setViewState(v => { const next = { ...v, ...patch }; saveView(next); return next; });
+    const order = (a: Doc, b: Doc) => view.sort === 'manual' ? 0 : view.sort === 'title' ? (a.title || '').localeCompare(b.title || '') : view.sort === 'created' ? b.created - a.created : b.at - a.at;
+    const Item: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag?: boolean }> = view.layout === 'list' ? DocRow : DocCard;
+    const listCls = view.layout === 'list' ? 'notes-rows' : 'notes-grid';
     const [q, setQ] = useState('');
     const [tag, setTag] = useState('');
     const [moving, setMoving] = useState(false);
@@ -247,10 +290,28 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                 </div>
             )}
 
+            {docs.length > 0 && !searching && (
+                <div className="notes-viewbar">
+                    <span className="notes-seg" role="radiogroup" aria-label={t('Көрүнүшү')}>
+                        <button type="button" role="radio" aria-checked={view.layout === 'cards'} data-on={view.layout === 'cards' || undefined} onClick={() => setView({ layout: 'cards' })} title={t('Карточкалар')} aria-label={t('Карточкалар')}><LayoutGrid className="w-4 h-4" /></button>
+                        <button type="button" role="radio" aria-checked={view.layout === 'list'} data-on={view.layout === 'list' || undefined} onClick={() => setView({ layout: 'list' })} title={t('Тизме')} aria-label={t('Тизме')}><ListIcon className="w-4 h-4" /></button>
+                    </span>
+                    <label className="notes-sort">
+                        <span>{t('Тартиби')}</span>
+                        <select value={view.sort} onChange={e => setView({ sort: e.target.value as NotesView['sort'] })}>
+                            <option value="manual">{t('Өз тартибим')}</option>
+                            <option value="edited">{t('Акыркы өзгөртүлгөн')}</option>
+                            <option value="created">{t('Акыркы түзүлгөн')}</option>
+                            <option value="title">{t('Аты боюнча')}</option>
+                        </select>
+                    </label>
+                    <button type="button" className="notes-find" onClick={find}><Search className="w-3.5 h-3.5" />{t('Тез табуу')}<kbd>Ctrl K</kbd></button>
+                </div>
+            )}
             {searching ? (
                 found.length === 0
                     ? <p className="py-10 text-center italic" style={{ color: 'var(--text-muted)' }}>{t('Эч нерсе табылган жок.')}</p>
-                    : <ul className="notes-grid">{found.map(d => <DocCard key={d.id} store={store} d={d} showPath />)}</ul>
+                    : <ul className={listCls}>{found.map(d => <Item key={d.id} store={store} d={d} showPath />)}</ul>
             ) : docs.length === 0 ? (
                 <div className="notes-empty">
                     <Feather className="w-8 h-8" strokeWidth={1.2} />
@@ -270,7 +331,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                     {pinned.length > 0 && (
                         <section className="notes-group">
                             <h3 className="notes-group-h"><span><Pin className="w-3 h-3 inline -mt-0.5 mr-1" />{t('Бекитилгендер')}</span><i /><b className="tabular">{pinned.length}</b></h3>
-                            <ul className="notes-grid">{pinned.map(d => <DocCard key={d.id} store={store} d={d} showPath={!!d.parent} />)}</ul>
+                            <ul className={listCls}>{pinned.map(d => <Item key={d.id} store={store} d={d} showPath={!!d.parent} />)}</ul>
                         </section>
                     )}
                     {folders.length > 0 && (
@@ -287,14 +348,14 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                     {pages.length > 0 && (
                         <section className="notes-group">
                             {(folders.length > 0 || recent.length > 0) && <h3 className="notes-group-h"><span>{folder ? t('Ичиндеги жазмалар') : t('Жазмалар')}</span><i /><b className="tabular">{pages.length}</b></h3>}
-                            <ul className="notes-grid">{pages.map(d => <DocCard key={d.id} store={store} d={d} drag />)}</ul>
+                            <ul className={listCls}>{[...pages].sort(order).map(d => <Item key={d.id} store={store} d={d} drag={view.sort === 'manual'} />)}</ul>
                         </section>
                     )}
                     {folder && here.length === 0 && <p className="py-8 text-center italic" style={{ color: 'var(--text-muted)' }}>{t('Папка бош. «Жаңы» менен ушул жерге жазма кошуңуз.')}</p>}
                     {recent.length > 0 && (
                         <section className="notes-group">
                             <h3 className="notes-group-h"><span>{t('Акыркы жазмалар папкаларда')}</span><i /></h3>
-                            <ul className="notes-grid">{recent.map(d => <DocCard key={d.id} store={store} d={d} showPath />)}</ul>
+                            <ul className={listCls}>{recent.map(d => <Item key={d.id} store={store} d={d} showPath />)}</ul>
                         </section>
                     )}
                 </>
@@ -332,10 +393,53 @@ const DocMenu: React.FC<{ doc: Doc; onMove: () => void; extra?: React.ReactNode 
                     {doc.kind !== 'ink' && <button role="menuitem" onClick={() => act(() => { navigator.clipboard?.writeText(text).catch(() => { void shareText(text); }); })}><ClipboardCopy className="w-4 h-4" />{t('Текстти көчүрүү')}</button>}
                     {doc.kind !== 'ink' && <button role="menuitem" onClick={() => act(() => { void shareText(text); })}><Share2 className="w-4 h-4" />{t('Бөлүшүү')}</button>}
                     {extra}
+                    {doc.kind !== 'ink' && doc.kind !== 'folder' && <StyleRows id={doc.id} />}
                     <button role="menuitem" className="is-danger" onClick={() => act(() => trash(doc.id))}><Trash2 className="w-4 h-4" />{t('Себетке салуу')}</button>
                 </div>
             )}
         </div>
+    );
+};
+
+/** The page's style, as in Notion: the typeface, small text, full width. */
+const FONTS: Array<{ f: NoteFont; label: () => string }> = [{ f: 'serif', label: () => t('Классика') }, { f: 'sans', label: () => t('Жөнөкөй') }, { f: 'mono', label: () => t('Машинка') }];
+const StyleRows: React.FC<{ id: string }> = ({ id }) => {
+    const st = useNoteStyle(id);
+    return (
+        <div className="note-style" role="group" aria-label={t('Барактын стили')}>
+            <span className="note-style-h">{t('Барактын стили')}</span>
+            <span className="note-style-fonts">
+                {FONTS.map(x => (
+                    <button key={x.f} type="button" data-font={x.f} data-on={st.font === x.f || undefined} aria-pressed={st.font === x.f} onClick={() => setStyle(id, { font: x.f })}>
+                        <b>Аа</b><small>{x.label()}</small>
+                    </button>
+                ))}
+            </span>
+            <button type="button" role="menuitemcheckbox" aria-checked={st.small} onClick={() => setStyle(id, { small: !st.small })}><TypeIcon className="w-4 h-4" />{t('Майда текст')}<i className="note-switch" data-on={st.small || undefined} /></button>
+            <button type="button" role="menuitemcheckbox" aria-checked={st.wide} className="note-style-wide" onClick={() => setStyle(id, { wide: !st.wide })}><Maximize2 className="w-4 h-4" />{t('Толук туурасы')}<i className="note-switch" data-on={st.wide || undefined} /></button>
+        </div>
+    );
+};
+
+/** The page's headings, to jump to (a wide screen shows it beside the text). */
+const Outline: React.FC<{ body: string }> = ({ body }) => {
+    const items = useMemo(() => outlineOf(parseBlocks(body)), [body]);
+    if (items.length < 2) return null;
+    const jump = (n: number) => {
+        const el = document.querySelectorAll<HTMLElement>('.blk .blk-row.is-h1, .blk .blk-row.is-h2, .blk .blk-row.is-h3')[n];
+        if (!el) return;
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+        el.querySelector('textarea')?.focus({ preventScroll: true });
+    };
+    // Only non-empty headings are listed: count among them.
+    const nonEmpty: number[] = [];
+    parseBlocks(body).forEach(b => { if (b.kind === 'h1' || b.kind === 'h2' || b.kind === 'h3') nonEmpty.push(b.text.trim() ? 1 : 0); });
+    const order = nonEmpty.map((v, i) => (v ? i : -1)).filter(i => i >= 0);
+    return (
+        <nav className="note-outline" aria-label={t('Мазмуну')}>
+            <span className="note-outline-h"><AlignLeft className="w-3.5 h-3.5" />{t('Мазмуну')}</span>
+            {items.map((x, k) => <button key={x.id} type="button" data-kind={x.kind} onClick={() => jump(order[k])}>{x.text}</button>)}
+        </nav>
     );
 };
 
@@ -380,22 +484,27 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
     // Another device changed this note while it was open.
     useEffect(() => { if (doc.at > savedAt && doc.body !== body) { setBody(doc.body); setTitle(doc.title); setSavedAt(doc.at); } }, [doc.at]); // eslint-disable-line react-hooks/exhaustive-deps
 
+    const st = useNoteStyle(doc.id);
+    const find = useContext(FindCtx);
+    const hasOutline = useMemo(() => outlineOf(parseBlocks(body)).length >= 2, [body]);
     const c = docChecks(body);
     const words = body.trim() ? body.replace(/^(#{1,2}|\[.\]|[-—>]|\d+\.)\s/gm, '').trim().split(/\s+/).filter(Boolean).length : 0;
     const planLines = body.split('\n').map(l => CHECK.exec(l)).filter((m): m is RegExpExecArray => !!m && m[1] === ' ' && !!m[2].trim()).map(m => m[2].trim());
     const kids = childrenOf(store, doc.id);
     const addTag = () => { const x = tagText.trim().replace(/^#/, '').toLowerCase(); if (!x || doc.tags.includes(x)) { setTagText(''); return; } save(s => editDoc(s, doc.id, { tags: [...doc.tags, x].slice(0, 8) })); setTagText(''); };
     return (
-        <div className="note-page">
+        <div className={`note-page ${hasOutline && !st.wide ? 'has-outline' : ''}`} data-wide={st.wide || undefined}>
             <div className="note-top">
                 <button type="button" className="note-back" onClick={() => go(doc.parent ? `#/notes/${doc.parent}` : '#/notes')}><ArrowLeft className="w-4 h-4" /></button>
                 <Crumbs store={store} doc={doc} />
                 <span className="note-saved"><Check className="w-3.5 h-3.5" />{when(savedAt)}</span>
+                <button type="button" className="note-findb" onClick={find} aria-label={t('Тез табуу')} title={`${t('Тез табуу')}  Ctrl K`}><Search className="w-[1.05rem] h-[1.05rem]" /></button>
                 <DocMenu doc={doc} onMove={() => setMoving(true)} extra={(planLines.length > 0 || sent > 0) ? (
                     <button role="menuitem" disabled={sent > 0} onClick={() => { save(s => planLines.reduce((acc, x) => addTask(acc, new Date(), x), s)); setSent(planLines.length); }}><CalendarPlus className="w-4 h-4" />{sent ? t('{0} иш планга кошулду', sent) : t('Бүгүнкү планга ({0})', planLines.length)}</button>
                 ) : null} />
             </div>
-            <article className="note-paper" data-color={doc.color}>
+            <Outline body={body} />
+            <article className="note-paper" data-color={doc.color} data-font={st.font} data-small={st.small || undefined}>
                 <div className="note-head">
                     <IconPick doc={doc} />
                     <textarea className="note-title font-display" rows={1} value={title} onChange={e => { setTitle(e.target.value.replace(/\n/g, '')); e.target.style.height = '0px'; e.target.style.height = `${e.target.scrollHeight}px`; }}
