@@ -25,3 +25,19 @@ describe('note blocks', () => {
         expect(shortcutOf('hello')).toBeNull();
     });
 });
+
+describe('nested and new blocks', () => {
+    it('keeps levels, a third heading and the callout', () => {
+        const body = ['### Small', '- top', '  - inside', '    [ ] deeper', '💡 remember this', '1. a', '  1. a-one', '  2. a-two', '2. b'].join('\n');
+        const blocks = parseBlocks(body);
+        expect(blocks.map(b => [b.kind, b.indent ?? 0])).toEqual([['h3', 0], ['bullet', 0], ['bullet', 1], ['todo', 2], ['callout', 0], ['num', 0], ['num', 1], ['num', 1], ['num', 0]]);
+        expect(serializeBlocks(blocks)).toBe(body);
+    });
+    it('counts numbered lines per level', () => {
+        expect(serializeBlocks(parseBlocks('1. a\n  1. x\n  1. y\n1. b'))).toBe('1. a\n  1. x\n  2. y\n2. b');
+    });
+    it('turns "### " and "! " into blocks', () => {
+        expect(shortcutOf('### ')).toEqual({ kind: 'h3', text: '' });
+        expect(shortcutOf('! note')).toEqual({ kind: 'callout', text: 'note' });
+    });
+});

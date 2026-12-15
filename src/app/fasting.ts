@@ -256,7 +256,8 @@ export const moveDoc = (s: CalendarStore, id: string, parent: string | null): Ca
     return { ...s, docs: { ...s.docs, [id]: { ...rest, ...(parent ? { parent } : {}), at: Date.now() } } };
 };
 /** A checklist line: "[ ] text" / "[x] text". */
-export const CHECK = /^\[( |x)\] ?(.*)$/i;
+// A checkbox line, also inside a nested list (two spaces a level).
+export const CHECK = /^(?: {2})*\[( |x)\] ?(.*)$/i;
 export const docChecks = (body: string) => {
     const lines = body.split('\n').map(l => CHECK.exec(l)).filter(Boolean) as RegExpExecArray[];
     return { all: lines.length, done: lines.filter(m => m[1].toLowerCase() === 'x').length };
@@ -264,7 +265,8 @@ export const docChecks = (body: string) => {
 export const toggleCheckLine = (body: string, index: number) => body.split('\n').map((l, i) => {
     if (i !== index) return l;
     const m = CHECK.exec(l);
-    return m ? `[${m[1] === ' ' ? 'x' : ' '}] ${m[2]}` : l;
+    const pad = /^ */.exec(l)![0];
+    return m ? `${pad}[${m[1] === ' ' ? 'x' : ' '}] ${m[2]}` : l;
 }).join('\n');
 
 /* ── quick add: what a typed line means ───────────────────────────────── */
