@@ -1,6 +1,7 @@
 // The personal account: what is saved with it and when, and the way out.
 // A guest's page is #/account; a member's account part sits at the end of
 // their own page (#/house/me).
+import { GoogleButton } from '../components/GoogleButton';
 import React, { Suspense, lazy, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, Check, CloudOff, KeyRound, Loader2, LogOut, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -44,13 +45,13 @@ const GuestGate: React.FC = () => {
     return (
         <section className="chat-gate acct-gate">
             <span className="chat-gate-mark" aria-hidden="true"><Mark size={44} /></span>
-            <h2 className="font-display">{t('Зикир, тасбихат жана Куран ар бир түзмөгүңүздө.')}</h2>
+            <h2 className="font-display">{t('Белгилегениңиз жоголбосун')}</h2>
             <div className="acct-gate-nums" aria-label={t('Ушул түзмөктө')}>
                 <span className="acct-gate-k eyebrow">{t('Ушул түзмөктө')}</span>
                 <div>{nums.map(([k, n]) => <span key={k}><b className="font-display tabular">{n.toLocaleString()}</b><small>{k}</small></span>)}</div>
             </div>
-            <p>{t('Азыр булар ушул түзмөктө гана. Кирсеңиз, аккаунтка сакталып, башка түзмөктө да ачылат.')}</p>
-            <button className="btn btn-primary" onClick={() => { signInWithGoogle('#/account').catch(() => undefined); }}>{t('Google менен кирүү')}</button>
+            <p>{t('Азыр баары ушул телефондо гана.')}</p>
+            <span className="acct-gsi"><GoogleButton label={t('Google менен улантуу')} onClick={() => { signInWithGoogle('#/account').catch(() => undefined); }} /></span>
             <a href="#/overview" className="chat-gate-alt">{t('Email менен кирүү')}</a>
         </section>
     );
