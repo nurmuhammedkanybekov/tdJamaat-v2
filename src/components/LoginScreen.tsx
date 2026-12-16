@@ -3,9 +3,9 @@ import { basmalaOf, loadSurah } from '../app/quranData';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
 import { resendConfirmation, sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { Theme } from '../theme';
-import { Corners, Mark, Medallion } from './Ornament';
+import { Mark, Medallion } from './Ornament';
 import { signInWithGoogle } from '../services/memberService';
-import { HornBand, SkyLayer, StarField } from './motion';
+import { SkyLayer, StarField } from './motion';
 import { skyAt } from '../utils/sky';
 import { loadCity } from '../utils/city';
 import { t } from '../i18n';
@@ -117,109 +117,93 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const heading = step === 'in' ? t('Кирүү') : step === 'up' ? t('Каттоо') : t('Жаңы сыр сөз');
     const lead = step === 'forgot' ? t('Email дарегиңизге шилтеме жөнөтөбүз.') : '';
 
-    const iconBtn = 'w-10 h-10 rounded-full inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]';
+    const G = <svg className="gsi-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>;
 
     return (
-        <main className="hero login-sky lg-main min-h-[100dvh] flex flex-col page-gutter overflow-hidden" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
-            {/* The same sky as the day page: tinted by the hour, stars at night. */}
-            <SkyLayer phase={sky.phase} progress={sky.progress} />
-            <StarField count={120} />
-            {/* On a wide screen the sides hold two great medallions turning very
-                slowly, half in view: the page framed, not empty. */}
-            <span className="lg-side is-l" aria-hidden="true"><Medallion size={720} className="spin-slow" /></span>
-            <span className="lg-side is-r" aria-hidden="true"><Medallion size={720} className="spin-slow" /></span>
-            <div className="flex items-center h-12 sm:h-14 gap-1" style={{ color: 'var(--text-secondary)' }}>
-                <span className="flex-1" />
-                <LangSwitch className={`${iconBtn} text-[0.72rem] font-semibold tracking-[0.16em]`} />
-                <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className={iconBtn}>
-                    {theme === 'dark' ? <Sun className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /> : <Moon className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} />}
+        <main className="lgn">
+            {/* Two halves on a wide screen, one above the other on a phone: the
+                sky of the hour with the name and the Bismillah, and a plain sheet
+                with the form. Nothing else competes with the form. */}
+            <aside className="lgn-art hero login-sky">
+                <SkyLayer phase={sky.phase} progress={sky.progress} />
+                <StarField count={90} />
+                <span className="lgn-orn" aria-hidden="true"><Medallion size={560} className="spin-slow" /></span>
+                <div className="lgn-brand animate-fade-up">
+                    <Mark size={48} className="lgn-mark" style={{ color: 'var(--gold)' }} />
+                    <div className="lgn-name font-display gold-sheen">tdJamaat</div>
+                    {/* The Bismillah, as the Qur'an page has it: the first verse of al-Fatiha in the
+                        King Fahd Complex's text (stored as received), in its own typeface. */}
+                    <p dir="rtl" lang="ar" className="lgn-basmala quran-text">{basmala || '\u00a0'}</p>
+                </div>
+            </aside>
+
+            <div className="lgn-bar">
+                <LangSwitch className="lgn-icon lgn-lang" />
+                <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className="lgn-icon">
+                    {theme === 'dark' ? <Sun className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.5} /> : <Moon className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.5} />}
                 </button>
             </div>
 
-            <div className="flex-1 flex flex-col items-center pb-2 sm:pb-4">
-                {/* Three bands, top to bottom: the name in the open sky (it takes all
-                    the height left over, so on a tall phone the card and the open
-                    pages settle low, near the hand), the card, the open pages. */}
-                <div className="lg-stage w-full max-w-[25rem] flex-1 flex flex-col animate-fade-up">
-                    <div className="lg-brand">
-                        {/* A large ornament turning very slowly behind the mark, and a soft light. */}
-                        <span aria-hidden="true" className="lg-brand-orn">
-                            <Medallion size={400} className="spin-slow" style={{ color: 'var(--gold)', opacity: 0.13 }} />
-                        </span>
-                        <span className="hero-glow" aria-hidden="true" style={{ width: '26rem' }} />
-                        <Mark size={54} className="pop-in lg-mark" style={{ color: 'var(--gold)' }} />
-                        <div className="lg-name font-display leading-none gold-sheen">tdJamaat</div>
-                        {/* The Bismillah, as the Qur'an page has it: the first verse of al-Fatiha in the
-                            King Fahd Complex's text (stored as received), in its own typeface. */}
-                        {basmala ? <p dir="rtl" lang="ar" className="lg-basmala quran-text">{basmala}</p> : <p className="lg-tag eyebrow" aria-hidden="true">&nbsp;</p>}
-                    </div>
+            <section className="lgn-pane" aria-labelledby="lg-h">
+                <div className="lgn-box">
+                    <header className="lgn-head">
+                        {step !== 'in' && <button type="button" className="lgn-back" onClick={() => go('in')}><ArrowLeft className="w-4 h-4" />{t('Кирүү')}</button>}
+                        <h1 id="lg-h" className="font-display">{heading}</h1>
+                        {lead && <p>{lead}</p>}
+                    </header>
 
-                    <section className="relative card card-pad login-card lg-card" style={{ boxShadow: 'var(--shadow-lift)' }} aria-labelledby="lg-h">
-                        <Corners inset={6} size={22} />
-                        <span className="lg-hem" aria-hidden="true"><HornBand /></span>
-                        <span className="lg-water" aria-hidden="true"><Medallion size={420} /></span>
-                        <span className="lg-sweep" aria-hidden="true" />
-                        <header className="lg-head">
-                            {step !== 'in' && <button type="button" className="lg-backstep" onClick={() => go('in')} aria-label={t('Кирүүгө кайтуу')}><ArrowLeft className="w-4 h-4" /></button>}
-                            <h1 id="lg-h" className="font-display">{heading}</h1>
-                            {lead && <p>{lead}</p>}
-                        </header>
-
-                        <form key={step} onSubmit={submit} noValidate className="lg-form">
-                            {step !== 'forgot' && webview && (
-                                <div className="lg-webview" role="note">
-                                    <p>{t('Бул бет Telegram, WhatsApp же Instagram\'дын ичинде ачылып турат: Google бул жерде кирүүгө уруксат бербейт. Сайтты {0}\'де ачыңыз (⋯ меню → «{1}»), же төмөндө email менен кириңиз.', isIos() ? 'Safari' : 'Chrome', isIos() ? 'Open in Safari' : 'Open in Chrome')}</p>
-                                    <button type="button" onClick={() => { navigator.clipboard?.writeText(window.location.origin).then(() => setLinkCopied(true)).catch(() => undefined); }}>{linkCopied ? t('Көчүрүлдү') : t('Шилтемени көчүрүү')}</button>
-                                </div>
-                            )}
-                            {step !== 'forgot' && (<>
-                                <button type="button" onClick={google} disabled={loading} className="btn gsi-btn">
-                                    <svg className="gsi-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                                    <span>{t('Google менен улантуу')}</span>
-                                </button>
-                                <div className="lg-or" aria-hidden="true"><span>{t('же')}</span></div>
-                            </>)}
-                            {step === 'up' && (
-                                <label className="lg-field"><span>{t('Атыңыз')}</span><input type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={40} /></label>
-                            )}
-                            <label className="lg-field">
-                                <span>{step === 'in' ? t('Email же логин') : 'Email'}</span>
-                                <input type={step === 'in' ? 'text' : 'email'} inputMode="email" autoComplete={step === 'up' ? 'email' : 'username'} autoCapitalize="none" spellCheck={false}
-                                    value={ident} onChange={e => { setIdent(e.target.value); setError(''); setFix(''); }} placeholder="siz@gmail.com"
-                                    aria-invalid={!!error || undefined} aria-describedby={error ? 'login-error' : undefined} />
-                            </label>
-                            {step !== 'forgot' && (
-                                <label className="lg-field">
-                                    <span>
-                                        {t('Сыр сөз')}
-                                        {step === 'up' ? <em>{t('кеминде 8 белги')}</em> : <button type="button" className="lg-forgot" onClick={e => { e.preventDefault(); go('forgot'); }}>{t('Унуттуңузбу?')}</button>}
-                                    </span>
-                                    <span className="relative block">
-                                        <input type={showPassword ? 'text' : 'password'} autoComplete={step === 'up' ? 'new-password' : 'current-password'} enterKeyHint="go" value={password}
-                                            onChange={e => { setPassword(e.target.value); setError(''); }} aria-invalid={!!error || undefined} aria-describedby={error ? 'login-error' : undefined} />
-                                        <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? t('Сыр сөздү жашыруу') : t('Сыр сөздү көрсөтүү')} aria-pressed={showPassword} className="lg-eye">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
-                                    </span>
-                                </label>
-                            )}
-                            {error && <p id="login-error" role="alert" className="lg-error">{error}{fix && <button type="button" className="lg-fix" onClick={() => { setIdent(fix); setFix(''); setError(''); }}>{fix}</button>}</p>}
-                            {notice && <p role="status" className="lg-notice"><Check className="w-4 h-4 flex-shrink-0" />{notice}</p>}
-                            {follow === 'resend' && <button type="button" className="lg-resend" onClick={resend} disabled={loading}>{t('Шилтеме келген жокпу? Кайра жөнөтүү')}</button>}
-                            <button type="submit" disabled={loading} className="btn btn-primary w-full lg-submit">
-                                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                                {step === 'in' ? (loading ? t('Кирүүдө…') : t('Кирүү')) : step === 'up' ? t('Аккаунт ачуу') : t('Шилтеме жөнөтүү')}
-                            </button>
-                        </form>
-                        <p className="lg-switch">
+                    <form key={step} onSubmit={submit} noValidate className="lgn-form">
+                        {step !== 'forgot' && webview && (
+                            <div className="lg-webview" role="note">
+                                <p>{t('Бул бет Telegram, WhatsApp же Instagram\'дын ичинде ачылып турат: Google бул жерде кирүүгө уруксат бербейт. Сайтты {0}\'де ачыңыз (⋯ меню → «{1}»), же төмөндө email менен кириңиз.', isIos() ? 'Safari' : 'Chrome', isIos() ? 'Open in Safari' : 'Open in Chrome')}</p>
+                                <button type="button" onClick={() => { navigator.clipboard?.writeText(window.location.origin).then(() => setLinkCopied(true)).catch(() => undefined); }}>{linkCopied ? t('Көчүрүлдү') : t('Шилтемени көчүрүү')}</button>
+                            </div>
+                        )}
+                        {step !== 'forgot' && (<>
+                            <button type="button" onClick={google} disabled={loading} className="lgn-google">{G}<span>{t('Google менен улантуу')}</span></button>
+                            <div className="lgn-or" aria-hidden="true"><span>{t('же')}</span></div>
+                        </>)}
+                        {step === 'up' && (
+                            <label className="lgn-field"><span className="lgn-label">{t('Атыңыз')}</span><input type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={40} /></label>
+                        )}
+                        <label className="lgn-field">
+                            <span className="lgn-label">{step === 'in' ? t('Email же логин') : 'Email'}</span>
+                            <input type={step === 'in' ? 'text' : 'email'} inputMode="email" autoComplete={step === 'up' ? 'email' : 'username'} autoCapitalize="none" spellCheck={false}
+                                value={ident} onChange={e => { setIdent(e.target.value); setError(''); setFix(''); }} placeholder="siz@gmail.com"
+                                aria-invalid={!!error || undefined} aria-describedby={error ? 'login-error' : undefined} />
+                        </label>
+                        {step !== 'forgot' && (
+                            <div className="lgn-field">
+                                <span className="lgn-label">
+                                    <label htmlFor="lgn-pw">{t('Сыр сөз')}</label>
+                                    {step === 'up' ? <em>{t('кеминде 8 белги')}</em> : <button type="button" className="lgn-forgot" onClick={() => go('forgot')}>{t('Унуттуңузбу?')}</button>}
+                                </span>
+                                <span className="lgn-pw">
+                                    <input id="lgn-pw" type={showPassword ? 'text' : 'password'} autoComplete={step === 'up' ? 'new-password' : 'current-password'} enterKeyHint="go" value={password}
+                                        onChange={e => { setPassword(e.target.value); setError(''); }} aria-invalid={!!error || undefined} aria-describedby={error ? 'login-error' : undefined} />
+                                    <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? t('Сыр сөздү жашыруу') : t('Сыр сөздү көрсөтүү')} aria-pressed={showPassword} className="lgn-eye">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
+                                </span>
+                            </div>
+                        )}
+                        {error && <p id="login-error" role="alert" className="lg-error">{error}{fix && <button type="button" className="lg-fix" onClick={() => { setIdent(fix); setFix(''); setError(''); }}>{fix}</button>}</p>}
+                        {notice && <p role="status" className="lg-notice"><Check className="w-4 h-4 flex-shrink-0" />{notice}</p>}
+                        {follow === 'resend' && <button type="button" className="lg-resend" onClick={resend} disabled={loading}>{t('Шилтеме келген жокпу? Кайра жөнөтүү')}</button>}
+                        <button type="submit" disabled={loading} className="lgn-submit">
+                            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                            {step === 'in' ? (loading ? t('Кирүүдө…') : t('Кирүү')) : step === 'up' ? t('Аккаунт ачуу') : t('Шилтеме жөнөтүү')}
+                        </button>
+                    </form>
+                    {step !== 'forgot' && (
+                        <p className="lgn-switch">
                             {step === 'in'
                                 ? <>{t('Аккаунтуңуз жокпу?')} <button type="button" onClick={() => go('up')}>{t('Каттоо')}</button></>
                                 : <>{t('Аккаунтуңуз барбы?')} <button type="button" onClick={() => go('in')}>{t('Кирүү')}</button></>}
                         </p>
-                    </section>
-
-                    {/* Signing in is never required: the everyday pages work without it. */}
-                    <a href="#/today" className="lg-skip">{t('Азырынча аккаунтсуз улантуу')}<ArrowRight className="w-3.5 h-3.5" /></a>
+                    )}
                 </div>
-            </div>
+                {/* Signing in is never required: the everyday pages work without it. */}
+                <a href="#/today" className="lgn-skip">{t('Азырынча аккаунтсуз улантуу')}<ArrowRight className="w-3.5 h-3.5" /></a>
+            </section>
         </main>
     );
 };
