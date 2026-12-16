@@ -5,7 +5,7 @@ import { cevsenOf } from '../utils/cevsen';
 import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HandHeart, Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, MessageCircle, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
+import { HandHeart, Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
@@ -18,7 +18,6 @@ import { AppContext } from './context';
 import { dutyOf } from './duty';
 import { useSelf } from './self';
 import { useMyPhoto } from './myPhoto';
-import { useDmUnread } from './dmUnread';
 import { go } from './route';
 import { signOutMember } from '../services/memberService';
 import { signOut, isAdminRole } from '../services/authService';
@@ -56,14 +55,13 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     const staffPhotos = useStaffPhotos(!!ctx.signedIn);
     const staffUrl = ctx.signedIn && !self && uid ? staffPhotos.get(uid) ?? null : null;
     const photo = own ?? guest?.photo ?? null;
-    const unread = useDmUnread(!!ctx.signedIn || ctx.member?.status === 'linked');
     // A captain's week not entered yet: the same gold point, on every page.
     const d = ctx.signedIn ? dutyOf(ctx.data, ctx.role, ctx.houseId) : null;
     const todo = d?.kind === 'captain' && !d.entered && !d.locked;
-    const said = [t('Меню'), unread ? t('{0} жаңы жеке кат', unread) : '', todo && d ? t('{0}-апта киргизиле элек', d.week) : ''].filter(Boolean).join(' · ');
+    const said = [t('Меню'), todo && d ? t('{0}-апта киргизиле элек', d.week) : ''].filter(Boolean).join(' · ');
     return (
         <button onClick={onClick} aria-label={said} title={t('Меню')} className="menu-pill mr-1 relative">
-            {(unread > 0 || todo) && <i className="menu-dot" aria-hidden="true" />}
+            {todo && <i className="menu-dot" aria-hidden="true" />}
             <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
             {staffUrl ? <Face name={name} url={staffUrl} size={28} />
                 : (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 28, height: 28 }}><Mark size={15} /></span>
@@ -85,7 +83,7 @@ const KEYWORDS: Record<string, string> = {
     cevsen: 'jawshan cevsen жевшен джавшан', dua: 'dua duas дуба дубалар дуа молитва мольба hisn hisnul muslim хиснул azkar азкар', challenges: 'challenge чакырык вызов tahajjud тахажжуд тахаджуд rajab ражаб khatm хатм goals',
     calendar: 'calendar календарь plan план tasks иш задачи holidays майрам', orozo: 'fasting fast oroza orozo sawm орозо пост ramadan ramazan рамазан рамадан сухур ифтар iftar suhur qaza каза',
     notes: 'notes жазма заметки ink pen калем', me: 'my page profile менин барагым профиль results', jattoo: 'memorize hifz жаттоо заучивание plans пландар',
-    talk: 'chat messages чат сообщения кат письма', results: 'results жыйынтык результаты houses', jamaat: 'jamaat жамаат джамаат',
+results: 'results жыйынтык результаты houses', jamaat: 'jamaat жамаат джамаат',
     enter: 'enter week results киргизүү апта ввести неделю данные маалымат', adminpanel: 'admin panel админ панель settings', hch: 'challenges houses чакырык үйлөр челлендж дома', hplans: 'plans hifz жаттоо планы пландар',
     install: 'install app колдонмо приложение', help: 'help жардам помощь how', account: 'account аккаунт'
 };
@@ -114,7 +112,6 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const here = window.location.hash.split('?')[0];
     const open = (hash: string) => { onClose(); go(hash); };
     const staff = ctx.signedIn && role !== 'inspector';
-    const unread = useDmUnread(!!ctx.signedIn || !!linked);
 
     // Live lines for the tiles: the next prayer, the Qibla, the week.
     const city = loadCity();
@@ -153,16 +150,15 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
             title: t('Мен'), items: [
                 { key: 'me', icon: ChartNoAxesColumn, label: t('Менин барагым'), sub: t('Жыйынтыгым, сүрөтүм, аккаунтум'), to: '#/house/me' },
                 { key: 'jattoo', icon: BookOpenCheck, label: t('Жаттоо жана пландар'), sub: t('Жаттоо, Куран окуу, китептер'), to: '#/house/me?jattoo' },
-                { key: 'house', icon: Home, label: person.houseName, sub: t('Үйүмдүн адамдары жана чаты'), to: '#/house' }
+                { key: 'house', icon: Home, label: person.houseName, sub: t('Үйүмдүн адамдары'), to: '#/house' }
             ]
         }] : guest ? [{ title: t('Мен'), items: [{ key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Сакталганы, чыгуу жана өчүрүү'), to: '#/account' }] }] : []),
         ...(ctx.signedIn || linked ? [{
             title: t('Жамаат'), items: [
-                { key: 'talk', icon: MessageCircle, label: t('Чаттар'), sub: unread > 0 ? t('{0} жаңы жеке кат', unread) : t('Жамааттын, капитандардын жана үйдүн чаты'), to: '#/chat', badge: unread },
                 ...(staff && !dutyGroup.length ? [resultsItem] : []),
                 ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдү баалоо'), to: '#/overview' }] : []),
                 ...(role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамааттын жыйынтыгы'), sub: t('Үйлөрдүн жарышы жана жамааттын жыйынтыгы'), to: '#/jamaat' }] : []),
-                ...(isAdminRole(role) ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үй жана анын чаты'), to: '#/house' }] : []),
+                ...(isAdminRole(role) ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үйдүн барагы'), to: '#/house' }] : []),
             ]
         }] : []),
         // The site by purpose: today, worship, goals, planning.

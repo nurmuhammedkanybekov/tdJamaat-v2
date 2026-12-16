@@ -16,6 +16,8 @@ import { PRAYER_NAMES, PRAYER_ORDER, clock, nextPrayer, prayerNow, prayerTimes, 
 import { formatHijri, isRamadan } from '../utils/hijri';
 import { hijriOf, holyDaysOf, shift, sunnahFast } from '../utils/islamicCalendar';
 import { loadCalendar } from './fasting';
+import { useTahajjud, tonightKey } from './tahajjudStore';
+import { currentRound } from '../utils/tahajjud';
 import { TodayPlans } from './TodayPlans';
 import { FirstSteps } from './FirstSteps';
 import { loadZikr, todayTotal } from '../utils/zikr';
@@ -30,8 +32,7 @@ import { t, dateLocale } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { AppContext } from './context';
 import { dutyOf } from './duty';
-import { useSelf, useUnread } from './self';
-import { useDmUnread } from './dmUnread';
+import { useSelf } from './self';
 import { go } from './route';
 import { TASBIHAT_ORDER, currentPrayer } from './tasbihat';
 import type { Ayah, Rendering, Surah } from './quranData';
@@ -297,10 +298,13 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
 /* ── The close of the day: three gates ─────────────────────────────────── */
 // Three engraved arches side by side, each a door with its own medallion and
 // a line that is alive: my page (my initial, my house), the jamaat (where my
-// house stands this week), the chats (how many messages wait).
+// house stands this week), the challenges (tonight's Tahajjud count).
 
-const DayGates: React.FC<{ name: string | null; houseName: string | null; chatNew: number; mine: boolean; foot: string }> = ({ name, houseName, chatNew, mine, foot }) => {
+const DayGates: React.FC<{ name: string | null; houseName: string | null; mine: boolean; foot: string }> = ({ name, houseName, mine, foot }) => {
     const { data, houseId, member } = useContext(AppContext);
+    const [th] = useTahajjud();
+    const round = currentRound(th, tonightKey(), loadCalendar().offset);
+    const live = round && round.status !== 'over' ? round : null;
     // Among all houses (a member's own data holds only their house).
     const place = useStanding(data, houseId ?? (member?.status === 'linked' ? member.link.houseId : null))?.place ?? 0;
     const initial = (name ?? '').trim().charAt(0).toUpperCase();
@@ -322,11 +326,11 @@ const DayGates: React.FC<{ name: string | null; houseName: string | null; chatNe
                     <b className="dg-name font-display">{t('Жамаат')}</b>
                     <small className="tabular">{place ? t('{0}-орун', place) : t('үйлөрдүн жарышы')}</small>
                 </button>
-                <button type="button" className="dg-gate" onClick={() => go('#/chat')} data-new={chatNew > 0 || undefined}>
+                <button type="button" className="dg-gate" onClick={() => go('#/challenges')}>
                     <Arch />
-                    <span className="dg-med">{chatNew > 0 ? <b className="font-display tabular">{chatNew > 99 ? '99+' : chatNew}</b> : <Check className="w-4 h-4" strokeWidth={1.6} />}</span>
-                    <b className="dg-name font-display">{t('Чаттар')}</b>
-                    <small className="tabular">{chatNew > 0 ? t('{0} жаңы', chatNew) : t('баары окулган')}</small>
+                    <span className="dg-med">{live ? <b className="font-display tabular">{live.count}</b> : <MoonStar className="w-4 h-4" strokeWidth={1.4} />}</span>
+                    <b className="dg-name font-display">{t('Чакырыктар')}</b>
+                    <small className="tabular">{live ? t('Тахажжуд · {0}/{1}', live.count, live.goal) : t('Тахажжуд, ай чакырыгы')}</small>
                 </button>
             </div>
             <p className="dg-foot"><i />{foot}<i /></p>
@@ -380,7 +384,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const myMember = useMyMemberId();
     const { self } = useSelf();
     const zikrToday = todayTotal(zikr);
-    const chatNew = useUnread(self) + useDmUnread(!!(linked || signedIn));
     const readToday = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, now)).length;
     const doneNow = tasbihatDone(practice, prayer, now);
 
@@ -505,7 +508,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 {/* The page closes with the places one goes from here, in one line. */}
                 
                 {(linked || signedIn) && (
-                    <DayGates name={linked?.name ?? self?.name ?? null} houseName={linked?.houseName ?? self?.houseName ?? null} chatNew={chatNew} mine={!!linked} foot={`${hijri ? formatHijri(hijri) : ''}${hijri ? ' · ' : ''}${city.name}`} />
+                    <DayGates name={linked?.name ?? self?.name ?? null} houseName={linked?.houseName ?? self?.houseName ?? null} mine={!!linked} foot={`${hijri ? formatHijri(hijri) : ''}${hijri ? ' · ' : ''}${city.name}`} />
                 )}
             </div>
             {sheet && <Suspense fallback={null}><CitySheet onClose={() => setSheet(false)} onCityChange={c => setCity(c)} onTimetable={() => { setSheet(false); go('#/namaz'); }} /></Suspense>}
