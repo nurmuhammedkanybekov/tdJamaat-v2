@@ -6886,3 +6886,79 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 /* Challenges: the dawn as colour only — the horizon's line and the sun drawn
    across the page read as a stray line over the content. */
 .bd-dawn-arc, :root:not(.dark) .bd-dawn-sun { display: none !important; }
+
+/* ── Sign-in (2026-12): two calm halves. The sky of the hour with the name
+   on one side, a plain sheet with the form on the other; on a phone the sky
+   is a short band on top and the form a sheet rising over it. */
+.lgn { position: relative; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: var(--surface); color: var(--text-primary); }
+.lgn-art { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: clamp(14.5rem, 34dvh, 19rem); padding: calc(env(safe-area-inset-top) + 2.2rem) 1.5rem 3.4rem; background: color-mix(in oklab, var(--gold) 5%, var(--page-plane)); }
+.lgn-art .sky::after { height: 70%; }
+.lgn-orn { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); color: var(--gold); opacity: .09; pointer-events: none; z-index: -1; }
+.dark .lgn-orn { opacity: .12; }
+.lgn-brand { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.lgn-name { font-size: 2.35rem; line-height: 1; margin-top: .55rem; }
+.lgn-basmala { margin-top: .6rem; font-size: 1.45rem; line-height: 1.6; color: var(--gold); }
+.lgn-bar { position: absolute; top: max(.6rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right)); z-index: 5; display: flex; gap: .15rem; color: var(--text-secondary); }
+.lgn-icon { width: 2.5rem; height: 2.5rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; transition: color .2s, background-color .2s; }
+.lgn-icon:hover { color: var(--gold); background: color-mix(in oklab, var(--gold) 8%, transparent); }
+.lgn-lang { font-size: .72rem; font-weight: 600; letter-spacing: .14em; }
+.lgn-pane { position: relative; z-index: 2; margin-top: -1.6rem; display: flex; flex-direction: column; align-items: center; padding: 2rem 1.25rem max(1.1rem, env(safe-area-inset-bottom)); background: var(--surface); border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -1px 0 color-mix(in oklab, var(--gold) 22%, transparent), 0 -18px 40px -24px rgb(0 0 0 / .25); }
+.lgn-box { width: 100%; max-width: 23rem; }
+.lgn-head { margin-bottom: 1.4rem; }
+.lgn-head h1 { font-size: 2rem; line-height: 1.1; color: var(--text-primary); }
+.lgn-head p { margin-top: .45rem; font-size: .95rem; color: var(--text-secondary); }
+.lgn-back { display: inline-flex; align-items: center; gap: .35rem; margin: 0 0 .7rem -.2rem; padding: .2rem; font-size: .88rem; color: var(--text-secondary); }
+.lgn-back:hover { color: var(--gold); }
+.lgn-form { display: grid; gap: 1rem; animation: fade-up .3s ease both; }
+.lgn-google, .lgn-submit { width: 100%; min-height: 3rem; display: inline-flex; align-items: center; justify-content: center; gap: .65rem; border-radius: .8rem; font-size: 1rem; font-weight: 600; transition: background-color .2s, border-color .2s, opacity .2s; }
+.lgn-google { border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); }
+.lgn-google:hover { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 5%, var(--surface)); }
+.lgn-submit { margin-top: .35rem; border: 1px solid var(--gold); background: var(--gold); color: var(--gold-ink); }
+.lgn-submit:hover { background: var(--gold-bright); border-color: var(--gold-bright); }
+.lgn-google:disabled, .lgn-submit:disabled { opacity: .65; cursor: default; }
+.lgn-or { display: flex; align-items: center; gap: .8rem; font-size: .82rem; color: var(--text-muted); }
+.lgn-or::before, .lgn-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.lgn-field { display: block; }
+.lgn-label { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .4rem; font-size: .88rem; font-weight: 600; color: var(--text-secondary); }
+.lgn-label em { font-style: normal; font-weight: 400; font-size: .82rem; color: var(--text-muted); }
+.lgn-forgot { font-weight: 400; font-size: .85rem; color: var(--gold); }
+.lgn-forgot:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lgn-field input { width: 100%; height: 3rem; padding: 0 .95rem; border: 1px solid var(--border-strong); border-radius: .8rem; background: var(--page-plane); color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color .15s, box-shadow .15s; }
+.lgn-field input::placeholder { color: var(--text-muted); opacity: .75; }
+.lgn-field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 22%, transparent); }
+.lgn-field input[aria-invalid] { border-color: var(--danger); }
+.lgn-pw { position: relative; display: block; }
+.lgn-pw input { padding-right: 3rem; }
+.lgn-eye { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); width: 2.5rem; height: 2.5rem; border-radius: .6rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.lgn-eye:hover { color: var(--gold); }
+.lgn-switch { margin-top: 1.4rem; text-align: center; font-size: .95rem; color: var(--text-secondary); }
+.lgn-switch button { margin-left: .2rem; font-weight: 600; color: var(--gold); }
+.lgn-switch button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lgn-skip { margin-top: auto; padding-top: 1.75rem; display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--text-muted); transition: color .2s; }
+.lgn-skip:hover { color: var(--gold); }
+.lgn .lg-error, .lgn .lg-notice { border-radius: 0 .4rem .4rem 0; }
+@media (min-width: 900px) {
+  .lgn { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(30rem, 1fr); }
+  .lgn-art { min-height: 100dvh; padding: 3rem; border-right: 1px solid color-mix(in oklab, var(--gold) 20%, transparent); }
+  .lgn-orn svg { width: 760px; height: 760px; }
+  .lgn-name { font-size: 3.6rem; margin-top: .9rem; }
+  .lgn-basmala { margin-top: 1rem; font-size: 2rem; }
+  .lgn-mark { width: 64px; height: 64px; }
+  .lgn-pane { margin-top: 0; border-radius: 0; box-shadow: none; justify-content: center; padding: 4.5rem 3rem 2rem; }
+  .lgn-box { margin-top: auto; }
+  .lgn-skip { margin-top: auto; }
+  .lgn-head h1 { font-size: 2.4rem; }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .lgn-art { min-height: 12rem; padding-bottom: 2.8rem; }
+  .lgn-name { font-size: 2rem; }
+  .lgn-basmala { font-size: 1.25rem; margin-top: .4rem; }
+  .lgn-head { margin-bottom: 1rem; }
+  .lgn-form { gap: .8rem; }
+}
+.lgn-orn { left: 92%; top: 22%; }
+.lgn-pane { padding-top: 2.3rem; }
+@media (min-width: 900px) { .lgn-orn { left: 88%; top: 88%; } .lgn-pane { padding-top: 4.5rem; } }
+@media (min-width: 900px) { .lgn-orn { opacity: .06; } .dark .lgn-orn { opacity: .08; } }
+@media (min-width: 640px) and (max-width: 899px) { .lgn-art { min-height: 36dvh; } .lgn-name { font-size: 3rem; } .lgn-basmala { font-size: 1.7rem; } .lgn-box { margin-top: auto; } }
+.lgn-orn { opacity: .07; } @media (min-width: 900px) { .lgn-orn { opacity: .06; } }

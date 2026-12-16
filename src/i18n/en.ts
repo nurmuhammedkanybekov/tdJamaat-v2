@@ -2849,7 +2849,6 @@ export const EN: Record<string, string> = {
     "каалаган жерден": "from anywhere",
     "Логин же сыр сөз туура эмес": "Wrong login or password",
     "Email жазыңыз": "Enter your email",
-    "Кирүүгө кайтуу": "Back to sign in",
     "Google менен улантуу": "Continue with Google",
     "Унуттуңузбу?": "Forgot?",
     "Аккаунтуңуз жокпу?": "No account?",
