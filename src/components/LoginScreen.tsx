@@ -12,6 +12,7 @@ import { t } from '../i18n';
 import { checkEmail, cleanEmail } from '../utils/email';
 import { inAppBrowser, isIos } from '../utils/inApp';
 import { LangSwitch } from './LangSwitch';
+import { GoogleButton } from './GoogleButton';
 
 // One door, as on any site: Google, or an email (or a jamaat login) and a
 // password. Who comes in is worked out from what is typed — an address is an
@@ -117,8 +118,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const heading = step === 'in' ? t('Кирүү') : step === 'up' ? t('Каттоо') : t('Жаңы сыр сөз');
     const lead = step === 'forgot' ? t('Email дарегиңизге шилтеме жөнөтөбүз.') : '';
 
-    const G = <svg className="gsi-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>;
-
     return (
         <main className="lgn">
             {/* One page, one sky: the name rises in it and the card sits beneath,
@@ -171,7 +170,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                             </div>
                         )}
                         {step !== 'forgot' && (<>
-                            <button type="button" onClick={google} disabled={loading} className="lgn-gsi">{G}<span>{t('Google менен улантуу')}</span></button>
+                            <GoogleButton label={t('Google менен улантуу')} onClick={google} disabled={loading} />
                             <div className="lg-or" aria-hidden="true"><span>{t('же')}</span></div>
                         </>)}
                         {step === 'up' && (

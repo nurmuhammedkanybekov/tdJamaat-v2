@@ -6983,3 +6983,4 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .dark .lgn-gsi { background: #131314; border-color: #8e918f; color: #e3e3e3; }
 .dark .lgn-gsi:hover { background: #1c1c1e; box-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 1px 3px 1px rgb(0 0 0 / .25); }
 @media (min-width: 900px) { .lgn-halo svg { width: 26rem; } }
+.acct-gsi { display: block; width: 100%; max-width: 20rem; margin: 0 auto; }

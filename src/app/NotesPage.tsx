@@ -363,7 +363,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
             {moving && folder && <MovePicker store={store} doc={folder} onClose={() => setMoving(false)} onPick={p => { save(s => moveDoc(s, folder.id, p)); setMoving(false); }} />}
             {inTrash > 0 && !searching && <button type="button" className="notes-trash-link" onClick={() => go('#/notes/trash')}><Trash2 className="w-3.5 h-3.5" />{t('Себет')}<b className="tabular">{inTrash}</b></button>}
             {docs.length > 1 && !searching && <p className="notes-hint">{t('Жазманы сүйрөп жылдырыңыз (телефондо бир аз басып туруп). Папкага таштасаңыз, ичине кирет.')}</p>}
-            <p className="text-[0.78rem] italic text-center mt-10" style={{ color: 'var(--text-muted)' }}>{t('Жазмалар ушул түзмөктө сакталат. Аккаунтка кирсеңиз, ар бир түзмөгүңүздө бирдей болот.')}</p>
+            <p className="text-[0.78rem] italic text-center mt-10" style={{ color: 'var(--text-muted)' }}>{t('Жазмалар ушул телефондо сакталат. Кирсеңиз, жоголбойт.')}</p>
         </div>
     );
 };
