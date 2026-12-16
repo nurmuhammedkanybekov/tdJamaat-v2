@@ -3144,17 +3144,6 @@ img, svg { -webkit-user-drag: none; }
 .notes-new:hover { background: var(--gold-soft); filter: none; }
 
 /* ══ Login: one arch, two doors ════════════════════════════════════════════ */
-.lg-doors { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 1.6rem; }
-.lg-doors > i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
-.lg-doors > button { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .3rem .4rem 1.05rem; color: var(--text-muted); transition: color .2s; }
-.lg-doors > button b { font-weight: 400; font-size: 1.65rem; line-height: 1; color: var(--text-secondary); transition: color .2s; }
-.lg-doors > button small { font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; }
-.lg-doors > button:hover b { color: var(--gold); }
-.lg-doors > button[data-on] b { color: var(--gold); }
-.lg-doors > button[data-on] small { color: var(--text-secondary); }
-.lg-doors > button[data-on]::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 6px; height: 6px; margin-left: -3px; transform: rotate(45deg); background: var(--gold); }
-.lg-doors > button::before { content: ''; position: absolute; bottom: 2.5px; left: 22%; right: 22%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim), transparent); opacity: 0; transition: opacity .2s; }
-.lg-doors > button[data-on]::before { opacity: 1; }
 .lg-form { display: grid; gap: 1.05rem; animation: fade-up .35s ease both; }
 .lg-or { display: flex; align-items: center; gap: .8rem; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
 .lg-or::before, .lg-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
@@ -3178,10 +3167,9 @@ img, svg { -webkit-user-drag: none; }
 .lg-links button { font-size: .8rem; color: var(--gold); border-bottom: 1px dotted var(--gold-dim); padding-bottom: 1px; }
 .lg-links button:hover { color: var(--text-primary); }
 .lg-note { font-size: .78rem; line-height: 1.5; text-align: center; color: var(--text-muted); padding-top: .4rem; }
-.lg-field + .lg-field { margin-top: .1rem; } .lg-doors > button small { letter-spacing: .08em; white-space: nowrap; font-size: .6rem; }
+.lg-field + .lg-field { margin-top: .1rem; }
 /* The login card keeps its ornamented frame; the doors sit at its top. */
 .lg-card { margin-top: 2rem; }
-.lg-card .lg-doors { margin-top: .4rem; }
 
 /* Login card, dressed: hem, watermark, inner frame, crests on the doors. */
 .lg-card { overflow: hidden; isolation: isolate; padding-top: 2.6rem !important; }
@@ -3193,14 +3181,6 @@ img, svg { -webkit-user-drag: none; }
 .lg-sweep { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--gold) 14%, transparent) 50%, transparent 65%); transform: translateX(-100%); animation: lg-sweep 2.6s .5s ease-out 1 both; }
 @keyframes lg-sweep { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .lg-sweep, .lg-water svg { animation: none; } }
-.lg-doors { margin-top: .9rem; margin-bottom: 1.4rem; }
-.lg-doors > button { padding-bottom: 1.9rem; gap: .35rem; }
-.lg-doors > button::before, .lg-doors > button::after { display: none; }
-.lg-crest { display: inline-flex; color: var(--text-muted); opacity: .55; transition: color .3s, opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1); }
-.lg-doors > button[data-on] .lg-crest { color: var(--gold); opacity: 1; transform: scale(1.12); filter: drop-shadow(0 0 10px var(--gold-soft)); }
-.lg-horn { position: absolute; bottom: -.2rem; left: 50%; transform: translateX(-50%) scaleY(.85); color: var(--gold); opacity: 0; transition: opacity .3s, transform .4s; }
-.lg-doors > button[data-on] .lg-horn { opacity: 1; transform: translateX(-50%) scaleY(1); }
-.lg-doors > i { align-self: start; margin-top: 2.6rem; background: var(--page-plane); }
 .lg-field input { background: transparent; }
 .lg-card { padding-left: 1.9rem !important; padding-right: 1.9rem !important; padding-bottom: 2.6rem !important; }
 
@@ -4410,7 +4390,6 @@ img, svg { -webkit-user-drag: none; }
 /* ── Login on one screen (2026-12) ─────────────────────────────────────── */
 .lg-tag { margin-top: .7rem; color: var(--text-muted); letter-spacing: .32em; }
 .lg-card { margin-top: 1.25rem; padding-top: 2.2rem !important; padding-bottom: 1.6rem !important; }
-.lg-card .lg-doors { margin-bottom: 1.1rem; }
 .lg-form { gap: .8rem; }
 @media (max-width: 639px) {
   .lg-crest { display: none; }
@@ -5279,8 +5258,6 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 @media (min-width: 640px) { .house-hero-edit { position: static; display: flex !important; justify-content: flex-end; margin-bottom: .4rem; } }
 
 /* ── The way in, and the four gates (2026-12): the same calm marks ── */
-.lg-doors > i { width: 1px; height: 1.6rem; transform: none; border: 0; background: var(--border-strong); }
-.lg-doors > button[data-on]::after { transform: none; width: 1.6rem; height: 1px; margin-left: -.8rem; }
 .lg-or > span::before, .lg-or > span::after { display: none; }
 .dg-gate::before { display: none; }
 .dg-med::before { transform: scale(.86); border-radius: 50%; }
@@ -5543,12 +5520,6 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 /* Login card: the two doors centred in their band - the same air above (from
    the hem) and below (to the Google button); the chosen one underlined by a
    short gold hairline (the horn's reserved space taken out). */
-.lg-card .lg-doors { margin: 1.35rem 0 1.5rem !important; }
-.lg-doors > button { padding-bottom: .95rem !important; gap: .3rem !important; }
-.lg-doors .lg-horn { display: none; }
-.lg-doors > button::before { display: block !important; left: 30%; right: 30%; bottom: 0; height: 1px; background: var(--gold); opacity: 0; }
-.lg-doors > button[data-on]::before { opacity: 1; }
-.lg-doors > i { width: 1px !important; height: 2.6rem !important; transform: none !important; border: 0 !important; background: linear-gradient(180deg, transparent, var(--gold-dim), transparent); }
 /* Notes: room under the last line to write on (tap it to go on), as in a
    writing app; the type bar sits under the page's sticky tabs, not over them. */
 .blk-tail { min-height: 38vh !important; }
@@ -5633,7 +5604,6 @@ button.th-line { padding: .25rem .2rem; }
 @media (prefers-reduced-motion: reduce) { .mct-won { animation: none; } }
 .mcd-quiet.is-streak { color: var(--gold); font-style: normal; }
 /* Login: the Google button midway between the doors and "or with email". */
-.lg-card .lg-doors { margin-bottom: .85rem !important; }
 .lg-card .gsi-btn { margin-bottom: .55rem; }
 /* The Bismillah larger. */
 .lg-basmala { font-size: 2rem; line-height: 1.5; margin-top: .55rem; }
@@ -6894,3 +6864,22 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .qf-empty { padding: 1rem; text-align: center; font-style: italic; color: var(--text-muted); }
 .qf-foot { display: flex; gap: 1rem; padding: .55rem 1rem; border-top: 1px solid var(--border); font-size: .72rem; color: var(--text-muted); }
 @media (hover: none) { .qf-foot { display: none; } }
+
+/* ── Sign in: one door (LoginScreen) ───────────────────────────────────── */
+.lg-head { position: relative; text-align: center; margin: .2rem 0 1.5rem; }
+.lg-head h1 { font-size: 2rem; line-height: 1.1; color: var(--text-primary); }
+.lg-head p { margin: .55rem auto 0; max-width: 19rem; font-size: .88rem; line-height: 1.5; color: var(--text-muted); }
+.lg-backstep { position: absolute; left: -.4rem; top: .1rem; width: 2.2rem; height: 2.2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-muted); transition: color .15s, background .15s; }
+.lg-backstep:hover { color: var(--gold); background: color-mix(in oklab, var(--gold) 9%, transparent); }
+.lg-field > span:first-child { align-items: baseline; }
+.lg-forgot { font-size: .74rem; letter-spacing: 0; text-transform: none; color: var(--gold); }
+.lg-forgot:hover { color: var(--text-primary); }
+.lg-submit { min-height: 3.1rem; margin-top: .2rem; }
+.lg-switch { margin-top: 1.3rem; padding-top: 1.1rem; border-top: 1px solid var(--border); text-align: center; font-size: .9rem; color: var(--text-muted); }
+.lg-switch button { margin-left: .3rem; color: var(--gold); font-weight: 500; border-bottom: 1px solid var(--gold-dim); }
+.lg-switch button:hover { color: var(--text-primary); }
+.lg-skip { align-self: center; display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.6rem; padding: .6rem 1rem; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); transition: color .15s, gap .15s; }
+.lg-skip:hover { color: var(--gold); gap: .7rem; }
+.lg-stage > .lg-skip { order: 3; margin-top: 1.2rem !important; }
+.lg-card .lg-head { margin-top: 1.3rem; }
+@media (max-height: 760px) { .lg-card .lg-head { margin-top: .9rem; } .lg-head h1 { font-size: 1.7rem; } .lg-head p { display: none; } }
