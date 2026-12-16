@@ -130,8 +130,6 @@ export const syncCloud = (): Promise<void> => {
             window.dispatchEvent(new Event('tdjamaat-practice'));
             window.dispatchEvent(new Event('tdjamaat-cloud'));
             window.dispatchEvent(new Event('tdjamaat-ink'));
-            // A chat read on another device: its counts here go down too.
-            window.dispatchEvent(new Event('tdjamaat-chat-seen'));
         }
     })().catch(e => { console.warn('[tdJamaat] cloud:', e); setStatus({ state: 'offline', at: status.at }); }).finally(() => { running = null; });
     return running;

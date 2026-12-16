@@ -1,7 +1,7 @@
 // The Тазалык inspector's whole website: rate every house's cleanliness for a
 // week. The inspector sees no results (the database shows them none).
 import React, { useState } from 'react';
-import { MessageCircle, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { AppContext } from '../app/context';
 import { AccountMark, AccountSheet } from '../app/AccountSheet';
 import { Mark, Medallion } from './Ornament';
@@ -35,8 +35,7 @@ export const InspectorScreen: React.FC<{ theme: Theme; onToggleTheme: () => void
                     <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className={quiet} style={{ color: 'var(--text-secondary)' }}>
                         {theme === 'dark' ? <Sun className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /> : <Moon className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} />}
                     </button>
-                    <a href="#/chat" aria-label={t('Чаттар')} title={t('Чаттар')} className={quiet} style={{ color: 'var(--text-secondary)' }}><MessageCircle className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /></a>
-                    {/* The same menu as everywhere: chats, My Day, the account and signing out. */}
+                    {/* The same menu as everywhere: My Day, the account and signing out. */}
                     <AppContext.Provider value={{ signedIn: true, role: 'inspector', houseId: null, houseName: null }}>
                         <AccountMark onClick={() => setMenu(true)} />
                         {menu && <AccountSheet onClose={() => setMenu(false)} />}

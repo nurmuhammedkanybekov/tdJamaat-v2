@@ -28,7 +28,6 @@ const mergeMonths = (a: unknown, b: unknown): Record<string, unknown> => {
     }
     return out;
 };
-import { mergeMarks } from './chatSeen';
 import { mergeInk } from './ink';
 
 type Obj = Record<string, unknown>;
@@ -149,8 +148,6 @@ export const mergePrefs = (local: unknown, saved: unknown) => {
     const arr = (x: unknown) => (Array.isArray(x) ? x.map(String) : []);
     return {
         ...s, ...l,
-        // How far each chat was read: the furthest either device got.
-        ...(l.seen || s.seen ? { seen: mergeMarks(s.seen, l.seen) } : {}),
         steps: {
             hidden: !!ls.hidden || !!ss.hidden,
             small: ls.small === undefined ? !!ss.small : !!ls.small,

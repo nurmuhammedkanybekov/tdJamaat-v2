@@ -18,7 +18,6 @@ const QuranPage = lazy(withReload(() => import('./QuranPage').then(m => ({ defau
 const TasbihatPage = lazy(withReload(() => import('./TasbihatPage').then(m => ({ default: m.TasbihatPage }))));
 const HousePage = lazy(withReload(() => import('./HousePage').then(m => ({ default: m.HousePage }))));
 const NewsPage = lazy(withReload(() => import('./Community').then(m => ({ default: m.NewsPage }))));
-const ChatsPage = lazy(withReload(() => import('./ChatsPage').then(m => ({ default: m.ChatsPage }))));
 const JamaatPage = lazy(withReload(() => import('./JamaatPage').then(m => ({ default: m.JamaatPage }))));
 const HelpPage = lazy(withReload(() => import('./HelpPage').then(m => ({ default: m.HelpPage }))));
 const NamazPage = lazy(withReload(() => import('./NamazPage').then(m => ({ default: m.NamazPage }))));
@@ -78,7 +77,7 @@ const PersonSync: React.FC = () => {
 };
 
 const TITLES: Record<AppRoute['page'], () => string> = {
-    today: () => t('Менин күнүм'), house: () => t('Үйүм'), news: () => t('Жамааттан кабар'), quran: () => t('Куран'), tasbihat: () => t('Тасбихат'), zikr: () => t('Зикир'), kiruu: () => t('Кирүүнү текшерүү'), qibla: () => t('Кыбла'), chat: () => t('Чаттар'), namaz: () => t('Намаз убактылары'), jamaat: () => t('Жамаат'), help: () => t('Жардам'), account: () => t('Менин барагым'), calendar: () => t('Календарь'), install: () => t('Колдонмону орнотуу'), notes: () => t('Жазмалар'), orozo: () => t('Орозо'), challenges: () => t('Чакырыктар'), dua: () => t('Дубалар')
+    today: () => t('Менин күнүм'), house: () => t('Үйүм'), news: () => t('Жамааттан кабар'), quran: () => t('Куран'), tasbihat: () => t('Тасбихат'), zikr: () => t('Зикир'), kiruu: () => t('Кирүүнү текшерүү'), qibla: () => t('Кыбла'), namaz: () => t('Намаз убактылары'), jamaat: () => t('Жамаат'), help: () => t('Жардам'), account: () => t('Менин барагым'), calendar: () => t('Календарь'), install: () => t('Колдонмону орнотуу'), notes: () => t('Жазмалар'), orozo: () => t('Орозо'), challenges: () => t('Чакырыктар'), dua: () => t('Дубалар')
 };
 
 export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: () => void; ctx: AppCtx }> = ({ route, theme, onToggleTheme, ctx }) => {
@@ -99,7 +98,6 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
                                 : route.page === 'news' ? <NewsPage {...props} />
                                 : route.page === 'kiruu' ? <SignInCheck {...props} />
                                 : route.page === 'qibla' ? <QiblaPage {...props} />
-                                : route.page === 'chat' ? <ChatsPage arg={route.arg} sub={route.sub} {...props} />
                                 : route.page === 'namaz' ? <NamazPage {...props} />
                                 : route.page === 'help' ? <HelpPage {...props} />
                                 : route.page === 'jamaat' ? <JamaatPage {...props} />

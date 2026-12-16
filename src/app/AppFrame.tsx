@@ -17,7 +17,6 @@ import type { Theme } from '../theme';
 import type { AppPage } from './route';
 import { go } from './route';
 import { AppContext } from './context';
-import { useSelf, useUnread } from './self';
 import { AccountMark, AccountSheet } from './AccountSheet';
 
 const SECTIONS: Array<{ page: AppPage | 'results'; label: () => string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }> = [
@@ -41,7 +40,7 @@ const TAB_PAGES = new Set<AppPage | 'results'>(SECTIONS.map(s => s.page));
 const quiet = 'transition-colors hover:text-[var(--gold)]';
 
 /** Each part of the app under its own sky; the pages of work stay plain. */
-const SKY_OF: Partial<Record<AppPage, Sky>> = { quran: 'nur', dua: 'nur', zikr: 'night', calendar: 'moon', orozo: 'moon', challenges: 'dawn', namaz: 'night', qibla: 'night', house: 'hearth', jamaat: 'hearth', news: 'hearth', chat: 'hearth' };
+const SKY_OF: Partial<Record<AppPage, Sky>> = { quran: 'nur', dua: 'nur', zikr: 'night', calendar: 'moon', orozo: 'moon', challenges: 'dawn', namaz: 'night', qibla: 'night', house: 'hearth', jamaat: 'hearth', news: 'hearth' };
 
 export const AppFrame: React.FC<{
     page: AppPage;
@@ -68,9 +67,7 @@ export const AppFrame: React.FC<{
     const { signedIn, member } = useContext(AppContext);
     const now = useNow(60_000);
     const sky = skyAt(loadCity(), now);
-    const { self } = useSelf();
     const [account, setAccount] = useState(false);
-    const unread = useUnread(self);
     const linked = member?.status === 'linked' ? member.link : null;
     const someone = !!linked || member?.status === 'unlinked';
     // The last section follows who is here: the results (captain, admin), the
@@ -192,7 +189,7 @@ export const AppFrame: React.FC<{
                             return (
                                 <button key={p} data-section={p} onClick={() => open(p)} aria-current={active ? 'page' : undefined} className="relative flex flex-col items-center justify-center gap-1.5 pt-3 pb-2.5 min-h-[3.6rem] transition-[color,transform] duration-200 active:scale-[0.94]" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>
                                     {active && <span aria-hidden="true" className="absolute top-[-1px] left-1/2 -translate-x-1/2 h-px w-8" style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 10px var(--gold)' }} />}
-                                    <span className="relative"><Icon className="w-[1.2rem] h-[1.2rem]" strokeWidth={1.3} />{p === 'house' && unread > 0 && <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 0 2px var(--page-plane)' }} aria-label={t('{0} жаңы билдирүү', unread)} />}</span>
+                                    <span className="relative"><Icon className="w-[1.2rem] h-[1.2rem]" strokeWidth={1.3} /></span>
                                     <span className="text-[0.54rem] min-[360px]:text-[0.58rem] tracking-[0.02em] min-[360px]:tracking-[0.08em] min-[400px]:tracking-[0.14em] uppercase leading-none max-w-full truncate">{label()}</span>
                                 </button>
                             );

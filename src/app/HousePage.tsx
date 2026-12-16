@@ -4,14 +4,12 @@
 // database gives a member nothing about other houses.
 import { useStanding } from './useStanding';
 import { isAdminRole } from '../services/authService';
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useMemo, useRef, useState } from 'react';
 import type { DataFile } from '../types';
 import type { Self } from './self';
 import { useSelf } from './self';
-import { HouseChat } from './HouseChat';
 import { GoalBanner } from './Community';
-import { countUnread } from '../services/chatService';
-import { Camera, ChevronRight, Flame, Loader2, MessageCircle, Sprout, Target, TrendingDown, TrendingUp } from 'lucide-react';
+import { Camera, ChevronRight, Flame, Loader2, Sprout, Target, TrendingDown, TrendingUp } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
 import { AppFrame, Section, Waiting } from './AppFrame';
@@ -93,25 +91,6 @@ const ChooseSelf: React.FC<{ data: DataFile; onlyHouse: string | null; onChoose:
     );
 };
 
-/** The way into the house's conversation, with what is new. */
-const ChatEntry: React.FC<{ self: Self; to: string }> = ({ self, to }) => {
-    const [unread, setUnread] = useState(0);
-    useEffect(() => { countUnread(self.houseId, self.memberId).then(setUnread).catch(() => undefined); }, [self]);
-    return (
-        <button onClick={() => go(to)} className="row-link w-full text-left mt-8 py-4 flex items-center gap-4" style={{ borderTop: '1px solid var(--gold)', borderBottom: '1px solid var(--border)' }}>
-            <span className="w-11 h-11 rounded-full inline-flex items-center justify-center flex-shrink-0 relative" style={{ border: '1px solid var(--gold)', color: 'var(--gold)' }}>
-                <MessageCircle className="w-5 h-5" strokeWidth={1.5} />
-                {unread > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full text-[0.7rem] font-semibold inline-flex items-center justify-center" style={{ backgroundColor: 'var(--gold)', color: 'var(--page-plane)' }}>{unread > 99 ? '99+' : unread}</span>}
-            </span>
-            <span className="flex-1 min-w-0">
-                <span className="block font-display text-[1.4rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Чаттар')}</span>
-                <span className="block text-[0.85rem]" style={{ color: unread ? 'var(--gold)' : 'var(--text-muted)' }}>{unread ? t('Үйдүн чатында {0} жаңы билдирүү', unread) : t('Үйдүн чаты, жамаат, топтор жана жеке каттар')}</span>
-            </span>
-            <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
-        </button>
-    );
-};
-
 /** For the admin, who is no house's person: every house, its number this
  *  week, a tap to open it, and its conversation with what is new. */
 const AdminHouses: React.FC<{ data: DataFile }> = ({ data }) => {
@@ -139,23 +118,10 @@ const AdminHouses: React.FC<{ data: DataFile }> = ({ data }) => {
                             </span>
                             {rating !== null && <span className="font-display tabular text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>{fmt(rating)}</span>}
                         </button>
-                        <AdminChatLink houseId={tm.id} name={tm.name} />
                     </li>
                 ))}
             </ul>
         </div>
-    );
-};
-
-/** The way into one house's conversation for the admin, with what is new. */
-const AdminChatLink: React.FC<{ houseId: string; name: string }> = ({ houseId, name }) => {
-    const [unread, setUnread] = useState(0);
-    useEffect(() => { countUnread(houseId, '').then(setUnread).catch(() => undefined); }, [houseId]);
-    return (
-        <button onClick={() => go(`#/house/chat/${houseId}`)} aria-label={t('{0}: үйдүн чаты', name)} className="w-11 h-11 rounded-full inline-flex items-center justify-center flex-shrink-0 relative mr-1 transition-colors hover:bg-[var(--gold-soft)]" style={{ border: '1px solid var(--gold)', color: 'var(--gold)' }}>
-            <MessageCircle className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} />
-            {unread > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full text-[0.7rem] font-semibold inline-flex items-center justify-center" style={{ backgroundColor: 'var(--gold)', color: 'var(--page-plane)' }}>{unread > 99 ? '99+' : unread}</span>}
-        </button>
     );
 };
 
@@ -191,23 +157,21 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                     <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('icl ар бир үйдүн тазалыгын баалайт.')}</p>
                     <div className="flex flex-wrap justify-center gap-3 mt-6">
                         <button className="btn btn-primary" onClick={() => go('#/overview')}>{t('Тазалык')}</button>
-                        <button className="btn btn-ghost" onClick={() => go('#/chat')}>{t('Чаттар')}</button>
                     </div>
                 </div>
             </AppFrame>
         );
     }
 
-    // The second admin has no house of their own: every house's results, the jamaat, the chats.
+    // The second admin has no house of their own: every house's results, the jamaat.
     if (ctx.signedIn && ctx.role === 'admin2') {
         return (
             <AppFrame page="house" title={t('Үйлөр')} kicker={t('Админ')} theme={theme} onToggleTheme={onToggleTheme}>
                 <div className="max-w-[34rem] mx-auto text-center pt-8">
-                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Бул аккаунт бардык үйлөрдүн жыйынтыгын көрөт, жамааттын жана капитандардын чатында жазат, кабар жарыялайт.')}</p>
+                    <p className="text-[1rem] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t('Бул аккаунт бардык үйлөрдүн жыйынтыгын көрөт жана кабар жарыялайт.')}</p>
                     <div className="flex flex-wrap justify-center gap-3 mt-6">
                         <button className="btn btn-primary" onClick={() => go('#/overview')}>{t('Жыйынтыктар')}</button>
                         <button className="btn btn-ghost" onClick={() => go('#/jamaat')}>{t('Жамаат')}</button>
-                        <button className="btn btn-ghost" onClick={() => go('#/chat')}>{t('Чаттар')}</button>
                     </div>
                 </div>
             </AppFrame>
@@ -217,10 +181,8 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     const isAdmin = ctx.signedIn && isAdminRole(ctx.role);
     if (isAdmin) {
         // The admin: #/house — every house; #/house/h/<id> — one house;
-        // #/house/chat/<id> — its conversation, written as "Админ".
         const teams = data?.weeks[data.weeks.length - 1]?.teams ?? [];
         const house = sub ? teams.find(tm => tm.id === sub) : undefined;
-        if (arg === 'chat' && house) return <HouseChat key={house.id} self={{ memberId: '', name: t('Админ'), houseId: house.id, houseName: house.name, via: 'staff' }} canModerate back="#/chat" theme={theme} onToggleTheme={onToggleTheme} />;
         if (!(arg === 'h' && house)) {
             return (
                 <AppFrame page="house" title={t('Үйлөр')} kicker={t('Админ')} theme={theme} onToggleTheme={onToggleTheme}>
@@ -230,9 +192,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
         }
     }
     if (link && arg === 'me' && !adminView) return <MyResults link={link} theme={theme} onToggleTheme={onToggleTheme} />;
-    if (link && arg === 'chat' && !adminView) {
-        return <HouseChat self={link} canModerate={isAdminRole(ctx.role) || (ctx.role === 'leader' && ctx.houseId === link.houseId)} theme={theme} onToggleTheme={onToggleTheme} />;
-    }
 
     if (!link && canChoose) {
         return (
@@ -424,8 +383,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                                 </div>
                             </Section>
                         )}
-                        {/* One way into every conversation: the house's, the jamaat's, groups, letters. */}
-                        <div className="mt-12"><ChatEntry self={link} to={adminView ? `#/house/chat/${link.houseId}` : '#/chat'} /></div>
                     </>
                 )}
                 {data && !team && <p className="py-10 text-center" style={{ color: 'var(--text-muted)' }}>{t('Азырынча үйүңүздүн жыйынтыгы жок.')}</p>}

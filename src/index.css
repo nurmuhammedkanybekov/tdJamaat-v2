@@ -337,8 +337,6 @@ input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-.font-variant-tabular { font-variant-numeric: tabular-nums; }
-
 /* Motion: slow and few. */
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes sheet-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -363,8 +361,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
-
-.recharts-wrapper:focus, .recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }
 
 /* -----------------------------------------------------------------------
    "Чоң экран" — big-screen mode for meetings (menu → Чоң экран, or ?ekran
@@ -398,10 +394,6 @@ html.screen .eyebrow { font-weight: 500; }
     html.screen .eyebrow { font-size: 0.74rem; letter-spacing: 0.22em; }
     html.screen .chip { font-size: 0.78rem; letter-spacing: 0.14em; }
 }
-html.screen .recharts-line-curve,
-html.screen .recharts-area-curve { stroke-width: 2.6px; }
-html.screen .recharts-cartesian-axis-tick text { font-size: 15px !important; font-weight: 500; }
-html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 
 /* The header is all air and ornament; in a meeting the rankings matter, so it
    gets compact and the first screen shows the content. */
@@ -642,7 +634,6 @@ html.screen .nav-short { display: inline !important; }
 /* Quran reader: the reading bar under the top, how far into the surah or the
    mushaf, a surah's framed head, the pages of the mushaf, the voice. */
 .quran-modebar { background: color-mix(in oklab, var(--page-plane) 98%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
-.quran-progress { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 40; background: var(--gold); transform-origin: left; transition: transform 300ms ease; }
 .surah-head-frame { position: relative; padding: 0.9rem 1rem 0.8rem; border: 1px solid var(--gold-dim); outline: 1px solid color-mix(in oklab, var(--gold) 35%, transparent); outline-offset: 3px; background: radial-gradient(ellipse at center, color-mix(in oklab, var(--gold) 9%, transparent), transparent 70%); }
 .surah-head-frame::before, .surah-head-frame::after { content: '◆'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.6rem; color: var(--gold); }
 .surah-head-frame::before { left: 0.55rem; } .surah-head-frame::after { right: 0.55rem; }
@@ -673,23 +664,8 @@ li[data-ayah].is-reciting { background-color: color-mix(in oklab, var(--gold) 8%
 
 /* Үйдүн сөзү: a conversation in the site's own manner — hairlines, sharp
    corners, gold for one's own words; days set apart like the mushaf's pages. */
-.chat-day { display: flex; align-items: center; gap: 0.9rem; margin: 1.6rem 0 0.8rem; font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-muted); }
-.chat-day::before, .chat-day::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-.chat-row { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 0.9rem; }
-.chat-row.is-run { margin-top: 0.3rem; }
-.chat-row.is-mine { justify-content: flex-end; }
-.chat-body { max-width: min(80%, 32rem); min-width: 0; }
-.chat-row.is-mine .chat-body { display: flex; flex-direction: column; align-items: flex-end; }
-.chat-name { font-family: var(--font-display); font-size: 0.95rem; color: var(--gold); margin-bottom: 0.2rem; display: flex; align-items: baseline; gap: 0.4rem; }
-.chat-tag { font-family: var(--font-serif); font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
-.chat-bubble { padding: 0.6rem 0.85rem; font-size: 1.02rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-primary); background: var(--surface); border: 1px solid var(--border); }
 .chat-admin-seal { width: 2.25rem; height: 2.25rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: var(--page-plane); background: radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold) 70%); box-shadow: 0 0 0 1px var(--gold), 0 0 0 3px color-mix(in oklab, var(--gold) 22%, transparent); }
 .chat-cl-seal { width: 2.25rem; height: 2.25rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: .7rem; letter-spacing: .04em; color: var(--gold); border: 1px solid var(--gold); background: color-mix(in oklab, var(--gold) 10%, var(--surface)); }
-.chat-name.is-admin { color: var(--gold); letter-spacing: .02em; }
-.chat-row.is-admin .chat-bubble { border-color: var(--gold); border-left-width: 3px; background: color-mix(in oklab, var(--gold) 12%, var(--surface)); }
-.dark .chat-row.is-admin .chat-bubble { background: color-mix(in oklab, var(--gold) 10%, var(--surface)); }
-.chat-row.is-mine .chat-bubble { border-color: color-mix(in oklab, var(--gold) 55%, transparent); background: color-mix(in oklab, var(--gold) 9%, var(--surface)); }
-.chat-meta { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.25rem; font-size: 0.72rem; color: var(--text-muted); }
 
 /* Announcements read like the pages of a bulletin; the week's goal is a
    framed line, the first thing in the house's conversation. */
@@ -1067,9 +1043,6 @@ li[data-ayah].is-reciting { background-color: color-mix(in oklab, var(--gold) 8%
 .mine-award-why { margin-top: .6rem; padding: .7rem .8rem; border-top: 1px solid var(--gold-dim); text-align: left; }
 
 /* The admin's form for a conversation (#/chat). */
-.room-editor { margin: .4rem 0 1rem; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--gold-dim); border-left: 3px solid var(--gold); background: color-mix(in oklab, var(--gold) 5%, var(--surface)); }
-.room-editor-input { display: block; width: 100%; margin-top: .6rem; padding: .45rem 0; background: transparent; outline: none; color: var(--text-primary); border-bottom: 1px solid var(--border-strong); }
-.room-editor-input:focus { border-bottom-color: var(--gold); }
 
 /* ── The jamaat, as a story (JamaatStory) ──────────────────────────────── */
 .js-quran-n { font-size: clamp(4.5rem, 20vw, 8.5rem); }
@@ -1113,8 +1086,8 @@ li[data-ayah].is-reciting { background-color: color-mix(in oklab, var(--gold) 8%
 /* A bigger place to tap, without changing how the control looks: the small
    text links (a city, "Чыгуу", "Өтүү", "Аамин"…) get an invisible margin a
    thumb can hit (about 44px tall in all). */
-.hit, .hijri-link, .dm-new, .help-where { position: relative; }
-.hit::after, .hijri-link::after, .dm-new::after, .help-where::after { content: ''; position: absolute; inset: -12px -6px; }
+.hit, .hijri-link, .help-where { position: relative; }
+.hit::after, .hijri-link::after, .help-where::after { content: ''; position: absolute; inset: -12px -6px; }
 .taz-cell { position: relative; }
 .taz-cell::after { content: ''; position: absolute; inset: -7px 0; }
 
@@ -1189,14 +1162,6 @@ button, a, [role=button], [role=tab], select, label { touch-action: manipulation
 @media (max-width: 560px) { .taz-item { flex-direction: column; align-items: flex-start; gap: .1rem; } .taz-rate { margin-left: -.5rem; } }
 
 /* ---------------------------------------------------------------- conversations */
-.room-row { display: flex; align-items: center; gap: 1.2rem; text-align: left; padding: 1.2rem .25rem; }
-.room-seal { width: 3rem; height: 3rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg) scale(.8); border: 1px solid var(--gold); transition: background .2s; }
-.room-seal > span { transform: rotate(-45deg) scale(1.25); font-family: var(--font-display); font-size: 1.25rem; color: var(--gold); line-height: 1; }
-.room-row:hover .room-seal, .room-row[data-new] .room-seal { background: var(--gold); }
-.room-row:hover .room-seal > span, .room-row[data-new] .room-seal > span { color: var(--page-plane); }
-.room-tag { display: block; font-size: .6rem; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin-bottom: .15rem; }
-.room-new { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
-.room-new > span { font-size: 1.9rem; line-height: 1; letter-spacing: 0; }
 
 /* ---------------------------------------------------------------- help */
 .help-who { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.6rem; border-bottom: 1px solid var(--border); }
@@ -1218,11 +1183,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 @media (max-width: 520px) { .help-steps > li { grid-template-columns: 2.6rem 1fr; gap: 0 .9rem; } .help-n { font-size: 2.6rem; } .help-metrics { grid-template-columns: 1fr; } }
 
 /* Not signed in: the way in, inside the day. */
-.welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .9rem; margin-top: 3rem; padding: 2.4rem 1rem 2.2rem; color: var(--gold); border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); position: relative; }
-.welcome::before, .welcome::after { content: ""; position: absolute; left: 50%; width: 9px; height: 9px; transform: translateX(-50%) rotate(45deg); background: var(--page-plane); border: 1px solid var(--gold); }
-.welcome::before { top: -5px; } .welcome::after { bottom: -5px; }
-.welcome h2 { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.15; color: var(--text-primary); max-width: 20ch; }
-.welcome .btn { min-width: min(18rem, 100%); min-height: 3rem; margin-top: .4rem; }
 .signin-pill { display: inline-flex; align-items: center; gap: .5rem; height: 2.5rem; padding: 0 1rem; margin-right: .25rem; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; transition: background .2s, color .2s; }
 .signin-pill:hover { background: var(--gold); color: var(--page-plane); }
 @media (max-width: 380px) { .signin-pill { padding: 0 .75rem; letter-spacing: .12em; } }
@@ -1407,17 +1367,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 /* ---------------------------------------------------------------- chat reactions */
 .reacts { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .3rem; }
 .reacts.is-end { justify-content: flex-end; }
-.react-chip { display: inline-flex; align-items: center; gap: .25rem; height: 1.7rem; padding: 0 .5rem; border-radius: 999px; font-size: .78rem; color: var(--text-secondary); background: color-mix(in oklab, var(--gold) 8%, var(--surface)); border: 1px solid var(--border); transition: border-color .15s, background .15s; }
-.react-chip.is-mine { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 18%, var(--surface)); color: var(--text-primary); }
-.react-e { font-size: .95rem; line-height: 1; }
-.react-add { width: 1.7rem; height: 1.7rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-muted); opacity: .7; transition: opacity .15s, color .15s; }
-.react-add:hover, .react-add[aria-expanded="true"] { opacity: 1; color: var(--gold); }
-.react-pick { position: absolute; bottom: calc(100% + .35rem); left: 0; z-index: 20; display: grid; grid-template-columns: repeat(9, 2.2rem); padding: .3rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lift); }
-.reacts.is-end .react-pick { left: auto; right: 0; }
-.react-pick button { width: 2.2rem; height: 2.2rem; font-size: 1.25rem; border-radius: 999px; transition: transform .12s, background .12s; }
-.react-pick button:hover { transform: scale(1.22); }
-.react-pick button.is-mine { background: color-mix(in oklab, var(--gold) 22%, transparent); }
-@media (max-width: 420px) { .react-pick { grid-template-columns: repeat(5, 2.3rem); border-radius: 14px; } }
 
 /* Quran: "I read this page" in the reading bar. */
 .page-mark { display: inline-flex; align-items: center; gap: .4rem; height: 2rem; padding: 0 .65rem 0 .5rem; margin-right: .3rem; border: 1px solid var(--gold-dim); border-radius: 999px; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; transition: border-color .15s, background .15s; }
@@ -1464,9 +1413,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .plan-form label { display: flex; flex-direction: column; gap: .35rem; font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
 .plan-form label:has(input[type="number"] + *) { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
 .plan-hint { width: 100%; font-size: .8rem; font-style: italic; color: var(--text-muted); }
-.plan-quick { display: inline-flex; gap: .6rem; }
-.plan-quick button { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); border-bottom: 1px dotted var(--gold); padding-bottom: .1rem; }
-.plan-new { margin-top: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--gold-dim); }
 .plan-history { margin-top: .8rem; padding-left: 1rem; border-left: 1px solid var(--gold-dim); font-size: .85rem; }
 .plan-history li { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: .6rem; padding: .3rem 0; color: var(--text-secondary); }
 .plan-history strong { font-weight: 500; color: var(--text-primary); }
@@ -1560,22 +1506,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .z-input:focus { border-bottom-color: var(--gold); }
 
 /* ---------------------------------------------------------------- polls, private messages */
-.chat-bubble.is-poll { padding: .9rem 1rem 1rem; min-width: min(20rem, 72vw); }
-.poll-kind { display: inline-flex; align-items: center; gap: .35rem; font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
-.poll-q { font-size: 1.2rem; line-height: 1.25; margin-top: .3rem; color: var(--text-primary); }
-.poll-opts { margin-top: .7rem; display: flex; flex-direction: column; gap: .35rem; }
-.poll-opt { position: relative; width: 100%; display: flex; align-items: center; gap: .6rem; padding: .55rem .2rem .7rem; text-align: left; color: var(--text-primary); }
-.poll-opt:disabled { cursor: default; }
-.poll-text { flex: 1; min-width: 0; font-size: .95rem; }
-.poll-n { font-size: .85rem; color: var(--text-muted); }
-.poll-opt[data-lead] .poll-n { color: var(--gold); }
-.poll-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .5rem; font-size: .78rem; color: var(--text-muted); }
-.poll-foot button { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
-.poll-foot button:hover { color: var(--danger); }
-.poll-form { padding: .2rem 0 .3rem; max-height: 70vh; overflow-y: auto; }
-.dm-new { display: inline-flex; align-items: center; gap: .4rem; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
-.dm-pick { padding: .6rem 0 .8rem 1rem; border-left: 2px solid var(--gold); margin-top: .8rem; }
-.dm-unread { min-width: 1.4rem; height: 1.4rem; padding: 0 .35rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-size: .72rem; background: var(--gold); color: var(--page-plane); flex-shrink: 0; }
 
 /* ---------------------------------------------------------------- tasbihat: today's five */
 .t-missed { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
@@ -1683,20 +1613,8 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .read-this-state { margin-top: .8rem; display: flex; justify-content: center; }
 
 /* Polls: diamonds and a gold hairline */
-.poll-mark { width: 13px; height: 13px; flex-shrink: 0; margin: 0 .2rem; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1px solid var(--gold-dim); color: var(--page-plane); }
-.poll-mark > svg { transform: rotate(-45deg); width: 9px; height: 9px; }
-.poll-mark.is-box { transform: none; }
-.poll-mark.is-box > svg { transform: none; }
-.poll-opt[data-on] .poll-mark { background: var(--gold); border-color: var(--gold); }
-.poll-bar { position: absolute; left: 0; bottom: 0; height: 1px; background: var(--gold); opacity: .5; transition: width .35s; }
-.poll-opt[data-lead] .poll-bar { height: 2px; opacity: 1; }
-.poll-opt { border-bottom: 1px solid var(--border); }
 
 /* Private messages: people as the chat list's diamond seals; a captain's is filled. */
-.room-seal.is-captain { background: var(--gold); }
-.room-seal.is-captain > span { color: var(--page-plane); }
-.dm-pick .room-seal { width: 2.4rem; height: 2.4rem; }
-.dm-pick .room-seal > span { font-size: 1rem; }
 .read-this-done { display: inline-flex; align-items: center; gap: .45rem; font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; color: var(--success); white-space: nowrap; }
 .read-this-not { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
 
@@ -1808,10 +1726,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .cal-step > input:focus { border-bottom-color: var(--gold); }
 
 /* chat: editing one's own message */
-.chat-edited { font-style: italic; color: var(--text-muted); }
-.chat-editing { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; padding: .35rem 0 .45rem .8rem; border-left: 2px solid var(--gold); }
-.chat-editing-h { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
-.chat-editing-was { font-size: .88rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* city choice: the chosen city as a title, the list folding out beneath */
 .city-pick-now { display: inline-flex; align-items: center; gap: .5rem; color: var(--gold); padding: .2rem .4rem; }
@@ -1836,40 +1750,9 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .install-done { display: inline-flex; align-items: center; gap: .5rem; color: var(--success); font-size: .95rem; }
 
 /* group chats: choosing people */
-.group-h { display: flex; align-items: baseline; justify-content: space-between; margin-top: 1.2rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border); }
-.group-chosen { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin-top: .6rem; }
-.group-chosen button { display: inline-flex; align-items: center; gap: .35rem; font-size: .92rem; color: var(--gold); padding: .15rem 0; border-bottom: 1px solid var(--gold-dim); }
-.group-chosen button:hover { color: var(--danger); border-color: var(--danger); }
-.group-search { display: flex; align-items: center; gap: .55rem; margin-top: .8rem; padding: .45rem 0; border-bottom: 1px solid var(--border-strong); }
-.group-search:focus-within { border-bottom-color: var(--gold); }
-.group-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: .98rem; color: var(--text-primary); }
-.group-people { max-height: 18rem; overflow-y: auto; overscroll-behavior: contain; margin-top: .2rem; }
-.group-person { display: flex; align-items: center; gap: .85rem; width: 100%; padding: .55rem 0; text-align: left; border-bottom: 1px solid var(--border); font-size: 1rem; }
-.group-person > i { width: 15px; height: 15px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; transform: rotate(45deg); border: 1px solid var(--gold); color: var(--page-plane); transition: background .15s; }
-.group-person > i > svg { transform: rotate(-45deg); }
-.group-person[data-on] > i { background: var(--gold); }
-.group-person:hover > i { background: var(--gold-soft); }
-.group-person[data-on]:hover > i { background: var(--gold); }
-.group-line { display: inline-flex; align-items: center; gap: 1rem; margin-top: .4rem; font-size: .76rem; color: var(--text-muted); }
-.group-line button { display: inline-flex; align-items: center; gap: .35rem; letter-spacing: .14em; text-transform: uppercase; font-size: .66rem; color: var(--text-muted); }
-.group-line button:hover { color: var(--danger); }
 
 /* chat: actions on touch or hover, replies, links, a message found */
-.chat-acts { display: none; align-items: center; gap: .1rem; }
-.chat-acts > button { width: 1.9rem; height: 1.9rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); transition: color .15s; }
-.chat-acts > button:hover { color: var(--gold); }
-.chat-acts > button.is-danger:hover { color: var(--danger); }
-.chat-row:hover .chat-acts, .chat-row[data-sel] .chat-acts, .chat-acts:focus-within { display: inline-flex; animation: fade-in .15s ease; }
-@media (hover: none) { .chat-row:hover .chat-acts { display: none; } .chat-row[data-sel] .chat-acts { display: inline-flex; } }
-.chat-row[data-sel] .chat-bubble { box-shadow: 0 0 0 2px var(--gold-soft); }
-.chat-row { cursor: default; -webkit-tap-highlight-color: transparent; }
-.chat-quote { display: block; width: 100%; text-align: left; margin: -.1rem 0 .45rem; padding: .15rem 0 .2rem .6rem; border-left: 2px solid var(--gold); font-size: .85rem; line-height: 1.35; }
-.chat-quote-who { display: block; font-family: var(--font-display); font-size: .82rem; color: var(--gold); }
-.chat-quote-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-muted); white-space: normal; }
-.chat-link { color: var(--gold); text-decoration: underline; text-decoration-color: var(--gold-dim); text-underline-offset: 2px; overflow-wrap: anywhere; }
 @keyframes chat-flash { 0%, 40% { box-shadow: 0 0 0 3px var(--gold); } 100% { box-shadow: 0 0 0 0 transparent; } }
-.chat-flash .chat-bubble { animation: chat-flash 1.6s ease; }
-.room-when { float: right; margin-left: .6rem; font-size: .72rem; letter-spacing: 0; text-transform: none; color: var(--text-muted); }
 
 /* ================================================================ inner page title
    The name of the page, not a monument: on a phone it takes a fifth of the
@@ -1892,39 +1775,9 @@ button.help-where:hover { border-bottom-color: var(--gold); }
    Messages read like a conversation, not a form: soft bubbles with no hard
    frame, the hour tucked inside the bubble, one's own on the gold side.
    Reactions and actions appear when a message is touched (or under the mouse). */
-.chat-row { margin-top: .75rem; gap: .5rem; }
-.chat-row.is-run { margin-top: .2rem; }
-.chat-body { max-width: min(82%, 34rem); }
-.chat-name { font-size: .9rem; margin: 0 0 .2rem .15rem; }
-.chat-bubble { position: relative; padding: .5rem .8rem .4rem; font-size: 1rem; line-height: 1.45; border: 0; border-radius: 1.15rem 1.15rem 1.15rem .4rem; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent), 0 1px 2px rgba(20, 16, 8, .05); }
-.chat-row.is-run:not(.is-mine) .chat-bubble { border-top-left-radius: .4rem; }
-.chat-row.is-mine .chat-bubble { border-radius: 1.15rem 1.15rem .4rem 1.15rem; border: 0; background: color-mix(in oklab, var(--gold) 15%, var(--surface)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 28%, transparent); }
-.chat-row.is-mine.is-run .chat-bubble { border-top-right-radius: .4rem; }
-.dark .chat-row.is-mine .chat-bubble { background: color-mix(in oklab, var(--gold) 20%, var(--surface)); }
-.chat-row.is-admin .chat-bubble { border: 0; border-left-width: 0; background: color-mix(in oklab, var(--gold) 9%, var(--surface)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 45%, transparent); }
-.chat-bubble.is-poll { padding: .9rem 1rem; }
-.chat-stamp { float: right; display: inline-flex; align-items: baseline; gap: .35rem; margin: .45rem -.15rem -.15rem .75rem; font-size: .66rem; line-height: 1; color: var(--text-muted); white-space: nowrap; user-select: none; }
-.chat-stamp .chat-edited { font-size: .64rem; }
-.chat-tick { letter-spacing: -.18em; color: var(--text-muted); }
-.chat-tick[data-read] { color: var(--gold); }
-.chat-meta { margin-top: 0; gap: .4rem; min-height: 0; }
-.chat-row[data-sel] .chat-meta, .chat-row:hover .chat-meta { margin-top: .15rem; }
 .reacts { margin-top: .25rem; }
-.reacts:not(:has(.react-chip)) { margin-top: 0; }
-.chat-row:not([data-sel]):not(:hover) .react-add:not([aria-expanded="true"]) { display: none; }
-@media (hover: none) { .chat-row:hover:not([data-sel]) .react-add:not([aria-expanded="true"]) { display: none; } }
-.chat-row[data-sel] .chat-bubble { box-shadow: 0 0 0 2px var(--gold); }
-.chat-day { margin: 1.2rem 0 .5rem; }
-.chat-day span { padding: .2rem .7rem; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--border); letter-spacing: .16em; }
-.chat-day::before, .chat-day::after { opacity: .6; }
-.chat-quote { background: color-mix(in oklab, var(--gold) 7%, transparent); border-radius: .35rem; padding: .3rem .6rem .35rem; }
 /* the box below */
-.chat-compose textarea { border-radius: 1.45rem !important; border: 1px solid var(--border) !important; background: var(--surface) !important; padding: .72rem 1.1rem !important; font-size: 1rem !important; box-shadow: none !important; }
-.chat-compose textarea:focus { border-color: var(--gold) !important; box-shadow: 0 0 0 3px var(--gold-soft) !important; }
-.chat-compose button[type="submit"] { width: 2.9rem !important; height: 2.9rem !important; box-shadow: 0 4px 14px -6px color-mix(in oklab, var(--gold) 70%, transparent); }
-.chat-compose button[type="submit"]:disabled { box-shadow: none; }
 /* chat header: compact, its ornament once */
-.chat-row.is-mine .chat-body { padding-top: .1rem; }
 /* calendar: today as a line above the month, not a second title */
 .cal-today { padding-top: 0; }
 .cal-today .greet-horn { display: none; }
@@ -1948,9 +1801,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .surah-head { position: relative; }
 .surah-head::after { content: ""; position: absolute; left: 50%; bottom: .1rem; width: 9px; height: 9px; margin-left: -4.5px; transform: rotate(45deg); border: 1px solid var(--gold); background: var(--page-plane); }
 /* the bar below the reader: quiet signs, the gold play in the middle */
-.q-bar .btn.btn-icon { border-color: transparent !important; background: transparent !important; box-shadow: none !important; color: var(--text-secondary); }
-.q-bar .btn.btn-icon:hover:not(:disabled) { color: var(--gold); background: color-mix(in oklab, var(--gold) 9%, transparent) !important; border-radius: 999px; }
-.q-bar > button:nth-child(3) { box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--gold) 80%, transparent); }
 /* the list's tabs a little lighter */
 .jattoo-kinds > button { font-size: 1.15rem; }
 
@@ -1980,25 +1830,11 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .admin-x [role="tablist"] .chip { letter-spacing: .2em; }
 
 /* chats list: a messenger's list, in the house's type */
-.chat-tool { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem 0; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
-.chat-tool:hover { color: var(--text-primary); }
-.room-row { gap: .95rem; padding: .85rem .1rem; }
-.room-seal { width: 2.55rem; height: 2.55rem; transform: rotate(45deg) scale(.82); }
-.room-seal > span { font-size: 1.1rem; }
-.room-title { display: block; font-size: 1.28rem; line-height: 1.2; color: var(--text-primary); }
-.room-tag { font-size: .56rem; letter-spacing: .24em; margin-bottom: .05rem; }
-.room-new { flex-direction: row; gap: .3rem; align-items: baseline; }
-.room-new > span { font-size: 1.15rem; min-width: 1.6rem; height: 1.6rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--gold); color: var(--page-plane); padding: 0 .45rem; font-family: var(--font-serif); }
 /* icon buttons everywhere: a sign, not a box */
 .btn.btn-ghost.btn-icon { border-color: transparent; background: transparent; border-radius: 999px; color: var(--text-secondary); }
 .btn.btn-ghost.btn-icon:hover:not(:disabled) { color: var(--gold); background: color-mix(in oklab, var(--gold) 10%, transparent); border-color: transparent; }
-.room-new { font-size: 0; letter-spacing: 0; }
-.chat-earlier { margin: .6rem auto .2rem; padding: .35rem .9rem; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); border-radius: 999px; box-shadow: 0 0 0 1px var(--gold-dim); }
-.chat-earlier:hover { background: var(--gold-soft); }
 
 /* the reaction picker: eight to a row (six on a phone) */
-.react-pick { grid-template-columns: repeat(8, 2.2rem); border-radius: 16px; }
-@media (max-width: 420px) { .react-pick { grid-template-columns: repeat(6, 2.3rem); border-radius: 16px; } }
 
 /* ================================================================ My Day: the day's own sky
    The night has its stars; the day has the sun's slow rays, clouds that cross
@@ -2075,21 +1911,9 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 @keyframes leaf-next { from { opacity: 0; transform: rotateY(-14deg) translateX(-18px); } to { opacity: 1; transform: none; } }
 @keyframes leaf-prev { from { opacity: 0; transform: rotateY(14deg) translateX(18px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mushaf-sheet.turn-next, .mushaf-sheet.turn-prev { animation: none; } }
-.leaf-hint { margin-top: .9rem; text-align: center; font-size: .74rem; font-style: italic; color: var(--text-muted); }
 @media (max-width: 640px) { .mushaf-sheet.is-leaf { margin-inline: -.4rem; padding-inline: .9rem; } }
 
 /* Reading settings: how the pages run */
-.q-flow { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.q-flow button { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .8rem .4rem; border: 1px solid var(--border); color: var(--text-secondary); text-align: center; transition: border-color .2s, color .2s; }
-.q-flow button[data-on] { border-color: var(--gold); color: var(--gold); }
-.q-flow-l { font-family: var(--font-display); font-size: 1rem; }
-.q-flow-n { font-size: .68rem; font-style: italic; color: var(--text-muted); }
-.q-flow-pic { position: relative; width: 2.4rem; height: 1.9rem; display: block; }
-.q-flow-pic i { position: absolute; border: 1px solid currentColor; }
-.q-flow-pic[data-kind="scroll"] i { left: .5rem; right: .5rem; height: .9rem; }
-.q-flow-pic[data-kind="scroll"] i:first-child { top: -.1rem; } .q-flow-pic[data-kind="scroll"] i:last-child { top: 1.05rem; opacity: .55; }
-.q-flow-pic[data-kind="page"] i { top: 0; bottom: 0; width: 1.1rem; }
-.q-flow-pic[data-kind="page"] i:first-child { left: .1rem; } .q-flow-pic[data-kind="page"] i:last-child { right: .1rem; }
 .read-go .btn:disabled { opacity: .38; filter: grayscale(.4); cursor: default; }
 
 /* Tasbihat reader: the parts as equal numbered diamonds, the current name under them */
@@ -2244,10 +2068,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .news-compose-pin[data-on] { color: var(--gold); }
 
 /* Chats: a faint шырдак wallpaper behind the conversation */
-main:has(.chat-row)::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; background: var(--gold); opacity: .06;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M48 30 L58 40 L48 50 L38 40 Z'/%3E%3Cpath d='M48 50 C48 58 53 62 59 62 C65 62 67 56 63 53 C60 51 57 53 58 56'/%3E%3Cpath d='M48 50 C48 58 43 62 37 62 C31 62 29 56 33 53 C36 51 39 53 38 56'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='96' cy='0' r='2'/%3E%3Ccircle cx='0' cy='96' r='2'/%3E%3Ccircle cx='96' cy='96' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 96px repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M48 30 L58 40 L48 50 L38 40 Z'/%3E%3Cpath d='M48 50 C48 58 53 62 59 62 C65 62 67 56 63 53 C60 51 57 53 58 56'/%3E%3Cpath d='M48 50 C48 58 43 62 37 62 C31 62 29 56 33 53 C36 51 39 53 38 56'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='96' cy='0' r='2'/%3E%3Ccircle cx='0' cy='96' r='2'/%3E%3Ccircle cx='96' cy='96' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 96px repeat; }
-main:has(.chat-row) > .app-container { position: relative; z-index: 1; }
-:root[data-theme="dark"] main:has(.chat-row)::before, .dark main:has(.chat-row)::before { opacity: .06; }
 .t-now-medallion { opacity: .08 !important; }
 .t-now-go { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.3rem; padding: .7rem 1.6rem; border-radius: 999px; background: var(--gold); color: var(--page-plane); font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; box-shadow: 0 10px 28px -16px var(--gold); }
 .own-name { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; color: var(--text-primary); text-align: left; }
@@ -2488,7 +2308,6 @@ img, svg { -webkit-user-drag: none; }
 .jattoo-kinds button[data-kind][data-on] { color: var(--k); }
 
 /* Account photos of the admins, the icl and the captains' accounts. */
-.chat-staff-face { width: 2.25rem; height: 2.25rem; border-radius: 999px; object-fit: cover; box-shadow: 0 0 0 1px var(--gold), 0 0 0 3px var(--page-plane); }
 .nav-photo { position: relative; flex-shrink: 0; cursor: pointer; display: inline-flex; }
 .nav-photo-cam { position: absolute; right: -2px; bottom: -2px; width: 1.25rem; height: 1.25rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: var(--page-plane); background: var(--gold); box-shadow: 0 0 0 2px var(--page-plane); }
 .nav-photo-err { position: absolute; left: 0; top: calc(100% + .4rem); width: 15rem; z-index: 2; padding: .45rem .6rem; border-radius: 8px; font-size: .72rem; line-height: 1.35; color: var(--danger); background: var(--surface); box-shadow: 0 8px 24px -10px rgba(0,0,0,.4); }
@@ -2496,7 +2315,6 @@ img, svg { -webkit-user-drag: none; }
 .house-hero.is-open::before, .house-hero.is-open::after { display: none; }
 
 /* Finding a person to write to */
-.dm-pick { margin-top: 1rem; padding: 1rem; border-left: 0; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border), 0 20px 40px -32px rgba(0,0,0,.45); }
 .dm-search { display: flex; align-items: center; gap: .6rem; height: 3rem; padding: 0 .9rem; border-radius: 14px; color: var(--text-muted); background: var(--page-plane); box-shadow: inset 0 0 0 1px var(--border-strong); }
 .dm-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--gold); color: var(--gold); }
 .dm-search input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; font-size: 1rem; color: var(--text-primary); }
@@ -2505,26 +2323,7 @@ img, svg { -webkit-user-drag: none; }
 .dm-houses::-webkit-scrollbar { display: none; }
 .dm-houses button { flex-shrink: 0; height: 2.1rem; padding: 0 .85rem; border-radius: 999px; font-size: .82rem; color: var(--text-secondary); box-shadow: inset 0 0 0 1px var(--border-strong); }
 .dm-houses button[data-on] { color: var(--page-plane); background: var(--gold); box-shadow: none; }
-.dm-results { max-height: 24rem; overflow-y: auto; margin: .6rem -.4rem 0; padding: 0 .4rem; overscroll-behavior: contain; }
-.dm-group { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: .7rem .2rem .35rem; font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); background: var(--surface); }
-.dm-group span { color: var(--text-muted); letter-spacing: 0; font-size: .75rem; }
-.dm-person { width: 100%; display: flex; align-items: center; gap: .8rem; padding: .55rem .4rem; border-radius: 12px; text-align: left; transition: background .15s; }
-@media (hover: hover) { .dm-person:hover { background: color-mix(in oklab, var(--gold) 7%, transparent); } }
-.dm-person-n { display: block; font-family: var(--font-display); font-size: 1.12rem; line-height: 1.2; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dm-person-r { display: block; font-size: .74rem; color: var(--gold); }
-.dm-person-was { flex-shrink: 0; font-size: .68rem; color: var(--text-muted); }
-.chat-row.is-sending { opacity: .55; }
 /* Searching one conversation */
-.chat-find-open { display: inline-flex; align-items: center; gap: .35rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); }
-.chat-find-open[aria-expanded="true"] { color: var(--gold); }
-.chat-find { margin: 1rem 0; padding: .8rem; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
-.chat-find-list { margin-top: .5rem; max-height: 18rem; overflow-y: auto; }
-.chat-find-list li { padding: .1rem 0; }
-.chat-find-list button { width: 100%; text-align: left; padding: .55rem .5rem; border-radius: 10px; }
-@media (hover: hover) { .chat-find-list button:hover { background: color-mix(in oklab, var(--gold) 7%, transparent); } }
-.chat-find-who { display: flex; justify-content: space-between; gap: .5rem; font-size: .74rem; color: var(--gold); }
-.chat-find-who em { font-style: normal; color: var(--text-muted); }
-.chat-find-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .9rem; color: var(--text-primary); }
 
 /* Login: two doors, the person's or the staff's */
 .email-link { margin: .3rem 0 .2rem; border-radius: 14px; background: color-mix(in oklab, var(--gold) 8%, var(--surface)); box-shadow: inset 0 0 0 1px var(--gold-dim); }
@@ -3144,7 +2943,6 @@ img, svg { -webkit-user-drag: none; }
 .notes-new:hover { background: var(--gold-soft); filter: none; }
 
 /* ══ Login: one arch, two doors ════════════════════════════════════════════ */
-.lg-form { display: grid; gap: 1.05rem; animation: fade-up .35s ease both; }
 .lg-or { display: flex; align-items: center; gap: .8rem; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
 .lg-or::before, .lg-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 .lg-or > span { display: inline-flex; align-items: center; gap: .6rem; }
@@ -3163,26 +2961,12 @@ img, svg { -webkit-user-drag: none; }
 .lg-webview button { margin-top: .5rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--gold-dim); }
 .lg-notice { display: flex; gap: .5rem; font-size: .86rem; padding: .3rem 0 .3rem .8rem; border-left: 2px solid var(--success); color: var(--text-secondary); }
 .lg-notice svg { color: var(--success); margin-top: .15rem; }
-.lg-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; }
-.lg-links button { font-size: .8rem; color: var(--gold); border-bottom: 1px dotted var(--gold-dim); padding-bottom: 1px; }
-.lg-links button:hover { color: var(--text-primary); }
-.lg-note { font-size: .78rem; line-height: 1.5; text-align: center; color: var(--text-muted); padding-top: .4rem; }
 .lg-field + .lg-field { margin-top: .1rem; }
 /* The login card keeps its ornamented frame; the doors sit at its top. */
-.lg-card { margin-top: 2rem; }
 
 /* Login card, dressed: hem, watermark, inner frame, crests on the doors. */
-.lg-card { overflow: hidden; isolation: isolate; padding-top: 2.6rem !important; }
-.lg-card::before { content: ''; position: absolute; inset: 14px; z-index: -1; border: 1px solid color-mix(in oklab, var(--gold) 22%, transparent); pointer-events: none; }
-.lg-hem { position: absolute; left: 34px; right: 34px; top: 16px; color: var(--gold); opacity: .55; height: 16px; }
-.lg-hem svg { display: block; }
-.lg-water { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: -2; color: var(--gold); opacity: .06; pointer-events: none; }
-.lg-water svg { animation: spin-slow 160s linear infinite; }
-.lg-sweep { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--gold) 14%, transparent) 50%, transparent 65%); transform: translateX(-100%); animation: lg-sweep 2.6s .5s ease-out 1 both; }
 @keyframes lg-sweep { to { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .lg-sweep, .lg-water svg { animation: none; } }
 .lg-field input { background: transparent; }
-.lg-card { padding-left: 1.9rem !important; padding-right: 1.9rem !important; padding-bottom: 2.6rem !important; }
 
 /* ── The day dial: 24 hours, the sky around the ring ───────────────────── */
 .day-dial .dd-frame { fill: none; stroke: var(--gold-dim); stroke-width: .35; opacity: .7; }
@@ -3719,34 +3503,6 @@ img, svg { -webkit-user-drag: none; }
 .admin-del-week:hover { opacity: 1; }
 
 /* ── Chats: one list, like a messenger ─────────────────────────────────── */
-.cl-top { position: sticky; top: 0; z-index: 5; background: var(--page-plane); padding: .4rem 0 .2rem; }
-.cl-search { height: 2.8rem; }
-.cl-filters { display: flex; align-items: center; gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: .5rem; padding-bottom: .55rem; border-bottom: 1px solid var(--gold); }
-.cl-filters > button[role="tab"] { padding: .35rem .7rem; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid transparent; }
-.cl-filters > button[data-on] { color: var(--gold); border-bottom-color: var(--gold); }
-.cl-list > li { border-bottom: 1px solid var(--border); }
-.cl-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: .95rem; padding: .8rem .15rem; text-align: left; width: 100%; }
-.cl-row .room-seal { width: 2.55rem; height: 2.55rem; transform: rotate(45deg) scale(.82); }
-.cl-row .room-seal > span { display: inline-flex; }
-.cl-row .room-seal svg { transform: none; }
-.cl-row[data-kind="all"] .room-seal { background: color-mix(in oklab, var(--gold) 14%, transparent); }
-.cl-row .chat-staff-face, .cl-row .chat-admin-seal, .cl-row .chat-cl-seal { flex-shrink: 0; }
-.cl-line1 { display: flex; align-items: baseline; gap: .6rem; }
-.cl-title { flex: 1; min-width: 0; font-size: 1.18rem; line-height: 1.25; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-.cl-when { flex-shrink: 0; font-size: .72rem; color: var(--text-muted); }
-.cl-row[data-new] .cl-when { color: var(--gold); }
-.cl-line2 { display: flex; align-items: center; gap: .6rem; margin-top: .1rem; }
-.cl-last { flex: 1; min-width: 0; display: block; font-size: .86rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cl-row[data-new] .cl-last { color: var(--text-secondary); }
-.cl-last em { font-style: normal; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-right: .5rem; }
-.cl-hint { margin-top: 1.2rem; text-align: center; font-size: .82rem; font-style: italic; color: var(--text-muted); }
-.chat-emoji { position: relative; align-self: center; flex-shrink: 0; }
-.chat-emoji > button { width: 2.6rem; height: 2.6rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
-.chat-emoji > button:hover, .chat-emoji > button[aria-expanded="true"] { color: var(--gold); }
-.chat-emoji-tray { position: absolute; bottom: calc(100% + .5rem); left: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 2.4rem); gap: .1rem; padding: .5rem; background: var(--surface); border: 1px solid var(--gold-dim); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
-.chat-emoji-tray button { width: 2.4rem; height: 2.4rem; font-size: 1.35rem; display: inline-flex; align-items: center; justify-content: center; }
-.chat-emoji-tray button:hover { background: var(--gold-soft); }
-.cl-filters > button { flex-shrink: 0; white-space: nowrap; } .cl-filters > button[role="tab"] { padding: .35rem .55rem; letter-spacing: .1em; }
 .oz2-quiet { font-size: clamp(1.15rem, 4.5vw, 1.45rem); line-height: 1.25; margin-top: .25rem; color: var(--text-primary); }
 .oz2-why { display: block; font-size: .78rem; font-style: italic; color: var(--gold); margin-top: .15rem; }
 .oz2-q.is-quiet { font-style: italic; color: var(--text-muted); font-size: .95rem; }
@@ -3805,7 +3561,6 @@ img, svg { -webkit-user-drag: none; }
 .q-tool { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
 .kp-x { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
 .kp-x:hover { color: var(--danger); }
-.sajda-mark { display: inline-flex; align-items: center; gap: .25rem; margin: 0 .4rem; padding: 0 .4rem; font-family: var(--font-body, inherit); font-size: .72rem; letter-spacing: .08em; color: var(--gold); border: 1px solid var(--gold-dim); vertical-align: middle; }
 .sajda-line { display: flex; align-items: baseline; gap: .5rem; margin-top: .7rem; padding-left: 2.6rem; font-size: .82rem; font-style: italic; color: var(--gold); }
 .sajda-line b { font-style: normal; font-size: 1.2rem; }
 .tj-lead { font-size: .92rem; color: var(--text-secondary); line-height: 1.6; }
@@ -3894,9 +3649,6 @@ img, svg { -webkit-user-drag: none; }
 .fs-small-path { display: inline-flex; gap: .3rem; }
 .fs-small-path i { width: .45rem; height: .45rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
 .fs-small-path i[data-done] { background: var(--gold); border-color: var(--gold); }
-.chat-taphint { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; padding: .45rem .2rem; font-size: .78rem; color: var(--text-muted); border-top: 1px solid var(--gold-dim); }
-.chat-taphint svg { color: var(--gold); }
-.chat-taphint button { color: var(--text-muted); padding: .2rem; }
 
 /* ── My week: the four numbers, large, each with its seven days beneath ── */
 .wk7-days { display: flex; justify-content: center; gap: 1.1rem; margin: -.2rem 0 1.1rem; }
@@ -4012,7 +3764,6 @@ img, svg { -webkit-user-drag: none; }
 .dd-night-line { fill: none; stroke: var(--gold); stroke-width: .45; opacity: .55; }
 .dd-star { fill: var(--gold); opacity: .55; }
 .dd-star.is-first { opacity: .95; }
-.dd-night-name { font-family: var(--font-display); font-size: 3.4px; letter-spacing: .22em; text-transform: uppercase; fill: var(--gold); opacity: .8; }
 .dd-midnight { fill: var(--page-plane); stroke: var(--gold-dim); stroke-width: .45; }
 .dd-night.is-running .dd-night-line { stroke-width: .9; opacity: .95; filter: drop-shadow(0 0 2px color-mix(in oklab, var(--gold) 70%, transparent)); }
 .dd-night.is-running .dd-star { opacity: .9; animation: dd-twinkle 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -4152,13 +3903,6 @@ img, svg { -webkit-user-drag: none; }
 /* The menu: three quick doors first, then the day's places as a grid of two */
 
 /* Sign-in: the doors open to anyone, as engraved arches */
-.login-open-band { border-top: 1px solid var(--border); }
-.login-gates { margin-top: 1.4rem; gap: clamp(.4rem, 2vw, 1rem); border-bottom: 1px solid var(--gold); }
-.login-gates .dg-gate { padding: 1.7rem .25rem 1rem; text-decoration: none; }
-.login-gates .dg-name { margin-top: .9rem; font-size: clamp(.95rem, 3.6vw, 1.15rem); }
-.login-gates .dg-gate small { font-size: .62rem; letter-spacing: .04em; }
-.login-gates .dg-med { width: 2.3rem; height: 2.3rem; }
-@media (max-width: 440px) { .login-gates .dg-name { font-size: .92rem; } .login-gates .dg-gate small { font-size: .58rem; letter-spacing: 0; } .login-gates .dg-gate { padding-left: .1rem; padding-right: .1rem; } }
 
 /* Results: the week's race on one engraved scale */
 .race-scale { width: min(30rem, 100%); margin: 1.6rem auto 0; padding: 0 .5rem; }
@@ -4207,7 +3951,6 @@ img, svg { -webkit-user-drag: none; }
 .app-sec-h > .eyebrow { display: inline-flex; align-items: center; gap: .55rem; }
 .app-sec-h > .eyebrow::before { content: ''; width: 5px; height: 5px; flex-shrink: 0; transform: rotate(45deg); background: var(--gold); }
 .wk7-days { margin-top: .9rem !important; }
-.chat-photo-gone { font-style: italic; color: var(--text-muted); }
 /* The house's full report: on the same edge as the facts above it. */
 .desk-report { padding-left: 0; padding-right: 0; }
 .desk-report:hover { padding-left: .5rem; padding-right: 0; transition: padding .2s; }
@@ -4388,22 +4131,10 @@ img, svg { -webkit-user-drag: none; }
 .desk-edit:disabled { opacity: .4; cursor: default; }
 
 /* ── Login on one screen (2026-12) ─────────────────────────────────────── */
-.lg-tag { margin-top: .7rem; color: var(--text-muted); letter-spacing: .32em; }
-.lg-card { margin-top: 1.25rem; padding-top: 2.2rem !important; padding-bottom: 1.6rem !important; }
-.lg-form { gap: .8rem; }
-@media (max-width: 639px) {
-  .lg-crest { display: none; }
-  .lg-doors > button { padding-bottom: .85rem; }
-  .lg-doors > button b { font-size: 1.5rem; }
-  .lg-note { padding-top: 0; }
-}
 
 /* ── Open doors, quieter (login and the end of My Day) ─────────────────────
    No arches: a hairline row, each door a small engraved diamond with its
    name and what is there now; thin gold seams between them. */
-.open-head { display: flex; align-items: center; justify-content: center; gap: .7rem; font-size: .64rem; letter-spacing: .26em; text-transform: uppercase; color: var(--text-muted); }
-.open-head i { display: block; width: 2.6rem; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); }
-.open-head i:last-child { background: linear-gradient(270deg, transparent, var(--gold-dim)); }
 .dg-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: .9rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .dg-row .dg-arch { display: none; }
 .dg-row .dg-gate { max-width: none; padding: 1rem .25rem .9rem; }
@@ -4416,27 +4147,9 @@ img, svg { -webkit-user-drag: none; }
 .dg-row .dg-gate small { margin-top: .15rem; font-size: .7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .dg-row .dg-gate:active { transform: scale(.97); }
 @media (max-width: 639px) {
-  .lg-horn { display: none; }
-  .lg-card { margin-top: 1rem; padding-top: 1.9rem !important; padding-bottom: 1.3rem !important; }
-  .lg-card .lg-doors { margin-bottom: .9rem; }
-  .lg-tag { margin-top: .5rem; }
-  .lg-note { font-size: .72rem; }
-  .login-open-band { padding-top: .9rem; }
-  .login-open-band .dg-row .dg-gate { padding: .8rem .2rem .7rem; }
-}
-@media (max-width: 639px) and (max-height: 880px) {
-  .lg-note { display: none; }
-}
-@media (max-width: 639px) {
-  .lg-form { gap: .7rem; }
-  .lg-form .gsi-btn { min-height: 2.75rem; }
   .lg-field input { padding-top: .35rem; padding-bottom: .45rem; }
 }
 @media (max-height: 1000px) {
-  .lg-horn { display: none; }
-  .lg-crest svg { width: 26px; height: 26px; }
-  .lg-card { margin-top: 1rem; padding-top: 2rem !important; padding-bottom: 1.3rem !important; }
-  .lg-note { display: none; }
   .login-sky .draw-in { display: none; }
 }
 
@@ -5067,8 +4780,6 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 /* ── The Quran in Latin letters (2026-12): under the Arabic, in the text
    face, italic and quiet, aligned with the meaning below it. ── */
 .q-translit { margin: .7rem 0 0 2.6rem; font-style: italic; font-size: 1.02rem; line-height: 1.6; color: var(--gold-dim); }
-.q-tl-ic { width: 2.6rem; font-family: var(--font-display); font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--gold); }
-.q-tl-note { margin-top: .6rem; font-size: .8rem; font-style: italic; color: var(--text-muted); }
 
 /* ── Жевшен, to read (2026-12): the section's number large between two
    quiet arrows, a fine gold meter, two switches, then each line as a
@@ -5173,12 +4884,7 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .cvh { max-width: 46rem; margin: 0 auto; padding-top: 1.6rem; }
 .cvh-h { font-weight: 400; font-size: 1.28rem; line-height: 1.2; color: var(--text-primary); padding-bottom: .6rem; border-bottom: 1px solid var(--border-strong); }
 .cvh-sec { margin-top: 2.6rem; }
-.cvh-today { margin-top: 2.2rem; padding: 1.4rem 0 1.3rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; row-gap: 1.1rem; }
-.cvh-today-h { display: flex; flex-direction: column; }
 .cvh-k { font-size: .9rem; font-style: italic; color: var(--text-muted); }
-.cvh-today-h b { font-weight: 400; font-size: clamp(2.4rem, 9vw, 3.2rem); line-height: 1.05; color: var(--gold); }
-.cvh-today-h small { font-size: .85rem; color: var(--text-muted); }
-.cvh-today .bar-act { margin-left: 0; }
 
 .cvh-map { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .4rem; }
 .cvh-map a { width: 100%; max-width: 2.6rem; aspect-ratio: 1; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-family: var(--font-display); font-size: .8rem; color: var(--text-muted); transition: border-color .15s, color .15s, background .15s; }
@@ -5284,41 +4990,15 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .chat-gate-mark { color: var(--gold); }
 .chat-gate h2 { margin-top: .9rem; font-weight: 400; font-size: 1.8rem; line-height: 1.15; color: var(--text-primary); }
 .chat-gate > p { margin-top: .6rem; color: var(--text-secondary); line-height: 1.55; }
-.chat-gate-list { list-style: none; margin: 1.4rem 0 1.6rem; padding: .3rem 0; width: 100%; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.chat-gate-list li { display: flex; align-items: center; justify-content: center; gap: .55rem; padding: .55rem 0; color: var(--text-secondary); }
-.chat-gate-list svg { color: var(--gold); }
 .chat-gate-alt { margin-top: .9rem; font-size: .9rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-strong); }
 .chat-gate-alt:hover { color: var(--gold); border-bottom-color: var(--gold); }
 
 /* Login: the open pages under one ruled heading, a single leaf (no stacked rules). */
-.login-open-band { border-top: 0; padding-top: 0; }
-.login-open-band .open-head { gap: .9rem; }
-.login-open-band .open-head i { flex: 1; width: auto; }
-.login-open-band .login-gates { margin-top: .4rem; border-top: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, var(--gold-dim) 18%, var(--gold-dim) 82%, transparent) 1; }
-.login-open-band .dg-row .dg-gate::before { display: none; }
 
 /* Login: the name stays at the top; the card and the open pages sit low,
    as in a phone's own apps: the open pages on the bottom edge, the card just
    above them, and the spare height between the name and the card. */
-.lg-stage { justify-content: flex-start; gap: 0; }
-.lg-stage > * { margin-top: 0 !important; margin-bottom: 0 !important; }
-.lg-brand { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1.5rem 0 0; }
-.lg-brand .hero-glow { top: 45%; }
-.lg-brand-orn { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; }
-.lg-name { font-size: 2.5rem; margin-top: .6rem; }
-.lg-brand .lg-tag { margin-top: .6rem; }
-.lg-stage > .lg-brand + .lg-card, .lg-stage > .lg-card { min-height: 0; }
 /* The spare height: a third above the name, two thirds between it and the card. */
-.lg-stage::before { content: ''; order: -1; flex: 1 1 0; }
-.lg-stage > .lg-brand { order: 0; }
-.lg-stage::after { content: ''; order: 1; flex: 2 1 0; min-height: 2rem; }
-.lg-stage > .lg-card { order: 2; }
-.lg-stage > .login-open-band { order: 3; }
-.lg-stage > .login-open-band { margin-top: 1.75rem !important; }
-.lg-main { padding-bottom: max(.75rem, env(safe-area-inset-bottom)) !important; }
-.lg-main > div:last-child { padding-bottom: 0 !important; }
-@media (min-width: 640px) { .lg-name { font-size: 3.2rem; } .lg-stage > .login-open-band { margin-top: 2.5rem !important; } .lg-main { padding-bottom: 2rem !important; } }
-@media (max-height: 760px) { .lg-brand { padding-top: .5rem; } .lg-stage > .lg-brand { margin-bottom: 1.25rem !important; } .lg-name { font-size: 2.1rem; } .lg-brand .lg-mark { width: 44px; height: 44px; } }
 .q-fn-mark { font-size: .68em; color: var(--gold); margin-left: .1em; font-variant-numeric: tabular-nums; }
 /* Phone: six prayers in a row leave ~60px each. The names whole (never cut
    to "БАГЫМД…"): small normal letters, one line each so the row stays level. */
@@ -5343,16 +5023,7 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
    metal), its unit small, the name under; one fine line fills as it is done.
    A fast or a night is a round mark that fills. No words beyond the names. */
 .mct { border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); padding: 0 0 1.1rem; }
-.mct-head { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .9rem 0 .5rem; text-align: left; color: var(--text-primary); }
 .mct-k { flex: 1 1 auto; min-width: 0; font-size: .6rem; letter-spacing: .26em; color: var(--gold); }
-.mct-count { font-size: 1.6rem; line-height: 1; color: var(--text-primary); }
-.mct-count small { font-size: .85rem; color: var(--text-muted); margin-left: .1rem; }
-.mct-count[data-all] { color: var(--gold); }
-.mct-meter { display: flex; align-items: center; gap: .7rem; padding: 0 0 1.1rem; }
-.mct-bar { position: relative; flex: 1 1 auto; height: 1px; background: var(--border-strong); }
-.mct-bar > i { position: absolute; left: 0; top: -.5px; height: 2px; background: var(--gold); transition: width .5s ease; }
-.mct-bar > u { position: absolute; top: -4px; width: 1px; height: 9px; background: var(--text-secondary); text-decoration: none; }
-.mct-meter small { font-size: .72rem; color: var(--text-muted); }
 .mct-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem .9rem; }
 @media (min-width: 640px) { .mct-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .mct-grid button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; color: var(--text-primary); }
@@ -5369,7 +5040,6 @@ li[data-must] .mct-line { background: var(--gold-dim); }
 li[data-done] .mct-n { color: var(--text-muted) !important; }
 li[data-done] b { color: var(--text-muted); }
 .mct-empty, .mct-note { padding: 1rem 0 0; font-size: .86rem; font-style: italic; color: var(--text-secondary); }
-@media (max-height: 760px) { .lg-stage::after { min-height: 1rem; } .lg-stage > .login-open-band { margin-top: 1.1rem !important; } }
 
 /* The month challenge across the jamaat (admin, captains): three figures,
    then a house to a line - its levels, its meter with today's mark, its share. */
@@ -5402,9 +5072,7 @@ li[data-own] > .mcb-row .mcb-name { color: var(--gold); }
 .mcb-chev { flex: 0 0 auto; color: var(--gold-dim); transition: transform .2s; }
 li[data-open] .mcb-chev { transform: rotate(180deg); }
 .mcb-open { padding: 0 0 .6rem .6rem; border-left: 1px solid var(--gold-dim); margin-left: .1rem; }
-.mcb-sub { margin: .1rem 0 .1rem; font-size: .76rem; color: var(--text-muted); }
 .mcb-open .mcd { margin: 0; }
-.mcb-foot { margin-top: .7rem; font-size: .76rem; font-style: italic; color: var(--text-muted); }
 @media (max-width: 420px) { .mcb-lvs { min-width: 0; } .mcb-name { flex-basis: 6.5rem; } }
 .mcb-lvs { gap: .7rem; }
 .mcb-lvs span { gap: .4rem; }
@@ -5441,34 +5109,7 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 .kp2-gem { transform: none; border-radius: 50%; }
 
 /* Login, wide screens: two great medallions at the edges, half in view. */
-.lg-side { display: none; }
-@media (min-width: 1024px) {
-  .lg-side { display: block; position: absolute; top: 50%; z-index: 0; pointer-events: none; color: var(--gold); opacity: .09; }
-  .lg-side.is-l { left: 0; transform: translate(-52%, -46%); }
-  .lg-side.is-r { right: 0; transform: translate(52%, -54%); }
-  .lg-side.is-r svg { animation-direction: reverse; }
-  .dark .lg-side { opacity: .11; }
-  .lg-main > :not(.sky):not(.starfield):not(.lg-side) { position: relative; z-index: 1; }
-}
-@media (prefers-reduced-motion: reduce) { .lg-side svg { animation: none; } }
 /* A laptop's screen is short: the whole page in view, the card's crests smaller. */
-@media (min-width: 640px) and (max-height: 960px) {
-  .lg-brand { padding-top: 0; }
-  .lg-stage > .lg-brand { margin-bottom: 1.1rem !important; }
-  .lg-name { font-size: 2.6rem; margin-top: .4rem; }
-  .lg-brand .lg-tag { margin-top: .45rem; }
-  .lg-stage::after { min-height: 0; }
-  .lg-stage > .login-open-band { margin-top: 1.4rem !important; }
-  .lg-main { padding-bottom: 1rem !important; }
-  .lg-main .login-gates .dg-gate { padding-top: .9rem; padding-bottom: .7rem; }
-}
-@media (min-width: 640px) and (max-height: 820px) {
-  .lg-card .lg-crest { display: none; }
-  .lg-brand .lg-tag { display: none; }
-  .lg-name { font-size: 2.2rem; }
-  .lg-brand .lg-mark { width: 44px; height: 44px; }
-  .lg-main .login-gates .dg-gate small { display: none; }
-}
 /* Tasbihat: a prayer's tasbihat not read yet is said quietly - no red gem. */
 .t-row[data-state="missed"] .t-row-state::before { content: none; }
 .t-row[data-state="missed"] .t-row-state { color: var(--text-muted); }
@@ -5514,8 +5155,6 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 .dg-row .dg-name { margin-top: .55rem !important; }
 .dg-row .dg-gate { padding-top: 1.15rem !important; padding-bottom: 1rem !important; }
 /* The Bismillah under the name on the sign-in page. */
-.lg-basmala { margin-top: .7rem; font-size: 1.45rem; line-height: 1.6; color: var(--gold); opacity: .9; }
-@media (min-width: 640px) { .lg-basmala { font-size: 1.7rem; } }
 
 /* Login card: the two doors centred in their band - the same air above (from
    the hem) and below (to the Google button); the chosen one underlined by a
@@ -5573,13 +5212,9 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 .th-invite .th-fig { flex-direction: column; align-items: center; gap: .1rem; margin-top: .6rem; }
 .th-invite .th-fig b { font-size: 5.2rem; }
 .th-lead { margin-top: .2rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--text-primary); }
-.th-last { margin-top: .5rem; font-size: .8rem; color: var(--text-muted); }
 .th-join { margin-top: 1.3rem; min-width: 11rem; justify-content: center; }
 /* the month's challenge below */
-.chl-month { margin-top: 2.6rem; }
-.chl-month .mct { margin-top: .9rem; }
 .chl-more { display: inline-flex; align-items: center; gap: .3rem; margin-top: .7rem; font-size: .8rem; color: var(--gold); }
-.chl-note { margin-top: .8rem; font-size: .9rem; font-style: italic; color: var(--text-muted); }
 /* My Day: the round's line under the Tahajjud time */
 .th-line { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; margin: .2rem auto 0; font-size: .82rem; color: var(--text-muted); }
 button.th-line { padding: .25rem .2rem; }
@@ -5604,10 +5239,7 @@ button.th-line { padding: .25rem .2rem; }
 @media (prefers-reduced-motion: reduce) { .mct-won { animation: none; } }
 .mcd-quiet.is-streak { color: var(--gold); font-style: normal; }
 /* Login: the Google button midway between the doors and "or with email". */
-.lg-card .gsi-btn { margin-bottom: .55rem; }
 /* The Bismillah larger. */
-.lg-basmala { font-size: 2rem; line-height: 1.5; margin-top: .55rem; }
-@media (min-width: 640px) { .lg-basmala { font-size: 2.4rem; } }
 /* Challenges: the two khatm plans together, and the rounds gone. */
 .chl-khatm { margin-top: .4rem; }
 .chl-sub { display: block; margin-top: 1.4rem; font-size: .6rem; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
@@ -5714,7 +5346,6 @@ button.th-line { padding: .25rem .2rem; }
 .chp-medals span { font-size: .76rem; font-style: italic; }
 /* inside the page the Tahajjud block needs no frame of its own */
 .chp .th { border-top: 0; padding-top: .4rem; }
-.chp .chl-month { margin-top: 0; }
 .chp-figs b small { margin-left: .18em; }
 /* calendar day: the night before, tahajjud */
 .cal-th { margin-top: 0; border-top: 0; }
@@ -6182,7 +5813,7 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .dark .bd-lattice svg { opacity: .075; }
 
 /* ── The skies by day (2026-12) ── */
-.zsky-day, .bd-day-sky, .bd-cloud, .bd-dawn-sun { display: none; }
+.zsky-day, .bd-day-sky, .bd-cloud { display: none; }
 :root:not(.dark) .zsky-day { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .bd .zsky-day { position: absolute !important; }
 /* morning light from the upper corner */
@@ -6209,10 +5840,6 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 :root:not(.dark) .bd-moon .zsky { display: none; }
 
 /* the challenges by day: the sun rising on the horizon */
-:root:not(.dark) .bd-dawn-sun { display: block; position: absolute; left: 50%; top: calc(74vh - 2.8rem); width: 5.6rem; height: 5.6rem; margin-left: -2.8rem; border-radius: 50%;
-    background: radial-gradient(circle, #fff6df 0%, #f6d79a 55%, #eebd73 100%);
-    box-shadow: 0 0 3rem 1.2rem rgba(246, 205, 140, .55), 0 0 9rem 5rem rgba(246, 205, 140, .25);
-    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 50.5%); mask-image: linear-gradient(to bottom, #000 50%, transparent 50.5%); }
 :root:not(.dark) .bd-dawn-sky { background:
     linear-gradient(to top, rgba(240, 190, 140, .38) 0%, rgba(240, 170, 150, .16) 24%, rgba(200, 214, 228, .18) 55%, transparent 80%); }
 :root:not(.dark) .bd-dawn-arc { border-top-color: rgba(190, 140, 80, .45); box-shadow: 0 -2.5rem 6rem rgba(246, 205, 140, .35); }
@@ -6457,14 +6084,9 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .am-sep { opacity: .6; margin: 0 .05rem; }
 
 /* The mushaf: a page at a time, or one scroll — chosen in the bar itself. */
-.q-flowbar { display: flex; justify-content: center; gap: 0; padding: 0 0 .5rem; }
-.q-flowbar button { display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .85rem; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); border: 1px solid var(--border); transition: color .15s, background .15s, border-color .15s; }
-.q-flowbar button + button { border-left: 0; }
-.q-flowbar button[data-on] { color: var(--page-plane); background: var(--gold); border-color: var(--gold); }
 /* Two facing pages on a wide screen: the odd page on the right. */
 .leaf-pair { display: flex; flex-direction: row-reverse; gap: 2.2rem; align-items: flex-start; }
 .leaf-pair > .mushaf-sheet { flex: 1 1 0; min-width: 0; }
-.leaf-spread .leaf-hint { text-align: center; }
 /* Narrow phones: the three tabs of the Quran (and the plans) fit without a cut word;
    the Jawshan's two actions wrap rather than run off the edge. */
 @media (max-width: 400px) {
@@ -6512,10 +6134,6 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .qr-play { width: 3.25rem; height: 3.25rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: var(--page-plane); box-shadow: 0 10px 26px -10px color-mix(in oklab, var(--gold) 85%, transparent); transition: transform .15s; }
 .qr-play:active { transform: scale(.94); }
 .qr-play[data-failed] { background: var(--danger); }
-.page-mark.qr-fab-mark { height: 3rem; margin: 0; padding: 0 .95rem 0 .8rem; gap: .5rem; font-size: .7rem; background: color-mix(in oklab, var(--surface) 88%, transparent); border-color: var(--border-strong); box-shadow: 0 10px 28px -14px rgba(0,0,0,.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-.page-mark.qr-fab-mark.is-done { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 14%, var(--surface)); }
-@media (max-width: 420px) { .page-mark.qr-fab-mark > span:nth-child(2) { display: inline; } .page-mark.qr-fab-mark { padding: 0 .7rem; } }
-@media (max-width: 359px) { .page-mark.qr-fab-mark > span:nth-child(2) { display: none; } }
 .qr-tjkey { width: 3rem; height: 3rem; border-radius: 999px; display: inline-grid; grid-template-columns: repeat(2, .55rem); grid-auto-rows: .55rem; gap: .2rem; place-content: center; background: color-mix(in oklab, var(--surface) 88%, transparent); border: 1px solid var(--border-strong); box-shadow: 0 10px 28px -14px rgba(0,0,0,.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .qr-tjkey .tj-key { width: .55rem; height: .55rem; border-radius: 999px; margin: 0; }
 .qr-voice { max-width: 46rem; margin: .45rem auto 0; text-align: center; font-size: .72rem; color: var(--gold); pointer-events: none; text-shadow: 0 1px 6px var(--page-plane); }
@@ -6866,26 +6484,12 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 @media (hover: none) { .qf-foot { display: none; } }
 
 /* ── Sign in: one door (LoginScreen) ───────────────────────────────────── */
-.lg-head { position: relative; text-align: center; margin: .2rem 0 1.5rem; }
-.lg-head h1 { font-size: 2rem; line-height: 1.1; color: var(--text-primary); }
-.lg-head p { margin: .55rem auto 0; max-width: 19rem; font-size: .88rem; line-height: 1.5; color: var(--text-muted); }
-.lg-backstep { position: absolute; left: -.4rem; top: .1rem; width: 2.2rem; height: 2.2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-muted); transition: color .15s, background .15s; }
-.lg-backstep:hover { color: var(--gold); background: color-mix(in oklab, var(--gold) 9%, transparent); }
 .lg-field > span:first-child { align-items: baseline; }
 .lg-forgot { font-size: .74rem; letter-spacing: 0; text-transform: none; color: var(--gold); }
 .lg-forgot:hover { color: var(--text-primary); }
-.lg-submit { min-height: 3.1rem; margin-top: .2rem; }
-.lg-switch { margin-top: 1.3rem; padding-top: 1.1rem; border-top: 1px solid var(--border); text-align: center; font-size: .9rem; color: var(--text-muted); }
-.lg-switch button { margin-left: .3rem; color: var(--gold); font-weight: 500; border-bottom: 1px solid var(--gold-dim); }
-.lg-switch button:hover { color: var(--text-primary); }
-.lg-skip { align-self: center; display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.6rem; padding: .6rem 1rem; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); transition: color .15s, gap .15s; }
-.lg-skip:hover { color: var(--gold); gap: .7rem; }
-.lg-stage > .lg-skip { order: 3; margin-top: 1.2rem !important; }
-.lg-card .lg-head { margin-top: 1.3rem; }
-@media (max-height: 760px) { .lg-card .lg-head { margin-top: .9rem; } .lg-head h1 { font-size: 1.7rem; } .lg-head p { display: none; } }
 /* Challenges: the dawn as colour only — the horizon's line and the sun drawn
    across the page read as a stray line over the content. */
-.bd-dawn-arc, :root:not(.dark) .bd-dawn-sun { display: none !important; }
+.bd-dawn-arc { display: none !important; }
 
 /* ── Sign-in (2026-12). The sky of the hour behind everything on a phone
    (the left half on a wide screen), the name under a slowly turning
@@ -6975,3 +6579,10 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 }
 @media (min-width: 900px) { .lgn-halo svg { width: 26rem; } }
 .acct-gsi { display: block; width: 100%; max-width: 20rem; margin: 0 auto; }
+
+/* Charts (class names set by the chart library) */
+.recharts-wrapper:focus, .recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }
+html.screen .recharts-line-curve,
+html.screen .recharts-area-curve { stroke-width: 2.6px; }
+html.screen .recharts-cartesian-axis-tick text { font-size: 15px !important; font-weight: 500; }
+html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
