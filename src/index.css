@@ -6887,107 +6887,82 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
    across the page read as a stray line over the content. */
 .bd-dawn-arc, :root:not(.dark) .bd-dawn-sun { display: none !important; }
 
-/* ── Sign-in (2026-12): two calm halves. The sky of the hour with the name
-   on one side, a plain sheet with the form on the other; on a phone the sky
-   is a short band on top and the form a sheet rising over it. */
-.lgn { position: relative; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: var(--surface); color: var(--text-primary); }
-.lgn-art { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: clamp(14.5rem, 34dvh, 19rem); padding: calc(env(safe-area-inset-top) + 2.2rem) 1.5rem 3.4rem; background: color-mix(in oklab, var(--gold) 5%, var(--page-plane)); }
-.lgn-art .sky::after { height: 70%; }
-.lgn-orn { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); color: var(--gold); opacity: .09; pointer-events: none; z-index: -1; }
-.dark .lgn-orn { opacity: .12; }
-.lgn-brand { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.lgn-name { font-size: 2.35rem; line-height: 1; margin-top: .55rem; }
-.lgn-basmala { margin-top: .6rem; font-size: 1.45rem; line-height: 1.6; color: var(--gold); }
-.lgn-bar { position: absolute; top: max(.6rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right)); z-index: 5; display: flex; gap: .15rem; color: var(--text-secondary); }
-.lgn-icon { width: 2.5rem; height: 2.5rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; transition: color .2s, background-color .2s; }
-.lgn-icon:hover { color: var(--gold); background: color-mix(in oklab, var(--gold) 8%, transparent); }
-.lgn-lang { font-size: .72rem; font-weight: 600; letter-spacing: .14em; }
-.lgn-pane { position: relative; z-index: 2; margin-top: -1.6rem; display: flex; flex-direction: column; align-items: center; padding: 2rem 1.25rem max(1.1rem, env(safe-area-inset-bottom)); background: var(--surface); border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -1px 0 color-mix(in oklab, var(--gold) 22%, transparent), 0 -18px 40px -24px rgb(0 0 0 / .25); }
-.lgn-box { width: 100%; max-width: 23rem; }
-.lgn-head { margin-bottom: 1.4rem; }
-.lgn-head h1 { font-size: 2rem; line-height: 1.1; color: var(--text-primary); }
-.lgn-head p { margin-top: .45rem; font-size: .95rem; color: var(--text-secondary); }
-.lgn-back { display: inline-flex; align-items: center; gap: .35rem; margin: 0 0 .7rem -.2rem; padding: .2rem; font-size: .88rem; color: var(--text-secondary); }
-.lgn-back:hover { color: var(--gold); }
-.lgn-form { display: grid; gap: 1rem; animation: fade-up .3s ease both; }
-.lgn-google, .lgn-submit { width: 100%; min-height: 3rem; display: inline-flex; align-items: center; justify-content: center; gap: .65rem; border-radius: .8rem; font-size: 1rem; font-weight: 600; transition: background-color .2s, border-color .2s, opacity .2s; }
-.lgn-google { border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); }
-.lgn-google:hover { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 5%, var(--surface)); }
-.lgn-submit { margin-top: .35rem; border: 1px solid var(--gold); background: var(--gold); color: var(--gold-ink); }
-.lgn-submit:hover { background: var(--gold-bright); border-color: var(--gold-bright); }
-.lgn-google:disabled, .lgn-submit:disabled { opacity: .65; cursor: default; }
-.lgn-or { display: flex; align-items: center; gap: .8rem; font-size: .82rem; color: var(--text-muted); }
-.lgn-or::before, .lgn-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-.lgn-field { display: block; }
-.lgn-label { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .4rem; font-size: .88rem; font-weight: 600; color: var(--text-secondary); }
-.lgn-label em { font-style: normal; font-weight: 400; font-size: .82rem; color: var(--text-muted); }
-.lgn-forgot { font-weight: 400; font-size: .85rem; color: var(--gold); }
-.lgn-forgot:hover { text-decoration: underline; text-underline-offset: 3px; }
-.lgn-field input { width: 100%; height: 3rem; padding: 0 .95rem; border: 1px solid var(--border-strong); border-radius: .8rem; background: var(--page-plane); color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color .15s, box-shadow .15s; }
-.lgn-field input::placeholder { color: var(--text-muted); opacity: .75; }
-.lgn-field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 22%, transparent); }
-.lgn-field input[aria-invalid] { border-color: var(--danger); }
-.lgn-pw { position: relative; display: block; }
-.lgn-pw input { padding-right: 3rem; }
-.lgn-eye { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); width: 2.5rem; height: 2.5rem; border-radius: .6rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
-.lgn-eye:hover { color: var(--gold); }
-.lgn-switch { margin-top: 1.4rem; text-align: center; font-size: .95rem; color: var(--text-secondary); }
-.lgn-switch button { margin-left: .2rem; font-weight: 600; color: var(--gold); }
-.lgn-switch button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.lgn-skip { margin-top: auto; padding-top: 1.75rem; display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--text-muted); transition: color .2s; }
-.lgn-skip:hover { color: var(--gold); }
-.lgn .lg-error, .lgn .lg-notice { border-radius: 0 .4rem .4rem 0; }
-@media (min-width: 900px) {
-  .lgn { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(30rem, 1fr); }
-  .lgn-art { min-height: 100dvh; padding: 3rem; border-right: 1px solid color-mix(in oklab, var(--gold) 20%, transparent); }
-  .lgn-orn svg { width: 760px; height: 760px; }
-  .lgn-name { font-size: 3.6rem; margin-top: .9rem; }
-  .lgn-basmala { margin-top: 1rem; font-size: 2rem; }
-  .lgn-mark { width: 64px; height: 64px; }
-  .lgn-pane { margin-top: 0; border-radius: 0; box-shadow: none; justify-content: center; padding: 4.5rem 3rem 2rem; }
-  .lgn-box { margin-top: auto; }
-  .lgn-skip { margin-top: auto; }
-  .lgn-head h1 { font-size: 2.4rem; }
-}
-@media (max-width: 899px) and (max-height: 700px) {
-  .lgn-art { min-height: 12rem; padding-bottom: 2.8rem; }
-  .lgn-name { font-size: 2rem; }
-  .lgn-basmala { font-size: 1.25rem; margin-top: .4rem; }
-  .lgn-head { margin-bottom: 1rem; }
-  .lgn-form { gap: .8rem; }
-}
-.lgn-orn { left: 92%; top: 22%; }
-.lgn-pane { padding-top: 2.3rem; }
-@media (min-width: 900px) { .lgn-orn { left: 88%; top: 88%; } .lgn-pane { padding-top: 4.5rem; } }
-@media (min-width: 900px) { .lgn-orn { opacity: .06; } .dark .lgn-orn { opacity: .08; } }
-@media (min-width: 640px) and (max-width: 899px) { .lgn-art { min-height: 36dvh; } .lgn-name { font-size: 3rem; } .lgn-basmala { font-size: 1.7rem; } .lgn-box { margin-top: auto; } }
-.lgn-orn { opacity: .07; } @media (min-width: 900px) { .lgn-orn { opacity: .06; } }
-/* Sign-in in the house style: hairlines, small caps, underlined fields,
-   pill buttons, corner ornaments; the halves stay. */
-.lgn-pane { border-radius: 0; box-shadow: none; border-top: 1px solid color-mix(in oklab, var(--gold) 30%, transparent); margin-top: -1.25rem; padding-top: 2.6rem; }
-.lgn-seam { position: absolute; left: 1.25rem; right: 1.25rem; top: .55rem; height: 16px; color: var(--gold); opacity: .55; pointer-events: none; }
-.lgn-seam svg { display: block; }
-.lgn-box { position: relative; padding: 1.6rem 1.4rem 1.5rem; }
-.lgn-box::before { content: ''; position: absolute; inset: 0; border: 1px solid color-mix(in oklab, var(--gold) 22%, transparent); pointer-events: none; }
+/* ── Sign-in (2026-12). The sky of the hour behind everything on a phone
+   (the left half on a wide screen), the name under a slowly turning
+   medallion, and one card in the house style: hairline frame, corners, the
+   horn band, a watermark medallion, a light passing over it once. */
+.lgn { position: relative; isolation: isolate; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; background: var(--page-plane); color: var(--text-primary); overflow-x: clip; padding: 0 1.1rem max(1rem, env(safe-area-inset-bottom)); }
+.lgn > .lgn-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; isolation: isolate; }
+.lgn-sky .sky::after { height: 70%; }
+.lgn-sky .starfield { -webkit-mask: linear-gradient(to bottom, #000 0%, #000 55%, transparent 95%); mask: linear-gradient(to bottom, #000 0%, #000 55%, transparent 95%); }
+.lgn-bar { position: absolute; top: max(.6rem, env(safe-area-inset-top)); right: max(.6rem, env(safe-area-inset-right)); z-index: 5; display: flex; gap: .1rem; color: var(--text-secondary); }
+.lgn-icon { width: 2.5rem; height: 2.5rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; transition: color .2s; }
+.lgn-icon:hover { color: var(--gold); }
+.lgn-lang { font-size: .72rem; font-weight: 600; letter-spacing: .16em; }
+
+.lgn-brand { position: relative; flex: 1 0 auto; min-height: 15rem; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: calc(env(safe-area-inset-top) + 3.2rem) 0 1.6rem; }
+.lgn-halo { position: absolute; left: 50%; top: calc(50% + env(safe-area-inset-top) / 2 + .6rem); transform: translate(-50%, -50%); z-index: -1; color: var(--gold); opacity: .1; pointer-events: none; }
+.lgn-halo svg { width: min(25rem, 100vw); height: auto; }
+.dark .lgn-halo { opacity: .13; }
+.lgn-glow { width: 24rem !important; top: 48%; }
+.lgn-mark { filter: drop-shadow(0 0 18px color-mix(in oklab, var(--gold) 35%, transparent)); }
+.lgn-name { font-size: 2.6rem; line-height: 1; margin-top: .6rem; }
+.lgn-rule { display: flex; align-items: center; gap: .45rem; margin-top: .8rem; color: var(--gold); }
+.lgn-rule i { width: 2.6rem; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); opacity: .8; }
+.lgn-rule i:last-child { transform: scaleX(-1); }
+.lgn-rule b { width: 5px; height: 5px; transform: rotate(45deg); border: 1px solid var(--gold); }
+.lgn-basmala { margin-top: .55rem; font-size: 1.5rem; line-height: 1.6; color: var(--gold); }
+
+.lgn-pane { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.lgn-box { position: relative; width: 100%; max-width: 24rem; overflow: hidden; isolation: isolate; padding: 2.6rem 1.5rem 1.6rem; background: color-mix(in oklab, var(--surface) 86%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: var(--shadow-lift); border: 1px solid color-mix(in oklab, var(--gold) 26%, transparent); }
+.lgn-box::before { content: ''; position: absolute; inset: 9px; z-index: -1; border: 1px solid color-mix(in oklab, var(--gold) 16%, transparent); pointer-events: none; }
+.lgn-hem { position: absolute; left: 30px; right: 30px; top: 13px; height: 16px; color: var(--gold); opacity: .55; pointer-events: none; }
+.lgn-hem svg { display: block; }
+.lgn-water { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); z-index: -2; color: var(--gold); opacity: .05; pointer-events: none; }
+.dark .lgn-water { opacity: .07; }
+.lgn-water svg { animation: spin-slow 180s linear infinite; }
+.lgn-sweep { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--gold) 13%, transparent) 50%, transparent 65%); transform: translateX(-100%); animation: lg-sweep 2.6s .6s ease-out 1 both; }
+@media (prefers-reduced-motion: reduce) { .lgn-sweep, .lgn-water svg { animation: none; } }
+
 .lgn-head { text-align: center; margin-bottom: 1.3rem; }
-.lgn-head h1 { font-size: 2.1rem; }
-.lgn-head h1::after { content: ''; display: block; width: 2.5rem; height: 1px; margin: .75rem auto 0; background: var(--gold); opacity: .7; }
-.lgn-head p { font-style: italic; font-size: .9rem; color: var(--text-muted); }
-.lgn-back { font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
-.lgn-form { gap: 1.05rem; }
+.lgn-head h1 { font-size: 2.15rem; line-height: 1.1; }
+.lgn-head h1::after { content: ''; display: block; width: 2.5rem; height: 1px; margin: .7rem auto 0; background: var(--gold); opacity: .7; }
+.lgn-head p { margin-top: .6rem; font-style: italic; font-size: .9rem; color: var(--text-muted); }
+.lgn-back { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: .6rem; padding: .2rem; font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+.lgn-back:hover { color: var(--gold); }
+.lgn-form { display: grid; gap: 1.05rem; animation: fade-up .3s ease both; }
 .lgn-form .gsi-btn { min-height: 2.9rem; }
-.lgn-submit { margin-top: .4rem; min-height: 2.9rem; border-radius: 999px; font-size: inherit; font-weight: inherit; gap: .5rem; }
-.lgn-submit:hover { background: var(--gold-bright); }
-.lgn-switch { font-size: .9rem; }
-.lgn-switch button { font-weight: 400; border-bottom: 1px solid var(--gold-dim); }
-.lgn-switch button:hover { text-decoration: none; color: var(--text-primary); }
-.lgn-skip { font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; }
-.lgn .lg-error, .lgn .lg-notice { border-radius: 0; }
-@media (min-width: 900px) {
-  .lgn-seam { display: none; }
-  .lgn-pane { border-top: 0; margin-top: 0; padding-top: 4.5rem; }
-  .lgn-box { max-width: 25rem; padding: 2.4rem 2.2rem 2rem; }
-}
-@media (max-width: 899px) and (max-height: 700px) { .lgn-box { padding-top: 1.2rem; } .lgn-head { margin-bottom: .9rem; } }
 .lgn-go { margin-top: .4rem; min-height: 2.9rem; gap: .5rem; }
+.lgn .lg-field input { background: transparent; }
 .lgn .lg-field input[aria-invalid] { border: 0; border-bottom: 1px solid var(--danger); box-shadow: none; outline: none; }
+.lgn .lg-error, .lgn .lg-notice { border-radius: 0; }
+.lgn-switch { margin-top: 1.35rem; text-align: center; font-size: .9rem; color: var(--text-secondary); }
+.lgn-switch button { margin-left: .2rem; color: var(--gold); border-bottom: 1px solid var(--gold-dim); }
+.lgn-switch button:hover { color: var(--text-primary); }
+.lgn-skip { margin-top: 1.4rem; padding: .4rem; display: inline-flex; align-items: center; gap: .45rem; font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); transition: color .2s; }
+.lgn-skip:hover { color: var(--gold); }
+.lgn-pane { flex: 2 0 auto; justify-content: flex-start; }
+
+@media (min-width: 900px) {
+  .lgn { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; padding: 0; }
+  .lgn > .lgn-sky { right: 50%; border-right: 1px solid color-mix(in oklab, var(--gold) 22%, transparent); }
+  .lgn-brand { grid-column: 1; grid-row: 1; min-height: 100dvh; padding: 3rem; }
+  .lgn-halo svg { width: 40rem; }
+  .lgn-glow { width: 34rem !important; }
+  .lgn-mark { width: 66px; height: 66px; }
+  .lgn-name { font-size: 3.8rem; margin-top: .9rem; }
+  .lgn-rule { margin-top: 1.1rem; }
+  .lgn-rule i { width: 4rem; }
+  .lgn-basmala { margin-top: .8rem; font-size: 2.05rem; }
+  .lgn-pane { grid-column: 2; grid-row: 1; justify-content: center; padding: 4.5rem 3rem 1.5rem; background: radial-gradient(ellipse 60% 50% at 50% 48%, color-mix(in oklab, var(--gold) 7%, transparent), transparent 70%); }
+  .lgn-box { max-width: 25.5rem; padding: 2.9rem 2.2rem 2rem; }
+  .lgn-skip { position: absolute; bottom: 1.5rem; }
+}
+@media (max-width: 899px) and (max-height: 720px) {
+  .lgn-brand { min-height: 12rem; padding-top: calc(env(safe-area-inset-top) + 2.6rem); padding-bottom: 1rem; }
+  .lgn-name { font-size: 2.15rem; }
+  .lgn-basmala { font-size: 1.25rem; margin-top: .35rem; }
+  .lgn-box { padding-top: 2.3rem; }
+  .lgn-head { margin-bottom: .9rem; }
+  .lgn-form { gap: .85rem; }
+}

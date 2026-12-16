@@ -121,21 +121,24 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
 
     return (
         <main className="lgn">
-            {/* Two halves on a wide screen, one above the other on a phone: the
-                sky of the hour with the name and the Bismillah, and a plain sheet
-                with the form. Nothing else competes with the form. */}
-            <aside className="lgn-art hero login-sky">
+            {/* The sky of the hour: the whole page on a phone, the left half on a
+                wide screen. At night the stars, and the Kyrgyz constellations
+                (Үркөр, Жетиген) among them. */}
+            <div className="lgn-sky hero login-sky" aria-hidden="true">
                 <SkyLayer phase={sky.phase} progress={sky.progress} />
-                <StarField count={90} />
-                <span className="lgn-orn" aria-hidden="true"><Medallion size={560} className="spin-slow" /></span>
-                <div className="lgn-brand animate-fade-up">
-                    <Mark size={48} className="lgn-mark" style={{ color: 'var(--gold)' }} />
-                    <div className="lgn-name font-display gold-sheen">tdJamaat</div>
-                    {/* The Bismillah, as the Qur'an page has it: the first verse of al-Fatiha in the
-                        King Fahd Complex's text (stored as received), in its own typeface. */}
-                    <p dir="rtl" lang="ar" className="lgn-basmala quran-text">{basmala || '\u00a0'}</p>
-                </div>
-            </aside>
+                <StarField count={110} rich />
+            </div>
+            <header className="lgn-brand animate-fade-up">
+                {/* A great medallion turning very slowly behind the mark, and a soft light. */}
+                <span className="lgn-halo" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span>
+                <span className="hero-glow lgn-glow" aria-hidden="true" />
+                <Mark size={52} className="lgn-mark pop-in" style={{ color: 'var(--gold)' }} />
+                <div className="lgn-name font-display gold-sheen">tdJamaat</div>
+                <span className="lgn-rule" aria-hidden="true"><i /><b /><i /></span>
+                {/* The Bismillah, as the Qur'an page has it: the first verse of al-Fatiha in the
+                    King Fahd Complex's text (stored as received), in its own typeface. */}
+                <p dir="rtl" lang="ar" className="lgn-basmala quran-text">{basmala || '\u00a0'}</p>
+            </header>
 
             <div className="lgn-bar">
                 <LangSwitch className="lgn-icon lgn-lang" />
@@ -145,9 +148,11 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
             </div>
 
             <section className="lgn-pane" aria-labelledby="lg-h">
-                <span className="lgn-seam" aria-hidden="true"><HornBand /></span>
                 <div className="lgn-box">
                     <Corners inset={6} size={22} />
+                    <span className="lgn-hem" aria-hidden="true"><HornBand /></span>
+                    <span className="lgn-water" aria-hidden="true"><Medallion size={420} /></span>
+                    <span className="lgn-sweep" aria-hidden="true" />
                     <header className="lgn-head">
                         {step !== 'in' && <button type="button" className="lgn-back" onClick={() => go('in')}><ArrowLeft className="w-4 h-4" />{t('Кирүү')}</button>}
                         <h1 id="lg-h" className="font-display">{heading}</h1>
