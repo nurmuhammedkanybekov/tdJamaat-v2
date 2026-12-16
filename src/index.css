@@ -6883,3 +6883,6 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .lg-stage > .lg-skip { order: 3; margin-top: 1.2rem !important; }
 .lg-card .lg-head { margin-top: 1.3rem; }
 @media (max-height: 760px) { .lg-card .lg-head { margin-top: .9rem; } .lg-head h1 { font-size: 1.7rem; } .lg-head p { display: none; } }
+/* Challenges: the dawn as colour only — the horizon's line and the sun drawn
+   across the page read as a stray line over the content. */
+.bd-dawn-arc, :root:not(.dark) .bd-dawn-sun { display: none !important; }

@@ -14,7 +14,7 @@ import { loadCalendar } from '../app/fasting';
 import { ChallengeDesk, LevelMark } from './MonthChallenge';
 import type { RoundRow } from '../services/tahajjudService';
 import { fetchRounds } from '../services/tahajjudService';
-import { GOAL as TH_GOAL, SPAN as TH_SPAN } from '../utils/tahajjud';
+import { ruleOf } from '../utils/tahajjud';
 
 interface House { id: string; name: string; members: Array<{ id: string; name: string }> }
 
@@ -115,9 +115,12 @@ export const TahajjudBoard: React.FC<{ houses: House[]; ownHouse: string | null 
     if (rows === null || rows === 'off' || !houses.length) return null;
     // The round: the one running today, else the coming one, else the last.
     const starts = [...new Set(rows.map(r => r.start))].sort();
-    const running = starts.filter(s => s <= today && plusDays(s, TH_SPAN - 1) >= today).pop();
+    const offset = loadCalendar().offset;
+    const running = starts.filter(s => s <= today && plusDays(s, ruleOf(s, offset).span - 1) >= today).pop();
     const start = running ?? starts.find(s => s > today) ?? starts[starts.length - 1];
     if (!start) return null;
+    // The round's own rule: seventy of the holy months' ninety, or the older forty of sixty.
+    const { goal: TH_GOAL, span: TH_SPAN } = ruleOf(start, offset);
     const these = rows.filter(r => r.start === start);
     const byMember = new Map(these.map(r => [r.memberId, r.nights.length]));
     const day = today < start ? 0 : Math.min(TH_SPAN, daysFrom(start, today) + 1);

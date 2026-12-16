@@ -114,10 +114,8 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     };
     const google = () => { setLoading(true); signInWithGoogle().catch(err => { setLoading(false); setError(t('Кирүү мүмкүн болгон жок: {0}', err instanceof Error ? err.message : String(err))); }); };
 
-    const heading = step === 'in' ? t('Кош келиңиз') : step === 'up' ? t('Аккаунт ачуу') : t('Сыр сөздү калыбына келтирүү');
-    const lead = step === 'in' ? t('Зикириңиз, Куран окууңуз жана пландарыңыз ар бир түзмөктө бирдей болот.')
-        : step === 'up' ? t('Бир мүнөттө. Google менен же email менен.')
-            : t('Email дарегиңизди жазыңыз: жаңы сыр сөз коюу үчүн шилтеме жөнөтөбүз.');
+    const heading = step === 'in' ? t('Кирүү') : step === 'up' ? t('Каттоо') : t('Жаңы сыр сөз');
+    const lead = step === 'forgot' ? t('Email дарегиңизге шилтеме жөнөтөбүз.') : '';
 
     const iconBtn = 'w-10 h-10 rounded-full inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]';
 
@@ -164,7 +162,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         <header className="lg-head">
                             {step !== 'in' && <button type="button" className="lg-backstep" onClick={() => go('in')} aria-label={t('Кирүүгө кайтуу')}><ArrowLeft className="w-4 h-4" /></button>}
                             <h1 id="lg-h" className="font-display">{heading}</h1>
-                            <p>{lead}</p>
+                            {lead && <p>{lead}</p>}
                         </header>
 
                         <form key={step} onSubmit={submit} noValidate className="lg-form">
