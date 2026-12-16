@@ -3,9 +3,9 @@ import { basmalaOf, loadSurah } from '../app/quranData';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
 import { resendConfirmation, sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { Theme } from '../theme';
-import { Mark, Medallion } from './Ornament';
+import { Corners, Mark, Medallion } from './Ornament';
 import { signInWithGoogle } from '../services/memberService';
-import { SkyLayer, StarField } from './motion';
+import { HornBand, SkyLayer, StarField } from './motion';
 import { skyAt } from '../utils/sky';
 import { loadCity } from '../utils/city';
 import { t } from '../i18n';
@@ -145,7 +145,9 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
             </div>
 
             <section className="lgn-pane" aria-labelledby="lg-h">
+                <span className="lgn-seam" aria-hidden="true"><HornBand /></span>
                 <div className="lgn-box">
+                    <Corners inset={6} size={22} />
                     <header className="lgn-head">
                         {step !== 'in' && <button type="button" className="lgn-back" onClick={() => go('in')}><ArrowLeft className="w-4 h-4" />{t('Кирүү')}</button>}
                         <h1 id="lg-h" className="font-display">{heading}</h1>
@@ -160,35 +162,35 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                             </div>
                         )}
                         {step !== 'forgot' && (<>
-                            <button type="button" onClick={google} disabled={loading} className="lgn-google">{G}<span>{t('Google менен улантуу')}</span></button>
-                            <div className="lgn-or" aria-hidden="true"><span>{t('же')}</span></div>
+                            <button type="button" onClick={google} disabled={loading} className="btn gsi-btn">{G}<span>{t('Google менен улантуу')}</span></button>
+                            <div className="lg-or" aria-hidden="true"><span>{t('же')}</span></div>
                         </>)}
                         {step === 'up' && (
-                            <label className="lgn-field"><span className="lgn-label">{t('Атыңыз')}</span><input type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={40} /></label>
+                            <label className="lg-field"><span>{t('Атыңыз')}</span><input type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={40} /></label>
                         )}
-                        <label className="lgn-field">
-                            <span className="lgn-label">{step === 'in' ? t('Email же логин') : 'Email'}</span>
+                        <label className="lg-field">
+                            <span>{step === 'in' ? t('Email же логин') : 'Email'}</span>
                             <input type={step === 'in' ? 'text' : 'email'} inputMode="email" autoComplete={step === 'up' ? 'email' : 'username'} autoCapitalize="none" spellCheck={false}
                                 value={ident} onChange={e => { setIdent(e.target.value); setError(''); setFix(''); }} placeholder="siz@gmail.com"
                                 aria-invalid={!!error || undefined} aria-describedby={error ? 'login-error' : undefined} />
                         </label>
                         {step !== 'forgot' && (
-                            <div className="lgn-field">
-                                <span className="lgn-label">
+                            <div className="lg-field">
+                                <span>
                                     <label htmlFor="lgn-pw">{t('Сыр сөз')}</label>
-                                    {step === 'up' ? <em>{t('кеминде 8 белги')}</em> : <button type="button" className="lgn-forgot" onClick={() => go('forgot')}>{t('Унуттуңузбу?')}</button>}
+                                    {step === 'up' ? <em>{t('кеминде 8 белги')}</em> : <button type="button" className="lg-forgot" onClick={() => go('forgot')}>{t('Унуттуңузбу?')}</button>}
                                 </span>
-                                <span className="lgn-pw">
+                                <span className="relative block">
                                     <input id="lgn-pw" type={showPassword ? 'text' : 'password'} autoComplete={step === 'up' ? 'new-password' : 'current-password'} enterKeyHint="go" value={password}
                                         onChange={e => { setPassword(e.target.value); setError(''); }} aria-invalid={!!error || undefined} aria-describedby={error ? 'login-error' : undefined} />
-                                    <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? t('Сыр сөздү жашыруу') : t('Сыр сөздү көрсөтүү')} aria-pressed={showPassword} className="lgn-eye">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
+                                    <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? t('Сыр сөздү жашыруу') : t('Сыр сөздү көрсөтүү')} aria-pressed={showPassword} className="lg-eye">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
                                 </span>
                             </div>
                         )}
                         {error && <p id="login-error" role="alert" className="lg-error">{error}{fix && <button type="button" className="lg-fix" onClick={() => { setIdent(fix); setFix(''); setError(''); }}>{fix}</button>}</p>}
                         {notice && <p role="status" className="lg-notice"><Check className="w-4 h-4 flex-shrink-0" />{notice}</p>}
                         {follow === 'resend' && <button type="button" className="lg-resend" onClick={resend} disabled={loading}>{t('Шилтеме келген жокпу? Кайра жөнөтүү')}</button>}
-                        <button type="submit" disabled={loading} className="lgn-submit">
+                        <button type="submit" disabled={loading} className="btn btn-primary w-full lgn-go">
                             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                             {step === 'in' ? (loading ? t('Кирүүдө…') : t('Кирүү')) : step === 'up' ? t('Аккаунт ачуу') : t('Шилтеме жөнөтүү')}
                         </button>

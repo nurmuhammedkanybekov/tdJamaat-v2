@@ -2859,4 +2859,5 @@ export const EN: Record<string, string> = {
     "{0} түн толду. Машаллах! Аллах кабыл кылсын.": "{0} nights done. Masha'Allah! May Allah accept it.",
     "Тахажжуд айлампасы": "Tahajjud round",
     "Email дарегиңизге шилтеме жөнөтөбүз.": "We'll send a link to your email.",
+    "{0} түн калды": "{0} nights left",
 };

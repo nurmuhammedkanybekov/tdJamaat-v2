@@ -6962,3 +6962,32 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 @media (min-width: 900px) { .lgn-orn { opacity: .06; } .dark .lgn-orn { opacity: .08; } }
 @media (min-width: 640px) and (max-width: 899px) { .lgn-art { min-height: 36dvh; } .lgn-name { font-size: 3rem; } .lgn-basmala { font-size: 1.7rem; } .lgn-box { margin-top: auto; } }
 .lgn-orn { opacity: .07; } @media (min-width: 900px) { .lgn-orn { opacity: .06; } }
+/* Sign-in in the house style: hairlines, small caps, underlined fields,
+   pill buttons, corner ornaments; the halves stay. */
+.lgn-pane { border-radius: 0; box-shadow: none; border-top: 1px solid color-mix(in oklab, var(--gold) 30%, transparent); margin-top: -1.25rem; padding-top: 2.6rem; }
+.lgn-seam { position: absolute; left: 1.25rem; right: 1.25rem; top: .55rem; height: 16px; color: var(--gold); opacity: .55; pointer-events: none; }
+.lgn-seam svg { display: block; }
+.lgn-box { position: relative; padding: 1.6rem 1.4rem 1.5rem; }
+.lgn-box::before { content: ''; position: absolute; inset: 0; border: 1px solid color-mix(in oklab, var(--gold) 22%, transparent); pointer-events: none; }
+.lgn-head { text-align: center; margin-bottom: 1.3rem; }
+.lgn-head h1 { font-size: 2.1rem; }
+.lgn-head h1::after { content: ''; display: block; width: 2.5rem; height: 1px; margin: .75rem auto 0; background: var(--gold); opacity: .7; }
+.lgn-head p { font-style: italic; font-size: .9rem; color: var(--text-muted); }
+.lgn-back { font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+.lgn-form { gap: 1.05rem; }
+.lgn-form .gsi-btn { min-height: 2.9rem; }
+.lgn-submit { margin-top: .4rem; min-height: 2.9rem; border-radius: 999px; font-size: inherit; font-weight: inherit; gap: .5rem; }
+.lgn-submit:hover { background: var(--gold-bright); }
+.lgn-switch { font-size: .9rem; }
+.lgn-switch button { font-weight: 400; border-bottom: 1px solid var(--gold-dim); }
+.lgn-switch button:hover { text-decoration: none; color: var(--text-primary); }
+.lgn-skip { font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; }
+.lgn .lg-error, .lgn .lg-notice { border-radius: 0; }
+@media (min-width: 900px) {
+  .lgn-seam { display: none; }
+  .lgn-pane { border-top: 0; margin-top: 0; padding-top: 4.5rem; }
+  .lgn-box { max-width: 25rem; padding: 2.4rem 2.2rem 2rem; }
+}
+@media (max-width: 899px) and (max-height: 700px) { .lgn-box { padding-top: 1.2rem; } .lgn-head { margin-bottom: .9rem; } }
+.lgn-go { margin-top: .4rem; min-height: 2.9rem; gap: .5rem; }
+.lgn .lg-field input[aria-invalid] { border: 0; border-bottom: 1px solid var(--danger); box-shadow: none; outline: none; }
