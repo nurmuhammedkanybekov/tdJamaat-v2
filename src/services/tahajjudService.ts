@@ -5,7 +5,7 @@
 import { supabase } from '../lib/supabase';
 import { isMissingSchema } from './dataService';
 import type { TahajjudStore } from '../utils/tahajjud';
-import { SPAN } from '../utils/tahajjud';
+import { ruleOf } from '../utils/tahajjud';
 
 export interface RoundRow { memberId: string; start: string; nights: string[] }
 
@@ -13,7 +13,7 @@ const addDays = (k: string, n: number) => { const [y, m, d] = k.split('-').map(N
 
 /** Send a member's rounds (the last few): the nights within each. */
 export const pushRounds = async (memberId: string, s: TahajjudStore): Promise<void> => {
-    const rows = s.rounds.slice(-3).map(r => ({ member_id: memberId, start: r.start, nights: s.nights.filter(n => n >= r.start && n < addDays(r.start, SPAN)) }));
+    const rows = s.rounds.slice(-3).map(r => ({ member_id: memberId, start: r.start, nights: s.nights.filter(n => n >= r.start && n < addDays(r.start, ruleOf(r.start).span)) }));
     if (!rows.length) return;
     const { error } = await supabase.from('tahajjud_rounds').upsert(rows, { onConflict: 'member_id,start' });
     if (error && !isMissingSchema(error)) throw error;
