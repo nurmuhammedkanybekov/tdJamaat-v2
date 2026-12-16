@@ -1,4 +1,4 @@
-// Language: Kyrgyz (default), Russian or English.
+// Language: English (the default on a first visit), Kyrgyz or Russian.
 //
 // The Kyrgyz text stays in the code as it is; t() looks up its English
 // version (src/i18n/en.ts) or Russian one (src/i18n/ru.ts) when that
@@ -23,8 +23,9 @@ export const LANGS: Array<{ id: Lang; short: string; name: string }> = [
 ];
 const KEY = 'tdjamaat-lang';
 
+// A first visit opens in English; once a language is chosen, it is kept.
 const read = (): Lang => {
-    try { const v = localStorage.getItem(KEY); return v === 'en' || v === 'ru' ? v : 'ky'; } catch { return 'ky'; }
+    try { const v = localStorage.getItem(KEY); return v === 'ky' || v === 'ru' ? v : 'en'; } catch { return 'en'; }
 };
 
 let current: Lang = typeof window === 'undefined' ? 'ky' : read();
