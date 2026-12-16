@@ -621,7 +621,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                     <Section eyebrow={t('Менин аптам')}>
                         <MyWeek totals={totals} synced={synced} />
                     </Section>
-                    <p className="text-[0.8rem] italic mt-6" style={{ color: 'var(--text-muted)' }}>{synced ? t('Сандар капитандын формасына түшөт.') : t('Сандар ушул түзмөктө сакталат; аккаунт менен кирсеңиз, ар бир түзмөктө бирдей болот.')}</p>
+                    <p className="text-[0.8rem] italic mt-6" style={{ color: 'var(--text-muted)' }}>{synced ? t('Сандар капитандын формасына түшөт.') : t('Сандар ушул телефондо сакталат. Кирсеңиз, жоголбойт.')}</p>
                 </div>
             </div>
         </AppFrame>

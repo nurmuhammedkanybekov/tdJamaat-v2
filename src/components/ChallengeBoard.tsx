@@ -143,7 +143,7 @@ export const TahajjudBoard: React.FC<{ houses: House[]; ownHouse: string | null 
             <dl className="mcb-facts">
                 <div><dt>{t('Кошулду')}</dt><dd className="font-display tabular">{joined}<small> / {everyone}</small></dd></div>
                 <div><dt>{t('Орточо түн')}</dt><dd className="font-display tabular">{avg}<small>{day ? ` / ${should}` : ` / ${TH_GOAL}`}</small></dd></div>
-                <div><dt>{t('Кырк түн толду')}</dt><dd className="font-display tabular" style={{ color: won ? 'var(--gold)' : undefined }}>{won}</dd></div>
+                <div><dt>{t('Айлампаны бүтүргөндөр')}</dt><dd className="font-display tabular" style={{ color: won ? 'var(--gold)' : undefined }}>{won}</dd></div>
             </dl>
             <ul className="mcb-list">
                 {list.map(r => {

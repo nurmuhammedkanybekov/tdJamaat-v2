@@ -799,7 +799,9 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
         // Only a page's own address is kept up to date: once the reader has
         // gone elsewhere (a surah, the contents), the address is not taken back.
         const h = window.location.hash;
-        if (/^#\/quran\/[pm]\/\d+$/.test(h) && h !== `#/quran/p/${p}`) window.history.replaceState(null, '', `#/quran/p/${p}`);
+        // The view's letter (p: pages, m: mushaf) is kept, so a reload opens the same view.
+        const kind = /^#\/quran\/([pm])\/\d+$/.exec(h)?.[1];
+        if (kind && h !== `#/quran/${kind}/${p}`) window.history.replaceState(null, '', `#/quran/${kind}/${p}`);
     }, [index]);
 
     // Where the reader is: remembered, shown in the bar and the address.
