@@ -70,6 +70,7 @@ const TahajjudChallenge: React.FC = () => {
                 <div className="th-fig"><b className="font-display tabular">{rule.goal}</b><small>{t('түн')}</small></div>
                 <p className="th-lead">{rule.goal === GOAL ? t('Ражаб, Шаабан жана Рамазан: {0} күндүн ичинде', rule.span) : t('{0} күндүн ичинде', rule.span)}</p>
                 <p className="th-when">{next === today ? t('Бүгүн башталат: {0}', hijriName(next, offset)) : next < today ? t('Башталды: {0} · {1}', hijriName(next, offset), civil(next)) : t('Башталат: {0} · {1}', hijriName(next, offset), civil(next))}</p>
+                {next < tonight && <p className="th-when">{t('{0} түн калды', rule.span - Math.round((toDate(tonight).getTime() - toDate(next).getTime()) / 864e5))}</p>}
                 {s.rounds.length > 0 && (
                     <ol className="th-history" aria-label={t('Мурунку айлампалар')}>
                         {s.rounds.slice(-4).map(r => { const rs = roundState(s, r.start, tonight, offset); return (
@@ -192,7 +193,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
                             <span>{cur ? MONTH_NAME[cur.span.month]() : t('Ай чакырыгы')}</span>
                         </button>
                         <button type="button" onClick={() => jump('chp-tahajjud')}>
-                            <b className="font-display tabular">{round && round.status !== 'over' ? <>{round.count}<small>/{round.goal}</small></> : GOAL}</b>
+                            <b className="font-display tabular">{round && round.status !== 'over' ? <>{round.count}<small>/{round.goal}</small></> : <>0<small>/{GOAL}</small></>}</b>
                             <span>{t('Тахажжуд')}</span>
                         </button>
                         <button type="button" onClick={() => jump('chp-khatm')}>
