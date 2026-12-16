@@ -121,12 +121,16 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
 
     return (
         <main className="lgn">
-            {/* The sky of the hour: the whole page on a phone, the left half on a
-                wide screen. At night the stars, and the Kyrgyz constellations
+            {/* One page, one sky: the name rises in it and the card sits beneath,
+                on a phone and on a wide screen alike. At night the stars, and the Kyrgyz constellations
                 (Үркөр, Жетиген) among them. */}
             <div className="lgn-sky hero login-sky" aria-hidden="true">
                 <SkyLayer phase={sky.phase} progress={sky.progress} />
                 <StarField count={110} rich />
+                {/* On a wide screen, two great medallions turning very slowly at
+                    the sides, half in view: the page framed, never empty. */}
+                <span className="lgn-side is-l"><Medallion size={720} className="spin-slow" /></span>
+                <span className="lgn-side is-r"><Medallion size={720} className="spin-slow" /></span>
             </div>
             <header className="lgn-brand animate-fade-up">
                 {/* A great medallion turning very slowly behind the mark, and a soft light. */}
@@ -167,7 +171,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                             </div>
                         )}
                         {step !== 'forgot' && (<>
-                            <button type="button" onClick={google} disabled={loading} className="btn gsi-btn">{G}<span>{t('Google менен улантуу')}</span></button>
+                            <button type="button" onClick={google} disabled={loading} className="lgn-gsi">{G}<span>{t('Google менен улантуу')}</span></button>
                             <div className="lg-or" aria-hidden="true"><span>{t('же')}</span></div>
                         </>)}
                         {step === 'up' && (
