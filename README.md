@@ -5,8 +5,7 @@
 <h1 align="center">tdJamaat</h1>
 
 <p align="center">
-  <em>A quiet place for the day's worship: prayer, Quran, dhikr.</em><br>
-  <sub>Kyrgyz · Русский · English</sub>
+  <em>A quiet place for the day's worship: Quran, prayer, dhikr, dua.</em><br>
 </p>
 
 <p align="center">
