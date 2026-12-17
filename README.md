@@ -5,8 +5,7 @@
 <h1 align="center">tdJamaat</h1>
 
 <p align="center">
-  <em>A quiet place for the day's worship</em><br>
-  <em>Quran, Prayer, Dhikr, Dua, Jawshan etc.</em><br>
+  <em>Rooted in faith, growing through worship, united in remembrance</em><br>
 </p>
 
 <p align="center">
