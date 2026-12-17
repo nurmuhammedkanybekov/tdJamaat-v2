@@ -24,8 +24,15 @@ describe('private member photos', () => {
         await signPhotoUrls([stored('h1/m1.jpg')], 0);
         await signPhotoUrls([stored('h1/m1.jpg')], 3600_000);
         expect(createSignedUrls).toHaveBeenCalledTimes(1);
-        await signPhotoUrls([stored('h1/m1.jpg')], 13 * 3600_000);
+        await signPhotoUrls([stored('h1/m1.jpg')], 30 * 3600_000);
+        expect(createSignedUrls).toHaveBeenCalledTimes(1);
+        await signPhotoUrls([stored('h1/m1.jpg')], 37 * 3600_000);
         expect(createSignedUrls).toHaveBeenCalledTimes(2);
+    });
+
+    it('signs a bare path in the bucket as well', async () => {
+        createSignedUrls.mockResolvedValue({ data: [{ path: 'staff/u1/1.jpg', signedUrl: 'signed-s' }] });
+        expect(await signPhotoUrls(['staff/u1/1.jpg'], 0)).toEqual(['signed-s']);
     });
 
     it('falls back to the stored URL when signing fails', async () => {

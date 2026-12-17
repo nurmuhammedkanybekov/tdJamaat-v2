@@ -239,6 +239,14 @@ export const fetchSeasons = async (): Promise<Season[]> => {
     }));
 };
 
+/** A short fingerprint of every results table this login can read
+ *  (supabase/results-version-2026-12.sql): when it has not changed, the
+ *  season need not be downloaded again. Null until that file has run. */
+export const fetchResultsVersion = async (): Promise<string | null> => {
+    const { data, error } = await supabase.rpc('results_version');
+    return error || typeof data !== 'string' ? null : data;
+};
+
 export const fetchDataFile = async (): Promise<DataFile> => {
     const [houses, members, weeks, metrics, activities, settings, seasons, tazalyk, jattoo] = await Promise.all([
         fetchAll<HouseRow>('houses', 'display_order'),
@@ -486,7 +494,7 @@ export const uploadMemberPhoto = async (houseId: string, memberId: string, origi
 
     const { error: uploadError } = await supabase.storage
         .from(PHOTO_BUCKET)
-        .upload(path, file, { upsert: true, cacheControl: '3600', contentType: file.type || undefined });
+        .upload(path, file, { upsert: true, cacheControl: '604800', contentType: file.type || undefined });
     if (uploadError) throw new Error(uploadError.message);
 
     // Cache-bust so the new photo shows immediately instead of a stale cached one.

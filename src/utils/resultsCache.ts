@@ -8,7 +8,7 @@ const KEY = 'tdjamaat-results-v1';
 /** Older than this, the copy isn't shown (a fresh load is better than a very old picture). */
 export const CACHE_MAX_AGE = 14 * 24 * 3600_000;
 
-export interface CachedResults { who: string; at: number; data: DataFile; houses: House[]; lang?: string }
+export interface CachedResults { who: string; at: number; data: DataFile; houses: House[]; lang?: string; version?: string | null }
 
 export const readResults = (who: string, now = Date.now()): CachedResults | null => {
     try {
@@ -21,8 +21,8 @@ export const readResults = (who: string, now = Date.now()): CachedResults | null
     } catch { return null; }
 };
 
-export const writeResults = (who: string, data: DataFile, houses: House[], now = Date.now()) => {
-    try { localStorage.setItem(KEY, JSON.stringify({ who, at: now, data, houses, lang: getLang() })); } catch { /* storage full or blocked: not critical */ }
+export const writeResults = (who: string, data: DataFile, houses: House[], now = Date.now(), version: string | null = null) => {
+    try { localStorage.setItem(KEY, JSON.stringify({ who, at: now, data, houses, lang: getLang(), version })); } catch { /* storage full or blocked: not critical */ }
 };
 
 export const clearResults = () => {

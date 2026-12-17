@@ -22,9 +22,10 @@ export const loadStaffPhotos = (force = false): Promise<void> => {
             const { data, error } = await supabase.from('account_photos').select('user_id, path');
             if (!error && data?.length) {
                 const rows = data as Array<{ user_id: string; path: string }>;
-                const { data: signed } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(rows.map(r => r.path), 24 * 3600);
-                const byPath = new Map((signed ?? []).filter(s => s.signedUrl && s.path).map(s => [s.path as string, s.signedUrl]));
-                rows.forEach(r => { const u = byPath.get(r.path); if (u) next.set(r.user_id, u); });
+                // Through the shared signer: the same link for half a day, kept
+                // between visits, so the browser shows the photo from its cache.
+                const urls = await signPhotoUrls(rows.map(r => r.path));
+                rows.forEach((r, i) => { const u = urls[i]; if (u && u !== r.path) next.set(r.user_id, u); });
             }
         } catch { /* not set up yet, or offline: seals instead */ }
         // Members' own photos, by their account (supabase/chat-photos-2026-12.sql);
@@ -70,7 +71,7 @@ export const uploadOwnStaffPhoto = async (original: File) => {
     if (!uid) throw new Error('not signed in');
     const file = await shrinkImage(original, 480);
     const path = `staff/${uid}/${Date.now()}.jpg`;
-    const up = await supabase.storage.from(PHOTO_BUCKET).upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' });
+    const up = await supabase.storage.from(PHOTO_BUCKET).upload(path, file, { upsert: true, cacheControl: '604800', contentType: file.type || 'image/jpeg' });
     if (up.error) throw up.error;
     const old = await supabase.from('account_photos').select('path').eq('user_id', uid).maybeSingle();
     const { error } = await supabase.from('account_photos').upsert({ user_id: uid, path, updated_at: new Date().toISOString() });
