@@ -6586,3 +6586,23 @@ html.screen .recharts-line-curve,
 html.screen .recharts-area-curve { stroke-width: 2.6px; }
 html.screen .recharts-cartesian-axis-tick text { font-size: 15px !important; font-weight: 500; }
 html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
+
+/* The moon by day (light theme): engraved in gold, as the rest of the page —
+   a hairline rim round the whole disc, the lit part a soft gold wash with
+   its edge drawn, the dark part only a breath of gold. No grey, no halo. */
+.m-rim, .m-edge { display: none; }
+:root:not(.dark) .m-rim, :root:not(.dark) .m-edge { display: inline; fill: none; stroke: var(--gold); vector-effect: non-scaling-stroke; }
+:root:not(.dark) .m-rim { stroke-width: 1; opacity: .75; }
+:root:not(.dark) .m-edge { stroke-width: .8; opacity: .55; }
+:root:not(.dark) .m-earth { fill: color-mix(in oklab, var(--gold) 5%, var(--page-plane)); }
+:root:not(.dark) .m-lit { fill: color-mix(in oklab, var(--gold-bright) 34%, #fffaf0); filter: none; }
+:root:not(.dark) .m-seas { fill: var(--gold); opacity: .1; }
+:root:not(.dark) .moon-halo { display: none; }
+:root:not(.dark) .sky-moon, :root:not(.dark) .bd-moon-body { color: var(--gold); opacity: 1; }
+:root:not(.dark) .sky-moon, :root:not(.dark) .sky-moon svg, :root:not(.dark) .bd-moon-body svg { filter: drop-shadow(0 0 10px color-mix(in oklab, var(--gold-bright) 22%, transparent)); }
+/* The fasting arc drew a second moon under the sky's own: the sky's (the true phase) is enough. */
+.oz2-moon { display: none; }
+:root:not(.dark) .m-lit { fill: color-mix(in oklab, var(--gold-bright) 62%, #fff4d6); }
+:root:not(.dark) .m-earth { fill: color-mix(in oklab, var(--gold) 3%, #fffdf8); }
+:root:not(.dark) .m-seas { fill: var(--gold); opacity: .16; }
+:root:not(.dark) .m-seas { opacity: .08; }

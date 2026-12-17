@@ -288,17 +288,21 @@ export const Moon: React.FC = () => {
                 <filter id="moon-sea" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9" /></filter>
             </defs>
             {/* earthshine: the whole disc, faintly, a cool grey */}
-            <circle cx="20" cy="20" r="15" fill="url(#moon-earth)" />
-            <path d={d} fill="url(#moon-lit)" filter="url(#moon-soft)" />
+            <circle cx="20" cy="20" r="15" fill="url(#moon-earth)" className="m-earth" />
+            <path d={d} fill="url(#moon-lit)" filter="url(#moon-soft)" className="m-lit" />
             {/* the seas, soft, only where the light is (Imbrium, Serenitatis,
                 Tranquillitatis, Nubium and the Ocean of Storms, roughly) */}
-            <g clipPath="url(#moon-clip)" fill="#6b5a36" opacity="0.2" filter="url(#moon-sea)">
+            <g clipPath="url(#moon-clip)" fill="#6b5a36" opacity="0.2" filter="url(#moon-sea)" className="m-seas">
                 <ellipse cx="16.5" cy="13.5" rx="3.6" ry="3" />
                 <ellipse cx="22.5" cy="13" rx="2.4" ry="2.2" />
                 <ellipse cx="24.5" cy="18" rx="2.8" ry="2.6" />
                 <ellipse cx="12" cy="19" rx="2.6" ry="4.4" />
                 <ellipse cx="17.5" cy="25" rx="2.4" ry="1.8" />
             </g>
+            {/* By day (the light theme) the moon is engraved, not lit: a gold
+                hairline round the whole disc and along the edge of the light. */}
+            <circle cx="20" cy="20" r="15" className="m-rim" />
+            <path d={d} className="m-edge" />
         </svg>
     </>);
 };
