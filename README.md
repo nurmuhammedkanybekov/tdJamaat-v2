@@ -65,10 +65,6 @@ inverted: warm porcelain by day, black and gold at night, with the sky
 tinted by the hour where you are, and at night the stars, Үркөр and
 Жетиген among them.
 
-The rules behind the design are written down in
-[docs/NURISSIMO.md](docs/NURISSIMO.md), and the rules for its words in
-[docs/WRITING.md](docs/WRITING.md).
-
 ## Made with
 
 React and TypeScript on Vite, Tailwind CSS, Supabase for accounts and
