@@ -16,11 +16,7 @@ Kyrgyz is written first; English follows the meaning, not the words.
 
 | Kyrgyz | English | Notes |
 |---|---|---|
-| үй | house | Use the house's name when we have it: "Pannonia", not "your team". |
-| капитан | captain | Never "leader" or "manager" in the interface. |
-| орун басар | deputy | |
-| мүчө | member | |
-| icl | icl | The cleanliness inspector. Not translated. |
+| үй | house | Use the house's own name when we have it, not "your team". |
 | апта | week | Weeks are numbered inside a season: «5-апта», "Week 5". |
 | сезон | season | |
 | упай | points | |
@@ -40,7 +36,7 @@ Kyrgyz is written first; English follows the meaning, not the words.
 - A low week is said gently, once: «Кийинки аптада көтөрөбүз,
   иншаллах.» Don't repeat it in three places.
 - Errors say what went wrong in human terms first, and the technical
-  message after it, only if it helps the admin.
+  message after it, only if it helps someone fix it.
 
 ## Form
 
