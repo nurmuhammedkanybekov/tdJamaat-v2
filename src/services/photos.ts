@@ -6,8 +6,10 @@
 import { supabase } from '../lib/supabase';
 
 export const PHOTO_BUCKET = 'member-photos';
-const LIFETIME = 24 * 3600;            // seconds a signed link is valid
-const REUSE_FOR = 12 * 3600_000;       // ms we keep handing out the same link
+// A photo's link stays the same for a day and a half, so the browser shows it
+// from its own cache (a new photo always gets a new address, see uploads).
+const LIFETIME = 3 * 24 * 3600;        // seconds a signed link is valid
+const REUSE_FOR = 36 * 3600_000;       // ms we keep handing out the same link
 
 // Kept in localStorage too: the same signed link on the next visit means the
 // browser shows the photo from its own cache at once instead of downloading it.
@@ -17,11 +19,12 @@ const cache = new Map<string, { url: string; until: number }>((() => {
 })());
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify([...cache].slice(-400))); } catch { /* not critical */ } };
 
-/** "<house>/<member>.<ext>" from a stored photo URL (null if it isn't one of ours). */
+/** "<house>/<member>.<ext>" from a stored photo URL, or a bare path in the
+ *  bucket as it is (null if it is neither). */
 export const photoPath = (stored: string): string | null => {
     const marker = `/${PHOTO_BUCKET}/`;
     const i = stored.indexOf(marker);
-    if (i < 0) return null;
+    if (i < 0) return /^[\w./-]+$/.test(stored) && !stored.startsWith('/') ? stored : null;
     const path = stored.slice(i + marker.length).split('?')[0];
     return path ? decodeURIComponent(path) : null;
 };

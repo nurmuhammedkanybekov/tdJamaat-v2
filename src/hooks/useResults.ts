@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DataFile, House } from '../types';
-import { fetchDataFile, fetchHouses } from '../services/dataService';
+import { fetchDataFile, fetchHouses, fetchResultsVersion } from '../services/dataService';
 import { t } from '../i18n';
 import { clearResults, readResults, writeResults } from '../utils/resultsCache';
 
 const REFRESH_EVERY = 1_200_000; // 20 min: each load is ~10 logged requests
 const MIN_GAP = 300_000;
+/** Even when nothing changed, a full load at least this often: the photos'
+ *  signed links inside the results last a day. */
+const FULL_EVERY = 6 * 3600_000;
 
 /**
  * The results, loaded once someone is logged in and forgotten on logout.
@@ -39,13 +42,24 @@ export const useResults = (who: string | null, checked: boolean, paused: () => b
 
     // `silent`: refresh in the background without swapping the page for the
     // loading screen (which would also unmount an open form).
+    // What the shown results were loaded from: their fingerprint and when.
+    const have = useRef<{ version: string | null; at: number }>({ version: null, at: 0 });
     const reload = useCallback(async (silent = false) => {
         try {
             if (!silent) setLoading(true);
+            // A background refresh first asks for the fingerprint (one tiny
+            // request): unchanged, and the season is not downloaded again.
+            const version = await fetchResultsVersion().catch(() => null);
+            if (silent && version && version === have.current.version && Date.now() - have.current.at < FULL_EVERY) {
+                setStale(false);
+                setUpdatedAt(new Date());
+                return;
+            }
             const [df, houseList] = await Promise.all([fetchDataFile(), fetchHouses()]);
             setData(df);
             setHouses(houseList);
-            if (whoRef.current) writeResults(whoRef.current, df, houseList);
+            have.current = { version, at: Date.now() };
+            if (whoRef.current) writeResults(whoRef.current, df, houseList, Date.now(), version);
             setError(null);
             setStale(false);
             setUpdatedAt(new Date());
@@ -67,6 +81,7 @@ export const useResults = (who: string | null, checked: boolean, paused: () => b
                 setData(cached.data);
                 setHouses(cached.houses);
                 setUpdatedAt(new Date(cached.at));
+                have.current = { version: cached.version ?? null, at: cached.at };
                 setLoading(false);
                 reload(true);
             } else {
