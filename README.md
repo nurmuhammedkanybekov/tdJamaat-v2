@@ -5,8 +5,7 @@
 <h1 align="center">tdJamaat</h1>
 
 <p align="center">
-  <em>A quiet place for the day's worship: prayer, Quran, dhikr.</em><br>
-  <sub>Kyrgyz · Русский · English</sub>
+  <em>Rooted in faith, growing through worship, united in remembrance</em><br>
 </p>
 
 <p align="center">
@@ -64,10 +63,6 @@ tonight's moon. There are two themes, made separately rather than
 inverted: warm porcelain by day, black and gold at night, with the sky
 tinted by the hour where you are, and at night the stars, Үркөр and
 Жетиген among them.
-
-The rules behind the design are written down in
-[docs/NURISSIMO.md](docs/NURISSIMO.md), and the rules for its words in
-[docs/WRITING.md](docs/WRITING.md).
 
 ## Made with
 
