@@ -10,11 +10,11 @@ they were, how they were built, and how to bring them back.
 
 ## What they were
 
-- **Үйдүн сөзү** — each house's own conversation: its people, its captain and
-  the admin (who wrote as «Админ»). Answer with «Аамин» or a reaction.
+- **Үйдүн сөзү** — each house's own conversation. Answer with «Аамин» or a
+  reaction.
 - **Жамааттын сөзү** (`#/chat/all`) — everyone in the jamaat.
-- **Капитандар** (`#/chat/staff`) — captains, icl and the admin.
-- **Groups** — the admin or a captain names a group and picks its people.
+- **A smaller room** (`#/chat/staff`) for those who look after the houses.
+- **Groups** — a named group of chosen people.
 - **Private messages** (`#/chat/dm/<account>`) — between two accounts only.
 - In every chat: reply with a quote, copy, edit (48 hours), delete; reactions
   as in Telegram (one per person, ❤️ by a double tap); polls in jamaat chats;
