@@ -2,7 +2,7 @@
   "name": "tdjamaat",
   "private": true,
   "version": "2.0.0",
-  "description": "Private weekly house rankings for a community: captains enter results, everyone sees standings, progress and awards",
+  "description": "A quiet place for the day's worship: prayer, Quran, dhikr",
   "homepage": "https://tdjamaat.vercel.app",
   "repository": {
     "type": "git",
