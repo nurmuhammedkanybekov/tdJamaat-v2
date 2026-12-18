@@ -58,30 +58,30 @@ create index if not exists camp_log_person on camp_log (camp_id, user_id);
 -- ------------------------------------------------------------------ helpers
 -- The camp is counting now.
 create or replace function camp_open(c camps) returns boolean
-language sql stable as $$
+language sql stable as $fn$
   select now() >= c.starts_at
      and c.closed_at is null
      and now() < ((c.last_day + 1)::timestamp at time zone 'Europe/Budapest');
-$$;
+$fn$;
 
 -- The caller may correct this person: the admin anyone, a captain their house.
 create or replace function camp_can_correct(p_camp uuid, p_user uuid) returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public as $fn$
   select is_admin()
       or (jwt_role() = 'leader' and exists (
             select 1 from camp_people p
              where p.camp_id = p_camp and p.user_id = p_user
                and p.house_id is not null and p.house_id = current_house_id()));
-$$;
+$fn$;
 revoke all on function camp_can_correct(uuid, uuid) from public, anon;
 grant execute on function camp_can_correct(uuid, uuid) to authenticated;
 
 -- The caller is in this camp, or looks after it.
 create or replace function camp_can_see(p_camp uuid) returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public as $fn$
   select is_admin() or jwt_role() = 'leader'
       or exists (select 1 from camp_people p where p.camp_id = p_camp and p.user_id = auth.uid() and p.status = 'in');
-$$;
+$fn$;
 revoke all on function camp_can_see(uuid) from public, anon;
 grant execute on function camp_can_see(uuid) to authenticated;
 
@@ -89,7 +89,7 @@ grant execute on function camp_can_see(uuid) to authenticated;
 -- Who someone is decides how they join: a member of the jamaat is in at
 -- once, under their roster name and house; anyone else asks.
 create or replace function prepare_camp_person() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public as $fn$
 declare
   m record;
 begin
@@ -133,14 +133,14 @@ begin
   end if;
   return new;
 end;
-$$;
+$fn$;
 drop trigger if exists camp_people_prepare on camp_people;
 create trigger camp_people_prepare before insert or update on camp_people
   for each row execute function prepare_camp_person();
 
 -- ------------------------------------------------------------------ logging
 create or replace function prepare_camp_log() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public as $fn$
 declare
   c camps;
   mine boolean := new.user_id = auth.uid();
@@ -165,13 +165,12 @@ begin
   end if;
   if new.source = 'staff' and not is_admin() then new.source := 'hand'; end if;
   -- What one person can sensibly add at once.
-  if abs(new.amount) > case new.kind when 'quran' then 604 when 'cevsen' then 202 when 'book' then 1000
-                                     when 'salawat' then 20000 when 'qada' then 100 end then
+  if abs(new.amount) > coalesce(('{"quran":604,"cevsen":202,"book":1000,"salawat":20000,"qada":100}'::jsonb ->> new.kind)::int, 0) then
     raise exception 'too much at once';
   end if;
   return new;
 end;
-$$;
+$fn$;
 drop trigger if exists camp_log_prepare on camp_log;
 create trigger camp_log_prepare before insert on camp_log
   for each row execute function prepare_camp_log();
@@ -213,7 +212,7 @@ create policy "camp log admin" on camp_log for delete to authenticated using (is
 -- so a change of points shows at once.
 create or replace function camp_board(p_camp uuid)
 returns table (user_id uuid, name text, house_name text, guest boolean, totals jsonb, last_at timestamptz)
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public as $fn$
   select p.user_id, p.name, h.name, p.member_id is null,
          coalesce((select jsonb_object_agg(k.kind, greatest(k.n, 0))
                      from (select l.kind, sum(l.amount) as n from camp_log l
@@ -222,19 +221,19 @@ language sql stable security definer set search_path = public as $$
     from camp_people p
     left join houses h on h.id = p.house_id
    where p.camp_id = p_camp and p.status = 'in' and camp_can_see(p_camp);
-$$;
+$fn$;
 revoke all on function camp_board(uuid) from public, anon;
 grant execute on function camp_board(uuid) to authenticated;
 
 -- Those waiting to be let in (the admin only).
 create or replace function camp_requests(p_camp uuid)
 returns table (user_id uuid, name text, email text, asked_at timestamptz)
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public as $fn$
   select p.user_id, p.name, u.email::text, p.asked_at
     from camp_people p join auth.users u on u.id = p.user_id
    where p.camp_id = p_camp and p.status = 'asked' and is_admin()
    order by p.asked_at;
-$$;
+$fn$;
 revoke all on function camp_requests(uuid) from public, anon;
 grant execute on function camp_requests(uuid) to authenticated;
 
