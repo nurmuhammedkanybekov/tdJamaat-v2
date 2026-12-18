@@ -61,6 +61,21 @@ export const joinCamp = async (campId: string, name: string): Promise<MyStatus> 
     return ((data?.status as MyStatus | undefined) ?? keptCamp()?.status ?? 'asked');
 };
 
+/** Withdraw (before the camp starts, or while still asking). */
+export const leaveCamp = async (campId: string) => {
+    const { data: s } = await supabase.auth.getSession();
+    const uid = s.session?.user.id;
+    if (!uid) return;
+    const { error } = await supabase.from('camp_people').delete().eq('camp_id', campId).eq('user_id', uid);
+    if (error) throw error;
+    await loadCamp(true);
+};
+/** The admin takes someone out of the camp. */
+export const removeFromCamp = async (campId: string, userId: string) => {
+    const { error } = await supabase.from('camp_people').delete().eq('camp_id', campId).eq('user_id', userId);
+    if (error) throw error;
+};
+
 type BoardDb = { user_id: string; member_id?: string | null; name: string; house_name: string | null; guest: boolean; totals: Record<string, number> | null; last_at: string | null };
 export const fetchBoard = async (campId: string): Promise<BoardRow[]> => {
     const { data, error } = await supabase.rpc('camp_board', { p_camp: campId });

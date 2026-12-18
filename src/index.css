@@ -6818,3 +6818,24 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .chp .camp-card { margin-bottom: .4rem; }
 .chp-date { position: relative; isolation: isolate; margin-top: 1.4rem; padding: .4rem 0; text-align: center; color: var(--gold); letter-spacing: .3em; }
 .chp-date-orn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; color: var(--gold); opacity: .07; pointer-events: none; }
+
+/* The camp's invitation on My Day (once) */
+.camp-invite { position: relative; isolation: isolate; overflow: hidden; margin-top: 1.6rem; padding: 1.5rem 1.3rem 1.3rem; text-align: center;
+  border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--gold) 14%, var(--surface)), var(--surface) 70%);
+  animation: fade-up .5s cubic-bezier(.2,.8,.2,1) both; }
+.ci-orn { position: absolute; left: 50%; top: -3.5rem; transform: translateX(-50%); z-index: -1; color: var(--gold); opacity: .14; pointer-events: none; }
+.ci-x { position: absolute; top: .55rem; right: .55rem; width: 2.2rem; height: 2.2rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.ci-x:hover { color: var(--gold); }
+.ci-k { display: block; color: var(--gold); }
+.ci-name { display: block; margin-top: .45rem; font-weight: 400; font-size: 2rem; line-height: 1.1; color: var(--text-primary); }
+.ci-lead { margin: .7rem auto 0; max-width: 24rem; font-size: .92rem; line-height: 1.5; color: var(--text-secondary); }
+.ci-acts { display: flex; flex-direction: column; align-items: center; gap: .55rem; margin-top: 1.1rem; }
+.ci-acts .btn { gap: .45rem; min-width: 12rem; }
+.ci-no { font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+.ci-no:hover { color: var(--text-primary); }
+.camp-leave { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-top: .6rem; font-size: .9rem; color: var(--text-secondary); }
+.camp-leave-btn { margin-left: .3rem; font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-strong); }
+.camp-leave-btn:hover { color: var(--danger); }
+.camp-join .camp-leave-btn { margin-top: .8rem; }
+.cb-fix.is-out { margin-left: 1rem; color: var(--text-muted); border-bottom-color: var(--border-strong); }
