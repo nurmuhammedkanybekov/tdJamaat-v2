@@ -2817,4 +2817,5 @@ export const EN: Record<string, string> = {
     "{0} бөлүм калды": "{0|section|sections} to go",
     "Куранды хатм кылуу": "Quran khatm",
     "Жевшенди хатм кылуу": "Jawshan khatm",
+    "Үч ыйык айда {0} түн. Кошулуу үчүн басыңыз.": "{0} nights across the three holy months. Tap to join.",
 };
