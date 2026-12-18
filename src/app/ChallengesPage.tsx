@@ -1,12 +1,11 @@
 // #/challenges — the hub: the camp (while there is one), then each challenge
-// as a door with a ring of how far it has come, then the medals won. Each
+// as a figure with a line of how far it has come, then the medals won. Each
 // challenge has its own page: #/challenges/month (the holy month's
 // challenge), /tahajjud (seventy nights in Rajab, Sha'ban and Ramadan),
 // /khatm (the Quran and the Jawshan), /camp (the camp's board).
 import React, { useEffect, useMemo, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { KhatmPlan } from './QuranHelp';
-import { JUZ_START } from './quranPages';
 import { loadPractice } from './practice';
 import { MUSHAF_PAGES, khatmOf } from '../utils/quranKhatm';
 import { CevsenPlanBox } from './CevsenReader';
@@ -20,7 +19,7 @@ import { CHALLENGE_EVENT, PERSONAL, localChallenge } from '../services/challenge
 import { useMyMemberId } from './myPerson';
 import { LEVEL_NAME, MONTH_NAME, currentChallenge, linesOf, overall } from '../utils/challenges';
 import type { Theme } from '../theme';
-import { dateLocale, t } from '../i18n';
+import { dateLocale, getLang, t } from '../i18n';
 import { AppFrame } from './AppFrame';
 import { go } from './route';
 import { loadCalendar } from './fasting';
@@ -208,38 +207,23 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     return (
         <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="chl chp">
-                <p className="chp-date eyebrow"><span className="chp-date-orn" aria-hidden="true"><Medallion size={360} className="spin-slow" /></span>{h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}` : ''}</p>
+                <p className="chg-date eyebrow">{h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}` : ''}</p>
                 <CampCard />
 
-                <nav className="chx-list" aria-label={t('Чакырыктар')}>
+                <h2 className="chg-h font-display">{t('Менин чакырыктарым')}</h2>
+                <nav className="chg" aria-label={t('Чакырыктар')}>
                     {cur && (
-                        <Row to="#/challenges/month" title={t('{0} чакырыгы', MONTH_NAME[cur.span.month]())} line={monthLine}
-                            fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small> {t('күн')}</small></> : <>{cur.day}<small>/{cur.span.days}</small></>}>
-                            <span className="chx-days" style={{ ["--n" as string]: cur.span.days } as React.CSSProperties}>
-                                {Array.from({ length: cur.span.days }, (_, i) => <i key={i} data-full={(month?.progress.full ?? []).includes(i + 1) || undefined} data-past={(cur.state === 'now' && i + 1 < cur.day) || undefined} data-today={(cur.state === 'now' && i + 1 === cur.day) || undefined} />)}
-                            </span>
-                        </Row>
+                        <Cell to="#/challenges/month" name={t('{0} чакырыгы', MONTH_NAME[cur.span.month]())} cta={cur.state === 'now' && !month}
+                            line={monthLine} f={monthPct !== null ? monthPct / 100 : cur.state === 'now' ? cur.day / cur.span.days : 0}
+                            fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small> {t('күн')}</small></> : <>{cur.day}<small>/{cur.span.days}</small></>} />
                     )}
-                    <Row to="#/challenges/tahajjud" title={t('Тахажжуд')} line={thLine}
-                        fig={round && round.status !== 'over' ? <>{round.count}<small>/{round.goal}</small></> : <>{GOAL}<small> {t('түн')}</small></>}>
-                        {round && round.status !== 'over' ? (
-                            <span className="chx-nights">{round.grid.map(g => <i key={g.key} data-done={g.done || undefined} data-past={g.past || undefined} data-today={g.today || undefined} />)}</span>
-                        ) : <span className="chx-invite">{t('Үч ыйык айда {0} түн. Кошулуу үчүн басыңыз.', GOAL)}</span>}
-                    </Row>
-                    <Row to="#/challenges/khatm" title={t('Куранды хатм кылуу')} line={quran.round.size ? t('{0} бет калды', MUSHAF_PAGES - quran.round.size) : t('Окуп баштоо')}
-                        fig={<>{quran.round.size}<small>/{MUSHAF_PAGES}</small></>}>
-                        <span className="chx-juz">
-                            {JUZ_START.map((start, i) => {
-                                const end = (JUZ_START[i + 1] ?? MUSHAF_PAGES + 1) - 1;
-                                let n = 0; for (let pg = start; pg <= end; pg++) if (quran.round.has(pg)) n++;
-                                return <i key={i} style={{ ['--f' as string]: (n / (end - start + 1)).toFixed(3) }} title={t('{0}-пара', i + 1)} />;
-                            })}
-                        </span>
-                    </Row>
-                    <Row to="#/challenges/khatm" title={t('Жевшенди хатм кылуу')} line={cevsen.parts.length ? t('{0} бөлүм калды', 100 - cevsen.parts.length) : t('Окуп баштоо')}
-                        fig={<>{cevsen.parts.length}<small>/100</small></>}>
-                        <span className="chx-ticks">{Array.from({ length: 100 }, (_, i) => <i key={i} data-done={cevsen.parts.includes(i + 1) || undefined} />)}</span>
-                    </Row>
+                    {round && round.status !== 'over'
+                        ? <Cell to="#/challenges/tahajjud" name={t('Тахажжуд')} line={thLine} f={round.count / round.goal} fig={<>{round.count}<small>/{round.goal}</small></>} />
+                        : <Cell to="#/challenges/tahajjud" name={t('Тахажжуд')} line={t('Кошулуу')} cta f={0} fig={<>{GOAL}<small> {t('түн')}</small></>} />}
+                    <Cell to="#/challenges/khatm" name={getLang() === 'ky' ? 'Куран хатмы' : t('Куранды хатм кылуу')} line={quran.round.size ? t('{0} бет калды', MUSHAF_PAGES - quran.round.size) : t('Окуп баштоо')} cta={!quran.round.size}
+                        f={quran.round.size / MUSHAF_PAGES} fig={<>{quran.round.size}<small>/{MUSHAF_PAGES}</small></>} />
+                    <Cell to="#/challenges/khatm" name={getLang() === 'ky' ? 'Жевшен хатмы' : t('Жевшенди хатм кылуу')} line={cevsen.parts.length ? t('{0} бөлүм калды', 100 - cevsen.parts.length) : t('Окуп баштоо')} cta={!cevsen.parts.length}
+                        f={cevsen.parts.length / 100} fig={<>{cevsen.parts.length}<small>/100</small></>} />
                 </nav>
 
                 {(roundsWon + quran.khatms.length + cevsen.khatms.length + fullDays) > 0 && (
@@ -257,14 +241,14 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     );
 };
 
-/** A challenge on the hub: its name and number, a small picture of how far
- *  it has come (the month's days, the round's nights, the Quran's thirty
- *  juz, the Jawshan's hundred sections), and one line of where it stands. */
-const Row: React.FC<{ to: string; title: string; line: string; fig: React.ReactNode; children: React.ReactNode }> = ({ to, title, line, fig, children }) => (
-    <button type="button" className="chx" onClick={() => go(to)}>
-        <span className="chx-h"><b className="font-display">{title}</b><span className="chx-n font-display tabular">{fig}</span></span>
-        <span className="chx-vis" aria-hidden="true">{children}</span>
-        <small className="chx-line">{line}</small>
+/** A challenge on the hub, as on My Day: its name in small capitals, the
+ *  figure large, one gold line of how far it has come, and one plain line. */
+const Cell: React.FC<{ to: string; name: string; line: string; fig: React.ReactNode; f: number; cta?: boolean }> = ({ to, name, line, fig, f, cta }) => (
+    <button type="button" className="chg-cell" onClick={() => go(to)}>
+        <span className="chg-name">{name}</span>
+        <span className="chg-fig font-display tabular">{fig}</span>
+        <span className="chg-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(1, f)) * 100}%` }} /></span>
+        <small className="chg-line" data-cta={cta || undefined}>{line}</small>
     </button>
 );
 

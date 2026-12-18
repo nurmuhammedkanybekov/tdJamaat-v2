@@ -6763,15 +6763,6 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .ca-msg { margin-top: .9rem; font-size: .86rem; color: var(--gold); }
 
 /* the way in, on the Challenges page and My Day */
-.camp-card { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .15rem 1rem; width: 100%; margin: 1.4rem 0 0; padding: 1.1rem 1.2rem; text-align: left;
-  border: 1px solid color-mix(in oklab, var(--gold) 40%, transparent); background: linear-gradient(120deg, color-mix(in oklab, var(--gold) 10%, var(--surface)), var(--surface) 70%); }
-.camp-card-orn { position: absolute; right: -3rem; top: 50%; transform: translateY(-50%); z-index: -1; color: var(--gold); opacity: .12; pointer-events: none; }
-.camp-card-k { grid-column: 1; display: inline-flex; align-items: center; gap: .35rem; color: var(--gold); }
-.camp-card[data-phase="on"] .camp-card-k svg { animation: camp-pulse 2s ease-in-out infinite; }
-.camp-card b { grid-column: 1; font-weight: 400; font-size: 1.45rem; line-height: 1.15; color: var(--text-primary); }
-.camp-card small { grid-column: 1; font-size: .85rem; color: var(--text-secondary); }
-.camp-card-go { grid-column: 2; grid-row: 1 / span 3; color: var(--gold); }
-.camp-card.is-compact b { font-size: 1.25rem; }
 @media (prefers-reduced-motion: reduce) { .cp-rays, .camp-live svg, .camp-card svg { animation: none !important; } }
 
 /* A person's challenges, on their page in the results */
@@ -6816,8 +6807,6 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .chp-door-go { color: var(--gold); }
 .chp-one { padding-top: .5rem; }
 .chp .camp-card { margin-bottom: .4rem; }
-.chp-date { position: relative; isolation: isolate; margin-top: 1.4rem; padding: .4rem 0; text-align: center; color: var(--gold); letter-spacing: .3em; }
-.chp-date-orn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; color: var(--gold); opacity: .07; pointer-events: none; }
 
 /* The camp's invitation on My Day (once) */
 .camp-invite { position: relative; isolation: isolate; overflow: hidden; margin-top: 1.6rem; padding: 1.5rem 1.3rem 1.3rem; text-align: center;
@@ -6852,65 +6841,36 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .camp-reg li button:hover { color: var(--danger); }
 .camp-reg-note { margin-top: .9rem; font-size: .85rem; font-style: italic; color: var(--text-muted); text-align: center; }
 
-/* ── The Challenges hub as a ledger (replaces the boxed doors) ── */
-.chp-ledger { margin-top: 1.2rem; border-top: 1px solid var(--gold-dim); }
-.chp-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .2rem 1rem; width: 100%; padding: 1.1rem .1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--border); }
-.chp-row-t b { display: block; font-weight: 400; font-size: 1.4rem; line-height: 1.15; color: var(--text-primary); transition: color .2s; }
-.chp-row-t small { display: block; margin-top: .2rem; font-size: .88rem; color: var(--text-secondary); }
-.chp-row-n { font-size: 2.1rem; line-height: 1; color: var(--gold); }
-.chp-row-n small { font-size: .9rem; color: var(--text-muted); }
-.chp-row-bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; }
-.chp-row-bar i { display: block; height: 100%; background: var(--gold); transition: width .9s cubic-bezier(.2,.8,.2,1); }
-@media (hover: hover) { .chp-row:hover .chp-row-t b { color: var(--gold); } }
-.chp-row[data-done] .chp-row-n { color: var(--text-primary); }
-/* the camp on the hub: a lead line, not a box */
-.chp .camp-card { display: block; text-align: center; margin: 1.2rem 0 0; padding: 1.4rem 1rem 1.3rem; border: 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim);
-  background: radial-gradient(70% 100% at 50% 0%, color-mix(in oklab, var(--gold) 9%, transparent), transparent 75%); }
-.chp .camp-card b { display: block; margin-top: .35rem; font-size: 1.9rem; }
-.chp .camp-card small { display: block; margin-top: .3rem; }
-.chp .camp-card .camp-card-k { justify-content: center; display: flex; }
-.chp .camp-card-go { display: none; }
-.chp .camp-card-orn { left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%); opacity: .08; }
-.chp-date { margin-top: 1.8rem; }
-.chp .camp-card + .chp-ledger { border-top: 0; }
-.chp-date + .camp-card { margin-top: .6rem; }
-
-/* ── The Challenges hub: each challenge with a small picture of its progress ── */
-.chx-list { margin-top: .6rem; }
-.chx { display: block; width: 100%; padding: 1.35rem .1rem 1.3rem; text-align: left; border-bottom: 1px solid var(--border); }
-.chx-h { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.chx-h b { font-weight: 400; font-size: 1.4rem; line-height: 1.15; color: var(--text-primary); transition: color .2s; }
-@media (hover: hover) { .chx:hover .chx-h b { color: var(--gold); } }
-.chx-n { flex-shrink: 0; font-size: 1.9rem; line-height: 1; color: var(--gold); }
-.chx-n small { font-size: .85rem; color: var(--text-muted); }
-.chx-vis { display: block; margin-top: .85rem; }
-.chx-line { display: block; margin-top: .6rem; font-size: .86rem; color: var(--text-secondary); }
-.chx-invite { display: block; font-size: .92rem; font-style: italic; color: var(--text-muted); }
-
-/* the month's days: one diamond each */
-.chx-days { display: flex; flex-wrap: wrap; gap: 7px 6px; }
-.chx-days i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gold-dim); opacity: .7; }
-.chx-days i[data-past] { border-color: var(--border-strong); opacity: .6; }
-.chx-days i[data-full] { background: var(--gold); border-color: var(--gold); opacity: 1; }
-.chx-days i[data-today] { border-color: var(--gold); opacity: 1; box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 20%, transparent); }
-
-/* the round's nights: one point each */
-.chx-nights { display: flex; flex-wrap: wrap; gap: 5px; }
-.chx-nights i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid var(--gold-dim); opacity: .55; }
-.chx-nights i[data-past] { border-color: var(--border-strong); opacity: .45; }
-.chx-nights i[data-done] { background: var(--gold); border-color: var(--gold); opacity: 1; }
-.chx-nights i[data-today] { border-color: var(--gold); opacity: 1; box-shadow: 0 0 0 2px color-mix(in oklab, var(--gold) 25%, transparent); }
-
-/* the Quran's thirty juz: a bar each, filled from the bottom */
-.chx-juz { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 22px; align-items: end; }
-.chx-juz i { position: relative; height: 100%; background: color-mix(in oklab, var(--text-muted) 16%, transparent); }
-.chx-juz i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--f, 0) * 100%); background: var(--gold); }
-
-/* the Jawshan's hundred sections: a tick each */
-.chx-ticks { display: grid; grid-template-columns: repeat(100, minmax(0, 1fr)); gap: 1px; height: 16px; }
-.chx-ticks i { background: color-mix(in oklab, var(--text-muted) 16%, transparent); }
-.chx-ticks i[data-done] { background: var(--gold); }
-.chx-ticks i:nth-child(10n) { margin-right: 2px; }
-.chx-days { display: grid; grid-template-columns: repeat(var(--n, 30), minmax(0, 1fr)); gap: 0; justify-items: center; }
-.chx-days i { width: min(7px, 60%); aspect-ratio: 1; height: auto; }
-.chx-nights { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 6px 0; justify-items: center; }
+/* ── The Challenges hub: the camp at the head, then four figures as on My Day ── */
+.chg-date { margin: 1.6rem 0 1rem; text-align: center; color: var(--gold); letter-spacing: .3em; }
+.cmh { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 1.6rem 1rem 1.1rem; text-align: center; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); }
+.cmh-orn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; color: var(--gold); opacity: .09; pointer-events: none; }
+.cmh .eyebrow { color: var(--gold); }
+.cmh > b { font-weight: 400; font-size: 2.1rem; line-height: 1.1; margin: .45rem 0 .3rem; color: var(--text-primary); transition: color .2s; }
+@media (hover: hover) { .cmh:hover > b { color: var(--gold); } }
+.cmh-when { display: inline-flex; align-items: center; gap: .4rem; font-style: italic; color: var(--text-secondary); font-size: .95rem; }
+.cmh-when svg { color: var(--gold); animation: camp-pulse 2s ease-in-out infinite; }
+.cmh-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: min(100%, 300px); margin: 1.2rem 0 1rem; }
+.cmh-days > span { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+.cmh-days > span + span::before { content: ''; position: absolute; top: 5px; right: 50%; width: 100%; border-top: 1px solid var(--gold-dim); z-index: -1; }
+.cmh-days i { width: 10px; height: 10px; transform: rotate(45deg); border: 1px solid var(--gold); background: var(--page-plane); }
+.cmh-days [data-done] i { background: var(--gold); }
+.cmh-days [data-now] i { background: var(--gold); box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 22%, transparent); }
+.cmh-days small { margin-top: .35rem; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+.cmh-days b { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; color: var(--text-primary); }
+.cmh-foot { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding-top: .8rem; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-muted); }
+.cmh-foot .is-in { display: inline-flex; align-items: center; gap: .35rem; color: var(--gold); }
+.cmh-go { display: inline-flex; align-items: center; gap: .2rem; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.chg-h { margin: 2rem 0 0; padding-bottom: .6rem; border-bottom: 1px solid var(--border); font-weight: 400; font-size: 1.45rem; color: var(--text-primary); }
+.chg { display: grid; grid-template-columns: 1fr 1fr; }
+.chg-cell { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 1.15rem .9rem 1.1rem 0; text-align: left; border-bottom: 1px solid var(--border); }
+.chg-cell:nth-child(2n) { padding: 1.15rem 0 1.1rem 1rem; border-left: 1px solid var(--border); }
+.chg-name { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.chg-fig { margin: .5rem 0 .55rem; font-size: 2.6rem; line-height: 1; font-weight: 300; color: var(--text-primary); }
+.chg-fig small { margin-left: .12rem; font-size: .9rem; color: var(--text-muted); }
+.chg-bar { position: relative; display: block; width: 100%; height: 1px; background: var(--border-strong); }
+.chg-bar i { position: absolute; left: 0; top: -1px; height: 3px; background: var(--gold); transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.chg-line { display: block; margin-top: .55rem; font-size: .82rem; color: var(--text-muted); }
+.chg-line[data-cta] { color: var(--gold); }
+@media (hover: hover) { .chg-cell:hover .chg-name { color: var(--gold-bright); } }
+@media (min-width: 768px) { .chg { grid-template-columns: repeat(4, 1fr); } .chg-name { min-height: 2.7em; } .chg-cell:nth-child(n) { padding: 1.15rem 1rem 1.1rem; border-left: 1px solid var(--border); } .chg-cell:first-child { border-left: 0; padding-left: 0; } }
