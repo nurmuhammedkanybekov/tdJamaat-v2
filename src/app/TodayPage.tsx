@@ -17,6 +17,7 @@ import { formatHijri, isRamadan } from '../utils/hijri';
 import { hijriOf, holyDaysOf, shift, sunnahFast } from '../utils/islamicCalendar';
 import { loadCalendar } from './fasting';
 import { useTahajjud, tonightKey } from './tahajjudStore';
+import { CampCard } from './CampCard';
 import { currentRound } from '../utils/tahajjud';
 import { TodayPlans } from './TodayPlans';
 import { FirstSteps } from './FirstSteps';
@@ -438,6 +439,8 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
         <AppFrame page="today" title={t('Менин күнүм')} hero={hero} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto">
                 <DutyLine />
+                {/* The camp, while there is one: the board a tap away. */}
+                <CampCard compact />
                 {authError && (
                     <div role="alert" className="mt-6 px-4 py-3 text-[0.92rem]" style={{ borderLeft: '2px solid var(--danger)', color: 'var(--text-secondary)' }}>
                         {authError.text}
