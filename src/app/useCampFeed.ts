@@ -4,24 +4,14 @@
 import { useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { DID_EVENT, type Did } from '../utils/did';
-import { campDid, flushCamp, joinCamp, loadCamp } from '../services/campService';
-import { cachedLink } from '../services/memberService';
-import { phaseOf } from '../utils/camp';
+import { campDid, flushCamp, loadCamp } from '../services/campService';
 
 export const useCampFeed = () => {
     useEffect(() => {
         let alive = true;
-        // A member of the jamaat is in the camp without asking: the first time
-        // the app sees a camp they are not in yet, it joins them (the database
-        // lets members straight in; anyone else must ask on the camp's page).
-        const check = () => {
-            supabase.auth.getSession().then(async ({ data }) => {
-                if (!alive || !data.session) return;
-                const k = await loadCamp();
-                const link = cachedLink();
-                if (k.camp && k.status === 'out' && link && phaseOf(k.camp) !== 'over') await joinCamp(k.camp.id, link.name);
-            }).catch(() => undefined);
-        };
+        // Joining is each person's own choice, on the camp's page (or the
+        // invitation on My Day); here the camp and one's place in it are kept known.
+        const check = () => { supabase.auth.getSession().then(({ data }) => { if (alive && data.session) void loadCamp().catch(() => undefined); }).catch(() => undefined); };
         check();
         const { data: sub } = supabase.auth.onAuthStateChange(e => { if (e === 'SIGNED_IN') check(); });
         const onDid = (e: Event) => { for (const d of (e as CustomEvent<Did[]>).detail ?? []) campDid(d.kind, d.amount); };

@@ -12,7 +12,7 @@ import { t } from '../i18n';
 import { Sheet } from '../components/ui';
 import { CountUp } from '../components/motion';
 import { Corners, Medallion } from '../components/Ornament';
-import { CAMP_EVENT, addEntry, decide, fetchBoard, fetchLog, fetchRequests, joinCamp, keptCamp, loadCamp, updateCamp, type LogEntry, type MyStatus, type Request } from '../services/campService';
+import { CAMP_EVENT, addEntry, decide, fetchBoard, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, type LogEntry, type MyStatus, type Request } from '../services/campService';
 import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, dayOf, kindLeaders, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
 import { dayKey } from '../utils/zikr';
 import { go } from './route';
@@ -77,6 +77,13 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
         setBusy(false);
     };
 
+    const leave = async () => {
+        if (!camp) return;
+        setBusy(true); setErr('');
+        try { await leaveCamp(camp.id); await refresh(true); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+        setBusy(false);
+    };
+
     const title = camp?.name ?? t('Мелдеш');
     return (
         <AppFrame page="challenges" title={title} kicker={t('Мелдеш')} theme={theme} onToggleTheme={onToggleTheme}>
@@ -86,32 +93,40 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                 ) : (<>
                     <CampHead camp={camp} at={at} />
 
-                    {status !== 'in' && !staff && (
+                    {/* Registering: one's own choice. A member is in at once, a guest
+                        asks the admin; either may withdraw until it starts. */}
+                    {status !== 'in' && (!staff || ctx.member?.status === 'linked' || ctx.member?.status === 'unlinked') && (
                         <section className="camp-join">
                             {!(ctx.signedIn || ctx.member?.status) ? (<>
                                 <p>{t('Катышуу үчүн аккаунтуңуз менен кириңиз.')}</p>
                                 <button type="button" className="btn btn-primary" onClick={() => go('#/overview')}>{t('Кирүү')}</button>
                             </>) : status === 'asked' ? (
-                                <p><Check className="w-4 h-4" /> {t('Сурамыңыз жөнөтүлдү. Админ уруксат бергенде, бул жерде пайда болосуз.')}</p>
+                                <><p><Check className="w-4 h-4" /> {t('Сурамыңыз жөнөтүлдү. Админ уруксат бергенде, бул жерде пайда болосуз.')}</p>
+                                <button type="button" className="camp-leave-btn" disabled={busy} onClick={leave}>{t('Сурамды кайтарып алуу')}</button></>
                             ) : status === 'no' ? (
                                 <p>{t('Бул мелдешке катыша албайсыз. Суроо болсо, админге жазыңыз.')}</p>
                             ) : (<>
-                                <p>{ctx.member?.status === 'linked' ? t('Жамааттын мүчөсү катары дароо кошуласыз.') : t('Конок катары катышсаңыз, админ уруксат берет.')}</p>
-                                <button type="button" className="btn btn-primary" disabled={busy || phase === 'over'} onClick={join}>
-                                    {busy && <Loader2 className="w-4 h-4 animate-spin" />}{ctx.member?.status === 'linked' ? t('Кошулуу') : t('Катышууга сурануу')}
-                                </button>
+                                <p>{phase === 'over' ? t('Мелдеш бүттү.') : ctx.member?.status === 'linked' ? t('Катышсаңыз, бул жерден катталыңыз. Жамааттын мүчөсү катары дароо кошуласыз.') : t('Конок катары катышсаңыз, сурам жөнөтүңүз: админ кабыл алат.')}</p>
+                                {phase !== 'over' && <button type="button" className="btn btn-primary" disabled={busy} onClick={join}>
+                                    {busy && <Loader2 className="w-4 h-4 animate-spin" />}{ctx.member?.status === 'linked' ? t('Катталуу') : t('Катышууга сурануу')}
+                                </button>}
                             </>)}
                             {err && <p className="camp-err">{err}</p>}
                         </section>
                     )}
 
+                    {status === 'in' && phase === 'soon' && (
+                        <p className="camp-leave"><Check className="w-4 h-4" /> {t('Катталдыңыз.')} <button type="button" className="camp-leave-btn" disabled={busy} onClick={leave}>{t('Катышпайм')}</button></p>
+                    )}
+
                     {board && (<>
-                        <Podium top={ranked.slice(0, 3)} />
+                        <Podium top={ranked.slice(0, 3)} soon={phase === 'soon'} />
                         {me && <MyCard me={me} total={ranked.length} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
                             canAdd={phase === 'on'} onAdd={() => setAdding({ userId: me.userId, name: me.name, self: true })} />}
                         <Leaders leaders={leaders} />
-                        <Board rows={ranked} me={uid} points={camp.points} open={open} setOpen={setOpen}
-                            canFix={staff} onFix={r => setAdding({ userId: r.userId, name: r.name, self: false })} />
+                        {ranked.length > 0 && <Board rows={ranked} me={uid} points={camp.points} open={open} setOpen={setOpen}
+                            canFix={staff} onFix={r => setAdding({ userId: r.userId, name: r.name, self: false })}
+                            onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
                     </>)}
 
                     <Rules points={camp.points} />
@@ -148,8 +163,8 @@ const CampHead: React.FC<{ camp: Camp; at: Date | null }> = ({ camp, at }) => {
 
 /* ── The podium: the three first, the first raised in the middle ── */
 const MEDAL = ['gold', 'silver', 'bronze'] as const;
-const Podium: React.FC<{ top: Ranked[] }> = ({ top }) => {
-    if (!top.length || top[0].score <= 0) return <p className="camp-empty">{t('Азырынча эч ким упай ала элек. Биринчи болуңуз!')}</p>;
+const Podium: React.FC<{ top: Ranked[]; soon: boolean }> = ({ top, soon }) => {
+    if (!top.length || top[0].score <= 0) return <p className="camp-empty">{soon ? t('Мелдеш башталганда, алдыңкылар ушул жерде болот.') : t('Азырынча эч ким упай ала элек. Биринчи болуңуз!')}</p>;
     // Second, first, third: the first in the middle.
     const order = [top[1], top[0], top[2]];
     return (
@@ -221,7 +236,7 @@ const Leaders: React.FC<{ leaders: ReturnType<typeof kindLeaders> }> = ({ leader
 };
 
 /* ── The whole board ── */
-const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open: string | null; setOpen: (id: string | null) => void; canFix: boolean; onFix: (r: Ranked) => void }> = ({ rows, me, points, open, setOpen, canFix, onFix }) => {
+const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open: string | null; setOpen: (id: string | null) => void; canFix: boolean; onFix: (r: Ranked) => void; onRemove?: (r: Ranked) => void }> = ({ rows, me, points, open, setOpen, canFix, onFix, onRemove }) => {
     const top = rows[0]?.score || 1;
     return (
         <section className="camp-board">
@@ -249,6 +264,7 @@ const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open:
                                         {CAMP_KINDS.map(k => <li key={k}><i data-kind={k} /><span>{KIND_NAME[k]()}</span><b className="tabular">{KIND_UNIT[k](r.totals[k] ?? 0)}</b><small className="tabular">{fmt(pointsOf(k, r.totals[k] ?? 0, points))}</small></li>)}
                                     </ul>
                                     {canFix && <button type="button" className="cb-fix" onClick={() => onFix(r)}><Shield className="w-3.5 h-3.5" />{t('Оңдоо')}</button>}
+                                    {onRemove && <button type="button" className="cb-fix is-out" onClick={() => onRemove(r)}><X className="w-3.5 h-3.5" />{t('Чыгаруу')}</button>}
                                 </div>
                             )}
                         </li>
