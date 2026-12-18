@@ -8,7 +8,7 @@ import { BookOpen, Check, ChevronRight, Loader2, Minus, Plus, Radio, Shield, Spa
 import type { Theme } from '../theme';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
-import { t } from '../i18n';
+import { dateLocale, t } from '../i18n';
 import { Sheet } from '../components/ui';
 import { CountUp } from '../components/motion';
 import { Corners, Medallion } from '../components/Ornament';
@@ -20,6 +20,9 @@ import { go } from './route';
 const REFRESH = 120_000;
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
 const hm = (iso: string) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+/** "19-декабрь" / "19 December" / "19 декабря". */
+const longDay = (iso: string) => { const d = new Date(iso); return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
+const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const dm = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
 /** "3 бет · 30 упай" — how much each kind is worth. */
 const rule = (k: CampKind, p: Points) => { const [pts, per] = p[k]; return t('{0} упай / {1}', fmt(pts), KIND_UNIT[k](per)); };
@@ -106,7 +109,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                             ) : status === 'no' ? (
                                 <p>{t('Бул мелдешке катыша албайсыз. Суроо болсо, админге жазыңыз.')}</p>
                             ) : (<>
-                                <p>{phase === 'over' ? t('Мелдеш бүттү.') : ctx.member?.status === 'linked' ? t('Катышсаңыз, бул жерден катталыңыз. Жамааттын мүчөсү катары дароо кошуласыз.') : t('Конок катары катышсаңыз, сурам жөнөтүңүз: админ кабыл алат.')}</p>
+                                <p>{phase === 'over' ? t('Мелдеш бүттү.') : ctx.member?.status === 'linked' ? t('Катышсаңыз, бул жерден катталыңыз. Жамааттын мүчөсү катары дароо кошуласыз.') : t('Конок катары катышсаңыз, сурам жөнөтүңүз. Админ кабыл алат.')}</p>
                                 {phase !== 'over' && <button type="button" className="btn btn-primary" disabled={busy} onClick={join}>
                                     {busy && <Loader2 className="w-4 h-4 animate-spin" />}{ctx.member?.status === 'linked' ? t('Катталуу') : t('Катышууга сурануу')}
                                 </button>}
@@ -119,8 +122,11 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                         <p className="camp-leave"><Check className="w-4 h-4" /> {t('Катталдыңыз.')} <button type="button" className="camp-leave-btn" disabled={busy} onClick={leave}>{t('Катышпайм')}</button></p>
                     )}
 
-                    {board && (<>
-                        <Podium top={ranked.slice(0, 3)} soon={phase === 'soon'} />
+                    {board && phase === 'soon' && <Registered rows={ranked} me={uid}
+                        onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
+
+                    {board && phase !== 'soon' && (<>
+                        <Podium top={ranked.slice(0, 3)} soon={false} />
                         {me && <MyCard me={me} total={ranked.length} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
                             canAdd={phase === 'on'} onAdd={() => setAdding({ userId: me.userId, name: me.name, self: true })} />}
                         <Leaders leaders={leaders} />
@@ -153,13 +159,31 @@ const CampHead: React.FC<{ camp: Camp; at: Date | null }> = ({ camp, at }) => {
                 {Array.from({ length: of }, (_, i) => <i key={i} data-done={phase === 'over' || i + 1 < day || undefined} data-now={(phase === 'on' && i + 1 === day) || undefined} />)}
             </div>
             <p className="camp-phase">
-                {phase === 'soon' ? t('Башталат: {0}', `${dm(camp.startsAt.slice(0, 10))} · ${hm(camp.startsAt)}`)
+                {phase === 'soon' ? t('{0}, саат {1} башталат', longDay(camp.startsAt), hm(camp.startsAt))
                     : phase === 'on' ? <><span className="camp-live"><Radio className="w-3.5 h-3.5" />{t('Жүрүп жатат')}</span> · {t('{0}-күн', day)}{at ? ` · ${t('жаңыланды {0}', hm(at.toISOString()))}` : ''}</>
                         : t('Мелдеш бүттү. Аллах кабыл кылсын.')}
             </p>
         </header>
     );
 };
+
+/* ── Before the start: who has registered ── */
+const Registered: React.FC<{ rows: Ranked[]; me: string | null; onRemove?: (r: Ranked) => void }> = ({ rows, me, onRemove }) => (
+    <section className="camp-reg">
+        <h2 className="eyebrow">{t('Катталгандар')} · {rows.length}</h2>
+        {!rows.length ? <p className="camp-empty">{t('Азырынча эч ким катталган жок.')}</p> : (
+            <ul>
+                {[...rows].sort((a, b) => a.name.localeCompare(b.name)).map(r => (
+                    <li key={r.userId} data-me={r.userId === me || undefined}>
+                        <b>{r.name}</b><small>{r.guest ? t('конок') : r.house ?? ''}</small>
+                        {onRemove && r.userId !== me && <button type="button" onClick={() => onRemove(r)} aria-label={t('Чыгаруу')}><X className="w-3.5 h-3.5" /></button>}
+                    </li>
+                ))}
+            </ul>
+        )}
+        <p className="camp-reg-note">{t('Мелдеш башталганда, бул жерде алдыңкылар жана жалпы тизме болот.')}</p>
+    </section>
+);
 
 /* ── The podium: the three first, the first raised in the middle ── */
 const MEDAL = ['gold', 'silver', 'bronze'] as const;
@@ -282,8 +306,8 @@ const Rules: React.FC<{ points: Points }> = ({ points }) => (
         <ul>
             {CAMP_KINDS.map(k => <li key={k}><span>{KIND_NAME[k]()}</span><b>{rule(k, points)}</b></li>)}
         </ul>
-        <p>{t('Каза намаз: бир күндүн беш парзы (багымдаттан куптанга чейин) бир толук күн болот.')}</p>
-        <p>{t('Китеп окуу: Рисале-и Нур, Пырланта, Сийрат жана башка диний китептер.')}</p>
+        <p>{t('Бир күндүк каза деп багымдаттан куптанга чейинки беш парз намаз эсептелет.')}</p>
+        <p>{t('Китеп окууга Рисале-и Нур, Пырланта, Сийрат жана башка диний китептер кирет.')}</p>
     </section>
 );
 
@@ -308,7 +332,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
     const pts = pointsOf(kind, Math.abs(n), camp.points) * Math.sign(n);
 
     return (
-        <Sheet title={who.self ? t('Аткарганымды кошуу') : t('Оңдоо: {0}', who.name)} onClose={onClose} width="30rem">
+        <Sheet title={who.self ? t('Аткарганымды кошуу') : t('{0} · оңдоо', who.name)} onClose={onClose} width="30rem">
             <div className="ce">
                 <div className="ce-kinds" role="tablist">
                     {CAMP_KINDS.map(k => <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => { setKind(k); setN(0); }}>{KIND_NAME[k]()}</button>)}
@@ -367,7 +391,7 @@ const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onC
                         {reqs.map(r => (
                             <li key={r.userId}>
                                 <span><b>{r.name}</b><small>{r.email}</small></span>
-                                <button type="button" className="btn btn-primary" onClick={() => act(() => decide(camp.id, r.userId, 'in'), t('Кабыл алынды: {0}', r.name))}><Check className="w-4 h-4" />{t('Кабыл алуу')}</button>
+                                <button type="button" className="btn btn-primary" onClick={() => act(() => decide(camp.id, r.userId, 'in'), t('{0} кабыл алынды', r.name))}><Check className="w-4 h-4" />{t('Кабыл алуу')}</button>
                                 <button type="button" className="btn btn-ghost" onClick={() => act(() => decide(camp.id, r.userId, 'no'), t('Баш тартылды'))}><X className="w-4 h-4" /></button>
                             </li>
                         ))}

@@ -21,7 +21,7 @@ export const CampCard: React.FC<{ compact?: boolean }> = ({ compact }) => {
     const camp = kept?.camp;
     if (!camp || !kept?.uid) return null;
     const phase = phaseOf(camp);
-    const line = phase === 'soon' ? t('Жакында башталат') : phase === 'on' ? t('Жүрүп жатат: тизмени караңыз') : t('Бүттү: жыйынтыгын караңыз');
+    const line = phase === 'soon' ? t('Жакында башталат') : phase === 'on' ? t('Жүрүп жатат. Тизмени караңыз') : t('Бүттү. Жыйынтыгын караңыз');
     return (
         <button type="button" className={`camp-card${compact ? ' is-compact' : ''}`} onClick={() => go('#/challenges/camp')} data-phase={phase}>
             <span className="camp-card-orn" aria-hidden="true"><Medallion size={200} className="spin-slow" /></span>

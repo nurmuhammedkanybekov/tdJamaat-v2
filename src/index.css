@@ -6839,3 +6839,38 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .camp-leave-btn:hover { color: var(--danger); }
 .camp-join .camp-leave-btn { margin-top: .8rem; }
 .cb-fix.is-out { margin-left: 1rem; color: var(--text-muted); border-bottom-color: var(--border-strong); }
+/* before the start: who has registered */
+.camp-reg { margin-top: 2rem; }
+.camp-reg > h2 { padding-bottom: .55rem; border-bottom: 1px solid var(--gold-dim); color: var(--gold); }
+.camp-reg ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.2rem; }
+@media (min-width: 640px) { .camp-reg ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.camp-reg li { position: relative; padding: .6rem 1.6rem .6rem 0; border-bottom: 1px solid var(--border); }
+.camp-reg li b { display: block; font-weight: 400; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.camp-reg li small { display: block; font-size: .75rem; color: var(--text-muted); }
+.camp-reg li[data-me] b { color: var(--gold); }
+.camp-reg li button { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.camp-reg li button:hover { color: var(--danger); }
+.camp-reg-note { margin-top: .9rem; font-size: .85rem; font-style: italic; color: var(--text-muted); text-align: center; }
+
+/* ── The Challenges hub as a ledger (replaces the boxed doors) ── */
+.chp-ledger { margin-top: 1.2rem; border-top: 1px solid var(--gold-dim); }
+.chp-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .2rem 1rem; width: 100%; padding: 1.1rem .1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--border); }
+.chp-row-t b { display: block; font-weight: 400; font-size: 1.4rem; line-height: 1.15; color: var(--text-primary); transition: color .2s; }
+.chp-row-t small { display: block; margin-top: .2rem; font-size: .88rem; color: var(--text-secondary); }
+.chp-row-n { font-size: 2.1rem; line-height: 1; color: var(--gold); }
+.chp-row-n small { font-size: .9rem; color: var(--text-muted); }
+.chp-row-bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; }
+.chp-row-bar i { display: block; height: 100%; background: var(--gold); transition: width .9s cubic-bezier(.2,.8,.2,1); }
+@media (hover: hover) { .chp-row:hover .chp-row-t b { color: var(--gold); } }
+.chp-row[data-done] .chp-row-n { color: var(--text-primary); }
+/* the camp on the hub: a lead line, not a box */
+.chp .camp-card { display: block; text-align: center; margin: 1.2rem 0 0; padding: 1.4rem 1rem 1.3rem; border: 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim);
+  background: radial-gradient(70% 100% at 50% 0%, color-mix(in oklab, var(--gold) 9%, transparent), transparent 75%); }
+.chp .camp-card b { display: block; margin-top: .35rem; font-size: 1.9rem; }
+.chp .camp-card small { display: block; margin-top: .3rem; }
+.chp .camp-card .camp-card-k { justify-content: center; display: flex; }
+.chp .camp-card-go { display: none; }
+.chp .camp-card-orn { left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%); opacity: .08; }
+.chp-date { margin-top: 1.8rem; }
+.chp .camp-card + .chp-ledger { border-top: 0; }
+.chp-date + .camp-card { margin-top: .6rem; }
