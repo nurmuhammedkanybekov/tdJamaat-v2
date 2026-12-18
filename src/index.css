@@ -3589,9 +3589,11 @@ img, svg { -webkit-user-drag: none; }
 .tasbihat[data-lh="calm"] { line-height: 1.8; }
 .tasbihat[data-lh="airy"] { line-height: 2.05; letter-spacing: .005em; }
 .tasbihat[data-lh="airy"] .tasbihat-p { margin-top: 1.1em; }
-:root[data-paper="sepia"] { --page-plane: #f4ecd8; --surface: #efe5cc; --text-primary: #3b2f1e; --text-secondary: #5a4a33; --text-muted: #8a7758; --border: #e2d5b6; --border-strong: #d4c39b; }
-:root[data-paper="dusk"] { --page-plane: #1c1915; --surface: #24201b; --text-primary: #e8dcc2; --text-secondary: #c9bb9c; --text-muted: #8f8370; --border: #332d25; --border-strong: #453d31; }
+:root[data-paper="sepia"] { --gold: #7a5a22; --gold-bright: #a87c32; --gold-dim: #7a5e2c; --gold-ink: #f8f1e0; --page-plane: #f4ecd8; --surface: #efe5cc; --text-primary: #3b2f1e; --text-secondary: #5a4a33; --text-muted: #8a7758; --border: #e2d5b6; --border-strong: #d4c39b; }
+:root[data-paper="dusk"] { --gold: #c9a961; --gold-bright: #dcc285; --gold-dim: #937d4b; --gold-ink: #0c0c0d; --page-plane: #1c1915; --surface: #24201b; --text-primary: #e8dcc2; --text-secondary: #c9bb9c; --text-muted: #8f8370; --border: #332d25; --border-strong: #453d31; }
 :root[data-paper] body { background: var(--page-plane); }
+/* a chosen paper is the whole page: no sky or stars of the theme over it */
+:root[data-paper] .bd, :root[data-paper] .zsky, :root[data-paper] .zsky-day, :root[data-paper] .zsky-glow { display: none; }
 .t-comfort { display: flex; flex-direction: column; gap: .2rem; padding: .7rem 1rem; min-width: 17rem; }
 .t-c-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px solid var(--border); }
 .t-c-row:last-child { border-bottom: 0; }
