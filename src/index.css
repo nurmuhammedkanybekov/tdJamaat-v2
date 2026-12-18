@@ -6793,3 +6793,28 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .pc-rows dd b { min-width: 3rem; text-align: right; font-weight: 400; color: var(--text-primary); }
 .pc-bar { flex: 1; height: 3px; background: var(--border); }
 .pc-bar i { display: block; height: 100%; background: var(--gold); }
+
+/* ── The Challenges hub: each challenge a door with its ring ── */
+.chp-hero:has(.chp-hero-k:only-of-type) { padding-bottom: .4rem; }
+.chp-doors { display: grid; grid-template-columns: 1fr; gap: .7rem; margin-top: 1rem; }
+@media (min-width: 720px) { .chp-doors { grid-template-columns: 1fr 1fr; } }
+.chp-door { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; width: 100%; padding: 1rem 1.1rem; text-align: left;
+  border: 1px solid var(--border); background: var(--surface); transition: border-color .2s, transform .2s, box-shadow .2s; }
+.chp-door::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--gold); opacity: .55; }
+@media (hover: hover) { .chp-door:hover { border-color: var(--gold-dim); transform: translateY(-1px); box-shadow: var(--shadow-lift); } }
+.chp-ring { position: relative; width: 4.6rem; height: 4.6rem; display: flex; align-items: center; justify-content: center; }
+.chp-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chp-ring circle { fill: none; stroke-width: 2.5; }
+.chp-ring .bg { stroke: var(--border); }
+.chp-ring .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke-dasharray .9s cubic-bezier(.2,.8,.2,1); }
+.chp-ring b { font-weight: 400; font-size: 1.25rem; line-height: 1; color: var(--text-primary); }
+.chp-ring b small { font-size: .62rem; color: var(--text-muted); }
+.chp-door[data-done] .chp-ring .bg { stroke: color-mix(in oklab, var(--gold) 30%, transparent); }
+.chp-door-t small { display: block; color: var(--gold); }
+.chp-door-t b { display: block; margin-top: .15rem; font-weight: 400; font-size: 1.35rem; line-height: 1.15; color: var(--text-primary); }
+.chp-door-t span { display: block; margin-top: .15rem; font-size: .85rem; color: var(--text-secondary); }
+.chp-door-go { color: var(--gold); }
+.chp-one { padding-top: .5rem; }
+.chp .camp-card { margin-bottom: .4rem; }
+.chp-date { position: relative; isolation: isolate; margin-top: 1.4rem; padding: .4rem 0; text-align: center; color: var(--gold); letter-spacing: .3em; }
+.chp-date-orn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; color: var(--gold); opacity: .07; pointer-events: none; }

@@ -3,7 +3,7 @@
 // may join it. Reads only what the phone already knows (no request).
 import React, { useEffect, useState } from 'react';
 import { ChevronRight, Radio } from 'lucide-react';
-import { CAMP_EVENT, keptCamp } from '../services/campService';
+import { CAMP_EVENT, keptCamp, loadCamp } from '../services/campService';
 import { phaseOf } from '../utils/camp';
 import { t } from '../i18n';
 import { go } from './route';
@@ -11,7 +11,13 @@ import { Medallion } from '../components/Ornament';
 
 export const CampCard: React.FC<{ compact?: boolean }> = ({ compact }) => {
     const [kept, setKept] = useState(keptCamp);
-    useEffect(() => { const on = () => setKept(keptCamp()); window.addEventListener(CAMP_EVENT, on); return () => window.removeEventListener(CAMP_EVENT, on); }, []);
+    useEffect(() => {
+        const on = () => setKept(keptCamp());
+        window.addEventListener(CAMP_EVENT, on);
+        // Kept for ten minutes, so this asks the database at most that often.
+        loadCamp().then(k => setKept(k)).catch(() => undefined);
+        return () => window.removeEventListener(CAMP_EVENT, on);
+    }, []);
     const camp = kept?.camp;
     if (!camp || !kept?.uid) return null;
     const phase = phaseOf(camp);

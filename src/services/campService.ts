@@ -32,6 +32,8 @@ export const loadCamp = async (fresh = false): Promise<Kept> => {
     const kept = keptCamp();
     const { data: s } = await supabase.auth.getSession();
     const uid = s.session?.user.id ?? null;
+    // Not signed in: there is nothing the database would show (and no request).
+    if (!uid) return { at: Date.now(), camp: null, uid: null, status: 'out' };
     if (!fresh && kept && kept.uid === uid && Date.now() - kept.at < 10 * 60000) return kept;
     const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
     const { data, error } = await supabase.from('camps').select('*').gte('last_day', since).order('first_day', { ascending: false }).limit(1);
