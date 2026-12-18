@@ -183,7 +183,7 @@ const MyCard: React.FC<{ me: Ranked; total: number; above: Ranked | null; points
             <div className="cm-place"><b className="font-display tabular">{me.place}</b><small>{t('{0} адамдын ичинен', total)}</small></div>
             <div className="cm-score"><b className="font-display tabular">{fmt(me.score)}</b><small>{t('упай')}</small></div>
         </div>
-        <p className="cm-next">{me.place === 1 ? t('Сиз алдыда барасыз. Машаллах!') : above ? t('{0}-орунга {1} упай калды', above.place, fmt(Math.max(0.1, above.score - me.score))) : ''}</p>
+        {me.score > 0 && <p className="cm-next">{me.place === 1 ? t('Сиз алдыда барасыз.') : above ? t('{0}-орунга {1} упай калды', above.place, fmt(Math.max(1, above.score - me.score))) : ''}</p>}
         <ul className="cm-kinds">
             {CAMP_KINDS.map(k => (
                 <li key={k}>

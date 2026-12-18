@@ -1,6 +1,8 @@
-// #/challenges — the person's challenges in one place: the Tahajjud forty
-// (forty nights within sixty days, joined by choice, beginning with a hijri
-// month) and the holy months' challenge (today's milestone, for members).
+// #/challenges — the hub: the camp (while there is one), then each challenge
+// as a door with a ring of how far it has come, then the medals won. Each
+// challenge has its own page: #/challenges/month (the holy month's
+// challenge), /tahajjud (seventy nights in Rajab, Sha'ban and Ramadan),
+// /khatm (the Quran and the Jawshan), /camp (the camp's board).
 import React, { useEffect, useMemo, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { KhatmPlan } from './QuranHelp';
@@ -15,7 +17,7 @@ import { MonthChallenge } from '../components/MonthChallenge';
 import { Together } from '../components/Together';
 import { CHALLENGE_EVENT, PERSONAL, localChallenge } from '../services/challengeService';
 import { useMyMemberId } from './myPerson';
-import { MONTH_NAME, currentChallenge, linesOf, overall } from '../utils/challenges';
+import { LEVEL_NAME, MONTH_NAME, currentChallenge, linesOf, overall } from '../utils/challenges';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -114,7 +116,7 @@ const TahajjudChallenge: React.FC = () => {
                         <i style={{ width: `${(st.count / GOAL_) * 100}%` }} /><u style={{ left: `${(should / GOAL_) * 100}%` }} />
                     </div>
                     <p className="th-say">
-                        {st.status === 'won' ? <span className="is-ok">{t('{0} түн толду. Машаллах! Аллах кабыл кылсын.', GOAL_)}</span>
+                        {st.status === 'won' ? <span className="is-ok">{t('{0} түн толду. Аллах кабыл кылсын.', GOAL_)}</span>
                             : !st.possible ? <span className="is-behind">{t('Бул айлампада {0} түн толбой калат, бирок ар бир түн эсептелет.', GOAL_)}</span>
                                 : <span>{t('Дагы {0} түн керек · {1} түн калды', st.need, st.nightsLeft)}</span>}
                     </p>
@@ -150,13 +152,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     const now = useToday();
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
     const [full, setFull] = useState(arg === 'month');
-    // Opened at the month (from My Day, the calendar): straight to it.
-    useEffect(() => {
-        if (arg !== 'month') return;
-        setFull(true);
-        const tm = window.setTimeout(() => document.getElementById('chp-month')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
-        return () => window.clearTimeout(tm);
-    }, [arg]);
+    useEffect(() => { if (arg === 'month') setFull(true); }, [arg]);
     // The Jawshan's plan lives in the zikr store, as on the Jawshan page.
     const [cevsen, setCevsenState] = useState(() => cevsenOf(loadZikr()));
     const setCevsen = (c: CevsenStore) => { const z = loadZikr(); saveZikr({ ...z, cevsen: c }); setCevsenState(c); window.dispatchEvent(new Event('tdjamaat-zikr')); };
@@ -179,58 +175,52 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     // What was won, as medals: forty nights, Jawshan khatms, full days of the month.
     const roundsWon = th.rounds.filter(r => { const rs = roundState(th, r.start, tonight, offset); return rs.count >= rs.goal; }).length;
     const fullDays = month?.progress.full?.length ?? 0;
-    const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const daysLeft = round && round.status === 'on' ? Math.max(0, round.nightsLeft) : 0;
+    const frame = (title: string, k: string, body: React.ReactNode) => (
+        <AppFrame page="challenges" title={title} kicker={k} back="#/challenges" theme={theme} onToggleTheme={onToggleTheme}>
+            <div className="chl chp chp-one">{body}</div>
+        </AppFrame>
+    );
 
+    // ── One challenge, on its own page ──
+    if (arg === 'month' && cur) return frame(MONTH_NAME[cur.span.month](), t('Ай чакырыгы'), <>
+        {who === PERSONAL && <p className="chp-own">{t('Өзүңүз үчүн: жыйынтыгыңызды сиз гана көрөсүз.')}</p>}
+        {month && cur.state === 'now' && !full
+            ? <><ChallengeToday memberId={who} /><button type="button" className="chl-more" onClick={() => setFull(true)}>{t('Толук план')}<ChevronRight className="w-3.5 h-3.5" /></button></>
+            : <MonthChallenge memberId={who} />}
+        {cur.state === 'now' && <Together month={cur.span.key} />}
+    </>);
+    if (arg === 'tahajjud') return frame(t('Тахажжуд · {0} түн', thGoal), t('Түнкү намаз'), <TahajjudChallenge />);
+    if (arg === 'khatm') return frame(t('Хатмдар'), t('Окуу'), (
+        <div className="chl-khatm">
+            <span className="chl-sub">{t('Куран')}</span>
+            <KhatmPlan />
+            <span className="chl-sub">{t('Жевшен')}</span>
+            <CevsenPlanBox store={cevsen} onPlan={days => setCevsen(setPlan(cevsen, days))} />
+        </div>
+    ));
+
+    // ── The hub: every challenge as a door to its own page ──
+    const monthLine = !cur ? t('Ражаб, Шаабан жана Рамазанда') : cur.state === 'soon' ? t('{0} күндөн кийин башталат', cur.daysLeft)
+        : month ? t('{0} · {1}-күн', LEVEL_NAME[month.level](), cur.day) : t('Деңгээлиңизди тандаңыз');
+    const thLine = round?.status === 'on' ? t('{0} түн калды', daysLeft) : round?.status === 'soon' ? t('{0} күндөн кийин башталат', round.until) : round?.status === 'won' ? t('Толду') : t('Ражаб, Шаабан жана Рамазан');
     return (
         <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="chl chp">
-                {/* The day across every challenge: four numbers, each a way down to its part. */}
                 <CampCard />
-                <header className="chp-hero">
-                    <span className="chp-hero-orn" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span>
-                    <span className="eyebrow chp-hero-k">{h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}` : ''}</span>
-                    <div className="chp-figs">
-                        <button type="button" onClick={() => jump('chp-month')}>
-                            <b className="font-display tabular">{monthPct !== null ? <>{monthPct}<small>%</small></> : cur ? cur.state === 'soon' ? <>{cur.daysLeft}<small>{t('күн')}</small></> : cur.day : '—'}</b>
-                            <span>{cur ? MONTH_NAME[cur.span.month]() : t('Ай чакырыгы')}</span>
-                        </button>
-                        <button type="button" onClick={() => jump('chp-tahajjud')}>
-                            <b className="font-display tabular">{round && round.status !== 'over' ? <>{round.count}<small>/{round.goal}</small></> : <>0<small>/{GOAL}</small></>}</b>
-                            <span>{t('Тахажжуд')}</span>
-                        </button>
-                        <button type="button" onClick={() => jump('chp-khatm')}>
-                            <b className="font-display tabular">{quran.round.size}<small>/{MUSHAF_PAGES}</small></b>
-                            <span>{t('Куран')}</span>
-                        </button>
-                        <button type="button" onClick={() => jump('chp-khatm')}>
-                            <b className="font-display tabular">{cevsen.parts.length}<small>/100</small></b>
-                            <span>{t('Жевшен')}</span>
-                        </button>
-                    </div>
-                </header>
+                <p className="chp-date eyebrow"><span className="chp-date-orn" aria-hidden="true"><Medallion size={360} className="spin-slow" /></span>{h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}` : ''}</p>
 
-                {cur && (
-                    <Part id="chp-month" k={t('Ай чакырыгы')} title={MONTH_NAME[cur.span.month]()} bare={!(month && cur.state === 'now' && !full)}>
-                        {who === PERSONAL && <p className="chp-own">{t('Өзүңүз үчүн: жыйынтыгыңызды сиз гана көрөсүз.')}</p>}
-                        {month && cur.state === 'now' && !full
-                            ? <><ChallengeToday memberId={who} /><button type="button" className="chl-more" onClick={() => setFull(true)}>{t('Толук план')}<ChevronRight className="w-3.5 h-3.5" /></button></>
-                            : <MonthChallenge memberId={who} />}
-                        {cur.state === 'now' && <Together month={cur.span.key} />}
-                    </Part>
-                )}
-
-                <Part id="chp-tahajjud" k={t('Түнкү намаз')} title={t('Тахажжуд · {0} түн', thGoal)}>
-                    <TahajjudChallenge />
-                </Part>
-
-                <Part id="chp-khatm" k={t('Окуу')} title={t('Хатмдар')}>
-                    <div className="chl-khatm">
-                        <span className="chl-sub">{t('Куран')}</span>
-                        <KhatmPlan />
-                        <span className="chl-sub">{t('Жевшен')}</span>
-                        <CevsenPlanBox store={cevsen} onPlan={days => setCevsen(setPlan(cevsen, days))} />
-                    </div>
-                </Part>
+                <nav className="chp-doors" aria-label={t('Чакырыктар')}>
+                    {cur && <Door to="#/challenges/month" k={t('Ай чакырыгы')} title={MONTH_NAME[cur.span.month]()} line={monthLine}
+                        pct={monthPct} fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small>{t('күн')}</small></> : <>{cur.day}<small>/{cur.span.days}</small></>} />}
+                    <Door to="#/challenges/tahajjud" k={t('Түнкү намаз')} title={t('Тахажжуд')} line={thLine}
+                        pct={round && round.status !== 'over' ? (round.count / round.goal) * 100 : null}
+                        fig={round && round.status !== 'over' ? <>{round.count}<small>/{round.goal}</small></> : <>0<small>/{GOAL}</small></>} />
+                    <Door to="#/challenges/khatm" k={t('Хатм')} title={t('Куран')} line={quran.khatms.length ? t('{0} хатм бүттү', quran.khatms.length) : t('604 бет')}
+                        pct={(quran.round.size / MUSHAF_PAGES) * 100} fig={<>{quran.round.size}<small>/{MUSHAF_PAGES}</small></>} />
+                    <Door to="#/challenges/khatm" k={t('Хатм')} title={t('Жевшен')} line={cevsen.khatms.length ? t('{0} хатм бүттү', cevsen.khatms.length) : t('100 бөлүм')}
+                        pct={cevsen.parts.length} fig={<>{cevsen.parts.length}<small>/100</small></>} />
+                </nav>
 
                 <Part id="chp-won" k={t('Жетишкендиктер')} title={t('Жеңиштер')}>
                     <ol className="chp-medals">
@@ -245,18 +235,37 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     );
 };
 
+/** A challenge on the hub: a ring of how far, its figure, one line of where it stands. */
+const Door: React.FC<{ to: string; k: string; title: string; line: string; pct: number | null; fig: React.ReactNode }> = ({ to, k, title, line, pct, fig }) => {
+    const r = 30, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct ?? 0));
+    return (
+        <button type="button" className="chp-door" onClick={() => go(to)} data-done={p >= 100 || undefined}>
+            <span className="chp-ring" aria-hidden="true">
+                <svg viewBox="0 0 72 72"><circle cx="36" cy="36" r={r} className="bg" /><circle cx="36" cy="36" r={r} className="fg" strokeDasharray={`${(p / 100) * c} ${c}`} transform="rotate(-90 36 36)" /></svg>
+                <b className="font-display tabular">{fig}</b>
+            </span>
+            <span className="chp-door-t">
+                <small className="eyebrow">{k}</small>
+                <b className="font-display">{title}</b>
+                <span>{line}</span>
+            </span>
+            <ChevronRight className="chp-door-go w-4 h-4" />
+        </button>
+    );
+};
+
 /** My Day, while a round runs: the night's mark and the count, one line. */
 export const TahajjudLine: React.FC = () => {
     const [s, update] = useTahajjud();
     const tonight = tonightKey();
     const st = currentRound(s, tonight, loadCalendar().offset);
     if (!st || st.status === 'over') return null;
-    if (st.status === 'soon') return <button type="button" className="th-line" onClick={() => go('#/challenges')}><span>{t('Тахажжуд · {0} түн', st.goal)}</span><small>{t('{0} күндөн кийин башталат', st.until)}</small><ChevronRight className="w-3.5 h-3.5" /></button>;
+    if (st.status === 'soon') return <button type="button" className="th-line" onClick={() => go('#/challenges/tahajjud')}><span>{t('Тахажжуд · {0} түн', st.goal)}</span><small>{t('{0} күндөн кийин башталат', st.until)}</small><ChevronRight className="w-3.5 h-3.5" /></button>;
     const done = st.grid.some(g => g.key === tonight && g.done) || s.nights.includes(tonight);
     return (
         <div className="th-line">
             <button type="button" className="th-line-tick" data-done={done || undefined} aria-pressed={done} aria-label={done ? t('Бул түн белгиленди') : t('Тахажжуд окудум')} onClick={() => update(x => toggleNight(x, tonight))}>{done && <Check className="w-3 h-3" strokeWidth={3} />}</button>
-            <button type="button" className="th-line-go" onClick={() => go('#/challenges')}>
+            <button type="button" className="th-line-go" onClick={() => go('#/challenges/tahajjud')}>
                 <span>{t('Тахажжуд · {0} түн', st.goal)}</span><b className="tabular">{st.count}<small>/{st.goal}</small></b><ChevronRight className="w-3.5 h-3.5" />
             </button>
         </div>

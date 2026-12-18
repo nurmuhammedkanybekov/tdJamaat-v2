@@ -43,12 +43,13 @@ export const normalizePoints = (raw: unknown): Points => {
 
 export type Totals = Partial<Record<CampKind, number>>;
 
-/** Points for an amount of one kind (unrounded). */
+/** Points for an amount of one kind, in whole points (rounded down): one qada
+ *  prayer of "30 for 5" gives 6; 149 salawat of "5 for 150" give 4. */
 export const pointsOf = (kind: CampKind, amount: number, points: Points) => {
     const [p, per] = points[kind];
-    return (Math.max(0, amount) * p) / per;
+    return Math.floor((Math.max(0, amount) * p) / per + 1e-9);
 };
-/** All the points of one person's totals, to one decimal. */
+/** All the points of one person's totals. */
 export const scoreOf = (totals: Totals, points: Points) =>
     Math.round(CAMP_KINDS.reduce((s, k) => s + pointsOf(k, totals[k] ?? 0, points), 0) * 10) / 10;
 
