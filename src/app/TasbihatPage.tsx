@@ -419,7 +419,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                         {id === NAARIA && <OpenCounter />}
                         {isPrayer && (
                             <div className="mt-12 pt-10 text-center tasbihat-finish">
-                                <button type="button" onClick={finish} aria-pressed={done} className={`tasbihat-done ${done ? 'is-done' : ''}`}>
+                                <button type="button" onClick={finish} aria-pressed={done} aria-label={t('Окудум')} className={`tasbihat-done ${done ? 'is-done' : ''}`}>
                                     <Check className="w-7 h-7" />
                                 </button>
                                 <div className="font-display text-[1.5rem] mt-4" style={{ color: done ? 'var(--gold)' : 'var(--text-primary)' }}>{done ? t('Бүгүн окулду') : t('Окудум')}</div>
