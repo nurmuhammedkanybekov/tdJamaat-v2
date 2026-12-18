@@ -450,7 +450,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                     </div>
                     <div className="t-c-row">
                         <span>{t('Барак')}</span>
-                        <span className="t-c-opts">{([['page', t('Ак')], ['sepia', t('Сепия')], ['dusk', t('Кеч')]] as const).map(([k, l]) => <button key={k} data-paper-swatch={k} data-on={paper === k || undefined} onClick={() => { setPaper(k); write({ paper: k }); }}><i />{l}</button>)}</span>
+                        <span className="t-c-opts">{([['page', theme === 'dark' ? t('Караңгы') : t('Ак')], ['sepia', t('Сепия')], ['dusk', t('Кеч')]] as const).map(([k, l]) => <button key={k} data-paper-swatch={k} data-on={paper === k || undefined} onClick={() => { setPaper(k); write({ paper: k }); }}><i />{l}</button>)}</span>
                     </div>
                     <div className="t-c-row">
                         <span>{t('Тилке')}</span>

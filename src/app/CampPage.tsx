@@ -11,7 +11,7 @@ import { AppContext } from './context';
 import { t } from '../i18n';
 import { Sheet } from '../components/ui';
 import { CountUp } from '../components/motion';
-import { Medallion } from '../components/Ornament';
+import { Corners, Medallion } from '../components/Ornament';
 import { CAMP_EVENT, addEntry, decide, fetchBoard, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, type LogEntry, type MyStatus, type Request } from '../services/campService';
 import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, kindLeaders, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
 import { go } from './route';
@@ -176,23 +176,28 @@ const Registered: React.FC<{ rows: Ranked[]; me: string | null; onRemove?: (r: R
     </section>
 );
 
-/* ── The first three: second, first, third, the first in the middle ── */
+/* ── The podium: the three first, the first raised in the middle ── */
+const MEDAL = ['gold', 'silver', 'bronze'] as const;
 const Podium: React.FC<{ top: Ranked[]; soon: boolean }> = ({ top, soon }) => {
     if (!top.length || top[0].score <= 0) return <p className="camp-empty">{soon ? t('Мелдеш башталганда, алдыңкылар ушул жерде болот.') : t('Азырынча эч ким упай ала элек. Биринчи болуңуз!')}</p>;
+    // Second, first, third: the first in the middle.
     const order = [top[1], top[0], top[2]];
     return (
-        <section className="cpt" aria-label={t('Алдыңкы үчөө')}>
+        <section className="camp-podium" aria-label={t('Алдыңкы үчөө')}>
             {order.map((r, i) => {
                 const n = i === 1 ? 0 : i === 0 ? 1 : 2;
+                if (!r) return <div key={n} className="cp-step is-empty" data-medal={MEDAL[n]} />;
                 return (
-                    <div key={r?.userId ?? n} className="cpt-cell" data-n={n + 1} data-empty={!r || undefined}>
-                        {n === 0 && <span className="cpt-orn" aria-hidden="true"><Medallion size={180} className="spin-slow" /></span>}
-                        <span className="cpt-place font-display">{['I', 'II', 'III'][n]}</span>
-                        {r && <>
-                            <b className="cpt-name">{r.name}</b>
-                            <span className="cpt-fig font-display tabular"><CountUp value={r.score} decimals={0} /></span>
-                            <small>{t('упай')}</small>
-                        </>}
+                    <div key={r.userId} className="cp-step" data-medal={MEDAL[n]}>
+                        {n === 0 && <span className="cp-rays" aria-hidden="true" />}
+                        <div className="cp-seal">
+                            {n === 0 && <span className="cp-orn" aria-hidden="true"><Medallion size={150} className="spin-slow" /></span>}
+                            <span className="cp-ring"><b className="font-display">{['I', 'II', 'III'][n]}</b></span>
+                        </div>
+                        <b className="cp-name font-display">{r.name}</b>
+                        <span className="cp-score font-display tabular"><CountUp value={r.score} decimals={0} /></span>
+                        <small>{t('упай')}</small>
+                        <div className="cp-plinth"><Corners inset={3} size={12} /></div>
                     </div>
                 );
             })}
