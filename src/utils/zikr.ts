@@ -3,6 +3,7 @@
 // houses' results.
 import { getLang, t } from '../i18n';
 import { localChanged } from './localEvent';
+import { dayDelta, tellDid } from './did';
 import { HISN_ARABIC } from './zikrHisn';
 
 export interface Zikr {
@@ -160,10 +161,25 @@ export const loadZikr = (): ZikrStore => {
         return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.cevsen ? { cevsen: s.cevsen } : {}), ...(s?.tahajjud ? { tahajjud: s.tahajjud } : {}), ...(s?.months ? { months: s.months } : {}) };
     } catch { return emptyStore(); }
 };
+const SALAWATS = ['salawat', 'salli_sallim'];
+const salawatIn = (d: Record<string, number> | undefined) => SALAWATS.reduce((n, id) => n + (d?.[id] ?? 0), 0);
+type CevsenDays = { log?: Record<string, number>; reads?: Record<string, number[]> } | undefined;
+/** Jawshan parts read each day: every reading, a first one or again. */
+const cevsenDays = (c: CevsenDays): Record<string, number> => {
+    const out: Record<string, number> = { ...(c?.log ?? {}) };
+    for (const [k, list] of Object.entries(c?.reads ?? {})) out[k] = Math.max(out[k] ?? 0, list.length);
+    return out;
+};
 export const saveZikr = (s: ZikrStore) => {
+    const before = loadZikr();
     // Corrections of days no longer kept are forgotten with them.
     const fixed = Object.fromEntries(Object.entries(s.fixed ?? {}).filter(([k]) => k.split('|')[0] in s.days));
-    try { localStorage.setItem(KEY, JSON.stringify({ ...s, fixed })); } catch { /* storage blocked: counts live for this visit only */ } localChanged(); };
+    try { localStorage.setItem(KEY, JSON.stringify({ ...s, fixed })); } catch { /* storage blocked: counts live for this visit only */ } localChanged();
+    tellDid([
+        { kind: 'salawat', amount: dayDelta(before.days, s.days, salawatIn) },
+        { kind: 'cevsen', amount: dayDelta(cevsenDays(before.cevsen as CevsenDays), cevsenDays(s.cevsen as CevsenDays), v => v ?? 0) }
+    ]);
+};
 
 /** Add `by` (may be negative: undo) to a zikr today. Never goes below zero.
  *  `slot` is the running counter it belongs to: the zikr's own, or one of the

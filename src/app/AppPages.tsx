@@ -29,6 +29,7 @@ const CalendarPage = lazy(withReload(() => import('./CalendarPage').then(m => ({
 const NotesPage = lazy(withReload(() => import('./NotesPage').then(m => ({ default: m.NotesPage }))));
 const OrozoPage = lazy(withReload(() => import('./OrozoPage').then(m => ({ default: m.OrozoPage }))));
 const ChallengesPage = lazy(withReload(() => import('./ChallengesPage').then(m => ({ default: m.ChallengesPage }))));
+const CampPage = lazy(withReload(() => import('./CampPage').then(m => ({ default: m.CampPage }))));
 const ZikrPage = lazy(withReload(() => import('./ZikrPage').then(m => ({ default: m.ZikrPage }))));
 
 const Waiting: React.FC = () => (
@@ -106,6 +107,7 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
                                 : route.page === 'install' ? <InstallPage {...props} />
                                 : route.page === 'notes' ? <NotesPage arg={route.arg} {...props} />
                                 : route.page === 'orozo' ? <OrozoPage {...props} />
+                                : route.page === 'challenges' && route.arg === 'camp' ? <CampPage {...props} />
                                 : route.page === 'challenges' ? <ChallengesPage arg={route.arg} {...props} />
                                 : route.page === 'dua' ? <DuaPage {...props} />
                             : <TodayPage {...props} />}

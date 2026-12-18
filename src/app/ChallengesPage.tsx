@@ -28,6 +28,7 @@ import { hijriOf } from '../utils/islamicCalendar';
 import { HIJRI_MONTHS } from '../utils/hijri';
 import { ChallengeToday } from '../components/ChallengeToday';
 import { Medallion } from '../components/Ornament';
+import { CampCard } from './CampCard';
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const toDate = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -184,6 +185,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
         <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="chl chp">
                 {/* The day across every challenge: four numbers, each a way down to its part. */}
+                <CampCard />
                 <header className="chp-hero">
                     <span className="chp-hero-orn" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span>
                     <span className="eyebrow chp-hero-k">{h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}` : ''}</span>
