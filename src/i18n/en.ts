@@ -1429,7 +1429,6 @@ export const EN: Record<string, string> = {
     "Бүгүн белгиленди": "Today is marked",
     "Бүгүн азырынча зикир, тасбихат же Куран жок": "No dhikr, tasbihat or Quran yet today",
     "Акыркы төрт аптам": "My last four weeks",
-    "азыр түндүн акыркы үчтөн бири": "now: the last third of the night",
     "Барактар": "Pages",
     "Үзгүлтүксүз": "Scrolling",
     "Барактап": "Page by page",
@@ -2820,4 +2819,6 @@ export const EN: Record<string, string> = {
     "Биринчи орунда {0}": "First place has {0}",
     "{0} түр боюнча": "Across {0} kinds",
     "азырынча эч ким": "no one yet",
+    "Бүгүнкү үлүш толду": "Today's share done",
+    "саат {0} башталат": "starts at {0}",
 };

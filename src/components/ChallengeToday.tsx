@@ -36,7 +36,9 @@ const METAL_OF: Record<string, string> = { gold: 'var(--metal-gold)', silver: 'v
 /** Where a step is done in the app. */
 const PLACE: Partial<Record<ItemKey, string>> = { quran: '#/quran', cevsen: '#/zikr/cevsen', istighfar: '#/zikr', salawat: '#/zikr' };
 
-export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => {
+/** compact: My Day's small column (the figure, the month, today's count),
+ *  still keeping the day's record as the full block does. */
+export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> = ({ memberId, compact }) => {
     const now = useToday();
     const offset = useMemo(() => loadCalendar().offset, []);
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
@@ -113,6 +115,13 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     // The month challenge has one home: the Challenges page, opened at the month.
     const open = () => go('#/challenges/month');
     // Before the month, or no level yet: the line that leads to choosing.
+    if (compact && (cur.state !== 'now' || !c)) return (
+        <button type="button" className="now3-col" onClick={open}>
+            <span className="now3-n font-display tabular" aria-hidden="true">{cur.state === 'now' ? cur.day : cur.daysLeft}</span>
+            <span className="now3-t font-display">{MONTH_NAME[span.month]()}</span>
+            <span className="now3-s">{cur.state === 'now' ? t('Деңгээлиңизди тандаңыз') : t('{0} күндөн кийин башталат', cur.daysLeft)}</span>
+        </button>
+    );
     if (cur.state !== 'now' || !c) return <ChallengeLink memberId={memberId} onOpen={open} />;
 
     const lines = linesOf(c, span, day);
@@ -141,6 +150,13 @@ export const ChallengeToday: React.FC<{ memberId: string }> = ({ memberId }) => 
     const unitN = (key: ItemKey, n: number) => (key === 'quran' || key === 'risale' || key === 'pirlanta' ? t('{0} бет', n) : key === 'cevsen' ? t('{0} бөлүм', n) : key === 'nafl' ? t('{0} жолу', n) : '');
     const unit = (key: ItemKey, n: number) => unitN(key, n).replace(/^\d+\s*/, '');
     const opened = editing ? steps.find(st => st.key === editing) ?? null : null;
+    if (compact) return (
+        <button type="button" className="now3-col" onClick={open}>
+            <span className="now3-n font-display tabular" aria-hidden="true">{pct}<small>%</small></span>
+            <span className="now3-t font-display">{MONTH_NAME[span.month]()}</span>
+            <span className="now3-s tabular">{allDone ? t('Бүгүнкү үлүш толду') : t('бүгүн {0} / {1}', done, steps.length)}</span>
+        </button>
+    );
     return (
         <section className="mct" data-level={c.level} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
             <button type="button" className="mct-head2" onClick={open} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>

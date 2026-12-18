@@ -251,22 +251,3 @@ const Cell: React.FC<{ to: string; name: string; line: string; fig: React.ReactN
         <small className="chg-line" data-cta={cta || undefined}>{line}</small>
     </button>
 );
-
-/** My Day, while a round runs: the night's mark and the count, one line. */
-export const TahajjudLine: React.FC = () => {
-    const [s, update] = useTahajjud();
-    const tonight = tonightKey();
-    const st = currentRound(s, tonight, loadCalendar().offset);
-    if (!st || st.status === 'over') return null;
-    if (st.status === 'soon') return <button type="button" className="th-line" onClick={() => go('#/challenges/tahajjud')}><span>{t('Тахажжуд · {0} түн', st.goal)}</span><small>{t('{0} күндөн кийин башталат', st.until)}</small><ChevronRight className="w-3.5 h-3.5" /></button>;
-    const done = st.grid.some(g => g.key === tonight && g.done) || s.nights.includes(tonight);
-    return (
-        <div className="th-line">
-            <button type="button" className="th-line-tick" data-done={done || undefined} aria-pressed={done} aria-label={done ? t('Бул түн белгиленди') : t('Тахажжуд окудум')} onClick={() => update(x => toggleNight(x, tonight))}>{done && <Check className="w-3 h-3" strokeWidth={3} />}</button>
-            <button type="button" className="th-line-go" onClick={() => go('#/challenges/tahajjud')}>
-                <span>{t('Тахажжуд · {0} түн', st.goal)}</span><b className="tabular">{st.count}<small>/{st.goal}</small></b><ChevronRight className="w-3.5 h-3.5" />
-            </button>
-        </div>
-    );
-};
-

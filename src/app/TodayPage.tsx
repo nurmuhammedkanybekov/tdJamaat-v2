@@ -25,9 +25,8 @@ import { loadZikr, todayTotal } from '../utils/zikr';
 import { calculateHouseRating } from '../utils/scoring';
 import { weekComplete } from '../utils/insights';
 import { formatWeekRange } from '../utils/weekDates';
-import { ChallengeToday } from '../components/ChallengeToday';
+import { DayChallenges } from './DayChallenges';
 import { useMyMemberId } from './myPerson';
-import { TahajjudLine } from './ChallengesPage';
 import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
@@ -416,13 +415,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 </div>
             </div>
             <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />
-            <button className="night-line mt-5" onClick={() => go('#/namaz?nafil')} data-running={tahajjud.running || undefined}>
-                <MoonStar className="w-4 h-4" strokeWidth={1.4} aria-hidden="true" />
-                <span className="night-line-name">{t('Тахажжуд')}</span>
-                <span className="night-line-time tabular">{clock(tahajjud.from, city.tz)} – {clock(tahajjud.to, city.tz)}</span>
-                {tahajjud.running && <span className="night-line-note">{t('азыр түндүн акыркы үчтөн бири')}</span>}
-            </button>
-            <TahajjudLine />
             {/* The almanac line: the day's times, the Qibla, the city, as one
                 engraved row rather than a pair of generic buttons. */}
             <nav className="almanac mt-7" aria-label={t('Намаз')}>
@@ -472,14 +464,17 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </div>
                 </Section>
 
+                {/* The challenges, one quiet row: each a reminder that opens its page. */}
+                <Section eyebrow={t('Чакырыктар')} action={<button type="button" className="eyebrow" style={{ color: 'var(--gold)' }} onClick={() => go('#/challenges')}>{t('Баары')}</button>}>
+                    <DayChallenges memberId={myMember} tahajjudFrom={clock(tahajjud.from, city.tz)} tahajjudRunning={tahajjud.running} />
+                </Section>
+
                 {/* A newcomer's first steps (not for the staff logins). */}
                 {!signedIn && <FirstSteps onCity={() => setSheet(true)} hasAccount={member?.status === 'linked' || member?.status === 'unlinked'} />}
 
                 {/* Today's fast and tasks, from the calendar. */}
                 <Section eyebrow={t('Бүгүнкү пландар')}>
                     <TodayPlans now={now} />
-                    {/* The holy months: the month's challenge, one line. */}
-                    <div className="mt-5"><ChallengeToday memberId={myMember} /></div>
                 </Section>
 
                 {(linked || signedIn) && (

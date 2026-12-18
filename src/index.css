@@ -1891,12 +1891,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .daycal2-today { font-style: italic; color: var(--gold); }
 
 /* My Day: the night prayer under the day's path */
-.night-line { display: inline-flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: .3rem .65rem; padding: .35rem .2rem; color: var(--text-muted); transition: color .2s; }
-.night-line > svg { color: var(--gold); align-self: center; }
-.night-line-name { font-family: var(--font-display); font-size: 1rem; color: var(--text-secondary); }
-.night-line-time { font-family: var(--font-display); font-size: 1.05rem; color: var(--text-primary); }
-.night-line-note { font-size: .72rem; font-style: italic; }
-.night-line:hover .night-line-name, .night-line[data-running] .night-line-name, .night-line[data-running] .night-line-time { color: var(--gold); }
 .tahajjud-row { display: flex; align-items: baseline; gap: .6rem; padding: .7rem 0; border-bottom: 1px dashed var(--border-strong); }
 .today-add { padding-right: 0; }
 
@@ -4456,7 +4450,6 @@ img, svg { -webkit-user-drag: none; }
 @media (max-width: 380px) { .dp2-name { letter-spacing: .06em; } }
 
 /* Tahajjud and the almanac: quieter, one hairline above them. */
-.night-line { margin-top: 1.8rem !important; }
 .almanac { position: relative; margin-top: 1.4rem !important; padding-top: 1.1rem; }
 .almanac::before { content: ''; position: absolute; top: 0; left: 50%; width: min(16rem, 60%); height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--gold-dim), transparent); }
 .almanac button span { font-size: .64rem; letter-spacing: .2em; }
@@ -5219,16 +5212,6 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 /* the month's challenge below */
 .chl-more { display: inline-flex; align-items: center; gap: .3rem; margin-top: .7rem; font-size: .8rem; color: var(--gold); }
 /* My Day: the round's line under the Tahajjud time */
-.th-line { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; margin: .2rem auto 0; font-size: .82rem; color: var(--text-muted); }
-button.th-line { padding: .25rem .2rem; }
-.th-line small { font-style: italic; }
-.th-line-tick { display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 1px solid var(--gold); color: var(--page-plane); }
-.th-line-tick[data-done] { background: var(--gold); }
-.th-line-go { display: inline-flex; align-items: baseline; gap: .5rem; padding: .25rem 0; color: var(--text-secondary); }
-.th-line-go b { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; color: var(--gold); }
-.th-line-go b small { font-size: .75rem; color: var(--text-muted); }
-.th-line svg { align-self: center; color: var(--gold-dim); }
-.th-line { display: flex; width: fit-content; }
 /* The month challenge as a game: the streak, the day won, the month's path. */
 .mct-streak { display: inline-flex; align-items: center; gap: .2rem; font-size: .9rem; color: var(--gold); }
 .mct-won { margin: -.1rem 0 .7rem; font-family: var(--font-display); font-size: 1.05rem; color: var(--gold); animation: mct-won .9s cubic-bezier(.2, .8, .2, 1) both; }
@@ -6878,3 +6861,11 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .cp-step.is-empty { visibility: hidden; }
 
 .camp-podium { margin-top: 2.4rem; }
+
+/* My Day's challenges: the "Now" row's columns, as many as there are */
+.day-ch { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.now3-n small { font-size: .9rem; color: var(--text-muted); margin-left: .08rem; }
+.now3-gem.is-round { transform: none; border-radius: 50%; }
+.now3-gem.is-round > svg { transform: none; }
+.now3-link { display: flex; flex-direction: column; align-items: center; gap: .35rem; max-width: 100%; min-width: 0; }
+.now3-link:hover .now3-t { color: var(--gold); }
