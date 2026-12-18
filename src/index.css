@@ -6773,3 +6773,23 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .camp-card-go { grid-column: 2; grid-row: 1 / span 3; color: var(--gold); }
 .camp-card.is-compact b { font-size: 1.25rem; }
 @media (prefers-reduced-motion: reduce) { .cp-rays, .camp-live svg, .camp-card svg { animation: none !important; } }
+
+/* A person's challenges, on their page in the results */
+.pc { margin-top: 2.6rem; }
+.pc-h { font-size: 1.6rem; color: var(--text-primary); margin-bottom: 1rem; }
+.pc-camp { display: block; width: 100%; text-align: left; padding: 1rem 1.1rem; border: 1px solid color-mix(in oklab, var(--gold) 35%, transparent); background: color-mix(in oklab, var(--gold) 6%, var(--surface)); }
+.pc-k { color: var(--gold); }
+.pc-camp-top { display: flex; align-items: baseline; gap: 1rem; margin-top: .4rem; color: var(--text-secondary); }
+.pc-camp-top > b { font-weight: 400; font-size: 2.2rem; line-height: 1; color: var(--gold); }
+.pc-camp-top > b small { font-size: 1rem; color: var(--text-muted); }
+.pc-camp-top > span { flex: 1; font-size: .9rem; }
+.pc-camp-top > span b { font-weight: 400; font-size: 1.4rem; color: var(--text-primary); }
+.pc-camp-top svg { color: var(--gold); align-self: center; }
+.pc-kinds { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .6rem; font-size: .82rem; color: var(--text-muted); }
+.pc-kinds b { font-weight: 400; color: var(--text-primary); }
+.pc-rows > div { display: grid; grid-template-columns: 1fr 9rem; align-items: center; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+.pc-rows dt { font-size: .92rem; color: var(--text-secondary); }
+.pc-rows dd { display: flex; align-items: center; gap: .6rem; }
+.pc-rows dd b { min-width: 3rem; text-align: right; font-weight: 400; color: var(--text-primary); }
+.pc-bar { flex: 1; height: 3px; background: var(--border); }
+.pc-bar i { display: block; height: 100%; background: var(--gold); }

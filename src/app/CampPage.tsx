@@ -77,12 +77,12 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
         setBusy(false);
     };
 
-    const title = camp?.name ?? t('Лагерь');
+    const title = camp?.name ?? t('Мелдеш');
     return (
-        <AppFrame page="challenges" title={title} kicker={t('Лагерь чакырыгы')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="challenges" title={title} kicker={t('Мелдеш')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="camp">
                 {!camp ? (
-                    <p className="camp-empty">{ctx.signedIn || ctx.member?.status ? t('Азырынча лагерь жок.') : t('Лагерге кирүү үчүн аккаунтуңуз менен кириңиз.')}</p>
+                    <p className="camp-empty">{ctx.signedIn || ctx.member?.status ? t('Азырынча мелдеш жок.') : t('Мелдешти көрүү үчүн аккаунтуңуз менен кириңиз.')}</p>
                 ) : (<>
                     <CampHead camp={camp} at={at} />
 
@@ -94,11 +94,11 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                             </>) : status === 'asked' ? (
                                 <p><Check className="w-4 h-4" /> {t('Сурамыңыз жөнөтүлдү. Админ уруксат бергенде, бул жерде пайда болосуз.')}</p>
                             ) : status === 'no' ? (
-                                <p>{t('Бул лагерге катыша албайсыз. Суроо болсо, админге жазыңыз.')}</p>
+                                <p>{t('Бул мелдешке катыша албайсыз. Суроо болсо, админге жазыңыз.')}</p>
                             ) : (<>
                                 <p>{ctx.member?.status === 'linked' ? t('Жамааттын мүчөсү катары дароо кошуласыз.') : t('Конок катары катышсаңыз, админ уруксат берет.')}</p>
                                 <button type="button" className="btn btn-primary" disabled={busy || phase === 'over'} onClick={join}>
-                                    {busy && <Loader2 className="w-4 h-4 animate-spin" />}{ctx.member?.status === 'linked' ? t('Кошулуу') : t('Катышууну суроо')}
+                                    {busy && <Loader2 className="w-4 h-4 animate-spin" />}{ctx.member?.status === 'linked' ? t('Кошулуу') : t('Катышууга сурануу')}
                                 </button>
                             </>)}
                             {err && <p className="camp-err">{err}</p>}
@@ -140,7 +140,7 @@ const CampHead: React.FC<{ camp: Camp; at: Date | null }> = ({ camp, at }) => {
             <p className="camp-phase">
                 {phase === 'soon' ? t('Башталат: {0}', `${dm(camp.startsAt.slice(0, 10))} · ${hm(camp.startsAt)}`)
                     : phase === 'on' ? <><span className="camp-live"><Radio className="w-3.5 h-3.5" />{t('Жүрүп жатат')}</span> · {t('{0}-күн', day)}{at ? ` · ${t('жаңыланды {0}', hm(at.toISOString()))}` : ''}</>
-                        : t('Лагерь бүттү. Аллах кабыл кылсын.')}
+                        : t('Мелдеш бүттү. Аллах кабыл кылсын.')}
             </p>
         </header>
     );
@@ -193,8 +193,8 @@ const MyCard: React.FC<{ me: Ranked; total: number; above: Ranked | null; points
                 </li>
             ))}
         </ul>
-        {canAdd && <button type="button" className="btn btn-primary w-full cm-add" onClick={onAdd}><Plus className="w-4 h-4" />{t('Окуганымды кошуу')}</button>}
-        <p className="cm-auto">{t('Тиркемеде окуган Куран беттери, Жевшен бөлүмдөрү жана салават санагычы өзү кошулат.')}</p>
+        {canAdd && <button type="button" className="btn btn-primary w-full cm-add" onClick={onAdd}><Plus className="w-4 h-4" />{t('Аткарганымды кошуу')}</button>}
+        <p className="cm-auto">{t('Колдонмодо окулган Куран беттери, Жевшен бөлүмдөрү жана салават санагычы өзү кошулат.')}</p>
     </section>
 );
 
@@ -202,8 +202,8 @@ const MyCard: React.FC<{ me: Ranked; total: number; above: Ranked | null; points
 const Leaders: React.FC<{ leaders: ReturnType<typeof kindLeaders> }> = ({ leaders }) => {
     if (!Object.keys(leaders).length) return null;
     return (
-        <section className="camp-leaders" aria-label={t('Ар биринин алдыңкысы')}>
-            <h2 className="eyebrow">{t('Ар биринин алдыңкысы')}</h2>
+        <section className="camp-leaders" aria-label={t('Түрлөр боюнча алдыңкылар')}>
+            <h2 className="eyebrow">{t('Түрлөр боюнча алдыңкылар')}</h2>
             <ul>
                 {CAMP_KINDS.map(k => {
                     const l = leaders[k];
@@ -266,7 +266,7 @@ const Rules: React.FC<{ points: Points }> = ({ points }) => (
         <ul>
             {CAMP_KINDS.map(k => <li key={k}><span>{KIND_NAME[k]()}</span><b>{rule(k, points)}</b></li>)}
         </ul>
-        <p>{t('Каза намаздар: бир күндүк беш парз намаз (багымдаттан куптанга чейин) толук бир күн болуп эсептелет.')}</p>
+        <p>{t('Каза намаз: бир күндүн беш парзы (багымдаттан куптанга чейин) бир толук күн болот.')}</p>
         <p>{t('Китеп окуу: Рисале-и Нур, Пырланта, Сийрат жана башка диний китептер.')}</p>
     </section>
 );
@@ -286,13 +286,13 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
         if (!amount) return;
         setSaving(true); setErr('');
         try { await addEntry(camp.id, who.userId, k, amount, why); setN(0); setNote(''); loadLog(); onSaved(); }
-        catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/not counting/i.test(m) ? t('Лагерь азыр эсептебейт.') : /too much/i.test(m) ? t('Бир жолу ушунча көп кошууга болбойт.') : m); }
+        catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/not counting/i.test(m) ? t('Азыр эч нерсе эсептелбейт.') : /too much/i.test(m) ? t('Бир жолу ушунча көп кошууга болбойт.') : m); }
         setSaving(false);
     };
     const pts = pointsOf(kind, Math.abs(n), camp.points) * Math.sign(n);
 
     return (
-        <Sheet title={who.self ? t('Окуганымды кошуу') : t('Оңдоо: {0}', who.name)} onClose={onClose} width="30rem">
+        <Sheet title={who.self ? t('Аткарганымды кошуу') : t('Оңдоо: {0}', who.name)} onClose={onClose} width="30rem">
             <div className="ce">
                 <div className="ce-kinds" role="tablist">
                     {CAMP_KINDS.map(k => <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => { setKind(k); setN(0); }}>{KIND_NAME[k]()}</button>)}
@@ -307,7 +307,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
                     {QUICK[kind].map(q => <button key={q} type="button" onClick={() => setN(v => v + q)}>+{q}{kind === 'qada' && q === 5 ? ` · ${t('бир күн')}` : ''}</button>)}
                 </div>
                 {!who.self && <input className="ce-note" value={note} maxLength={200} onChange={e => setNote(e.target.value)} placeholder={t('Себеби (милдеттүү эмес)')} />}
-                {kind === 'quran' && who.self && <p className="ce-hint"><BookOpen className="w-3.5 h-3.5" />{t('Колдогу Куран китебинен окусаңыз, бул жерге жазыңыз. Тиркемеден окугандар өзү кошулат.')}</p>}
+                {kind === 'quran' && who.self && <p className="ce-hint"><BookOpen className="w-3.5 h-3.5" />{t('Кагаз Курандан окусаңыз, беттерин бул жерге жазыңыз. Колдонмодо окуганыңыз өзү кошулат.')}</p>}
                 {err && <p className="camp-err">{err}</p>}
                 <button type="button" className="btn btn-primary w-full" disabled={!n || saving} onClick={() => save(n)}>
                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{n < 0 ? t('Азайтуу') : t('Кошуу')}
@@ -320,7 +320,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
                             <li key={e.id} data-neg={e.amount < 0 || undefined}>
                                 <span className="tabular">{hm(e.at)}</span>
                                 <span>{KIND_NAME[e.kind]()} {e.amount > 0 ? '+' : ''}{e.amount}</span>
-                                <small>{e.source === 'app' ? t('тиркеме') : e.source === 'staff' ? t('оңдоо') : t('колдон')}{e.note ? ` · ${e.note}` : ''}</small>
+                                <small>{e.source === 'app' ? t('колдонмо') : e.source === 'staff' ? t('оңдоо') : t('өзү')}{e.note ? ` · ${e.note}` : ''}</small>
                                 {e.amount > 0 && <button type="button" aria-label={t('Кайтаруу')} disabled={saving} onClick={() => save(-e.amount, e.kind, t('кайтарылды'))}><Undo2 className="w-3.5 h-3.5" /></button>}
                             </li>
                         ))}
@@ -345,13 +345,13 @@ const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onC
         <section className="camp-admin">
             <h2 className="eyebrow"><Sparkles className="w-3.5 h-3.5" /> {t('Админ')}</h2>
             <div className="ca-block">
-                <h3>{t('Катышууну сурагандар')} · {reqs.length}</h3>
+                <h3>{t('Катышууга сурангандар')} · {reqs.length}</h3>
                 {!reqs.length ? <p className="ce-muted">{t('Азырынча эч ким сураган жок.')}</p> : (
                     <ul className="ca-reqs">
                         {reqs.map(r => (
                             <li key={r.userId}>
                                 <span><b>{r.name}</b><small>{r.email}</small></span>
-                                <button type="button" className="btn btn-primary" onClick={() => act(() => decide(camp.id, r.userId, 'in'), t('Кошулду: {0}', r.name))}><Check className="w-4 h-4" />{t('Уруксат')}</button>
+                                <button type="button" className="btn btn-primary" onClick={() => act(() => decide(camp.id, r.userId, 'in'), t('Кабыл алынды: {0}', r.name))}><Check className="w-4 h-4" />{t('Кабыл алуу')}</button>
                                 <button type="button" className="btn btn-ghost" onClick={() => act(() => decide(camp.id, r.userId, 'no'), t('Баш тартылды'))}><X className="w-4 h-4" /></button>
                             </li>
                         ))}
@@ -361,8 +361,8 @@ const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onC
             <div className="ca-block">
                 <h3>{t('Убакыт')}</h3>
                 <div className="ca-row">
-                    {phase === 'soon' && <button type="button" className="btn btn-ghost" onClick={() => act(() => updateCamp(camp.id, { starts_at: new Date().toISOString() }), t('Лагерь башталды'))}>{t('Азыр баштоо')}</button>}
-                    {phase === 'on' && <button type="button" className="btn btn-ghost" onClick={() => { if (window.confirm(t('Лагерди бүтүрөсүзбү? Мындан ары эч нерсе кошулбайт.'))) void act(() => updateCamp(camp.id, { closed_at: new Date().toISOString() }), t('Лагерь бүттү')); }}>{t('Лагерди бүтүрүү')}</button>}
+                    {phase === 'soon' && <button type="button" className="btn btn-ghost" onClick={() => act(() => updateCamp(camp.id, { starts_at: new Date().toISOString() }), t('Мелдеш башталды'))}>{t('Азыр баштоо')}</button>}
+                    {phase === 'on' && <button type="button" className="btn btn-ghost" onClick={() => { if (window.confirm(t('Мелдешти бүтүрөсүзбү? Мындан ары эч нерсе эсептелбейт.'))) void act(() => updateCamp(camp.id, { closed_at: new Date().toISOString() }), t('Мелдеш бүттү')); }}>{t('Мелдешти бүтүрүү')}</button>}
                     {camp.closedAt && <button type="button" className="btn btn-ghost" onClick={() => act(() => updateCamp(camp.id, { closed_at: null }), t('Кайра ачылды'))}>{t('Кайра ачуу')}</button>}
                 </div>
             </div>

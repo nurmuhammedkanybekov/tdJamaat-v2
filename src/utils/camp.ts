@@ -52,7 +52,7 @@ export const pointsOf = (kind: CampKind, amount: number, points: Points) => {
 export const scoreOf = (totals: Totals, points: Points) =>
     Math.round(CAMP_KINDS.reduce((s, k) => s + pointsOf(k, totals[k] ?? 0, points), 0) * 10) / 10;
 
-export interface BoardRow { userId: string; name: string; house: string | null; guest: boolean; totals: Totals; lastAt: string | null }
+export interface BoardRow { userId: string; memberId?: string | null; name: string; house: string | null; guest: boolean; totals: Totals; lastAt: string | null }
 export interface Ranked extends BoardRow { score: number; place: number }
 
 /** Best first. Equal scores share a place; among them whoever got there

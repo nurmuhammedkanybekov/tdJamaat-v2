@@ -59,12 +59,12 @@ export const joinCamp = async (campId: string, name: string): Promise<MyStatus> 
     return ((data?.status as MyStatus | undefined) ?? keptCamp()?.status ?? 'asked');
 };
 
-type BoardDb = { user_id: string; name: string; house_name: string | null; guest: boolean; totals: Record<string, number> | null; last_at: string | null };
+type BoardDb = { user_id: string; member_id?: string | null; name: string; house_name: string | null; guest: boolean; totals: Record<string, number> | null; last_at: string | null };
 export const fetchBoard = async (campId: string): Promise<BoardRow[]> => {
     const { data, error } = await supabase.rpc('camp_board', { p_camp: campId });
     if (error) throw error;
     return ((data ?? []) as BoardDb[]).map(r => ({
-        userId: r.user_id, name: r.name, house: r.house_name, guest: !!r.guest, lastAt: r.last_at,
+        userId: r.user_id, memberId: r.member_id ?? null, name: r.name, house: r.house_name, guest: !!r.guest, lastAt: r.last_at,
         totals: Object.fromEntries(CAMP_KINDS.map(k => [k, Number(r.totals?.[k] ?? 0)]).filter(([, n]) => (n as number) > 0))
     }));
 };

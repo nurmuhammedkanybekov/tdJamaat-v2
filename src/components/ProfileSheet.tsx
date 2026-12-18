@@ -17,6 +17,7 @@ import { t } from '../i18n';
 import { averageBreakdown, weekBreakdown } from '../utils/breakdown';
 import { PointsBreakdown } from './PointsBreakdown';
 import { JattooProfile } from './Jattoo';
+import { PersonChallenges } from './PersonChallenges';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 
@@ -239,6 +240,8 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                             </ol>
                         </section>
                         <JattooProfile data={data} memberId={series.id} manage={manage} />
+                        {/* The camp, the month challenge and the Tahajjud round (for the captain and the admin). */}
+                        {manage?.staff && <PersonChallenges memberId={series.id} />}
                     </div>
                 </div>
             </div>

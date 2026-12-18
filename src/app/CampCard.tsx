@@ -19,7 +19,7 @@ export const CampCard: React.FC<{ compact?: boolean }> = ({ compact }) => {
     return (
         <button type="button" className={`camp-card${compact ? ' is-compact' : ''}`} onClick={() => go('#/challenges/camp')} data-phase={phase}>
             <span className="camp-card-orn" aria-hidden="true"><Medallion size={200} className="spin-slow" /></span>
-            <span className="camp-card-k eyebrow">{phase === 'on' && <Radio className="w-3 h-3" />}{t('Лагерь чакырыгы')}</span>
+            <span className="camp-card-k eyebrow">{phase === 'on' && <Radio className="w-3 h-3" />}{t('Мелдеш')}</span>
             <b className="font-display">{camp.name}</b>
             <small>{kept.status === 'in' ? line : kept.status === 'asked' ? t('Сурамыңыз күтүүдө') : t('Катышуу үчүн басыңыз')}</small>
             <ChevronRight className="camp-card-go w-4 h-4" />
