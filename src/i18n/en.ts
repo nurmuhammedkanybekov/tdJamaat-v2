@@ -2758,7 +2758,6 @@ export const EN: Record<string, string> = {
     "Упайлар": "Points",
     "Упайлар сакталды": "Points saved",
     "бир күн": "one day",
-    "жаңыланды {0}": "updated {0}",
     "кайтарылды": "taken back",
     "конок": "guest",
     "оңдоо": "correction",

@@ -33,7 +33,6 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     const staff = admin || (ctx.signedIn && ctx.role === 'leader');
     const [kept, setKept] = useState(keptCamp);
     const [board, setBoard] = useState<BoardRow[] | null>(null);
-    const [at, setAt] = useState<Date | null>(null);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const [adding, setAdding] = useState<{ userId: string; name: string; self: boolean } | null>(null);
@@ -48,7 +47,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
         try {
             const k = await loadCamp(fresh);
             setKept(k);
-            if (k.camp && (k.status === 'in' || staff)) { setBoard(await fetchBoard(k.camp.id)); setAt(new Date()); }
+            if (k.camp && (k.status === 'in' || staff)) { setBoard(await fetchBoard(k.camp.id)); }
         } catch { /* offline: the last board stays */ }
     }, [staff]);
 
@@ -91,9 +90,9 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                 {!camp ? (
                     <p className="camp-empty">{ctx.signedIn || ctx.member?.status ? t('Азырынча мелдеш жок.') : t('Мелдешти көрүү үчүн аккаунтуңуз менен кириңиз.')}</p>
                 ) : (<>
-                    <CampHead camp={camp} at={at} foot={status === 'in' ? <>
-                        <span className="is-in"><Check className="w-3.5 h-3.5" />{phase === 'soon' ? t('Катталдыңыз') : t('Катышып жатасыз')}</span>
-                        {phase === 'soon' && <button type="button" className="cmh-go" disabled={busy} onClick={leave}>{t('Катышпайм')}</button>}
+                    <CampHead camp={camp} foot={status === 'in' && phase === 'soon' ? <>
+                        <span className="is-in"><Check className="w-3.5 h-3.5" />{t('Катталдыңыз')}</span>
+                        <button type="button" className="cmh-go" disabled={busy} onClick={leave}>{t('Катышпайм')}</button>
                     </> : undefined} />
 
                     {/* Registering: one's own choice. A member is in at once, a guest
@@ -145,13 +144,13 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
 
 /* ── The head, as on the Challenges page: the days on a gold line, where
    the camp is now, and one's own place in it ── */
-const CampHead: React.FC<{ camp: Camp; at: Date | null; foot?: React.ReactNode }> = ({ camp, at, foot }) => {
+const CampHead: React.FC<{ camp: Camp; foot?: React.ReactNode }> = ({ camp, foot }) => {
     const phase = phaseOf(camp);
     return (
         <header className="cmh is-page" data-phase={phase}>
             <span className="cmh-orn" aria-hidden="true"><Medallion size={300} className="spin-slow" /></span>
             <span className="eyebrow">{campRange(camp)}</span>
-            <span className="cmh-when">{phase === 'on' && <Radio className="w-3.5 h-3.5" />}{campWhen(camp)}{phase === 'on' && at ? ` · ${t('жаңыланды {0}', hm(at.toISOString()))}` : ''}</span>
+            <span className="cmh-when">{phase === 'on' && <Radio className="w-3.5 h-3.5" />}{campWhen(camp)}</span>
             <CampDays camp={camp} />
             {foot && <span className="cmh-foot">{foot}</span>}
         </header>
