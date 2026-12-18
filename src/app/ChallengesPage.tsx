@@ -207,18 +207,18 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     return (
         <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="chl chp">
-                <CampCard />
                 <p className="chp-date eyebrow"><span className="chp-date-orn" aria-hidden="true"><Medallion size={360} className="spin-slow" /></span>{h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}` : ''}</p>
+                <CampCard />
 
-                <nav className="chp-doors" aria-label={t('Чакырыктар')}>
-                    {cur && <Door to="#/challenges/month" k={t('Ай чакырыгы')} title={MONTH_NAME[cur.span.month]()} line={monthLine}
-                        pct={monthPct} fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small>{t('күн')}</small></> : <>{cur.day}<small>/{cur.span.days}</small></>} />}
-                    <Door to="#/challenges/tahajjud" k={t('Түнкү намаз')} title={t('Тахажжуд')} line={thLine}
-                        pct={round && round.status !== 'over' ? (round.count / round.goal) * 100 : null}
+                <nav className="chp-ledger" aria-label={t('Чакырыктар')}>
+                    {cur && <Row to="#/challenges/month" title={t('{0} чакырыгы', MONTH_NAME[cur.span.month]())} line={monthLine}
+                        pct={monthPct} fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small> {t('күн')}</small></> : <>{cur.day}<small>/{cur.span.days}</small></>} />}
+                    <Row to="#/challenges/tahajjud" title={t('Тахажжуд')} line={thLine}
+                        pct={round && round.status !== 'over' ? (round.count / round.goal) * 100 : 0}
                         fig={round && round.status !== 'over' ? <>{round.count}<small>/{round.goal}</small></> : <>0<small>/{GOAL}</small></>} />
-                    <Door to="#/challenges/khatm" k={t('Хатм')} title={t('Куран')} line={quran.khatms.length ? t('{0} хатм бүттү', quran.khatms.length) : t('604 бет')}
+                    <Row to="#/challenges/khatm" title={t('Куранды хатм кылуу')} line={quran.round.size ? t('{0} бет калды', MUSHAF_PAGES - quran.round.size) : t('Окуп баштоо')}
                         pct={(quran.round.size / MUSHAF_PAGES) * 100} fig={<>{quran.round.size}<small>/{MUSHAF_PAGES}</small></>} />
-                    <Door to="#/challenges/khatm" k={t('Хатм')} title={t('Жевшен')} line={cevsen.khatms.length ? t('{0} хатм бүттү', cevsen.khatms.length) : t('100 бөлүм')}
+                    <Row to="#/challenges/khatm" title={t('Жевшенди хатм кылуу')} line={cevsen.parts.length ? t('{0} бөлүм калды', 100 - cevsen.parts.length) : t('Окуп баштоо')}
                         pct={cevsen.parts.length} fig={<>{cevsen.parts.length}<small>/100</small></>} />
                 </nav>
 
@@ -235,21 +235,15 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     );
 };
 
-/** A challenge on the hub: a ring of how far, its figure, one line of where it stands. */
-const Door: React.FC<{ to: string; k: string; title: string; line: string; pct: number | null; fig: React.ReactNode }> = ({ to, k, title, line, pct, fig }) => {
-    const r = 30, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct ?? 0));
+/** A challenge on the hub, as a line of a ledger: its name and where it
+ *  stands, its number, and a hairline filled as far as it has come. */
+const Row: React.FC<{ to: string; title: string; line: string; pct: number | null; fig: React.ReactNode }> = ({ to, title, line, pct, fig }) => {
+    const p = Math.max(0, Math.min(100, pct ?? 0));
     return (
-        <button type="button" className="chp-door" onClick={() => go(to)} data-done={p >= 100 || undefined}>
-            <span className="chp-ring" aria-hidden="true">
-                <svg viewBox="0 0 72 72"><circle cx="36" cy="36" r={r} className="bg" /><circle cx="36" cy="36" r={r} className="fg" strokeDasharray={`${(p / 100) * c} ${c}`} transform="rotate(-90 36 36)" /></svg>
-                <b className="font-display tabular">{fig}</b>
-            </span>
-            <span className="chp-door-t">
-                <small className="eyebrow">{k}</small>
-                <b className="font-display">{title}</b>
-                <span>{line}</span>
-            </span>
-            <ChevronRight className="chp-door-go w-4 h-4" />
+        <button type="button" className="chp-row" onClick={() => go(to)} data-done={p >= 100 || undefined}>
+            <span className="chp-row-t"><b className="font-display">{title}</b><small>{line}</small></span>
+            <span className="chp-row-n font-display tabular">{fig}</span>
+            <span className="chp-row-bar" aria-hidden="true"><i style={{ width: `${p}%` }} /></span>
         </button>
     );
 };

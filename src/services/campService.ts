@@ -7,6 +7,7 @@
 import { supabase } from '../lib/supabase';
 import type { BoardRow, Camp, CampKind } from '../utils/camp';
 import { CAMP_KINDS, normalizePoints, phaseOf } from '../utils/camp';
+import { personName } from '../utils/personName';
 
 const CAMP_KEY = 'tdjamaat-camp-v1';
 const QUEUE_KEY = 'tdjamaat-camp-queue-v1';
@@ -81,7 +82,7 @@ export const fetchBoard = async (campId: string): Promise<BoardRow[]> => {
     const { data, error } = await supabase.rpc('camp_board', { p_camp: campId });
     if (error) throw error;
     return ((data ?? []) as BoardDb[]).map(r => ({
-        userId: r.user_id, memberId: r.member_id ?? null, name: r.name, house: r.house_name, guest: !!r.guest, lastAt: r.last_at,
+        userId: r.user_id, memberId: r.member_id ?? null, name: personName(r.name), house: personName(r.house_name), guest: !!r.guest, lastAt: r.last_at,
         totals: Object.fromEntries(CAMP_KINDS.map(k => [k, Number(r.totals?.[k] ?? 0)]).filter(([, n]) => (n as number) > 0))
     }));
 };
@@ -106,7 +107,7 @@ export interface Request { userId: string; name: string; email: string; askedAt:
 export const fetchRequests = async (campId: string): Promise<Request[]> => {
     const { data, error } = await supabase.rpc('camp_requests', { p_camp: campId });
     if (error) return [];
-    return ((data ?? []) as Array<{ user_id: string; name: string; email: string; asked_at: string }>).map(r => ({ userId: r.user_id, name: r.name, email: r.email, askedAt: r.asked_at }));
+    return ((data ?? []) as Array<{ user_id: string; name: string; email: string; asked_at: string }>).map(r => ({ userId: r.user_id, name: personName(r.name), email: r.email, askedAt: r.asked_at }));
 };
 export const decide = async (campId: string, userId: string, status: 'in' | 'no') => {
     const { error } = await supabase.from('camp_people').update({ status }).eq('camp_id', campId).eq('user_id', userId);

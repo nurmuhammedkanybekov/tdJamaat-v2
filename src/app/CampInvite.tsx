@@ -4,7 +4,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { CAMP_EVENT, joinCamp, keptCamp, loadCamp } from '../services/campService';
-import { CAMP_KINDS, KIND_NAME, phaseOf, type Camp } from '../utils/camp';
+import { dayOf, phaseOf, type Camp } from '../utils/camp';
 import { AppContext } from './context';
 import { t } from '../i18n';
 import { go } from './route';
@@ -33,6 +33,7 @@ export const CampInvite: React.FC = () => {
 
     const close = () => { try { localStorage.setItem(seenKey(camp), String(Date.now())); } catch { /* not critical */ } setGone(true); };
     const member = ctx.member?.status === 'linked';
+    const days = dayOf(camp, camp.lastDay).of;
     const join = async () => {
         setBusy(true);
         try {
@@ -49,7 +50,7 @@ export const CampInvite: React.FC = () => {
             <button type="button" className="ci-x" onClick={close} aria-label={t('Жабуу')}><X className="w-4 h-4" /></button>
             <span className="eyebrow ci-k">{t('Чакыруу')} · {dm(camp.firstDay)} – {dm(camp.lastDay)}</span>
             <b className="font-display ci-name">{camp.name}</b>
-            <p className="ci-lead">{t('{0}: ким көбүрөөк? Алдыңкы үчөөнө белек бар.', CAMP_KINDS.map(k => KIND_NAME[k]()).join(', '))}</p>
+            <p className="ci-lead">{t('{0} күн бою Куран, Жевшен, китеп, салават жана каза намаз. Эң көп аткарган үч кишиге белек бар.', days)}</p>
             <div className="ci-acts">
                 <button type="button" className="btn btn-primary" disabled={busy} onClick={join}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}{member ? t('Катталуу') : t('Катышууга сурануу')}</button>
                 <button type="button" className="ci-no" onClick={close}>{t('Жок, рахмат')}</button>
