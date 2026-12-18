@@ -8,22 +8,19 @@ import { BookOpen, Check, ChevronRight, Loader2, Minus, Plus, Radio, Shield, Spa
 import type { Theme } from '../theme';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
-import { dateLocale, t } from '../i18n';
+import { t } from '../i18n';
 import { Sheet } from '../components/ui';
 import { CountUp } from '../components/motion';
-import { Corners, Medallion } from '../components/Ornament';
+import { Medallion } from '../components/Ornament';
 import { CAMP_EVENT, addEntry, decide, fetchBoard, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, type LogEntry, type MyStatus, type Request } from '../services/campService';
-import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, dayOf, kindLeaders, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
-import { dayKey } from '../utils/zikr';
+import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, kindLeaders, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
 import { go } from './route';
+import { CampDays } from './CampCard';
+import { campRange, campWhen } from './campWhen';
 
 const REFRESH = 120_000;
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
 const hm = (iso: string) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-/** "19-декабрь" / "19 December" / "19 декабря". */
-const longDay = (iso: string) => { const d = new Date(iso); return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
-const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-const dm = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
 /** "3 бет · 30 упай" — how much each kind is worth. */
 const rule = (k: CampKind, p: Points) => { const [pts, per] = p[k]; return t('{0} упай / {1}', fmt(pts), KIND_UNIT[k](per)); };
 
@@ -94,7 +91,10 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                 {!camp ? (
                     <p className="camp-empty">{ctx.signedIn || ctx.member?.status ? t('Азырынча мелдеш жок.') : t('Мелдешти көрүү үчүн аккаунтуңуз менен кириңиз.')}</p>
                 ) : (<>
-                    <CampHead camp={camp} at={at} />
+                    <CampHead camp={camp} at={at} foot={status === 'in' ? <>
+                        <span className="is-in"><Check className="w-3.5 h-3.5" />{phase === 'soon' ? t('Катталдыңыз') : t('Катышып жатасыз')}</span>
+                        {phase === 'soon' && <button type="button" className="cmh-go" disabled={busy} onClick={leave}>{t('Катышпайм')}</button>}
+                    </> : undefined} />
 
                     {/* Registering: one's own choice. A member is in at once, a guest
                         asks the admin; either may withdraw until it starts. */}
@@ -118,16 +118,12 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                         </section>
                     )}
 
-                    {status === 'in' && phase === 'soon' && (
-                        <p className="camp-leave"><Check className="w-4 h-4" /> {t('Катталдыңыз.')} <button type="button" className="camp-leave-btn" disabled={busy} onClick={leave}>{t('Катышпайм')}</button></p>
-                    )}
-
                     {board && phase === 'soon' && <Registered rows={ranked} me={uid}
                         onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
 
                     {board && phase !== 'soon' && (<>
                         <Podium top={ranked.slice(0, 3)} soon={false} />
-                        {me && <MyCard me={me} total={ranked.length} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
+                        {me && <MyCard me={me} total={ranked.length} first={ranked[0]?.score ?? 0} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
                             canAdd={phase === 'on'} onAdd={() => setAdding({ userId: me.userId, name: me.name, self: true })} />}
                         <Leaders leaders={leaders} />
                         {ranked.length > 0 && <Board rows={ranked} me={uid} points={camp.points} open={open} setOpen={setOpen}
@@ -147,30 +143,25 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     );
 };
 
-/* ── The head: the days, where the camp is now, when the board was read ── */
-const CampHead: React.FC<{ camp: Camp; at: Date | null }> = ({ camp, at }) => {
+/* ── The head, as on the Challenges page: the days on a gold line, where
+   the camp is now, and one's own place in it ── */
+const CampHead: React.FC<{ camp: Camp; at: Date | null; foot?: React.ReactNode }> = ({ camp, at, foot }) => {
     const phase = phaseOf(camp);
-    const { day, of } = dayOf(camp, dayKey(new Date()));
     return (
-        <header className="camp-head">
-            <span className="camp-head-orn" aria-hidden="true"><Medallion size={380} className="spin-slow" /></span>
-            <p className="camp-dates eyebrow">{dm(camp.firstDay)} – {dm(camp.lastDay)}</p>
-            <div className="camp-days" aria-label={t('{0}-күн, {1} күндүн ичинен', day, of)}>
-                {Array.from({ length: of }, (_, i) => <i key={i} data-done={phase === 'over' || i + 1 < day || undefined} data-now={(phase === 'on' && i + 1 === day) || undefined} />)}
-            </div>
-            <p className="camp-phase">
-                {phase === 'soon' ? t('{0}, саат {1} башталат', longDay(camp.startsAt), hm(camp.startsAt))
-                    : phase === 'on' ? <><span className="camp-live"><Radio className="w-3.5 h-3.5" />{t('Жүрүп жатат')}</span> · {t('{0}-күн', day)}{at ? ` · ${t('жаңыланды {0}', hm(at.toISOString()))}` : ''}</>
-                        : t('Мелдеш бүттү. Аллах кабыл кылсын.')}
-            </p>
+        <header className="cmh is-page" data-phase={phase}>
+            <span className="cmh-orn" aria-hidden="true"><Medallion size={300} className="spin-slow" /></span>
+            <span className="eyebrow">{campRange(camp)}</span>
+            <span className="cmh-when">{phase === 'on' && <Radio className="w-3.5 h-3.5" />}{campWhen(camp)}{phase === 'on' && at ? ` · ${t('жаңыланды {0}', hm(at.toISOString()))}` : ''}</span>
+            <CampDays camp={camp} />
+            {foot && <span className="cmh-foot">{foot}</span>}
         </header>
     );
 };
 
 /* ── Before the start: who has registered ── */
 const Registered: React.FC<{ rows: Ranked[]; me: string | null; onRemove?: (r: Ranked) => void }> = ({ rows, me, onRemove }) => (
-    <section className="camp-reg">
-        <h2 className="eyebrow">{t('Катталгандар')} · {rows.length}</h2>
+    <section className="camp-reg camp-sec">
+        <h2 className="chg-h font-display">{t('Катталгандар')}<small className="tabular">{rows.length}</small></h2>
         {!rows.length ? <p className="camp-empty">{t('Азырынча эч ким катталган жок.')}</p> : (
             <ul>
                 {[...rows].sort((a, b) => a.name.localeCompare(b.name)).map(r => (
@@ -185,28 +176,23 @@ const Registered: React.FC<{ rows: Ranked[]; me: string | null; onRemove?: (r: R
     </section>
 );
 
-/* ── The podium: the three first, the first raised in the middle ── */
-const MEDAL = ['gold', 'silver', 'bronze'] as const;
+/* ── The first three: second, first, third, the first in the middle ── */
 const Podium: React.FC<{ top: Ranked[]; soon: boolean }> = ({ top, soon }) => {
     if (!top.length || top[0].score <= 0) return <p className="camp-empty">{soon ? t('Мелдеш башталганда, алдыңкылар ушул жерде болот.') : t('Азырынча эч ким упай ала элек. Биринчи болуңуз!')}</p>;
-    // Second, first, third: the first in the middle.
     const order = [top[1], top[0], top[2]];
     return (
-        <section className="camp-podium" aria-label={t('Алдыңкы үчөө')}>
+        <section className="cpt" aria-label={t('Алдыңкы үчөө')}>
             {order.map((r, i) => {
                 const n = i === 1 ? 0 : i === 0 ? 1 : 2;
-                if (!r) return <div key={n} className="cp-step is-empty" data-medal={MEDAL[n]} />;
                 return (
-                    <div key={r.userId} className="cp-step" data-medal={MEDAL[n]}>
-                        {n === 0 && <span className="cp-rays" aria-hidden="true" />}
-                        <div className="cp-seal">
-                            {n === 0 && <span className="cp-orn" aria-hidden="true"><Medallion size={150} className="spin-slow" /></span>}
-                            <span className="cp-ring"><b className="font-display">{['I', 'II', 'III'][n]}</b></span>
-                        </div>
-                        <b className="cp-name font-display">{r.name}</b>
-                        <span className="cp-score font-display tabular"><CountUp value={r.score} decimals={0} /></span>
-                        <small>{t('упай')}</small>
-                        <div className="cp-plinth"><Corners inset={3} size={12} /></div>
+                    <div key={r?.userId ?? n} className="cpt-cell" data-n={n + 1} data-empty={!r || undefined}>
+                        {n === 0 && <span className="cpt-orn" aria-hidden="true"><Medallion size={180} className="spin-slow" /></span>}
+                        <span className="cpt-place font-display">{['I', 'II', 'III'][n]}</span>
+                        {r && <>
+                            <b className="cpt-name">{r.name}</b>
+                            <span className="cpt-fig font-display tabular"><CountUp value={r.score} decimals={0} /></span>
+                            <small>{t('упай')}</small>
+                        </>}
                     </div>
                 );
             })}
@@ -214,18 +200,28 @@ const Podium: React.FC<{ top: Ranked[]; soon: boolean }> = ({ top, soon }) => {
     );
 };
 
-/* ── One's own standing ── */
-const MyCard: React.FC<{ me: Ranked; total: number; above: Ranked | null; points: Points; canAdd: boolean; onAdd: () => void }> = ({ me, total, above, points, canAdd, onAdd }) => (
-    <section className="camp-me">
-        <Corners inset={6} size={18} />
-        <div className="cm-top">
-            <div className="cm-place"><b className="font-display tabular">{me.place}</b><small>{t('{0} адамдын ичинен', total)}</small></div>
-            <div className="cm-score"><b className="font-display tabular">{fmt(me.score)}</b><small>{t('упай')}</small></div>
+/* ── One's own standing: the place and the points as on the Challenges
+   page, then what each kind has brought ── */
+const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked | null; points: Points; canAdd: boolean; onAdd: () => void }> = ({ me, total, first, above, points, canAdd, onAdd }) => (
+    <section className="cmy">
+        <h2 className="chg-h font-display">{t('Менин ордум')}</h2>
+        <div className="chg">
+            <div className="chg-cell">
+                <span className="chg-name">{t('Орун')}</span>
+                <span className="chg-fig font-display tabular">{me.place}<small>/{total}</small></span>
+                <span className="chg-bar" aria-hidden="true"><i style={{ width: `${total > 1 ? ((total - me.place) / (total - 1)) * 100 : 100}%` }} /></span>
+                <small className="chg-line">{me.score > 0 && me.place === 1 ? t('Сиз алдыда барасыз.') : above && me.score > 0 ? t('{0}-орунга {1} упай калды', above.place, fmt(Math.max(1, above.score - me.score))) : t('{0} адамдын ичинен', total)}</small>
+            </div>
+            <div className="chg-cell">
+                <span className="chg-name">{t('Упай')}</span>
+                <span className="chg-fig font-display tabular"><CountUp value={me.score} decimals={0} /></span>
+                <span className="chg-bar" aria-hidden="true"><i style={{ width: `${first > 0 ? Math.min(1, me.score / first) * 100 : 0}%` }} /></span>
+                <small className="chg-line">{me.place === 1 || first <= 0 ? t('{0} түр боюнча', CAMP_KINDS.length) : t('Биринчи орунда {0}', fmt(first))}</small>
+            </div>
         </div>
-        {me.score > 0 && <p className="cm-next">{me.place === 1 ? t('Сиз алдыда барасыз.') : above ? t('{0}-орунга {1} упай калды', above.place, fmt(Math.max(1, above.score - me.score))) : ''}</p>}
-        <ul className="cm-kinds">
+        <ul className="cmy-kinds">
             {CAMP_KINDS.map(k => (
-                <li key={k}>
+                <li key={k} data-none={!me.totals[k] || undefined}>
                     <span>{KIND_NAME[k]()}</span>
                     <b className="tabular">{KIND_UNIT[k](me.totals[k] ?? 0)}</b>
                     <small className="tabular">{fmt(pointsOf(k, me.totals[k] ?? 0, points))}</small>
@@ -241,20 +237,20 @@ const MyCard: React.FC<{ me: Ranked; total: number; above: Ranked | null; points
 const Leaders: React.FC<{ leaders: ReturnType<typeof kindLeaders> }> = ({ leaders }) => {
     if (!Object.keys(leaders).length) return null;
     return (
-        <section className="camp-leaders" aria-label={t('Түрлөр боюнча алдыңкылар')}>
-            <h2 className="eyebrow">{t('Түрлөр боюнча алдыңкылар')}</h2>
-            <ul>
+        <section className="camp-sec" aria-label={t('Түрлөр боюнча алдыңкылар')}>
+            <h2 className="chg-h font-display">{t('Түрлөр боюнча алдыңкылар')}</h2>
+            <div className="chg cld">
                 {CAMP_KINDS.map(k => {
                     const l = leaders[k];
                     return (
-                        <li key={k} data-none={!l || undefined}>
-                            <small>{KIND_NAME[k]()}</small>
-                            <b className="font-display">{l?.name ?? '—'}</b>
-                            <span className="tabular">{l ? KIND_UNIT[k](l.amount) : ''}</span>
-                        </li>
+                        <div key={k} className="chg-cell" data-none={!l || undefined}>
+                            <span className="chg-name">{KIND_NAME[k]()}</span>
+                            <b className="cld-who font-display">{l?.name ?? '—'}</b>
+                            <small className="chg-line tabular">{l ? KIND_UNIT[k](l.amount) : t('азырынча эч ким')}</small>
+                        </div>
                     );
                 })}
-            </ul>
+            </div>
         </section>
     );
 };
@@ -263,8 +259,8 @@ const Leaders: React.FC<{ leaders: ReturnType<typeof kindLeaders> }> = ({ leader
 const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open: string | null; setOpen: (id: string | null) => void; canFix: boolean; onFix: (r: Ranked) => void; onRemove?: (r: Ranked) => void }> = ({ rows, me, points, open, setOpen, canFix, onFix, onRemove }) => {
     const top = rows[0]?.score || 1;
     return (
-        <section className="camp-board">
-            <h2 className="eyebrow">{t('Жалпы тизме')} · {rows.length}</h2>
+        <section className="camp-board camp-sec">
+            <h2 className="chg-h font-display">{t('Жалпы тизме')}<small className="tabular">{rows.length}</small></h2>
             <ol>
                 {rows.map(r => {
                     const isOpen = open === r.userId;
@@ -275,9 +271,7 @@ const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open:
                                 <span className="cb-who">
                                     <b>{r.name}</b>
                                     <small>{r.guest ? t('конок') : r.house ?? ''}</small>
-                                    <span className="cb-bar" aria-hidden="true">
-                                        {CAMP_KINDS.map(k => { const w = (pointsOf(k, r.totals[k] ?? 0, points) / top) * 100; return w > 0 ? <i key={k} data-kind={k} style={{ width: `${w}%` }} /> : null; })}
-                                    </span>
+                                    <span className="chg-bar cb-line" aria-hidden="true"><i style={{ width: `${(r.score / top) * 100}%` }} /></span>
                                 </span>
                                 <span className="cb-score font-display tabular">{fmt(r.score)}</span>
                                 <ChevronRight className="cb-chev w-4 h-4" />
@@ -301,8 +295,8 @@ const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open:
 
 /* ── How points are counted ── */
 const Rules: React.FC<{ points: Points }> = ({ points }) => (
-    <section className="camp-rules">
-        <h2 className="eyebrow">{t('Упай кантип эсептелет')}</h2>
+    <section className="camp-rules camp-sec">
+        <h2 className="chg-h font-display">{t('Упай кантип эсептелет')}</h2>
         <ul>
             {CAMP_KINDS.map(k => <li key={k}><span>{KIND_NAME[k]()}</span><b>{rule(k, points)}</b></li>)}
         </ul>
