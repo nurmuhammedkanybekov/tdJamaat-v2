@@ -6874,3 +6874,43 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .chp-date { margin-top: 1.8rem; }
 .chp .camp-card + .chp-ledger { border-top: 0; }
 .chp-date + .camp-card { margin-top: .6rem; }
+
+/* ── The Challenges hub: each challenge with a small picture of its progress ── */
+.chx-list { margin-top: .6rem; }
+.chx { display: block; width: 100%; padding: 1.35rem .1rem 1.3rem; text-align: left; border-bottom: 1px solid var(--border); }
+.chx-h { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.chx-h b { font-weight: 400; font-size: 1.4rem; line-height: 1.15; color: var(--text-primary); transition: color .2s; }
+@media (hover: hover) { .chx:hover .chx-h b { color: var(--gold); } }
+.chx-n { flex-shrink: 0; font-size: 1.9rem; line-height: 1; color: var(--gold); }
+.chx-n small { font-size: .85rem; color: var(--text-muted); }
+.chx-vis { display: block; margin-top: .85rem; }
+.chx-line { display: block; margin-top: .6rem; font-size: .86rem; color: var(--text-secondary); }
+.chx-invite { display: block; font-size: .92rem; font-style: italic; color: var(--text-muted); }
+
+/* the month's days: one diamond each */
+.chx-days { display: flex; flex-wrap: wrap; gap: 7px 6px; }
+.chx-days i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gold-dim); opacity: .7; }
+.chx-days i[data-past] { border-color: var(--border-strong); opacity: .6; }
+.chx-days i[data-full] { background: var(--gold); border-color: var(--gold); opacity: 1; }
+.chx-days i[data-today] { border-color: var(--gold); opacity: 1; box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 20%, transparent); }
+
+/* the round's nights: one point each */
+.chx-nights { display: flex; flex-wrap: wrap; gap: 5px; }
+.chx-nights i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid var(--gold-dim); opacity: .55; }
+.chx-nights i[data-past] { border-color: var(--border-strong); opacity: .45; }
+.chx-nights i[data-done] { background: var(--gold); border-color: var(--gold); opacity: 1; }
+.chx-nights i[data-today] { border-color: var(--gold); opacity: 1; box-shadow: 0 0 0 2px color-mix(in oklab, var(--gold) 25%, transparent); }
+
+/* the Quran's thirty juz: a bar each, filled from the bottom */
+.chx-juz { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 22px; align-items: end; }
+.chx-juz i { position: relative; height: 100%; background: color-mix(in oklab, var(--text-muted) 16%, transparent); }
+.chx-juz i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--f, 0) * 100%); background: var(--gold); }
+
+/* the Jawshan's hundred sections: a tick each */
+.chx-ticks { display: grid; grid-template-columns: repeat(100, minmax(0, 1fr)); gap: 1px; height: 16px; }
+.chx-ticks i { background: color-mix(in oklab, var(--text-muted) 16%, transparent); }
+.chx-ticks i[data-done] { background: var(--gold); }
+.chx-ticks i:nth-child(10n) { margin-right: 2px; }
+.chx-days { display: grid; grid-template-columns: repeat(var(--n, 30), minmax(0, 1fr)); gap: 0; justify-items: center; }
+.chx-days i { width: min(7px, 60%); aspect-ratio: 1; height: auto; }
+.chx-nights { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 6px 0; justify-items: center; }
