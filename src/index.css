@@ -7021,3 +7021,12 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .today-hero .horizon { margin-top: 1.7rem; }
 @media (min-width: 1024px) { .today-hero { min-height: 0; } .today-hero > :first-child { margin-top: 0; } }
 .dial-left.is-one { max-width: 15rem; margin-inline: auto; }
+/* My Day on phones: the whole hero, the clock down to the mosque, fits the
+   first screen between the header and the tab bar. */
+@media (max-width: 639px) {
+  .today-hero { padding-top: 1.25rem; padding-bottom: .9rem; }
+  .today-hero .dp2 { margin-top: 1.35rem; }
+  .today-hero .almanac { margin-top: .9rem; }
+  .today-hero .horizon { margin-top: .9rem; }
+  .today-hero .horizon svg { height: 5.6rem; }
+}

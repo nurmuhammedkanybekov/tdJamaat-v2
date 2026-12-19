@@ -4,7 +4,7 @@
 // a captain or the admin, how the houses stand.
 import { useStanding } from './useStanding';
 import { Skyline } from '../components/Skyline';
-import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar, PenLine } from 'lucide-react';
 import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
 import { Arch } from '../components/Arch';
@@ -338,7 +338,31 @@ const DayGates: React.FC<{ name: string | null; houseName: string | null; mine: 
     );
 };
 
+/** On phones the hero fills exactly the screen between the header and the tab
+ *  bar, measured on the device itself, so the mosque rests just above the bar. */
+const useFitHero = () => {
+    const ref = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const fit = () => {
+            if (window.innerWidth >= 1024) { el.style.minHeight = ''; return; }
+            const top = el.getBoundingClientRect().top + window.scrollY;
+            const bar = document.querySelector<HTMLElement>('nav.fixed.bottom-0');
+            const barH = bar && bar.offsetHeight ? bar.offsetHeight : 0;
+            el.style.minHeight = `${Math.max(0, Math.round(window.innerHeight - top - barH - 6))}px`;
+        };
+        fit();
+        const late = window.setTimeout(fit, 400);
+        window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', fit);
+        return () => { window.clearTimeout(late); window.removeEventListener('resize', fit); window.removeEventListener('orientationchange', fit); };
+    }, []);
+    return ref;
+};
+
 export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
+    const heroRef = useFitHero();
     const now = useNow(30_000);
     const [city, setCity] = useState<City>(loadCity);
     const [sheet, setSheet] = useState(false);
@@ -385,7 +409,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const doneNow = tasbihatDone(practice, prayer, now);
 
     const hero = (
-        <div className="monument today-hero relative flex flex-col items-center text-center pt-14 sm:pt-10 pb-6 sm:pb-12">
+        <div ref={heroRef} className="monument today-hero relative flex flex-col items-center text-center pt-14 sm:pt-10 pb-6 sm:pb-12">
             <Crown className="draw-in h-auto w-[min(12rem,52%)]" style={{ color: 'var(--gold)' }} />
             <div className="eyebrow mt-4 inline-flex items-center gap-2.5" style={{ color: 'var(--gold)' }}><span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span>{linked ? t('Ассалому алейкум, {0}', linked.name) : `${weekday(now)} · ${dayMonth(now)}`}<span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span></div>
             <div className="text-[0.85rem] italic mt-1.5" style={{ color: 'var(--text-muted)' }}>
