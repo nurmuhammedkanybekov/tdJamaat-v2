@@ -345,15 +345,21 @@ const useFitHero = () => {
     useLayoutEffect(() => {
         const el = ref.current;
         if (!el) return;
+        // Measured once, and again only when the width changes (a turn of the
+        // phone): the browser bar sliding or the keyboard opening must not make
+        // the page jump while it is scrolled or typed in.
+        let w = -1;
         const fit = () => {
-            if (window.innerWidth >= 1024) { el.style.minHeight = ''; return; }
+            if (window.innerWidth === w) return;
+            w = window.innerWidth;
+            if (w >= 1024) { el.style.minHeight = ''; return; }
             const top = el.getBoundingClientRect().top + window.scrollY;
             const bar = document.querySelector<HTMLElement>('nav.fixed.bottom-0');
             const barH = bar && bar.offsetHeight ? bar.offsetHeight : 0;
             el.style.minHeight = `${Math.max(0, Math.round(window.innerHeight - top - barH - 6))}px`;
         };
         fit();
-        const late = window.setTimeout(fit, 400);
+        const late = window.setTimeout(() => { w = -1; fit(); }, 400);
         window.addEventListener('resize', fit);
         window.addEventListener('orientationchange', fit);
         return () => { window.clearTimeout(late); window.removeEventListener('resize', fit); window.removeEventListener('orientationchange', fit); };
