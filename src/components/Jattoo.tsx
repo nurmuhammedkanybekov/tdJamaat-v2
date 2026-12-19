@@ -283,13 +283,13 @@ export const JattooSheet: React.FC<{
                 {error && <p role="alert" className="text-[0.85rem] px-3 py-2" style={{ borderLeft: '2px solid var(--danger)', color: 'var(--danger)' }}>{error}</p>}
                 {goals.length > 0 && (
                     <section>
-                        <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Пландар')}</div>
+                        <h4 className="mem-h font-display">{t('Пландар')}</h4>
                         <GoalList goals={goals} records={records} onDelete={id => remove(() => deleteJattooGoal(id))} />
                     </section>
                 )}
                 {records.length > 0 && (
                     <section>
-                        <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Жазуулар')}</div>
+                        <h4 className="mem-h font-display">{t('Жазуулар')}</h4>
                         <RecordList records={records} onDelete={id => remove(() => deleteJattooRecord(id))} onSave={async (id, p) => { await updateJattooRecord(id, p); await onChanged(); }} />
                     </section>
                 )}
@@ -349,12 +349,11 @@ export const JattooProfile: React.FC<{
                 <span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{s.lastDate ? t('акыркысы {0}', dateLabel(s.lastDate)) : ''}</span>
             </div>
             {tiles.length > 0 && (
-                <div className="mem-tiles">
+                <div className="chg mem-figs">
                     {tiles.map(x => (
-                        <div key={x.kind} className="mem-tile" data-kind={x.kind}>
-                            <KindIcon kind={x.kind} size="sm" />
-                            <b className="font-display tabular">{x.n}<span>{kindUnit(x.kind, x.n).replace(/^\S+/, '')}</span></b>
-                            <small>{kindLabel(x.kind)}</small>
+                        <div key={x.kind} className="chg-cell">
+                            <span className="chg-name">{kindLabel(x.kind)}</span>
+                            <span className="chg-fig font-display tabular">{x.n}<small>{kindUnit(x.kind, x.n).replace(/^\S+/, '')}</small></span>
                         </div>
                     ))}
                 </div>
@@ -363,14 +362,14 @@ export const JattooProfile: React.FC<{
             {!hideGoals && <BadgeRow data={data} memberId={memberId} />}
             {views.length > 0 && (
                 <div className="mt-7">
-                    <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Пландар')}</div>
+                    <h4 className="mem-h font-display">{t('Пландар')}</h4>
                     <ul className="mem-plans">{views.map(v => <MemPlan key={v.plan.id} v={v} />)}</ul>
                 </div>
             )}
-            {!manage && records.length > 0 && <div className="mt-7"><div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Акыркы жазуулар')}</div><RecordList records={records} limit={5} /></div>}
+            {!manage && records.length > 0 && <div className="mt-7"><h4 className="mem-h font-display">{t('Акыркы жазуулар')}</h4><RecordList records={records} limit={5} /></div>}
             {manage && notes.length > 0 && (
                 <div className="mt-7">
-                    <div className="eyebrow mb-1" style={{ color: 'var(--gold)' }}>{t('Жазуулар')}</div>
+                    <h4 className="mem-h font-display">{t('Жазуулар')}</h4>
                     <RecordList records={notes}
                         onSave={async (id, p) => {
                             // A member changing a note the captain heard: it goes back to be heard again.

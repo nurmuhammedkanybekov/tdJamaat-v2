@@ -375,32 +375,40 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
     );
 };
 
-/** Today at the top, as the rest of the app reads: the day's count large,
- *  what was said today as a short ledger (each line opens its counter), and
+/** Today at the top: the day's count inside a fine ring (full at 500), what
+ *  was said today beside it as a short list (each opens its counter), and
  *  the one I was saying, to go on with. */
 const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every }) => {
     const total = todayTotal(store);
     const said = every.map(z => ({ z, n: todayOf(store, z.id) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
     const last = said[0]?.z;
-    const shown = said.slice(0, 4), more = said.length - shown.length;
+    const shown = said.slice(0, 3), more = said.length - shown.length;
+    const f = Math.min(1, total / 500), R = 46, C = 2 * Math.PI * R;
     return (
-        <section className="zt2">
-            <div className="zt2-top">
-                <span className="zt2-n font-display tabular">{total}</span>
-                <span className="zt2-k">{t('бүгүн айтылды')}</span>
+        <section className="zt3">
+            <div className="zt3-main">
+                <span className="zt3-ring">
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r={R} className="zt3-track" />
+                        <circle cx="50" cy="50" r={R} className="zt3-fill" strokeDasharray={`${f * C} ${C}`} transform="rotate(-90 50 50)" />
+                        {[0, 90, 180, 270].map(a => <rect key={a} x="48.6" y="2.6" width="2.8" height="2.8" transform={`rotate(${a} 50 50) rotate(45 50 4)`} className="zt3-pin" />)}
+                    </svg>
+                    <b className="font-display tabular">{total}</b>
+                    <small>{t('бүгүн')}</small>
+                </span>
+                {said.length > 0 ? (
+                    <ul className="zt3-list">
+                        {shown.map(x => (
+                            <li key={x.z.id}><button type="button" onClick={() => go(`#/zikr/${x.z.id}`)}><span>{x.z.reading}</span><b className="font-display tabular">{x.n}</b></button></li>
+                        ))}
+                        {more > 0 && <li className="zt3-more">{t('дагы {0}', more)}</li>}
+                    </ul>
+                ) : <p className="zt3-empty">{t('Ар бир зикир ушул жерде саналат. Намаздан кийинки 33-33-34төн баштаңыз.')}</p>}
             </div>
-            {said.length > 0 ? (
-                <ul className="zt2-list">
-                    {shown.map(x => (
-                        <li key={x.z.id}><button type="button" onClick={() => go(`#/zikr/${x.z.id}`)}><span>{x.z.reading}</span><b className="font-display tabular">{x.n}</b></button></li>
-                    ))}
-                    {more > 0 && <li className="zt2-more">{t('дагы {0}', more)}</li>}
-                </ul>
-            ) : <p className="zt2-empty">{t('Ар бир зикир ушул жерде саналат. Намаздан кийинки 33-33-34төн баштаңыз.')}</p>}
             {last && (
-                <button type="button" className="zt2-go" onClick={() => go(`#/zikr/${last.id}`)}>
-                    <span className="zt2-go-k">{t('Улантуу')}</span>
-                    <span className="zt2-go-n font-display">{last.reading}</span>
+                <button type="button" className="zt3-go" onClick={() => go(`#/zikr/${last.id}`)}>
+                    <span className="zt3-go-k">{t('Улантуу')}</span>
+                    <span className="zt3-go-n font-display">{last.reading}</span>
                     <ChevronRight className="w-4 h-4" />
                 </button>
             )}

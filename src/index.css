@@ -6899,36 +6899,85 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .qh-search button { color: var(--text-muted); }
 .qs { border-bottom: 1px solid var(--border); }
 .qs-row { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; width: 100%; padding: .95rem .1rem; text-align: left; }
-.qs-n { font-size: 1.15rem; color: var(--text-muted); text-align: center; }
+.qs-n { position: relative; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; }
+.qs-n svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.qs-n rect { fill: none; stroke: var(--gold-dim); stroke-width: .9; }
+.qs-n circle { fill: var(--page-plane); stroke: none; }
+.qs-n b { position: relative; font-weight: 400; font-size: .95rem; line-height: 1; color: var(--text-secondary); }
+.qs-n b[data-long] { font-size: .78rem; }
+.qs-row:hover .qs-n rect { stroke: var(--gold); }
 .qs-t { display: flex; flex-direction: column; min-width: 0; }
 .qs-name { font-size: 1.25rem; line-height: 1.15; color: var(--text-primary); transition: color .2s; }
 .qs-meta { margin-top: .15rem; font-size: .76rem; color: var(--text-muted); }
 .qs-ar { font-size: 1.55rem; line-height: 1.2; color: color-mix(in oklab, var(--gold) 80%, var(--text-primary)); }
 .qs-row:hover .qs-name { color: var(--gold); }
-.qs[data-here] .qs-n { color: var(--gold); }
+.qs[data-here] .qs-n rect { stroke: var(--gold); fill: color-mix(in oklab, var(--gold) 10%, transparent); }
+.qs[data-here] .qs-n b { color: var(--gold); }
 .qs[data-here] .qs-row { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 9%, transparent), transparent 70%); }
 
-/* ── Dhikr, today: the day's count large, what was said as a short ledger,
-   the one to go on with as the way in ── */
-.zt2 { margin-bottom: 1.4rem; padding: 1.2rem 0 1.1rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
-.zt2-top { display: flex; align-items: baseline; gap: .7rem; }
-.zt2-n { font-size: 3.4rem; line-height: 1; font-weight: 300; color: var(--gold); }
-.zt2-k { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
-.zt2-list { margin-top: .9rem; border-top: 1px solid var(--border); }
-.zt2-list li { border-bottom: 1px solid var(--border); }
-.zt2-list button { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%; padding: .55rem 0; text-align: left; font-size: .95rem; color: var(--text-secondary); }
-.zt2-list button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.zt2-list button b { flex-shrink: 0; font-weight: 400; font-size: 1.2rem; color: var(--text-primary); }
-.zt2-list button:hover span { color: var(--gold); }
-.zt2-more { padding: .45rem 0; font-size: .8rem; font-style: italic; color: var(--text-muted); }
-.zt2-empty { margin-top: .6rem; font-size: .88rem; font-style: italic; color: var(--text-muted); }
-.zt2-go { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; width: 100%; margin-top: 1rem; text-align: left; color: var(--gold); }
-.zt2-go-k { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
-.zt2-go-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15rem; font-style: italic; color: var(--text-primary); }
-.zt2-go:hover .zt2-go-n { color: var(--gold); }
 
 /* ── The Jawshan on the Dhikr page: its name, a line of what it is, two figures ── */
 .cv2 { margin-top: 2.4rem; }
 .cv2-lead { margin: .6rem 0 0; font-size: .86rem; font-style: italic; color: var(--text-muted); }
 .cv2 .chg-cell { padding-top: 1rem; }
 .cv2-go { display: inline-flex !important; align-items: center; gap: .2rem; color: var(--gold) !important; }
+
+
+/* ── Dhikr, today: the count in a fine ring with four small diamonds, what was
+   said beside it as a quiet list, the one to go on with underneath ── */
+.zt3 { margin-bottom: 1.4rem; padding: 1.3rem 0 1.1rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.zt3-main { display: flex; align-items: center; gap: 1.3rem; }
+.zt3-ring { position: relative; flex-shrink: 0; width: 6.4rem; height: 6.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.zt3-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.zt3-track { fill: none; stroke: var(--border-strong); stroke-width: 1.2; }
+.zt3-fill { fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; transition: stroke-dasharray .8s cubic-bezier(.2,.8,.2,1); }
+.zt3-pin { fill: var(--page-plane); stroke: var(--gold); stroke-width: .7; }
+.zt3-ring b { position: relative; font-weight: 300; font-size: 2.2rem; line-height: 1; color: var(--text-primary); }
+.zt3-ring small { position: relative; margin-top: .15rem; font-size: .58rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.zt3-list { flex: 1; min-width: 0; }
+.zt3-list li + li { border-top: 1px solid var(--border); }
+.zt3-list button { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; width: 100%; padding: .42rem 0; text-align: left; font-size: .9rem; color: var(--text-secondary); }
+.zt3-list button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zt3-list button b { flex-shrink: 0; font-weight: 400; font-size: 1.1rem; color: var(--gold); }
+.zt3-list button:hover span { color: var(--text-primary); }
+.zt3-more { padding-top: .35rem; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.zt3-empty { flex: 1; font-size: .86rem; font-style: italic; color: var(--text-muted); }
+.zt3-go { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; width: 100%; margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid var(--border); text-align: left; color: var(--gold); }
+.zt3-go-k { font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; }
+.zt3-go-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.1rem; font-style: italic; color: var(--text-primary); }
+.zt3-go:hover .zt3-go-n { color: var(--gold); }
+
+/* the week against its plan: eight figures, two by two */
+.plan-grid { border-top: 1px solid var(--border); }
+.plan-grid .chg-fig { font-size: 2.2rem; }
+.plan-grid .chg-line b { font-weight: 400; color: var(--text-secondary); }
+.plan-grid [data-met] .chg-fig { color: var(--gold); }
+.plan-grid [data-met] .chg-line b { color: var(--gold); }
+.plan-grid [data-zero] .chg-line b { color: var(--danger); }
+.plan-grid [data-zero] .chg-fig { color: var(--text-muted); }
+@media (min-width: 768px) { .plan-grid.chg { grid-template-columns: repeat(4, 1fr); } }
+
+/* memorisation and reading: the totals as figures, each part under its own serif heading */
+.mem-figs { margin-top: .8rem; border-top: 1px solid var(--border); }
+.mem-figs .chg-fig { margin-bottom: .2rem; font-size: 2.2rem; }
+.mem-figs .chg-fig small { font-family: var(--font-serif); font-size: .85rem; }
+.mem-h { padding-bottom: .5rem; border-bottom: 1px solid var(--border); font-weight: 400; font-size: 1.2rem; color: var(--text-primary); }
+.mem-plan .kind-icon { transform: scale(.85); }
+
+/* ── The menu, quieter: a frosted leaf with one gold hairline at its edge,
+   a capsule search, small gold group names, rows on air, the page one is on
+   marked by a fine gold rule (no filled box) ── */
+.nav-drawer { background: color-mix(in oklab, var(--page-plane) 88%, transparent); -webkit-backdrop-filter: blur(28px) saturate(1.25); backdrop-filter: blur(28px) saturate(1.25); border-left: 1px solid color-mix(in oklab, var(--gold) 22%, transparent); }
+.nav-me { padding: .6rem .5rem; }
+.nav-me img, .nav-me > span[aria-hidden="true"] { box-shadow: 0 0 0 1px var(--page-plane), 0 0 0 2px color-mix(in oklab, var(--gold) 55%, transparent); }
+.nav-me-role { letter-spacing: .02em; }
+.nav-find { margin: .6rem 1rem .3rem; padding: .5rem .8rem; border: 0; border-radius: 12px; background: color-mix(in oklab, var(--text-primary) 6%, transparent); }
+.nav-find:focus-within { background: color-mix(in oklab, var(--gold) 9%, transparent); }
+.nav-group { padding: 1.3rem .75rem .3rem; font-size: .62rem; letter-spacing: .2em; color: var(--gold-dim); }
+.nav-row { position: relative; gap: .95rem; padding: .5rem .75rem; border-radius: 10px; }
+.nav-row-l { font-size: .97rem; letter-spacing: .005em; }
+.nav-row-s { font-size: .72rem; opacity: .85; }
+.nav-row[aria-current="page"] { background: transparent; }
+.nav-row[aria-current="page"]::before { content: ''; position: absolute; left: 0; top: .7rem; bottom: .7rem; width: 2px; border-radius: 2px; background: var(--gold); }
+@media (hover: hover) { .nav-row:hover { background: color-mix(in oklab, var(--text-primary) 4.5%, transparent); } .nav-row:hover > svg { color: var(--gold); } }
+.nav-foot { border-top-color: color-mix(in oklab, var(--gold) 18%, transparent); }
