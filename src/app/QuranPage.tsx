@@ -144,7 +144,10 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                         {shown.map(s => (
                             <li key={s.n} className="qs" data-here={s.n === resumeSurah || undefined}>
                                 <button onClick={() => go(`#/quran/${s.n}`)} className="qs-row">
-                                    <span className="qs-n font-display tabular">{s.n}</span>
+                                    <span className="qs-n" aria-hidden="true">
+                                        <svg viewBox="0 0 40 40"><rect x="9" y="9" width="22" height="22" /><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)" /><circle cx="20" cy="20" r="9.4" /></svg>
+                                        <b className="font-display tabular" data-long={s.n > 99 || undefined}>{s.n}</b>
+                                    </span>
                                     <span className="qs-t">
                                         <span className="qs-name font-display">{s.name}</span>
                                         <span className="qs-meta">{placeName(s)} · {t('{0} аят', s.ayahs)} · {t('{0}-бет', s.page)}</span>

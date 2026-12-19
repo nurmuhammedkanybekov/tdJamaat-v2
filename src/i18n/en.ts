@@ -2814,7 +2814,6 @@ export const EN: Record<string, string> = {
     "Акыркы {0} апта": "The last {0} weeks",
     "{0} бет күнүнө": "{0|page|pages} a day",
     "Тажвид": "Tajweed",
-    "бүгүн айтылды": "said today",
     "дагы {0}": "{0} more",
     "Жүз бөлүм, кезеги менен. Жүзү окулганда бир хатм болот.": "A hundred sections, read in turn. When all hundred are read, that is one khatm.",
     "Бүгүнкү үлүш · {0}": "Today's share · {0}",
