@@ -2,7 +2,7 @@
 // quiet): the night of remembrance for the dhikr, the light from above for
 // the Qur'an, the woven armour of the Jawshan, the moon the calendar runs on,
 // the dawn of the challenges. Work pages (the house, chats, notes) stay plain.
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { NightSky } from './NightSky';
 import { Moon } from './motion';
 
@@ -40,15 +40,27 @@ const Lattice: React.FC = () => (
     </div>
 );
 
-/** The calendar: tonight's moon (its true phase), a quiet sky around it. */
-const MoonSky: React.FC = () => (
+/** The calendar: tonight's moon (its true phase), a quiet sky around it.
+ *  The moon stays in the sky at the top of the page and fades as the page
+ *  scrolls, so it never sits behind the text being read. */
+const MoonSky: React.FC = () => {
+    const moon = useRef<HTMLSpanElement>(null);
+    useEffect(() => {
+        let raf = 0;
+        const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (moon.current) moon.current.style.opacity = String(Math.max(0, 1 - window.scrollY / 220)); }); };
+        on();
+        window.addEventListener('scroll', on, { passive: true });
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', on); };
+    }, []);
+    return (
     <div className="bd bd-moon" aria-hidden="true">
         <NightSky quiet count={60} glow={false} clear={{ x: 86, y: 30, rx: 14, ry: 8 }} />
         {/* by day: a pale sky, two thin clouds passing */}
         <span className="bd-day-sky" /><span className="bd-cloud is-a" /><span className="bd-cloud is-b" />
-        <span className="bd-moon-body"><Moon /></span>
+        <span className="bd-moon-wrap" ref={moon}><span className="bd-moon-body"><Moon /></span></span>
     </div>
-);
+    );
+};
 
 /** The challenges: a dawn rising from the horizon, the last stars fading above. */
 const Dawn: React.FC = () => (

@@ -486,7 +486,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 </Section>
 
                 {/* The challenges, one quiet row: each a reminder that opens its page. */}
-                <Section eyebrow={t('Чакырыктар')} action={<button type="button" className="eyebrow" style={{ color: 'var(--gold)' }} onClick={() => go('#/challenges')}>{t('Баары')}</button>}>
+                <Section eyebrow={t('Чакырыктар')} action={<button type="button" className="eyebrow hit" style={{ color: 'var(--gold)' }} onClick={() => go('#/challenges')}>{t('Баары')}</button>}>
                     <DayChallenges memberId={myMember} tahajjudFrom={clock(tahajjud.from, city.tz)} tahajjudRunning={tahajjud.running} />
                 </Section>
 

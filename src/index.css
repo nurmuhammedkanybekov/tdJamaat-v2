@@ -7030,3 +7030,18 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
   .today-hero .horizon { margin-top: .9rem; }
   .today-hero .horizon svg { height: 5.6rem; }
 }
+/* Phones: iOS zooms into any field whose text is under 16px when it is tapped,
+   and leaves the page zoomed. Every field is at least 16px on touch screens. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select { font-size: max(16px, 1em) !important; }
+}
+/* Small marks, larger fingers: the hit area reaches past the drawn shape. */
+.cal-ram { justify-items: stretch; }
+.cal-ram > button { width: 100%; padding: .25rem 0; }
+.pc-tick { position: relative; }
+.pc-tick::before { content: ''; position: absolute; inset: -.7rem; }
+.hit, .fs-later, .fix-open, .kp2-edit, .lg-forgot { position: relative; }
+.hit::after, .fs-later::after, .fix-open::after, .kp2-edit::after, .lg-forgot::after { content: ''; position: absolute; inset: -.7rem -.4rem; }
+.kr-acts > button { position: relative; }
+.kr-acts > button::after { content: ''; position: absolute; inset: -.7rem -.5rem; }
+.bd-moon-wrap { transition: opacity .2s linear; }

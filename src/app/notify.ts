@@ -65,6 +65,6 @@ export const useNotifier = () => {
             show(row.title || t('Жамааттан кабар'), (row.body ?? '').slice(0, 160), '/#/news', 'news');
         });
         channel.subscribe();
-        return () => { supabase.removeChannel(channel).catch(() => undefined); };
+        return () => { void Promise.resolve(supabase.removeChannel(channel)).catch(() => undefined); };
     }, [tick]);
 };
