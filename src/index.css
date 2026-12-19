@@ -6731,7 +6731,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .camp-reg-note { margin-top: .9rem; font-size: .85rem; font-style: italic; color: var(--text-muted); text-align: center; }
 
 /* ── The Challenges hub: the camp at the head, then four figures as on My Day ── */
-.chg-date { margin: 1.6rem 0 1rem; text-align: center; color: var(--gold); letter-spacing: .3em; }
+.chg-date { margin: 1.1rem 0 .9rem; text-align: center; color: var(--gold); letter-spacing: .3em; }
 .cmh { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 1.6rem 1rem 1.1rem; text-align: center; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); }
 .cmh-orn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; color: var(--gold); opacity: .09; pointer-events: none; }
 .cmh .eyebrow { color: var(--gold); }
@@ -6859,10 +6859,6 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .kp3 .chg-line[data-tone="behind"] { color: var(--gold); }
 .kp3-pace { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .8rem 0; border-bottom: 1px solid var(--border); font-size: .84rem; color: var(--text-secondary); }
 .kp3-note { margin-top: .5rem; font-size: .8rem; font-style: italic; color: var(--text-muted); }
-.kp3-read { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; width: 100%; margin-top: 1.1rem; padding: .85rem 1.1rem; border: 1px solid var(--gold-dim); border-radius: 999px; text-align: left; color: var(--gold); transition: background .2s; }
-.kp3-read:hover { background: color-mix(in oklab, var(--gold) 8%, transparent); }
-.kp3-read-k { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
-.kp3-read-p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15rem; color: var(--text-primary); }
 .kp3 .kp-x { margin-top: 1rem; margin-left: auto; }
 
 /* the picked day: the fast and the night as two quiet lines, label left, action right */
@@ -6871,3 +6867,17 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .cal-th { flex-wrap: nowrap; padding: .7rem 0; border-bottom: 1px solid var(--border); }
 .fx-day.is-quiet, .fx-day.cal-th { flex-direction: row; align-items: center; }
 .cal-leaf { border-bottom: 0; }
+/* today's figure is the way in: its line, in gold, names the pages */
+.kp3 .chg-line[data-cta] { display: inline-flex; align-items: center; gap: .25rem; color: var(--gold); }
+.kp3 button.chg-cell:hover .chg-name { color: var(--gold-bright); }
+.kp3 button.chg-cell:disabled { cursor: default; }
+
+/* The place-in-the-mushaf ring, finer: thin juz segments on a faint track,
+   the read part in gold, the inner ring a quiet hairline. */
+.q-mark .kr-seg { stroke-width: 4.5; stroke: color-mix(in oklab, var(--text-muted) 28%, transparent); }
+.q-mark .kr-fill { stroke-width: 4.5; }
+.q-mark .kr-in { stroke-dasharray: none; stroke: color-mix(in oklab, var(--gold) 30%, transparent); fill: color-mix(in oklab, var(--gold) 5%, transparent); }
+.q-mark .kr-here { stroke-width: .8; opacity: .8; }
+.q-mark .kr-out { stroke: color-mix(in oklab, var(--gold) 35%, transparent); }
+.q-mark .q-progress-line b { width: 8px; height: 8px; box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px color-mix(in oklab, var(--gold) 45%, transparent); }
+.q-mark .q-progress-line i { height: 1.5px; top: -.25px; }

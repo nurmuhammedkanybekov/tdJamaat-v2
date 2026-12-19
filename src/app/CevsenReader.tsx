@@ -106,12 +106,12 @@ export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number
                 <button type="button" className="kp2-edit" onClick={() => { setDays(c.plan?.days ?? 10); setOpen(true); }}>{t('Өзгөртүү')}</button>
             </div>
             <div className="chg kp3-grid">
-                <div className="chg-cell">
+                <button type="button" className="chg-cell" onClick={() => go(goTo)}>
                     <span className="chg-name">{t('Бүгүн')}</span>
                     <span className="chg-fig font-display tabular">{Math.min(p.read, size)}<small>/{size}</small></span>
                     <span className="chg-bar" aria-hidden="true"><i style={{ width: `${Math.min(1, p.read / size) * 100}%` }} /></span>
-                    <small className="chg-line">{doneToday ? t('Бүгүнкү үлүш окулду') : rangeName(p.from, p.to)}</small>
-                </div>
+                    <small className="chg-line" data-cta="">{doneToday ? t('Дагы окуу') : rangeName(p.from, p.to)} <ChevronRight className="w-3.5 h-3.5" /></small>
+                </button>
                 <div className="chg-cell">
                     <span className="chg-name">{t('Хатм')}</span>
                     <span className="chg-fig font-display tabular">{readAll}<small>/100</small></span>
@@ -125,11 +125,6 @@ export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number
                 <span>{t('{0} чейин', shortDate(ps.until))}</span>
             </p>
             {ps.gap < 0 && ps.endsAt && <p className="kp3-note">{t('ушул ылдамдык менен {0} бүтөт', shortDate(ps.endsAt))}</p>}
-            <button type="button" className="kp3-read" onClick={() => go(goTo)}>
-                <span className="kp3-read-k">{doneToday ? t('Дагы окуу') : p.read ? t('Улантуу') : t('Бүгүн окуу')}</span>
-                <span className="kp3-read-p font-display tabular">{doneToday ? '' : rangeName(p.from, p.to)}</span>
-                <ChevronRight className="w-4 h-4" />
-            </button>
             <button type="button" className="kp-x" onClick={() => { if (window.confirm(t('Хатм планын алып саласызбы?'))) onPlan(0); }}>{t('Планды алып салуу')}</button>
         </section>
     );

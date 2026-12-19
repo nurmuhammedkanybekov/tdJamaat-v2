@@ -6,8 +6,8 @@
 import { campName } from '../utils/personName';
 import React, { useEffect, useState } from 'react';
 import { Check, ChevronRight, Radio } from 'lucide-react';
-import { CAMP_EVENT, keptCamp, loadCamp } from '../services/campService';
-import { dayOf, phaseOf, type Camp } from '../utils/camp';
+import { CAMP_EVENT, fetchBoard, keptCamp, loadCamp } from '../services/campService';
+import { dayOf, phaseOf, rank, type Camp } from '../utils/camp';
 import { dayKey } from '../utils/zikr';
 import { t } from '../i18n';
 import { go } from './route';
@@ -40,6 +40,15 @@ export const CampCard: React.FC = () => {
         loadCamp().then(k => setKept(k)).catch(() => undefined);
         return () => window.removeEventListener(CAMP_EVENT, on);
     }, []);
+    // While it runs (or is over): where one stands, read once from the board.
+    const [mine, setMine] = useState<{ place: number; score: number } | null>(null);
+    const campId = kept?.camp?.id, uid = kept?.uid, inIt = kept?.status === 'in', live = !!kept?.camp && phaseOf(kept.camp) !== 'soon';
+    useEffect(() => {
+        if (!campId || !uid || !inIt || !live) return;
+        let alive = true;
+        fetchBoard(campId).then(rows => { const k = keptCamp(); const me = k?.camp ? rank(rows, k.camp.points).find(r => r.userId === uid) : null; if (alive && me) setMine({ place: me.place, score: me.score }); }).catch(() => undefined);
+        return () => { alive = false; };
+    }, [campId, uid, inIt, live]);
     const camp = kept?.camp;
     if (!camp || !kept?.uid) return null;
     const phase = phaseOf(camp);
@@ -51,7 +60,8 @@ export const CampCard: React.FC = () => {
             <span className="cmh-when">{phase === 'on' && <Radio className="w-3.5 h-3.5" />}{campWhen(camp)}</span>
             <CampDays camp={camp} />
             <span className="cmh-foot">
-                {kept.status === 'in' ? <span className="is-in"><Check className="w-3.5 h-3.5" />{phase === 'soon' ? t('Катталдыңыз') : t('Катышып жатасыз')}</span>
+                {kept.status === 'in' && mine && phase !== 'soon' ? <span className="is-in tabular">{t('{0}-орун', mine.place)} · {t('{0} упай', Math.floor(mine.score))}</span>
+                    : kept.status === 'in' ? <span className="is-in"><Check className="w-3.5 h-3.5" />{phase === 'soon' ? t('Катталдыңыз') : t('Катышып жатасыз')}</span>
                     : kept.status === 'asked' ? <span>{t('Сурамыңыз күтүүдө')}</span>
                         : phase === 'over' ? <span /> : <span className="is-in">{t('Катышуу үчүн басыңыз')}</span>}
                 <span className="cmh-go">{phase === 'over' ? t('Жыйынтык') : t('Тизме')}<ChevronRight className="w-3.5 h-3.5" /></span>
