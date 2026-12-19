@@ -4,9 +4,22 @@ import { useEffect, useState } from 'react';
 
 export const registerServiceWorker = () => {
     if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-    window.addEventListener('load', () => {
+    const register = () => {
         navigator.serviceWorker.register('/sw.js').catch(err => console.warn('[tdJamaat] service worker not registered:', err));
-    });
+        // On the first visit the app's own files arrive before the service
+        // worker runs, so it never sees them: hand it the list to keep, and
+        // the app opens offline from the very next start.
+        navigator.serviceWorker.ready.then(reg => {
+            const urls = performance.getEntriesByType('resource').map(r => r.name)
+                .filter(u => u.startsWith(location.origin) && new URL(u).pathname.startsWith('/assets/'));
+            reg.active?.postMessage({ type: 'keep', urls });
+        }).catch(() => undefined);
+    };
+    // The app's code can start after the page has already loaded (a module
+    // waits on its imports), and a 'load' listener added then never fires:
+    // register at once in that case.
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register, { once: true });
 };
 
 interface BeforeInstallPromptEvent extends Event {
