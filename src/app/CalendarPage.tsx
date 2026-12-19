@@ -10,9 +10,6 @@
 // Everything is saved at once, on this device and (with an account) to it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useToday } from '../hooks/useNow';
-import { useMyMemberId } from './myPerson';
-import { go } from './route';
-import { ChallengeLink } from '../components/MonthChallenge';
 import { Planner } from './Planner';
 import { WeekPlanner } from './WeekPlanner';
 import { Check, ChevronLeft, ChevronRight, Minus, Moon, MoonStar, Plus, Undo2 } from 'lucide-react';
@@ -82,7 +79,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
     const store = useCalendar();
     const day0 = useToday();
     const today = useMemo(() => noon(day0), [day0]);
-    const myMember = useMyMemberId();
         // Another page (Orozo) can ask the calendar to open on a given day.
     const [picked, setPicked] = useState<Date>(() => {
         try { const k = sessionStorage.getItem('tdjamaat-cal-open'); sessionStorage.removeItem('tdjamaat-cal-open'); if (k && /^\d{4}-\d{2}-\d{2}$/.test(k)) return noon(new Date(`${k}T12:00:00`)); } catch { /* not critical */ }
@@ -123,7 +119,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
                                 : sunnahToday ? t('Бүгүн орозо кармоо сүннөт: {0}', sunnahToday)
                                     : nextHoly ? t('{0}: {1} күндөн кийин', nextHoly.day.name(), nextHoly.inDays) : ''}
                     </p>
-                    <ChallengeLink memberId={myMember} onOpen={() => go('#/challenges/month')} />
                 </header>
 
                 {/* What is waiting from earlier days */}

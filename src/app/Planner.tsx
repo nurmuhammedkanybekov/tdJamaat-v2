@@ -64,7 +64,7 @@ export const Planner: React.FC<{ store: CalendarStore; day: Date; today: Date }>
     return (
         <div className="cal-block pl">
             <div className="pl-head">
-                <span className="planner-ring" style={{ ['--p' as string]: `${pct * 360}deg` }} aria-hidden="true"><b className="tabular">{list.length ? `${done}/${list.length}` : '0'}</b></span>
+                {list.length > 0 && <span className="planner-ring" style={{ ['--p' as string]: `${pct * 360}deg` }} aria-hidden="true"><b className="tabular">{done}/{list.length}</b></span>}
                 <span className="min-w-0 flex-1">
                     <span className="pl-title font-display">{t('Күндүн планы')}</span>
                     <span className="planner-sub">{list.length === 0 ? t('Бүгүнкү иштериңизди намаз убактылары боюнча жазыңыз') : done === list.length ? t('Баары аткарылды. Машаллах!') : t('{0} иш калды', list.length - done)}</span>
@@ -86,9 +86,10 @@ export const Planner: React.FC<{ store: CalendarStore; day: Date; today: Date }>
             )}
 
             {/* The day as a timeline: the prayers in the gutter, the tasks beside them. */}
-            <div className="pl-line">
+            {list.length > 0 && <div className="pl-line">
                 {groups.map(({ p, items }) => {
-                    if (p === 'night' && items.length === 0 && nowPart !== 'night') return null;
+                    // Only the times that hold something: an empty day is not a grid of empty rows.
+                    if (items.length === 0) return null;
                     return (
                         <div key={p} className="pl-slot" data-now={p === nowPart || undefined} data-empty={items.length === 0 || undefined}>
                             <div className="pl-gutter" data-any={p === 'any' || undefined}>
@@ -118,7 +119,7 @@ export const Planner: React.FC<{ store: CalendarStore; day: Date; today: Date }>
                         </div>
                     );
                 })}
-            </div>
+            </div>}
             {open && <TaskSheet task={open} day={day} times={times} tz={city.tz} onClose={() => setEditing(null)} />}
         </div>
     );
