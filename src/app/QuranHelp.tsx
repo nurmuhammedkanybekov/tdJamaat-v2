@@ -104,7 +104,8 @@ const DAY = 864e5;
 // Days are counted in the person's own time ("2026-12-06" is not read as UTC).
 const dayOf = (d: Date) => localDay(dayKey(d)).getTime();
 const addDays = (from: string, n: number) => { const d = localDay(from); d.setDate(d.getDate() + n); return d; };
-const shortDate = (d: Date) => dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`;
+/** "19 December", with the year when it is not this year's. */
+const shortDate = (d: Date) => { const other = d.getFullYear() !== new Date().getFullYear(); return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long', ...(other ? { year: 'numeric' } : {}) }) : `${other ? `${d.getFullYear()}-ж. ` : ''}${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 type Mode = 'days' | 'pages' | 'date';
 
@@ -161,14 +162,21 @@ export const KhatmPlan: React.FC = () => {
     );
 
     const ps = planState(plan, pages);
-    const juz = Array.from({ length: 30 }, (_, i) => i);
-    const juzAt = (n: number) => Math.min(30, n / (MUSHAF_PAGES / 30));
     // Nothing marked since the plan began: say how the plan counts.
     const silent = !ps.done && ps.read <= ps.base && dayOf(new Date()) > localDay(plan.from).getTime();
+    const todayDone = Math.max(0, ps.perDay - ps.todayLeft);
+    // Today's share as pages: the unread ones from where the reading goes on.
+    const todayPages = (() => {
+        if (ps.todayLeft <= 0) return null;
+        const at = resumeOf({ opened: loadLastRead(), marked: loadMarkedAt(), read: st.round }).page;
+        const list: number[] = [];
+        for (let k = 0, p = at; k < MUSHAF_PAGES && list.length < ps.todayLeft; k++, p = (p % MUSHAF_PAGES) + 1) if (!st.round.has(p)) list.push(p);
+        return list.length ? { first: list[0], runs: toRanges(list).map(([x, y]) => (x === y ? `${x}` : `${x}–${y}`)).join(', ') } : null;
+    })();
     return (
-        <section className="kp2 is-on">
-            <div className="kp2-head">
-                <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Хатм планы')}</div>
+        <section className="kp2 is-on kp3">
+            <div className="kp3-h">
+                <h3 className="font-display">{t('Хатм планы')}</h3>
                 <button type="button" className="kp2-edit" onClick={() => setOpen(true)}>{t('Өзгөртүү')}</button>
             </div>
             {ps.done ? (
@@ -178,37 +186,37 @@ export const KhatmPlan: React.FC = () => {
                     <button type="button" className="bar-act" onClick={() => setOpen(true)}>{t('Жаңы хатм планы')}</button>
                 </div>
             ) : (<>
-                <div className="kp2-big">
-                    <span><b className="font-display tabular">{ps.todayLeft}</b><small>{ps.todayLeft === 0 ? t('бүгүнкү үлүш аткарылды') : t('бет бүгүн калды')}</small></span>
-                    <span><b className="font-display tabular">{ps.perDay}</b><small>{t('бет күнүнө')}</small></span>
-                    <span><b className="font-display tabular">{ps.daysLeft}</b><small>{t('күн калды')}</small></span>
+                {/* Two figures, as on the Challenges page: today's share and the whole khatm. */}
+                <div className="chg kp3-grid">
+                    <div className="chg-cell">
+                        <span className="chg-name">{t('Бүгүн')}</span>
+                        <span className="chg-fig font-display tabular">{todayDone}<small>/{ps.perDay}</small></span>
+                        <span className="chg-bar" aria-hidden="true"><i style={{ width: `${ps.perDay ? Math.min(1, todayDone / ps.perDay) * 100 : 0}%` }} /></span>
+                        <small className="chg-line">{ps.todayLeft === 0 ? t('бүгүнкү үлүш аткарылды') : t('{0} бет калды', ps.todayLeft)}</small>
+                    </div>
+                    <div className="chg-cell">
+                        <span className="chg-name">{t('Хатм')}</span>
+                        <span className="chg-fig font-display tabular">{ps.read}<small>/{MUSHAF_PAGES}</small></span>
+                        <span className="chg-bar kp3-bar" aria-hidden="true">
+                            <i style={{ width: `${(ps.read / MUSHAF_PAGES) * 100}%` }} />
+                            <u style={{ left: `${(ps.should / MUSHAF_PAGES) * 100}%` }} title={t('План боюнча ушул күнгө {0} бет', ps.should)} />
+                        </span>
+                        <small className="chg-line" data-tone={ps.gap < 0 ? 'behind' : 'ok'}>{ps.gap > 0 ? t('Пландан {0} бет алдыдасыз', ps.gap) : ps.gap === 0 ? t('Так план боюнча') : t('Пландан {0} бет артта', -ps.gap)}</small>
+                    </div>
                 </div>
-                {/* The thirty juz as the pages read add up; the plan's mark where one should be. */}
-                <div className="kp2-juz" aria-label={t('{0} бет окулду, {1} беттен', ps.read, MUSHAF_PAGES)}>
-                    {juz.map(i => <i key={i} data-done={juzAt(ps.read) >= i + 1 || undefined} data-now={Math.floor(juzAt(ps.read)) === i || undefined} />)}
-                    <b className="kp2-should" style={{ left: `${(ps.should / MUSHAF_PAGES) * 100}%` }} title={t('План боюнча ушул күнгө {0} бет', ps.should)} />
-                </div>
-                <p className="kp2-say">
-                    <span className="tabular">{t('{0} / {1} бет', ps.read, MUSHAF_PAGES)}</span>
-                    {' · '}
-                    {ps.gap >= 0 ? <span className="is-ok">{ps.gap > 0 ? t('Пландан {0} бет алдыдасыз', ps.gap) : t('Так план боюнча')}</span> : <span className="is-behind">{t('Пландан {0} бет артта', -ps.gap)}</span>}
-                    {ps.endsAt && <span> · {t('ушул ылдамдык менен {0} бүтөт', shortDate(ps.endsAt))}</span>}
+                <p className="kp3-pace">
+                    <span className="tabular">{t('{0} бет күнүнө', ps.perDay)}</span>
+                    <span className="tabular">{t('{0} күн калды', ps.daysLeft)}</span>
+                    <span>{t('{0} чейин', shortDate(addDays(plan.from, plan.days)))}</span>
                 </p>
-                {ps.todayLeft > 0 && (() => {
-                    // Today's share as pages: the unread ones from where the reading goes on.
-                    const at = resumeOf({ opened: loadLastRead(), marked: loadMarkedAt(), read: st.round }).page;
-                    const list: number[] = [];
-                    for (let k = 0, p = at; k < MUSHAF_PAGES && list.length < ps.todayLeft; k++, p = (p % MUSHAF_PAGES) + 1) if (!st.round.has(p)) list.push(p);
-                    if (!list.length) return null;
-                    const runs = toRanges(list).map(([x, y]) => (x === y ? `${x}` : `${x}–${y}`)).join(', ');
-                    return (
-                        <button type="button" className="kp2-today" onClick={() => go(`#/quran/p/${list[0]}`)}>
-                            <span className="eyebrow">{t('Бүгүн окуу')}</span>
-                            <span className="kp2-today-p tabular">{t('{0}-беттер', runs)}</span>
-                            <span className="kp2-today-go">{t('Окуу')}<ChevronRight className="w-4 h-4" /></span>
-                        </button>
-                    );
-                })()}
+                {ps.gap < 0 && ps.endsAt && <p className="kp3-note">{t('ушул ылдамдык менен {0} бүтөт', shortDate(ps.endsAt))}</p>}
+                {todayPages && (
+                    <button type="button" className="kp3-read" onClick={() => go(`#/quran/p/${todayPages.first}`)}>
+                        <span className="kp3-read-k">{t('Бүгүн окуу')}</span>
+                        <span className="kp3-read-p font-display tabular">{t('{0}-беттер', todayPages.runs)}</span>
+                        <ChevronRight className="w-4 h-4" />
+                    </button>
+                )}
                 {silent && <p className="kp2-hint">{t('Окуганыңызды «Окудум» менен белгилеп туруңуз, план ошол беттерди санайт.')}</p>}
             </>)}
             <button type="button" className="kp-x" onClick={() => { if (window.confirm(t('Хатм планын алып саласызбы?'))) keep(null); }}>{t('Планды алып салуу')}</button>

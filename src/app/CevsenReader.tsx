@@ -41,7 +41,8 @@ const Parted: React.FC<{ text: string }> = ({ text }) => {
 };
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-const shortDate = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`);
+/** "19 December", with the year when it is not this year's. */
+const shortDate = (d: Date) => { const other = d.getFullYear() !== new Date().getFullYear(); return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long', ...(other ? { year: 'numeric' } : {}) }) : `${other ? `${d.getFullYear()}-ж. ` : ''}${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
 const PLAN_DAYS = [1, 3, 5, 7, 10, 15, 20, 30, 40];
 
 /** The khatm plan, as on the Qur'an page: nothing is asked until the reader
@@ -96,31 +97,39 @@ export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number
     const p = ps.portion;
     const size = p.to - p.from + 1;
     const doneToday = p.read >= size;
+    const readAll = Math.max(0, 100 - left);
+    const goTo = doneToday ? `#/zikr/cevsen/${next}` : `#/zikr/cevsen/${p.from}-${p.to}`;
     return (
-        <section className="kp2 is-on cvp">
-            <div className="kp2-head">
-                <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Хатм планы')} · {t('{0} чейин', shortDate(ps.until))}</div>
+        <section className="kp2 is-on cvp kp3">
+            <div className="kp3-h">
+                <h3 className="font-display">{t('Хатм планы')}</h3>
                 <button type="button" className="kp2-edit" onClick={() => { setDays(c.plan?.days ?? 10); setOpen(true); }}>{t('Өзгөртүү')}</button>
             </div>
-            <div className="cvp-today">
-                <div>
-                    <span className="cvh-k">{doneToday ? t('Бүгүнкү үлүш окулду') : t('Бүгүнкү үлүш')}</span>
-                    <b className="font-display tabular">{p.from === p.to ? p.from : `${p.from}–${p.to}`}</b>
-                    <small className="tabular">{t('{0} / {1} окулду', p.read, size)}</small>
+            <div className="chg kp3-grid">
+                <div className="chg-cell">
+                    <span className="chg-name">{t('Бүгүн')}</span>
+                    <span className="chg-fig font-display tabular">{Math.min(p.read, size)}<small>/{size}</small></span>
+                    <span className="chg-bar" aria-hidden="true"><i style={{ width: `${Math.min(1, p.read / size) * 100}%` }} /></span>
+                    <small className="chg-line">{doneToday ? t('Бүгүнкү үлүш окулду') : rangeName(p.from, p.to)}</small>
                 </div>
-                {doneToday
-                    ? <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}>{t('Дагы окуу')}<ChevronRight className="w-3.5 h-3.5" /></button>
-                    : <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${p.from}-${p.to}`)}>{p.read ? t('Улантуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></button>}
+                <div className="chg-cell">
+                    <span className="chg-name">{t('Хатм')}</span>
+                    <span className="chg-fig font-display tabular">{readAll}<small>/100</small></span>
+                    <span className="chg-bar" aria-hidden="true"><i style={{ width: `${readAll}%` }} /></span>
+                    <small className="chg-line" data-tone={ps.gap < 0 ? 'behind' : 'ok'}>{ps.gap > 0 ? t('Пландан {0} бөлүм алдыдасыз', ps.gap) : ps.gap === 0 ? t('Так план боюнча') : t('Пландан {0} бөлүм артта', -ps.gap)}</small>
+                </div>
             </div>
-            <div className="kp2-big">
-                <span><b className="font-display tabular">{ps.perDay}</b><small>{t('бөлүм күнүнө')}</small></span>
-                <span><b className="font-display tabular">{ps.daysLeft}</b><small>{t('күн калды')}</small></span>
-                <span><b className="font-display tabular">{left}</b><small>{t('бөлүм калды')}</small></span>
-            </div>
-            <p className="kp2-say">
-                {ps.gap >= 0 ? <span className="is-ok">{ps.gap > 0 ? t('Пландан {0} бөлүм алдыдасыз', ps.gap) : t('Так план боюнча')}</span> : <span className="is-behind">{t('Пландан {0} бөлүм артта', -ps.gap)}</span>}
-                {ps.endsAt && <span> · {t('ушул ылдамдык менен {0} бүтөт', shortDate(ps.endsAt))}</span>}
+            <p className="kp3-pace">
+                <span className="tabular">{ps.perDay} {t('бөлүм күнүнө')}</span>
+                <span className="tabular">{ps.daysLeft} {t('күн калды')}</span>
+                <span>{t('{0} чейин', shortDate(ps.until))}</span>
             </p>
+            {ps.gap < 0 && ps.endsAt && <p className="kp3-note">{t('ушул ылдамдык менен {0} бүтөт', shortDate(ps.endsAt))}</p>}
+            <button type="button" className="kp3-read" onClick={() => go(goTo)}>
+                <span className="kp3-read-k">{doneToday ? t('Дагы окуу') : p.read ? t('Улантуу') : t('Бүгүн окуу')}</span>
+                <span className="kp3-read-p font-display tabular">{doneToday ? '' : rangeName(p.from, p.to)}</span>
+                <ChevronRight className="w-4 h-4" />
+            </button>
             <button type="button" className="kp-x" onClick={() => { if (window.confirm(t('Хатм планын алып саласызбы?'))) onPlan(0); }}>{t('Планды алып салуу')}</button>
         </section>
     );

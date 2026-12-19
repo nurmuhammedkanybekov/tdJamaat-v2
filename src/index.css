@@ -4375,23 +4375,8 @@ img, svg { -webkit-user-drag: none; }
 .kp2-preview { margin-top: 1rem; font-size: .92rem; color: var(--text-secondary); }
 .kp2-preview b { font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; color: var(--gold); }
 .kp2-acts { display: flex; gap: .6rem; margin-top: 1rem; }
-.kp2-head { display: flex; align-items: center; justify-content: space-between; }
 .kp2-edit { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
 .kp2-edit:hover { color: var(--gold); }
-.kp2-big { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: .8rem; }
-.kp2-big > span { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.kp2-big > span + span { border-left: 1px solid var(--border); }
-.kp2-big b { font-weight: 400; font-size: 2.1rem; line-height: 1; color: var(--text-primary); }
-.kp2-big > span:first-child b { color: var(--gold); }
-.kp2-big small { margin-top: .3rem; font-size: .7rem; color: var(--text-muted); }
-.kp2-juz { position: relative; display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; margin: 1.2rem 0 .3rem; padding: 6px 0; }
-.kp2-juz > i { justify-self: center; width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
-.kp2-juz > i[data-done] { background: var(--gold); border-color: var(--gold); }
-.kp2-juz > i[data-now] { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold); }
-.kp2-should { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--text-muted); opacity: .6; }
-.kp2-say { font-size: .84rem; color: var(--text-muted); }
-.kp2-say .is-ok { color: var(--success); }
-.kp2-say .is-behind { color: var(--gold); }
 .kp2-done { margin: .8rem 0; font-size: 1.4rem; color: var(--gold); text-align: center; }
 .kp2 .kp-x { display: block; margin-top: .8rem; }
 .kp2-tabs > button { text-transform: uppercase; }
@@ -5098,10 +5083,6 @@ li[data-open] .mcb-chev { transform: rotate(180deg); }
 .cvp-free { display: flex; align-items: center; gap: 1rem; }
 .cvp-free .kp2-start { flex: 1 1 auto; min-width: 0; }
 .cvp-free .bar-act { flex: 0 0 auto; }
-.cvp-today { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: .8rem 0 1.1rem; }
-.cvp-today > div { display: flex; flex-direction: column; }
-.cvp-today b { font-weight: 400; font-size: clamp(2.4rem, 9vw, 3.2rem); line-height: 1.05; color: var(--gold); }
-.cvp-today small { font-size: .85rem; color: var(--text-muted); }
 .kp2-gem { transform: none; border-radius: 50%; }
 
 /* Login, wide screens: two great medallions at the edges, half in view. */
@@ -5985,10 +5966,6 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .qm-page[data-here] { box-shadow: inset 0 0 0 1.5px var(--gold); color: var(--gold); }
 .qm-gaps { margin-top: .7rem; font-size: .8rem; color: var(--text-muted); }
 .qm-foot { padding: 1rem .15rem 0; font-size: .78rem; font-style: italic; color: var(--text-muted); }
-.kp2-today { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; margin-top: 1rem; padding: .8rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: left; }
-.kp2-today .eyebrow { color: var(--gold); }
-.kp2-today-p { font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kp2-today-go { display: inline-flex; align-items: center; gap: .2rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
 
 /* ── Duas (src/app/DuaPage.tsx) ────────────────────────────────── */
 .dua { padding: 1.4rem 0 1.3rem; border-bottom: 1px solid var(--border); }
@@ -6871,3 +6848,19 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .pc-kinds li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--border); font-size: .88rem; color: var(--text-secondary); }
 .pc-kinds b { font-weight: 400; color: var(--text-primary); }
 @media (min-width: 768px) { .pc-grid.chg { grid-template-columns: repeat(3, 1fr); } }
+
+/* ── The khatm plan, as the Challenges page: a heading, two figures with a
+   gold line each (today's share, the whole khatm with the plan's mark), the
+   pace in one line, today's pages as the way in ── */
+.kp2.kp3 { border-top: 0; padding-top: .4rem; }
+.kp3-h { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border); }
+.kp3-h h3 { font-weight: 400; font-size: 1.45rem; color: var(--text-primary); }
+.kp3-bar u { position: absolute; top: -5px; width: 1px; height: 11px; background: var(--text-muted); text-decoration: none; }
+.kp3 .chg-line[data-tone="behind"] { color: var(--gold); }
+.kp3-pace { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .8rem 0; border-bottom: 1px solid var(--border); font-size: .84rem; color: var(--text-secondary); }
+.kp3-note { margin-top: .5rem; font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.kp3-read { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; width: 100%; margin-top: 1.1rem; padding: .85rem 1.1rem; border: 1px solid var(--gold-dim); border-radius: 999px; text-align: left; color: var(--gold); transition: background .2s; }
+.kp3-read:hover { background: color-mix(in oklab, var(--gold) 8%, transparent); }
+.kp3-read-k { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
+.kp3-read-p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15rem; color: var(--text-primary); }
+.kp3 .kp-x { margin-top: 1rem; margin-left: auto; }
