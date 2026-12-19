@@ -526,7 +526,7 @@ export const RamadanView: React.FC<{ store: CalendarStore; today: Date; onOpen: 
                         })}
                     </div>
                     <p className="mt-3 text-center italic text-[0.9rem]" style={{ color: 'var(--text-muted)' }}>
-                        {daysBetween(today, ramadan[0]) > 0 ? t('Рамазанга {0} күн калды.', daysBetween(today, ramadan[0])) : t('Кармалды: {0} / {1}. Күндү басып белгилеңиз.', ramKept, ramadan.length)}
+                        {daysBetween(today, ramadan[0]) > 0 ? t('Рамазанга {0} күн калды.', daysBetween(today, ramadan[0])) : t('{1} күндүн {0} кармалды. Күндү басып белгилеңиз.', ramKept, ramadan.length)}
                     </p>
                 </div>
             {(ramKept + count('excused') + count('broken') + ledger.left) > 0 && <dl className="acct-held mt-8">
@@ -550,7 +550,7 @@ const HOLY_DO: Record<string, () => string[]> = {
     miraj: () => [t('Беш убак намаз ушул окуяда парз болгон'), t('Түнү нафил намаз, Куран, дуба')],
     baraat: () => [t('Түнү тообо жана дуба'), t('Эртеси орозо кармоо (айдын ак күндөрү)')],
     ramadan: () => [t('Мурунку кечте таравих башталат'), t('Сухурга туруу жана орозого ниет кылуу')],
-    qadr: () => [t('Миң айдан артык түн'), t('Түнү ибадат: намаз, Куран, дуба, тообо')],
+    qadr: () => [t('Миң айдан артык түн'), t('Намаз, Куран, дуба жана тообо менен өткөн түн')],
     fitr: () => [t('Айт намазына чейин битир садагасын берүү'), t('Айт намазы, тууган-урукка баруу')],
     arafah: () => [t('Ажыда болбогондор үчүн орозо'), t('Багымдаттан баштап ташрик такбири')],
     adha: () => [t('Айт намазы'), t('Курмандык: зул-хижжанын 10–12-күндөрү')]

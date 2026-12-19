@@ -65,18 +65,18 @@ export const BADGES: Record<string, BadgeDef> = {
     'iron-3': { id: 'iron-3', scope: 'person', name: t('Темир тартип'), tier: 'silver', icon: 'flame', rule: t('Толук планды катары менен 3 апта аткаруу.') },
     'iron-5': { id: 'iron-5', scope: 'person', name: t('Болот тартип'), tier: 'gold', icon: 'chain5', rule: t('Толук планды катары менен 5 апта аткаруу.') },
     'double': { id: 'double', scope: 'person', name: t('Эки эсе'), tier: 'bronze', icon: 'zap', rule: t('Бир көрсөткүч боюнча планды эки эсе аткаруу. СВТ менен ИСТГ кирбейт: алардын планы чоң сан, ошондуктан тез эки эселенет.') },
-    'leap': { id: 'leap', scope: 'person', name: t('Чоң секирик'), tier: 'silver', icon: 'leap', rule: t('Аптанын эң чоң өсүшү: мурунку аптага караганда эң көп упай кошкон адам (кеминде +10).') },
-    'rising': { id: 'rising', scope: 'person', name: t('Өсүү жолу'), tier: 'bronze', icon: 'rising', rule: t('Упай катары менен 3 апта өстү: ар бир апта кеминде +{0}, жалпысынан кеминде +{1}.', RISING_STEP, RISING_TOTAL) },
-    'steady-4': { id: 'steady-4', scope: 'person', name: t('Туруктуу'), tier: 'bronze', icon: 'steady', rule: t('Катары менен 4 күчтүү апта: ар бир аптада кеминде {0}/8 көрсөткүч боюнча план аткарылган.', STRONG_METRICS) },
+    'leap': { id: 'leap', scope: 'person', name: t('Чоң секирик'), tier: 'silver', icon: 'leap', rule: t('Аптанын эң чоң өсүшү, мурунку аптадан эң көп упай кошкон адамга (кеминде +10).') },
+    'rising': { id: 'rising', scope: 'person', name: t('Өсүү жолу'), tier: 'bronze', icon: 'rising', rule: t('Упай катары менен үч апта өстү, ар бир апта кеминде +{0}, баары кеминде +{1}.', RISING_STEP, RISING_TOTAL) },
+    'steady-4': { id: 'steady-4', scope: 'person', name: t('Туруктуу'), tier: 'bronze', icon: 'steady', rule: t('Катары менен төрт күчтүү апта, ар биринде кеминде {0}/8 көрсөткүч планда.', STRONG_METRICS) },
     'steady-8': { id: 'steady-8', scope: 'person', name: t('Ишенимдүү'), tier: 'silver', icon: 'steady', rule: t('Катары менен 8 күчтүү апта (кеминде {0}/8 көрсөткүч боюнча план аткарылган).', STRONG_METRICS) },
     'steady-16': { id: 'steady-16', scope: 'person', name: t('Ак ниет'), tier: 'gold', icon: 'steady', rule: t('Катары менен 16 күчтүү апта (кеминде {0}/8 көрсөткүч боюнча план аткарылган).', STRONG_METRICS) },
-    'full-season': { id: 'full-season', scope: 'person', name: t('Толук сезон'), tier: 'seal', icon: 'tunduk', rule: t('Сезон аяктаганда берилет: сезондун ар бир аптасы күчтүү болгон адамга (кеминде {0}/8 көрсөткүч боюнча план аткарылган).', STRONG_METRICS) },
+    'full-season': { id: 'full-season', scope: 'person', name: t('Толук сезон'), tier: 'seal', icon: 'tunduk', rule: t('Сезондун аягында ар бир аптасы күчтүү болгон адамга берилет (кеминде {0}/8 көрсөткүч планда).', STRONG_METRICS) },
 
     'house-week': { id: 'house-week', scope: 'house', name: t('Аптанын үйү'), tier: 'gold', icon: 'crown', rule: t('Аптанын үйлөр рейтингинде 1-орун.') },
     'house-month': { id: 'house-month', scope: 'house', name: t('Айдын үйү'), tier: 'seal', icon: 'moon', rule: t('Аяктаган 4 апталык мезгилдеги эң жогорку орточо рейтинг.') },
     'house-unity': { id: 'house-unity', scope: 'house', name: t('Бир жүрөк'), tier: 'gold', icon: 'unity', rule: t('Бир аптада үйдүн ар бир мүчөсү толук планды аткарды.') },
     'house-card': { id: 'house-card', scope: 'house', name: t('Мини-карта устаты'), tier: 'silver', icon: 'card', rule: t('Бир аптада мини-картанын 7 ишинин баарында план аткарылды.') },
-    'house-season': { id: 'house-season', scope: 'house', name: t('Сезондун үйү'), tier: 'seal', icon: 'medallion', rule: t('Сезон аяктаганда берилет: бүт сезондогу эң жогорку орточо рейтинг.') },
+    'house-season': { id: 'house-season', scope: 'house', name: t('Сезондун үйү'), tier: 'seal', icon: 'medallion', rule: t('Сезондун аягында эң жогорку орточо рейтинг үчүн берилет.') },
     'house-leap': { id: 'house-leap', scope: 'house', name: t('Үйдүн секириги'), tier: 'bronze', icon: 'rocket', rule: t('Аптанын эң чоң рейтинг өсүшү (кеминде +5).') }
 };
 

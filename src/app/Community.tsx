@@ -142,7 +142,7 @@ export const GoalBanner: React.FC<{ houseId: string; week: number | null; canEdi
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Аптанын максаты')}</div>
             {editing ? (
                 <form className="flex items-center gap-2 mt-2" onSubmit={async e => { e.preventDefault(); try { await saveGoal(houseId, week, text); setEditing(false); load(); } catch { /* the rules refused */ } }}>
-                    <input autoFocus value={text} onChange={e => setText(e.target.value)} maxLength={280} placeholder={t('Мисалы: ар бирибиз 7 бет Куран окуйбуз')} className="login-field flex-1 min-w-0 px-3 py-2 text-base" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', color: 'var(--text-primary)' }} />
+                    <input autoFocus value={text} onChange={e => setText(e.target.value)} maxLength={280} placeholder={t('Мисалы, ар бирибиз 7 бет Куран окуйбуз')} className="login-field flex-1 min-w-0 px-3 py-2 text-base" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', color: 'var(--text-primary)' }} />
                     <button type="submit" className="btn btn-ghost btn-icon" aria-label={t('Сактоо')}><Check className="w-4 h-4" /></button>
                     <button type="button" className="btn btn-ghost btn-icon" aria-label={t('Жабуу')} onClick={() => setEditing(false)}><X className="w-4 h-4" /></button>
                 </form>

@@ -140,7 +140,7 @@ export const CaptainDesk: React.FC<{
             ) : (
                 <p className="px-5 sm:px-7 py-4 text-[0.9rem]" style={{ borderTop: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
                     {desk.locked
-                        ? t('Бул апта бекитилген: киргизилбеген маалымат нөл болуп эсептелди.')
+                        ? t('Бул апта бекитилген. Киргизилбегени нөл болуп эсептелди.')
                         : t('{0}-апта али киргизиле элек.', desk.weekNumber)}
                 </p>
             )}

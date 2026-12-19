@@ -76,7 +76,7 @@ const describeSaveError = (err: unknown): string => {
         return t('Бул апта азырынча ачыла элек. Аны админ ачат.');
     }
     if (err instanceof Error && err.message) return t('Сакталган жок: {0}', err.message);
-    return t('Сакталган жок: белгисиз ката. Интернетти текшерип, кайра аракет кылыңыз.');
+    return t('Сакталган жок. Интернетти текшерип, кайра аракет кылыңыз.');
 };
 
 

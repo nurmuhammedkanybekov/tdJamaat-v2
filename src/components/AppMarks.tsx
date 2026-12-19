@@ -27,7 +27,7 @@ export const AppSummary: React.FC<{ weeks: Map<string, AppWeek>; actualOf: (id: 
                 </p>
                 {!locked && more > 0 && <button type="button" className="appsum-all" onClick={onTakeAll}>{t('Баарын алуу')}</button>}
             </div>
-            <p className="appsum-rule">{t('Кагаз менен колдонмо бир эле ибадатты санайт: экөөнүн чоңу алынат, кошулбайт. Китеп, орозо, нафил кагаздан гана.')}</p>
+            <p className="appsum-rule">{t('Кагаз менен колдонмо бир эле ибадатты санайт, ошондуктан экөөнүн чоңу алынат, кошулбайт. Китеп, орозо, нафил кагаздан гана.')}</p>
             <ul className="appsum-key" aria-label={t('Белгилер')}>
                 <li><i className="am is-same"><Check className="w-3 h-3" /></i>{t('колдонмо менен бирдей')}</li>
                 <li><i className="am is-paper"><PenLine className="w-3 h-3" /></i>{t('кагазда көбүрөөк')}</li>

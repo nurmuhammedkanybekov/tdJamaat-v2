@@ -89,7 +89,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                 </div>
             )}
             {afterIftar && fastTomorrow && fastTomorrow.s === 'plan' && (
-                <button type="button" className="tp-fast-off" onClick={() => go('#/orozo')}>{t('Эртең орозо: сухур {0}', clock(prayerTimes(loadCity(), tomorrow).fajr, loadCity().tz))}<ChevronRight className="w-3.5 h-3.5" /></button>
+                <button type="button" className="tp-fast-off" onClick={() => go('#/orozo')}>{t('Эртең орозо, сухур {0} чейин', clock(prayerTimes(loadCity(), tomorrow).fajr, loadCity().tz))}<ChevronRight className="w-3.5 h-3.5" /></button>
             )}
             {fast && (fast.s === 'plan' || fast.s === 'kept') && (
                 <div className="tp-fast" data-kept={fast.s === 'kept' || undefined}>

@@ -317,7 +317,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                     {week.map((w, i) => <li key={i} data-state={w.state}><i /><small>{WD[w.d.getDay()]}</small></li>)}
                 </ol>
                 <p className="zp-say">{done >= total ? t('Аптанын планы толук аткарылды. Машаллах!')
-                    : todayLeft > 0 ? (left <= 1 ? t('Бүгүн аптанын акыркы күнү: дагы {0} калды', todayLeft) : t('Бүгүн дагы {0} айтсаңыз, план өз убагында бүтөт', todayLeft))
+                    : todayLeft > 0 ? (left <= 1 ? t('Бүгүн аптанын акыркы күнү, дагы {0} калды', todayLeft) : t('Бүгүн дагы {0} айтсаңыз, план өз убагында бүтөт', todayLeft))
                         : left <= 1 ? t('Бүгүнкү үлүшү аткарылды') : t('Бүгүнкү үлүшү аткарылды · аптанын бүтүшүнө {0} күн', left - 1)}</p>
                 <ul className="zp-rows">
                     {rows.map(r => {
