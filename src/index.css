@@ -5905,12 +5905,21 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 .horizon { position: relative; margin: 2.4rem -1rem 0; pointer-events: none; }
 .horizon svg { position: relative; display: block; width: 100%; max-width: 64rem; height: auto; margin: 0 auto; overflow: visible; }
 .horizon rect, .horizon path { fill: var(--page-plane); stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.horizon .sk-far rect, .horizon .sk-far path { stroke: var(--gold-dim); }
-.horizon .sk-far { opacity: .55; }
+.horizon .sk-far rect, .horizon .sk-far path, .horizon .sk-far .sk-fin { stroke: color-mix(in oklab, var(--gold) 68%, var(--page-plane)); }
+.horizon .sk-far .sk-moon { fill: color-mix(in oklab, var(--gold) 68%, var(--page-plane)); }
+.horizon .sk-back rect, .horizon .sk-back path, .horizon .sk-back .sk-fin { stroke: color-mix(in oklab, var(--gold) 30%, var(--page-plane)); }
+.horizon .sk-back .sk-moon { fill: color-mix(in oklab, var(--gold) 30%, var(--page-plane)); }
 .horizon .sk-fin { stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .horizon .sk-moon { fill: var(--gold); stroke: none; }
 .horizon .sk-ground { stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .8; }
 .horizon .sk-door { fill: color-mix(in oklab, var(--gold) 30%, var(--page-plane)); }
+.horizon .sk-line { fill: none; stroke: var(--gold-dim); }
+.horizon .sk-far .sk-win { stroke: none; }
+/* the line fades into the page at both ends instead of stopping at the edge */
+.horizon svg { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+/* phones: the city cropped at the sides so the mosque is drawn at a readable size */
+@media (max-width: 639px) { .horizon svg { height: 6.3rem; } }
+@media (min-width: 640px) { .horizon svg { aspect-ratio: 1000 / 144; } }
 /* the windows: a warm light that breathes now and then */
 .horizon .sk-win { fill: var(--gold-bright); stroke: none; animation: sk-win 7s ease-in-out infinite; }
 @keyframes sk-win { 0%, 100% { opacity: .95; } 50% { opacity: .45; } }
