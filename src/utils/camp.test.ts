@@ -8,11 +8,11 @@ describe('camp points', () => {
         expect(scoreOf({ quran: 3 }, DEFAULT_POINTS)).toBe(30);
         expect(scoreOf({ cevsen: 20 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ book: 10 }, DEFAULT_POINTS)).toBe(50);
-        expect(scoreOf({ salawat: 300 }, DEFAULT_POINTS)).toBe(10);
+        expect(scoreOf({ salawat: 300 }, DEFAULT_POINTS)).toBe(2);
         expect(scoreOf({ qada: 5 }, DEFAULT_POINTS)).toBe(30); // a whole day of qada
         expect(scoreOf({ qada: 1 }, DEFAULT_POINTS)).toBe(6); // one prayer of the five
-        expect(scoreOf({ salawat: 149 }, DEFAULT_POINTS)).toBe(4); // whole points, rounded down
-        expect(scoreOf({ salawat: 449 }, DEFAULT_POINTS)).toBe(14);
+        expect(scoreOf({ salawat: 149 }, DEFAULT_POINTS)).toBe(0); // whole points, rounded down
+        expect(scoreOf({ salawat: 449 }, DEFAULT_POINTS)).toBe(2);
     });
 
     it('never counts below zero', () => {

@@ -6803,7 +6803,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .cp-step { --m: var(--lvl-gold); position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; animation: fade-up .6s cubic-bezier(.2,.8,.2,1) both; }
 .cp-step[data-medal="silver"] { --m: var(--lvl-silver); animation-delay: .12s; }
 .cp-step[data-medal="bronze"] { --m: var(--lvl-bronze); animation-delay: .24s; }
-.cp-rays { position: absolute; left: 50%; top: 2.6rem; width: 15rem; height: 15rem; transform: translate(-50%, -50%); z-index: -2; pointer-events: none;
+.cp-rays { position: absolute; left: calc(50% - 7.5rem); top: calc(3rem - 7.5rem); width: 15rem; height: 15rem; z-index: -2; pointer-events: none;
   background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--gold) 14%, transparent) 0deg 4deg, transparent 4deg 18deg);
   -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%); mask: radial-gradient(circle, #000 18%, transparent 68%);
   animation: spin-slow 120s linear infinite; }

@@ -7,9 +7,9 @@ import { t } from '../i18n';
 export type CampKind = 'quran' | 'cevsen' | 'book' | 'salawat' | 'qada';
 export const CAMP_KINDS: CampKind[] = ['quran', 'cevsen', 'book', 'salawat', 'qada'];
 
-/** [points, per amount]: [10, 1] is 10 points a page; [5, 150] is 5 points for 150. */
+/** [points, per amount]: [10, 1] is 10 points a page; [1, 150] is 1 point for 150. */
 export type Points = Record<CampKind, [number, number]>;
-export const DEFAULT_POINTS: Points = { quran: [10, 1], cevsen: [1, 1], book: [5, 1], salawat: [5, 150], qada: [30, 5] };
+export const DEFAULT_POINTS: Points = { quran: [10, 1], cevsen: [1, 1], book: [5, 1], salawat: [1, 150], qada: [30, 5] };
 
 export const KIND_NAME: Record<CampKind, () => string> = {
     quran: () => t('Куран'),
