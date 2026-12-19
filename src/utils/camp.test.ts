@@ -63,3 +63,14 @@ describe('camp time', () => {
         expect(dayOf(camp(), '2026-12-25')).toEqual({ day: 5, of: 5 });
     });
 });
+
+import { campName } from './personName';
+import { __setLangForTests as setLang } from '../i18n';
+describe('campName', () => {
+    it('shows the place in Cyrillic in Kyrgyz and Russian, as written in English', () => {
+        setLang('ky'); expect(campName('Balaton Camp')).toBe('Балатон');
+        setLang('ru'); expect(campName('Issyk-Kul Camp')).toBe('Иссык-Кул');
+        setLang('en'); expect(campName('Balaton Camp')).toBe('Balaton Camp');
+        setLang('ky'); expect(campName('Ысык-Көл')).toBe('Ысык-Көл');
+    });
+});

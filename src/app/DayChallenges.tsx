@@ -2,6 +2,7 @@
 // the Tahajjud round (with tonight's mark), and the camp while it is near or
 // on. Each column is a reminder that opens its own page; the full plans live
 // there, not here.
+import { campName } from '../utils/personName';
 import React, { useEffect, useState } from 'react';
 import { Check, MoonStar } from 'lucide-react';
 import { t } from '../i18n';
@@ -51,7 +52,7 @@ const CampCol: React.FC = () => {
     return (
         <button type="button" className="now3-col" onClick={() => go('#/challenges/camp')}>
             <span className="now3-n font-display tabular" aria-hidden="true">{phase === 'on' ? <>{day}<small>/{of}</small></> : start.getDate()}</span>
-            <span className="now3-t font-display">{camp.name}</span>
+            <span className="now3-t font-display">{campName(camp.name)}</span>
             <span className="now3-s tabular">{phase === 'on' ? t('{0}-күн', day) : t('саат {0} башталат', hm(start))}</span>
         </button>
     );

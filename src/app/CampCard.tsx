@@ -3,6 +3,7 @@
 // (registered, asked, or not yet in). Shown while a camp is near, on or just
 // over, to those signed in. Reads only what the phone already knows, then
 // asks the database at most every ten minutes.
+import { campName } from '../utils/personName';
 import React, { useEffect, useState } from 'react';
 import { Check, ChevronRight, Radio } from 'lucide-react';
 import { CAMP_EVENT, keptCamp, loadCamp } from '../services/campService';
@@ -46,7 +47,7 @@ export const CampCard: React.FC = () => {
         <button type="button" className="cmh" data-phase={phase} onClick={() => go('#/challenges/camp')}>
             <span className="cmh-orn" aria-hidden="true"><Medallion size={300} className="spin-slow" /></span>
             <span className="eyebrow">{t('Мелдеш')} · {campRange(camp)}</span>
-            <b className="font-display">{camp.name}</b>
+            <b className="font-display">{campName(camp.name)}</b>
             <span className="cmh-when">{phase === 'on' && <Radio className="w-3.5 h-3.5" />}{campWhen(camp)}</span>
             <CampDays camp={camp} />
             <span className="cmh-foot">
