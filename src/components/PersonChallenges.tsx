@@ -55,7 +55,12 @@ export const PersonChallenges: React.FC<{ memberId: string; own?: boolean }> = (
         return () => { alive = false; };
     }, [memberId, cur, offset]);
 
-    if (!camp && !month && !round) return null;
+    if (!camp && !month && !round) return own ? (
+        <section className="pc">
+            <h3 className="font-display pc-h">{t('Чакырыктар')}</h3>
+            <p className="pc-empty">{t('Азырынча эч бир чакырыкка катышкан жоксуз. Мелдеш, ай чакырыгы жана Тахажжуд «Чакырыктар» барагында.')}</p>
+        </section>
+    ) : null;
     const pct = month && cur ? overall(linesOf(month, cur.span, cur.state === 'now' ? cur.day : 0)) : 0;
 
     return (
