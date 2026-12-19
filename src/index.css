@@ -6628,11 +6628,11 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .cb-who b { display: block; font-weight: 400; font-size: 1rem; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-who small { display: block; font-size: .75rem; color: var(--text-muted); }
 .cb-detail i { display: block; height: 100%; }
-[data-kind="quran"] { background: var(--gold); }
-[data-kind="cevsen"] { background: color-mix(in oklab, var(--gold) 70%, #6a8fb8); }
-[data-kind="book"] { background: color-mix(in oklab, var(--gold) 55%, #8a6a4a); }
-[data-kind="salawat"] { background: color-mix(in oklab, var(--gold) 50%, #6aa48a); }
-[data-kind="qada"] { background: color-mix(in oklab, var(--gold) 55%, #b06a6a); }
+.cb-detail i[data-kind="quran"] { background: var(--gold); }
+.cb-detail i[data-kind="cevsen"] { background: color-mix(in oklab, var(--gold) 70%, #6a8fb8); }
+.cb-detail i[data-kind="book"] { background: color-mix(in oklab, var(--gold) 55%, #8a6a4a); }
+.cb-detail i[data-kind="salawat"] { background: color-mix(in oklab, var(--gold) 50%, #6aa48a); }
+.cb-detail i[data-kind="qada"] { background: color-mix(in oklab, var(--gold) 55%, #b06a6a); }
 .cb-score { font-size: 1.3rem; color: var(--text-primary); }
 .cb-chev { color: var(--text-muted); transition: transform .2s; }
 .cb-row[aria-expanded="true"] .cb-chev { transform: rotate(90deg); }
@@ -6697,22 +6697,6 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 /* A person's challenges, on their page in the results */
 .pc { margin-top: 2.6rem; }
 .pc-h { font-size: 1.6rem; color: var(--text-primary); margin-bottom: 1rem; }
-.pc-camp { display: block; width: 100%; text-align: left; padding: 1rem 1.1rem; border: 1px solid color-mix(in oklab, var(--gold) 35%, transparent); background: color-mix(in oklab, var(--gold) 6%, var(--surface)); }
-.pc-k { color: var(--gold); }
-.pc-camp-top { display: flex; align-items: baseline; gap: 1rem; margin-top: .4rem; color: var(--text-secondary); }
-.pc-camp-top > b { font-weight: 400; font-size: 2.2rem; line-height: 1; color: var(--gold); }
-.pc-camp-top > b small { font-size: 1rem; color: var(--text-muted); }
-.pc-camp-top > span { flex: 1; font-size: .9rem; }
-.pc-camp-top > span b { font-weight: 400; font-size: 1.4rem; color: var(--text-primary); }
-.pc-camp-top svg { color: var(--gold); align-self: center; }
-.pc-kinds { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .6rem; font-size: .82rem; color: var(--text-muted); }
-.pc-kinds b { font-weight: 400; color: var(--text-primary); }
-.pc-rows > div { display: grid; grid-template-columns: 1fr 9rem; align-items: center; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--border); }
-.pc-rows dt { font-size: .92rem; color: var(--text-secondary); }
-.pc-rows dd { display: flex; align-items: center; gap: .6rem; }
-.pc-rows dd b { min-width: 3rem; text-align: right; font-weight: 400; color: var(--text-primary); }
-.pc-bar { flex: 1; height: 3px; background: var(--border); }
-.pc-bar i { display: block; height: 100%; background: var(--gold); }
 
 /* ── The Challenges hub: each challenge a door with its ring ── */
 .chp-hero:has(.chp-hero-k:only-of-type) { padding-bottom: .4rem; }
@@ -6869,3 +6853,21 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .now3-gem.is-round > svg { transform: none; }
 .now3-link { display: flex; flex-direction: column; align-items: center; gap: .35rem; max-width: 100%; min-width: 0; }
 .now3-link:hover .now3-t { color: var(--gold); }
+
+/* the house's weeks under its line: the week's number, the place it took */
+.traj-axis { display: grid; align-items: baseline; row-gap: .15rem; margin-top: .75rem; padding-top: .7rem; border-top: 1px solid var(--border); text-align: center; }
+.traj-axis > span { font-size: .78rem; color: var(--text-muted); }
+.traj-axis > b { font-weight: 400; font-size: 1rem; color: var(--text-secondary); }
+.traj-axis > [data-now] { color: var(--gold); }
+.traj-axis > .traj-k { padding-right: .7rem; text-align: left; font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.traj-note { margin-top: .5rem; font-size: .74rem; font-style: italic; color: var(--text-muted); text-align: right; }
+/* Tahajjud written along its own arc, inside the ring */
+.dd-night-name { font-family: var(--font-serif); font-size: 4.4px; letter-spacing: .28em; text-transform: uppercase; fill: var(--gold); opacity: .9; }
+.dd-night.is-running .dd-night-name { opacity: 1; }
+
+/* a person's challenges, on their page: the hub's figures, then the camp's kinds */
+.pc-grid { border-top: 1px solid var(--border); }
+.pc-kinds { margin-top: .2rem; }
+.pc-kinds li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--border); font-size: .88rem; color: var(--text-secondary); }
+.pc-kinds b { font-weight: 400; color: var(--text-primary); }
+@media (min-width: 768px) { .pc-grid.chg { grid-template-columns: repeat(3, 1fr); } }

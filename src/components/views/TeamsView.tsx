@@ -149,7 +149,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                     </div>
                 )}
 
-                {series && <Trajectory weeks={series.weeks.filter(w => w.weekIndex <= weekIndex).slice(-10)} current={weekIndex} color={color} />}
+                {series && <Trajectory weeks={series.weeks.filter(w => w.weekIndex <= weekIndex)} current={weekIndex} color={color} />}
                 {canEditHouse(team.id) && (
                     <div className="mt-7 sm:hidden">
                         <button onClick={() => onEditHouse(team.id)} className="btn btn-primary w-full justify-center"><PenLine className="w-4 h-4" />  {team.submitted ? t('Өзгөртүү') : t('Киргизүү')}</button>

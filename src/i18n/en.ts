@@ -2821,4 +2821,5 @@ export const EN: Record<string, string> = {
     "азырынча эч ким": "no one yet",
     "Бүгүнкү үлүш толду": "Today's share done",
     "саат {0} башталат": "starts at {0}",
+    "Акыркы {0} апта": "The last {0} weeks",
 };

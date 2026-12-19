@@ -3,7 +3,6 @@
 // (level and how far), the Tahajjud round (nights of the goal). Each part
 // shows only when there is something; every request is one small read.
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { t } from '../i18n';
 import { fetchBoard, keptCamp, loadCamp } from '../services/campService';
 import { fetchMyChallenges } from '../services/challengeService';
@@ -54,33 +53,37 @@ export const PersonChallenges: React.FC<{ memberId: string }> = ({ memberId }) =
     return (
         <section className="pc">
             <h3 className="font-display pc-h">{t('Чакырыктар')}</h3>
-            {camp && (
-                <button type="button" className="pc-camp" onClick={() => go('#/challenges/camp')}>
-                    <span className="pc-k eyebrow">{camp.camp.name}{phaseOf(camp.camp) === 'on' ? ` · ${t('жүрүп жатат')}` : ''}</span>
-                    <span className="pc-camp-top">
-                        <b className="font-display tabular">{camp.me.place}<small>/{camp.of}</small></b>
-                        <span><b className="font-display tabular">{fmt(camp.me.score)}</b> {t('упай')}</span>
-                        <ChevronRight className="w-4 h-4" />
-                    </span>
-                    <span className="pc-kinds">
-                        {CAMP_KINDS.filter(k => (camp.me.totals[k] ?? 0) > 0).map(k => <span key={k}>{KIND_NAME[k]()} <b className="tabular">{KIND_UNIT[k](camp.me.totals[k] ?? 0)}</b></span>)}
-                    </span>
-                </button>
-            )}
-            <dl className="pc-rows">
+            <div className="chg pc-grid">
+                {camp && (
+                    <button type="button" className="chg-cell" onClick={() => go('#/challenges/camp')}>
+                        <span className="chg-name">{camp.camp.name}</span>
+                        <span className="chg-fig font-display tabular">{camp.me.place}<small>/{camp.of}</small></span>
+                        <span className="chg-bar" aria-hidden="true"><i style={{ width: `${camp.of > 1 ? ((camp.of - camp.me.place) / (camp.of - 1)) * 100 : 100}%` }} /></span>
+                        <small className="chg-line tabular">{t('{0} упай', fmt(camp.me.score))}{phaseOf(camp.camp) === 'on' ? ` · ${t('жүрүп жатат')}` : ''}</small>
+                    </button>
+                )}
                 {month && cur && (
-                    <div>
-                        <dt>{t('{0} чакырыгы', MONTH_NAME[cur.span.month]())} · {LEVEL_NAME[month.level]()}</dt>
-                        <dd><span className="pc-bar"><i style={{ width: `${Math.min(100, pct)}%` }} /></span><b className="tabular">{pct}%</b></dd>
+                    <div className="chg-cell">
+                        <span className="chg-name">{t('{0} чакырыгы', MONTH_NAME[cur.span.month]())}</span>
+                        <span className="chg-fig font-display tabular">{pct}<small>%</small></span>
+                        <span className="chg-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, pct)}%` }} /></span>
+                        <small className="chg-line">{LEVEL_NAME[month.level]()}</small>
                     </div>
                 )}
                 {round && (
-                    <div>
-                        <dt>{t('Тахажжуд')}</dt>
-                        <dd><span className="pc-bar"><i style={{ width: `${Math.min(100, (round.count / round.goal) * 100)}%` }} /></span><b className="tabular">{round.count}/{round.goal}</b></dd>
+                    <div className="chg-cell">
+                        <span className="chg-name">{t('Тахажжуд')}</span>
+                        <span className="chg-fig font-display tabular">{round.count}<small>/{round.goal}</small></span>
+                        <span className="chg-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (round.count / round.goal) * 100)}%` }} /></span>
+                        <small className="chg-line">{t('{0} түн калды', Math.max(0, round.nightsLeft))}</small>
                     </div>
                 )}
-            </dl>
+            </div>
+            {camp && CAMP_KINDS.some(k => (camp.me.totals[k] ?? 0) > 0) && (
+                <ul className="pc-kinds">
+                    {CAMP_KINDS.filter(k => (camp.me.totals[k] ?? 0) > 0).map(k => <li key={k}><span>{KIND_NAME[k]()}</span><b className="tabular">{KIND_UNIT[k](camp.me.totals[k] ?? 0)}</b></li>)}
+                </ul>
+            )}
         </section>
     );
 };
