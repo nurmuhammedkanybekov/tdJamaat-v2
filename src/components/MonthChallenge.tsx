@@ -196,11 +196,11 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
             if (p) saveChallenge(p, startsRef.current).then(() => setErr('')).catch(e => {
                 if (e instanceof LevelLocked) {
                     // The month began before this change reached the jamaat: the saved level stands.
-                    setErr(t('Ай башталып калды: деңгээлди эми {0} айтып алмаштырасыз.', asker));
+                    setErr(t('Ай башталып калды. Деңгээлди эми {0} аркылуу алмаштырасыз.', asker));
                     fetchMyChallenge(p.memberId, p.month, startsRef.current).then(x => { if (x) setC(x); }).catch(() => undefined);
                     return;
                 }
-                setErr(e instanceof ChallengesMissing ? '' : t('Сакталбай калды: интернет келгенде кайра аракет кылат.'));
+                setErr(e instanceof ChallengesMissing ? '' : t('Азырынча сакталган жок. Интернет келгенде кайра аракет кылат.'));
             });
         }, 700);
     }, [asker]);
@@ -240,7 +240,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
         window.clearTimeout(timer.current); pending.current = null;
         leaveChallenge(memberId, span.key)
             .then(() => { setC(null); setPicking(null); setErr(''); })
-            .catch(e => setErr((e as Error)?.message === 'no-access' ? t('Ай башталып калды: эми катышуудан чыгууга болбойт.') : t('Сакталбай калды: интернет келгенде кайра аракет кылат.')));
+            .catch(e => setErr((e as Error)?.message === 'no-access' ? t('Ай башталып калды, эми чыгууга болбойт.') : t('Азырынча сакталган жок. Интернет келгенде кайра аракет кылат.')));
     };
     const when = cur.state === 'soon'
         ? (cur.daysLeft <= 1 ? t('эртең башталат') : t('{0} күндөн кийин башталат', cur.daysLeft))
@@ -274,9 +274,9 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                             <h2 className="font-display stage-title mt-2">{MONTH_NAME[span.month]()}</h2>
                             <p className="mc2-when">{dm(span.start)} – {dm(span.end)} · {when}</p>
                             <p className="mc2-lead">{t('Өзүңүзгө ылайыктуусун тандаңыз.')}</p>
-                            {!c && lateDays < span.days && <p className="mc2-late">{t('Кеч эмес: максаттар калган {0} күнгө ылайыкталды.', lateDays)}</p>}
+                            {!c && lateDays < span.days && <p className="mc2-late">{t('Кеч эмес. Максаттар калган {0} күнгө ылайыкталды.', lateDays)}</p>}
                             {prev && prevSpan && !c && <p className="mc2-prev">{t('Мурунку айда: {0} · {1} · {2}%', MONTH_NAME[prevSpan.month](), LEVEL_NAME[prev.level](), prevPct)}
-                                {suggest && suggest !== prev.level && <><br />{LEVELS.indexOf(suggest) < LEVELS.indexOf(prev.level) ? t('Толук аткардыңыз: {0} деңгээлин сынап көрүңүз.', LEVEL_NAME[suggest]()) : t('Бул айда {0} деңгээли ылайыктуураак болушу мүмкүн.', LEVEL_NAME[suggest]())}</>}</p>}
+                                {suggest && suggest !== prev.level && <><br />{LEVELS.indexOf(suggest) < LEVELS.indexOf(prev.level) ? t('Толук аткардыңыз. Бул айда {0} деңгээлин сынап көрүңүз.', LEVEL_NAME[suggest]()) : t('Бул айда {0} деңгээли ылайыктуураак болушу мүмкүн.', LEVEL_NAME[suggest]())}</>}</p>}
                         </div>
                         <div className="mc2-pod" role="radiogroup" aria-label={t('Деңгээл')}>
                             {order.map(l => (

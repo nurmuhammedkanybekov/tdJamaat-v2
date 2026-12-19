@@ -157,7 +157,7 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                                     </div>
                                 ))}
                             </div>
-                            {summary.best && <p className="text-[0.82rem] italic text-center mt-3" style={{ color: 'var(--text-muted)' }}>{t('Эң мыкты апта: {0}-апта. Орун сезондогу орточо упай менен эсептелет.', summary.best.weekNumber)}</p>}
+                            {summary.best && <p className="text-[0.82rem] italic text-center mt-3" style={{ color: 'var(--text-muted)' }}>{t('Эң мыкты апта {0}-апта болду. Орун сезондогу орточо упай менен эсептелет.', summary.best.weekNumber)}</p>}
                             {summary.excusedWeeks > 0 && <p className="text-[0.82rem] italic text-center mt-1" style={{ color: 'var(--text-muted)' }}>{t('{0} апта себептүү (ооруп же сапарда), эсепке кирген жок.', summary.excusedWeeks)}</p>}
                         </section>
 

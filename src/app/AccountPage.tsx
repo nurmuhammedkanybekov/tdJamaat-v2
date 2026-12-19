@@ -79,7 +79,7 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
     };
     const statusLine = status.state === 'saving' ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />{t('Сакталууда…')}</>
         : status.state === 'saved' ? <><Check className="w-3.5 h-3.5" />{t('Сакталды · {0}', time(status.at))}</>
-            : status.state === 'offline' ? <><CloudOff className="w-3.5 h-3.5" />{t('Интернет жок: кийин сакталат')}</>
+            : status.state === 'offline' ? <><CloudOff className="w-3.5 h-3.5" />{t('Интернет жок, кийин сакталат')}</>
                 : status.state === 'off' ? <><CloudOff className="w-3.5 h-3.5" />{t('Күйгүзүлө элек')}</>
                     : <span>—</span>;
     // What is kept: only what there is, in words.
@@ -129,7 +129,7 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
                 : kept.map(([k, v]) => <div key={k} className="acct-set-row is-quiet"><span className="acct-set-k">{k}</span><span className="acct-set-v tabular">{v}</span></div>)}
             {held.last && <div className="acct-set-row is-quiet"><span className="acct-set-k">{t('Акыркы аят')}</span><span className="acct-set-v">{t('{0}, {1}-аят', held.last.name, held.last.ayah)}</span></div>}
             <p className="acct-privacy">
-                {linked ? t('Муну сиз гана көрөсүз. Салават, зикир, тасбихат жана Куран сандарыңыз капитаныңызга да барат.') : t('Мунун баарын сиз гана көрөсүз: капитан да, админ да көрбөйт.')}
+                {linked ? t('Муну сиз гана көрөсүз. Салават, зикир, тасбихат жана Куран сандарыңыз капитаныңызга да барат.') : t('Мунун баарын сиз гана көрөсүз, капитан да, админ да көрбөйт.')}
             </p>
             <div className="mt-6 acct-out-actions">
                 <button onClick={leave} disabled={busy} className="acct-action"><LogOut className="w-4 h-4" />{t('Аккаунттан чыгуу')}</button>

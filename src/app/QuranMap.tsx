@@ -84,7 +84,7 @@ export const QuranMap: React.FC<{ index: Surah[]; juzStarts: Array<[number, numb
                                         <PenLine className="w-4 h-4" />{marking ? t('Даяр') : t('Белгилөө')}
                                     </button>
                                 </div>
-                                {marking && <p className="qm-hint">{t('Окуган бетиңизди басыңыз: бүгүнкү окууга кошулат. Кайра бассаңыз, белги алынат.')}</p>}
+                                {marking && <p className="qm-hint">{t('Окуган бетиңизди басыңыз, бүгүнкү окууга кошулат. Кайра бассаңыз, белги алынат.')}</p>}
                                 <div className="qm-pages">
                                     {Array.from({ length: total }, (_, k) => {
                                         const p = a + k;

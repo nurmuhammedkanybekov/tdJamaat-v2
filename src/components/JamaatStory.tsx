@@ -214,7 +214,7 @@ const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: st
                     </g>
                 ))}
             </svg>
-            <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{own ? t('Алтын сызык: сиздин үй. Чекиттүү сызык: жамааттын орточосу.') : t('Чекиттүү сызык: жамааттын орточосу.')}</p>
+            <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{own ? t('Алтын сызык сиздин үй, чекиттүү сызык жамааттын орточосу.') : t('Чекиттүү сызык жамааттын орточосу.')}</p>
         </section>
     );
 };

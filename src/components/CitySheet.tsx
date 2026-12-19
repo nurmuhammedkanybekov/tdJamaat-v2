@@ -55,7 +55,7 @@ export const CitySheet: React.FC<{ onClose: () => void; onCityChange?: (c: City)
                     );
                 })}
                 {shown.length === 0 && <p className="text-center italic py-6" style={{ color: 'var(--text-muted)' }}>{t('Табылган жок')}</p>}
-                {onTimetable && <button type="button" className="cs-more" onClick={onTimetable}>{t('Толук жадыбал: бүгүн жана жети күн')}<ChevronRight className="w-4 h-4" /></button>}
+                {onTimetable && <button type="button" className="cs-more" onClick={onTimetable}>{t('Бүгүнкү жана жети күндүк толук жадыбал')}<ChevronRight className="w-4 h-4" /></button>}
             </div>
         </Sheet>
     );

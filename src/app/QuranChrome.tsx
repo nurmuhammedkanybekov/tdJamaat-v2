@@ -114,7 +114,7 @@ export const ReaderDock: React.FC<{
             {shareDone && <p className="qr-seal" role="status"><i aria-hidden="true" />{t('Бүгүнкү үлүш окулду. Машаллах!')}</p>}
             {(rec.playing || rec.failed) && rec.surah && (
                 <p className="qr-voice tabular" aria-live="polite" data-failed={rec.failed || undefined}>
-                    {rec.failed ? t('Үн ачылган жок: интернетти текшериңиз') : `${loadReciter().name} · ${rec.surah}:${rec.ayah}${rec.times ? ` · ${rec.round}/${rec.times}` : ''}`}
+                    {rec.failed ? t('Үн ачылган жок. Интернетти текшериңиз.') : `${loadReciter().name} · ${rec.surah}:${rec.ayah}${rec.times ? ` · ${rec.round}/${rec.times}` : ''}`}
                 </p>
             )}
             <div className="qr-dock-in">
@@ -169,7 +169,7 @@ const TajweedKey: React.FC = () => {
 const MODES: Array<{ m: ReadMode; label: () => string; note: () => string; Icon: typeof BookOpen }> = [
     { m: 'page', label: () => t('Бет'), note: () => t('Мусхафтын бир бети, ар бир аяттын мааниси менен. Бетти окуп, белгилеп, кийинкисине өтөсүз.'), Icon: FileText },
     { m: 'surah', label: () => t('Сүрө'), note: () => t('Сүрө башынан аягына чейин, аят-аяттан, мааниси менен.'), Icon: ScrollText },
-    { m: 'mushaf', label: () => t('Мусхаф'), note: () => t('Басылган китептегидей таза бет: бир бет бир экранга батат.'), Icon: BookOpen }
+    { m: 'mushaf', label: () => t('Мусхаф'), note: () => t('Басылган китептегидей таза бет, бир экранга бир бет.'), Icon: BookOpen }
 ];
 
 /** A chip that turns one thing on or off, with a round check. */

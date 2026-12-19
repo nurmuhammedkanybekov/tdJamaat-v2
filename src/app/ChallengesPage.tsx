@@ -184,7 +184,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
 
     // ── One challenge, on its own page ──
     if (arg === 'month' && cur) return frame(MONTH_NAME[cur.span.month](), t('Ай чакырыгы'), <>
-        {who === PERSONAL && <p className="chp-own">{t('Өзүңүз үчүн: жыйынтыгыңызды сиз гана көрөсүз.')}</p>}
+        {who === PERSONAL && <p className="chp-own">{t('Жыйынтыгыңызды сиз гана көрөсүз.')}</p>}
         {month && cur.state === 'now' && !full
             ? <><ChallengeToday memberId={who} /><button type="button" className="chl-more" onClick={() => setFull(true)}>{t('Толук план')}<ChevronRight className="w-3.5 h-3.5" /></button></>
             : <MonthChallenge memberId={who} />}
