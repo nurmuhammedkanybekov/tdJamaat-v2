@@ -3551,8 +3551,6 @@ img, svg { -webkit-user-drag: none; }
 .q-mark .q-mark-name { font-size: clamp(1.6rem, 5.5vw, 2.2rem); margin-top: -.2rem; }
 
 /* Quran home: the khatm plan and the tajweed guide, one ruled line */
-.q-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .7rem 0 .2rem; }
-.q-tool { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
 .kp-x { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
 .kp-x:hover { color: var(--danger); }
 .sajda-line { display: flex; align-items: baseline; gap: .5rem; margin-top: .7rem; padding-left: 2.6rem; font-size: .82rem; font-style: italic; color: var(--gold); }
@@ -6881,3 +6879,31 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .q-mark .kr-out { stroke: color-mix(in oklab, var(--gold) 35%, transparent); }
 .q-mark .q-progress-line b { width: 8px; height: 8px; box-shadow: 0 0 0 3px var(--page-plane), 0 0 0 4px color-mix(in oklab, var(--gold) 45%, transparent); }
 .q-mark .q-progress-line i { height: 1.5px; top: -.25px; }
+
+/* ── The Quran's contents, below the plan: the three lists as serif tabs
+   with the tajweed rules at hand, a quiet search, and the surahs as a ledger
+   (the number, the name over its place and pages, the Arabic name in gold;
+   the surah one is reading marked) ── */
+.qh { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 2.6rem; border-bottom: 1px solid var(--border); }
+.qh-tabs { display: flex; gap: 1.3rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.qh-tabs::-webkit-scrollbar { display: none; }
+.qh-tabs > button { position: relative; flex-shrink: 0; padding: 0 0 .6rem; font-size: 1.3rem; line-height: 1.1; color: var(--text-muted); transition: color .2s; }
+.qh-tabs > button small { margin-left: .3rem; font-family: var(--font-serif); font-size: .75rem; color: var(--gold); }
+.qh-tabs > button:hover { color: var(--text-secondary); }
+.qh-tabs > button[data-on] { color: var(--text-primary); }
+.qh-tabs > button[data-on]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--gold); }
+.qh-tool { flex-shrink: 0; display: inline-flex; align-items: center; gap: .2rem; padding-bottom: .75rem; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.qh-search { position: relative; display: flex; align-items: center; gap: .6rem; margin-top: .4rem; padding: .3rem 0; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+.qh-search input { flex: 1; min-width: 0; padding: .55rem 0; background: transparent; outline: none; font-size: 1rem; color: var(--text-primary); }
+.qh-search input::placeholder { font-style: italic; color: var(--text-muted); }
+.qh-search button { color: var(--text-muted); }
+.qs { border-bottom: 1px solid var(--border); }
+.qs-row { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; width: 100%; padding: .95rem .1rem; text-align: left; }
+.qs-n { font-size: 1.15rem; color: var(--text-muted); text-align: center; }
+.qs-t { display: flex; flex-direction: column; min-width: 0; }
+.qs-name { font-size: 1.25rem; line-height: 1.15; color: var(--text-primary); transition: color .2s; }
+.qs-meta { margin-top: .15rem; font-size: .76rem; color: var(--text-muted); }
+.qs-ar { font-size: 1.55rem; line-height: 1.2; color: color-mix(in oklab, var(--gold) 80%, var(--text-primary)); }
+.qs-row:hover .qs-name { color: var(--gold); }
+.qs[data-here] .qs-n { color: var(--gold); }
+.qs[data-here] .qs-row { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 9%, transparent), transparent 70%); }
