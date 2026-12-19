@@ -38,7 +38,7 @@ const useAnnouncements = () => {
     useEffect(() => {
         load();
         const ch = supabase.channel('announcements-page').on('postgres_changes', { event: '*', schema: 'public', table: 'announcements' }, load).subscribe();
-        return () => { supabase.removeChannel(ch).catch(() => undefined); };
+        return () => { void Promise.resolve(supabase.removeChannel(ch)).catch(() => undefined); };
     }, [load]);
     return { list, load };
 };
