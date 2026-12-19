@@ -3,6 +3,7 @@
 // minutes while it is on screen (and at once after one's own entry); what the
 // app counts by itself (Quran pages, Jawshan parts, salawat) arrives on its
 // own. The top three stand on a podium; everyone sees the whole board.
+import { campName } from '../utils/personName';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, ChevronRight, Loader2, Minus, Plus, Radio, Shield, Sparkles, Undo2, X } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -83,7 +84,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
         setBusy(false);
     };
 
-    const title = camp?.name ?? t('Мелдеш');
+    const title = camp ? campName(camp.name) : t('Мелдеш');
     return (
         <AppFrame page="challenges" title={title} kicker={t('Мелдеш')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="camp">

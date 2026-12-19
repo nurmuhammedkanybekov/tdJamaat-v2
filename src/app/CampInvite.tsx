@@ -1,6 +1,7 @@
 // The camp's invitation on My Day: shown to someone who has not registered
 // (or asked) yet, until they register, say no, or the camp has run a day.
 // Then never again for that camp. Reads what the phone already knows.
+import { campName } from '../utils/personName';
 import React, { useContext, useEffect, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { CAMP_EVENT, joinCamp, keptCamp, loadCamp } from '../services/campService';
@@ -44,12 +45,12 @@ export const CampInvite: React.FC = () => {
         } catch { setBusy(false); go('#/challenges/camp'); }
     };
     return (
-        <section className="camp-invite" aria-label={camp.name}>
+        <section className="camp-invite" aria-label={campName(camp.name)}>
             <Corners inset={6} size={18} />
             <span className="ci-orn" aria-hidden="true"><Medallion size={260} className="spin-slow" /></span>
             <button type="button" className="ci-x" onClick={close} aria-label={t('Жабуу')}><X className="w-4 h-4" /></button>
             <span className="eyebrow ci-k">{t('Чакыруу')} · {dm(camp.firstDay)} – {dm(camp.lastDay)}</span>
-            <b className="font-display ci-name">{camp.name}</b>
+            <b className="font-display ci-name">{campName(camp.name)}</b>
             <p className="ci-lead">{t('{0} күн бою Куран, Жевшен, китеп, салават жана каза намаз. Эң көп аткарган үч кишиге белек бар.', days)}</p>
             <div className="ci-acts">
                 <button type="button" className="btn btn-primary" disabled={busy} onClick={join}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}{member ? t('Катталуу') : t('Катышууга сурануу')}</button>

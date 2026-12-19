@@ -2,6 +2,7 @@
 // and the admin): the camp (place, points, each kind), the month challenge
 // (level and how far), the Tahajjud round (nights of the goal). Each part
 // shows only when there is something; every request is one small read.
+import { campName } from '../utils/personName';
 import React, { useEffect, useMemo, useState } from 'react';
 import { t } from '../i18n';
 import { fetchBoard, keptCamp, loadCamp } from '../services/campService';
@@ -56,7 +57,7 @@ export const PersonChallenges: React.FC<{ memberId: string }> = ({ memberId }) =
             <div className="chg pc-grid">
                 {camp && (
                     <button type="button" className="chg-cell" onClick={() => go('#/challenges/camp')}>
-                        <span className="chg-name">{camp.camp.name}</span>
+                        <span className="chg-name">{campName(camp.camp.name)}</span>
                         <span className="chg-fig font-display tabular">{camp.me.place}<small>/{camp.of}</small></span>
                         <span className="chg-bar" aria-hidden="true"><i style={{ width: `${camp.of > 1 ? ((camp.of - camp.me.place) / (camp.of - 1)) * 100 : 100}%` }} /></span>
                         <small className="chg-line tabular">{t('{0} упай', fmt(camp.me.score))}{phaseOf(camp.camp) === 'on' ? ` · ${t('жүрүп жатат')}` : ''}</small>
