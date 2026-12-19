@@ -4,6 +4,7 @@
 // the plan, every metric with how far it went, the season's path, and the
 // person's own awards with the next ones in reach. Computed from the member's
 // own house only (the database gives them nothing else).
+import { PersonChallenges } from '../components/PersonChallenges';
 import { isAdminRole } from '../services/authService';
 import { AppWeekCard } from './AppWeekCard';
 import { thursdayOf, weekRange } from '../utils/weekDates';
@@ -152,6 +153,8 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                     <button onClick={() => setShare('season')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Сезонумду бөлүшүү')}</span></button>
                 </nav>
                 <AgainstPlan w={cur} />
+                {/* The challenges, apart from the week's plan: the camp, the month, Tahajjud. */}
+                <PersonChallenges memberId={link.memberId} own />
             </>}
             {tab === 'season' && <>
                 <SeasonThread weeks={weeks} cur={cur} name={view.seasonName} onPick={i => { pick(i); setTab('week'); }} />

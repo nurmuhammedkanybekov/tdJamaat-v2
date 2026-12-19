@@ -6,23 +6,30 @@ import { campName } from '../utils/personName';
 import React, { useEffect, useMemo, useState } from 'react';
 import { t } from '../i18n';
 import { fetchBoard, keptCamp, loadCamp } from '../services/campService';
-import { fetchMyChallenges } from '../services/challengeService';
+import { fetchMyChallenges, localChallenge } from '../services/challengeService';
 import { fetchRounds } from '../services/tahajjudService';
 import { CAMP_KINDS, KIND_NAME, KIND_UNIT, phaseOf, rank, type Camp, type Ranked } from '../utils/camp';
 import { LEVEL_NAME, MONTH_NAME, currentChallenge, linesOf, overall, type Challenge } from '../utils/challenges';
-import { roundState, type RoundState } from '../utils/tahajjud';
+import { cleanTahajjud, currentRound, roundState, type RoundState } from '../utils/tahajjud';
+import { loadZikr } from '../utils/zikr';
 import { loadCalendar } from '../app/fasting';
 import { tonightKey } from '../app/tahajjudStore';
 import { go } from '../app/route';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
 
-export const PersonChallenges: React.FC<{ memberId: string }> = ({ memberId }) => {
+/** own: one's own page, read from this phone first (the month and the
+ *  Tahajjud round as kept here), then from the jamaat's tables. */
+export const PersonChallenges: React.FC<{ memberId: string; own?: boolean }> = ({ memberId, own }) => {
     const offset = useMemo(() => loadCalendar().offset, []);
     const cur = useMemo(() => currentChallenge(new Date(), offset), [offset]);
     const [camp, setCamp] = useState<{ camp: Camp; me: Ranked; of: number } | null>(null);
-    const [month, setMonth] = useState<Challenge | null>(null);
-    const [round, setRound] = useState<RoundState | null>(null);
+    const [month, setMonth] = useState<Challenge | null>(() => (own && cur ? localChallenge(memberId, cur.span.key) : null));
+    const [round, setRound] = useState<RoundState | null>(() => {
+        if (!own) return null;
+        const st = currentRound(cleanTahajjud(loadZikr().tahajjud), tonightKey(), offset);
+        return st && st.status !== 'over' ? st : null;
+    });
 
     useEffect(() => {
         let alive = true;
@@ -36,7 +43,7 @@ export const PersonChallenges: React.FC<{ memberId: string }> = ({ memberId }) =
             if (alive && me) setCamp({ camp: k.camp, me, of: ranked.length });
         })().catch(() => undefined);
         // The month challenge of this month.
-        if (cur) fetchMyChallenges(memberId).then(list => { if (alive) setMonth(list.find(c => c.month === cur.span.key) ?? null); }).catch(() => undefined);
+        if (cur) fetchMyChallenges(memberId).then(list => { const m = list.find(c => c.month === cur.span.key); if (alive && m) setMonth(m); }).catch(() => undefined);
         // The Tahajjud round now running.
         const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
         fetchRounds(since).then(rows => {
