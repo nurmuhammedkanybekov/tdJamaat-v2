@@ -188,12 +188,12 @@ export const KhatmPlan: React.FC = () => {
             ) : (<>
                 {/* Two figures, as on the Challenges page: today's share and the whole khatm. */}
                 <div className="chg kp3-grid">
-                    <div className="chg-cell">
+                    <button type="button" className="chg-cell" disabled={!todayPages} onClick={() => todayPages && go(`#/quran/p/${todayPages.first}`)}>
                         <span className="chg-name">{t('Бүгүн')}</span>
                         <span className="chg-fig font-display tabular">{todayDone}<small>/{ps.perDay}</small></span>
                         <span className="chg-bar" aria-hidden="true"><i style={{ width: `${ps.perDay ? Math.min(1, todayDone / ps.perDay) * 100 : 0}%` }} /></span>
-                        <small className="chg-line">{ps.todayLeft === 0 ? t('бүгүнкү үлүш аткарылды') : t('{0} бет калды', ps.todayLeft)}</small>
-                    </div>
+                        <small className="chg-line" data-cta={todayPages ? '' : undefined}>{todayPages ? <>{t('{0}-беттер', todayPages.runs)} <ChevronRight className="w-3.5 h-3.5" /></> : t('бүгүнкү үлүш аткарылды')}</small>
+                    </button>
                     <div className="chg-cell">
                         <span className="chg-name">{t('Хатм')}</span>
                         <span className="chg-fig font-display tabular">{ps.read}<small>/{MUSHAF_PAGES}</small></span>
@@ -210,13 +210,6 @@ export const KhatmPlan: React.FC = () => {
                     <span>{t('{0} чейин', shortDate(addDays(plan.from, plan.days)))}</span>
                 </p>
                 {ps.gap < 0 && ps.endsAt && <p className="kp3-note">{t('ушул ылдамдык менен {0} бүтөт', shortDate(ps.endsAt))}</p>}
-                {todayPages && (
-                    <button type="button" className="kp3-read" onClick={() => go(`#/quran/p/${todayPages.first}`)}>
-                        <span className="kp3-read-k">{t('Бүгүн окуу')}</span>
-                        <span className="kp3-read-p font-display tabular">{t('{0}-беттер', todayPages.runs)}</span>
-                        <ChevronRight className="w-4 h-4" />
-                    </button>
-                )}
                 {silent && <p className="kp2-hint">{t('Окуганыңызды «Окудум» менен белгилеп туруңуз, план ошол беттерди санайт.')}</p>}
             </>)}
             <button type="button" className="kp-x" onClick={() => { if (window.confirm(t('Хатм планын алып саласызбы?'))) keep(null); }}>{t('Планды алып салуу')}</button>
