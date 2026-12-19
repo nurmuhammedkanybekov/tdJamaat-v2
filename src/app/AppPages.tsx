@@ -2,7 +2,7 @@
 import { isAdminRole } from '../services/authService';
 import React, { Suspense, lazy, useEffect } from 'react';
 import type { Theme } from '../theme';
-import { withReload } from '../lazyLoad';
+import { prefetch, withReload } from '../lazyLoad';
 import { t } from '../i18n';
 import type { AppRoute } from './route';
 import type { AppCtx } from './context';
@@ -81,8 +81,26 @@ const TITLES: Record<AppRoute['page'], () => string> = {
     today: () => t('Менин күнүм'), house: () => t('Үйүм'), news: () => t('Жамааттан кабар'), quran: () => t('Куран'), tasbihat: () => t('Тасбихат'), zikr: () => t('Зикир'), kiruu: () => t('Кирүүнү текшерүү'), qibla: () => t('Кыбла'), namaz: () => t('Намаз убактылары'), jamaat: () => t('Жамаат'), help: () => t('Жардам'), account: () => t('Менин барагым'), calendar: () => t('Календарь'), install: () => t('Колдонмону орнотуу'), notes: () => t('Жазмалар'), orozo: () => t('Орозо'), challenges: () => t('Чакырыктар'), dua: () => t('Дубалар')
 };
 
+/** Once the app is open and the phone is idle, the everyday pages are fetched
+ *  quietly, so the service worker keeps them and they open with no connection
+ *  (a prayer room in a basement) and with no wait. Skipped on data saver. */
+const useWarmPages = () => useEffect(() => {
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (!navigator.onLine || nav.connection?.saveData) return;
+    const go = () => prefetch(
+        () => import('./TodayPage'), () => import('./QuranPage'), () => import('./TasbihatPage'), () => import('./ZikrPage'),
+        () => import('./CalendarPage'), () => import('./OrozoPage'), () => import('./ChallengesPage'), () => import('./DuaPage'),
+        () => import('./NotesPage'), () => import('./NamazPage'), () => import('./QiblaPage'),
+        () => fetch('/cevsen/cevsen.json'), () => fetch('/quran/index.json'),
+    );
+    const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
+    const id = window.setTimeout(() => { if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 4000 }); else go(); }, 3500);
+    return () => window.clearTimeout(id);
+}, []);
+
 export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: () => void; ctx: AppCtx }> = ({ route, theme, onToggleTheme, ctx }) => {
     const member = useMember();
+    useWarmPages();
     useEffect(() => { document.title = `${TITLES[route.page]()} · tdJamaat`; }, [route.page]);
     const props = { theme, onToggleTheme };
     return (

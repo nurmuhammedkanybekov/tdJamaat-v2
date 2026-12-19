@@ -7,10 +7,11 @@
 //    stale.
 //  - The Quran text and its translations (/quran/…) never change: cache
 //    first, so a surah opened once can be read with no connection.
-//  - The duas (/dua/…): network first, kept for offline.
+//  - The Jawshan text (/cevsen/…) never changes either: cache first.
+//  - The duas (/dua/…) and the boot script: network first, kept for offline.
 //  - Supabase (the data) is never cached here: scores must always be live.
-const CACHE = 'tdjamaat-v4';
-const SHELL = ['/', '/favicon.svg', '/manifest.webmanifest'];
+const CACHE = 'tdjamaat-v5';
+const SHELL = ['/', '/boot.js', '/favicon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -46,7 +47,7 @@ self.addEventListener('fetch', event => {
 
     // The duas (/dua/…): network first, the copy kept for reading offline
     // (the collection may grow, so a cached copy is not served first).
-    if (url.pathname.startsWith('/dua/')) {
+    if (url.pathname.startsWith('/dua/') || url.pathname === '/boot.js') {
         event.respondWith(
             fetch(req).then(res => {
                 if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
@@ -58,13 +59,23 @@ self.addEventListener('fetch', event => {
 
     event.respondWith(
         caches.match(req).then(hit => hit || fetch(req).then(res => {
-            if (res.ok && (url.pathname.startsWith('/assets/') || /\.(svg|png|woff2?|webmanifest)$/.test(url.pathname) || /^\/quran\/(?:(?:ky|en|ru)\/)?(?:index|juz|\d+)\.json$/.test(url.pathname))) {
+            if (res.ok && (url.pathname.startsWith('/assets/') || /\.(svg|png|woff2?|webmanifest)$/.test(url.pathname) || /^\/quran\/(?:(?:ky|en|ru)\/)?(?:index|juz|\d+)\.json$/.test(url.pathname) || url.pathname.startsWith('/cevsen/'))) {
                 const copy = res.clone();
                 caches.open(CACHE).then(cache => cache.put(req, copy));
             }
             return res;
         }))
     );
+});
+
+// The page hands over the files it loaded before this worker ran (the first
+// visit): keep them, one by one, so a missing one does not stop the rest.
+self.addEventListener('message', event => {
+    const d = event.data;
+    if (!d || d.type !== 'keep' || !Array.isArray(d.urls)) return;
+    const urls = d.urls.filter(u => typeof u === 'string' && new URL(u).origin === self.location.origin && new URL(u).pathname.startsWith('/assets/'));
+    event.waitUntil(caches.open(CACHE).then(cache => Promise.all(urls.map(u =>
+        cache.match(u).then(hit => hit || fetch(u).then(res => { if (res.ok) return cache.put(u, res); }).catch(() => undefined))))));
 });
 
 // A notification (new message in the house, an announcement): open the site there.
