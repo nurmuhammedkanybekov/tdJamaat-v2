@@ -5,7 +5,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppContext } from './context';
 import { useMemberData } from './memberData';
-import { BookOpen, Check, ChevronDown, ChevronRight, Flame, Minus, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Minus, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import type { Zikr, ZikrStore } from '../utils/zikr';
 import { AFTER_PRAYER, ZIKRS, addCount, addCustom, allTime, allZikrs, dayKey, isFav, lastDays, loadZikr, planRows, removeCustom, resetCurrent, saveZikr, setPlan, setTarget, streak, targetOf, todayOf, todayTotal, toggleFav, weekCount } from '../utils/zikr';
@@ -375,32 +375,35 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
     );
 };
 
-/** Today at the top: the day's count around a ring (a full ring at 500,
- *  the after-prayer hundred five times), the run of days, one tap back to the
- *  zikr I was saying, and what I have said today. */
+/** Today at the top, as the rest of the app reads: the day's count large,
+ *  what was said today as a short ledger (each line opens its counter), and
+ *  the one I was saying, to go on with. */
 const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every }) => {
     const total = todayTotal(store);
-    const goal = 500;
     const said = every.map(z => ({ z, n: todayOf(store, z.id) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
-    const run = streak(store);
     const last = said[0]?.z;
+    const shown = said.slice(0, 4), more = said.length - shown.length;
     return (
-        <section className="zt">
-            <div className="zt-ring" style={{ ['--p' as string]: `${Math.min(1, total / goal) * 360}deg` }}>
-                <b className="font-display tabular">{total}</b>
-                <small>{t('бүгүн')}</small>
+        <section className="zt2">
+            <div className="zt2-top">
+                <span className="zt2-n font-display tabular">{total}</span>
+                <span className="zt2-k">{t('бүгүн айтылды')}</span>
             </div>
-            <div className="min-w-0 flex-1">
-                <div className="zt-line">
-                    <span><Flame className="w-3.5 h-3.5" />{run > 0 ? t('{0} күн катары менен', run) : t('Бүгүн баштаңыз')}</span>
-                </div>
-                {said.length > 0 ? (
-                    <ul className="zt-said">
-                        {said.slice(0, 4).map(x => <li key={x.z.id}><button type="button" onClick={() => go(`#/zikr/${x.z.id}`)}>{x.z.reading}<b className="tabular">{x.n}</b></button></li>)}
-                    </ul>
-                ) : <p className="zt-empty">{t('Ар бир зикир ушул жерде саналат. Намаздан кийинки 33-33-34төн баштаңыз.')}</p>}
-                {last && <button type="button" className="zt-go" onClick={() => go(`#/zikr/${last.id}`)}>{t('Уланта берүү: {0}', last.reading)}<ChevronRight className="w-3.5 h-3.5" /></button>}
-            </div>
+            {said.length > 0 ? (
+                <ul className="zt2-list">
+                    {shown.map(x => (
+                        <li key={x.z.id}><button type="button" onClick={() => go(`#/zikr/${x.z.id}`)}><span>{x.z.reading}</span><b className="font-display tabular">{x.n}</b></button></li>
+                    ))}
+                    {more > 0 && <li className="zt2-more">{t('дагы {0}', more)}</li>}
+                </ul>
+            ) : <p className="zt2-empty">{t('Ар бир зикир ушул жерде саналат. Намаздан кийинки 33-33-34төн баштаңыз.')}</p>}
+            {last && (
+                <button type="button" className="zt2-go" onClick={() => go(`#/zikr/${last.id}`)}>
+                    <span className="zt2-go-k">{t('Улантуу')}</span>
+                    <span className="zt2-go-n font-display">{last.reading}</span>
+                    <ChevronRight className="w-4 h-4" />
+                </button>
+            )}
         </section>
     );
 };
@@ -410,26 +413,32 @@ const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every
 const CevsenSection: React.FC<{ store: ZikrStore }> = ({ store }) => {
     const c = cevsenOf(store);
     const next = nextPart(c);
-    // With a khatm plan, the button opens today's portion.
+    // With a khatm plan, the way in opens today's portion.
     const ps = planState(c);
     const portion = ps && !ps.done && ps.portion.read < ps.portion.to - ps.portion.from + 1 ? ps.portion : null;
+    const to = portion ? `#/zikr/cevsen/${portion.from}-${portion.to}` : `#/zikr/cevsen/${next}`;
     return (
-        <Section eyebrow={t('Жевшен')}>
-            <div className="cv-head">
-                <div className="cv-fig"><b className="font-display tabular">{c.parts.length}</b><small>/ {CEVSEN_PARTS} {t('бөлүм')}</small></div>
-                <dl className="cv-facts">
-                    <div><dt>{t('хатм')}</dt><dd className="font-display tabular">{c.khatms.length}</dd></div>
-                    <div><dt>{t('бүгүн')}</dt><dd className="font-display tabular">{cevsenToday(c)}</dd></div>
-                </dl>
+        <section className="cv2">
+            <div className="kp3-h cv2-h">
+                <h3 className="font-display">{t('Жевшен')}</h3>
+                <button type="button" className="kp2-edit" onClick={() => go('#/zikr/cevsen')}>{t('Мазмуну')}</button>
             </div>
-            <div className="cv-meter" aria-hidden="true"><i style={{ width: `${c.parts.length}%` }} /></div>
-            <div className="cv-acts">
-                {portion
-                    ? <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${portion.from}-${portion.to}`)}><BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Бүгүнкү үлүш')} · <span className="tabular">{portion.from === portion.to ? portion.from : `${portion.from}–${portion.to}`}</span></button>
-                    : <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}><BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />{t('{0}-бөлүмдөн окуу', next)}</button>}
-                <button type="button" className="cv-more" onClick={() => go('#/zikr/cevsen')}>{t('Мазмуну')}<ChevronRight className="w-3.5 h-3.5" /></button>
+            <p className="cv2-lead">{t('Жүз бөлүм, кезеги менен. Жүзү окулганда бир хатм болот.')}</p>
+            <div className="chg">
+                <button type="button" className="chg-cell" onClick={() => go('#/zikr/cevsen')}>
+                    <span className="chg-name">{t('Хатм')}</span>
+                    <span className="chg-fig font-display tabular">{c.parts.length}<small>/{CEVSEN_PARTS}</small></span>
+                    <span className="chg-bar" aria-hidden="true"><i style={{ width: `${(c.parts.length / CEVSEN_PARTS) * 100}%` }} /></span>
+                    <small className="chg-line">{c.khatms.length ? t('{0} хатм бүттү', c.khatms.length) : t('{0} бөлүм калды', CEVSEN_PARTS - c.parts.length)}</small>
+                </button>
+                <button type="button" className="chg-cell" onClick={() => go(to)}>
+                    <span className="chg-name">{t('Бүгүн')}</span>
+                    <span className="chg-fig font-display tabular">{cevsenToday(c)}<small> {t('бөлүм')}</small></span>
+                    <span className="chg-bar" aria-hidden="true"><i style={{ width: portion ? `${Math.min(1, portion.read / (portion.to - portion.from + 1)) * 100}%` : '0%' }} /></span>
+                    <small className="chg-line cv2-go">{portion ? t('Бүгүнкү үлүш · {0}', portion.from === portion.to ? portion.from : `${portion.from}–${portion.to}`) : t('{0}-бөлүмдөн окуу', next)} <ChevronRight className="w-3.5 h-3.5" /></small>
+                </button>
             </div>
-        </Section>
+        </section>
     );
 };
 
