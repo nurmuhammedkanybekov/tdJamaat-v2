@@ -6907,3 +6907,28 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .qs-row:hover .qs-name { color: var(--gold); }
 .qs[data-here] .qs-n { color: var(--gold); }
 .qs[data-here] .qs-row { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 9%, transparent), transparent 70%); }
+
+/* ── Dhikr, today: the day's count large, what was said as a short ledger,
+   the one to go on with as the way in ── */
+.zt2 { margin-bottom: 1.4rem; padding: 1.2rem 0 1.1rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.zt2-top { display: flex; align-items: baseline; gap: .7rem; }
+.zt2-n { font-size: 3.4rem; line-height: 1; font-weight: 300; color: var(--gold); }
+.zt2-k { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); }
+.zt2-list { margin-top: .9rem; border-top: 1px solid var(--border); }
+.zt2-list li { border-bottom: 1px solid var(--border); }
+.zt2-list button { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%; padding: .55rem 0; text-align: left; font-size: .95rem; color: var(--text-secondary); }
+.zt2-list button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zt2-list button b { flex-shrink: 0; font-weight: 400; font-size: 1.2rem; color: var(--text-primary); }
+.zt2-list button:hover span { color: var(--gold); }
+.zt2-more { padding: .45rem 0; font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.zt2-empty { margin-top: .6rem; font-size: .88rem; font-style: italic; color: var(--text-muted); }
+.zt2-go { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; width: 100%; margin-top: 1rem; text-align: left; color: var(--gold); }
+.zt2-go-k { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
+.zt2-go-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15rem; font-style: italic; color: var(--text-primary); }
+.zt2-go:hover .zt2-go-n { color: var(--gold); }
+
+/* ── The Jawshan on the Dhikr page: its name, a line of what it is, two figures ── */
+.cv2 { margin-top: 2.4rem; }
+.cv2-lead { margin: .6rem 0 0; font-size: .86rem; font-style: italic; color: var(--text-muted); }
+.cv2 .chg-cell { padding-top: 1rem; }
+.cv2-go { display: inline-flex !important; align-items: center; gap: .2rem; color: var(--gold) !important; }
