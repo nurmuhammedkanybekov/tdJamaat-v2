@@ -214,8 +214,8 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
                 <nav className="chg" aria-label={t('Чакырыктар')}>
                     {cur && (
                         <Cell to="#/challenges/month" name={t('{0} чакырыгы', MONTH_NAME[cur.span.month]())} cta={cur.state === 'now' && !month}
-                            line={monthLine} f={monthPct !== null ? monthPct / 100 : cur.state === 'now' ? cur.day / cur.span.days : 0}
-                            fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small> {t('күн')}</small></> : <>{cur.day}<small>/{cur.span.days}</small></>} />
+                            line={monthLine} f={monthPct !== null ? monthPct / 100 : 0}
+                            fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small> {t('күн')}</small></> : <>{cur.span.days - cur.day + 1}<small> {t('күн калды')}</small></>} />
                     )}
                     {round && round.status !== 'over'
                         ? <Cell to="#/challenges/tahajjud" name={t('Тахажжуд')} line={thLine} f={round.count / round.goal} fig={<>{round.count}<small>/{round.goal}</small></>} />
