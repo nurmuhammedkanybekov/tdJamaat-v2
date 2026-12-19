@@ -2817,4 +2817,5 @@ export const EN: Record<string, string> = {
     "дагы {0}": "{0} more",
     "Жүз бөлүм, кезеги менен. Жүзү окулганда бир хатм болот.": "A hundred sections, read in turn. When all hundred are read, that is one khatm.",
     "Бүгүнкү үлүш · {0}": "Today's share · {0}",
+    "Жевшен жүз бөлүмдөн турат, кезеги менен окулат. Бөлүмдү ачып окуйсуз да, «Окудум» деп белгилейсиз. Жүзү окулганда бир хатм болот.": "The Jawshan has a hundred sections, read in turn. Open a section, read it and mark it with «Mark read». When all hundred are read, that is one khatm.",
 };

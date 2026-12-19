@@ -6899,19 +6899,19 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .qh-search button { color: var(--text-muted); }
 .qs { border-bottom: 1px solid var(--border); }
 .qs-row { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; width: 100%; padding: .95rem .1rem; text-align: left; }
-.qs-n { position: relative; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; }
+.qs-n { position: relative; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; }
 .qs-n svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.qs-n rect { fill: none; stroke: var(--gold-dim); stroke-width: .9; }
-.qs-n circle { fill: var(--page-plane); stroke: none; }
+.qs-n path { fill: color-mix(in oklab, var(--gold) 4%, var(--page-plane)); stroke: var(--gold-dim); stroke-width: .8; stroke-linejoin: round; }
+.qs-n circle { fill: none; stroke: color-mix(in oklab, var(--gold) 35%, transparent); stroke-width: .5; }
 .qs-n b { position: relative; font-weight: 400; font-size: .95rem; line-height: 1; color: var(--text-secondary); }
-.qs-n b[data-long] { font-size: .78rem; }
-.qs-row:hover .qs-n rect { stroke: var(--gold); }
+.qs-n b[data-long] { font-size: .74rem; letter-spacing: -.02em; }
+.qs-row:hover .qs-n path { stroke: var(--gold); }
 .qs-t { display: flex; flex-direction: column; min-width: 0; }
 .qs-name { font-size: 1.25rem; line-height: 1.15; color: var(--text-primary); transition: color .2s; }
 .qs-meta { margin-top: .15rem; font-size: .76rem; color: var(--text-muted); }
 .qs-ar { font-size: 1.55rem; line-height: 1.2; color: color-mix(in oklab, var(--gold) 80%, var(--text-primary)); }
 .qs-row:hover .qs-name { color: var(--gold); }
-.qs[data-here] .qs-n rect { stroke: var(--gold); fill: color-mix(in oklab, var(--gold) 10%, transparent); }
+.qs[data-here] .qs-n path { stroke: var(--gold); fill: color-mix(in oklab, var(--gold) 16%, var(--page-plane)); }
 .qs[data-here] .qs-n b { color: var(--gold); }
 .qs[data-here] .qs-row { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 9%, transparent), transparent 70%); }
 
@@ -6981,3 +6981,13 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .nav-row[aria-current="page"]::before { content: ''; position: absolute; left: 0; top: .7rem; bottom: .7rem; width: 2px; border-radius: 2px; background: var(--gold); }
 @media (hover: hover) { .nav-row:hover { background: color-mix(in oklab, var(--text-primary) 4.5%, transparent); } .nav-row:hover > svg { color: var(--gold); } }
 .nav-foot { border-top-color: color-mix(in oklab, var(--gold) 18%, transparent); }
+
+/* ── The Jawshan page: a line on what it is and how it is read, one way in,
+   and the hundred drawn lighter (read ones in a soft gold, not solid) ── */
+.cvh-lead { margin-top: .1rem; font-size: .9rem; line-height: 1.55; font-style: italic; color: var(--text-secondary); }
+.cvh-go { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; margin-top: 1rem; padding: .8rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); color: var(--gold); }
+.cvh-go-k { font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; }
+.cvh-go-n { font-size: 1.2rem; color: var(--text-primary); }
+.cvh-go:hover .cvh-go-n { color: var(--gold); }
+.cvh-map a[data-on] { background: color-mix(in oklab, var(--gold) 16%, transparent); border-color: color-mix(in oklab, var(--gold) 55%, transparent); color: var(--gold); }
+.cvh-hero .cvh-lead, .cvh-hero .cvh-go { grid-column: 1 / -1; }
