@@ -385,7 +385,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const doneNow = tasbihatDone(practice, prayer, now);
 
     const hero = (
-        <div className="monument relative flex flex-col items-center text-center pt-14 sm:pt-10 pb-6 sm:pb-12">
+        <div className="monument today-hero relative flex flex-col items-center text-center pt-14 sm:pt-10 pb-6 sm:pb-12">
             <Crown className="draw-in h-auto w-[min(12rem,52%)]" style={{ color: 'var(--gold)' }} />
             <div className="eyebrow mt-4 inline-flex items-center gap-2.5" style={{ color: 'var(--gold)' }}><span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span>{linked ? t('Ассалому алейкум, {0}', linked.name) : `${weekday(now)} · ${dayMonth(now)}`}<span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span></div>
             <div className="text-[0.85rem] italic mt-1.5" style={{ color: 'var(--text-muted)' }}>

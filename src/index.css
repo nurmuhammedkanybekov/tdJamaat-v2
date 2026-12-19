@@ -7007,8 +7007,8 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 /* My Day's opening: the sky, the date, the clock and the day's times rest on
    the mosque's horizon whatever the phone's height; the room left over sits
    up in the sky, under the sun or moon. */
-.monument { min-height: calc(100svh - 9.5rem); }
-.monument > :first-child { margin-top: auto; }
-.monument .horizon { margin-top: 1.7rem; }
-@media (min-width: 1024px) { .monument { min-height: 0; } .monument > :first-child { margin-top: 0; } }
+.today-hero { min-height: calc(100svh - 9.5rem); }
+.today-hero > :first-child { margin-top: auto; }
+.today-hero .horizon { margin-top: 1.7rem; }
+@media (min-width: 1024px) { .today-hero { min-height: 0; } .today-hero > :first-child { margin-top: 0; } }
 .dial-left.is-one { max-width: 15rem; margin-inline: auto; }
