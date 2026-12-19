@@ -6864,3 +6864,10 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .kp3-read-k { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
 .kp3-read-p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15rem; color: var(--text-primary); }
 .kp3 .kp-x { margin-top: 1rem; margin-left: auto; }
+
+/* the picked day: the fast and the night as two quiet lines, label left, action right */
+.fx-day.is-quiet { flex-wrap: nowrap; }
+.fx-day.is-quiet .oz2-btns { flex-shrink: 0; justify-content: flex-end; }
+.cal-th { flex-wrap: nowrap; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+.fx-day.is-quiet, .fx-day.cal-th { flex-direction: row; align-items: center; }
+.cal-leaf { border-bottom: 0; }
