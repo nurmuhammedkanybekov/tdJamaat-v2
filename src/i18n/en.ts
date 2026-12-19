@@ -2816,4 +2816,5 @@ export const EN: Record<string, string> = {
     "саат {0} башталат": "starts at {0}",
     "Акыркы {0} апта": "The last {0} weeks",
     "{0} бет күнүнө": "{0|page|pages} a day",
+    "Тажвид": "Tajweed",
 };

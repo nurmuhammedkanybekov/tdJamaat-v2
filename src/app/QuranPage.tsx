@@ -111,15 +111,24 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                     <KhatmRing page={byMark ? resume.page : last?.page ?? 0} />
                 </section>
                 <KhatmPlan />
-                <div className="q-tools">
-                    <button type="button" className="q-tool" onClick={() => setTajweed(true)}>{t('Тажвид эрежелери')}<ChevronRight className="w-3.5 h-3.5" /></button>
-                </div>
                 {tajweed && <TajweedSheet onClose={() => setTajweed(false)} />}
 
-                <label className="relative block mt-6">
-                    <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--text-muted)' }} />
-                    <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Сүрөнүн аты, номери же 2:255')} aria-label={t('Издөө')} inputMode="search" className="w-full pl-7 pr-8 py-3 text-[1.05rem] bg-transparent outline-none" style={{ borderBottom: '1px solid var(--border-strong)', color: 'var(--text-primary)' }} />
-                    {q && <button onClick={() => setQ('')} aria-label={t('Тазалоо')} className="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center" style={{ color: 'var(--text-muted)' }}><X className="w-4 h-4" /></button>}
+                {/* The book's contents: surahs, juz or what was saved, a search over
+                    them, and the tajweed rules close at hand. */}
+                <div className="qh">
+                    <div className="qh-tabs" role="tablist">
+                        {([['surah', t('Сүрөлөр')], ['juz', t('Паралар')], ['saved', t('Сакталгандар')]] as const).map(([k, label]) => (
+                            <button key={k} role="tab" className="font-display" aria-selected={!q && tab === k} data-on={(!q && tab === k) || undefined} onClick={() => { setTab(k); setQ(''); }}>
+                                {label}{k === 'saved' && marks.length > 0 && <small className="tabular">{marks.length}</small>}
+                            </button>
+                        ))}
+                    </div>
+                    <button type="button" className="qh-tool" onClick={() => setTajweed(true)}>{t('Тажвид')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                </div>
+                <label className="qh-search">
+                    <Search className="w-4 h-4" />
+                    <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Сүрөнүн аты, номери же 2:255')} aria-label={t('Издөө')} inputMode="search" />
+                    {q && <button onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-4 h-4" /></button>}
                 </label>
                 {ref?.ayah && index && ref.ayah <= (index[ref.surah - 1]?.ayahs ?? 0) && (
                     <button onClick={() => go(`#/quran/${ref.surah}:${ref.ayah}`)} className="row-link w-full text-left py-3.5 flex items-center gap-3" style={{ borderBottom: '1px solid var(--border)', color: 'var(--gold)' }}>
@@ -127,28 +136,20 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                     </button>
                 )}
 
-                {!q && (
-                    <div className="jattoo-kinds mt-6" role="tablist">
-                        {([['surah', t('Сүрөлөр')], ['juz', t('Паралар')], ['saved', t('Сакталгандар')]] as const).map(([k, label]) => (
-                            <button key={k} role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => setTab(k)}>{label}{k === 'saved' && marks.length > 0 ? ` · ${marks.length}` : ''}</button>
-                        ))}
-                    </div>
-                )}
-
                 {failed && <Problem onRetry={retry} />}
                 {!index && !failed && <Waiting />}
 
                 {index && (q || tab === 'surah') && (
-                    <ol className="mt-2 q-cols">
+                    <ol className="q-cols qs-list">
                         {shown.map(s => (
-                            <li key={s.n} style={{ borderBottom: '1px solid var(--border)' }}>
-                                <button onClick={() => go(`#/quran/${s.n}`)} className="row-link w-full text-left py-3.5 px-1 flex items-center gap-4">
-                                    <Diamond n={s.n} />
-                                    <span className="flex-1 min-w-0 pl-1">
-                                        <span className="block font-display text-[1.25rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{s.name}</span>
-                                        <span className="block text-[0.78rem] mt-0.5" style={{ color: 'var(--text-muted)' }}>{placeName(s)} · {t('{0} аят', s.ayahs)} · {t('{0}-бет', s.page)}</span>
+                            <li key={s.n} className="qs" data-here={s.n === resumeSurah || undefined}>
+                                <button onClick={() => go(`#/quran/${s.n}`)} className="qs-row">
+                                    <span className="qs-n font-display tabular">{s.n}</span>
+                                    <span className="qs-t">
+                                        <span className="qs-name font-display">{s.name}</span>
+                                        <span className="qs-meta">{placeName(s)} · {t('{0} аят', s.ayahs)} · {t('{0}-бет', s.page)}</span>
                                     </span>
-                                    <span dir="rtl" lang="ar" className="quran-text text-[1.55rem]" style={{ color: 'var(--text-primary)' }}>{s.ar}</span>
+                                    <span dir="rtl" lang="ar" className="qs-ar quran-text">{s.ar}</span>
                                 </button>
                             </li>
                         ))}
