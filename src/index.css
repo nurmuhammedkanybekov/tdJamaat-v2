@@ -7045,3 +7045,22 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .kr-acts > button { position: relative; }
 .kr-acts > button::after { content: ''; position: absolute; inset: -.7rem -.5rem; }
 .bd-moon-wrap { transition: opacity .2s linear; }
+/* The camp: adding and taking back, kept plain and at hand. */
+.ce-done { display: flex; align-items: center; gap: .5rem; margin-top: .8rem; padding: .55rem .2rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); font-size: .86rem; color: var(--text-secondary); animation: fade-up .3s ease both; }
+.ce-done > svg { color: var(--gold); flex-shrink: 0; }
+.ce-done span { flex: 1; min-width: 0; }
+.ce-done button { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.ce-twice { margin-top: .2rem; padding: .8rem .2rem 0; border-top: 1px solid var(--gold); text-align: center; }
+.ce-twice p { font-size: .9rem; line-height: 1.45; color: var(--text-primary); }
+.ce-twice div { display: flex; justify-content: center; gap: .6rem; margin-top: .7rem; }
+.ce-log-tip { margin-top: .45rem; font-size: .78rem; font-style: italic; color: var(--text-muted); }
+.ce-log li { grid-template-columns: 3rem 1fr auto auto; }
+.ce-log li b { font-weight: 500; }
+.ce-log li[data-undone] > span:nth-child(2) { text-decoration: line-through; text-decoration-color: var(--gold-dim); color: var(--text-muted); }
+.ce-log li[data-undone] small { color: var(--gold); font-style: italic; }
+.ce-undo { position: relative; padding: .2rem 0 .2rem .4rem; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold) !important; }
+.ce-undo::after { content: ''; position: absolute; inset: -.6rem -.3rem; }
+.cm-notme { margin-left: auto; font-family: var(--font-text, inherit); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.cmy > .chg-h { display: flex; align-items: baseline; gap: .6rem; }
+.cm-whoami { margin-top: 1.4rem; padding: .7rem 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); font-size: .86rem; font-style: italic; text-align: center; color: var(--text-secondary); }
+.cb-fix.is-me { color: var(--gold); border-color: var(--gold); }

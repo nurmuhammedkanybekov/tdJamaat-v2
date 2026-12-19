@@ -18,8 +18,11 @@ import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, kindLeaders, phaseOf,
 import { go } from './route';
 import { CampDays } from './CampCard';
 import { campRange, campWhen } from './campWhen';
+import { useSelf } from './self';
 
 const REFRESH = 120_000;
+/** Which row a staff login stands for in the camp ("campId|userId"). */
+const MINE_KEY = 'tdjamaat-camp-mine';
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
 const hm = (iso: string) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 /** "3 бет · 30 упай" — how much each kind is worth. */
@@ -63,7 +66,19 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     }, [refresh]);
 
     const ranked = useMemo(() => (board && camp ? rank(board, camp.points) : []), [board, camp]);
-    const me = ranked.find(r => r.userId === uid) ?? null;
+    // A staff login (the admin, a captain on a laptop) is not itself in the
+    // camp: it stands for the person it belongs to. A captain is known from
+    // the roster; anyone else says once which row is theirs ("This is me").
+    const { self } = useSelf();
+    const [mine, setMine] = useState<string | null>(() => { try { return localStorage.getItem(MINE_KEY); } catch { return null; } });
+    const sayMine = (r: Ranked | null) => {
+        const v = r && camp ? `${camp.id}|${r.userId}` : null;
+        try { if (v) localStorage.setItem(MINE_KEY, v); else localStorage.removeItem(MINE_KEY); } catch { /* this visit only */ }
+        setMine(v);
+    };
+    const own = ranked.find(r => r.userId === uid) ?? null;
+    const standIn = !own && staff && camp ? ranked.find(r => (self?.memberId && r.memberId === self.memberId) || mine === `${camp.id}|${r.userId}`) ?? null : null;
+    const me = own ?? standIn;
     const leaders = useMemo(() => kindLeaders(board ?? []), [board]);
 
     const join = async () => {
@@ -118,16 +133,19 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                         </section>
                     )}
 
-                    {board && phase === 'soon' && <Registered rows={ranked} me={uid}
+                    {board && phase === 'soon' && <Registered rows={ranked} me={me?.userId ?? uid}
                         onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
 
                     {board && phase !== 'soon' && (<>
                         <Podium top={ranked.slice(0, 3)} soon={false} />
                         {me && <MyCard me={me} total={ranked.length} first={ranked[0]?.score ?? 0} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
-                            canAdd={phase === 'on'} onAdd={() => setAdding({ userId: me.userId, name: me.name, self: true })} />}
+                            canAdd={phase === 'on' || (admin && phase === 'over')} onAdd={() => setAdding({ userId: me.userId, name: me.name, self: true })}
+                            onNotMe={standIn ? () => sayMine(null) : undefined} />}
+                        {!me && staff && ranked.length > 0 && <p className="cm-whoami">{t('Өзүңүз да катышсаңыз, тизмеден атыңызды ачып, «Бул менмин» дегенди басыңыз.')}</p>}
                         <Leaders leaders={leaders} />
-                        {ranked.length > 0 && <Board rows={ranked} me={uid} points={camp.points} open={open} setOpen={setOpen}
+                        {ranked.length > 0 && <Board rows={ranked} me={me?.userId ?? uid} points={camp.points} open={open} setOpen={setOpen}
                             canFix={staff} onFix={r => setAdding({ userId: r.userId, name: r.name, self: false })}
+                            onMine={staff && !own ? r => sayMine(r) : undefined}
                             onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
                     </>)}
 
@@ -207,9 +225,9 @@ const Podium: React.FC<{ top: Ranked[]; soon: boolean }> = ({ top, soon }) => {
 
 /* ── One's own standing: the place and the points as on the Challenges
    page, then what each kind has brought ── */
-const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked | null; points: Points; canAdd: boolean; onAdd: () => void }> = ({ me, total, first, above, points, canAdd, onAdd }) => (
+const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked | null; points: Points; canAdd: boolean; onAdd: () => void; onNotMe?: () => void }> = ({ me, total, first, above, points, canAdd, onAdd, onNotMe }) => (
     <section className="cmy">
-        <h2 className="chg-h font-display">{t('Менин ордум')}</h2>
+        <h2 className="chg-h font-display">{t('Менин ордум')}{onNotMe && <button type="button" className="cm-notme" onClick={onNotMe}>{me.name} · {t('мен эмесмин')}</button>}</h2>
         <div className="chg">
             <div className="chg-cell">
                 <span className="chg-name">{t('Орун')}</span>
@@ -261,7 +279,7 @@ const Leaders: React.FC<{ leaders: ReturnType<typeof kindLeaders> }> = ({ leader
 };
 
 /* ── The whole board ── */
-const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open: string | null; setOpen: (id: string | null) => void; canFix: boolean; onFix: (r: Ranked) => void; onRemove?: (r: Ranked) => void }> = ({ rows, me, points, open, setOpen, canFix, onFix, onRemove }) => {
+const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open: string | null; setOpen: (id: string | null) => void; canFix: boolean; onFix: (r: Ranked) => void; onRemove?: (r: Ranked) => void; onMine?: (r: Ranked) => void }> = ({ rows, me, points, open, setOpen, canFix, onFix, onRemove, onMine }) => {
     const top = rows[0]?.score || 1;
     return (
         <section className="camp-board camp-sec">
@@ -286,6 +304,7 @@ const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open:
                                     <ul>
                                         {CAMP_KINDS.map(k => <li key={k}><i data-kind={k} /><span>{KIND_NAME[k]()}</span><b className="tabular">{KIND_UNIT[k](r.totals[k] ?? 0)}</b><small className="tabular">{fmt(pointsOf(k, r.totals[k] ?? 0, points))}</small></li>)}
                                     </ul>
+                                    {onMine && r.userId !== me && <button type="button" className="cb-fix is-me" onClick={() => onMine(r)}><Check className="w-3.5 h-3.5" />{t('Бул менмин')}</button>}
                                     {canFix && <button type="button" className="cb-fix" onClick={() => onFix(r)}><Shield className="w-3.5 h-3.5" />{t('Оңдоо')}</button>}
                                     {onRemove && <button type="button" className="cb-fix is-out" onClick={() => onRemove(r)}><X className="w-3.5 h-3.5" />{t('Чыгаруу')}</button>}
                                 </div>
@@ -318,56 +337,108 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
     const [saving, setSaving] = useState(false);
     const [err, setErr] = useState('');
     const [log, setLog] = useState<LogEntry[] | null>(null);
+    // The last thing added, with its undo at hand for a few seconds.
+    const [last, setLast] = useState<{ kind: CampKind; amount: number } | null>(null);
+    // Added a moment ago already: asked once before it goes in twice.
+    const [twice, setTwice] = useState<{ amount: number; mins: number } | null>(null);
     const loadLog = useCallback(() => { fetchLog(camp.id, who.userId).then(setLog).catch(() => setLog([])); }, [camp.id, who.userId]);
     useEffect(() => { loadLog(); }, [loadLog]);
+    useEffect(() => { if (!last) return; const id = window.setTimeout(() => setLast(null), 12000); return () => window.clearTimeout(id); }, [last]);
 
-    const save = async (amount: number, k: CampKind = kind, why = note) => {
-        if (!amount) return;
-        setSaving(true); setErr('');
-        try { await addEntry(camp.id, who.userId, k, amount, why); setN(0); setNote(''); loadLog(); onSaved(); }
-        catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/not counting/i.test(m) ? t('Азыр эч нерсе эсептелбейт.') : /too much/i.test(m) ? t('Бир жолу ушунча көп кошууга болбойт.') : m); }
+    const entries = useMemo(() => pairUndone(log ?? []), [log]);
+
+    const save = async (amount: number, k: CampKind = kind, why = note, sure = false) => {
+        if (!amount || saving) return;
+        if (amount > 0 && !sure) {
+            const same = entries.find(e => !e.undone && e.amount === amount && e.kind === k && Date.now() - new Date(e.at).getTime() < 20 * 60000);
+            if (same) { setTwice({ amount, mins: Math.max(1, Math.round((Date.now() - new Date(same.at).getTime()) / 60000)) }); return; }
+        }
+        setSaving(true); setErr(''); setTwice(null);
+        try {
+            await addEntry(camp.id, who.userId, k, amount, why);
+            setN(0); setNote('');
+            setLast(amount > 0 ? { kind: k, amount } : null);
+            loadLog(); onSaved();
+        }
+        catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/not counting/i.test(m) ? t('Азыр эч нерсе эсептелбейт.') : /too much/i.test(m) ? t('Бир жолу ушунча көп кошууга болбойт.') : /fetch|network/i.test(m) ? t('Интернет жок. Кайра аракет кылыңыз.') : m); }
         setSaving(false);
     };
+    const undo = (e: { kind: CampKind; amount: number }) => { setLast(null); void save(-e.amount, e.kind, t('кайтарылды'), true); };
     const pts = pointsOf(kind, Math.abs(n), camp.points) * Math.sign(n);
 
     return (
         <Sheet title={who.self ? t('Аткарганымды кошуу') : t('{0} · оңдоо', who.name)} onClose={onClose} width="30rem">
             <div className="ce">
                 <div className="ce-kinds" role="tablist">
-                    {CAMP_KINDS.map(k => <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => { setKind(k); setN(0); }}>{KIND_NAME[k]()}</button>)}
+                    {CAMP_KINDS.map(k => <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => { setKind(k); setN(0); setTwice(null); }}>{KIND_NAME[k]()}</button>)}
                 </div>
                 <div className="ce-amount">
                     <button type="button" onClick={() => setN(v => v - 1)} aria-label={t('Азайтуу')}><Minus className="w-4 h-4" /></button>
-                    <input type="number" inputMode="numeric" value={n || ''} placeholder="0" onChange={e => setN(Math.trunc(Number(e.target.value) || 0))} aria-label={t('Саны')} />
+                    <input type="number" inputMode="numeric" value={n || ''} placeholder="0" onChange={e => { setN(Math.trunc(Number(e.target.value) || 0)); setTwice(null); }} aria-label={t('Саны')} />
                     <button type="button" onClick={() => setN(v => v + 1)} aria-label={t('Көбөйтүү')}><Plus className="w-4 h-4" /></button>
                 </div>
                 <p className="ce-unit">{KIND_UNIT[kind](n)} · <b>{fmt(pts)} {t('упай')}</b></p>
                 <div className="ce-quick">
-                    {QUICK[kind].map(q => <button key={q} type="button" onClick={() => setN(v => v + q)}>+{q}{kind === 'qada' && q === 5 ? ` · ${t('бир күн')}` : ''}</button>)}
+                    {QUICK[kind].map(q => <button key={q} type="button" onClick={() => { setN(v => v + q); setTwice(null); }}>+{q}{kind === 'qada' && q === 5 ? ` · ${t('бир күн')}` : ''}</button>)}
                 </div>
                 {!who.self && <input className="ce-note" value={note} maxLength={200} onChange={e => setNote(e.target.value)} placeholder={t('Себеби (милдеттүү эмес)')} />}
                 {kind === 'quran' && who.self && <p className="ce-hint"><BookOpen className="w-3.5 h-3.5" />{t('Кагаз Курандан окусаңыз, беттерин бул жерге жазыңыз. Колдонмодо окуганыңыз өзү кошулат.')}</p>}
                 {err && <p className="camp-err">{err}</p>}
-                <button type="button" className="btn btn-primary w-full" disabled={!n || saving} onClick={() => save(n)}>
-                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{n < 0 ? t('Азайтуу') : t('Кошуу')}
-                </button>
+                {twice ? (
+                    <div className="ce-twice" role="alert">
+                        <p>{t('Ушундай жазуу {0} мүнөт мурун кошулган. Дагы кошосузбу?', twice.mins)}</p>
+                        <div>
+                            <button type="button" className="btn btn-primary" disabled={saving} onClick={() => save(twice.amount, kind, note, true)}>{t('Ооба, кошуу')}</button>
+                            <button type="button" className="btn btn-ghost" onClick={() => setTwice(null)}>{t('Жок')}</button>
+                        </div>
+                    </div>
+                ) : (
+                    <button type="button" className="btn btn-primary w-full" disabled={!n || saving} onClick={() => save(n)}>
+                        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{n < 0 ? t('Азайтуу') : t('Кошуу')}
+                    </button>
+                )}
+                {last && (
+                    <p className="ce-done" role="status">
+                        <Check className="w-3.5 h-3.5" /><span>{t('{0} кошулду', `${KIND_NAME[last.kind]()} · ${KIND_UNIT[last.kind](last.amount)}`)}</span>
+                        <button type="button" disabled={saving} onClick={() => undo(last)}><Undo2 className="w-3.5 h-3.5" />{t('Кайтарып алуу')}</button>
+                    </p>
+                )}
 
                 <h3 className="eyebrow ce-log-h">{t('Акыркы жазуулар')}</h3>
-                {log === null ? <p className="ce-muted">…</p> : !log.length ? <p className="ce-muted">{t('Азырынча жок.')}</p> : (
+                {log === null ? <p className="ce-muted">…</p> : !entries.length ? <p className="ce-muted">{t('Азырынча жок.')}</p> : (<>
+                    <p className="ce-log-tip">{t('Жаңылыш кошулганды «Кайтарып алуу» менен алып салыңыз.')}</p>
                     <ul className="ce-log">
-                        {log.slice(0, 40).map(e => (
-                            <li key={e.id} data-neg={e.amount < 0 || undefined}>
+                        {entries.slice(0, 40).map(e => (
+                            <li key={e.id} data-neg={e.amount < 0 || undefined} data-undone={e.undone || undefined}>
                                 <span className="tabular">{hm(e.at)}</span>
-                                <span>{KIND_NAME[e.kind]()} {e.amount > 0 ? '+' : ''}{e.amount}</span>
-                                <small>{e.source === 'app' ? t('колдонмо') : e.source === 'staff' ? t('оңдоо') : t('өзү')}{e.note ? ` · ${e.note}` : ''}</small>
-                                {e.amount > 0 && <button type="button" aria-label={t('Кайтаруу')} disabled={saving} onClick={() => save(-e.amount, e.kind, t('кайтарылды'))}><Undo2 className="w-3.5 h-3.5" /></button>}
+                                <span>{KIND_NAME[e.kind]()} <b className="tabular">{e.amount > 0 ? '+' : ''}{e.amount}</b></span>
+                                <small>{e.undone ? t('кайтарылды') : e.source === 'app' ? t('колдонмо') : e.source === 'staff' ? t('оңдоо') : t('өзү')}{e.note && !e.undone && e.note !== t('кайтарылды') ? ` · ${e.note}` : ''}</small>
+                                {e.amount > 0 && !e.undone
+                                    ? <button type="button" className="ce-undo" disabled={saving} onClick={() => undo(e)}>{t('Кайтарып алуу')}</button>
+                                    : <i aria-hidden="true" />}
                             </li>
                         ))}
                     </ul>
-                )}
+                </>)}
             </div>
         </Sheet>
     );
+};
+
+/** The entries as one reads them: an entry taken back is marked so (and its
+ *  undo gone, so it cannot be taken back twice); the taking-back itself is
+ *  not listed again. Newest first, as they come. */
+const pairUndone = (log: LogEntry[]): Array<LogEntry & { undone: boolean }> => {
+    const oldest = [...log].reverse();
+    const undone = new Set<number>(), hidden = new Set<number>();
+    oldest.forEach((neg, i) => {
+        if (neg.amount >= 0) return;
+        for (let j = i - 1; j >= 0; j--) {
+            const pos = oldest[j];
+            if (pos.kind === neg.kind && pos.amount === -neg.amount && !undone.has(pos.id)) { undone.add(pos.id); hidden.add(neg.id); return; }
+        }
+    });
+    return log.filter(e => !hidden.has(e.id)).map(e => ({ ...e, undone: undone.has(e.id) }));
 };
 
 /* ── The admin: who may join, when it counts, how much things are worth ── */
@@ -375,10 +446,34 @@ const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onC
     const [reqs, setReqs] = useState<Request[]>([]);
     const [pts, setPts] = useState<Points>(camp.points);
     const [msg, setMsg] = useState('');
+    // The request being decided: its buttons wait, a second tap does nothing.
+    const [deciding, setDeciding] = useState<string | null>(null);
+    const [working, setWorking] = useState(false);
     const load = useCallback(() => { fetchRequests(camp.id).then(setReqs).catch(() => undefined); }, [camp.id]);
-    useEffect(() => { load(); }, [load]);
+    // New requests appear by themselves while the page is open.
+    useEffect(() => {
+        load();
+        const tick = () => { if (document.visibilityState === 'visible') load(); };
+        const id = window.setInterval(tick, 45000);
+        document.addEventListener('visibilitychange', tick);
+        return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); };
+    }, [load]);
     useEffect(() => { setPts(camp.points); }, [camp.points]);
-    const act = async (f: () => Promise<unknown>, done: string) => { setMsg(''); try { await f(); setMsg(done); load(); onChanged(); } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); } };
+    const act = async (f: () => Promise<unknown>, done: string) => {
+        if (working) return;
+        setMsg(''); setWorking(true);
+        try { await f(); setMsg(done); load(); onChanged(); } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); }
+        setWorking(false);
+    };
+    const decideOne = async (r: Request, to: 'in' | 'no') => {
+        if (deciding) return;
+        setDeciding(r.userId); setMsg('');
+        // Off the list at once; back on it if the decision did not go through.
+        setReqs(list => list.filter(x => x.userId !== r.userId));
+        try { await decide(camp.id, r.userId, to); setMsg(to === 'in' ? t('{0} кабыл алынды', r.name) : t('Баш тартылды')); onChanged(); }
+        catch (e) { setReqs(list => [r, ...list]); setMsg(e instanceof Error ? e.message : String(e)); }
+        setDeciding(null); load();
+    };
     const phase = phaseOf(camp);
     return (
         <section className="camp-admin">
@@ -390,8 +485,8 @@ const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onC
                         {reqs.map(r => (
                             <li key={r.userId}>
                                 <span><b>{r.name}</b><small>{r.email}</small></span>
-                                <button type="button" className="btn btn-primary" onClick={() => act(() => decide(camp.id, r.userId, 'in'), t('{0} кабыл алынды', r.name))}><Check className="w-4 h-4" />{t('Кабыл алуу')}</button>
-                                <button type="button" className="btn btn-ghost" onClick={() => act(() => decide(camp.id, r.userId, 'no'), t('Баш тартылды'))}><X className="w-4 h-4" /></button>
+                                <button type="button" className="btn btn-primary" disabled={!!deciding} onClick={() => decideOne(r, 'in')}>{deciding === r.userId ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('Кабыл алуу')}</button>
+                                <button type="button" className="btn btn-ghost" disabled={!!deciding} onClick={() => decideOne(r, 'no')} aria-label={t('Баш тартуу')}><X className="w-4 h-4" /></button>
                             </li>
                         ))}
                     </ul>

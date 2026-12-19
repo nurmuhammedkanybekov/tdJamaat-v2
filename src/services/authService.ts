@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { saveBeforeLeaving } from './beforeSignOut';
 import { t } from '../i18n';
 
 // Leaders and the admin never see or type an email — the app builds a fixed,
@@ -201,6 +202,7 @@ export const requireActiveSession = async () => {
 };
 
 export const signOut = async () => {
+    await saveBeforeLeaving();
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
 };

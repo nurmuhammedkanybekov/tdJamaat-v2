@@ -2,6 +2,7 @@
 // (the captain writes it), and send the app's daily counts so the captain
 // can take a week's numbers with one tap. See supabase/members-2026-11.sql.
 import { supabase } from '../lib/supabase';
+import { saveBeforeLeaving } from './beforeSignOut';
 import { t } from '../i18n';
 import { isMissingSchema } from './dataService';
 import { personName } from '../utils/personName';
@@ -79,7 +80,13 @@ export const linkMember = async (): Promise<MemberLink | null> => {
     return shown(link);
 };
 
-export const signOutMember = async () => { cacheLink(null); try { localStorage.removeItem('tdjamaat-cloud-v1'); } catch { /* not critical */ } await supabase.auth.signOut(); };
+export const signOutMember = async () => {
+    // What is still waiting (results for the captain, the camp, the saved copy) goes up first.
+    const link = cachedLink();
+    await saveBeforeLeaving(link ? [syncPractice(link.memberId)] : []);
+    cacheLink(null); try { localStorage.removeItem('tdjamaat-cloud-v1'); } catch { /* not critical */ }
+    await supabase.auth.signOut();
+};
 
 /** The app's counts for the last `days` days, one row per day with anything in it. */
 export const practiceRows = (memberId: string, days = 10, now = new Date()) => {

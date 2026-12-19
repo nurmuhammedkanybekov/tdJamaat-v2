@@ -7,7 +7,7 @@ import { t } from '../i18n';
 import type { AppRoute } from './route';
 import type { AppCtx } from './context';
 import { AppContext } from './context';
-import { useMember, usePracticeSync, useTahajjudSync } from './useMember';
+import { useCloudSync, useMember, usePracticeSync, useTahajjudSync } from './useMember';
 import { useMyPerson } from './myPerson';
 import { readStaff, saveStaffSelf, useSelf } from './self';
 import { useMemberData } from './memberData';
@@ -100,6 +100,9 @@ const useWarmPages = () => useEffect(() => {
 
 export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: () => void; ctx: AppCtx }> = ({ route, theme, onToggleTheme, ctx }) => {
     const member = useMember();
+    // Staff logins (admin, captains) keep their own data with their account too:
+    // signing out clears the device, and it comes back on the next sign-in.
+    useCloudSync(!!ctx.signedIn && member.status === 'none');
     useWarmPages();
     useEffect(() => { document.title = `${TITLES[route.page]()} · tdJamaat`; }, [route.page]);
     const props = { theme, onToggleTheme };

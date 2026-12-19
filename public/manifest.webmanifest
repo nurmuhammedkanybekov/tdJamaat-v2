@@ -1,7 +1,7 @@
 {
   "name": "tdJamaat",
   "short_name": "tdJamaat",
-  "description": "Намаз убактылары, Куран, тасбихат, зикир жана күндүн пландары — бир тынч жерде",
+  "description": "Намаз · Куран · Зикир",
   "lang": "ky",
   "start_url": "/",
   "scope": "/",

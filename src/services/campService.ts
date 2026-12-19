@@ -42,8 +42,16 @@ export const loadCamp = async (fresh = false): Promise<Kept> => {
     const camp = data?.[0] ? toCamp(data[0] as CampRow) : null;
     let status: MyStatus = 'out';
     if (camp && uid) {
-        const { data: me } = await supabase.from('camp_people').select('status').eq('camp_id', camp.id).eq('user_id', uid).maybeSingle();
-        status = (me?.status as MyStatus | undefined) ?? 'out';
+        // camp_me: one's place, a second login of someone already in counted as in
+        // (supabase/one-person-2026-12.sql); without it, one's own row.
+        const viaRpc = await supabase.rpc('camp_me', { p_camp: camp.id });
+        if (!viaRpc.error && typeof viaRpc.data === 'string') status = viaRpc.data as MyStatus;
+        else {
+            const { data: me, error: meError } = await supabase.from('camp_people').select('status').eq('camp_id', camp.id).eq('user_id', uid).maybeSingle();
+            // Not known (offline, a token being renewed): never taken as "not registered".
+            if (meError) return kept && kept.uid === uid ? kept : { at: 0, camp, uid, status: 'out' };
+            status = (me?.status as MyStatus | undefined) ?? 'out';
+        }
     }
     const next: Kept = { at: Date.now(), camp, uid, status };
     write(CAMP_KEY, next);
@@ -90,6 +98,9 @@ export const fetchBoard = async (campId: string): Promise<BoardRow[]> => {
 export interface LogEntry { id: number; kind: CampKind; amount: number; source: 'app' | 'hand' | 'staff'; note: string | null; at: string }
 /** One person's entries, newest first (their own, or for the admin and their captain). */
 export const fetchLog = async (campId: string, userId: string): Promise<LogEntry[]> => {
+    // All of the person's logins together (supabase/one-person-2026-12.sql).
+    const viaRpc = await supabase.rpc('camp_person_log', { p_camp: campId, p_user: userId });
+    if (!viaRpc.error) return (viaRpc.data ?? []) as LogEntry[];
     const { data, error } = await supabase.from('camp_log').select('id, kind, amount, source, note, at').eq('camp_id', campId).eq('user_id', userId).order('at', { ascending: false }).limit(300);
     if (error) throw error;
     return (data ?? []) as LogEntry[];
@@ -129,12 +140,17 @@ const queue = (): Pending[] => read<Pending[]>(QUEUE_KEY) ?? [];
 
 export const flushCamp = async () => {
     window.clearTimeout(timer);
-    const kept = keptCamp(), items = queue();
-    if (!items.length || !kept?.camp || !kept.uid || kept.status !== 'in') return;
+    let kept = keptCamp();
+    const items = queue();
+    if (!items.length || !kept?.camp || !kept.uid) return;
+    // Registered on another device or with another login meanwhile: ask once more.
+    if (kept.status !== 'in' && Date.now() - kept.at > 60000) kept = await loadCamp(true).catch(() => kept);
+    if (!kept?.camp || !kept.uid || kept.status !== 'in') { write(QUEUE_KEY, []); return; }
+    const campId = kept.camp.id, uid = kept.uid;
     // Summed per kind: one row each, in one request.
     const sums = new Map<CampKind, number>();
     for (const i of items) sums.set(i.kind, (sums.get(i.kind) ?? 0) + i.amount);
-    const rows = [...sums].filter(([, n]) => n !== 0).map(([kind, amount]) => ({ camp_id: kept.camp!.id, user_id: kept.uid, kind, amount, source: 'app' }));
+    const rows = [...sums].filter(([, n]) => n !== 0).map(([kind, amount]) => ({ camp_id: campId, user_id: uid, kind, amount, source: 'app' }));
     write(QUEUE_KEY, []);
     if (!rows.length) return;
     const { error } = await supabase.from('camp_log').insert(rows);
@@ -149,7 +165,9 @@ export const flushCamp = async () => {
 /** Called for each thing done in the app. Counted only while the camp is on. */
 export const campDid = (kind: CampKind, amount: number) => {
     const kept = keptCamp();
-    if (!amount || !kept?.camp || kept.status !== 'in' || phaseOf(kept.camp) !== 'on') return;
+    // While the camp counts. The place is checked again when the queue goes up,
+    // so a stale "not in" on this device never loses what was done.
+    if (!amount || !kept?.camp || !kept.uid || kept.status === 'no' || phaseOf(kept.camp) !== 'on') return;
     write(QUEUE_KEY, [...queue(), { kind, amount }]);
     window.clearTimeout(timer);
     timer = window.setTimeout(() => { void flushCamp(); }, 15000);

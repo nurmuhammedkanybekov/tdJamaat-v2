@@ -454,10 +454,19 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     const [store, setStore] = useState<ZikrStore>(loadZikr);
     const ref = useRef(store);
     const update = useCallback((fn: (s: ZikrStore) => ZikrStore) => {
-        const next = fn(ref.current);
+        // From the saved copy, not the one on screen: another device's counts
+        // may have arrived meanwhile, and the camp is told only the true change.
+        const next = fn(loadZikr());
         ref.current = next; saveZikr(next); setStore(next);
         window.dispatchEvent(new Event('tdjamaat-practice'));
         return next;
+    }, []);
+    // Counts that arrive from another device (or another page) show at once.
+    useEffect(() => {
+        const on = () => { const z = loadZikr(); ref.current = z; setStore(z); };
+        window.addEventListener('tdjamaat-cloud', on);
+        window.addEventListener('focus', on);
+        return () => { window.removeEventListener('tdjamaat-cloud', on); window.removeEventListener('focus', on); };
     }, []);
     // This jamaat week, Thursday → Wednesday (days still ahead stay empty).
     const week = useMemo(() => { const now = new Date(); const back = (now.getDay() + 3) % 7; const wed = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + 6); return lastDays(store, 7, wed); }, [store]);

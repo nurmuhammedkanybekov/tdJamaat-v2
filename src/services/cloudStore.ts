@@ -36,7 +36,7 @@ const writeLocal = (k: CloudKey, v: unknown) => {
 
 // What this device last sent and saw, per key.
 const STATE_KEY = 'tdjamaat-cloud-v1';
-interface State { user: string; seen: Partial<Record<CloudKey, string>>; sent: Partial<Record<CloudKey, string>>; at: string | null }
+interface State { user: string; seen: Partial<Record<CloudKey, string>>; sent: Partial<Record<CloudKey, string>>; at: string | null; adopted?: boolean }
 const loadState = (user: string): State => {
     try {
         const s = JSON.parse(localStorage.getItem(STATE_KEY) ?? 'null') as State | null;
@@ -57,6 +57,8 @@ export const onCloudStatus = (f: () => void) => { listeners.add(f); return () =>
 
 
 let running: Promise<void> | null = null;
+/** Accounts whose earlier data was already asked for in this visit. */
+const adoptTried = new Set<string>();
 
 /** Keys added later go on their own: the database may not take them yet
  *  (their SQL has not run), and then they are not asked again this session. */
@@ -85,6 +87,23 @@ export const syncCloud = (): Promise<void> => {
         const saved = new Map((data ?? []).map(r => [r.key as CloudKey, r as { value: unknown; updated_at: string }]));
         const rows: Array<{ key: CloudKey; value: unknown }> = [];
         let changedHere = false;
+        // Once per account: what the same person saved under another login
+        // (signed in with Google before, with a password now, or the other way
+        // round) is merged in, so nothing they counted is left behind.
+        if (!state.adopted && !adoptTried.has(user.id)) {
+            adoptTried.add(user.id);
+            const { data: earlier, error: adoptError } = await supabase.rpc('my_earlier_store');
+            if (!adoptError) {
+                for (const r of (earlier ?? []) as Array<{ key: string; value: unknown }>) {
+                    const k = r.key as CloudKey;
+                    if (!CLOUD_KEYS.includes(k) || r.value == null) continue;
+                    const local = readLocal(k);
+                    const next = local == null ? r.value : MERGE[k](local, r.value);
+                    if (JSON.stringify(next) !== JSON.stringify(local)) { writeLocal(k, next); changedHere = true; }
+                }
+                state.adopted = true;
+            }
+        }
         for (const k of CLOUD_KEYS) {
             const local = readLocal(k);
             const remote = saved.get(k);
