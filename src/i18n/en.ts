@@ -1121,9 +1121,7 @@ export const EN: Record<string, string> = {
     "{0}-аят · бүгүн {1} бет": "Ayah {0} · {1|page|pages} today",
     "Окуп баштоо": "Start reading",
     "Бишкек": "Bishkek",
-    "Күн чыкканга чейин": "until sunrise",
     "Ифтарга чейин": "until iftar",
-    "{0} намазына чейин": "until {0}",
     "саат": "h",
     "мүн": "min",
     "Бүгүн окулган беттер: {0}": "Pages read today: {0}",
@@ -2821,4 +2819,7 @@ export const EN: Record<string, string> = {
     "Чакырыктарым": "My challenges",
     "Бардык чакырыктар": "All challenges",
     "Азырынча эч бир чакырыкка катышкан жоксуз. Мелдеш, ай чакырыгы жана Тахажжуд «Чакырыктар» барагында.": "You are not in any challenge yet. The camp, the month's challenge and Tahajjud are on the Challenges page.",
+    "Күн чыкканга {0} калды": "Sunrise in {0}",
+    "{0} намазына {1}": "{0} in {1}",
+    "Ифтарга {0} калды": "Iftar in {0}",
 };

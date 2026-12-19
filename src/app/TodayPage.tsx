@@ -57,10 +57,9 @@ const weekday = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!,
 const dayMonth = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`);
 
 /** Time left, in words so it can't be read as a clock: «1 саат 20 мүн», «44 мүн». */
-const Countdown: React.FC<{ ms: number }> = ({ ms }) => {
-    const m = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(m / 60);
-    return <span className="tabular">{h > 0 ? `${h} ${t('саат')} ` : ''}{m % 60} {t('мүн')}</span>;
-};
+/** "3 h 54 min" ("3 саат 54 мүн"). */
+const dur = (ms: number) => { const m = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return `${h > 0 ? `${h} ${t('саат')} ` : ''}${m % 60} ${t('мүн')}`; };
+
 
 const RowLink: React.FC<{ onClick: () => void; eyebrow?: string; title: React.ReactNode; sub?: React.ReactNode; mark?: React.ReactNode }> = ({ onClick, eyebrow, title, sub, mark }) => (
     <button onClick={onClick} className="row-link w-full text-left py-4 px-1 flex items-center gap-4" style={{ borderBottom: '1px solid var(--border)' }}>
@@ -184,7 +183,10 @@ const Jamaat: React.FC = () => {
 const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; nextAt: Date; night: { from: Date; to: Date; midnight: Date; running: boolean }; nightLabel: string }> = ({ times, now, span, focus, night, nightLabel }) => {
     const R = 94;
     const mins = (d: Date) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
-    const ang = (d: Date) => ((mins(d) / 1440) * 360 + 180) % 360;
+    // Turned with the sun: Dhuhr (the sun at its height) stands at the top
+    // centre, sunrise and maghrib level on either side, the night below.
+    const noon = mins(times.dhuhr);
+    const ang = (d: Date) => ((((mins(d) - noon) / 1440) * 360) % 360 + 360) % 360;
     const pt = (a: number, r = R) => { const rad = (a - 90) * Math.PI / 180; return [100 + r * Math.cos(rad), 100 + r * Math.sin(rad)]; };
     const arc = (from: Date, to: Date, r = R) => {
         const a0 = ang(from); let a1 = ang(to); if (a1 <= a0) a1 += 360;
@@ -215,8 +217,7 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
         <svg viewBox="0 0 200 200" className="dial-ring day-dial" aria-hidden="true">
             <circle cx="100" cy="100" r={R + 5.5} className="dd-frame" />
             {bands.map(([f, to, c], i) => <path key={i} d={arc(f, to)} className={`dd-band ${c}`} />)}
-            {Array.from({ length: 24 }, (_, h) => h % 6 === 0 ? null : <line key={h} x1="100" x2="100" y1={100 - R - 5.5} y2={100 - R - 3.6} transform={`rotate(${h * 15 + 180} 100 100)`} className="dd-tick" />)}
-            {[['12', 0], ['18', 90], ['24', 180], ['6', 270]].map(([l, a]) => { const [x, y] = pt(a as number, 77); return <text key={l} x={x} y={y + 1.9} className="dd-hour">{l}</text>; })}
+            {Array.from({ length: 24 }, (_, h) => h % 6 === 0 ? null : <line key={h} x1="100" x2="100" y1={100 - R - 5.5} y2={100 - R - 3.6} transform={`rotate(${h * 15 - noon / 4} 100 100)`} className="dd-tick" />)}
             <g className={`dd-night ${night.running ? 'is-running' : ''}`}>
                 <path id="dd-night-arc" d={arc(night.from, night.to, RN)} className="dd-night-line" />
                 <path id="dd-night-text" d={namePath} fill="none" stroke="none" />
@@ -245,8 +246,6 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
                     </g>
                 );
             })}
-            {/* The hand: from the centre to where the sun (or the moon) is now. */}
-            {(() => { const [hx0, hy0] = pt(ang(now), 74), [hx1, hy1] = pt(ang(now), R - 7.5); return <g className="dd-hand"><line x1={hx0} y1={hy0} x2={hx1} y2={hy1} /><circle cx={hx0} cy={hy0} r="1.15" /></g>; })()}
             <g className={`dd-body ${day ? 'is-sun' : 'is-moon'}`} transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`}>
                 {day ? <>
                     {rays.map(r => <line key={r} x1="0" y1="-5.4" x2="0" y2="-7.6" transform={`rotate(${r})`} className="dd-ray" />)}
@@ -366,9 +365,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     // The next moment that matters: the end of the running prayer's time (the
     // next prayer, or sunrise after Fajr), or the next prayer if none runs.
     const goal = shown ? { key: shown.endsKey, at: shown.endsAt } : next;
-    const goalLabel = goal.key === 'sunrise' ? t('Күн чыкканга чейин')
-        : ramadan && goal.key === 'maghrib' ? t('Ифтарга чейин')
-            : t('{0} намазына чейин', PRAYER_NAMES[goal.key]);
     const focus = shown ?? next;
     const left = goal.at.getTime() - now.getTime();
     // The minutes left count only near the end: within two hours.
@@ -389,7 +385,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const doneNow = tasbihatDone(practice, prayer, now);
 
     const hero = (
-        <div className="monument relative flex flex-col items-center text-center pt-7 sm:pt-8 pb-8 sm:pb-12">
+        <div className="monument relative flex flex-col items-center text-center pt-14 sm:pt-10 pb-6 sm:pb-12">
             <Crown className="draw-in h-auto w-[min(12rem,52%)]" style={{ color: 'var(--gold)' }} />
             <div className="eyebrow mt-4 inline-flex items-center gap-2.5" style={{ color: 'var(--gold)' }}><span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span>{linked ? t('Ассалому алейкум, {0}', linked.name) : `${weekday(now)} · ${dayMonth(now)}`}<span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span></div>
             <div className="text-[0.85rem] italic mt-1.5" style={{ color: 'var(--text-muted)' }}>
@@ -412,7 +408,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
                     </div>
                     {/* What comes next, always: in gold when it is near. */}
-                    {left > 0 && <div className="mt-1 text-[0.82rem] sm:text-[0.9rem] dial-left" data-soon={soon || undefined}><span>{goalLabel}</span><b><Countdown ms={left} /></b></div>}
+                    {left > 0 && <div className="mt-2 text-[0.88rem] sm:text-[0.95rem] dial-left is-one" data-soon={soon || undefined}>{!shown ? t('{0} калды', dur(left)) : goal.key === 'sunrise' ? t('Күн чыкканга {0} калды', dur(left)) : ramadan && goal.key === 'maghrib' ? t('Ифтарга {0} калды', dur(left)) : t('{0} намазына {1}', PRAYER_NAMES[goal.key], dur(left))}</div>}
                 </div>
             </div>
             <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />

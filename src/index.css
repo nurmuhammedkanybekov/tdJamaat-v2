@@ -6997,3 +6997,18 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .mine-all-ch { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 1.4rem; padding: .9rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 .pc-empty { padding: 1rem 0; border-top: 1px solid var(--border); font-size: .9rem; font-style: italic; line-height: 1.55; color: var(--text-muted); }
 @media (max-width: 480px) { .mine-tabs { justify-content: flex-start; overflow-x: auto; } .mine-tabs button { padding: 1rem .55rem .95rem; font-size: .66rem; letter-spacing: .12em; } }
+/* the dial, quiet: the current prayer's gold arc leads, the rest steps back */
+.day-dial .dd-star { opacity: .35; }
+.day-dial .dd-star.is-first { opacity: .7; }
+.day-dial .dd-band.is-night { opacity: .45; }
+.day-dial .dd-tick { opacity: .5; }
+.day-dial .dd-frame { opacity: .5; }
+
+/* My Day's opening: the sky, the date, the clock and the day's times rest on
+   the mosque's horizon whatever the phone's height; the room left over sits
+   up in the sky, under the sun or moon. */
+.monument { min-height: calc(100svh - 9.5rem); }
+.monument > :first-child { margin-top: auto; }
+.monument .horizon { margin-top: 1.7rem; }
+@media (min-width: 1024px) { .monument { min-height: 0; } .monument > :first-child { margin-top: 0; } }
+.dial-left.is-one { max-width: 15rem; margin-inline: auto; }
