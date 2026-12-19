@@ -7020,7 +7020,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .today-hero > :first-child { margin-top: auto; }
 .today-hero .horizon { margin-top: 1.7rem; }
 @media (min-width: 1024px) { .today-hero { min-height: 0; } .today-hero > :first-child { margin-top: 0; } }
-.dial-left.is-one { max-width: 15rem; margin-inline: auto; }
+.dial-left.is-one { max-width: min(17rem, 72vw); margin-inline: auto; text-wrap: balance; }
 /* My Day on phones: the whole hero, the clock down to the mosque, fits the
    first screen between the header and the tab bar. */
 @media (max-width: 639px) {
