@@ -551,7 +551,7 @@ html.screen .nav-short { display: inline !important; }
 }
 
 /* Light rays behind the week's winner on the podium. */
-.rays { position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; transform: translate(-50%, -50%); pointer-events: none; z-index: -1;
+.rays { position: absolute; left: calc(50% - 130px); top: calc(50% - 130px); width: 260px; height: 260px; pointer-events: none; z-index: -1;
     background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--gold) 16%, transparent) 0deg 5deg, transparent 5deg 20deg);
     -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%); mask-image: radial-gradient(circle, #000 18%, transparent 68%);
     animation: spin-slow 60s linear infinite; }
