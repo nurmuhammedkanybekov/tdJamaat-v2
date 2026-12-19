@@ -3,9 +3,9 @@
 // rating week by week.
 import React from 'react';
 import { t } from '../i18n';
-import { ROMAN } from '../utils/roman';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
+const RECENT = 8;
 
 /** One term of the house's sum: a number in the display face over its name. */
 export const SumTerm: React.FC<{ value: string; of?: number; label: string; strong?: boolean }> = ({ value, of, label, strong }) => (
@@ -19,7 +19,9 @@ export const SumTerm: React.FC<{ value: string; of?: number; label: string; stro
 
 /** The house's rating week by week: a line in the house's colour, each week's
  *  number above its point, its place below. Weeks without data break the line. */
-export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber: number; avg: number; rank: number | null; submitted: boolean }>; current: number; color: string; label?: string }> = ({ weeks, current, color, label }) => {
+export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber: number; avg: number; rank: number | null; submitted: boolean }>; current: number; color: string; label?: string }> = ({ weeks: all, current, color, label }) => {
+    // The recent weeks only: a season of thirty weeks would not fit.
+    const weeks = all.slice(-RECENT);
     const showRank = weeks.some(w => w.rank !== null);
     if (weeks.length < 2) return null;
     const vals = weeks.filter(w => w.submitted).map(w => w.avg);
@@ -54,17 +56,16 @@ export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber
                     ) : null;
                 })}
             </div>
-            <div className="grid mt-3 pt-3" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, borderTop: '1px solid var(--border)' }}>
-                {weeks.map(w => {
-                    const now = w.weekIndex === current;
-                    return (
-                        <div key={w.weekIndex} className="text-center min-w-0">
-                            <div className="text-[0.72rem] tabular truncate" style={{ color: now ? 'var(--gold)' : 'var(--text-muted)' }}>{t('{0}-апта', w.weekNumber)}</div>
-                            {showRank && <div className="font-display text-[0.95rem] leading-tight tabular" style={{ color: now ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{w.rank ? ROMAN[w.rank - 1] ?? w.rank : '—'}</div>}
-                        </div>
-                    );
-                })}
+            {/* Under each point: the week's number, and the place the house took that week. */}
+            <div className="traj-axis" style={{ gridTemplateColumns: `auto repeat(${n}, minmax(0, 1fr))` }}>
+                <span className="traj-k">{t('Апта')}</span>
+                {weeks.map(w => <span key={w.weekIndex} className="tabular" data-now={w.weekIndex === current || undefined}>{w.weekNumber}</span>)}
+                {showRank && <>
+                    <span className="traj-k">{t('Орун')}</span>
+                    {weeks.map(w => <b key={w.weekIndex} className="font-display tabular" data-now={w.weekIndex === current || undefined}>{w.rank ?? '—'}</b>)}
+                </>}
             </div>
+            {all.length > RECENT && <p className="traj-note">{t('Акыркы {0} апта', RECENT)}</p>}
         </div>
     );
 };

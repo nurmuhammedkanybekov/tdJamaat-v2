@@ -181,7 +181,7 @@ const Jamaat: React.FC = () => {
 /** The whole day as a ring: midnight below, noon above, the sky's colours
  *  around it (night, dawn, day, dusk), each prayer a diamond at its hour,
  *  the running prayer's time in gold, and the sun or the moon where we are. */
-const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; nextAt: Date; night: { from: Date; to: Date; midnight: Date; running: boolean } }> = ({ times, now, span, focus, night }) => {
+const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; nextAt: Date; night: { from: Date; to: Date; midnight: Date; running: boolean }; nightLabel: string }> = ({ times, now, span, focus, night, nightLabel }) => {
     const R = 94;
     const mins = (d: Date) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
     const ang = (d: Date) => ((mins(d) / 1440) * 360 + 180) % 360;
@@ -220,6 +220,7 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
             <g className={`dd-night ${night.running ? 'is-running' : ''}`}>
                 <path id="dd-night-arc" d={arc(night.from, night.to, RN)} className="dd-night-line" />
                 <path id="dd-night-text" d={namePath} fill="none" stroke="none" />
+                <text className="dd-night-name"><textPath href="#dd-night-text" startOffset="50%" textAnchor="middle">{nightLabel}</textPath></text>
                 {stars.map((a, i) => <path key={i} d={star(a, RN, i === 0 ? 2.1 : 1.1)} className={`dd-star ${i === 0 ? 'is-first' : ''}`} style={{ animationDelay: `${i * 0.35}s` }} />)}
                 <g transform={`rotate(45 ${mx} ${my})`}><rect x={mx - 1.3} y={my - 1.3} width="2.6" height="2.6" className="dd-midnight" /></g>
             </g>
@@ -400,7 +401,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
             <div className="dial mt-5" role="timer" data-sky-cover>
                 <span className="dial-medallion" aria-hidden="true"><Medallion size={430} className="spin-slow" /></span>
                 <span className="hero-glow" aria-hidden="true" />
-                <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} nextAt={next.at} night={tahajjud} />
+                <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} nextAt={next.at} night={tahajjud} nightLabel={`${t('Тахажжуд')} ${clock(tahajjud.from, city.tz)}`} />
                 <div className="dial-in">
                     {/* One thing, said plainly: the prayer whose time it is (or
                         the next one), its time, and the minutes left only
