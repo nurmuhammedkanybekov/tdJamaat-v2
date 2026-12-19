@@ -148,11 +148,11 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         ...(tools?.groups ?? []).filter(g => g.items.length),
         ...(person ? [{
             title: t('Мен'), items: [
-                { key: 'me', icon: ChartNoAxesColumn, label: t('Менин барагым'), sub: t('Жыйынтыгым, сүрөтүм, аккаунтум'), to: '#/house/me' },
-                { key: 'jattoo', icon: BookOpenCheck, label: t('Жаттоо жана пландар'), sub: t('Жаттоо, Куран окуу, китептер'), to: '#/house/me?jattoo' },
+                { key: 'me', icon: ChartNoAxesColumn, label: t('Менин барагым'), sub: t('Жыйынтыгым жана аккаунтум'), to: '#/house/me' },
+                { key: 'jattoo', icon: BookOpenCheck, label: t('Жаттоо жана пландар'), sub: t('Жаттоо, Куран жана китеп окуу'), to: '#/house/me?jattoo' },
                 { key: 'house', icon: Home, label: person.houseName, sub: t('Үйүмдүн адамдары'), to: '#/house' }
             ]
-        }] : guest ? [{ title: t('Мен'), items: [{ key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Сакталганы, чыгуу жана өчүрүү'), to: '#/account' }] }] : []),
+        }] : guest ? [{ title: t('Мен'), items: [{ key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Эмне сакталат, чыгуу, өчүрүү'), to: '#/account' }] }] : []),
         ...(ctx.signedIn || linked ? [{
             title: t('Жамаат'), items: [
                 ...(staff && !dutyGroup.length ? [resultsItem] : []),
@@ -165,8 +165,8 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         {
             title: t('Бүгүн'), items: [
                 { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
-                { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки: {0} {1} · бүгүн жана бул апта', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
-                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба кайсы тарапта: {0}° · {1}', qibla, city.name), to: '#/qibla' }
+                { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки намаз {0}, саат {1}', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
+                { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба {0}° тарапта · {1}', qibla, city.name), to: '#/qibla' }
             ]
         },
         {
@@ -180,12 +180,12 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         },
         {
             title: t('Максаттар'), items: [
-                { key: 'challenges', icon: MoonStar, label: t('Чакырыктар'), sub: t('Тахажжуд, ай чакырыгы, хатмдар'), to: '#/challenges' }
+                { key: 'challenges', icon: MoonStar, label: t('Чакырыктар'), sub: t('Мелдеш, ай чакырыгы, Тахажжуд, хатмдар'), to: '#/challenges' }
             ]
         },
         {
             title: t('Пландоо'), items: [
-                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Күндүн планы, майрамдар'), to: '#/calendar' },
+                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Күндүн планы жана ыйык күндөр'), to: '#/calendar' },
                 { key: 'orozo', icon: Moon, label: t('Орозо'), sub: t('Сухур, ифтар, каза жана сүннөт орозолор'), to: '#/orozo' },
                 { key: 'notes', icon: NotebookPen, label: t('Жазмалар'), sub: t('Ойлор, тизмелер, сабактар'), to: '#/notes' }
             ]
