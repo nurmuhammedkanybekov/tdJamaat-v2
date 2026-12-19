@@ -51,13 +51,13 @@ const weekDatesOf = (weeks: Array<{ globalWeek?: number; weekNumber: number; sta
 
 const ShareSheet = lazy(() => import('../components/ShareSheet').then(m => ({ default: m.ShareSheet })));
 
-type MineTab = 'week' | 'season' | 'plans' | 'account';
-const MINE_TABS: MineTab[] = ['week', 'season', 'plans', 'account'];
+type MineTab = 'week' | 'season' | 'plans' | 'challenges' | 'account';
+const MINE_TABS: MineTab[] = ['week', 'season', 'plans', 'challenges', 'account'];
 const TAB_KEY = 'tdjamaat-mine-tab';
 
-/** The four parts of my page, as a ruled row of tabs that stays in reach. */
+/** The parts of my page, as a ruled row of tabs that stays in reach. */
 const MineTabs: React.FC<{ tab: MineTab; onTab: (t: MineTab) => void; hasAccount: boolean; awards: number }> = ({ tab, onTab, hasAccount, awards }) => {
-    const names: Record<MineTab, string> = { week: t('Апта'), season: t('Сезон'), plans: t('Пландарым'), account: t('Аккаунт') };
+    const names: Record<MineTab, string> = { week: t('Апта'), season: t('Сезон'), plans: t('Пландарым'), challenges: t('Чакырыктарым'), account: t('Аккаунт') };
     return (
         <nav className="mine-tabs" role="tablist" aria-label={t('Менин барагым')}>
             {MINE_TABS.filter(k => k !== 'account' || hasAccount).map(k => (
@@ -153,8 +153,6 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                     <button onClick={() => setShare('season')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Сезонумду бөлүшүү')}</span></button>
                 </nav>
                 <AgainstPlan w={cur} />
-                {/* The challenges, apart from the week's plan: the camp, the month, Tahajjud. */}
-                <PersonChallenges memberId={link.memberId} own />
             </>}
             {tab === 'season' && <>
                 <SeasonThread weeks={weeks} cur={cur} name={view.seasonName} onPick={i => { pick(i); setTab('week'); }} />
@@ -163,6 +161,11 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                 <Awards memberId={link.memberId} awards={view.awards} weeks={weeks} />
             </>}
             {tab === 'plans' && <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google' || !!link.server} onChanged={reload} />}
+            {/* My challenges, apart from my plans: the camp, the month, Tahajjud, then the way to all of them. */}
+            {tab === 'challenges' && <>
+                <PersonChallenges memberId={link.memberId} own />
+                <button type="button" className="mine-all-ch" onClick={() => go('#/challenges')}><span>{t('Бардык чакырыктар')}</span><ChevronRight className="w-4 h-4" /></button>
+            </>}
             {tab === 'account' && account}
             <div className="text-center mt-10"><button className="btn btn-ghost" onClick={() => go('#/house')}>{t('Үйгө кайтуу')}</button></div>
             {share && (
