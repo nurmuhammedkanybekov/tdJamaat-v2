@@ -145,7 +145,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                             <li key={s.n} className="qs" data-here={s.n === resumeSurah || undefined}>
                                 <button onClick={() => go(`#/quran/${s.n}`)} className="qs-row">
                                     <span className="qs-n" aria-hidden="true">
-                                        <svg viewBox="0 0 40 40"><rect x="9" y="9" width="22" height="22" /><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)" /><circle cx="20" cy="20" r="9.4" /></svg>
+                                        <svg viewBox="0 0 40 40"><path d="M20.00,1.00 L25.54,6.62 L33.44,6.56 L33.38,14.46 L39.00,20.00 L33.38,25.54 L33.44,33.44 L25.54,33.38 L20.00,39.00 L14.46,33.38 L6.56,33.44 L6.62,25.54 L1.00,20.00 L6.62,14.46 L6.56,6.56 L14.46,6.62 Z" /><circle cx="20" cy="20" r="12.2" /></svg>
                                         <b className="font-display tabular" data-long={s.n > 99 || undefined}>{s.n}</b>
                                     </span>
                                     <span className="qs-t">

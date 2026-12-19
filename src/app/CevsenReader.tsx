@@ -64,7 +64,7 @@ export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number
                         <span className="kp2-gem" aria-hidden="true" />
                         <span className="min-w-0 text-left"><b className="font-display">{t('Хатм планы')}</b><small>{t('Жевшенди канча күндө бүтүрөсүз? Күн сайын канча бөлүм окуу керек экенин көрөсүз.')}</small></span>
                     </button>
-                    <button type="button" className="bar-act" onClick={() => go(`#/zikr/cevsen/${next}`)}>{c.parts.length ? t('Улантуу') : t('Окуу')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                    <button type="button" className="bar-act" onClick={() => setOpen(true)}>{t('План түзүү')}<ChevronRight className="w-3.5 h-3.5" /></button>
                 </div>
             ) : (
                 <div className="kp2-set">
@@ -381,6 +381,12 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                     <div><dd className="font-display tabular">{readToday(c)}</dd><dt>{t('бүгүн')}</dt></div>
                 </dl>
                 <div className="cv-meter" aria-hidden="true"><i style={{ width: `${c.parts.length}%` }} /></div>
+                <p className="cvh-lead">{t('Жевшен жүз бөлүмдөн турат, кезеги менен окулат. Бөлүмдү ачып окуйсуз да, «Окудум» деп белгилейсиз. Жүзү окулганда бир хатм болот.')}</p>
+                <a href={`#/zikr/cevsen/${ps && !ps.done ? ps.portion.from : nextPart(c)}`} className="cvh-go">
+                    <span className="cvh-go-k">{c.parts.length ? t('Улантуу') : t('Баштоо')}</span>
+                    <span className="cvh-go-n font-display">{t('{0}-бөлүм', ps && !ps.done ? ps.portion.from : nextPart(c))}</span>
+                    <ChevronRight className="w-4 h-4" />
+                </a>
             </section>
 
             {/* My sections, when friends share the Jawshan: each counted on its own. */}
