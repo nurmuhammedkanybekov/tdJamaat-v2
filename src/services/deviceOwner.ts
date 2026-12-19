@@ -9,7 +9,7 @@ import { supabase } from '../lib/supabase';
 
 const OWNER = 'tdjamaat-owner';
 export const FORGET_EVENT = 'tdjamaat-forget';
-const KEEP = new Set(['tdjamaat-theme', 'tdjamaat-lang', 'tdjamaat-screen', 'tdjamaat-login-mode', 'tdjamaat-reciter-v1', 'tdjamaat-notify-v1', 'tdjamaat-quran-mode', OWNER]);
+const KEEP = new Set(['tdjamaat-device-id', 'tdjamaat-theme', 'tdjamaat-lang', 'tdjamaat-screen', 'tdjamaat-login-mode', 'tdjamaat-reciter-v1', 'tdjamaat-notify-v1', 'tdjamaat-quran-mode', OWNER]);
 // sessionStorage: the steps of a Google sign-in that is under way stay.
 const KEEP_SESSION = new Set(['tdjamaat-after-login', 'tdjamaat-auth-return', 'tdjamaat-auth-error']);
 

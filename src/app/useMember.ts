@@ -68,14 +68,17 @@ export const useCloudSync = (on: boolean) => {
         let dirty = false, last = 0;
         const now = () => { window.clearTimeout(timer.current); dirty = false; last = Date.now(); syncCloud().catch(() => undefined); };
         const soon = () => { dirty = true; window.clearTimeout(timer.current); timer.current = window.setTimeout(now, 30000); };
+        // Coming back (another tab, the laptop window next to the phone): what the
+        // other devices counted meanwhile is fetched if 45 s have passed.
         const onShow = () => {
             if (document.visibilityState === 'hidden') { if (dirty) now(); }
-            else if (Date.now() - last > 2 * 60000) now();
+            else if (Date.now() - last > 45000) now();
         };
         now();
         window.addEventListener(LOCAL_EVENT, soon);
         document.addEventListener('visibilitychange', onShow);
-        return () => { window.clearTimeout(timer.current); window.removeEventListener(LOCAL_EVENT, soon); document.removeEventListener('visibilitychange', onShow); };
+        window.addEventListener('focus', onShow);
+        return () => { window.clearTimeout(timer.current); window.removeEventListener(LOCAL_EVENT, soon); document.removeEventListener('visibilitychange', onShow); window.removeEventListener('focus', onShow); };
     }, [on]);
 };
 

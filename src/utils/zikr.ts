@@ -137,6 +137,10 @@ export interface ZikrStore {
     /** Counts corrected by hand ("day|id" → the count and when): another
      *  device's older, larger count does not undo a correction. */
     fixed?: Record<string, { n: number; at: number }>;
+    /** What each device added and took back ("device" → day → id → [added,
+     *  taken back]). Two devices counting on the same day add up, a taking
+     *  back stays taken back; \`days\` stays the total everyone reads. */
+    tally?: Tally;
     /** Жевшен: the hundred sections read in turn (src/utils/cevsen.ts). */
     cevsen?: unknown;
     /** Tahajjud: the nights prayed and the 40-night rounds joined (src/utils/tahajjud.ts). */
@@ -151,6 +155,21 @@ export interface CustomZikr { id: string; reading: string; english: string; mean
 
 const KEY = 'tdjamaat-zikr-v1';
 const KEEP_DAYS = 400;
+
+/** device → day → zikr id → [added, taken back] */
+export type Tally = Record<string, Record<string, Record<string, [number, number]>>>;
+const DEVICE_KEY = 'tdjamaat-device-id';
+let device = '';
+/** This browser's own name among one's devices (phone, Safari, laptop, iPad). */
+export const deviceId = () => {
+    if (device) return device;
+    try { device = localStorage.getItem(DEVICE_KEY) ?? ''; } catch { /* below */ }
+    if (!device) {
+        device = Math.random().toString(36).slice(2, 10);
+        try { localStorage.setItem(DEVICE_KEY, device); } catch { /* this visit only */ }
+    }
+    return device;
+};
 export const emptyStore = (): ZikrStore => ({ days: {}, current: {}, targets: {} });
 
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -158,7 +177,7 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 export const loadZikr = (): ZikrStore => {
     try {
         const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<ZikrStore> | null;
-        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.cevsen ? { cevsen: s.cevsen } : {}), ...(s?.tahajjud ? { tahajjud: s.tahajjud } : {}), ...(s?.months ? { months: s.months } : {}) };
+        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.tally ? { tally: s.tally } : {}), ...(s?.cevsen ? { cevsen: s.cevsen } : {}), ...(s?.tahajjud ? { tahajjud: s.tahajjud } : {}), ...(s?.months ? { months: s.months } : {}) };
     } catch { return emptyStore(); }
 };
 const SALAWATS = ['salawat', 'salli_sallim'];
@@ -193,10 +212,17 @@ export const addCount = (s: ZikrStore, id: string, by: number, now = new Date(),
     // old days are dropped so the store never grows without end
     const keys = Object.keys(days).sort();
     for (const k of keys.slice(0, Math.max(0, keys.length - KEEP_DAYS))) delete days[k];
-    // Taking back (or counting on after a correction) is a correction too.
+    // This device's own share, so another device's counts add to it, not replace it.
+    const me = deviceId(), mine = s.tally?.[me] ?? {};
+    const [plus, minus] = mine[key]?.[id] ?? [0, 0];
+    const own = { ...mine, [key]: { ...mine[key], [id]: (step > 0 ? [plus + step, minus] : [plus, minus - step]) as [number, number] } };
+    for (const k of Object.keys(own)) if (!(k in days)) delete own[k];
+    const tally = { ...s.tally, [me]: own };
+    // Counting on after a correction moves the correction with it. Taking back
+    // is this device's own (in its tally), so it never undoes another device's counts.
     const fk = `${key}|${id}`;
-    const fixed = step < 0 || s.fixed?.[fk] ? { ...s.fixed, [fk]: { n: today + step, at: Date.now() } } : s.fixed;
-    return { ...s, days, fixed, current: { ...s.current, [slot]: cur + step } };
+    const fixed = s.fixed?.[fk] ? { ...s.fixed, [fk]: { n: today + step, at: Date.now() } } : s.fixed;
+    return { ...s, days, fixed, tally, current: { ...s.current, [slot]: cur + step } };
 };
 
 /** Sets a day's count of a zikr by hand (a mistake fixed); 0 removes it. */

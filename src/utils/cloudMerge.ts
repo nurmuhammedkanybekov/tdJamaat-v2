@@ -59,6 +59,47 @@ const joinDays = <T extends string | number>(a: unknown, b: unknown, sort: (x: T
     return out;
 };
 
+type Pair = [number, number];
+type TallyMap = Record<string, Record<string, Record<string, Pair>>>;
+const pair = (v: unknown): Pair => (Array.isArray(v) ? [num(v[0]), num(v[1])] : [0, 0]);
+/** device → day → id: each device's own [added, taken back], the larger of each
+ *  (a device's numbers only grow, so the larger is the newer). */
+const mergeTally = (a: unknown, b: unknown): TallyMap => {
+    const out: TallyMap = {};
+    for (const src of [obj(a), obj(b)]) {
+        for (const [dev, days] of Object.entries(src)) {
+            const o = (out[dev] ??= {});
+            for (const [day, ids] of Object.entries(obj(days))) {
+                const d = (o[day] ??= {});
+                for (const [id, v] of Object.entries(obj(ids))) { const [p, m] = pair(v), [q, n] = d[id] ?? [0, 0]; d[id] = [Math.max(p, q), Math.max(m, n)]; }
+            }
+        }
+    }
+    return out;
+};
+/** What a copy's devices together added to a day's count. */
+const tallySum = (t: TallyMap, day: string, id: string) => Object.values(t).reduce((n, days) => { const [p, m] = days[day]?.[id] ?? [0, 0]; return n + p - m; }, 0);
+
+/** The day counts of two copies: what both started from (the larger), and on
+ *  top of it every device's own share. Counting 100 on the phone and 50 on
+ *  the laptop the same day makes 150, as the camp counts it. Copies from
+ *  before devices kept their shares are taken as they were (the larger). */
+const tallied = (l: Obj, s: Obj) => {
+    const lt = mergeTally(l.tally, {}), st = mergeTally(s.tally, {}), both = mergeTally(l.tally, s.tally);
+    const ld = maxCounts(l.days, {}), sd = maxCounts(s.days, {});
+    const out: Record<string, Record<string, number>> = {};
+    const dayKeys = new Set([...Object.keys(ld), ...Object.keys(sd)]);
+    for (const day of dayKeys) {
+        const ids = new Set([...Object.keys(ld[day] ?? {}), ...Object.keys(sd[day] ?? {})]);
+        for (const id of ids) {
+            const base = Math.max((ld[day]?.[id] ?? 0) - tallySum(lt, day, id), (sd[day]?.[id] ?? 0) - tallySum(st, day, id));
+            const n = Math.max(0, base + tallySum(both, day, id));
+            if (n > 0 || ld[day]?.[id] !== undefined || sd[day]?.[id] !== undefined) (out[day] ??= {})[id] = n;
+        }
+    }
+    return out;
+};
+
 export const mergeZikr = (local: unknown, saved: unknown) => {
     const l = obj(local), s = obj(saved);
     const current: Record<string, number> = {};
@@ -75,12 +116,12 @@ export const mergeZikr = (local: unknown, saved: unknown) => {
             if (!fixed[k] || num(f.at) >= fixed[k].at) fixed[k] = { n: num(f.n), at: num(f.at) };
         }
     }
-    const days = maxCounts(l.days, s.days);
+    const days = tallied(l, s);
     for (const [k, f] of Object.entries(fixed)) {
         const [d, id] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
         (days[d] ??= {})[id] = f.n;
     }
-    return { ...s, ...l, days, fixed, current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) }, cevsen: mergeCevsen(l.cevsen, s.cevsen), tahajjud: mergeTahajjud(l.tahajjud, s.tahajjud), months: mergeMonths(l.months, s.months) };
+    return { ...s, ...l, days, fixed, tally: mergeTally(l.tally, s.tally), current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) }, cevsen: mergeCevsen(l.cevsen, s.cevsen), tahajjud: mergeTahajjud(l.tahajjud, s.tahajjud), months: mergeMonths(l.months, s.months) };
 };
 
 /** key → time: the later time of each. */
