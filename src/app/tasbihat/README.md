@@ -7,7 +7,11 @@
 - **Kept as it stands there.** The files were produced by reading each page of
   the source and saving its words unchanged. Only the layout was converted:
   runs of spaces collapsed, picture emoji dropped, and the source's red text
-  split into *directions* and *words set apart*. Do not edit the words here;
+  split into *directions* and *words set apart*. Later: the source's
+  decorative stars (★ ❀ ❁ …) dropped, Latin letters typed by mistake inside
+  Kyrgyz words (a, o, p, c, x…) set back to the Cyrillic letters they look
+  like, and a placeholder meaning ("In progress") removed. The Arabic was
+  left exactly as it is. Do not edit the words here;
   if the source is corrected, regenerate.
 - **Not included:** the source's audio recordings.
 
