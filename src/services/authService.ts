@@ -30,6 +30,8 @@ export interface AuthUser {
    it, so the app opens at once next time), then asked again quietly. */
 const CAPTAIN_KEY = 'tdjamaat-captain-v1';
 export const CAPTAIN_EVENT = 'tdjamaat-captain';
+/** Said by the member link once a Google account is tied to its member. */
+export const LINKED_EVENT = 'tdjamaat-linked';
 type CaptainCache = { uid: string; v: AuthUser | null };
 const cachedCaptain = (uid: string): AuthUser | null | undefined => {
     try { const c = JSON.parse(sessionStorage.getItem(CAPTAIN_KEY) ?? 'null') as CaptainCache | null; return c && c.uid === uid ? c.v : undefined; } catch { return undefined; }
@@ -249,7 +251,12 @@ export const subscribeToAuthChanges = (callback: (user: AuthUser | null) => void
     // The roster may have changed (a new captain): answer again.
     const again = () => { void supabase.auth.getSession().then(({ data: d }) => resolveAuthUser(d.session)).then(callback).catch(() => undefined); };
     window.addEventListener(CAPTAIN_EVENT, again);
-    return () => { data.subscription.unsubscribe(); window.removeEventListener(CAPTAIN_EVENT, again); };
+    // A captain's own Google account is tied to their roster entry a moment
+    // after signing in: what was asked before that ("not a captain") is
+    // forgotten and asked again, so they open as the captain at once.
+    const linked = () => { try { sessionStorage.removeItem(CAPTAIN_KEY); } catch { /* not critical */ } again(); };
+    window.addEventListener(LINKED_EVENT, linked);
+    return () => { data.subscription.unsubscribe(); window.removeEventListener(CAPTAIN_EVENT, again); window.removeEventListener(LINKED_EVENT, linked); };
 };
 
 /** The main admin hands a house to its new captain (supabase/people-2026-12.sql):

@@ -75,7 +75,10 @@ export const linkMember = async (): Promise<MemberLink | null> => {
     }
     const row = data as { member_id: string; name: string; house_id: string; house_name: string } | null;
     const link = row ? { memberId: row.member_id, name: row.name, houseId: row.house_id, houseName: row.house_name } : null;
+    const was = cachedLink();
     cacheLink(link);
+    // Newly tied to the member: a captain's rights are asked again (src/services/authService.ts).
+    if (link && link.memberId !== was?.memberId) { try { window.dispatchEvent(new Event('tdjamaat-linked')); } catch { /* not in a browser */ } }
     try { if (link) localStorage.setItem(OWNER_KEY, uid); else localStorage.removeItem(OWNER_KEY); } catch { /* not critical */ }
     return shown(link);
 };
