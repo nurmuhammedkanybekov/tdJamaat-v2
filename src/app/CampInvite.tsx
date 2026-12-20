@@ -39,7 +39,7 @@ export const CampInvite: React.FC = () => {
         setBusy(true);
         try {
             const name = ctx.member?.status === 'linked' ? ctx.member.link.name : ctx.member?.status === 'unlinked' ? ctx.member.name : '';
-            await joinCamp(camp.id, name || t('Конок'));
+            await joinCamp(camp.id, name || '-');
             close();
             go('#/challenges/camp');
         } catch { setBusy(false); go('#/challenges/camp'); }

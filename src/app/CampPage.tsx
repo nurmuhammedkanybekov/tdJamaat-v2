@@ -86,7 +86,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
         setBusy(true); setErr('');
         try {
             const name = ctx.member?.status === 'unlinked' ? ctx.member.name : ctx.member?.status === 'linked' ? ctx.member.link.name : '';
-            await joinCamp(camp.id, name || t('Конок'));
+            await joinCamp(camp.id, name || '-');
             await refresh(true);
         } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
         setBusy(false);

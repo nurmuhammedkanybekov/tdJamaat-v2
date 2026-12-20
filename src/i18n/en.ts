@@ -2730,7 +2730,6 @@ export const EN: Record<string, string> = {
     "Каза намаздар": "Qada prayers",
     "Катышуу үчүн аккаунтуңуз менен кириңиз.": "Sign in with your account to take part.",
     "Катышуу үчүн басыңыз": "Tap to take part",
-    "Конок": "Guest",
     "Саны": "Amount",
     "Сурамыңыз жөнөтүлдү. Админ уруксат бергенде, бул жерде пайда болосуз.": "Request sent. Once the admin lets you in, you'll appear here.",
     "Сурамыңыз күтүүдө": "Your request is waiting",
