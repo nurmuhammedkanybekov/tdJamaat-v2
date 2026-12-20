@@ -7,7 +7,8 @@ describe('camp points', () => {
     it('turns each kind into points as agreed', () => {
         expect(scoreOf({ quran: 3 }, DEFAULT_POINTS)).toBe(30);
         expect(scoreOf({ cevsen: 20 }, DEFAULT_POINTS)).toBe(20);
-        expect(scoreOf({ book: 10 }, DEFAULT_POINTS)).toBe(50);
+        expect(scoreOf({ book: 10 }, DEFAULT_POINTS)).toBe(30);
+        expect(scoreOf({ quran_ru: 10 }, DEFAULT_POINTS)).toBe(30); // the Quran in Russian: 3 a page
         expect(scoreOf({ salawat: 300 }, DEFAULT_POINTS)).toBe(2);
         expect(scoreOf({ qada: 5 }, DEFAULT_POINTS)).toBe(30); // a whole day of qada
         expect(scoreOf({ qada: 1 }, DEFAULT_POINTS)).toBe(6); // one prayer of the five
@@ -16,7 +17,7 @@ describe('camp points', () => {
     });
 
     it('never counts below zero', () => {
-        expect(scoreOf({ quran: -5, book: 2 }, DEFAULT_POINTS)).toBe(10);
+        expect(scoreOf({ quran: -5, book: 2 }, DEFAULT_POINTS)).toBe(6);
     });
 
     it('takes points from the database, falling back on bad values', () => {
@@ -31,13 +32,19 @@ describe('camp board', () => {
     const rows = [
         { userId: 'a', name: 'A', house: null, guest: false, totals: { quran: 2 }, lastAt: '2026-12-19T12:00:00Z' },
         { userId: 'b', name: 'B', house: null, guest: false, totals: { quran: 5 }, lastAt: '2026-12-19T13:00:00Z' },
-        { userId: 'c', name: 'C', house: null, guest: true, totals: { book: 4 }, lastAt: '2026-12-19T11:00:00Z' },
+        { userId: 'c', name: 'C', house: null, guest: true, totals: { book: 4, quran_ru: 8 }, lastAt: '2026-12-19T11:00:00Z' },
         { userId: 'd', name: 'D', house: null, guest: false, totals: {}, lastAt: null }
     ];
 
-    it('ranks best first, equal scores share a place, the earlier one listed first', () => {
+    it('ranks best first; a book and the Quran in Russian at 3 a page', () => {
         const r = rank(rows, DEFAULT_POINTS);
-        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['b', 50, 1], ['c', 20, 2], ['a', 20, 2], ['d', 0, 4]]);
+        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['b', 50, 1], ['c', 36, 2], ['a', 20, 3], ['d', 0, 4]]);
+    });
+
+    it('equal scores share a place, the earlier one listed first', () => {
+        // C: 4 book pages (12) and 8 Jawshan sections (8) = 20, as A; C was there first.
+        const r = rank([rows[0], { ...rows[2], totals: { book: 4, cevsen: 8 } }], DEFAULT_POINTS);
+        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['c', 20, 1], ['a', 20, 1]]);
     });
 
     it('names the leader of each kind', () => {

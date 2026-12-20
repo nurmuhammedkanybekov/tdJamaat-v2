@@ -2833,4 +2833,7 @@ export const EN: Record<string, string> = {
     "Жаңылыш кошулганды «Кайтарып алуу» менен алып салыңыз.": "Added by mistake? Take it back with «Undo».",
     "Шиофок · Балатон": "Siófok · Balaton",
     "Деңгээл тандоо": "Choose a level",
+    "Куран (орусча)": "Quran (Russian)",
+    "Кайсы тилде окудуңуз?": "Which language did you read it in?",
+    "Орусча": "Russian",
 };

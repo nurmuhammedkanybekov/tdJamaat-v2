@@ -29,7 +29,7 @@ const hm = (iso: string) => { const d = new Date(iso); return `${String(d.getHou
 const rule = (k: CampKind, p: Points) => { const [pts, per] = p[k]; return t('{0} упай / {1}', fmt(pts), KIND_UNIT[k](per)); };
 
 /** Quick amounts for each kind, as people count them. */
-const QUICK: Record<CampKind, number[]> = { quran: [1, 5, 10, 20], cevsen: [1, 5, 10, 20], book: [5, 10, 20, 50], salawat: [100, 150, 500, 1000], qada: [1, 5] };
+const QUICK: Record<CampKind, number[]> = { quran: [1, 5, 10, 20], quran_ru: [1, 5, 10, 20], cevsen: [1, 5, 10, 20], book: [5, 10, 20, 50], salawat: [100, 150, 500, 1000], qada: [1, 5] };
 
 export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const ctx = useContext(AppContext);
@@ -370,8 +370,21 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
         <Sheet title={who.self ? t('Аткарганымды кошуу') : t('{0} · оңдоо', who.name)} onClose={onClose} width="30rem">
             <div className="ce">
                 <div className="ce-kinds" role="tablist">
-                    {CAMP_KINDS.map(k => <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => { setKind(k); setN(0); setTwice(null); }}>{KIND_NAME[k]()}</button>)}
+                    {CAMP_KINDS.filter(k => k !== 'quran_ru').map(k => <button key={k} type="button" role="tab" aria-selected={kind === k || (k === 'quran' && kind === 'quran_ru')} onClick={() => { setKind(k); setN(0); setTwice(null); }}>{KIND_NAME[k]()}</button>)}
                 </div>
+                {/* The Quran: in Arabic or in Russian (the translation), each counted its own way. */}
+                {(kind === 'quran' || kind === 'quran_ru') && (
+                    <div className="ce-lang" role="radiogroup" aria-label={t('Кайсы тилде окудуңуз?')}>
+                        <span>{t('Кайсы тилде окудуңуз?')}</span>
+                        <div>
+                            {(['quran', 'quran_ru'] as const).map(k => (
+                                <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => { setKind(k); setTwice(null); }}>
+                                    {k === 'quran' ? t('Арабча') : t('Орусча')}<small>{rule(k, camp.points)}</small>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
                 <div className="ce-amount">
                     <button type="button" onClick={() => setN(v => v - 1)} aria-label={t('Азайтуу')}><Minus className="w-4 h-4" /></button>
                     <input type="number" inputMode="numeric" value={n || ''} placeholder="0" onChange={e => { setN(Math.trunc(Number(e.target.value) || 0)); setTwice(null); }} aria-label={t('Саны')} />

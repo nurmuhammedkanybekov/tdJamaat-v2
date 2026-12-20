@@ -7127,3 +7127,11 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
   border: 1px solid var(--gold-dim); color: var(--gold); font-style: normal; }
 .chp-cell[data-on] .chp-ic { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 16%, transparent); }
 .chp-cell:not([data-on]) .chp-ic { opacity: .75; }
+/* The camp's Quran: in Arabic or in Russian, asked on adding. */
+.ce-lang { margin-top: 1rem; text-align: center; }
+.ce-lang > span { display: block; font-size: .8rem; font-style: italic; color: var(--text-muted); }
+.ce-lang > div { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .5rem; }
+.ce-lang button { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .55rem .5rem; border: 1px solid var(--border-strong); border-radius: 14px; font-size: .92rem; color: var(--text-secondary); transition: border-color .15s, background .15s; }
+.ce-lang button small { font-size: .72rem; color: var(--text-muted); }
+.ce-lang button[aria-checked="true"] { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 12%, transparent); color: var(--text-primary); }
+.ce-lang button[aria-checked="true"] small { color: var(--gold); }
