@@ -7092,3 +7092,26 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 :root:not(.dark) .tabbar-item { color: color-mix(in oklab, var(--text-primary) 82%, transparent); }
 :root:not(.dark) .tabbar-item[aria-current="page"] { color: var(--gold); }
 :root:not(.dark) .tabbar-item::before { background: rgba(0, 0, 0, .06); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .05); }
+/* ── The menu as glass, like the tab bar: a frosted panel floating off the
+   edges of the screen, the page showing through, the page one is on on a soft
+   lens of glass in gold ── */
+.nav-drawer { top: max(.6rem, env(safe-area-inset-top, 0px)); right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom, 0px)); width: min(22rem, calc(100% - 1.2rem));
+  border: 0; border-radius: 30px; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--page-plane) 60%, transparent), color-mix(in oklab, var(--page-plane) 74%, transparent));
+  -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 .5px rgba(255, 255, 255, .1), 0 30px 70px -20px rgba(0, 0, 0, .7); }
+.nav-head { padding-top: .6rem !important; }
+.nav-find { border-radius: 999px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .08); }
+.nav-row { border-radius: 16px; }
+.nav-row[aria-current="page"]::before { display: none; }
+.nav-row[aria-current="page"] { background: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 .5px rgba(255, 255, 255, .07); }
+.nav-row[aria-current="page"] .nav-row-l, .nav-row[aria-current="page"] > svg { color: var(--gold-bright, var(--gold)); }
+.nav-x { background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .08); }
+.nav-foot { border-top: 0; box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .1); padding-bottom: .7rem !important; }
+:root:not(.dark) .nav-drawer { background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(251, 248, 242, .95));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 .5px rgba(0, 0, 0, .06), 0 28px 60px -22px rgba(60, 40, 10, .4); }
+:root:not(.dark) .nav-find, :root:not(.dark) .nav-x { background: rgba(0, 0, 0, .05); box-shadow: none; }
+:root:not(.dark) .nav-row[aria-current="page"] { background: rgba(0, 0, 0, .055); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .05); }
+:root:not(.dark) .nav-row[aria-current="page"] .nav-row-l, :root:not(.dark) .nav-row[aria-current="page"] > svg { color: var(--gold); }
+:root:not(.dark) .nav-foot { box-shadow: inset 0 .5px 0 rgba(0, 0, 0, .08); }
