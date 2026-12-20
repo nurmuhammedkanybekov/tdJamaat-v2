@@ -36,12 +36,16 @@ type CaptainCache = { uid: string; v: AuthUser | null };
 const cachedCaptain = (uid: string): AuthUser | null | undefined => {
     try { const c = JSON.parse(sessionStorage.getItem(CAPTAIN_KEY) ?? 'null') as CaptainCache | null; return c && c.uid === uid ? c.v : undefined; } catch { return undefined; }
 };
-const askCaptain = async (uid: string): Promise<AuthUser | null> => {
+const askCaptain = async (uid: string, retry = true): Promise<AuthUser | null> => {
     const { data, error } = await supabase.rpc('my_captain');
     // Before the file has run (or offline): a personal account, as before.
     const row = error ? null : (data as { house_id?: string } | null);
     const v: AuthUser | null = row?.house_id ? { role: 'leader', houseId: row.house_id, person: true } : null;
-    if (!error) { try { sessionStorage.setItem(CAPTAIN_KEY, JSON.stringify({ uid, v } satisfies CaptainCache)); } catch { /* not critical */ } }
+    // Only a "yes" is kept: a "no" is asked again at every start, so a captain
+    // named in the roster (or whose account was just tied to it) is one at once.
+    try { if (v) sessionStorage.setItem(CAPTAIN_KEY, JSON.stringify({ uid, v } satisfies CaptainCache)); else sessionStorage.removeItem(CAPTAIN_KEY); } catch { /* not critical */ }
+    // Not answered (a token still being renewed just after signing in): once more shortly.
+    if (error && retry) window.setTimeout(() => { void askCaptain(uid, false).then(w => { if (w) window.dispatchEvent(new Event(CAPTAIN_EVENT)); }).catch(() => undefined); }, 3000);
     return v;
 };
 /** The captain's rights of a personal account, if it has them: from this
