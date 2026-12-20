@@ -10,8 +10,8 @@ import { t } from '../i18n';
 /** The rules, in the order a reader learns them, with the colour group each belongs to. */
 const RULES: Array<{ cls: string[]; group: string; name: () => string }> = [
     { cls: ['madda_necessary'], group: 'm6', name: () => t('Мадд лазим · 6 харакат') },
-    { cls: ['madda_obligatory'], group: 'm4', name: () => t('Мадд муттасил · 4–5 харакат') },
-    { cls: ['madda_permissible'], group: 'm2', name: () => t('Мадд жаиз · 2, 4 же 6') },
+    { cls: ['madda_obligatory'], group: 'm4', name: () => t('Мадд муттасил, мунфасил · 4–5 харакат') },
+    { cls: ['madda_permissible'], group: 'm2', name: () => t('Мадд ариз (токтогондо) · 2, 4 же 6') },
     { cls: ['madda_normal'], group: 'm1', name: () => t('Мадд табиъи · 2 харакат') },
     { cls: ['ghunnah', 'idgham_ghunnah', 'ikhafa', 'ikhafa_shafawi', 'iqlab', 'idgham_shafawi'], group: 'gh', name: () => t('Ганна: ихфа, идгам, иклаб') },
     { cls: ['qalaqah'], group: 'qq', name: () => t('Калкала') },

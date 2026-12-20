@@ -1864,8 +1864,6 @@ export const EN: Record<string, string> = {
     "жамаатта биринчи, {0} упай алдыда": "first in the jamaat, {0} points ahead",
     "жамаатта биринчи": "first in the jamaat",
     "Мадд лазим · 6 харакат": "Madd lazim · 6 counts",
-    "Мадд муттасил · 4–5 харакат": "Madd muttasil · 4–5 counts",
-    "Мадд жаиз · 2, 4 же 6": "Madd jaiz · 2, 4 or 6",
     "Мадд табиъи · 2 харакат": "Natural madd · 2 counts",
     "Ганна: ихфа, идгам, иклаб": "Ghunnah: ikhfa, idgham, iqlab",
     "Калкала": "Qalqalah",
@@ -2838,4 +2836,6 @@ export const EN: Record<string, string> = {
     "Орусча": "Russian",
     "Бир күнгө мындан көп кошууга болбойт. Ката болсо, админге жазыңыз.": "You can’t add more than this in one day. If this is a mistake, write to the admin.",
     "Жайгашкан жериңиз табылган жок. Телефондун жөндөөлөрүндө бул сайтка жайгашкан жерди колдонууга уруксат бериңиз. Азырынча тандалган шаар боюнча көрсөтүлөт.": "Your location could not be found. Allow this site to use your location in the phone settings. For now the chosen city is used.",
+    "Мадд муттасил, мунфасил · 4–5 харакат": "Madd muttasil, munfasil · 4–5 counts",
+    "Мадд ариз (токтогондо) · 2, 4 же 6": "Madd ‘arid (when stopping) · 2, 4 or 6",
 };
