@@ -2831,4 +2831,5 @@ export const EN: Record<string, string> = {
     "Баш тартуу": "Decline",
     "Кайтарып алуу": "Undo",
     "Жаңылыш кошулганды «Кайтарып алуу» менен алып салыңыз.": "Added by mistake? Take it back with «Undo».",
+    "Шиофок · Балатон": "Siófok · Balaton",
 };

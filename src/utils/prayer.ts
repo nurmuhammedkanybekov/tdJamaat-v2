@@ -14,6 +14,7 @@ const c = (id: string, name: string, lat: number, lng: number, tz: string, regio
 /** The cities to choose from: where the jamaat lives, home, and where its people travel. */
 export const CITIES: City[] = [
     c('budapest', t('Будапешт'), 47.4979, 19.0402, 'Europe/Budapest', 'hu'),
+    c('siofok', t('Шиофок · Балатон'), 46.9041, 18.0480, 'Europe/Budapest', 'hu'),
     c('debrecen', t('Дебрецен'), 47.5316, 21.6273, 'Europe/Budapest', 'hu'),
     c('szeged', t('Сегед'), 46.253, 20.1414, 'Europe/Budapest', 'hu'),
     c('pecs', t('Печ'), 46.0727, 18.2323, 'Europe/Budapest', 'hu'),
