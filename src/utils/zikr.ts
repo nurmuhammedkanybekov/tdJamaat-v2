@@ -3,7 +3,7 @@
 // houses' results.
 import { getLang, t } from '../i18n';
 import { localChanged } from './localEvent';
-import { dayDelta, tellDid } from './did';
+import { dayDeltas, didOf, tellDid } from './did';
 import { HISN_ARABIC } from './zikrHisn';
 
 export interface Zikr {
@@ -195,8 +195,8 @@ export const saveZikr = (s: ZikrStore) => {
     const fixed = Object.fromEntries(Object.entries(s.fixed ?? {}).filter(([k]) => k.split('|')[0] in s.days));
     try { localStorage.setItem(KEY, JSON.stringify({ ...s, fixed })); } catch { /* storage blocked: counts live for this visit only */ } localChanged();
     tellDid([
-        { kind: 'salawat', amount: dayDelta(before.days, s.days, salawatIn) },
-        { kind: 'cevsen', amount: dayDelta(cevsenDays(before.cevsen as CevsenDays), cevsenDays(s.cevsen as CevsenDays), v => v ?? 0) }
+        didOf('salawat', dayDeltas(before.days, s.days, salawatIn)),
+        didOf('cevsen', dayDeltas(cevsenDays(before.cevsen as CevsenDays), cevsenDays(s.cevsen as CevsenDays), v => v ?? 0))
     ]);
 };
 

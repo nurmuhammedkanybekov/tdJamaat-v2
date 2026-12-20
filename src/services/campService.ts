@@ -172,8 +172,10 @@ export const flushCamp = async () => {
 };
 
 /** Called for each thing done in the app. Counted only while the camp is on. */
-export const campDid = (kind: CampKind, amount: number) => {
+export const campDid = (kind: CampKind, amount: number, days?: Record<string, number>) => {
     const kept = keptCamp();
+    // Marked for a day before the camp (or after it): not the camp's.
+    if (days && kept?.camp) { const { firstDay, lastDay } = kept.camp; amount = Object.entries(days).reduce((s, [d, n]) => (d >= firstDay && d <= lastDay ? s + n : s), 0); }
     // While the camp counts. The place is checked again when the queue goes up,
     // so a stale "not in" on this device never loses what was done.
     if (!amount || !kept?.camp || !kept.uid || kept.status === 'no' || phaseOf(kept.camp) !== 'on') return;

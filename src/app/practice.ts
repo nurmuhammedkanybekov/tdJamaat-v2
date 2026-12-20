@@ -8,7 +8,7 @@ import { dayKey, loadZikr } from '../utils/zikr';
 import type { ZikrStore } from '../utils/zikr';
 import { thursdayOf } from '../utils/weekDates';
 import { localChanged } from '../utils/localEvent';
-import { dayDelta, tellDid } from '../utils/did';
+import { dayDeltas, didOf, tellDid } from '../utils/did';
 
 const KEY = 'tdjamaat-practice-v1';
 // Three years: a khatm read slowly keeps its first pages (src/utils/quranKhatm).
@@ -53,7 +53,7 @@ export const savePractice = (s: PracticeStore) => {
     try { localStorage.setItem(KEY, JSON.stringify({ tasbihat, pages, off: trimMarks(s.off, keep), on: trimMarks(s.on, keep) })); } catch { /* storage blocked */ }
     window.dispatchEvent(new Event('tdjamaat-practice'));
     localChanged();
-    tellDid([{ kind: 'quran', amount: dayDelta(before.pages, pages, v => v?.length ?? 0) }]);
+    tellDid([didOf('quran', dayDeltas(before.pages, pages, v => v?.length ?? 0))]);
 };
 
 // A mark taken back, or made again after that: remembered with its time.
