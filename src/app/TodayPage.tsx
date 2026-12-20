@@ -433,10 +433,10 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         the next one), its time, and the minutes left only
                         when they are few enough to matter. */}
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{shown ? t('Азыр') : t('Кийинки намаз')}</div>
-                    <h1 key={focus.key} className="font-display leading-[1] text-[3.55rem] sm:text-[4.9rem] dial-name">{PRAYER_NAMES[focus.key]}</h1>
-                    {/* Below the name: its hours and what comes next, so the name itself stands at the ring's centre. */}
+                    <h1 key={focus.key} className="font-display leading-[1] text-[3.2rem] sm:text-[4.4rem] dial-name">{PRAYER_NAMES[focus.key]}</h1>
+                    {/* Below the name: its hours and what comes next. */}
                     <div className="dial-below">
-                    <div className="font-display tabular text-[1.25rem] sm:text-[1.5rem]" style={{ color: 'var(--text-primary)' }}>
+                    <div className="font-display tabular text-[1.2rem] sm:text-[1.45rem]" style={{ color: 'var(--text-primary)' }}>
                         {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
                     </div>
                     {/* What comes next, always: in gold when it is near. */}
