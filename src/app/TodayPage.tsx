@@ -354,7 +354,7 @@ const useFitHero = () => {
             w = window.innerWidth;
             if (w >= 1024) { el.style.minHeight = ''; return; }
             const top = el.getBoundingClientRect().top + window.scrollY;
-            const bar = document.querySelector<HTMLElement>('nav.fixed.bottom-0');
+            const bar = document.querySelector<HTMLElement>('nav.tabbar');
             const barH = bar && bar.offsetHeight ? bar.offsetHeight : 0;
             el.style.minHeight = `${Math.max(0, Math.round(window.innerHeight - top - barH - 6))}px`;
         };

@@ -7064,3 +7064,31 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .cmy > .chg-h { display: flex; align-items: baseline; gap: .6rem; }
 .cm-whoami { margin-top: 1.4rem; padding: .7rem 0; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim); font-size: .86rem; font-style: italic; text-align: center; color: var(--text-secondary); }
 .cb-fix.is-me { color: var(--gold); border-color: var(--gold); }
+/* The tab bar as iOS now draws it: a capsule of glass floating above the
+   page, the page showing through, a soft lens of light on the current
+   section; the icon first and a small plain label under it, the current one in gold. */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; pointer-events: none;
+  padding: 0 max(.75rem, env(safe-area-inset-left, 0px)) calc(max(.55rem, env(safe-area-inset-bottom, 0px) - .35rem)); }
+.tabbar-row { pointer-events: auto; position: relative; display: grid; max-width: 30rem; margin: 0 auto; padding: .3rem; border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--page-plane) 52%, transparent), color-mix(in oklab, var(--page-plane) 68%, transparent));
+  -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(255, 255, 255, .04), 0 0 0 .5px rgba(255, 255, 255, .12), 0 14px 34px -10px rgba(0, 0, 0, .65); }
+.tabbar-item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .16rem; min-width: 0; height: 3.3rem; border-radius: 999px;
+  color: color-mix(in oklab, var(--text-primary) 78%, transparent); -webkit-tap-highlight-color: transparent; transition: color .25s; }
+/* the lens on the current section */
+.tabbar-item::before { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transform: scale(.86);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .05));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 .5px rgba(255, 255, 255, .08);
+  transition: opacity .3s, transform .35s cubic-bezier(.2, .9, .25, 1.15); }
+.tabbar-item[aria-current="page"] { color: var(--gold-bright, var(--gold)); }
+.tabbar-item[aria-current="page"]::before { opacity: 1; transform: scale(1); }
+.tabbar-item:active::before { opacity: 1; transform: scale(.94); }
+.tabbar-item > * { position: relative; }
+.tabbar-icon { width: 1.45rem; height: 1.45rem; }
+.tabbar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 .2rem .05rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; font-size: .64rem; font-weight: 600; letter-spacing: -.005em; line-height: 1.25; }
+:root:not(.dark) .tabbar-row { background: linear-gradient(180deg, rgba(255, 255, 255, .58), rgba(250, 246, 238, .72));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 30px -12px rgba(60, 40, 10, .35); }
+:root:not(.dark) .tabbar-item { color: color-mix(in oklab, var(--text-primary) 82%, transparent); }
+:root:not(.dark) .tabbar-item[aria-current="page"] { color: var(--gold); }
+:root:not(.dark) .tabbar-item::before { background: rgba(0, 0, 0, .06); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .05); }

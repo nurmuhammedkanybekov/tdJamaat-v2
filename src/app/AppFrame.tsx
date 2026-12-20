@@ -182,15 +182,14 @@ export const AppFrame: React.FC<{
 
             {/* Phone: the same sections in a bar at the bottom. */}
             {!ownBar && !bare && (
-                <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40" aria-label={t('Бөлүмдөр')} style={{ backgroundColor: 'color-mix(in oklab, var(--page-plane) 94%, transparent)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', borderTop: '1px solid var(--border)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-                    <div className="grid" style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}>
+                <nav className="tabbar md:hidden" aria-label={t('Бөлүмдөр')}>
+                    <div className="tabbar-row" style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}>
                         {sections.map(({ page: p, label, icon: Icon }) => {
                             const active = p === page || (p === 'calendar' && inPlanner(page));
                             return (
-                                <button key={p} data-section={p} onClick={() => open(p)} aria-current={active ? 'page' : undefined} className="relative flex flex-col items-center justify-center gap-1.5 pt-3 pb-2.5 min-h-[3.6rem] transition-[color,transform] duration-200 active:scale-[0.94]" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>
-                                    {active && <span aria-hidden="true" className="absolute top-[-1px] left-1/2 -translate-x-1/2 h-px w-8" style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 10px var(--gold)' }} />}
-                                    <span className="relative"><Icon className="w-[1.2rem] h-[1.2rem]" strokeWidth={1.3} /></span>
-                                    <span className="text-[0.54rem] min-[360px]:text-[0.58rem] tracking-[0.02em] min-[360px]:tracking-[0.08em] min-[400px]:tracking-[0.14em] uppercase leading-none max-w-full truncate">{label()}</span>
+                                <button key={p} data-section={p} onClick={() => open(p)} aria-current={active ? 'page' : undefined} className="tabbar-item">
+                                    <Icon className="tabbar-icon" strokeWidth={active ? 1.75 : 1.4} aria-hidden="true" />
+                                    <span className="tabbar-label">{label()}</span>
                                 </button>
                             );
                         })}
