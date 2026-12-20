@@ -1,5 +1,6 @@
 -- Check: does the database see each house's captain as its captain when they
--- sign in with their own account? Changes nothing (the helper is removed again).
+-- sign in with their own account? Changes nothing; the helper can be run by
+-- nobody but the database owner.
 create or replace function tmp_check_captains()
 returns table (house text, captain text, login text, linked boolean, login_role text, answer text)
 language plpgsql security definer set search_path = public, auth as $fn$
@@ -28,5 +29,5 @@ begin
   end loop;
 end;
 $fn$;
+revoke all on function tmp_check_captains() from public, anon, authenticated;
 select * from tmp_check_captains() order by house;
-drop function tmp_check_captains();
