@@ -202,7 +202,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
 
     // ── The hub: every challenge as a door to its own page ──
     const monthLine = !cur ? t('Ражаб, Шаабан жана Рамазанда') : cur.state === 'soon' ? t('{0} күндөн кийин башталат', cur.daysLeft)
-        : month ? t('{0} · {1}-күн', LEVEL_NAME[month.level](), cur.day) : t('Деңгээлиңизди тандаңыз');
+        : month ? t('{0} · {1}-күн', LEVEL_NAME[month.level](), cur.day) : t('Деңгээл тандоо');
     const thLine = round?.status === 'on' ? t('{0} түн калды', daysLeft) : round?.status === 'soon' ? t('{0} күндөн кийин башталат', round.until) : round?.status === 'won' ? t('Толду') : t('Ражаб, Шаабан жана Рамазан');
     return (
         <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>

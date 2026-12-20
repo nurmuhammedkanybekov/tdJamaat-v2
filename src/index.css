@@ -7115,3 +7115,8 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 :root:not(.dark) .nav-row[aria-current="page"] { background: rgba(0, 0, 0, .055); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .05); }
 :root:not(.dark) .nav-row[aria-current="page"] .nav-row-l, :root:not(.dark) .nav-row[aria-current="page"] > svg { color: var(--gold); }
 :root:not(.dark) .nav-foot { box-shadow: inset 0 .5px 0 rgba(0, 0, 0, .08); }
+/* Challenges and the camp, small things: the ornament behind the camp's days
+   quieter (it competed with them), and the last kind among the leaders
+   across the whole row instead of half a row with a gap beside it. */
+.cmh-orn { opacity: .045; }
+@media (max-width: 767px) { .cld .chg-cell:last-child:nth-child(odd) { grid-column: 1 / -1; } }
