@@ -156,7 +156,7 @@ export const flushCamp = async () => {
     const { error } = await supabase.from('camp_log').insert(rows);
     if (error) {
         // Not counting any more (or offline): keep it for the next try only if offline.
-        if (!/not counting|not in this camp/i.test(error.message)) write(QUEUE_KEY, [...queue(), ...items]);
+        if (!/not counting|not in this camp|daily limit|too much/i.test(error.message)) write(QUEUE_KEY, [...queue(), ...items]);
         return;
     }
     tell();

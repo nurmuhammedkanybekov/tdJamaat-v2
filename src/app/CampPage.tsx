@@ -360,7 +360,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
             setLast(amount > 0 ? { kind: k, amount } : null);
             loadLog(); onSaved();
         }
-        catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/not counting/i.test(m) ? t('Азыр эч нерсе эсептелбейт.') : /too much/i.test(m) ? t('Бир жолу ушунча көп кошууга болбойт.') : /fetch|network/i.test(m) ? t('Интернет жок. Кайра аракет кылыңыз.') : m); }
+        catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/not counting/i.test(m) ? t('Азыр эч нерсе эсептелбейт.') : /too much/i.test(m) ? t('Бир жолу ушунча көп кошууга болбойт.') : /daily limit/i.test(m) ? t('Бир күнгө мындан көп кошууга болбойт. Ката болсо, админге жазыңыз.') : /fetch|network/i.test(m) ? t('Интернет жок. Кайра аракет кылыңыз.') : m); }
         setSaving(false);
     };
     const undo = (e: { kind: CampKind; amount: number }) => { setLast(null); void save(-e.amount, e.kind, t('кайтарылды'), true); };

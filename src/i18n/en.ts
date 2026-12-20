@@ -2836,4 +2836,5 @@ export const EN: Record<string, string> = {
     "Куран (орусча)": "Quran (Russian)",
     "Кайсы тилде окудуңуз?": "Which language did you read it in?",
     "Орусча": "Russian",
+    "Бир күнгө мындан көп кошууга болбойт. Ката болсо, админге жазыңыз.": "You can’t add more than this in one day. If this is a mistake, write to the admin.",
 };
