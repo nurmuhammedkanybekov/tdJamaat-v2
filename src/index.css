@@ -7307,3 +7307,23 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .qr-dock { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; padding: 0 max(.75rem, env(safe-area-inset-left, 0px)) calc(max(.55rem, env(safe-area-inset-bottom, 0px) - .35rem)); }
 .qr-dock::before { display: none; }
 .qr-dock-in { height: 3.9rem; margin-bottom: 0; pointer-events: auto; }
+/* ── The same language on Dhikr and Jawshan: actions as filled capsules in
+   the system face, the counter's tools as one capsule, the Jawshan reader's
+   size and view as segmented controls. ── */
+.bar-act { border: 0; background: var(--fill-on); color: var(--gold-bright, var(--gold)); font-family: var(--ui-font); font-size: .86rem; font-weight: 600; letter-spacing: -.01em; text-transform: none; height: 2.6rem; padding: 0 1.1rem; }
+:root:not(.dark) .bar-act { color: color-mix(in oklab, var(--gold) 70%, #000); }
+.bar-act:hover, .bar-act:focus-visible { border: 0; background: color-mix(in oklab, var(--gold) 32%, rgba(118, 118, 128, .14)); }
+.bar-act:disabled { opacity: .45; }
+.ctools { gap: 0; margin-top: 1rem; padding: .3rem; border-radius: 999px; background: var(--fill); }
+.ctools > button, .ctools-target { min-height: 3.2rem; gap: .2rem; border-radius: 999px; }
+.ctools > button:not(:disabled):active { background: var(--page-plane); }
+.ctools span { font-family: var(--ui-font); font-size: .68rem; font-weight: 600; letter-spacing: -.005em; text-transform: none; color: var(--text-secondary); }
+.ctools-target select { border-bottom: 0; color: var(--gold-bright, var(--gold)); font-size: 1.3rem; }
+:root:not(.dark) .ctools-target select { color: var(--gold); }
+.cvs-size { gap: 0; padding: .15rem; border-radius: 999px; background: var(--fill); }
+.cvs-size button { width: 2.1rem; height: 2.1rem; }
+.cvs-size button:not(:disabled):active { background: var(--page-plane); }
+.cvs-modes { padding: .15rem; border-radius: 999px; background: var(--fill); }
+.cvs-bar .cvs-modes .chip { border: 0; border-radius: 999px; padding: .4rem .8rem; font-family: var(--ui-font); font-size: .78rem; font-weight: 600; letter-spacing: -.005em; text-transform: none; color: var(--text-secondary); }
+.cvs-bar .cvs-modes .chip.is-active { background: var(--page-plane); color: var(--gold-bright, var(--gold)); box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .35); }
+:root:not(.dark) .cvs-bar .cvs-modes .chip.is-active { color: var(--gold); }

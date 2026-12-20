@@ -510,7 +510,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                         <button type="button" aria-label={t('Кичирээк')} disabled={v.size <= SIZES.min} onClick={() => size(-SIZES.step)}><span className="cvs-aa is-s" aria-hidden="true">ب</span></button>
                         <button type="button" aria-label={t('Чоңураак')} disabled={v.size >= SIZES.max} onClick={() => size(SIZES.step)}><span className="cvs-aa is-l" aria-hidden="true">ب</span></button>
                     </div>
-                    <div className="flex items-center" role="group" aria-label={t('Окуу түрү')}>
+                    <div className="cvs-modes flex items-center" role="group" aria-label={t('Окуу түрү')}>
                         {([['lines', t('Сапма-сап')], ['flow', t('Текст')]] as const).map(([m, l]) => (
                             <button key={m} className={`chip ${v.mode === m ? 'is-active' : ''}`} aria-pressed={v.mode === m} onClick={() => setV(x => ({ ...x, mode: m }))} style={{ marginRight: m === 'flow' ? 0 : undefined }}>{l}</button>
                         ))}
