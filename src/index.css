@@ -7146,3 +7146,6 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .dial-below { align-self: start; display: flex; flex-direction: column; align-items: center; margin-top: .55rem; }
 .dial-below > .dial-left { margin-top: .35rem; }
 .dial-below > .dial-left.is-one { max-width: min(11rem, 56vw); text-wrap: balance; line-height: 1.3; }
+/* The "new version" bar above the floating tab bar, never under it. */
+.update-bar { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)) !important; }
+@media (min-width: 768px) { .update-bar { bottom: 1.5rem !important; } }
