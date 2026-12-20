@@ -12,7 +12,8 @@ import { CevsenPlanBox } from './CevsenReader';
 import type { CevsenStore } from '../utils/cevsen';
 import { cevsenOf, setPlan } from '../utils/cevsen';
 import { dayKey, loadZikr, saveZikr } from '../utils/zikr';
-import { BookOpen, Check, ChevronRight, Flame, MoonStar, Shield } from 'lucide-react';
+import { BookOpen, CalendarCheck, Check, ChevronRight, Flame, MoonStar, Shield } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { MonthChallenge } from '../components/MonthChallenge';
 import { Together } from '../components/Together';
 import { CHALLENGE_EVENT, PERSONAL, localChallenge } from '../services/challengeService';
@@ -213,16 +214,16 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
                 <h2 className="chg-h font-display">{t('Менин чакырыктарым')}</h2>
                 <nav className="chg" aria-label={t('Чакырыктар')}>
                     {cur && (
-                        <Cell to="#/challenges/month" name={t('{0} чакырыгы', MONTH_NAME[cur.span.month]())} cta={cur.state === 'now' && !month}
+                        <Cell icon={CalendarCheck} kind="month" to="#/challenges/month" name={t('{0} чакырыгы', MONTH_NAME[cur.span.month]())} cta={cur.state === 'now' && !month}
                             line={monthLine} f={monthPct !== null ? monthPct / 100 : 0}
                             fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small> {t('күн')}</small></> : <>{cur.span.days - cur.day + 1}<small> {t('күн калды')}</small></>} />
                     )}
                     {round && round.status !== 'over'
-                        ? <Cell to="#/challenges/tahajjud" name={t('Тахажжуд')} line={thLine} f={round.count / round.goal} fig={<>{round.count}<small>/{round.goal}</small></>} />
-                        : <Cell to="#/challenges/tahajjud" name={t('Тахажжуд')} line={t('Кошулуу')} cta f={0} fig={<>{GOAL}<small> {t('түн')}</small></>} />}
-                    <Cell to="#/challenges/khatm" name={getLang() === 'ky' ? 'Куран хатмы' : t('Куранды хатм кылуу')} line={quran.round.size ? t('{0} бет калды', MUSHAF_PAGES - quran.round.size) : t('Окуп баштоо')} cta={!quran.round.size}
+                        ? <Cell icon={MoonStar} kind="tahajjud" to="#/challenges/tahajjud" name={t('Тахажжуд')} line={thLine} f={round.count / round.goal} fig={<>{round.count}<small>/{round.goal}</small></>} />
+                        : <Cell icon={MoonStar} kind="tahajjud" to="#/challenges/tahajjud" name={t('Тахажжуд')} line={t('Кошулуу')} cta f={0} fig={<>{GOAL}<small> {t('түн')}</small></>} />}
+                    <Cell icon={BookOpen} kind="quran" to="#/challenges/khatm" name={getLang() === 'ky' ? 'Куран хатмы' : t('Куранды хатм кылуу')} line={quran.round.size ? t('{0} бет калды', MUSHAF_PAGES - quran.round.size) : t('Окуп баштоо')} cta={!quran.round.size}
                         f={quran.round.size / MUSHAF_PAGES} fig={<>{quran.round.size}<small>/{MUSHAF_PAGES}</small></>} />
-                    <Cell to="#/challenges/khatm" name={getLang() === 'ky' ? 'Жевшен хатмы' : t('Жевшенди хатм кылуу')} line={cevsen.parts.length ? t('{0} бөлүм калды', 100 - cevsen.parts.length) : t('Окуп баштоо')} cta={!cevsen.parts.length}
+                    <Cell icon={Shield} kind="cevsen" to="#/challenges/khatm" name={getLang() === 'ky' ? 'Жевшен хатмы' : t('Жевшенди хатм кылуу')} line={cevsen.parts.length ? t('{0} бөлүм калды', 100 - cevsen.parts.length) : t('Окуп баштоо')} cta={!cevsen.parts.length}
                         f={cevsen.parts.length / 100} fig={<>{cevsen.parts.length}<small>/100</small></>} />
                 </nav>
 
@@ -243,9 +244,9 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
 
 /** A challenge on the hub, as on My Day: its name in small capitals, the
  *  figure large, one gold line of how far it has come, and one plain line. */
-const Cell: React.FC<{ to: string; name: string; line: string; fig: React.ReactNode; f: number; cta?: boolean }> = ({ to, name, line, fig, f, cta }) => (
-    <button type="button" className="chg-cell" onClick={() => go(to)}>
-        <span className="chg-name">{name}</span>
+const Cell: React.FC<{ to: string; name: string; line: string; fig: React.ReactNode; f: number; cta?: boolean; icon: LucideIcon; kind: string }> = ({ to, name, line, fig, f, cta, icon: Icon, kind }) => (
+    <button type="button" className="chg-cell chp-cell" data-ch={kind} data-on={!cta || undefined} onClick={() => go(to)}>
+        <span className="chg-name chp-name"><i className="chp-ic" aria-hidden="true"><Icon className="w-3.5 h-3.5" strokeWidth={1.5} /></i>{name}</span>
         <span className="chg-fig font-display tabular">{fig}</span>
         <span className="chg-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(1, f)) * 100}%` }} /></span>
         <small className="chg-line" data-cta={cta || undefined}>{line}</small>

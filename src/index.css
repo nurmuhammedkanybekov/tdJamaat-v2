@@ -7120,3 +7120,10 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
    across the whole row instead of half a row with a gap beside it. */
 .cmh-orn { opacity: .045; }
 @media (max-width: 767px) { .cld .chg-cell:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* The four challenges told apart at a glance: each its own sign in a thin
+   gold ring before its name; filled softly once one is in it, open while not. */
+.chp-name { display: flex; align-items: center; gap: .5rem; }
+.chp-ic { flex-shrink: 0; width: 1.7rem; height: 1.7rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  border: 1px solid var(--gold-dim); color: var(--gold); font-style: normal; }
+.chp-cell[data-on] .chp-ic { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 16%, transparent); }
+.chp-cell:not([data-on]) .chp-ic { opacity: .75; }
