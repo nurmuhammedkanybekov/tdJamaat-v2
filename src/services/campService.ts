@@ -154,6 +154,15 @@ export const flushCamp = async () => {
     write(QUEUE_KEY, []);
     if (!rows.length) return;
     const { error } = await supabase.from('camp_log').insert(rows);
+    // One kind over its daily limit fails the whole request: the others go up on their own.
+    if (error && rows.length > 1 && /daily limit|too much/i.test(error.message)) {
+        const each = await Promise.all(rows.map(r => supabase.from('camp_log').insert(r)));
+        // Only what failed for another reason (offline) waits for the next try.
+        const again = rows.filter((_, i) => each[i].error && !/daily limit|too much|not counting|not in this camp/i.test(each[i].error!.message));
+        if (again.length) write(QUEUE_KEY, [...queue(), ...again.map(r => ({ kind: r.kind, amount: r.amount }))]);
+        if (each.some(e => !e.error)) tell();
+        return;
+    }
     if (error) {
         // Not counting any more (or offline): keep it for the next try only if offline.
         if (!/not counting|not in this camp|daily limit|too much/i.test(error.message)) write(QUEUE_KEY, [...queue(), ...items]);
