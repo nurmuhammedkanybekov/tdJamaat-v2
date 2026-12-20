@@ -7149,3 +7149,4 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 /* The "new version" bar above the floating tab bar, never under it. */
 .update-bar { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)) !important; }
 @media (min-width: 768px) { .update-bar { bottom: 1.5rem !important; } }
+.qibla-locerr { margin-top: .6rem; max-width: 22rem; font-size: .8rem; font-style: italic; line-height: 1.45; text-align: center; color: var(--text-muted); }

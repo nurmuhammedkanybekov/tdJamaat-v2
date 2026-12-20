@@ -27,6 +27,7 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const [heading, setHeading] = useState<Heading>(null);
     const [compass, setCompass] = useState<'off' | 'on' | 'denied' | 'none'>('off');
     const [locating, setLocating] = useState(false);
+    const [locError, setLocError] = useState(false);
     const bearing = Qibla(new Coordinates(place.lat, place.lng));
 
     // The phone's heading (0 = north), when it has a compass and we are allowed.
@@ -50,11 +51,12 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
         } else setCompass('on');
     };
     const locate = () => {
-        if (!navigator.geolocation) return;
-        setLocating(true);
+        if (!navigator.geolocation) { setLocError(true); return; }
+        setLocating(true); setLocError(false);
         navigator.geolocation.getCurrentPosition(
             p => { setPlace({ lat: p.coords.latitude, lng: p.coords.longitude, label: t('Азыркы жериңиз') }); setLocating(false); },
-            () => setLocating(false),
+            // Refused or not found: said plainly (the chosen city stays).
+            () => { setLocating(false); setLocError(true); },
             { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
         );
     };
@@ -118,6 +120,7 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     <button onClick={startCompass} className="qibla-start"><Compass className="w-5 h-5" strokeWidth={1.4} />{t('Компасты күйгүзүү')}</button>
                 ) : null}
                 <button onClick={locate} disabled={locating} className="qibla-locate"><LocateFixed className="w-4 h-4" strokeWidth={1.4} />{locating ? t('Изделүүдө…') : t('Менин жайгашкан жерим')}</button>
+                {locError && <p className="qibla-locerr" role="status">{t('Жайгашкан жериңиз табылган жок. Телефондун жөндөөлөрүндө бул сайтка жайгашкан жерди колдонууга уруксат бериңиз. Азырынча тандалган шаар боюнча көрсөтүлөт.')}</p>}
                 {compass === 'denied' && <p className="text-[0.82rem] italic mt-3" style={{ color: 'var(--danger)' }}>{t('Компаска уруксат берилген жок. Браузердин жөндөөлөрүнөн уруксат бериңиз.')}</p>}
                 {compass === 'none' && <p className="text-[0.82rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Бул түзмөктө компас жок. Даражаны колдонуңуз.')}</p>}
                 {compass === 'on' && heading === null && <p className="text-[0.82rem] italic mt-3" style={{ color: 'var(--text-muted)' }}>{t('Компас күтүлүүдө… Телефонду сегиз сымал кыймылдатып көрүңүз.')}</p>}

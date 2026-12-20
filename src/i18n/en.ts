@@ -2837,4 +2837,5 @@ export const EN: Record<string, string> = {
     "Кайсы тилде окудуңуз?": "Which language did you read it in?",
     "Орусча": "Russian",
     "Бир күнгө мындан көп кошууга болбойт. Ката болсо, админге жазыңыз.": "You can’t add more than this in one day. If this is a mistake, write to the admin.",
+    "Жайгашкан жериңиз табылган жок. Телефондун жөндөөлөрүндө бул сайтка жайгашкан жерди колдонууга уруксат бериңиз. Азырынча тандалган шаар боюнча көрсөтүлөт.": "Your location could not be found. Allow this site to use your location in the phone settings. For now the chosen city is used.",
 };
