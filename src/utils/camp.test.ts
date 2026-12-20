@@ -8,7 +8,7 @@ describe('camp points', () => {
         expect(scoreOf({ quran: 3 }, DEFAULT_POINTS)).toBe(30);
         expect(scoreOf({ cevsen: 20 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ book: 10 }, DEFAULT_POINTS)).toBe(30);
-        expect(scoreOf({ quran_ru: 10 }, DEFAULT_POINTS)).toBe(30); // the Quran in Russian: 3 a page
+        expect(scoreOf({ quran_ru: 10 }, DEFAULT_POINTS)).toBe(20); // the Quran in Russian: 2 a page
         expect(scoreOf({ salawat: 300 }, DEFAULT_POINTS)).toBe(2);
         expect(scoreOf({ qada: 5 }, DEFAULT_POINTS)).toBe(30); // a whole day of qada
         expect(scoreOf({ qada: 1 }, DEFAULT_POINTS)).toBe(6); // one prayer of the five
@@ -36,9 +36,9 @@ describe('camp board', () => {
         { userId: 'd', name: 'D', house: null, guest: false, totals: {}, lastAt: null }
     ];
 
-    it('ranks best first; a book and the Quran in Russian at 3 a page', () => {
+    it('ranks best first; a book at 3 a page, the Quran in Russian at 2', () => {
         const r = rank(rows, DEFAULT_POINTS);
-        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['b', 50, 1], ['c', 36, 2], ['a', 20, 3], ['d', 0, 4]]);
+        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['b', 50, 1], ['c', 28, 2], ['a', 20, 3], ['d', 0, 4]]);
     });
 
     it('equal scores share a place, the earlier one listed first', () => {
