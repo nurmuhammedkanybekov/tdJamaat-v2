@@ -85,11 +85,21 @@ const UPDATE_CHECK_MS = 5 * 60_000;
 
 const scriptName = (html: string): string | null => html.match(/\/assets\/index-[\w-]+\.js/)?.[0] ?? null;
 
-/** Nothing is in progress on screen: no sheet open, no field being typed in. */
+// The last touch or key press: a person tapping a counter or drawing a note
+// is never interrupted by a reload.
+let touchedAt = 0;
+if (typeof window !== 'undefined') {
+    const mark = () => { touchedAt = Date.now(); };
+    window.addEventListener('pointerdown', mark, { capture: true, passive: true });
+    window.addEventListener('keydown', mark, { capture: true, passive: true });
+}
+
+/** Nothing is in progress on screen: no sheet open, no field being typed in,
+ *  nothing touched in the last few seconds. */
 const idle = () => {
     const a = document.activeElement;
     const typing = a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || (a instanceof HTMLElement && a.isContentEditable);
-    return !typing && !document.querySelector('[role="dialog"]');
+    return !typing && !document.querySelector('[role="dialog"]') && Date.now() - touchedAt > 8000;
 };
 
 /** A newer version on the site. With `quiet`, the app moves to it by itself
