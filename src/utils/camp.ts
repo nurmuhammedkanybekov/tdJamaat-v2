@@ -9,7 +9,7 @@ export const CAMP_KINDS: CampKind[] = ['quran', 'quran_ru', 'cevsen', 'book', 's
 
 /** [points, per amount]: [10, 1] is 10 points a page; [1, 150] is 1 point for 150. */
 export type Points = Record<CampKind, [number, number]>;
-export const DEFAULT_POINTS: Points = { quran: [10, 1], quran_ru: [2, 1], cevsen: [1, 1], book: [3, 1], salawat: [1, 150], qada: [30, 5] };
+export const DEFAULT_POINTS: Points = { quran: [10, 1], quran_ru: [2, 1], cevsen: [1, 1], book: [2, 1], salawat: [1, 150], qada: [30, 5] };
 
 export const KIND_NAME: Record<CampKind, () => string> = {
     quran: () => t('Куран'),

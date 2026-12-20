@@ -7,7 +7,7 @@ describe('camp points', () => {
     it('turns each kind into points as agreed', () => {
         expect(scoreOf({ quran: 3 }, DEFAULT_POINTS)).toBe(30);
         expect(scoreOf({ cevsen: 20 }, DEFAULT_POINTS)).toBe(20);
-        expect(scoreOf({ book: 10 }, DEFAULT_POINTS)).toBe(30);
+        expect(scoreOf({ book: 10 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ quran_ru: 10 }, DEFAULT_POINTS)).toBe(20); // the Quran in Russian: 2 a page
         expect(scoreOf({ salawat: 300 }, DEFAULT_POINTS)).toBe(2);
         expect(scoreOf({ qada: 5 }, DEFAULT_POINTS)).toBe(30); // a whole day of qada
@@ -17,7 +17,7 @@ describe('camp points', () => {
     });
 
     it('never counts below zero', () => {
-        expect(scoreOf({ quran: -5, book: 2 }, DEFAULT_POINTS)).toBe(6);
+        expect(scoreOf({ quran: -5, book: 2 }, DEFAULT_POINTS)).toBe(4);
     });
 
     it('takes points from the database, falling back on bad values', () => {
@@ -36,14 +36,14 @@ describe('camp board', () => {
         { userId: 'd', name: 'D', house: null, guest: false, totals: {}, lastAt: null }
     ];
 
-    it('ranks best first; a book at 3 a page, the Quran in Russian at 2', () => {
+    it('ranks best first; a book and the Quran in Russian at 2 a page', () => {
         const r = rank(rows, DEFAULT_POINTS);
-        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['b', 50, 1], ['c', 28, 2], ['a', 20, 3], ['d', 0, 4]]);
+        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['b', 50, 1], ['c', 24, 2], ['a', 20, 3], ['d', 0, 4]]);
     });
 
     it('equal scores share a place, the earlier one listed first', () => {
-        // C: 4 book pages (12) and 8 Jawshan sections (8) = 20, as A; C was there first.
-        const r = rank([rows[0], { ...rows[2], totals: { book: 4, cevsen: 8 } }], DEFAULT_POINTS);
+        // C: 4 book pages (8) and 12 Jawshan sections (12) = 20, as A; C was there first.
+        const r = rank([rows[0], { ...rows[2], totals: { book: 4, cevsen: 12 } }], DEFAULT_POINTS);
         expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['c', 20, 1], ['a', 20, 1]]);
     });
 
