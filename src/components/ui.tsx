@@ -116,22 +116,21 @@ export const Sheet: React.FC<{
     useBackCloses(onClose);
     return (
         <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 animate-fade-in"
-            style={{ backgroundColor: 'color-mix(in oklab, #000 62%, transparent)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }}
+            className="sheet-veil fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 animate-fade-in"
             onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}
             role="dialog"
             aria-modal="true"
         >
             <div
-                className="w-full flex flex-col overflow-hidden animate-sheet-up max-h-[94dvh] sm:max-h-[90vh] rounded-t-[6px] sm:rounded-[3px]"
-                style={{ maxWidth: width, backgroundColor: 'var(--page-plane)', border: '1px solid var(--border-strong)', boxShadow: 'var(--shadow-lift)' }}
+                className="sheet-glass w-full flex flex-col overflow-hidden animate-sheet-up max-h-[94dvh] sm:max-h-[90vh]"
+                style={{ maxWidth: width }}
             >
                 {!bare && (
-                    <div className="relative flex-shrink-0 flex items-center gap-3 px-5 sm:px-7 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
+                    <div className="sheet-head relative flex-shrink-0 flex items-center gap-3 px-5 sm:px-7 py-4">
                         <h2 className="font-display text-[1.35rem] sm:text-[1.6rem] leading-tight truncate flex-1 min-w-0" style={{ color: 'var(--text-primary)' }}>{title}</h2>
                         {headerExtra}
-                        <button onClick={onClose} aria-label={t('Жабуу')} className="w-10 h-10 inline-flex items-center justify-center flex-shrink-0 -mr-2 transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>
-                            <X className="w-5 h-5" strokeWidth={1.3} />
+                        <button onClick={onClose} aria-label={t('Жабуу')} className="sheet-x inline-flex items-center justify-center flex-shrink-0 -mr-1 transition-colors hover:text-[var(--gold)]">
+                            <X className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.6} />
                         </button>
                     </div>
                 )}
@@ -139,7 +138,7 @@ export const Sheet: React.FC<{
                     {children}
                 </div>
                 {footer && (
-                    <div className="flex-shrink-0 px-5 sm:px-7 pt-3" style={{ borderTop: '1px solid var(--border)', paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
+                    <div className="sheet-foot flex-shrink-0 px-5 sm:px-7 pt-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
                         {footer}
                     </div>
                 )}

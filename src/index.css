@@ -7149,3 +7149,157 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .update-bar { bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)) !important; }
 @media (min-width: 768px) { .update-bar { bottom: 1.5rem !important; } }
 .qibla-locerr { margin-top: .6rem; max-width: 22rem; font-size: .8rem; font-style: italic; line-height: 1.45; text-align: center; color: var(--text-muted); }
+/* ── Glass, everywhere the tab bar and the menu set the tone: sheets, the
+   language leaf, the reading settings, the Tasbihat and Quran bars. One
+   material: the page showing through, a fine light edge, soft lenses of
+   glass for what is chosen, the gold kept for the current thing. ── */
+:root {
+  --glass-fill: linear-gradient(180deg, color-mix(in oklab, var(--page-plane) 58%, transparent), color-mix(in oklab, var(--page-plane) 74%, transparent));
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 .5px rgba(255, 255, 255, .1);
+  --glass-drop: 0 24px 60px -20px rgba(0, 0, 0, .7);
+  --glass-blur: blur(28px) saturate(190%);
+  --lens: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .045));
+  --lens-edge: inset 0 1px 0 rgba(255, 255, 255, .15), inset 0 0 0 .5px rgba(255, 255, 255, .08);
+  --tile: rgba(255, 255, 255, .045);
+  --tile-edge: inset 0 0 0 .5px rgba(255, 255, 255, .09);
+}
+:root:not(.dark) {
+  --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(251, 248, 242, .88));
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 .5px rgba(0, 0, 0, .07);
+  --glass-drop: 0 24px 56px -22px rgba(60, 40, 10, .42);
+  --lens: rgba(0, 0, 0, .055);
+  --lens-edge: inset 0 0 0 .5px rgba(0, 0, 0, .06);
+  --tile: rgba(255, 255, 255, .55);
+  --tile-edge: inset 0 0 0 .5px rgba(0, 0, 0, .08);
+}
+:root.q-paper.q-paper { --glass-fill: linear-gradient(180deg, rgba(248, 241, 224, .8), rgba(243, 234, 213, .9)); --lens: rgba(60, 40, 10, .07); --lens-edge: inset 0 0 0 .5px rgba(60, 40, 10, .08); --tile: rgba(255, 252, 244, .5); --tile-edge: inset 0 0 0 .5px rgba(60, 40, 10, .1); --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 .5px rgba(60, 40, 10, .1); }
+
+/* Sheets: a pane of glass floating off the screen's edges. */
+.sheet-veil { background: color-mix(in oklab, #000 38%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding: 0 .5rem max(.5rem, env(safe-area-inset-bottom, 0px)); }
+.sheet-glass { border-radius: 30px; background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge), var(--glass-drop); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .sheet-glass { background: var(--page-plane); } }
+.sheet-head { border-bottom: 0; box-shadow: inset 0 -.5px 0 color-mix(in oklab, var(--text-primary) 12%, transparent); }
+.sheet-x { width: 2.1rem; height: 2.1rem; border-radius: 999px; color: var(--text-secondary); background: var(--lens); box-shadow: var(--lens-edge); }
+.sheet-foot { box-shadow: inset 0 .5px 0 color-mix(in oklab, var(--text-primary) 12%, transparent); }
+@media (max-width: 639px) { .sheet-glass { max-height: calc(100dvh - max(.75rem, env(safe-area-inset-top, 0px)) - .5rem) !important; } }
+
+/* Reading settings, the way iOS apps now draw choices: plain filled
+   capsules and cards (no outlines), the chosen one filled in warm gold with
+   its text in gold; labels in the system face, headings kept in ours. */
+:root { --fill: rgba(118, 118, 128, .2); --fill-on: color-mix(in oklab, var(--gold) 24%, rgba(118, 118, 128, .14)); --ui-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; }
+:root:not(.dark) { --fill: rgba(118, 118, 128, .12); --fill-on: color-mix(in oklab, var(--gold) 18%, rgba(255, 255, 255, .5)); }
+.qset .qs-modes > button, .qset .qs-tones > button, .qset .qs-chip, .qset .qs-seg > button, .qs-pick, .qset .qs-voices > button { font-family: var(--ui-font); font-weight: 600; letter-spacing: -.01em; }
+.qset .qs-modes > button, .qset .qs-tones > button { border: 0; border-radius: 18px; background: var(--fill); box-shadow: none; color: var(--text-secondary); font-size: .92rem; }
+.qset .qs-modes > button { align-items: flex-start; padding: .85rem .9rem .8rem; gap: .55rem; }
+.qset .qs-modes > button svg { width: 1.4rem; height: 1.4rem; color: var(--text-muted); }
+.qset .qs-modes > button[data-on], .qset .qs-tones > button[data-on] { background: var(--fill-on); box-shadow: none; color: var(--gold-bright, var(--gold)); }
+.qset .qs-modes > button[data-on] svg { color: var(--gold-bright, var(--gold)); }
+:root:not(.dark) .qset .qs-modes > button[data-on], :root:not(.dark) .qset .qs-tones > button[data-on], :root:not(.dark) .qset .qs-modes > button[data-on] svg { color: var(--gold); }
+.qset .qs-seg { border: 0; border-radius: 999px; padding: .2rem; background: var(--fill); box-shadow: none; }
+.qset .qs-seg > button { border-radius: 999px; font-size: .88rem; }
+.qset .qs-seg > button[data-on] { background: var(--page-plane); box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .35); color: var(--gold-bright, var(--gold)); }
+.qset .qs-chip { border: 0; border-radius: 999px; min-height: 2.4rem; padding: .35rem 1.05rem; gap: .4rem; background: var(--fill); box-shadow: none; color: var(--text-secondary); font-size: .9rem; }
+.qset .qs-chip[data-on] { background: var(--fill-on); color: var(--gold-bright, var(--gold)); }
+:root:not(.dark) .qset .qs-chip[data-on] { color: var(--gold); }
+.qset .qs-check { display: none; }
+.qset .qs-chip[data-on] .qs-check { display: inline-flex; width: auto; height: auto; margin: 0 0 0 -.2rem; border: 0; background: none; color: inherit; transform: none; }
+.qset .qs-chip[data-on] .qs-check > svg { transform: none; width: .85rem; height: .85rem; }
+.qset .qs-size { padding: .25rem; border-radius: 999px; background: var(--fill); box-shadow: none; margin-top: .6rem; }
+.qset .qs-size .qr-ic { width: 2.5rem; height: 2.5rem; border: 0; border-radius: 999px; background: var(--page-plane); box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .35); }
+.qset .qs-tones > button { padding: .8rem .3rem .7rem; }
+.qset .qs-swatch { box-shadow: 0 3px 10px -4px rgba(0, 0, 0, .5); }
+.qset .qs-tones > button[data-on] .qs-swatch { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3.5px var(--gold); }
+.qs-pick { display: flex; align-items: center; gap: .5rem; width: 100%; margin-top: .6rem; padding: .8rem 1.1rem; border-radius: 999px; background: var(--fill); color: var(--text-primary); text-align: left; font-size: .95rem; }
+.qs-pick svg { color: var(--text-muted); flex-shrink: 0; }
+.qset .qs-voices { margin-top: .5rem; padding: .25rem; border-radius: 20px; background: var(--fill); }
+.qset .qs-voices > button { border: 0; border-radius: 16px; padding: .65rem .8rem; font-size: .92rem; }
+.qset .qs-voices > button[data-on] { background: var(--fill-on); }
+.qset .qs-voices > .qs-note { padding: 0 .8rem .4rem; font-family: var(--ui-font); }
+.qset .qs-note { font-size: .8rem; }
+
+/* The language leaf: a small pane of glass, the language in use on a lens. */
+.lang-menu { padding: .35rem; gap: .15rem; border: 0; border-radius: 22px; background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge), var(--glass-drop); align-items: stretch; }
+.lang-menu > button { padding: .55rem 1.5rem; border-radius: 16px; }
+.lang-menu > button:hover { background: var(--lens); }
+.lang-menu > button[data-on] { background: var(--lens); box-shadow: var(--lens-edge); }
+.lang-menu .lang-name { border-bottom: 0 !important; padding-bottom: 0; color: var(--text-primary); }
+.lang-menu > button[data-on] .lang-name { color: var(--gold-bright, var(--gold)); }
+:root:not(.dark) .lang-menu > button[data-on] .lang-name { color: var(--gold); }
+
+/* Tasbihat: its bar a floating capsule of glass, like the tab bar. */
+.t-bar { left: 0; right: 0; bottom: 0; display: block; padding: 0 max(.75rem, env(safe-area-inset-left, 0px)) calc(max(.55rem, env(safe-area-inset-bottom, 0px) - .35rem)); background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+.t-bar-row { pointer-events: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 30rem; margin: 0 auto; padding: .3rem; border-radius: 999px;
+  background: var(--glass-fill); -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%); box-shadow: var(--glass-edge), 0 14px 34px -10px rgba(0, 0, 0, .55); }
+.t-bar button { position: relative; min-height: 3.3rem; padding: .3rem 0; gap: .2rem; border-radius: 999px; color: color-mix(in oklab, var(--text-primary) 78%, transparent); -webkit-tap-highlight-color: transparent; }
+.t-bar button > * { position: relative; }
+.t-bar button::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--lens); box-shadow: var(--lens-edge); opacity: 0; transform: scale(.86); transition: opacity .3s, transform .35s cubic-bezier(.2, .9, .25, 1.15); }
+.t-bar button[data-on]::before, .t-bar button:active::before { opacity: 1; transform: scale(1); }
+.t-bar button[data-on], .t-bar button:hover { color: var(--gold-bright, var(--gold)); }
+:root:not(.dark) .t-bar button[data-on], :root:not(.dark) .t-bar button:hover { color: var(--gold); }
+.t-bar button > span { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; font-size: .64rem; font-weight: 600; letter-spacing: -.005em; text-transform: none; line-height: 1.25; }
+.t-bar button svg { width: 1.4rem; height: 1.4rem; }
+.t-size { bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 999px; padding: .3rem; background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge), var(--glass-drop); }
+.t-size button { border-radius: 999px; background: var(--lens); box-shadow: var(--lens-edge); }
+
+/* The Quran reader: its top bar and dock as glass too. */
+.qr-top { background: var(--glass-fill); -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%); border-bottom: 0; box-shadow: inset 0 -.5px 0 color-mix(in oklab, var(--text-primary) 12%, transparent); }
+.qr-dock-in { padding: .35rem .4rem .35rem .9rem; border-radius: 999px; background: var(--glass-fill); -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%); box-shadow: var(--glass-edge), 0 14px 34px -10px rgba(0, 0, 0, .5); }
+.qr-pop, .qx-in { border: 0; border-radius: 24px; background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge), var(--glass-drop); }
+@media (min-width: 768px) { .t-bar { left: 0; right: 0; transform: none; width: auto; border: 0; } }
+.quran-modebar, .sky-stage .quran-modebar { background: color-mix(in oklab, var(--page-plane) 84%, transparent); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-bottom: 0; box-shadow: inset 0 -.5px 0 color-mix(in oklab, var(--text-primary) 12%, transparent); }
+.t-bar-row { background: linear-gradient(180deg, color-mix(in oklab, var(--page-plane) 70%, transparent), color-mix(in oklab, var(--page-plane) 82%, transparent)); }
+:root:not(.dark) .t-bar-row { background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(250, 246, 238, .84)); }
+.t-bar .t-bar-glyph { display: flex; align-items: center; justify-content: center; height: 1.4rem; font-size: 1.15rem; line-height: 1; }
+.qr-aa, .qr-top .qr-aa { border: 0; border-radius: 999px; background: var(--lens); box-shadow: var(--lens-edge); color: var(--gold-bright, var(--gold)); }
+:root:not(.dark) .qr-aa { color: var(--gold); }
+
+/* The light along a pane's edge, brighter where the light falls (top left),
+   as on glass: drawn once for every pane and bar. */
+.tabbar-row::after, .t-bar-row::after, .qr-dock-in::after, .sheet-glass::after, .lang-menu::after, .nav-drawer::after, .qr-pop::after, .qx-in::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .1) 30%, rgba(255, 255, 255, .03) 60%, rgba(255, 255, 255, .22));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+:root:not(.dark) .tabbar-row::after, :root:not(.dark) .t-bar-row::after, :root:not(.dark) .qr-dock-in::after, :root:not(.dark) .sheet-glass::after, :root:not(.dark) .lang-menu::after, :root:not(.dark) .nav-drawer::after, :root:not(.dark) .qr-pop::after, :root:not(.dark) .qx-in::after {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, .5) 35%, rgba(0, 0, 0, .06) 70%, rgba(0, 0, 0, .1)); }
+.sheet-glass, .t-bar-row, .qr-dock-in, .lang-menu, .qr-pop, .qx-in { position: relative; }
+.lang-menu { position: absolute; }
+.qr-pop { position: fixed; }
+/* The chosen section: a deeper lens with its own lit edge, like iOS. */
+.tabbar-item::before, .t-bar button::before { background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .04)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .12), 0 4px 14px -6px rgba(0, 0, 0, .5); }
+:root:not(.dark) .tabbar-item::before, :root:not(.dark) .t-bar button::before { background: rgba(0, 0, 0, .06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 .5px rgba(0, 0, 0, .06); }
+.lang-menu .lang-name { font-family: var(--ui-font); font-weight: 600; font-size: .98rem; letter-spacing: -.01em; }
+.lang-menu > button[data-on] { background: var(--fill-on); box-shadow: none; }
+.lang-menu > button:hover:not([data-on]) { background: var(--fill); }
+/* The Tasbihat reading panel: a pane of glass, its choices as filled segments. */
+.t-size.t-comfort { border-radius: 24px; padding: .7rem .9rem; min-width: 18.5rem; font-family: var(--ui-font); }
+.t-size.t-comfort .t-c-row { border-bottom: 0; padding: .4rem 0; }
+.t-size.t-comfort .t-c-row > span:first-child { font-family: var(--font-serif); }
+.t-size.t-comfort .t-c-opts { gap: 0; padding: .18rem; border-radius: 999px; background: var(--fill); }
+.t-size.t-comfort .t-c-opts button { padding: .32rem .7rem; border: 0; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+.t-size.t-comfort .t-c-opts button[data-on] { background: var(--page-plane); color: var(--gold-bright, var(--gold)); box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .35); }
+:root:not(.dark) .t-size.t-comfort .t-c-opts button[data-on] { color: var(--gold); }
+.t-size.t-comfort .t-c-step { padding: .18rem; border-radius: 999px; background: var(--fill); }
+.t-size.t-comfort .t-c-step button { border-radius: 999px; background: var(--page-plane); box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .35); }
+.t-size.t-comfort .t-c-step b { font-family: var(--ui-font); font-weight: 600; font-size: .85rem; }
+.t-size.t-comfort::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .1) 30%, rgba(255, 255, 255, .03) 60%, rgba(255, 255, 255, .22));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+:root:not(.dark) .t-size.t-comfort::after { background: linear-gradient(150deg, #fff, rgba(255, 255, 255, .5) 35%, rgba(0, 0, 0, .06) 70%, rgba(0, 0, 0, .1)); }
+.t-size.t-comfort .t-c-opts button:not([data-on]) { background: none; box-shadow: none; }
+/* Reading mode as one segmented control (like the reading panel's choices):
+   the chosen segment raised on the page's colour. */
+.qset .qs-modes { gap: 0; padding: .2rem; border-radius: 999px; background: var(--fill); }
+.qset .qs-modes > button { flex-direction: row; align-items: center; justify-content: center; gap: .4rem; padding: .6rem .3rem; border-radius: 999px; background: none; font-size: .9rem; }
+.qset .qs-modes > button svg { width: 1.05rem; height: 1.05rem; }
+.qset .qs-modes > button[data-on] { background: var(--page-plane); box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .35); }
+/* Page colour as the pages themselves (as in Apple Books): three small
+   sheets in their own colour, the chosen one ringed in gold; no tiles behind. */
+.qset .qs-tones { gap: 1rem; padding: 0 .4rem; }
+.qset .qs-tones > button, .qset .qs-tones > button[data-on] { background: none; padding: 0; gap: .5rem; font-size: .82rem; color: var(--text-secondary); }
+.qset .qs-tones > button[data-on] { color: var(--gold-bright, var(--gold)); }
+:root:not(.dark) .qset .qs-tones > button[data-on] { color: var(--gold); }
+.qset .qs-swatch { width: 100%; height: 3.6rem; border-radius: 14px; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12), 0 3px 10px -5px rgba(0, 0, 0, .45); transition: box-shadow .2s; }
+.qset .qs-swatch.is-dark { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16), 0 3px 10px -5px rgba(0, 0, 0, .45); }
+.qset .qs-swatch > i { font-size: 1.5rem; }
+.qset .qs-tones > button[data-on] .qs-swatch { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3.5px var(--gold); }
+.qset .qs-swatch { border: 0; }

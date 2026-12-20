@@ -28,7 +28,6 @@ export const ViewNavigator: React.FC<ViewNavigatorProps> = ({ activeView, setAct
         document.fonts?.ready.then(measure).catch(() => undefined);
         return () => window.removeEventListener('resize', measure);
     }, [activeView]);
-    const activeIndex = Math.max(0, TABS.findIndex(it => it.key === activeView));
     return (
     <>
         <nav
@@ -58,34 +57,14 @@ export const ViewNavigator: React.FC<ViewNavigatorProps> = ({ activeView, setAct
             </div>
         </nav>
 
-        <nav
-            className="md:hidden fixed bottom-0 left-0 right-0 z-40"
-            style={{
-                backgroundColor: 'color-mix(in oklab, var(--page-plane) 94%, transparent)',
-                backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
-                borderTop: '1px solid var(--border)',
-                paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-                paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)'
-            }}
-            aria-label={t('Бөлүмдөр')}
-        >
-            <div className="grid relative" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }} role="tablist">
-                {/* The same gold line as on desktop, sliding along the top of the bar. */}
-                <span aria-hidden="true" className="absolute top-[-1px] h-px transition-[left] duration-500" style={{ left: `calc(${activeIndex} * 100% / ${TABS.length} + (100% / ${TABS.length} - 2rem) / 2)`, width: '2rem', backgroundColor: 'var(--gold)', boxShadow: '0 0 10px var(--gold)', transitionTimingFunction: 'cubic-bezier(0.3, 0.8, 0.2, 1)' }} />
+        <nav className="tabbar md:hidden" aria-label={t('Бөлүмдөр')}>
+            <div className="tabbar-row" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }} role="tablist">
                 {TABS.map(({ key, short, icon: Icon }) => {
                     const active = activeView === key;
                     return (
-                        <button
-                            key={key}
-                            data-view={key}
-                            role="tab"
-                            aria-selected={active}
-                            onClick={() => setActiveView(key)}
-                            className="relative flex flex-col items-center justify-center gap-1.5 pt-3 pb-2.5 min-h-[3.6rem] transition-[color,transform] duration-200 active:scale-[0.94]"
-                            style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}
-                        >
-                            <Icon className="w-[1.2rem] h-[1.2rem]" strokeWidth={1.3} />
-                            <span className="text-[0.54rem] min-[360px]:text-[0.58rem] tracking-[0.02em] min-[360px]:tracking-[0.08em] min-[400px]:tracking-[0.14em] uppercase leading-none max-w-full truncate">{short}</span>
+                        <button key={key} data-view={key} role="tab" aria-selected={active} aria-current={active ? 'page' : undefined} onClick={() => setActiveView(key)} className="tabbar-item">
+                            <Icon className="tabbar-icon" strokeWidth={active ? 1.75 : 1.4} aria-hidden="true" />
+                            <span className="tabbar-label">{short}</span>
                         </button>
                     );
                 })}

@@ -199,7 +199,7 @@ export const ReaderSettings: React.FC<{
     const note = MODES.find(x => x.m === mode)!.note();
     return createPortal(
         <Sheet title={t('Окуу жөндөөлөрү')} onClose={onClose} width="30rem">
-            <div className="qs px-5 sm:px-6 pt-4 pb-6">
+            <div className="qs qset px-5 sm:px-6 pt-4 pb-6">
                 <div className="eyebrow">{t('Окуу түрү')}</div>
                 <div className="qs-modes" role="radiogroup" aria-label={t('Окуу түрү')}>
                     {MODES.map(({ m, label, Icon }) => (
@@ -254,7 +254,7 @@ export const ReaderSettings: React.FC<{
                 </div>
 
                 <div className="eyebrow mt-6">{t('Кари')}</div>
-                <button type="button" className="qs-row" onClick={() => setVoices(v => !v)} aria-expanded={voices}>
+                <button type="button" className="qs-pick" onClick={() => setVoices(v => !v)} aria-expanded={voices}>
                     <span className="flex-1 text-left">{RECITERS.find(r => r.id === reciter)?.name}</span>
                     <ChevronDown className="w-4 h-4" style={{ transform: voices ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />
                 </button>
