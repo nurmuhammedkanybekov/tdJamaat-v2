@@ -7303,3 +7303,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .qset .qs-swatch > i { font-size: 1.5rem; }
 .qset .qs-tones > button[data-on] .qs-swatch { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3.5px var(--gold); }
 .qset .qs-swatch { border: 0; }
+/* The Quran dock floats alone: no band behind it, no gold line across the screen. */
+.qr-dock { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; padding: 0 max(.75rem, env(safe-area-inset-left, 0px)) calc(max(.55rem, env(safe-area-inset-bottom, 0px) - .35rem)); }
+.qr-dock::before { display: none; }
+.qr-dock-in { height: 3.9rem; margin-bottom: 0; pointer-events: auto; }
