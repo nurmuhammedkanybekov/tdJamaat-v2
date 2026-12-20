@@ -118,7 +118,7 @@ const TeamPerformanceTracker: React.FC = () => {
     const [shareTarget, setShareTarget] = useState<ShareTarget>({ type: 'week' });
 
     const { mode: installMode, install } = useInstallPrompt();
-    const updateAvailable = useUpdateAvailable();
+    const updateAvailable = useUpdateAvailable(true);
     const [updateDismissed, setUpdateDismissed] = useState(false);
 
     // The season on screen (default: the running one, or the latest with

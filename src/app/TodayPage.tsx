@@ -433,12 +433,15 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         the next one), its time, and the minutes left only
                         when they are few enough to matter. */}
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{shown ? t('Азыр') : t('Кийинки намаз')}</div>
-                    <h1 key={focus.key} className="font-display leading-[1] mt-2 text-[3.2rem] sm:text-[4.6rem] dial-name">{PRAYER_NAMES[focus.key]}</h1>
-                    <div className="font-display tabular mt-2 text-[1.3rem] sm:text-[1.55rem]" style={{ color: 'var(--text-primary)' }}>
+                    <h1 key={focus.key} className="font-display leading-[1] text-[3.55rem] sm:text-[4.9rem] dial-name">{PRAYER_NAMES[focus.key]}</h1>
+                    {/* Below the name: its hours and what comes next, so the name itself stands at the ring's centre. */}
+                    <div className="dial-below">
+                    <div className="font-display tabular text-[1.25rem] sm:text-[1.5rem]" style={{ color: 'var(--text-primary)' }}>
                         {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
                     </div>
                     {/* What comes next, always: in gold when it is near. */}
                     {left > 0 && <div className="mt-2 text-[0.88rem] sm:text-[0.95rem] dial-left is-one" data-soon={soon || undefined}>{!shown ? t('{0} калды', dur(left)) : goal.key === 'sunrise' ? t('Күн чыкканга {0} калды', dur(left)) : ramadan && goal.key === 'maghrib' ? t('Ифтарга {0} калды', dur(left)) : t('{0} намазына {1}', PRAYER_NAMES[goal.key], dur(left))}</div>}
+                    </div>
                 </div>
             </div>
             <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />

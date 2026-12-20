@@ -85,7 +85,17 @@ const UPDATE_CHECK_MS = 5 * 60_000;
 
 const scriptName = (html: string): string | null => html.match(/\/assets\/index-[\w-]+\.js/)?.[0] ?? null;
 
-export const useUpdateAvailable = () => {
+/** Nothing is in progress on screen: no sheet open, no field being typed in. */
+const idle = () => {
+    const a = document.activeElement;
+    const typing = a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || (a instanceof HTMLElement && a.isContentEditable);
+    return !typing && !document.querySelector('[role="dialog"]');
+};
+
+/** A newer version on the site. With `quiet`, the app moves to it by itself
+ *  when it is opened or come back to with nothing in progress (an installed
+ *  app left open would otherwise keep the old version for days). */
+export const useUpdateAvailable = (quiet = false) => {
     const [available, setAvailable] = useState(false);
     useEffect(() => {
         if (!import.meta.env.PROD) return;
@@ -93,19 +103,24 @@ export const useUpdateAvailable = () => {
         if (!running) return;
         let stopped = false;
         let last = 0;
-        const check = async () => {
+        const check = async (returning: boolean) => {
             if (stopped || document.visibilityState !== 'visible' || Date.now() - last < 60_000) return;
             last = Date.now();
             try {
                 const res = await fetch(`/?v=${Date.now()}`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const latest = scriptName(await res.text());
-                if (latest && latest !== running) setAvailable(true);
+                if (!latest || latest === running) return;
+                if (quiet && returning && idle()) { window.location.reload(); return; }
+                setAvailable(true);
             } catch { /* offline: try again later */ }
         };
-        const id = window.setInterval(check, UPDATE_CHECK_MS);
-        document.addEventListener('visibilitychange', check);
-        return () => { stopped = true; window.clearInterval(id); document.removeEventListener('visibilitychange', check); };
-    }, []);
+        const onShow = () => { void check(true); };
+        const id = window.setInterval(() => { void check(false); }, UPDATE_CHECK_MS);
+        // Just opened: a moment to settle, then the same question.
+        const first = window.setTimeout(() => { void check(true); }, 2500);
+        document.addEventListener('visibilitychange', onShow);
+        return () => { stopped = true; window.clearInterval(id); window.clearTimeout(first); document.removeEventListener('visibilitychange', onShow); };
+    }, [quiet]);
     return available;
 };

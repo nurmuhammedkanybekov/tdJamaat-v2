@@ -3,6 +3,7 @@ import { isAdminRole } from '../services/authService';
 import React, { Suspense, lazy, useEffect } from 'react';
 import type { Theme } from '../theme';
 import { prefetch, withReload } from '../lazyLoad';
+import { useUpdateAvailable } from '../pwa';
 import { t } from '../i18n';
 import type { AppRoute } from './route';
 import type { AppCtx } from './context';
@@ -104,6 +105,10 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
     // signing out clears the device, and it comes back on the next sign-in.
     useCloudSync(!!ctx.signedIn && member.status === 'none');
     useWarmPages();
+    // A new version of the site: taken quietly when the app is opened or come
+    // back to with nothing in progress; otherwise a small bar offers it.
+    const update = useUpdateAvailable(true);
+    const [updateLater, setUpdateLater] = React.useState(false);
     useEffect(() => { document.title = `${TITLES[route.page]()} · tdJamaat`; }, [route.page]);
     const props = { theme, onToggleTheme };
     return (
@@ -133,6 +138,13 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
                                 : route.page === 'dua' ? <DuaPage {...props} />
                             : <TodayPage {...props} />}
             </Suspense>
+            {update && !updateLater && (
+                <div role="status" className="update-bar fixed left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-2rem)] max-w-md flex items-center gap-3 px-4 py-3 animate-fade-up" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--gold-dim)', borderRadius: 999 }}>
+                    <span className="flex-1 text-[0.9rem]" style={{ color: 'var(--text-primary)' }}>{t('Сайттын жаңы версиясы чыкты.')}</span>
+                    <button className="btn btn-primary" onClick={() => window.location.reload()}>{t('Жаңыртуу')}</button>
+                    <button onClick={() => setUpdateLater(true)} aria-label={t('Кийинчерээк')} className="w-8 h-8 inline-flex items-center justify-center" style={{ color: 'var(--text-muted)' }}>×</button>
+                </div>
+            )}
         </AppContext.Provider>
     );
 };
