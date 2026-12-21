@@ -99,15 +99,15 @@ describe('todayPlan', () => {
     const none = { said: {}, pages: 0, sections: 0, added: {} };
     const gold = (progress: Progress = {}) => ({ level: 'gold' as Level, targets: {}, progress });
     it('spreads what is left over the days left, today included', () => {
-        const steps = todayPlan(gold(), span, 21, none); // 10 days left
+        const steps = todayPlan(gold(), span, 21, none);
         const q = steps.find(s => s.key === 'quran')!;
         expect(q.need).toBe(6);
-        const r = steps.find(s => s.key === 'risale')!; // 150 pages
+        const r = steps.find(s => s.key === 'risale')!;
         expect(r.need).toBe(15);
     });
     it('far behind on the last day, a day asks at most three days\' share', () => {
         const steps = todayPlan(gold(), span, 30, none);
-        expect(steps.find(s => s.key === 'quran')!.need).toBe(6); // not 60
+        expect(steps.find(s => s.key === 'quran')!.need).toBe(6);
         expect(steps.find(s => s.key === 'cevsen')!.need).toBe(42);
     });
     it('reading today fills the share instead of shrinking it', () => {
@@ -142,7 +142,7 @@ describe('the month as a game: full days and the streak', () => {
         let p: Progress = {};
         p = setFullDay(p, 3, true); p = setFullDay(p, 4, true); p = setFullDay(p, 5, true);
         expect(fullStreak(p, 5)).toBe(3);
-        expect(fullStreak(p, 6)).toBe(3); // today still open
+        expect(fullStreak(p, 6)).toBe(3);
         expect(fullStreak(p, 7)).toBe(0);
         expect(normalizeProgress(JSON.parse(JSON.stringify(p))).full).toEqual([3, 4, 5]);
         expect(setFullDay(p, 4, false).full).toEqual([3, 5]);
@@ -157,7 +157,7 @@ describe('joining late', () => {
         const l = linesOf(c, span, 16);
         expect(l.find(x => x.def.key === 'fast')).toMatchObject({ target: 4, done: 1 });
         expect(l.find(x => x.def.key === 'quran')!.target).toBe(2);
-        expect(l.find(x => x.def.key === 'istighfar')!.target).toBe(100); // the daily number stays
+        expect(l.find(x => x.def.key === 'istighfar')!.target).toBe(100);
         expect(paceOf(c.progress, 16, 30)).toBe(7);
         expect(todayPlan(c, span, 15, none)).toEqual([]);
     });
@@ -180,7 +180,7 @@ describe('amounts written by hand today', () => {
     it('setting today\'s number moves the month by the difference, and other devices see it', async () => {
         const { setHand, handOn, mergeProgress, normalizeProgress, rawOf } = await import('./challenges');
         let p = setHand({}, 2, 'risale', 12);
-        p = setHand(p, 2, 'risale', 20); // wrote more later
+        p = setHand(p, 2, 'risale', 20);
         expect(rawOf('risale', p)).toBe(20);
         expect(handOn(p, 2)).toEqual({ risale: 20 });
         expect(handOn(p, 3)).toEqual({});

@@ -234,17 +234,17 @@ const useFollowVoice = () => {
 };
 
 const FLASH = 'tdjamaat-quran-flash';
-const flashAt = (surah: number, ayah: number) => { try { sessionStorage.setItem(FLASH, `${surah}:${ayah}`); } catch { /* not critical */ } };
+const flashAt = (surah: number, ayah: number) => { try { sessionStorage.setItem(FLASH, `${surah}:${ayah}`); } catch {} };
 const useFlash = (ready: unknown) => {
     useEffect(() => {
         if (!ready) return;
         let at: string | null = null;
-        try { at = sessionStorage.getItem(FLASH); } catch { /* not critical */ }
+        try { at = sessionStorage.getItem(FLASH); } catch {}
         if (!at) return;
         const [s0, a0] = at.split(':');
         const el = document.querySelector<HTMLElement>(`[data-surah="${s0}"][data-ayah="${a0}"]`);
         if (!el) return;
-        try { sessionStorage.removeItem(FLASH); } catch { /* not critical */ }
+        try { sessionStorage.removeItem(FLASH); } catch {}
         const run = () => { el.scrollIntoView({ block: 'center' }); el.classList.add('ayah-flash'); window.setTimeout(() => el.classList.remove('ayah-flash'), 2400); };
         (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(run), run);
     }, [ready]);
@@ -588,7 +588,7 @@ const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basma
         const timer = window.setTimeout(() => {
             if (!press.current) return;
             const l = lineOf(target);
-            if (l) { press.current.fired = true; try { navigator.vibrate?.(12); } catch { /* not critical */ } onPick(l); }
+            if (l) { press.current.fired = true; try { navigator.vibrate?.(12); } catch {} onPick(l); }
         }, 480);
         press.current = { x: e.clientX, y: e.clientY, timer, fired: false };
     };
@@ -650,7 +650,7 @@ const useFirstHint = (on: boolean) => {
     useEffect(() => {
         if (!on) return;
         let n = 0;
-        try { n = Number(localStorage.getItem(HINT) ?? 0); localStorage.setItem(HINT, String(n + 1)); } catch { /* not critical */ }
+        try { n = Number(localStorage.getItem(HINT) ?? 0); localStorage.setItem(HINT, String(n + 1)); } catch {}
         if (n >= 3) return;
         setShow(true);
         const id = window.setTimeout(() => setShow(false), 5200);

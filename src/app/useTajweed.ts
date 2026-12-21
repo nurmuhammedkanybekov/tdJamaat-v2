@@ -9,7 +9,7 @@ export const useTajweed = (): [boolean, (v: boolean) => void] => {
         window.addEventListener('tdjamaat-tajweed', sync);
         return () => window.removeEventListener('tdjamaat-tajweed', sync);
     }, []);
-    const set = (v: boolean) => { try { if (v) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch { /* not critical */ } window.dispatchEvent(new Event('tdjamaat-tajweed')); };
+    const set = (v: boolean) => { try { if (v) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch {} window.dispatchEvent(new Event('tdjamaat-tajweed')); };
     return [on, set];
 };
 
@@ -25,7 +25,7 @@ export const useTajweedOff = (): [Set<string>, (group: string) => void] => {
     const toggle = (group: string) => {
         const next = readOff();
         if (next.has(group)) next.delete(group); else next.add(group);
-        try { if (next.size) localStorage.setItem(OFF_KEY, JSON.stringify([...next])); else localStorage.removeItem(OFF_KEY); } catch { /* not critical */ }
+        try { if (next.size) localStorage.setItem(OFF_KEY, JSON.stringify([...next])); else localStorage.removeItem(OFF_KEY); } catch {}
         window.dispatchEvent(new Event('tdjamaat-tajweed'));
     };
     return [off, toggle];

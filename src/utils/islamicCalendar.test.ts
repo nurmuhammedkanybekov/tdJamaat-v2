@@ -11,7 +11,7 @@ describe('islamic calendar', () => {
         expect(p!.day === h!.day + 1 || p!.day === 1).toBe(true);
     });
     it('sunnah days: Monday and Thursday, not Ramadan', () => {
-        const mon = d(2026, 11, 23); // a Monday
+        const mon = d(2026, 11, 23);
         expect(mon.getDay()).toBe(1);
         expect(sunnahFast(mon, { day: 3, month: 6, year: 1448 })).not.toBeNull();
         expect(sunnahFast(mon, { day: 3, month: 9, year: 1448 })).toBeNull();

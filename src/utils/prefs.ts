@@ -21,7 +21,7 @@ export const saveSteps = (patch: Partial<Steps>) => {
     const p = read();
     const next = { ...p, steps: { ...loadSteps(), ...patch } };
     if (JSON.stringify(next) === JSON.stringify(p)) return;
-    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* not critical */ }
+    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
     localChanged();
 };
 
@@ -30,6 +30,6 @@ export const savePref = (name: string, value: unknown) => {
     const p = read() as Record<string, unknown>;
     const next = { ...p, [name]: value };
     if (JSON.stringify(next) === JSON.stringify(p)) return;
-    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* not critical */ }
+    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
     localChanged();
 };

@@ -56,7 +56,7 @@ export class ChallengesMissing extends Error { constructor() { super('month_chal
 const KEY = 'tdjamaat-challenge-v1';
 type Local = { c: Challenge; dirty: boolean };
 const readLocal = (): Record<string, Local> => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; } };
-const writeLocal = (all: Record<string, Local>) => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* not critical */ } window.dispatchEvent(new Event(CHALLENGE_EVENT)); };
+const writeLocal = (all: Record<string, Local>) => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {} window.dispatchEvent(new Event(CHALLENGE_EVENT)); };
 export const CHALLENGE_EVENT = 'tdjamaat-challenge';
 const id = (memberId: string, month: string) => `${memberId}|${month}`;
 export const localChallenge = (memberId: string, month: string): Challenge | null => (memberId === PERSONAL ? personalAll()[month] ?? null : readLocal()[id(memberId, month)]?.c ?? null);
@@ -131,9 +131,9 @@ export const fetchTogether = async (month: string): Promise<Together | null> => 
     try {
         const hit = JSON.parse(sessionStorage.getItem(TOGETHER) ?? 'null') as { month: string; at: number; v: Together | null } | null;
         if (hit && hit.month === month && Date.now() - hit.at < 600000) return hit.v;
-    } catch { /* ask again */ }
+    } catch {}
     const { data, error } = await supabase.rpc('month_together', { p_month: month });
     const v = error ? null : (data as Together | null);
-    try { sessionStorage.setItem(TOGETHER, JSON.stringify({ month, at: Date.now(), v })); } catch { /* not critical */ }
+    try { sessionStorage.setItem(TOGETHER, JSON.stringify({ month, at: Date.now(), v })); } catch {}
     return v;
 };

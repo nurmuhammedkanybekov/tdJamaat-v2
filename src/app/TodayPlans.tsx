@@ -63,7 +63,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                     <span className="flex-1 min-w-0"><b>{t('Бүгүн сүннөт орозо күнү')}</b><small>{sunnah}</small></span>
                     <span className="tp-invite-acts">
                         <button type="button" onClick={() => save(s => setFast(s, day, 'sunnah', 'plan'))}>{t('Кармап жатам')}</button>
-                        <button type="button" className="is-quiet" onClick={() => { try { localStorage.setItem(SKIP_KEY, key); } catch { /* not critical */ } save(st => setFast(st, day, 'sunnah', 'off')); bump(n => n + 1); }}>{t('Бүгүн эмес')}</button>
+                        <button type="button" className="is-quiet" onClick={() => { try { localStorage.setItem(SKIP_KEY, key); } catch {} save(st => setFast(st, day, 'sunnah', 'off')); bump(n => n + 1); }}>{t('Бүгүн эмес')}</button>
                     </span>
                 </div>
             )}
@@ -73,7 +73,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                     <span className="flex-1 min-w-0"><b>{t('Эртең сүннөт орозо күнү')}</b><small>{sunnahTomorrow}</small></span>
                     <span className="tp-invite-acts">
                         <button type="button" onClick={() => save(s => setFast(s, tomorrow, 'sunnah', 'plan'))}>{t('Ниет кылам')}</button>
-                        <button type="button" className="is-quiet" onClick={() => { try { localStorage.setItem(SKIP_KEY, tomorrowKey); } catch { /* not critical */ } bump(n => n + 1); }}>{t('Жок')}</button>
+                        <button type="button" className="is-quiet" onClick={() => { try { localStorage.setItem(SKIP_KEY, tomorrowKey); } catch {} bump(n => n + 1); }}>{t('Жок')}</button>
                     </span>
                 </div>
             )}

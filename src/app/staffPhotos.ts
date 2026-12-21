@@ -20,7 +20,7 @@ export const loadStaffPhotos = (force = false): Promise<void> => {
                 const urls = await signPhotoUrls(rows.map(r => r.path));
                 rows.forEach((r, i) => { const u = urls[i]; if (u && u !== r.path) next.set(r.user_id, u); });
             }
-        } catch { /* not set up yet, or offline: seals instead */ }
+        } catch {}
         try {
             const { data, error } = await supabase.rpc('chat_photos');
             if (!error && Array.isArray(data) && data.length) {
@@ -28,7 +28,7 @@ export const loadStaffPhotos = (force = false): Promise<void> => {
                 const urls = await signPhotoUrls(rows.map(r => r.path));
                 rows.forEach((r, i) => { const u = urls[i]; if (u) next.set(r.user_id, u); });
             }
-        } catch { /* not set up yet, or offline */ }
+        } catch {}
         photos = next;
         loaded = true; loading = null; listeners.forEach(f => f());
     })();

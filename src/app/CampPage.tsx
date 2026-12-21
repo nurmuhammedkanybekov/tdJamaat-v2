@@ -48,7 +48,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
             const k = await loadCamp(fresh);
             setKept(k);
             if (k.camp && (k.status === 'in' || staff)) { setBoard(await fetchBoard(k.camp.id)); setDays(await fetchDays(k.camp.id)); }
-        } catch { /* offline: the last board stays */ }
+        } catch {}
     }, [staff]);
 
     useEffect(() => {
@@ -66,7 +66,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     const [mine, setMine] = useState<string | null>(() => { try { return localStorage.getItem(MINE_KEY); } catch { return null; } });
     const sayMine = (r: Ranked | null) => {
         const v = r && camp ? `${camp.id}|${r.userId}` : null;
-        try { if (v) localStorage.setItem(MINE_KEY, v); else localStorage.removeItem(MINE_KEY); } catch { /* this visit only */ }
+        try { if (v) localStorage.setItem(MINE_KEY, v); else localStorage.removeItem(MINE_KEY); } catch {}
         setMine(v);
     };
     const own = ranked.find(r => r.userId === uid) ?? null;
@@ -242,7 +242,6 @@ const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked
     </section>
 );
 
-
 const Leaders: React.FC<{ rows: Ranked[] }> = ({ rows }) => {
     const kinds = CAMP_KINDS.filter(k => rows.some(r => (r.totals[k] ?? 0) > 0));
     if (!kinds.length) return null;
@@ -270,17 +269,11 @@ const KIND_CODE: Record<CampKind, () => string> = {
     quran: () => t('КУР'), quran_ru: () => t('РУС'), cevsen: () => t('ЖЕВ'), book: () => t('КИТ'), salawat: () => t('САЛ'), qada: () => t('КАЗ')
 };
 const GLYPH: Record<CampKind, React.ReactNode> = {
-    // the mushaf open on its stand
     quran: <><path d="M3.5 8.5c3-1.2 5.8-1 8.5 1 2.7-2 5.5-2.2 8.5-1v9c-3-1.1-5.8-.9-8.5 1-2.7-1.9-5.5-2.1-8.5-1z" /><path d="M12 9.5v9" /><path d="M6 21l6-2.5 6 2.5" /><path d="M12 3.2l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" /></>,
-    // the meaning: a bound book with the crescent on its cover
     quran_ru: <><path d="M6 3.5h11.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.5-1.5v-14A1.5 1.5 0 0 1 6 3.5z" /><path d="M7.5 3.5v17" /><path d="M14.6 8.4a3.1 3.1 0 1 0 0 5.2 2.5 2.5 0 1 1 0-5.2z" /><path d="M16.4 10.2l.35.7.75.1-.55.5.15.75-.7-.35-.7.35.15-.75-.55-.5.75-.1z" /></>,
-    // the Jawshan: armour, a shield with an eight-pointed star
     cevsen: <><path d="M12 2.8l7.5 2.7v5.8c0 4.6-3.1 8.2-7.5 10.1-4.4-1.9-7.5-5.5-7.5-10.1V5.5z" /><path d="M12 7.6l1.2 1.6 2-.1-.1 2 1.6 1.2-1.6 1.2.1 2-2-.1L12 17l-1.2-1.6-2 .1.1-2-1.6-1.2 1.6-1.2-.1-2 2 .1z" /></>,
-    // books on a shelf
     book: <><path d="M3.5 20.5h17" /><path d="M5 20.5V6h3.5v14.5M8.5 20.5V8.5H12v12" /><path d="M13.6 8l3.4-.9 3.2 12.6-3.4.9z" /><path d="M5 9h3.5M8.5 11H12" /></>,
-    // a rose, the gift of salawat
     salawat: <><path d="M12 13.5c-3 0-4.6-2.2-4.6-4.6 0-1.7 1-3.2 2.4-3.9.5 1.2 1.3 1.9 2.2 2.2.9-.3 1.7-1 2.2-2.2 1.4.7 2.4 2.2 2.4 3.9 0 2.4-1.6 4.6-4.6 4.6z" /><path d="M10.2 9.2c.6.7 1.1 1 1.8 1s1.2-.3 1.8-1" /><path d="M12 13.5v7.5" /><path d="M12 17.5c-1.6-1.6-3.6-1.8-5-1.2 1 1.6 3 2.2 5 1.2zM12 16c1.4-1.3 3.2-1.5 4.5-.9-.9 1.4-2.7 1.9-4.5.9z" /></>,
-    // the prayer rug, its mihrab arch
     qada: <><path d="M6.5 3.5h11v16h-11z" /><path d="M9.2 19.5v-6.2a2.8 2.8 0 0 1 5.6 0v6.2" /><path d="M12 6.5v1.6" /><path d="M6.5 21.5v-2M9 21.5v-2M11.5 21.5v-2M14 21.5v-2M17.5 21.5v-2" /></>
 };
 const Glyph: React.FC<{ k: CampKind; className?: string }> = ({ k, className }) => (
@@ -402,7 +395,6 @@ const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows }) => {
 const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open: string | null; setOpen: (id: string | null) => void; canFix: boolean; onFix: (r: Ranked) => void; onRemove?: (r: Ranked) => void; onMine?: (r: Ranked) => void }> = ({ rows, me, points, open, setOpen, canFix, onFix, onRemove, onMine }) => {
     const top = rows[0]?.score || 1;
     const [all, setAll] = useState(false);
-    // The first ten and one's own row; the rest a tap away.
     const shown = all || rows.length <= 12 ? rows : rows.filter((r, i) => i < 10 || r.userId === me);
     return (
         <section className="camp-board camp-sec">

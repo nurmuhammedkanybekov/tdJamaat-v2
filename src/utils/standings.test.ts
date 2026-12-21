@@ -21,7 +21,7 @@ describe('house standings', () => {
     it('week, everyone: the same ranks as the rest of the site', () => {
         const rows = houseStandings(insights, 2, 'week', 'all');
         rows.forEach(r => expect(r.rank).toBe(r.week!.rank));
-        expect(rows.find(r => r.h.name === 'Baksai')!.value).toBeNull();   // not entered yet
+        expect(rows.find(r => r.h.name === 'Baksai')!.value).toBeNull();
     });
 
     it('season: average of the counted weeks so far, best first', () => {

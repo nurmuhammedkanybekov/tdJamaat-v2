@@ -24,7 +24,7 @@ const useStore = () => {
     return store;
 };
 const noon = (d: Date) => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
-const openInCalendar = (d: Date) => { try { sessionStorage.setItem('tdjamaat-cal-open', dayKey(d)); } catch { /* not critical */ } go('#/calendar'); };
+const openInCalendar = (d: Date) => { try { sessionStorage.setItem('tdjamaat-cal-open', dayKey(d)); } catch {} go('#/calendar'); };
 
 const streakOf = (s: CalendarStore, today: Date) => {
     let n = 0;

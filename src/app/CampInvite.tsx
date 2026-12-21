@@ -27,9 +27,9 @@ export const CampInvite: React.FC = () => {
     if (!camp || !kept?.uid || !person || gone || kept.status !== 'out') return null;
     const phase = phaseOf(camp);
     if (phase === 'over' || (phase === 'on' && Date.now() - new Date(camp.startsAt).getTime() > 864e5)) return null;
-    try { if (localStorage.getItem(seenKey(camp))) return null; } catch { /* show it */ }
+    try { if (localStorage.getItem(seenKey(camp))) return null; } catch {}
 
-    const close = () => { try { localStorage.setItem(seenKey(camp), String(Date.now())); } catch { /* not critical */ } setGone(true); };
+    const close = () => { try { localStorage.setItem(seenKey(camp), String(Date.now())); } catch {} setGone(true); };
     const member = ctx.member?.status === 'linked';
     const days = dayOf(camp, camp.lastDay).of;
     const join = async () => {

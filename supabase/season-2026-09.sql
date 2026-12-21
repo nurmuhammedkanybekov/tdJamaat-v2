@@ -1,34 +1,3 @@
--- ============================================================================
--- tdJamaat — season setup (Sept 2026). Run ONCE, before the season starts.
---
---   Supabase dashboard → SQL Editor → New query → paste this whole file → Run
---
--- Safe to run more than once. What it does:
---
---   1. Stores the season's minimums (targets) in the database:
---        per role:      imam 20 / orun basar 10 / member 7 pages (К-К), etc.
---        per house:     the 6 mini-card activities.
---      The app reads them from here, so they're defined in exactly one place.
---
---   2. Targets are set by the ADMIN only. A house leader enters results
---      (Факт) only — even if someone bypassed the website and wrote to the
---      database directly, the database itself keeps the target the admin set
---      (or the role minimum). A leader cannot lower their own members'
---      targets to boost percentages.
---
---   3. Only the admin opens a new week. Leaders fill in weeks that exist.
---      (Removes the "leader opens next week" rule if an earlier fix added it.)
---
---   4. Fixes Pannonia's week 2: an early test save stored leader-level targets
---      for every member (e.g. К-К 20 for regular members instead of 7).
---      Those rows are reset to the correct minimum for each person's role.
---      (All their week-2 results are zeros, so nothing real is lost.)
--- ============================================================================
-
-
--- ---------------------------------------------------------------------------
--- 1. Season settings (single row)
--- ---------------------------------------------------------------------------
 create table if not exists season_settings (
   id int primary key default 1 check (id = 1),
   role_targets jsonb not null,
@@ -57,17 +26,6 @@ create policy "admin manage season_settings" on season_settings
 grant select on season_settings to anon, authenticated;
 grant insert, update, delete on season_settings to authenticated;
 
-
--- ---------------------------------------------------------------------------
--- 2. Leaders can't set targets — enforced by the database
---
--- Only applies to a house-leader session (a JWT carrying house_id). The
--- admin, and anything run here in the SQL editor, pass through untouched.
---   new row  → target = that member's most recent earlier target
---              (so an admin's custom target carries forward),
---              or the role minimum if they have none yet
---   update   → target stays exactly what it was
--- ---------------------------------------------------------------------------
 create or replace function keep_targets_on_weekly_metrics() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -104,9 +62,6 @@ create trigger keep_targets_on_weekly_metrics
   before insert or update on weekly_metrics
   for each row execute function keep_targets_on_weekly_metrics();
 
-
--- Same rule for the house mini-card: a leader's save keeps each activity's
--- "actual" but takes the "target" from the admin-set/previous value.
 create or replace function keep_targets_on_house_activity() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -131,9 +86,6 @@ begin
     limit 1;
   end if;
 
-  -- Target per activity: the admin-set/previous value if there is one, else
-  -- the season default (covers an activity added mid-season, like БАБХ),
-  -- and only if neither exists, what was sent.
   for k in select jsonb_object_keys(new.activity) loop
     merged := merged || jsonb_build_object(
       k,
@@ -154,16 +106,8 @@ create trigger keep_targets_on_house_activity
   before insert or update on house_activity
   for each row execute function keep_targets_on_house_activity();
 
-
--- ---------------------------------------------------------------------------
--- 3. Only the admin opens weeks
--- ---------------------------------------------------------------------------
 drop policy if exists "leader opens next week" on weeks;
 
-
--- ---------------------------------------------------------------------------
--- 4. Pannonia week 2 → correct role minimums
--- ---------------------------------------------------------------------------
 update weekly_metrics wm
 set target = s.role_targets -> m.role,
     updated_at = now()
@@ -174,14 +118,6 @@ where wm.member_id = m.id
   and wm.week_number = 2
   and s.id = 1;
 
-
--- ---------------------------------------------------------------------------
--- Check (one result table). You should see:
---   * 6 "Pannonia week 2" rows: the captain → К-К 20, the deputy → К-К 10,
---     the four members → К-К 7
---   * 2 "trigger" rows
---   * "weeks policy" rows WITHOUT "leader opens next week"
--- ---------------------------------------------------------------------------
 select * from (
   select 1 as sort, 'Pannonia week 2' as check_item,
          m.name || ' (' || m.role || ')' as detail,

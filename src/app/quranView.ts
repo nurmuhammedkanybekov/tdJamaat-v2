@@ -27,7 +27,7 @@ export const saveView = (patch: Partial<QuranView>) => {
     if (!next.ar && !next.tr) {
         if (patch.ar === false) next.tr = true; else next.ar = true;
     }
-    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* not critical */ }
+    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
     window.dispatchEvent(new Event(EVENT));
 };
 

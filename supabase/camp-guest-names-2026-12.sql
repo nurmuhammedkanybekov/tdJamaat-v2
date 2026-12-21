@@ -1,9 +1,3 @@
--- Camp guests by their own names (2026-12): a guest who joined while the app
--- was still finding out who they were got the word "guest" as a name. The
--- name now comes from their own account (Google name, else the part of the
--- address before @), and the names already saved are put right.
--- Run in the Supabase SQL Editor (new query, nothing highlighted).
-
 create or replace function camp_guest_name(p_user uuid, p_given text) returns text
 language sql stable security definer set search_path = public, auth as $fn$
   select left(coalesce(
@@ -64,13 +58,11 @@ begin
 end;
 $fn$;
 
--- The names already saved as "guest".
 alter table camp_people disable trigger camp_people_prepare;
 update camp_people p set name = coalesce(camp_guest_name(p.user_id, p.name), p.name)
  where p.member_id is null;
 alter table camp_people enable trigger camp_people_prepare;
 
--- check: the guests and their names now
 select c.name as camp, p.name, p.status
   from camp_people p join camps c on c.id = p.camp_id
  where p.member_id is null

@@ -1,28 +1,3 @@
--- ============================================================================
--- tdJamaat — two more conversations (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs members-2026-11.sql and
---   tazalyk-2026-11.sql (run them first).
---
--- 1. ЖАМААТТЫН СӨЗҮ ('all'): one conversation for the whole jamaat. Every
---    member who signed in with Google (and is linked to a person), every
---    captain, icl (the Тазалык inspector) and the admin read and write in it.
--- 2. КАПИТАНДАР ('staff'): the captains, icl and the admin only. Members do
---    not see it.
--- 3. The admin opens more conversations, renames them or closes them
---    (chat_rooms). Each one is for everyone or for the captains, icl and the
---    admin only. The first two cannot be removed, only renamed.
---
--- Who wrote a message is set by the database, not by the phone: the role,
--- the person (a member: themselves; a captain: the person of their own house
--- they chose, or none), the house, and the names as they were then (a member
--- can read only their own house's people, so the names travel with the
--- message). A message can be removed by its author and by the admin.
--- "Аамин" belongs to an account, so the admin, captains and icl can say it too.
--- ============================================================================
-
--- The conversations. Who may be in one: 'all' (everyone) or 'staff'.
 create table if not exists chat_rooms (
   id text primary key default ('r' || substr(md5(random()::text || clock_timestamp()::text), 1, 10)),
   name text not null check (length(btrim(name)) between 1 and 60),
@@ -49,7 +24,6 @@ create table if not exists jamaat_messages (
   created_at timestamptz not null default now()
 );
 create index if not exists idx_jamaat_messages_room on jamaat_messages (room, created_at desc);
--- (An earlier version of this file allowed only 'all' and 'staff'.)
 alter table jamaat_messages drop constraint if exists jamaat_messages_room_check;
 do $$
 begin
@@ -65,13 +39,11 @@ create table if not exists jamaat_message_amins (
   primary key (message_id, user_id)
 );
 
--- The signed-in account's role, from the protected place only.
 create or replace function jwt_role() returns text
 language sql stable as $$
   select coalesce(nullif(auth.jwt() -> 'app_metadata' ->> 'role', ''), 'member');
 $$;
 
--- Who may read (and so write in) a conversation.
 create or replace function can_read_room(r text) returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((
@@ -95,7 +67,6 @@ begin
     new.house_id := null;
   elsif new.author_role = 'leader' then
     new.house_id := current_house_id();
-    -- A captain may sign as a person of their own house, nobody else.
     if new.member_id is not null and not exists (select 1 from members x where x.id = new.member_id and x.house_id = new.house_id) then
       new.member_id := null;
     end if;
@@ -151,7 +122,6 @@ grant select, insert, update, delete on chat_rooms to authenticated;
 grant select, insert, delete on jamaat_messages, jamaat_message_amins to authenticated;
 grant usage, select on sequence jamaat_messages_id_seq to authenticated;
 
--- Messages arrive at once (Supabase Realtime keeps to the same rules).
 do $$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
@@ -169,7 +139,6 @@ end $$;
 
 notify pgrst, 'reload schema';
 
--- Check: the rules, and whether Realtime carries the conversations.
 select tablename, policyname, cmd from pg_policies
 where tablename in ('chat_rooms', 'jamaat_messages', 'jamaat_message_amins')
 union all

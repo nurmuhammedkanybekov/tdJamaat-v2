@@ -11,7 +11,7 @@ const WEEKDAYS_RU = ['Чт', 'Пт', 'Сб', 'Вс', 'Пн', 'Вт', 'Ср'];
 export const DayCalendar: React.FC<{ now: Date }> = ({ now }) => {
     const { marks, run, best } = useMemo(() => {
         const zikr = loadZikr(), practice = loadPractice();
-        const offset = (now.getDay() + 3) % 7; // 0 = Thursday
+        const offset = (now.getDay() + 3) % 7;
         const n = 21 + offset + 1;
         return { marks: lastMarks(zikr, practice, n, now), run: currentRun(zikr, practice, now), best: bestRun(zikr, practice) };
     }, [now]);

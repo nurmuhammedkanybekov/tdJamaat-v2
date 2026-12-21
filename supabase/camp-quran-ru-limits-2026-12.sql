@@ -1,8 +1,3 @@
--- The camp (2026-12): the Quran read in Russian counts on its own (3 points a
--- page; in Arabic still 10), a book is 3 points a page, and no one can add
--- more in a day than a person can do (so the board cannot be pushed up by hand).
--- Run in the Supabase SQL Editor (new query, nothing highlighted). Safe to run again.
-
 alter table camp_log drop constraint if exists camp_log_kind_check;
 alter table camp_log add constraint camp_log_kind_check
   check (kind in ('quran', 'quran_ru', 'cevsen', 'book', 'salawat', 'qada'));
@@ -40,7 +35,6 @@ begin
   if abs(new.amount) > coalesce(('{"quran":604,"quran_ru":604,"cevsen":202,"book":1000,"salawat":20000,"qada":100}'::jsonb ->> new.kind)::int, 0) then
     raise exception 'too much at once';
   end if;
-  -- Most one person can do in a day (all their logins together, Budapest day).
   if new.amount > 0 and not is_admin() then
     cap := ('{"quran":300,"quran_ru":300,"cevsen":202,"book":500,"salawat":30000,"qada":50}'::jsonb ->> new.kind)::int;
     select coalesce(sum(l.amount), 0) into today_sum

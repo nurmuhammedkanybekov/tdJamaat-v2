@@ -115,7 +115,7 @@ export const KhatmPlan: React.FC = () => {
     const from = st.beforeToday;
     const left0 = Math.max(1, MUSHAF_PAGES - from);
     const chosenDays = mode === 'days' ? days : mode === 'pages' ? Math.ceil(left0 / perDayPick) : Math.max(1, Math.round((localDay(until).getTime() - dayOf(new Date())) / DAY));
-    const keep = (p: Plan | null) => { savePref('khatm', p); try { localStorage.removeItem(PLAN_KEY); } catch { /* not critical */ } setPlan(p); setOpen(false); };
+    const keep = (p: Plan | null) => { savePref('khatm', p); try { localStorage.removeItem(PLAN_KEY); } catch {} setPlan(p); setOpen(false); };
 
     if (!plan || open) return (
         <section className="kp2">

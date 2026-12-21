@@ -26,7 +26,7 @@ const askCaptain = async (uid: string, retry = true): Promise<AuthUser | null> =
     const { data, error } = await supabase.rpc('my_captain');
     const row = error ? null : (data as { house_id?: string } | null);
     const v: AuthUser | null = row?.house_id ? { role: 'leader', houseId: row.house_id, person: true } : null;
-    try { if (v) sessionStorage.setItem(CAPTAIN_KEY, JSON.stringify({ uid, v } satisfies CaptainCache)); else sessionStorage.removeItem(CAPTAIN_KEY); } catch { /* not critical */ }
+    try { if (v) sessionStorage.setItem(CAPTAIN_KEY, JSON.stringify({ uid, v } satisfies CaptainCache)); else sessionStorage.removeItem(CAPTAIN_KEY); } catch {}
     if (error && retry) window.setTimeout(() => { void askCaptain(uid, false).then(w => { if (w) window.dispatchEvent(new Event(CAPTAIN_EVENT)); }).catch(() => undefined); }, 3000);
     return v;
 };
@@ -123,7 +123,7 @@ export const signInWithEmail = async (email: string, password: string) => {
 };
 
 export const sendPasswordReset = async (email: string) => {
-    try { localStorage.setItem('tdjamaat-reset-asked', String(Date.now())); } catch { /* not critical */ }
+    try { localStorage.setItem('tdjamaat-reset-asked', String(Date.now())); } catch {}
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${window.location.origin}/?reset=1#/today` });
     if (error) throw error;
 };
@@ -192,7 +192,7 @@ export const subscribeToAuthChanges = (callback: (user: AuthUser | null) => void
     });
     const again = () => { void supabase.auth.getSession().then(({ data: d }) => resolveAuthUser(d.session)).then(callback).catch(() => undefined); };
     window.addEventListener(CAPTAIN_EVENT, again);
-    const linked = () => { try { sessionStorage.removeItem(CAPTAIN_KEY); } catch { /* not critical */ } again(); };
+    const linked = () => { try { sessionStorage.removeItem(CAPTAIN_KEY); } catch {} again(); };
     window.addEventListener(LINKED_EVENT, linked);
     return () => { data.subscription.unsubscribe(); window.removeEventListener(CAPTAIN_EVENT, again); window.removeEventListener(LINKED_EVENT, linked); };
 };

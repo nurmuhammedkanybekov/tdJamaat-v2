@@ -10,7 +10,7 @@ export interface PersonState { known: boolean; person: Person | null; ready: boo
 const KEY = 'tdjamaat-person-v1';
 type Cached = { uid: string; role: string; known: boolean; person: Person | null };
 const read = (): Cached | null => { try { return JSON.parse(sessionStorage.getItem(KEY) ?? 'null'); } catch { return null; } };
-const write = (c: Cached) => { try { sessionStorage.setItem(KEY, JSON.stringify(c)); } catch { /* not critical */ } };
+const write = (c: Cached) => { try { sessionStorage.setItem(KEY, JSON.stringify(c)); } catch {} };
 
 const asking = new Map<string, Promise<Cached>>();
 const ask = (uid: string, role: string): Promise<Cached> => {

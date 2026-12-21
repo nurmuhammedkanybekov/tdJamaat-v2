@@ -26,7 +26,6 @@ export const setTheme = (theme: Theme) => {
     try {
         localStorage.setItem(STORAGE_KEY, theme);
     } catch {
-        // ignore
     }
 };
 
@@ -38,16 +37,16 @@ export const applyScreen = (on: boolean) => {
 
 export const setScreen = (on: boolean) => {
     applyScreen(on);
-    try { localStorage.setItem(SCREEN_KEY, on ? '1' : '0'); } catch { /* not critical */ }
+    try { localStorage.setItem(SCREEN_KEY, on ? '1' : '0'); } catch {}
 };
 
 export const initScreen = (): boolean => {
     let on = false;
-    try { on = localStorage.getItem(SCREEN_KEY) === '1'; } catch { /* not critical */ }
+    try { on = localStorage.getItem(SCREEN_KEY) === '1'; } catch {}
     const param = new URLSearchParams(window.location.search).get('ekran');
     if (param !== null) {
         on = param !== '0';
-        try { localStorage.setItem(SCREEN_KEY, on ? '1' : '0'); } catch { /* not critical */ }
+        try { localStorage.setItem(SCREEN_KEY, on ? '1' : '0'); } catch {}
     }
     applyScreen(on);
     return on;

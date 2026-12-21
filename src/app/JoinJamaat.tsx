@@ -8,7 +8,7 @@ import { linkMember } from '../services/memberService';
 import { Mark } from '../components/Ornament';
 import { roman } from '../utils/roman';
 
-const toLogin = (mode: 'member') => { try { localStorage.setItem('tdjamaat-login-mode', mode); } catch { /* not critical */ } go('#/overview'); };
+const toLogin = (mode: 'member') => { try { localStorage.setItem('tdjamaat-login-mode', mode); } catch {} go('#/overview'); };
 
 export const JoinJamaat: React.FC<{ what: 'house' | 'jamaat' }> = () => {
     const { member } = useContext(AppContext);
@@ -17,7 +17,7 @@ export const JoinJamaat: React.FC<{ what: 'house' | 'jamaat' }> = () => {
     const [copied, setCopied] = useState(false);
     const [checking, setChecking] = useState<'' | 'busy' | 'not-yet'>('');
     const copy = async () => {
-        try { await navigator.clipboard.writeText(email); setCopied(true); window.setTimeout(() => setCopied(false), 2200); } catch { /* the address is on screen to copy by hand */ }
+        try { await navigator.clipboard.writeText(email); setCopied(true); window.setTimeout(() => setCopied(false), 2200); } catch {}
     };
     const share = async () => {
         const r = await shareText(t('Ассалому алейкум! Менин tdJamaat дарегим: {0}. Жамаатка кошуп коюңузчу.', email));

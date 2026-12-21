@@ -21,7 +21,7 @@ export const finishGoogleReturn = async (): Promise<void> => {
             sessionStorage.setItem('tdjamaat-auth-error', msg);
             const back = JSON.parse(sessionStorage.getItem('tdjamaat-auth-return') ?? 'null') ?? {};
             sessionStorage.setItem('tdjamaat-auth-return', JSON.stringify({ ...back, exchangeError: msg }));
-        } catch { /* not critical */ }
+        } catch {}
     }
     window.history.replaceState(null, '', clean);
 };

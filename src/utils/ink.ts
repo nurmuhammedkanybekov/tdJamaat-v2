@@ -1,5 +1,5 @@
 export const PAGE_W = 1000;
-export const PAGE_H = 1414; // A4
+export const PAGE_H = 1414;
 export type InkTool = 'pen' | 'marker';
 export interface Stroke { t: InkTool; c: string; w: number; pg: number; p: string }
 export interface InkDoc { pages: number; strokes: Stroke[]; at: number }
@@ -80,15 +80,15 @@ export const loadInk = (): InkStore => {
 export const inkOf = (id: string): InkDoc => loadInk()[id] ?? { pages: 1, strokes: [], at: 0 };
 export const saveInkDoc = (id: string, doc: InkDoc) => {
     const all = { ...loadInk(), [id]: { ...doc, at: Date.now() } };
-    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* storage full: kept on screen only */ }
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {}
     window.dispatchEvent(new Event(INK_EVENT));
-    try { window.dispatchEvent(new Event('tdjamaat-local')); } catch { /* not in a browser */ }
+    try { window.dispatchEvent(new Event('tdjamaat-local')); } catch {}
 };
 export const dropInk = (ids: string[]) => {
     const all = { ...loadInk() };
     let changed = false;
     for (const id of ids) if (all[id] && all[id].strokes.length) { all[id] = { pages: 1, strokes: [], at: Date.now() }; changed = true; }
     if (!changed) return;
-    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* not critical */ }
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {}
     window.dispatchEvent(new Event('tdjamaat-local'));
 };

@@ -1,35 +1,3 @@
--- ============================================================================
--- tdJamaat — members sign in with Google (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs the earlier files (SETUP.md), including
---   tazalyk-2026-11.sql. Google itself is switched on in the dashboard
---   (SETUP.md → "Members: Google sign-in").
---
--- How it works:
---
---   1. A captain (or the admin) writes a member's Gmail address on the site
---      (menu → Мүчөлөрдүн кирүүсү). That is the whole invitation.
---   2. The member opens the site, taps "Google менен кирүү", and the site
---      calls link_member_account(): if the Google address matches, the
---      account is tied to that member. Anyone else who signs in with Google
---      is tied to nothing and sees nothing.
---   3. A member sees their own house only: its people, its weekly results
---      (the site shows them their own numbers and the house's total), its
---      Тазалык and Жаттоо. Never another house, never the change history.
---   4. The app's counts (salawat, zikr, tasbihat read, Quran pages) are saved
---      per day in member_practice, so the captain can take a week's numbers
---      with one tap in the entry form instead of asking for them.
---
--- Captains, the inspector and the admin are not affected: their accounts and
--- rules stay exactly as they are (they are told apart by app_metadata.role,
--- which a member's account never has).
--- ============================================================================
-
-
--- ---------------------------------------------------------------------------
--- 1. Which Google address belongs to which member
--- ---------------------------------------------------------------------------
 create table if not exists member_accounts (
   member_id uuid primary key references members(id) on delete cascade,
   email text not null unique check (email = lower(btrim(email)) and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
@@ -39,8 +7,6 @@ create table if not exists member_accounts (
   created_at timestamptz not null default now()
 );
 
--- A new or changed address unties the old Google account; the role of whoever
--- wrote it is kept.
 create or replace function prepare_member_account() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -62,12 +28,6 @@ drop trigger if exists prepare_member_account on member_accounts;
 create trigger prepare_member_account before insert or update of email, member_id on member_accounts
   for each row execute function prepare_member_account();
 
-
--- ---------------------------------------------------------------------------
--- 2. Who the signed-in member is
--- ---------------------------------------------------------------------------
--- Only an account without a role can be a member (a captain's or the admin's
--- account is never treated as one).
 create or replace function current_member_id() returns uuid
 language sql stable security definer set search_path = public as $$
   select a.member_id from member_accounts a
@@ -80,16 +40,11 @@ language sql stable security definer set search_path = public as $$
   select m.house_id from members m where m.id = current_member_id();
 $$;
 
--- A captain may manage the people who are in their house now (also defined
--- in jattoo-2026-11.sql; the same function).
 create or replace function is_my_member(m uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from members x where x.id = m and x.house_id = current_house_id());
 $$;
 
--- Called by the site right after a Google sign-in. Ties the account to the
--- member whose address it is (only a confirmed address counts) and says who
--- that is — or nothing.
 create or replace function link_member_account() returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -120,10 +75,6 @@ $$;
 revoke all on function link_member_account() from public, anon;
 grant execute on function link_member_account() to authenticated;
 
-
--- ---------------------------------------------------------------------------
--- 3. What the app counted, per member and day
--- ---------------------------------------------------------------------------
 create table if not exists member_practice (
   member_id uuid not null references members(id) on delete cascade,
   day date not null,
@@ -149,14 +100,9 @@ drop trigger if exists touch_member_practice on member_practice;
 create trigger touch_member_practice before insert or update on member_practice
   for each row execute function touch_member_practice();
 
-
--- ---------------------------------------------------------------------------
--- 4. Rules
--- ---------------------------------------------------------------------------
 alter table member_accounts enable row level security;
 alter table member_practice enable row level security;
 
--- Addresses: the admin, the person's captain, and the member themself.
 drop policy if exists "read member_accounts" on member_accounts;
 create policy "read member_accounts" on member_accounts for select to authenticated
   using (is_admin() or is_my_member(member_id) or user_id = auth.uid());
@@ -165,7 +111,6 @@ create policy "write member_accounts" on member_accounts for all to authenticate
   using (is_admin() or is_my_member(member_id))
   with check (is_admin() or is_my_member(member_id));
 
--- Daily counts: the member writes their own; their captain and the admin read.
 drop policy if exists "read member_practice" on member_practice;
 create policy "read member_practice" on member_practice for select to authenticated
   using (is_admin() or is_my_member(member_id) or member_id = current_member_id());
@@ -183,8 +128,6 @@ create policy "admin deletes member_practice" on member_practice for delete to a
 revoke all on member_accounts, member_practice from anon;
 grant select, insert, update, delete on member_accounts, member_practice to authenticated;
 
--- A member reads their own house — added next to the existing rules (which
--- stay as they are for captains and the admin).
 drop policy if exists "member reads own house members" on members;
 create policy "member reads own house members" on members for select to authenticated
   using (house_id = member_house_id());
@@ -209,7 +152,6 @@ drop policy if exists "member reads seasons" on seasons;
 create policy "member reads seasons" on seasons for select to authenticated
   using (current_member_id() is not null);
 
--- Жаттоо, if it has been set up (jattoo-2026-11.sql): the own house only.
 do $$
 begin
   if to_regclass('public.memorization') is not null then
@@ -222,7 +164,6 @@ end $$;
 
 notify pgrst, 'reload schema';
 
--- Check: the new tables and rules.
 select tablename, policyname, cmd from pg_policies
 where policyname like 'member%' or tablename in ('member_accounts', 'member_practice')
 order by tablename, policyname;

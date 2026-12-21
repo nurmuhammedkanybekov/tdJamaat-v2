@@ -57,7 +57,7 @@ describe('Jawshan', () => {
         expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 1 });
         c = readRange(c, 6, 10, day(5));
         expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 5 });
-        c = toggleCevsen(c, 11, day(5));                     // read ahead
+        c = toggleCevsen(c, 11, day(5));
         expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 5 });
         expect(portionOf(c, 20, day(6))).toEqual({ from: 12, to: 16, read: 0 });
         c = toggleCevsen(c, 7, day(5));
@@ -170,7 +170,6 @@ describe('each section counted on its own', () => {
         expect([20, 21, 22].every(n => readOn(c, n, '2026-12-07'))).toBe(true);
         expect(timesRead(c, 20)).toBe(4);
         expect(readToday(c, d4)).toBe(3);
-        // untick
         c = toggleRead(c, 20, '2026-12-07', d4);
         expect(timesRead(c, 20)).toBe(3);
         expect(readToday(c, d4)).toBe(2);
@@ -185,7 +184,7 @@ describe('each section counted on its own', () => {
     it('two devices: each day the list changed last wins; the later choice of sections', async () => {
         const { mergeCevsen, emptyCevsen, toggleRead, setMine, timesRead } = await import('./cevsen');
         const base = toggleRead(emptyCevsen(), 20, '2026-12-06', new Date(1000));
-        const phone = toggleRead(base, 20, '2026-12-06', new Date(3000)); // taken back later
+        const phone = toggleRead(base, 20, '2026-12-06', new Date(3000));
         const laptop = setMine(base, [20, 21, 22], new Date(2000));
         const m = mergeCevsen(phone, laptop);
         expect(timesRead(m, 20)).toBe(0);

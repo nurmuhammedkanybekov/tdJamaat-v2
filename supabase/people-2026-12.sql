@@ -1,37 +1,3 @@
--- tdJamaat: the person behind each login (December 2026).
---
--- Run once in the Supabase SQL Editor, after month-challenges-2026-12.sql,
--- tahajjud-rounds-2026-12.sql, plans-2026-11.sql and own-records-2026-12.sql.
--- Safe to run again.
---
--- 1. my_person_id(): the person behind whoever signed in.
---      a personal account (Google / email)  → its member, as before
---      a house login (Pannonia, Mester …)   → that house's captain now, the
---                                              roster's imam. When the admin
---                                              changes the captain in the
---                                              roster, the house login follows.
---      admin2, icl                           → the member whose address the
---                                              admin wrote for them in
---                                              "Мүчөлөрдүн кирүүсү" (if any)
---      the main admin                        → nobody
---    It is used only for what is personal: the month challenge, Tahajjud,
---    plans and recitations. Chats and everything else are unchanged.
---
--- 2. The month challenge: the member chooses the level before the month
---    begins; from its first day only their captain (or the admin) changes
---    it, and the captain's own only the admin. Changing a level never
---    touches what was done (progress is kept).
---
--- 3. A captain's own recitation is not confirmed by the captain himself: it
---    waits for the admin, as a member's waits for the captain.
---
--- 4. Handing a house to its new captain, in one step for the main admin
---    (Курам → the house → "Жаңы капитанга берүү"): the house login gets a
---    new password and its own address back (<slug>@tdjamaat.internal, so
---    nobody can reset it through a personal email), and every device still
---    signed in to it is signed out.
-
--- ---------------------------------------------------------------- 1. who
 create or replace function my_person_id() returns uuid
 language sql stable security definer set search_path = public as $$
   select coalesce(
@@ -47,7 +13,6 @@ language sql stable security definer set search_path = public as $$
   );
 $$;
 
--- For the app: who "I" am (null: nobody).
 create or replace function my_person() returns jsonb
 language sql stable security definer set search_path = public as $$
   select case when m.id is null then null else
@@ -59,9 +24,6 @@ $$;
 revoke all on function my_person() from public, anon;
 grant execute on function my_person() to authenticated;
 
--- ---------------------------------------------------------------- 2. month challenge
--- The month's first day as the app counts it (kept from the first save), and
--- who last set the level.
 alter table month_challenges add column if not exists starts_on date;
 alter table month_challenges add column if not exists level_by text;
 do $$ begin
@@ -79,7 +41,6 @@ begin
   select m.house_id into new.house_id from members m where m.id = new.member_id;
   new.updated_at := now();
 
-  -- The first day: set once, never moved by the member, never absurd.
   if tg_op = 'UPDATE' and old.starts_on is not null and not admin then
     new.starts_on := old.starts_on;
   elsif new.starts_on is not null then
@@ -87,7 +48,6 @@ begin
   end if;
   begun := new.starts_on is not null and current_date >= new.starts_on;
 
-  -- The admin: anything.
   if admin then
     if tg_op = 'INSERT' or new.level is distinct from old.level then
       new.chosen_at := now();
@@ -96,8 +56,6 @@ begin
     return new;
   end if;
 
-  -- One's own month (a member, or a captain's own): the level and the
-  -- progress; never the captain's targets or note.
   if own or role = 'member' then
     if tg_op = 'INSERT' then
       new.targets := '{}'::jsonb;
@@ -121,8 +79,6 @@ begin
     return new;
   end if;
 
-  -- The captain, for someone of their house (the policies check the house);
-  -- icl changes nothing here.
   if tg_op = 'INSERT' then
     raise exception 'the member chooses the level';
   end if;
@@ -155,12 +111,10 @@ create policy "member keeps own challenge" on month_challenges for insert to aut
 drop policy if exists "member updates own challenge" on month_challenges;
 create policy "member updates own challenge" on month_challenges for update to authenticated
   using (member_id = my_person_id()) with check (member_id = my_person_id());
--- Taking one's own month back only before it begins (no way round the lock).
 drop policy if exists "admin removes challenge" on month_challenges;
 create policy "admin removes challenge" on month_challenges for delete to authenticated
   using (is_admin() or (member_id = my_person_id() and (starts_on is null or current_date < starts_on)));
 
--- ---------------------------------------------------------------- Tahajjud
 drop policy if exists "read tahajjud_rounds" on tahajjud_rounds;
 create policy "read tahajjud_rounds" on tahajjud_rounds for select to authenticated
   using (can_view_results() or member_id = my_person_id());
@@ -174,7 +128,6 @@ drop policy if exists "member leaves own tahajjud" on tahajjud_rounds;
 create policy "member leaves own tahajjud" on tahajjud_rounds for delete to authenticated
   using (member_id = my_person_id() or is_admin());
 
--- ---------------------------------------------------------------- plans and recitations
 drop policy if exists "member writes own plans" on memorization_goals;
 create policy "member writes own plans" on memorization_goals for all to authenticated
   using (member_id = my_person_id()) with check (member_id = my_person_id());
@@ -206,9 +159,6 @@ create policy "write study_log" on study_log for all to authenticated
   using (is_admin() or is_my_member(member_id) or member_id = my_person_id())
   with check (is_admin() or is_my_member(member_id) or member_id = my_person_id());
 
--- ---------------------------------------------------------------- 3. recitations heard
--- Staff confirm what they write down for others; one's own waits for
--- someone else. A member's change to a note sends it back to be heard again.
 create or replace function prepare_recitation() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -237,7 +187,6 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------- 4. hand over a house
 create or replace function hand_over_house(p_house uuid, p_password text) returns text
 language plpgsql security definer set search_path = public, auth, extensions as $$
 declare
@@ -275,7 +224,6 @@ begin
      set identity_data = coalesce(identity_data, '{}'::jsonb) || jsonb_build_object('email', addr),
          updated_at = now()
    where user_id = uid and provider = 'email';
-  -- Signed out everywhere; any reset link sent before is void.
   delete from auth.sessions where user_id = uid;
   if to_regclass('auth.one_time_tokens') is not null then
     execute 'delete from auth.one_time_tokens where user_id = $1' using uid;
@@ -288,7 +236,6 @@ grant execute on function hand_over_house(uuid, text) to authenticated;
 
 notify pgrst, 'reload schema';
 
--- Check: each house's captain now (the house login's person).
 select h.name as house, m.name as captain
 from houses h
 left join lateral (select m.name from members m where m.house_id = h.id and m.role = 'imam' and coalesce(m.active, true) order by m.display_order limit 1) m on true

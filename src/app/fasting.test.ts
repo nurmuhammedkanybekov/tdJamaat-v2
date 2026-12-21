@@ -19,7 +19,7 @@ describe('calendar store', () => {
         expect(occursOn(m, '2026-02-28')).toBe(true);
         expect(occursOn(m, '2026-03-31')).toBe(true);
         expect(occursOn(m, '2026-01-30')).toBe(false);
-        s = addTask(emptyCalendar(), d('2026-11-26'), 'weekly', 'fajr', 'weekly'); // a Thursday
+        s = addTask(emptyCalendar(), d('2026-11-26'), 'weekly', 'fajr', 'weekly');
         const w = Object.values(s.tasks)[0];
         expect(occursOn(w, '2026-12-03')).toBe(true);
         expect(occursOn(w, '2026-12-04')).toBe(false);

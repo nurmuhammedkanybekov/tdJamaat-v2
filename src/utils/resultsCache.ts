@@ -18,9 +18,9 @@ export const readResults = (who: string, now = Date.now()): CachedResults | null
 };
 
 export const writeResults = (who: string, data: DataFile, houses: House[], now = Date.now(), version: string | null = null) => {
-    try { localStorage.setItem(KEY, JSON.stringify({ who, at: now, data, houses, lang: getLang(), version })); } catch { /* storage full or blocked: not critical */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ who, at: now, data, houses, lang: getLang(), version })); } catch {}
 };
 
 export const clearResults = () => {
-    try { localStorage.removeItem(KEY); } catch { /* not critical */ }
+    try { localStorage.removeItem(KEY); } catch {}
 };

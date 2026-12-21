@@ -1,18 +1,3 @@
--- ============================================================================
--- tdJamaat — members see the jamaat's results (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs members-2026-11.sql.
---
--- A member who signed in with Google could read only their own house. Now
--- they also see the whole jamaat on #/jamaat: what everyone did together,
--- the race of the houses, each house's share. The numbers of other houses
--- come WITHOUT people's names or photos: a member of another house is only
--- "a member" with their numbers. The member's own house keeps its names.
--- Nothing else changes: the tables' rules stay as they are; this one
--- function hands out the anonymous copy, to signed-in members only.
--- ============================================================================
-
 create or replace function jamaat_rows() returns jsonb
 language sql stable security definer set search_path = public as $$
   select case when current_member_id() is null then null else jsonb_build_object(
@@ -32,5 +17,4 @@ grant execute on function jamaat_rows() to authenticated;
 
 notify pgrst, 'reload schema';
 
--- Check: one function, for signed-in accounts.
 select proname, prosecdef as runs_as_owner from pg_proc where proname = 'jamaat_rows';

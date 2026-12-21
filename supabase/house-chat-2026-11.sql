@@ -1,31 +1,8 @@
--- ============================================================================
--- tdJamaat — the house's own conversation, and "Мен" for captains and the
--- admin (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs members-2026-11.sql (run it first).
---
--- 1. HOUSE CHAT. Every house has one conversation. Who reads it: the people
---    of the house who signed in with Google, the house's captain, and the
---    admin. Nobody else — not another house, not a visitor. Anyone who can
---    read it may write in it, always under their own name, and may answer a
---    message with "Аамин". A message can be removed by its author, by the
---    house's captain and by the admin. Messages arrive at once (Supabase
---    Realtime, which keeps to these same rules).
---
--- 2. "МЕН". A captain or the admin is also a person of a house. On the site
---    they say once which person they are; then they write in the chat under
---    that name, and their app counts reach the captain's form like a
---    member's. A captain can only be a person of their own house.
--- ============================================================================
-
--- Can the signed-in account read this house's conversation?
 create or replace function can_read_house(h uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select is_admin() or h = current_house_id() or h = member_house_id();
 $$;
 
--- May the signed-in account speak as this person, in this house?
 create or replace function can_speak_as(m uuid, h uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from members x where x.id = m and x.house_id = h)
@@ -51,7 +28,6 @@ create table if not exists house_message_amins (
   primary key (message_id, member_id)
 );
 
--- The time and "who wrote it" come from the database, not from the phone.
 create or replace function prepare_house_message() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -93,7 +69,6 @@ revoke all on house_messages, house_message_amins from anon;
 grant select, insert, delete on house_messages, house_message_amins to authenticated;
 grant usage, select on sequence house_messages_id_seq to authenticated;
 
--- Messages arrive at once: add the tables to Supabase Realtime.
 do $$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
@@ -106,9 +81,6 @@ begin
   end if;
 end $$;
 
--- ---------------------------------------------------------------------------
--- 2. "Мен": a captain or the admin sends their own app counts too.
--- ---------------------------------------------------------------------------
 drop policy if exists "staff writes own member_practice" on member_practice;
 create policy "staff writes own member_practice" on member_practice for insert to authenticated
   with check (is_admin() or is_my_member(member_id));
@@ -119,7 +91,6 @@ create policy "staff updates own member_practice" on member_practice for update 
 
 notify pgrst, 'reload schema';
 
--- Check: the new rules, and whether Realtime carries the conversation.
 select tablename, policyname, cmd from pg_policies
 where tablename in ('house_messages', 'house_message_amins') or policyname like 'staff % member_practice'
 union all

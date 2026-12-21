@@ -81,10 +81,10 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
         const h = window.location.hash;
         if (/[?&]jattoo/.test(h)) return 'plans';
         if (/[?&]account/.test(h)) return 'account';
-        try { const v = sessionStorage.getItem(TAB_KEY); if (v && (MINE_TABS as string[]).includes(v)) return v as MineTab; } catch { /* not critical */ }
+        try { const v = sessionStorage.getItem(TAB_KEY); if (v && (MINE_TABS as string[]).includes(v)) return v as MineTab; } catch {}
         return 'week';
     });
-    const setTab = (v: MineTab) => { setTabState(v); try { sessionStorage.setItem(TAB_KEY, v); } catch { /* not critical */ } };
+    const setTab = (v: MineTab) => { setTabState(v); try { sessionStorage.setItem(TAB_KEY, v); } catch {} };
     const ready = !!view;
     useHashAnchor(['jattoo', 'account']);
     void ready;
@@ -174,7 +174,7 @@ const Face: React.FC<{ link: Self; name: string; role: Parameters<typeof Avatar>
         setBusy(true); setError('');
         try {
             setUrl(await uploadMemberPhoto(link.houseId, link.memberId, file)); onChanged();
-            try { sessionStorage.removeItem('tdjamaat-photo-v1'); } catch { /* not critical */ }
+            try { sessionStorage.removeItem('tdjamaat-photo-v1'); } catch {}
             window.dispatchEvent(new Event('tdjamaat-photo'));
         } catch (e) {
             setError(/row-level|policy|not allowed|403/i.test(String((e as Error)?.message)) ? t('Сүрөт коюу азырынча ачыла элек. Админ supabase/member-photos-2026-11.sql файлын иштетиши керек.') : (e as Error)?.message ?? '');

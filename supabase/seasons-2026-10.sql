@@ -1,33 +1,3 @@
--- ============================================================================
--- tdJamaat — seasons (Oct 2026).
---
---   Supabase dashboard → SQL Editor → New query → paste this whole file → Run
---
--- Safe to run more than once. Nothing changes for leaders today; the current
--- season keeps going exactly as before. What it adds:
---
---   1. SEASONS. A season is a run of weeks (first_week … last_week). Week
---      numbers keep counting up in the database (17, 18, …) so nothing that
---      already exists has to change; the website shows them per season
---      (season 2 starts again at "1-апта"). The running season has
---      last_week = null. Ending a season (admin panel) fills in last_week
---      and starts the next one.
---
---   2. WHO WAS IN WHICH HOUSE, PER WEEK. Every saved row now remembers the
---      person's house and role at the time it was saved (weekly_metrics
---      .house_id / .role). People change houses between seasons; with this,
---      last season's results stay in the house they were earned in, forever.
---      Existing rows are filled in from today's roster (nobody has moved yet).
---
---   3. TARGETS CARRY FORWARD WITHIN A SEASON ONLY. A new season starts from
---      the season minimums for each person's (possibly new) role, not from
---      last season's targets.
--- ============================================================================
-
-
--- ---------------------------------------------------------------------------
--- 1. Seasons
--- ---------------------------------------------------------------------------
 create table if not exists seasons (
   id serial primary key,
   name text not null,
@@ -37,12 +7,10 @@ create table if not exists seasons (
   check (last_week is null or last_week >= first_week - 1)
 );
 
--- The current season (Sept 2026 →), covering every week that exists today.
 insert into seasons (name, first_week)
 select '2026–27', coalesce((select min(week_number) from weeks), 1)
 where not exists (select 1 from seasons);
 
--- At most one running season.
 create unique index if not exists seasons_one_running on seasons ((last_week is null)) where last_week is null;
 
 alter table seasons enable row level security;
@@ -55,7 +23,6 @@ grant select on seasons to anon, authenticated;
 grant insert, update, delete on seasons to authenticated;
 grant usage, select on sequence seasons_id_seq to authenticated;
 
--- Which season a week belongs to (null if none).
 create or replace function season_start_for_week(wk int) returns int
 language sql stable set search_path = public as $$
   select s.first_week from seasons s
@@ -63,10 +30,6 @@ language sql stable set search_path = public as $$
   order by s.first_week desc limit 1;
 $$;
 
-
--- ---------------------------------------------------------------------------
--- 2. House + role remembered on every saved row
--- ---------------------------------------------------------------------------
 alter table weekly_metrics add column if not exists house_id uuid references houses(id);
 alter table weekly_metrics add column if not exists role text;
 
@@ -77,8 +40,6 @@ where wm.member_id = m.id and (wm.house_id is null or wm.role is null);
 
 create index if not exists idx_weekly_metrics_house on weekly_metrics(house_id);
 
--- New rows take the person's current house/role; an edit keeps what the row
--- already had (re-saving an old week never moves it to a new house).
 create or replace function snapshot_member_house() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -103,12 +64,6 @@ create trigger snapshot_member_house
   before insert or update on weekly_metrics
   for each row execute function snapshot_member_house();
 
-
--- ---------------------------------------------------------------------------
--- 3. Targets carry forward within the season only
---    (same functions as season-2026-09.sql / add-babh-2026-09.sql, with the
---    "earlier week" lookups limited to the week's own season)
--- ---------------------------------------------------------------------------
 create or replace function keep_targets_on_weekly_metrics() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -188,11 +143,6 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------------------
--- 4. "End the season" (admin panel button) — one atomic step:
---    the running season ends at the last opened week, its weeks are locked
---    (optional), and the next season starts with the next week number.
--- ---------------------------------------------------------------------------
 create or replace function start_new_season(new_name text, lock_finished boolean default true) returns int
 language plpgsql security definer set search_path = public as $$
 declare
@@ -229,11 +179,6 @@ grant execute on function start_new_season(text, boolean) to authenticated;
 
 notify pgrst, 'reload schema';
 
-
--- ---------------------------------------------------------------------------
--- Check (one result table): the season row, and that every saved row now
--- has a house (rows_without_house should be 0).
--- ---------------------------------------------------------------------------
 select 'season' as item, name || ' · weeks ' || first_week || '…' || coalesce(last_week::text, 'now') as value from seasons
 union all
 select 'rows_without_house', count(*)::text from weekly_metrics where house_id is null

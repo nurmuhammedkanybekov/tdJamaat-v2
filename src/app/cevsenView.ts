@@ -22,7 +22,7 @@ export const useCevsenView = (): [CevsenView, (f: (v: CevsenView) => CevsenView)
     const [v, setV] = useState<CevsenView>(loadCevsenView);
     const set = (f: (v: CevsenView) => CevsenView) => setV(old => {
         const next = f(old);
-        try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* not critical */ }
+        try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
         return next;
     });
     return [v, set];

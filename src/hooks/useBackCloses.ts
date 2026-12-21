@@ -8,7 +8,7 @@ export const useBackCloses = (onClose: () => void) => {
     useEffect(() => {
         const key = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
         open.push(key);
-        try { window.history.pushState({ ...(window.history.state ?? {}), tdModal: key }, '', window.location.href); } catch { /* not critical */ }
+        try { window.history.pushState({ ...(window.history.state ?? {}), tdModal: key }, '', window.location.href); } catch {}
         let closedByBack = false;
         const onPop = () => {
             if (open[open.length - 1] !== key || (window.history.state as { tdModal?: string } | null)?.tdModal === key) return;
@@ -20,7 +20,7 @@ export const useBackCloses = (onClose: () => void) => {
             window.removeEventListener('popstate', onPop);
             open.splice(open.indexOf(key), 1);
             if (!closedByBack && (window.history.state as { tdModal?: string } | null)?.tdModal === key) {
-                try { window.history.back(); } catch { /* not critical */ }
+                try { window.history.back(); } catch {}
             }
         };
     }, []);

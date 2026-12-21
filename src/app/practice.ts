@@ -37,7 +37,7 @@ export const savePractice = (s: PracticeStore) => {
     const before = loadPractice();
     const pages = trim(s.pages), tasbihat = trim(s.tasbihat);
     const keep = new Set([...Object.keys(pages), ...Object.keys(tasbihat)]);
-    try { localStorage.setItem(KEY, JSON.stringify({ tasbihat, pages, off: trimMarks(s.off, keep), on: trimMarks(s.on, keep) })); } catch { /* storage blocked */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ tasbihat, pages, off: trimMarks(s.off, keep), on: trimMarks(s.on, keep) })); } catch {}
     window.dispatchEvent(new Event('tdjamaat-practice'));
     localChanged();
     tellDid([didOf('quran', dayDeltas(before.pages, pages, v => v?.length ?? 0))]);

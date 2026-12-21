@@ -25,7 +25,7 @@ describe('insights', () => {
     it('ranks houses by rating, so the mini-card can decide the winner', () => {
         const data = dataFile(week(1, [
             house('A', [person('a', 'member', 1)], { miniCard: card(0) }),                  // 220 + 0
-            house('B', [person('b', 'member', 1, { 'ТСП': 6 })], { miniCard: card(1) })   // ~173 + 35
+            house('B', [person('b', 'member', 1, { 'ТСП': 6 })], { miniCard: card(1) })
         ]));
         const ins = buildInsights(data);
         expect(weekOf(ins.houses.get('B')!.weeks, 0)!.rank).toBe(1);

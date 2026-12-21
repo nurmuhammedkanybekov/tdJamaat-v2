@@ -1,19 +1,8 @@
--- tdJamaat: the second admin (Daniel, the jamaat's main person) gets
--- everything the admin has.
---
--- Run once in the Supabase SQL Editor, after update-2026-12.sql and
--- edits-2026-12.sql. From then on the 'admin2' account (his Google account,
--- or admin2@tdjamaat.internal) may do all the admin does: results, weeks,
--- accounts, seasons, settings, every chat, Тазалык and plans. He keeps his
--- own name, which only he changes. Safe to re-run.
-
--- Every rule that asks "is this the admin?" now says yes for him too.
 create or replace function is_admin() returns boolean
 language sql stable as $$
   select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') in ('admin', 'admin2'), false);
 $$;
 
--- A recitation he writes down counts as heard, like the admin's.
 create or replace function prepare_recitation() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -33,6 +22,5 @@ begin
 end;
 $$;
 
--- Check: who counts as the admin now.
 select email, raw_app_meta_data ->> 'role' as role from auth.users
 where raw_app_meta_data ->> 'role' in ('admin', 'admin2');

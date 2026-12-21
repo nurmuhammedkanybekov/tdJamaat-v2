@@ -16,11 +16,11 @@ const shown = (link: MemberLink | null): MemberLink | null => (link ? { ...link,
 export const cachedLink = (): MemberLink | null => { try { return shown(JSON.parse(localStorage.getItem(LINK_KEY) ?? 'null') as MemberLink | null); } catch { return null; } };
 const OWNER_KEY = 'tdjamaat-member-owner';
 const cachedOwner = () => { try { return localStorage.getItem(OWNER_KEY); } catch { return null; } };
-const cacheLink = (link: MemberLink | null) => { try { if (link) localStorage.setItem(LINK_KEY, JSON.stringify(link)); else { localStorage.removeItem(LINK_KEY); localStorage.removeItem(OWNER_KEY); } } catch { /* not critical */ } };
+const cacheLink = (link: MemberLink | null) => { try { if (link) localStorage.setItem(LINK_KEY, JSON.stringify(link)); else { localStorage.removeItem(LINK_KEY); localStorage.removeItem(OWNER_KEY); } } catch {} };
 
 export const takeAuthError = (): { text: string; detail: string } | null => {
     let detail: string | null = null;
-    try { detail = sessionStorage.getItem('tdjamaat-auth-error'); sessionStorage.removeItem('tdjamaat-auth-error'); } catch { /* not critical */ }
+    try { detail = sessionStorage.getItem('tdjamaat-auth-error'); sessionStorage.removeItem('tdjamaat-auth-error'); } catch {}
     if (!detail) return null;
     const text = /code verifier|flow state|both auth code and code verifier/i.test(detail)
         ? t('Кирүү башка браузерде аяктады. Катыңыздагы шилтемени ачкан болсоңуз, почтаңыз ырасталды: эми ушул жерден email жана сыр сөз менен кириңиз. Google менен кирсеңиз, сайтты Safari же Chrome\'до ачып, кайра «Google менен кирүү» басыңыз.')
@@ -33,7 +33,7 @@ export const takeAuthError = (): { text: string; detail: string } | null => {
 };
 
 export const signInWithGoogle = async (after = '#/today') => {
-    try { sessionStorage.setItem('tdjamaat-after-login', after); } catch { /* not critical */ }
+    try { sessionStorage.setItem('tdjamaat-after-login', after); } catch {}
     const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: `${window.location.origin}/`, queryParams: { prompt: 'select_account' } }
@@ -67,15 +67,15 @@ export const linkMember = async (): Promise<MemberLink | null> => {
     const link = row ? { memberId: row.member_id, name: row.name, houseId: row.house_id, houseName: row.house_name } : null;
     const was = cachedLink();
     cacheLink(link);
-    if (link && link.memberId !== was?.memberId) { try { window.dispatchEvent(new Event('tdjamaat-linked')); } catch { /* not in a browser */ } }
-    try { if (link) localStorage.setItem(OWNER_KEY, uid); else localStorage.removeItem(OWNER_KEY); } catch { /* not critical */ }
+    if (link && link.memberId !== was?.memberId) { try { window.dispatchEvent(new Event('tdjamaat-linked')); } catch {} }
+    try { if (link) localStorage.setItem(OWNER_KEY, uid); else localStorage.removeItem(OWNER_KEY); } catch {}
     return shown(link);
 };
 
 export const signOutMember = async () => {
     const link = cachedLink();
     await saveBeforeLeaving(link ? [syncPractice(link.memberId)] : []);
-    cacheLink(null); try { localStorage.removeItem('tdjamaat-cloud-v1'); } catch { /* not critical */ }
+    cacheLink(null); try { localStorage.removeItem('tdjamaat-cloud-v1'); } catch {}
     await supabase.auth.signOut();
 };
 
@@ -97,7 +97,7 @@ export const syncPractice = async (memberId: string): Promise<boolean> => {
     if (!rows.length) return true;
     const { error } = await supabase.from('member_practice').upsert(rows, { onConflict: 'member_id,day' });
     if (error) { if (!isMissingSchema(error)) console.warn('[tdJamaat] sync:', error.message); return false; }
-    try { localStorage.setItem('tdjamaat-synced-at', new Date().toISOString()); } catch { /* not critical */ }
+    try { localStorage.setItem('tdjamaat-synced-at', new Date().toISOString()); } catch {}
     return true;
 };
 

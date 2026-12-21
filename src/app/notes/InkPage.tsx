@@ -15,7 +15,7 @@ type Pt = [number, number, number];
 
 const PEN_KEY = 'tdjamaat-ink-pen';
 const penSeen = () => { try { return localStorage.getItem(PEN_KEY) === '1'; } catch { return false; } };
-const rememberPen = () => { try { localStorage.setItem(PEN_KEY, '1'); } catch { /* not critical */ } };
+const rememberPen = () => { try { localStorage.setItem(PEN_KEY, '1'); } catch {} };
 
 const dark = () => document.documentElement.classList.contains('dark');
 const shown = (c: string) => (dark() && c === '#1d1b18' ? '#ece6da' : c);
@@ -162,7 +162,6 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         return out;
     }, [doc.strokes, doc.pages]);
 
-    // ── Writing ──
     const drawing = useRef(false);
     const live = useRef<{ cancel: () => void } | null>(null);
     const onDown = useCallback((e: React.PointerEvent<HTMLDivElement>, page: number, scale: number) => {
@@ -172,7 +171,7 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         if (live.current) return;
         e.preventDefault();
         const sheet = e.currentTarget;
-        try { sheet.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone: the line still follows it */ }
+        try { sheet.setPointerCapture(e.pointerId); } catch {}
         const rect = sheet.getBoundingClientRect();
         const toPage = (ev: { clientX: number; clientY: number; pressure: number; pointerType: string }): Pt =>
             [(ev.clientX - rect.left) / scale, (ev.clientY - rect.top) / scale, ev.pointerType === 'pen' ? (ev.pressure || 0.5) : 0.5];

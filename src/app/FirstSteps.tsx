@@ -14,7 +14,7 @@ import { cloudStatus, onCloudStatus } from '../services/cloudStore';
 const handheld = () => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
 const has = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 const installed = () => has(INSTALLED) || (typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true));
-const toAccount = () => { try { localStorage.setItem('tdjamaat-login-mode', 'member'); } catch { /* not critical */ } go('#/overview'); };
+const toAccount = () => { try { localStorage.setItem('tdjamaat-login-mode', 'member'); } catch {} go('#/overview'); };
 
 export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> = ({ onCity, hasAccount }) => {
     const [st, setSt] = useState(loadSteps);

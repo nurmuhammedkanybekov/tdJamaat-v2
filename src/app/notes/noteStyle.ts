@@ -11,7 +11,7 @@ export const styleOf = (id: string): NoteStyle => ({ ...DEFAULT, ...(all()[id] ?
 export const setStyle = (id: string, patch: Partial<NoteStyle>) => {
     const map = all();
     map[id] = { ...styleOf(id), ...patch };
-    try { localStorage.setItem(KEY, JSON.stringify(map)); } catch { /* not critical */ }
+    try { localStorage.setItem(KEY, JSON.stringify(map)); } catch {}
     window.dispatchEvent(new Event(EVENT));
 };
 export const useNoteStyle = (id: string): NoteStyle => {
@@ -28,4 +28,4 @@ export const useNoteStyle = (id: string): NoteStyle => {
 export type NotesView = { layout: 'cards' | 'list'; sort: 'manual' | 'edited' | 'created' | 'title' };
 const VKEY = 'tdjamaat-notes-view';
 export const loadView = (): NotesView => { try { return { layout: 'cards', sort: 'manual', ...JSON.parse(localStorage.getItem(VKEY) ?? '{}') }; } catch { return { layout: 'cards', sort: 'manual' }; } };
-export const saveView = (v: NotesView) => { try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch { /* not critical */ } };
+export const saveView = (v: NotesView) => { try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch {} };

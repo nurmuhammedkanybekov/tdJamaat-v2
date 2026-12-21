@@ -1,18 +1,3 @@
--- ============================================================================
--- tdJamaat — members set their own photo (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs members-2026-11.sql (run it first).
---
--- A member signed in with Google may:
---   - see the photos of their own house (the house page shows them), and
---   - upload, replace or remove ONE file: their own, "<house>/<member>.<ext>".
---   - change photo_url on their own row only (the existing trigger
---     restrict_member_update_to_photo keeps name, role, house… admin-only).
--- Captains and the admin keep exactly the rights they had.
--- ============================================================================
-
--- Is this storage path the signed-in member's own photo?
 create or replace function is_my_photo(path text) returns boolean
 language sql stable security definer set search_path = public as $$
   select current_member_id() is not null
@@ -49,7 +34,6 @@ create policy "member updates own photo_url" on members
   using (id = current_member_id())
   with check (id = current_member_id());
 
--- Check: the five new rules.
 select tablename, policyname, cmd from pg_policies
 where policyname in ('member reads own house photos', 'member uploads own photo', 'member replaces own photo', 'member removes own photo', 'member updates own photo_url')
 order by policyname;

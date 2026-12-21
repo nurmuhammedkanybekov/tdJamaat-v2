@@ -15,7 +15,7 @@ describe('the notes trash', () => {
         const { s, f, a } = book();
         const t1 = trashDoc(s, f, 1000);
         expect(docsOf(t1)).toHaveLength(0);
-        expect(trashOf(t1).map(d => d.id)).toEqual([f]); // the outermost only
+        expect(trashOf(t1).map(d => d.id)).toEqual([f]);
         const back = restoreDoc(t1, f, 2000);
         expect(docsOf(back)).toHaveLength(3);
         expect(back.docs[a].body).toBe('текст');

@@ -113,7 +113,6 @@ export const computeAwards = (data: DataFile, insights: Insights, opts: { season
             }
         });
 
-        // Biggest leap this week
         const leaps = rows
             .map(r => ({ ...r, prev: weekOf(r.p.weeks, weekIndex - 1) }))
             .filter(r => r.prev && r.prev.submitted)
@@ -125,7 +124,6 @@ export const computeAwards = (data: DataFile, insights: Insights, opts: { season
                 give('leap', l.p.id, l.p.name, l.w.houseName, l.w, t('{0}-апта: +{1} упай ({2} → {3}).', n, fmt(l.delta), fmt(l.prev!.score), fmt(l.w.score))));
         }
 
-        // Houses
         const hrows = houses.map(h => ({ h, w: weekOf(h.weeks, weekIndex) })).filter((x): x is { h: HouseSeries; w: HouseWeek } => !!x.w && x.w.submitted);
         hrows.filter(x => x.w.rank === 1 && x.w.avg > 0).forEach(x =>
             give('house-week', x.h.id, x.h.name, x.h.name, x.w, t('{0}-апта: үйлөрдүн ичинен 1-орун, рейтинг {1} упай.', n, fmt(x.w.avg))));

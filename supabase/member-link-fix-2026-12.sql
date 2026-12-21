@@ -1,22 +1,3 @@
--- Members get in reliably (December 2026). A captain saved a person's Gmail,
--- the person signed in with Google, and still was not let in. Three causes:
---
---  1. The addresses did not match letter for letter. Gmail ignores dots and
---     capitals ("nurlan.bek@gmail.com" is "nurlanbek@gmail.com"), and some
---     people sign in as @googlemail.com. Now they are compared as Gmail does.
---  2. The account was linked to another roster entry before (an old house, a
---     duplicate, someone removed). One account may stand for one member, so
---     the new link failed. Now the newest address the captain saved wins: the
---     account moves to it.
---  3. The captain corrected an address, but the old account stayed linked to
---     the member, so the right person was refused. Now changing the address
---     undoes the old link.
---
--- At the end it links everyone whose address is already saved and who has
--- signed in. If someone is ever refused again, run only the last part
--- ("REPAIR") — it is safe to run as often as you like.
-
--- The address as Gmail reads it: lower case, no dots or +tags before @gmail.com.
 create or replace function norm_email(e text) returns text
 language sql immutable as $fn$
   select case
@@ -28,7 +9,6 @@ $fn$;
 
 create index if not exists member_accounts_norm_email on member_accounts (norm_email(email));
 
--- Signing in: link this account to the member whose saved address is its own.
 create or replace function link_member_account() returns jsonb
 language plpgsql security definer set search_path = public as $fn$
 declare
@@ -45,8 +25,6 @@ begin
   if addr is null or not confirmed then
     return null;
   end if;
-  -- The member whose address is this account's (newest saved first), not
-  -- taken by another account that still exists.
   select a.member_id into target
     from member_accounts a
    where norm_email(a.email) = norm_email(addr)
@@ -54,7 +32,6 @@ begin
    order by (a.user_id = uid) desc nulls last, a.created_at desc
    limit 1;
   if target is not null then
-    -- One account, one member: the account leaves any other entry first.
     update member_accounts set user_id = null where user_id = uid and member_id <> target;
     update member_accounts set user_id = uid, linked_at = coalesce(linked_at, now()) where member_id = target;
   end if;
@@ -70,7 +47,6 @@ $fn$;
 revoke all on function link_member_account() from public, anon;
 grant execute on function link_member_account() to authenticated;
 
--- A new address for a member: whoever was linked by the old one is not any more.
 create or replace function unlink_on_new_email() returns trigger
 language plpgsql as $fn$
 begin
@@ -85,10 +61,6 @@ drop trigger if exists member_accounts_new_email on member_accounts;
 create trigger member_accounts_new_email before update of email on member_accounts
   for each row execute function unlink_on_new_email();
 
--- ============================================================== REPAIR
--- Links every saved address to the account that signed in with it (if any),
--- then shows who is still waiting and why. Run it whenever someone says
--- "the captain saved my Gmail but I still can't get in".
 update member_accounts a
    set user_id = u.id, linked_at = coalesce(a.linked_at, now())
   from auth.users u

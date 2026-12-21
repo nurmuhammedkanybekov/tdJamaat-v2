@@ -23,7 +23,7 @@ try {
     sessionStorage.setItem('tdjamaat-auth-error', why);
     window.history.replaceState(null, '', `${window.location.pathname}#/today`);
   }
-} catch { /* not critical */ }
+} catch {}
 
 try {
   const after = sessionStorage.getItem('tdjamaat-after-login');
@@ -31,7 +31,7 @@ try {
     sessionStorage.removeItem('tdjamaat-after-login');
     if (!window.location.hash || window.location.hash === '#') window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${after}`);
   }
-} catch { /* storage blocked: the start page is fine */ }
+} catch {}
 
 finishGoogleReturn().finally(() => {
   createRoot(document.getElementById('root')!).render(

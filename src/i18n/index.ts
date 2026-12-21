@@ -20,7 +20,7 @@ export const isRussian = () => current === 'ru';
 export const dateLocale = (): string | null => (current === 'en' ? 'en-GB' : current === 'ru' ? 'ru-RU' : null);
 
 export const setLang = (lang: Lang) => {
-    try { localStorage.setItem(KEY, lang); } catch { /* not critical */ }
+    try { localStorage.setItem(KEY, lang); } catch {}
     if (lang !== current) window.location.reload();
 };
 

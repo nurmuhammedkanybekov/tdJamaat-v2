@@ -15,7 +15,7 @@ export const useMyPhoto = (self: Self | null): string | null => {
                 if (!alive) return;
                 const u = (data as { photo_url?: string | null } | null)?.photo_url ?? null;
                 setUrl(u);
-                try { sessionStorage.setItem(PHOTO_KEY, JSON.stringify({ id, url: u })); } catch { /* not critical */ }
+                try { sessionStorage.setItem(PHOTO_KEY, JSON.stringify({ id, url: u })); } catch {}
             }, () => undefined);
         load();
         window.addEventListener('tdjamaat-photo', load);

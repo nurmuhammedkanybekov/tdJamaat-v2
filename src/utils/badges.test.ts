@@ -56,7 +56,7 @@ describe('awards', () => {
         const strong = [0.5, 0.6, 0.7, 0.8], tiny = [0.5, 0.52, 0.54, 0.56], short = [0.5, 0.54, 0.58, 0.62];
         expect(score(0.8) - score(0.5)).toBeGreaterThanOrEqual(30);
         expect(ids(run(strong), 'r')).toContain('rising');
-        expect(ids(run(tiny), 'r')).not.toContain('rising');           // every step under +5
+        expect(ids(run(tiny), 'r')).not.toContain('rising');
         expect(score(0.62) - score(0.5)).toBeLessThan(30);
         expect(ids(run(short), 'r')).not.toContain('rising');
     });

@@ -1,6 +1,3 @@
--- Health check: is everything the app needs in the database? Run it any time
--- (it changes nothing). Anything MISSING is listed first, with the file that
--- adds it. Keep this file up to date when the app starts using a new function.
 with need(kind, name, file) as (values
   ('function', 'camp_board', 'camp-one-person2-2026-12.sql'),
   ('function', 'camp_me', 'camp-one-person2-2026-12.sql'),

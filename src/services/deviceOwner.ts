@@ -16,7 +16,7 @@ const keepFields = (k: string) => {
         const v = JSON.parse(localStorage.getItem(k) ?? 'null') as Record<string, unknown> | null;
         const kept = Object.fromEntries(Object.entries(v ?? {}).filter(([f]) => fields.includes(f)));
         if (Object.keys(kept).length) { localStorage.setItem(k, JSON.stringify(kept)); return true; }
-    } catch { /* not readable: forgotten */ }
+    } catch {}
     return false;
 };
 const KEEP_SESSION = new Set(['tdjamaat-after-login', 'tdjamaat-auth-return', 'tdjamaat-auth-error']);
@@ -24,13 +24,13 @@ const KEEP_SESSION = new Set(['tdjamaat-after-login', 'tdjamaat-auth-return', 't
 const keys = (s: Storage) => { const out: string[] = []; for (let i = 0; i < s.length; i++) { const k = s.key(i); if (k) out.push(k); } return out; };
 
 export const forgetPersonal = () => {
-    try { for (const k of keys(localStorage)) if (k.startsWith('tdjamaat') && !KEEP.has(k) && !keepFields(k)) localStorage.removeItem(k); } catch { /* storage blocked */ }
-    try { for (const k of keys(sessionStorage)) if (k.startsWith('tdjamaat') && !KEEP_SESSION.has(k)) sessionStorage.removeItem(k); } catch { /* storage blocked */ }
-    try { window.dispatchEvent(new Event(FORGET_EVENT)); } catch { /* not in a browser */ }
+    try { for (const k of keys(localStorage)) if (k.startsWith('tdjamaat') && !KEEP.has(k) && !keepFields(k)) localStorage.removeItem(k); } catch {}
+    try { for (const k of keys(sessionStorage)) if (k.startsWith('tdjamaat') && !KEEP_SESSION.has(k)) sessionStorage.removeItem(k); } catch {}
+    try { window.dispatchEvent(new Event(FORGET_EVENT)); } catch {}
 };
 
 const owner = () => { try { return localStorage.getItem(OWNER); } catch { return null; } };
-const setOwner = (id: string | null) => { try { if (id) localStorage.setItem(OWNER, id); else localStorage.removeItem(OWNER); } catch { /* storage blocked */ } };
+const setOwner = (id: string | null) => { try { if (id) localStorage.setItem(OWNER, id); else localStorage.removeItem(OWNER); } catch {} };
 
 export const claimDevice = (userId: string | null): boolean => {
     if (!userId) return false;
@@ -49,7 +49,7 @@ const storedUserId = (): string | null => {
             const id = v?.user?.id ?? v?.currentSession?.user?.id;
             if (typeof id === 'string') return id;
         }
-    } catch { /* unreadable: nothing to claim */ }
+    } catch {}
     return null;
 };
 

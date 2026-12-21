@@ -24,12 +24,12 @@ const jamaat = () => {
             cache = { at: kept.at, ranks: Promise.resolve(kept.ranks) };
             return cache.ranks;
         }
-    } catch { /* load below */ }
+    } catch {}
     const at = Date.now();
     cache = {
         at, ranks: fetchJamaatFile().then(f => {
             const ranks = ranksOf(f);
-            if (ranks) { try { localStorage.setItem(KEY, JSON.stringify({ at, ranks })); } catch { /* not critical */ } }
+            if (ranks) { try { localStorage.setItem(KEY, JSON.stringify({ at, ranks })); } catch {} }
             return ranks;
         }).catch(() => { cache = null; return null; })
     };

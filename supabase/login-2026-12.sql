@@ -1,16 +1,3 @@
--- Login, December 2026 (run after chat-2026-12.sql).
---
--- 1. A short login ("admin", "icl", "sheikh", a house's name) keeps working
---    after the account's email was changed to a real one. The sign-in page
---    asks staff_email(login, password): only when the password is right does
---    it answer with the account's current email, so nobody learns an address
---    by guessing a login. Wrong guesses are counted: ten in fifteen minutes
---    for one login, and it stops answering for a while.
--- 2. Ordinary people may now create an account with an email and a password
---    (not only Google). The roles that are handed out by address (the second
---    admin, the icl) are given only once that address is confirmed, so nobody
---    can claim a role by typing someone else's email.
-
 create table if not exists login_attempts (
   login text not null,
   at timestamptz not null default now()
@@ -58,7 +45,6 @@ $$;
 revoke all on function staff_email(text, text) from public;
 grant execute on function staff_email(text, text) to anon, authenticated;
 
--- Roles by address: only for a confirmed address.
 create or replace function give_second_admin() returns trigger
 language plpgsql security definer set search_path = public, auth as $$
 begin
@@ -85,9 +71,6 @@ begin
 end;
 $$;
 
--- 3. A personal account may be a Google one or an email one: both keep their
---    own store (zikr, Quran, calendar…) and may delete themselves. Only that
---    person can read their store (and the admin through the database).
 create or replace function is_personal_google() returns boolean
 language sql stable as $$
   select auth.uid() is not null
@@ -95,12 +78,9 @@ language sql stable as $$
      and auth.jwt() -> 'app_metadata' ->> 'provider' in ('google', 'email');
 $$;
 
--- 4. Room to grow: one person's calendar (with their notes) may take up to
---    1 MB instead of 256 KB.
 alter table user_store drop constraint if exists user_store_value_check;
 alter table user_store add constraint user_store_value_check check (pg_column_size(value) <= 1048576);
 
--- Check: who has which role, and whether the password login can find them.
 select email, raw_app_meta_data ->> 'role' as role, email_confirmed_at is not null as confirmed,
        encrypted_password is not null and encrypted_password <> '' as has_password
   from auth.users where raw_app_meta_data ? 'role' order by 2, 1;

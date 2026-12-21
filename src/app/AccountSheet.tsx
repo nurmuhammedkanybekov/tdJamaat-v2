@@ -189,7 +189,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const leave = async () => {
         setBusy(true);
         const own = ctx.member?.status === 'linked' || ctx.member?.status === 'unlinked';
-        try { if (own) await signOutMember(); else await signOut(); } catch { /* signed out anyway */ }
+        try { if (own) await signOutMember(); else await signOut(); } catch {}
         onClose();
         go('#/today');
         window.location.reload();

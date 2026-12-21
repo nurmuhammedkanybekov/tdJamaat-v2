@@ -2,14 +2,12 @@ import { getLang } from '../../i18n';
 
 type Tr = { ru: string; en: string };
 const TR: Record<string, Tr> = {
-    // titles
     'Багымдат намазы': { ru: 'Намаз фаджр', en: 'Fajr prayer' },
     'Бешим намазы': { ru: 'Намаз зухр', en: 'Dhuhr prayer' },
     'Аср намазы': { ru: 'Намаз аср', en: 'Asr prayer' },
     'Шам намазы': { ru: 'Намаз магриб', en: 'Maghrib prayer' },
     'Куптан намазы': { ru: 'Намаз иша', en: 'Isha prayer' },
     'Ан-Наария салаваты': { ru: 'Салават «ан-Нариййа»', en: 'The Nariyya salawat' },
-    // headings
     'ИСТИАЗА ДУБАЛАРЫ': { ru: 'ДУА ИСТИАЗА', en: 'DUAS OF ISTI‘ADHA' },
     'ТАРЖУМАНИ ИСМИ АЗАМ': { ru: 'ТАРДЖУМАН ИСМ-И А‘ЗАМ', en: 'TARJUMAN ISM-I A‘ZAM' },
     'НАМАЗДЫН ТАСБИХТЕРИ': { ru: 'ТАСБИХИ ПОСЛЕ НАМАЗА', en: 'TASBIHS AFTER THE PRAYER' },
@@ -21,7 +19,6 @@ const TR: Record<string, Tr> = {
     'СОЛААТАН ТУНЖИНА': { ru: 'САЛЯТАН ТУНДЖИНА', en: 'SALATAN TUNJINA' },
     'САЛААТУ-САЛАМ': { ru: 'САЛЯТ И САЛЯМ', en: 'SALAT AND SALAM' },
     'колдор көтөрүлүп, алакан төмөн каратылат:': { ru: 'руки поднимают ладонями вниз:', en: 'raise the hands, palms facing down:' },
-    // lead-in lines
     'Багымдат намаздын парзы окулуп, салам берилгенден кийин:': { ru: 'После фарза намаза фаджр, когда сделан салам:', en: 'After the fard of Fajr, once the salam has been given:' },
     'Бешим намаздын парзы окулуп, салам берилгенден кийин:': { ru: 'После фарза намаза зухр, когда сделан салам:', en: 'After the fard of Dhuhr, once the salam has been given:' },
     'Бешим намаздын сүннөтү окулуп, салам берилгенден кийин:': { ru: 'После сунны намаза зухр, когда сделан салам:', en: 'After the sunnah of Dhuhr, once the salam has been given:' },
@@ -82,8 +79,6 @@ const letters = (text: string) => text.replace(/[а-яёңөүА-ЯЁҢӨҮ]/g, 
 export const toLatin = (text: string) => letters(
     text.replace(/(лл)оо?(х)/giu, (_m, ll: string, h: string) => `${ll}а${h}`)
 )
-    // long vowels written twice → once: «Лаа илааха» → La ilaha
     .replace(/([aeiou])\1+/gi, (_m, v: string) => v)
-    // «-ийр», «-ийка» → -ir, -ika
     .replace(/iy(?=[^aeiouy\s'’-]|$)/gi, m => m[0]);
 

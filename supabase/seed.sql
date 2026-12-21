@@ -1,11 +1,3 @@
--- ============================================================================
--- tdJamaat — demo data for a fresh project.
---
--- Five houses and six invented people in each, so a new setup has something
--- to look at. The names are made up; the real roster is entered on the site
--- (Админ панели → Курам). Run after schema.sql, once.
--- ============================================================================
-
 insert into houses (name, slug, display_order) values
   ('Mester', 'mester', 1),
   ('Damjanich', 'damjanich', 2),
@@ -13,7 +5,6 @@ insert into houses (name, slug, display_order) values
   ('Baksai', 'baksai', 4),
   ('Dobozy', 'dobozy', 5);
 
--- Mester
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
@@ -26,7 +17,6 @@ from houses, (values
 ) as m(name, role, ord)
 where houses.slug = 'mester';
 
--- Damjanich
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
@@ -39,7 +29,6 @@ from houses, (values
 ) as m(name, role, ord)
 where houses.slug = 'damjanich';
 
--- Pannonia
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
@@ -52,7 +41,6 @@ from houses, (values
 ) as m(name, role, ord)
 where houses.slug = 'pannonia';
 
--- Baksai
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
@@ -65,7 +53,6 @@ from houses, (values
 ) as m(name, role, ord)
 where houses.slug = 'baksai';
 
--- Dobozy
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
@@ -78,5 +65,4 @@ from houses, (values
 ) as m(name, role, ord)
 where houses.slug = 'dobozy';
 
--- The first week; its dates are set on the site (Админ панели → Апталар).
 insert into weeks (week_number, start_date, end_date) values (1, null, null);

@@ -1,20 +1,5 @@
--- ============================================================================
--- tdJamaat v2 schema
---
--- Replaces the old single "records" table (one JSON blob per team per week)
--- with a normalized model: houses and members are persistent rows you manage
--- once, and each week just adds new metric rows against them. Roster changes
--- (new house, new member, someone moving house) are now a real edit instead
--- of something that only exists implicitly inside a week's JSON blob.
---
--- Run this whole file once in a fresh Supabase project's SQL Editor.
--- ============================================================================
-
 create extension if not exists "pgcrypto";
 
--- ---------------------------------------------------------------------------
--- Houses (formerly "teams")
--- ---------------------------------------------------------------------------
 create table houses (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,           -- display name, e.g. "Danjanich"
@@ -27,9 +12,6 @@ create table houses (
 comment on column houses.slug is
   'Used to build that house''s login email (<slug>@tdjamaat.internal). Change the display name freely; avoid changing the slug once an auth account exists for it.';
 
--- ---------------------------------------------------------------------------
--- Members (persistent roster — entered once, not re-typed every week)
--- ---------------------------------------------------------------------------
 create table members (
   id uuid primary key default gen_random_uuid(),
   house_id uuid not null references houses(id) on delete cascade,
@@ -43,9 +25,6 @@ create table members (
 
 create index idx_members_house on members(house_id);
 
--- ---------------------------------------------------------------------------
--- Weeks (period metadata — one row per reporting week)
--- ---------------------------------------------------------------------------
 create table weeks (
   week_number int primary key,
   start_date date,
@@ -53,9 +32,6 @@ create table weeks (
   created_at timestamptz not null default now()
 );
 
--- ---------------------------------------------------------------------------
--- Per-member weekly metric entries (the 8 individual metrics: К-К, СВТ, ...)
--- ---------------------------------------------------------------------------
 create table weekly_metrics (
   id uuid primary key default gen_random_uuid(),
   member_id uuid not null references members(id) on delete cascade,
@@ -69,9 +45,6 @@ create table weekly_metrics (
 create index idx_weekly_metrics_week on weekly_metrics(week_number);
 create index idx_weekly_metrics_member on weekly_metrics(member_id);
 
--- ---------------------------------------------------------------------------
--- Per-house weekly "mini card" team activity (the team-level activities — 7 as of Sept 2026, incl. БАБХ)
--- ---------------------------------------------------------------------------
 create table house_activity (
   id uuid primary key default gen_random_uuid(),
   house_id uuid not null references houses(id) on delete cascade,
@@ -83,35 +56,18 @@ create table house_activity (
 
 create index idx_house_activity_week on house_activity(week_number);
 
--- ============================================================================
--- Row Level Security
---
--- Design: anyone (anon) can READ everything — the dashboard is meant to be
--- public within the community, no login needed to view it. WRITES require an
--- authenticated Supabase Auth session:
---   - a "leader" account (user_metadata: { role: 'leader', house_id: <uuid> })
---     can only write weekly_metrics/house_activity for THEIR OWN house_id.
---     They cannot touch houses/members/weeks structure at all.
---   - the "admin" account (user_metadata: { role: 'admin' }) can do anything,
---     including managing the house/member roster and week list.
--- This is enforced by Postgres itself, not just hidden in the UI — a leaked
--- leader password can only ever affect that one house's scores.
--- ============================================================================
-
 alter table houses enable row level security;
 alter table members enable row level security;
 alter table weeks enable row level security;
 alter table weekly_metrics enable row level security;
 alter table house_activity enable row level security;
 
--- Public read access (dashboard is public)
 create policy "public read houses" on houses for select using (true);
 create policy "public read members" on members for select using (true);
 create policy "public read weeks" on weeks for select using (true);
 create policy "public read weekly_metrics" on weekly_metrics for select using (true);
 create policy "public read house_activity" on house_activity for select using (true);
 
--- Helper functions read the role/house_id out of the signed-in user's JWT
 create or replace function is_admin() returns boolean
 language sql stable as $$
   select coalesce((auth.jwt() -> 'user_metadata' ->> 'role') = 'admin', false);
@@ -122,7 +78,6 @@ language sql stable as $$
   select nullif(auth.jwt() -> 'user_metadata' ->> 'house_id', '')::uuid;
 $$;
 
--- Structural tables: admin only
 create policy "admin manage houses" on houses
   for all to authenticated using (is_admin()) with check (is_admin());
 
@@ -132,11 +87,6 @@ create policy "admin manage members" on members
 create policy "admin manage weeks" on weeks
   for all to authenticated using (is_admin()) with check (is_admin());
 
--- Only the admin opens weeks; leaders fill in weeks that exist.
--- Season rules (admin-only targets, stored minimums) live in
--- supabase/season-2026-09.sql — run it after this file.
-
--- Weekly data tables: admin can touch anything, a leader only their own house
 create policy "leader/admin write weekly_metrics" on weekly_metrics
   for all to authenticated
   using (is_admin() or member_id in (select id from members where house_id = current_house_id()))

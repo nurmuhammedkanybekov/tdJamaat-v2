@@ -17,7 +17,7 @@ export const DocMark: React.FC<{ doc: Doc; open?: boolean; className?: string }>
 
 export const NotesTree: React.FC<{ store: CalendarStore; current: string | null; onAdd: (parent: string) => void }> = ({ store, current, onAdd }) => {
     const [open, setOpen] = useState<string[]>(readOpen);
-    const toggle = (id: string) => setOpen(o => { const next = o.includes(id) ? o.filter(x => x !== id) : [...o, id]; try { localStorage.setItem(OPEN_KEY, JSON.stringify(next)); } catch { /* not critical */ } return next; });
+    const toggle = (id: string) => setOpen(o => { const next = o.includes(id) ? o.filter(x => x !== id) : [...o, id]; try { localStorage.setItem(OPEN_KEY, JSON.stringify(next)); } catch {} return next; });
     const lit = new Set<string>();
     if (current) { let p = store.docs[current]?.parent; while (p && store.docs[p] && !lit.has(p)) { lit.add(p); p = store.docs[p].parent; } }
     const row = (d: Doc, depth: number): React.ReactNode => {

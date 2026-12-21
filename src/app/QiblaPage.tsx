@@ -56,7 +56,7 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
 
     const dial = heading === null ? 0 : -heading;
     const facing = heading !== null && Math.abs(((bearing - heading + 540) % 360) - 180) < 4;
-    useEffect(() => { if (facing) { try { navigator.vibrate?.([30, 60, 30]); } catch { /* no vibration */ } } }, [facing]);
+    useEffect(() => { if (facing) { try { navigator.vibrate?.([30, 60, 30]); } catch {} } }, [facing]);
 
     return (
         <AppFrame page="qibla" title={t('Кыбла')} kicker={place.label} theme={theme} onToggleTheme={onToggleTheme}>

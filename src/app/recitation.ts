@@ -9,7 +9,7 @@ export const RECITERS: Reciter[] = [
 ];
 const KEY = 'tdjamaat-reciter-v1';
 export const loadReciter = (): Reciter => { try { return RECITERS.find(r => r.id === localStorage.getItem(KEY)) ?? RECITERS[0]; } catch { return RECITERS[0]; } };
-export const saveReciter = (id: string) => { try { localStorage.setItem(KEY, id); } catch { /* not critical */ } };
+export const saveReciter = (id: string) => { try { localStorage.setItem(KEY, id); } catch {} };
 
 const pad = (n: number) => String(n).padStart(3, '0');
 export const ayahUrl = (reciter: Reciter, surah: number, ayah: number) => `https://everyayah.com/data/${reciter.folder}/${pad(surah)}${pad(ayah)}.mp3`;

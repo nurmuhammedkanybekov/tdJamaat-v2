@@ -1,7 +1,3 @@
--- Camp board: each row also says which member of the roster it is (null for
--- a guest), so a person's page in the results can show their place in the
--- camp. Run after camp-2026-12.sql. Safe to run again.
-
 drop function if exists camp_board(uuid);
 create function camp_board(p_camp uuid)
 returns table (user_id uuid, member_id uuid, name text, house_name text, guest boolean, totals jsonb, last_at timestamptz)

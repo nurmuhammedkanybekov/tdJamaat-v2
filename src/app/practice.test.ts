@@ -7,8 +7,8 @@ const at = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); retu
 describe('practice', () => {
     it('adds the jamaat week from Thursday to Wednesday', () => {
         let z = emptyStore();
-        z = addCount(z, 'salawat', 100, at('2026-11-19')); // Thursday
-        z = addCount(z, 'istighfar', 50, at('2026-11-25')); // Wednesday
+        z = addCount(z, 'salawat', 100, at('2026-11-19'));
+        z = addCount(z, 'istighfar', 50, at('2026-11-25'));
         z = addCount(z, 'istighfar', 7, at('2026-11-18'));
         let p = { tasbihat: {}, pages: {} };
         p = markTasbihat(p, 'fajr', true, at('2026-11-20'));

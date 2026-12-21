@@ -27,7 +27,7 @@ describe('points breakdown', () => {
     it('names the strongest and the most-missed metric', () => {
         const b = weekBreakdown(week(person('a', 'member', 1, { 'К-К': 14, 'ДТА': 0 })))!;
         expect(b.top?.metric).toBe('К-К');
-        expect(b.missed?.row.metric).toBe('ДТА');     // 0 of 50
+        expect(b.missed?.row.metric).toBe('ДТА');
         expect(b.missed?.missing).toBe(50);
     });
 

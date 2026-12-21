@@ -1,23 +1,3 @@
--- ============================================================================
--- tdJamaat — Жаттоо (memorization) (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs the earlier files (SETUP.md).
---   The website copes without it (no Жаттоо anywhere).
---
--- What each person has learned by heart, written down by their captain after
--- hearing it recited: Quran (surah + ayahs), hadith, duas, zikr / adhkar, the
--- 99 Names, or something else — plus optional goals with a deadline. It gives
--- no points; the website shows it on profiles, house and community pages, and
--- gives badges.
---
---   memorization       one row per thing recited (who, what, how much, when)
---   memorization_goals what a person is working towards, and by when
---
--- Captains write for the people of their own house; the admin for anyone.
--- Reading: the same people who can see results (captains and the admin).
--- ============================================================================
-
 create table if not exists memorization (
   id bigserial primary key,
   member_id uuid not null references members(id) on delete restrict,
@@ -59,8 +39,6 @@ create table if not exists memorization_goals (
 
 create index if not exists idx_memorization_goals_member on memorization_goals (member_id);
 
--- The house a row belongs to is the person's house when it is written; the
--- Quran amount is always the size of the ayah range; "who wrote it" is kept.
 create or replace function prepare_memorization() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -88,7 +66,6 @@ drop trigger if exists prepare_memorization_goal on memorization_goals;
 create trigger prepare_memorization_goal before insert or update on memorization_goals
   for each row execute function prepare_memorization();
 
--- A captain may write for the people who are in their house now.
 create or replace function is_my_member(m uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from members x where x.id = m and x.house_id = current_house_id());
@@ -115,7 +92,6 @@ revoke all on memorization, memorization_goals from anon;
 grant select, insert, update, delete on memorization, memorization_goals to authenticated;
 grant usage, select on sequence memorization_id_seq, memorization_goals_id_seq to authenticated;
 
--- Check: the two tables and their rules.
 select tablename, policyname, cmd from pg_policies
 where tablename in ('memorization', 'memorization_goals')
 order by tablename, policyname;

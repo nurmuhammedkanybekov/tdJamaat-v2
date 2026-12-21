@@ -23,7 +23,7 @@ const readLocal = (k: CloudKey): unknown => {
     } catch { return null; }
 };
 const writeLocal = (k: CloudKey, v: unknown) => {
-    try { localStorage.setItem(LOCAL[k], RAW.has(k) ? String(v) : JSON.stringify(v)); } catch { /* storage blocked */ }
+    try { localStorage.setItem(LOCAL[k], RAW.has(k) ? String(v) : JSON.stringify(v)); } catch {}
 };
 
 const STATE_KEY = 'tdjamaat-cloud-v1';
@@ -32,11 +32,11 @@ const loadState = (user: string): State => {
     try {
         const s = JSON.parse(localStorage.getItem(STATE_KEY) ?? 'null') as State | null;
         if (s && s.user === user) return s;
-    } catch { /* start over */ }
+    } catch {}
     return { user, seen: {}, sent: {}, at: null };
 };
-const saveState = (s: State) => { try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch { /* not critical */ } };
-export const forgetCloud = () => { try { localStorage.removeItem(STATE_KEY); } catch { /* not critical */ } };
+const saveState = (s: State) => { try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch {} };
+export const forgetCloud = () => { try { localStorage.removeItem(STATE_KEY); } catch {} };
 
 export type CloudStatus = { state: 'idle' | 'saving' | 'saved' | 'offline' | 'off'; at: string | null };
 let status: CloudStatus = { state: 'idle', at: null };
@@ -133,6 +133,6 @@ export const deleteMyAccount = async () => {
     const { error } = await supabase.rpc('delete_my_account');
     if (error) throw error;
     forgetCloud();
-    try { localStorage.removeItem('tdjamaat-member-v1'); localStorage.removeItem('tdjamaat-member-owner'); } catch { /* not critical */ }
+    try { localStorage.removeItem('tdjamaat-member-v1'); localStorage.removeItem('tdjamaat-member-owner'); } catch {}
     await supabase.auth.signOut().catch(() => undefined);
 };

@@ -28,7 +28,7 @@ export const TEAM_COLORS = [
     'var(--team-color-5)', // magenta
     'var(--team-color-6)', // green
     'var(--team-color-7)', // violet
-    'var(--team-color-8)'  // red
+    'var(--team-color-8)'
 ];
 
 export const calculatePerformancePercentage = (actual: number, target: number): number => {

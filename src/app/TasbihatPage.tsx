@@ -27,8 +27,8 @@ interface Store { size?: number; naaria?: number; meanings?: boolean; script?: S
 type Script = 'cyr' | 'lat';
 const ScriptCtx = createContext<Script>('cyr');
 const read = (): Store => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Store; } catch { return {}; } };
-const write = (patch: Store) => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch })); } catch { /* not critical */ } localChanged(); };
-const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch { /* no vibration on this device */ } };
+const write = (patch: Store) => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch })); } catch {} localChanged(); };
+const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch {} };
 
 const PASSAGES: Record<string, { surah: number; from: number; to: number }> = {
     '«ХАШР» СҮРӨСҮ': { surah: 59, from: 20, to: 24 },

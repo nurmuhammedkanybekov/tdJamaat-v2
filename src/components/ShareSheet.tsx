@@ -82,7 +82,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ data, weekIndex: selecte
             try { await navigator.share(payload); return; }
             catch (err) {
                 const name = (err as Error)?.name;
-                if (name === 'AbortError') return; // closed by the person
+                if (name === 'AbortError') return;
                 if (name !== 'TypeError' && name !== 'NotAllowedError' && name !== 'DataError') break;
             }
         }

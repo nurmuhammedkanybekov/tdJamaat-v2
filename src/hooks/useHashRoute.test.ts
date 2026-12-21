@@ -5,7 +5,7 @@ describe('the view in the address', () => {
     it('reads the view and an open profile', () => {
         expect(parseHash('#/teams?m=abc')).toEqual({ view: 'teams', memberId: 'abc' });
         expect(parseHash('#/season')).toEqual({ view: 'season', memberId: null });
-        expect(parseHash('#/progress')).toEqual({ view: 'season', memberId: null });   // old link
+        expect(parseHash('#/progress')).toEqual({ view: 'season', memberId: null });
     });
 
     it('anything unknown (or nothing) is the overview', () => {

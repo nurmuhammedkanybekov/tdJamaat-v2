@@ -1,39 +1,3 @@
--- ============================================================================
--- tdJamaat — Тазалык (cleanliness) and week dates (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs the earlier files (SETUP.md, steps 1–11).
---   Run it BEFORE deploying the website version that shows Тазалык — the
---   website copes without it (no Тазалык anywhere), and nothing else changes.
---
--- What it does:
---
---   1. WEEK DATES. The jamaat week runs Thursday → Wednesday. weeks.start_date
---      and end_date already exist (they were empty). A new week now gets its
---      dates from the week before it; the admin sets the first Thursday once
---      in the website (Админ панели → Апталар), which fills every week of the
---      season (set_week_dates below).
---
---   2. ТАЗАЛЫК. A house-level score of up to 25 points, added to the house
---      rating in the weeks the admin switches it on (weeks.tazalyk — off by
---      default, so nothing changes until the admin decides). Five checklist
---      items rated 0–5 each (the admin can rename them); the website turns
---      the ratings into points (src/utils/tazalyk.ts).
---
---   3. A NEW LOGIN: the inspector (role 'inspector'), whose only job is to
---      rate Тазалык for every house. Captains may rate their own house and
---      the admin any house; whoever saved last is recorded. A locked week can
---      be changed by the admin only. Every change goes to the change history.
---      The inspector sees no results — only house names, weeks and Тазалык.
---
---   The account itself is created with scripts/create-auth-users.js: add an
---   "inspector" password to scripts/syr_sozdor.json and run the script again.
--- ============================================================================
-
-
--- ---------------------------------------------------------------------------
--- 1. Week dates
--- ---------------------------------------------------------------------------
 create or replace function fill_week_dates() returns trigger
 language plpgsql as $$
 declare
@@ -56,8 +20,6 @@ drop trigger if exists fill_week_dates on weeks;
 create trigger fill_week_dates before insert on weeks
   for each row execute function fill_week_dates();
 
--- Admin: "week first_week started on this Thursday" → dates for every week
--- from first_week on (later weeks follow seven days apart).
 create or replace function set_week_dates(first_week int, first_start date) returns int
 language plpgsql security definer set search_path = public as $$
 declare
@@ -81,10 +43,6 @@ $$;
 revoke all on function set_week_dates(int, date) from public, anon;
 grant execute on function set_week_dates(int, date) to authenticated;
 
-
--- ---------------------------------------------------------------------------
--- 2. Тазалык: which weeks count, the checklist, the scores
--- ---------------------------------------------------------------------------
 alter table weeks add column if not exists tazalyk boolean not null default false;
 
 alter table season_settings add column if not exists tazalyk_items jsonb not null
@@ -107,8 +65,6 @@ create table if not exists house_tazalyk (
 
 create index if not exists idx_house_tazalyk_week on house_tazalyk (week_number);
 
--- Every rating is a whole number 0–5; the lock and "who saved" are kept here,
--- in the database, so they hold even if someone bypassed the website.
 create or replace function check_house_tazalyk() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -138,7 +94,6 @@ drop trigger if exists check_house_tazalyk on house_tazalyk;
 create trigger check_house_tazalyk before insert or update on house_tazalyk
   for each row execute function check_house_tazalyk();
 
--- Change history (same table as the weekly results).
 create or replace function log_tazalyk_change() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -187,8 +142,6 @@ create policy "admin delete house_tazalyk" on house_tazalyk for delete to authen
 revoke all on house_tazalyk from anon;
 grant select, insert, update, delete on house_tazalyk to authenticated;
 
--- The inspector needs the checklist (season_settings) and the seasons (to
--- number the weeks the way the site does) too — still no results.
 drop policy if exists "signed-in read season_settings" on season_settings;
 create policy "signed-in read season_settings" on season_settings for select
   using (can_view_results() or is_inspector());
@@ -197,11 +150,6 @@ drop policy if exists "signed-in read seasons" on seasons;
 create policy "signed-in read seasons" on seasons for select
   using (can_view_results() or is_inspector());
 
-
--- ---------------------------------------------------------------------------
--- Check (one result table). You should see: the two triggers, the four
--- house_tazalyk rules, the checklist, and every week with its dates.
--- ---------------------------------------------------------------------------
 select * from (
   select 1 as sort, 'trigger' as item, tgname::text as detail, 'installed' as value
   from pg_trigger where tgname in ('fill_week_dates', 'check_house_tazalyk', 'log_tazalyk_change')

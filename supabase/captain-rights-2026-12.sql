@@ -1,9 +1,3 @@
--- Captains with their own account: the parts of captain-person-2026-12.sql
--- that never reached the database (my_captain() was missing, so the app took
--- every captain on their own Gmail for a member). Only these four; the newer
--- linking (captain-gmail-2026-12.sql) stays as it is.
--- Run in the Supabase SQL Editor (new query, nothing highlighted).
-
 create or replace function current_house_id() returns uuid
 language sql stable security definer set search_path = public as $$
   select coalesce(

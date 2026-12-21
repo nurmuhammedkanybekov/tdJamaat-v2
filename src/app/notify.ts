@@ -10,11 +10,11 @@ export const enableNotify = async (): Promise<boolean> => {
     if (!notifySupported()) return false;
     const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
     const ok = p === 'granted';
-    try { if (ok) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch { /* not critical */ }
+    try { if (ok) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch {}
     window.dispatchEvent(new Event('tdjamaat-notify'));
     return ok;
 };
-export const disableNotify = () => { try { localStorage.removeItem(KEY); } catch { /* not critical */ } window.dispatchEvent(new Event('tdjamaat-notify')); };
+export const disableNotify = () => { try { localStorage.removeItem(KEY); } catch {} window.dispatchEvent(new Event('tdjamaat-notify')); };
 
 export const useNotifyState = () => {
     const [on, setOn] = useState(notifyOn);
@@ -34,7 +34,7 @@ const show = async (title: string, body: string, url: string, tag: string) => {
         const options = { body, tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url } };
         if (reg) await reg.showNotification(title, options);
         else new Notification(title, options);
-    } catch { /* not allowed here */ }
+    } catch {}
 };
 
 export const useNotifier = () => {

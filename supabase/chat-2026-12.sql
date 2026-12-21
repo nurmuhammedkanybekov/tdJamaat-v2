@@ -1,11 +1,3 @@
--- tdJamaat: chats, December 2026 (2). Run in the Supabase SQL Editor after
--- staff-photos-2026-12.sql. Safe to re-run.
---
--- 1. People to write to: each account under its own name (the sheikh, the
---    icl, the admin as they called themselves), and the old password account
---    of the icl or the sheikh left out once the same role signs in with Google
---    (it would show twice).
-
 create or replace function dm_people() returns table (user_id uuid, name text, house_name text, role text)
 language sql stable security definer set search_path = public, auth as $$
   with me as (

@@ -22,7 +22,7 @@ export const MyWeek: React.FC<{ totals: WeekTotals; synced?: boolean }> = ({ tot
         ['К-К', t('Куран (бет)'), totals.pages]
     ];
     const share = async () => {
-        try { await navigator.clipboard.writeText(weekText(totals)); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ }
+        try { await navigator.clipboard.writeText(weekText(totals)); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch {}
     };
     return (
         <div>
@@ -48,7 +48,7 @@ export const CopyWeek: React.FC<{ totals: WeekTotals }> = ({ totals }) => {
     const [copied, setCopied] = useState(false);
     const staff = useContext(AppContext).signedIn;
     const share = async () => {
-        try { await navigator.clipboard.writeText(weekText(totals)); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ }
+        try { await navigator.clipboard.writeText(weekText(totals)); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch {}
     };
     if (!staff) return null;
     return (

@@ -38,4 +38,4 @@ export const saveGoal = async (houseId: string, week: number, body: string) => {
 
 const SEEN = 'tdjamaat-news-seen-v1';
 export const newsSeenAt = () => { try { return localStorage.getItem(SEEN); } catch { return null; } };
-export const markNewsSeen = () => { try { localStorage.setItem(SEEN, new Date().toISOString()); } catch { /* not critical */ } };
+export const markNewsSeen = () => { try { localStorage.setItem(SEEN, new Date().toISOString()); } catch {} };

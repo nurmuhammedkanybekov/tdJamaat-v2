@@ -152,7 +152,7 @@ const ReminderButton: React.FC<{ weekNumber: number; houses: string[] }> = ({ we
     const send = async () => {
         try {
             if (navigator.share) { await navigator.share({ text }); return; }
-        } catch { /* closed the share sheet: fall back to copying */ }
+        } catch {}
         try {
             await navigator.clipboard.writeText(text);
             setCopied(true);

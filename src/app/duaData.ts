@@ -96,6 +96,6 @@ export const loadSaved = (): string[] => { try { return JSON.parse(localStorage.
 export const toggleSaved = (key: string): string[] => {
     const now = loadSaved();
     const next = now.includes(key) ? now.filter(k => k !== key) : [key, ...now];
-    try { localStorage.setItem(SAVED, JSON.stringify(next)); } catch { /* not critical */ }
+    try { localStorage.setItem(SAVED, JSON.stringify(next)); } catch {}
     return next;
 };

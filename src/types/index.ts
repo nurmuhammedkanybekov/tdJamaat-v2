@@ -49,7 +49,7 @@ export interface Member {
 }
 
 export interface TeamMember {
-    id: string; // member id
+    id: string;
     name: string;
     role: Role;
     photoUrl: string | null;
@@ -59,7 +59,7 @@ export interface TeamMember {
 }
 
 export interface Team {
-    id: string; // house id
+    id: string;
     name: string;
     miniCard: MiniCard;
     members: TeamMember[];

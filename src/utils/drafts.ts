@@ -17,11 +17,11 @@ export const readDraft = (houseId: string, week: number, now = Date.now()): Stor
 };
 
 export const writeDraft = (houseId: string, week: number, d: Omit<StoredDraft, 'at'>, now = Date.now()) => {
-    try { localStorage.setItem(draftKey(houseId, week), JSON.stringify({ ...d, at: now })); } catch { /* storage full or blocked: not critical */ }
+    try { localStorage.setItem(draftKey(houseId, week), JSON.stringify({ ...d, at: now })); } catch {}
 };
 
 export const clearDraft = (houseId: string, week: number) => {
-    try { localStorage.removeItem(draftKey(houseId, week)); } catch { /* not critical */ }
+    try { localStorage.removeItem(draftKey(houseId, week)); } catch {}
 };
 
 export const pruneDrafts = (now = Date.now()): number => {

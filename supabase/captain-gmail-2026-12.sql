@@ -1,17 +1,3 @@
--- Captains with their own Gmail (2026-12).
---
--- A captain (the roster's imam of a house) who signs in with their own
--- Google account gets the captain's rights for their house. It failed when
--- the person had signed in another way before: the roster entry stayed tied
--- to that older login, so the Gmail login was a stranger, and only a member.
---
--- 1. The roster entry follows the newest login with its address.
--- 2. A captain is known by the address in the roster too, not only by the
---    login it happens to be tied to.
---
--- Run in the Supabase SQL Editor (new query, nothing highlighted). Safe to
--- run more than once.
-
 create or replace function link_member_account() returns jsonb
 language plpgsql security definer set search_path = public as $fn$
 declare
@@ -66,8 +52,6 @@ $$;
 revoke all on function person_captain_house() from public, anon;
 grant execute on function person_captain_house() to authenticated;
 
--- check: each house's captain in the roster, the address written for them,
--- and whether a login with that address exists.
 select h.name as house, m.name as captain, a.email,
        case when a.email is null then 'no address in the roster'
             when exists (select 1 from auth.users u where norm_email(u.email) = norm_email(a.email)) then 'ok'

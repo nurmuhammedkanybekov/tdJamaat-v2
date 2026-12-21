@@ -1,12 +1,3 @@
--- Chats, December 2026 (run after login-2026-12.sql).
---
--- 1. One "Капитан" per house in the list of people to write to. A house had
---    two leader accounts (the old password one and a newer email one) and
---    both read "Капитан". Now each house shows one: the account that signed
---    in last, named after the house's captain ("Абдулазим", role Капитан).
--- (Photos in the chats were left out: on the free plan they would use up
---    the storage and the downloads quickly. The chats stay text.)
-
 create or replace function dm_people() returns table (user_id uuid, name text, house_name text, role text)
 language sql stable security definer set search_path = public, auth as $$
   with me as (
@@ -17,7 +8,6 @@ language sql stable security definer set search_path = public, auth as $$
       from auth.users u
      where u.raw_app_meta_data ->> 'role' in ('admin', 'leader', 'inspector', 'admin2')
   ), leaders as (
-    -- one per house: the account that signed in last
     select distinct on (s.house_id) s.id, s.house_id
       from staff s where s.role = 'leader' and s.house_id is not null
      order by s.house_id, s.last_sign_in_at desc nulls last, s.created_at desc
@@ -51,6 +41,5 @@ grant execute on function dm_people() to authenticated;
 
 notify pgrst, 'reload schema';
 
--- Check: leader accounts per house (the list shows only the newest of each).
 select hs.name, count(*) as leader_accounts from auth.users u join houses hs on hs.id::text = u.raw_app_meta_data ->> 'house_id'
  where u.raw_app_meta_data ->> 'role' = 'leader' group by 1 order by 1;

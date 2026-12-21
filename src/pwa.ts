@@ -98,7 +98,7 @@ export const useUpdateAvailable = (quiet = false) => {
                 if (!latest || latest === running) return;
                 if (quiet && returning && idle()) { window.location.reload(); return; }
                 setAvailable(true);
-            } catch { /* offline: try again later */ }
+            } catch {}
         };
         const onShow = () => { void check(true); };
         const id = window.setInterval(() => { void check(false); }, UPDATE_CHECK_MS);

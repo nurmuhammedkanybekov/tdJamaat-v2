@@ -1,24 +1,3 @@
--- ============================================================================
--- tdJamaat — polls in the chats, and private messages (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs jamaat-chat-2026-11.sql (and so
---   members, tazalyk, private-site) first.
---
--- 1. POLLS. A message in a jamaat chat (Жамааттын чаты, Капитандар, any the
---    admin opened) can be a poll: its text is the question, `poll` holds
---    2–8 options and whether more than one may be chosen. Whoever can read
---    the chat can vote; one vote per option per account, and in a
---    one-choice poll a new vote replaces the old one. The author or the
---    admin can close it.
--- 2. PRIVATE MESSAGES between two accounts, text only. Everyone in the
---    jamaat who has an account (members tied to a person, captains, icl, the
---    admin) can find and write to everyone else in it. Only the two people
---    see a conversation (not the admin). A guest's personal Google account
---    has no private messages.
--- ============================================================================
-
--- ---------------------------------------------------------------- polls
 alter table jamaat_messages add column if not exists poll jsonb;
 alter table jamaat_messages drop constraint if exists jamaat_poll_shape;
 alter table jamaat_messages add constraint jamaat_poll_shape check (
@@ -35,8 +14,6 @@ create table if not exists jamaat_poll_votes (
   primary key (message_id, user_id, option)
 );
 
--- A vote: for an option the poll has, while it is open; in a one-choice
--- poll the earlier vote goes.
 create or replace function prepare_poll_vote() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare p jsonb;
@@ -56,7 +33,6 @@ drop trigger if exists prepare_poll_vote on jamaat_poll_votes;
 create trigger prepare_poll_vote before insert on jamaat_poll_votes
   for each row execute function prepare_poll_vote();
 
--- Closing a poll: its author or the admin (nothing else of a message changes).
 create or replace function close_poll(m bigint) returns void
 language plpgsql security definer set search_path = public as $$
 begin
@@ -80,8 +56,6 @@ create policy "take back vote" on jamaat_poll_votes for delete to authenticated
 revoke all on jamaat_poll_votes from anon;
 grant select, insert, delete on jamaat_poll_votes to authenticated;
 
--- ---------------------------------------------------------------- private messages
--- The people this account may write to, with how to name them.
 create or replace function dm_people() returns table (user_id uuid, name text, house_name text, role text)
 language sql stable security definer set search_path = public, auth as $$
   with me as (
@@ -135,7 +109,6 @@ drop trigger if exists prepare_dm on direct_messages;
 create trigger prepare_dm before insert on direct_messages
   for each row execute function prepare_dm();
 
--- "Read": the recipient marks a conversation read (nothing else changes).
 create or replace function mark_dm_read(peer uuid) returns void
 language sql security definer set search_path = public as $$
   update direct_messages set read_at = now()
@@ -158,7 +131,6 @@ revoke all on direct_messages from anon;
 grant select, insert, delete on direct_messages to authenticated;
 grant usage, select on sequence direct_messages_id_seq to authenticated;
 
--- ---------------------------------------------------------------- live updates
 do $$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
@@ -171,6 +143,5 @@ begin
   end if;
 end $$;
 
--- Check.
 select tablename, policyname, cmd from pg_policies
 where tablename in ('jamaat_poll_votes', 'direct_messages') order by tablename, policyname;

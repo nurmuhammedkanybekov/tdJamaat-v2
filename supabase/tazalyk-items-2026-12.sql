@@ -1,15 +1,3 @@
--- tdJamaat: the icl (Тазалык inspector) keeps the cleanliness checklist, and
--- changing it never rewrites the past.
---
--- Run once in the Supabase SQL Editor (after tazalyk-2026-11.sql). Safe to re-run.
---
--- 1. Each rating remembers the checklist it was given under (items), so a
---    week already rated keeps its points when an item is added or removed later.
--- 2. set_tazalyk_items(items, renames): the icl or the admin sets the list.
---    A renamed item carries its scores with it in every week (old name → new
---    name), so nothing is lost; the lock of a closed week is not touched
---    otherwise. The list: 1 to 12 different names, each up to 60 letters.
-
 alter table house_tazalyk add column if not exists items jsonb;
 update house_tazalyk set items = (select tazalyk_items from season_settings where id = 1) where items is null;
 
@@ -19,7 +7,6 @@ declare
   k text;
   v jsonb;
 begin
-  -- A rename carried over by set_tazalyk_items: only the names change.
   if current_setting('tdjamaat.renaming', true) = '1' then
     return new;
   end if;
@@ -36,7 +23,6 @@ begin
     raise exception '%-апта кулпуланган — өзгөртүү үчүн админге кайрылыңыз.', new.week_number using errcode = 'P0001';
   end if;
 
-  -- Rated now: under the checklist as it is now.
   new.items := (select tazalyk_items from season_settings where id = 1);
   new.saved_by_role := coalesce(auth.jwt() -> 'app_metadata' ->> 'role', 'database');
   new.updated_at := now();
@@ -66,7 +52,6 @@ begin
     raise exception 'Ар бир пункттун аты башка болсун, 60 тамгадан ашпасын.' using errcode = '22023';
   end if;
 
-  -- Renames: the scores and the remembered lists follow the new name.
   perform set_config('tdjamaat.renaming', '1', true);
   for k, v in select key, value #>> '{}' from jsonb_each(coalesce(p_renames, '{}'::jsonb)) loop
     if k is null or v is null or btrim(v) = '' or k = v then continue; end if;
@@ -88,6 +73,5 @@ $$;
 revoke all on function set_tazalyk_items(jsonb, jsonb) from public, anon;
 grant execute on function set_tazalyk_items(jsonb, jsonb) to authenticated;
 
--- Check: the checklist, and every rating knows its own.
 select tazalyk_items from season_settings where id = 1;
 select count(*) filter (where items is null) as ratings_without_list from house_tazalyk;

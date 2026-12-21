@@ -125,10 +125,10 @@ const DEVICE_KEY = 'tdjamaat-device-id';
 let device = '';
 export const deviceId = () => {
     if (device) return device;
-    try { device = localStorage.getItem(DEVICE_KEY) ?? ''; } catch { /* below */ }
+    try { device = localStorage.getItem(DEVICE_KEY) ?? ''; } catch {}
     if (!device) {
         device = Math.random().toString(36).slice(2, 10);
-        try { localStorage.setItem(DEVICE_KEY, device); } catch { /* this visit only */ }
+        try { localStorage.setItem(DEVICE_KEY, device); } catch {}
     }
     return device;
 };
@@ -153,7 +153,7 @@ const cevsenDays = (c: CevsenDays): Record<string, number> => {
 export const saveZikr = (s: ZikrStore) => {
     const before = loadZikr();
     const fixed = Object.fromEntries(Object.entries(s.fixed ?? {}).filter(([k]) => k.split('|')[0] in s.days));
-    try { localStorage.setItem(KEY, JSON.stringify({ ...s, fixed })); } catch { /* storage blocked: counts live for this visit only */ } localChanged();
+    try { localStorage.setItem(KEY, JSON.stringify({ ...s, fixed })); } catch {} localChanged();
     tellDid([
         didOf('salawat', dayDeltas(before.days, s.days, salawatIn)),
         didOf('cevsen', dayDeltas(cevsenDays(before.cevsen as CevsenDays), cevsenDays(s.cevsen as CevsenDays), v => v ?? 0))
@@ -248,7 +248,7 @@ export const weekCount = (s: ZikrStore, id: string, now = new Date()) => weekDay
 export interface PlanRow { id: string; target: number; done: number; today: number; todayPace: number; daysLeft: number }
 
 export const planRows = (s: ZikrStore, now = new Date()): PlanRow[] => {
-    const daysLeft = 7 - ((now.getDay() + 3) % 7); // today included
+    const daysLeft = 7 - ((now.getDay() + 3) % 7);
     return Object.entries(s.weekPlan ?? {}).filter(([, n]) => n > 0).map(([id, target]) => {
         const done = weekCount(s, id, now), today = todayOf(s, id, now);
         const beforeToday = done - today;

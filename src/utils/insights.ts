@@ -118,7 +118,6 @@ export const buildInsights = (data: DataFile): Insights => {
             }
         });
 
-        // Houses
         const hrows = week.teams.map((team, colorIndex) => {
             const memberAvg = calculateMemberAverage(team);
             const cardBonus = calculateMiniCardBonus(team.miniCard);
@@ -214,7 +213,7 @@ export const seasonSummary = (series: MemberSeries, insights: Insights, weeksTot
     let rank: number | null = null;
     if (idx >= 0) {
         const mine = averages[idx].avg;
-        rank = averages.findIndex(x => x.avg === mine) + 1; // ties share a place
+        rank = averages.findIndex(x => x.avg === mine) + 1;
     }
 
     let growth: number | null = null;

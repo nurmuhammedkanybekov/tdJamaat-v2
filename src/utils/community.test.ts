@@ -22,7 +22,7 @@ describe('community totals', () => {
     it('mini-card totals only from submitted house weeks', () => {
         const t = seasonTotals(df, ins);
         expect(t.card['БГМДТ']).toBe(21);
-        expect(t.houseWeeks).toBe(5);       // A×3 + B×2
+        expect(t.houseWeeks).toBe(5);
     });
 
     it('a single week (this week vs last week)', () => {

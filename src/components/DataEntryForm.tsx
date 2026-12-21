@@ -237,7 +237,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
     const discardDraft = () => {
         if (!selectedHouseId) return;
         clearDraft(selectedHouseId, weekNumber);
-        setHistory(h => (h ? { ...h } : h)); // re-seed from the database
+        setHistory(h => (h ? { ...h } : h));
     };
 
     const houseTitle = houses.find(h => h.id === selectedHouseId)?.name

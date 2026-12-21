@@ -1,4 +1,3 @@
--- Which camps are there: people in each and entries. Read only, changes nothing.
 select c.name, c.first_day, c.last_day, c.closed_at, c.created_at,
        c.points -> 'quran' as quran, c.points -> 'qada' as qada,
        (select count(*) from camp_people p where p.camp_id = c.id and p.status = 'in') as people_in,

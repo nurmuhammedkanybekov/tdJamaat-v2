@@ -25,9 +25,9 @@ export const loadCity = (): City => {
 };
 
 export const saveCity = (c: City) => {
-    try { localStorage.setItem(CITY_KEY, encode(c)); } catch { /* not critical */ }
+    try { localStorage.setItem(CITY_KEY, encode(c)); } catch {}
     localChanged();
-    try { window.dispatchEvent(new Event('tdjamaat-city')); } catch { /* not in a browser */ }
+    try { window.dispatchEvent(new Event('tdjamaat-city')); } catch {}
 };
 
 export const locate = (): Promise<City | null> => new Promise(resolve => {

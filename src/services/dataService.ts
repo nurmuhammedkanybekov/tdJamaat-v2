@@ -400,7 +400,6 @@ export const uploadMemberPhoto = async (houseId: string, memberId: string, origi
             .map(entry => `${houseId}/${entry.name}`);
         if (stale.length > 0) await supabase.storage.from(PHOTO_BUCKET).remove(stale);
     } catch {
-        // ignore
     }
 
     const { error: uploadError } = await supabase.storage

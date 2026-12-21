@@ -1,12 +1,3 @@
--- tdJamaat: the admins, the icl and the captains' accounts get a photo and a
--- name of their own, like everyone else.
---
--- Run once in the Supabase SQL Editor, after update-2026-12.sql. Each of
--- these accounts can then put its own photo (menu → tap the round picture)
--- and its own name (menu → tap the name). Photos stay private: only people
--- signed in to the site see them. Safe to re-run.
-
--- Which photo each account uses (the picture itself is in storage).
 create table if not exists account_photos (
   user_id uuid primary key references auth.users(id) on delete cascade,
   path text not null check (path like 'staff/%'),
@@ -23,7 +14,6 @@ create policy "own account photo" on account_photos for all to authenticated
   using (user_id = auth.uid() and jwt_role() in ('admin', 'admin2', 'inspector', 'leader'))
   with check (user_id = auth.uid() and jwt_role() in ('admin', 'admin2', 'inspector', 'leader'));
 
--- The pictures: staff/<the account's id>/…, in the same private bucket.
 drop policy if exists "signed-in see staff photos" on storage.objects;
 create policy "signed-in see staff photos" on storage.objects for select to authenticated
   using (bucket_id = 'member-photos' and (storage.foldername(name))[1] = 'staff');
@@ -37,8 +27,6 @@ drop policy if exists "staff removes own photo" on storage.objects;
 create policy "staff removes own photo" on storage.objects for delete to authenticated
   using (bucket_id = 'member-photos' and (storage.foldername(name))[1] = 'staff' and (storage.foldername(name))[2] = auth.uid()::text);
 
--- Messages in the jamaat's chats carry the writer's own name when it has one
--- (the admins and the icl; captains and members as before).
 create or replace function prepare_jamaat_message() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -65,5 +53,4 @@ begin
 end;
 $$;
 
--- Check.
 select count(*) as photos from account_photos;

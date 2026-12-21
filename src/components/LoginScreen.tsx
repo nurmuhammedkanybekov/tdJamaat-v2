@@ -16,7 +16,7 @@ import { GoogleButton } from './GoogleButton';
 
 const LAST_LOGIN = 'tdjamaat-login-name';
 const readLastLogin = () => { try { return localStorage.getItem(LAST_LOGIN) ?? localStorage.getItem('tdjamaat-login-house') ?? ''; } catch { return ''; } };
-const remember = (v: string) => { try { localStorage.setItem(LAST_LOGIN, v); localStorage.removeItem('tdjamaat-login-mode'); } catch { /* not critical */ } };
+const remember = (v: string) => { try { localStorage.setItem(LAST_LOGIN, v); localStorage.removeItem('tdjamaat-login-mode'); } catch {} };
 type Step = 'in' | 'up' | 'forgot';
 
 export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {

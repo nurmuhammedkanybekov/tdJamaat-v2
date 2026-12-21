@@ -75,8 +75,8 @@ export const useTahajjudSync = (memberId: string | null) => {
             const s = cleanTahajjud(loadZikr().tahajjud);
             if (!s.rounds.length) return;
             const sig = JSON.stringify([memberId, s.rounds.map(r => r.start), s.nights.slice(-70)]);
-            try { if (localStorage.getItem(KEY) === sig) return; } catch { /* send anyway */ }
-            pushRounds(memberId, s).then(() => { try { localStorage.setItem(KEY, sig); } catch { /* not critical */ } }).catch(() => undefined);
+            try { if (localStorage.getItem(KEY) === sig) return; } catch {}
+            pushRounds(memberId, s).then(() => { try { localStorage.setItem(KEY, sig); } catch {} }).catch(() => undefined);
         };
         const soon = () => { window.clearTimeout(timer); timer = window.setTimeout(send, 5000); };
         send();

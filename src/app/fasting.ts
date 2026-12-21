@@ -19,9 +19,9 @@ export const loadCalendar = (): CalendarStore => {
 };
 
 export const saveCalendar = (s: CalendarStore) => {
-    try { const raw = JSON.stringify(s); localStorage.setItem(KEY, raw); cached = { raw, s }; } catch { /* storage blocked */ }
+    try { const raw = JSON.stringify(s); localStorage.setItem(KEY, raw); cached = { raw, s }; } catch {}
     localChanged();
-    try { window.dispatchEvent(new Event('tdjamaat-calendar')); } catch { /* not in a browser */ }
+    try { window.dispatchEvent(new Event('tdjamaat-calendar')); } catch {}
 };
 
 export const fastOn = (s: CalendarStore, day: Date): Fast | null => {

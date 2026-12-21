@@ -11,9 +11,9 @@ describe('jamaat weeks: Thursday → Wednesday', () => {
         expect(isThursday('2026-11-19')).toBe(true);
         expect(isThursday('2026-11-20')).toBe(false);
         expect(isThursday('nope')).toBe(false);
-        expect(thursdayOf(new Date(2026, 10, 19, 9))).toBe('2026-11-19');   // Thursday itself
-        expect(thursdayOf(new Date(2026, 10, 25, 23))).toBe('2026-11-19');  // Wednesday
-        expect(thursdayOf(new Date(2026, 10, 26, 0, 30))).toBe('2026-11-26'); // next Thursday
+        expect(thursdayOf(new Date(2026, 10, 19, 9))).toBe('2026-11-19');
+        expect(thursdayOf(new Date(2026, 10, 25, 23))).toBe('2026-11-19');
+        expect(thursdayOf(new Date(2026, 10, 26, 0, 30))).toBe('2026-11-26');
     });
     it('formats a range in Kyrgyz', () => {
         expect(formatWeekRange('2026-11-19', '2026-11-25')).toBe('19–25 ноябрь');

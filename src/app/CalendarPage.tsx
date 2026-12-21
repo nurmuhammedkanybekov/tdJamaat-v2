@@ -63,13 +63,13 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
     const day0 = useToday();
     const today = useMemo(() => noon(day0), [day0]);
     const [picked, setPicked] = useState<Date>(() => {
-        try { const k = sessionStorage.getItem('tdjamaat-cal-open'); sessionStorage.removeItem('tdjamaat-cal-open'); if (k && /^\d{4}-\d{2}-\d{2}$/.test(k)) return noon(new Date(`${k}T12:00:00`)); } catch { /* not critical */ }
+        try { const k = sessionStorage.getItem('tdjamaat-cal-open'); sessionStorage.removeItem('tdjamaat-cal-open'); if (k && /^\d{4}-\d{2}-\d{2}$/.test(k)) return noon(new Date(`${k}T12:00:00`)); } catch {}
         return today;
     });
     const [month, setMonth] = useState(() => new Date(picked.getFullYear(), picked.getMonth(), 1, 12));
     const [tab, setTab] = useState<Tab>('week');
     const [view, setViewState] = useState<'month' | 'week'>(() => { try { return localStorage.getItem('tdjamaat-cal-view') === 'week' ? 'week' : 'month'; } catch { return 'month'; } });
-    const setView = (v: 'month' | 'week') => { setViewState(v); try { localStorage.setItem('tdjamaat-cal-view', v); } catch { /* not critical */ } };
+    const setView = (v: 'month' | 'week') => { setViewState(v); try { localStorage.setItem('tdjamaat-cal-view', v); } catch {} };
     const off = store.offset;
     const leafRef = useRef<HTMLElement>(null);
 

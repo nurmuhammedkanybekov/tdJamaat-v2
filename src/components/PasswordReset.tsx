@@ -18,7 +18,7 @@ export const PasswordReset: React.FC = () => {
     if (!open) return null;
     const close = () => {
         setOpen(false);
-        try { const u = new URL(window.location.href); u.searchParams.delete('reset'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch { /* not critical */ }
+        try { const u = new URL(window.location.href); u.searchParams.delete('reset'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch {}
     };
     const save = async (e: React.FormEvent) => {
         e.preventDefault();

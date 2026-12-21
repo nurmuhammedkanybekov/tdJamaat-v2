@@ -1,30 +1,3 @@
--- ============================================================================
--- tdJamaat — change history + week locking (Oct 2026).
---
---   Supabase dashboard → SQL Editor → New query → paste this whole file → Run
---
--- Safe to run more than once. Nothing changes for leaders until the admin
--- actually locks a week. What it adds:
---
---   1. CHANGE HISTORY (audit_log). Every save into weekly_metrics or
---      house_activity is recorded: who (admin / which house), when, which
---      week, and the values before and after.
---        - the admin sees every house's history;
---        - a house leader sees only their own house's history;
---        - nobody can edit or delete history from the website.
---      The logging can NEVER block a save: if writing the log fails for any
---      reason, the save still goes through (a warning is logged instead).
---
---   2. WEEK LOCKING (weeks.locked). The admin can lock a finished week from
---      the admin panel. A locked week can't be changed by house leaders —
---      the database refuses it with a clear message. The admin can still
---      edit it, and can unlock it at any time. Every week starts unlocked.
--- ============================================================================
-
-
--- ---------------------------------------------------------------------------
--- 1. Change history
--- ---------------------------------------------------------------------------
 create table if not exists audit_log (
   id bigserial primary key,
   table_name text not null,
@@ -50,11 +23,8 @@ create policy "read own audit_log" on audit_log
   for select to authenticated
   using (is_admin() or house_id = current_house_id());
 
--- No insert/update/delete policies: rows are written only by the trigger
--- below (security definer), never directly from the website.
 revoke all on audit_log from anon;
 grant select on audit_log to authenticated;
-
 
 create or replace function log_weekly_change() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -79,7 +49,6 @@ begin
       if tg_op <> 'DELETE' then new_payload := jsonb_build_object('activity', new.activity); end if;
     end if;
 
-    -- A re-save with identical values isn't a change worth recording.
     if tg_op = 'UPDATE' and old_payload is not distinct from new_payload then
       return null;
     end if;
@@ -109,13 +78,8 @@ create trigger log_house_activity_change
   after insert or update or delete on house_activity
   for each row execute function log_weekly_change();
 
-
--- ---------------------------------------------------------------------------
--- 2. Week locking
--- ---------------------------------------------------------------------------
 alter table weeks add column if not exists locked boolean not null default false;
 
--- Leaders only (a JWT carrying house_id). The admin and the SQL editor pass.
 create or replace function block_locked_week() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -147,14 +111,8 @@ create trigger block_locked_week_activity
   before insert or update or delete on house_activity
   for each row execute function block_locked_week();
 
--- Make the new column visible to the website right away.
 notify pgrst, 'reload schema';
 
-
--- ---------------------------------------------------------------------------
--- Check (one result table). You should see 4 triggers, the audit_log table,
--- and every week with locked = false.
--- ---------------------------------------------------------------------------
 select * from (
   select 1 as sort, 'trigger' as item, tgname::text as detail, 'installed' as value
   from pg_trigger

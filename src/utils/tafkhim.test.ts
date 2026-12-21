@@ -21,7 +21,7 @@ describe('heavy letters (tafkhim)', () => {
     });
     it('a ra with sukun after a fatha is heavy (وَٱنۡحَرۡ), after a kasra light (فِرۡعَوۡنَ)', () => {
         expect(heavy(verse(108, 2))).toContain('ر');
-        const f = verse(73, 15); // …إِلَىٰ فِرۡعَوۡنَ رَسُولٗا
+        const f = verse(73, 15);
         const i = f.indexOf('فِر') + 2;
         expect(heavyRanges(f).some(([a]) => a === i)).toBe(false);
     });

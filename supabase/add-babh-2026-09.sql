@@ -1,16 +1,3 @@
--- ============================================================================
--- Add БАБХ to the house mini-card (Sept 2026). Run ONCE on the live database:
---   Supabase → SQL Editor → New query → paste this whole file → Run
--- Safe to run more than once. (Already included in season-2026-09.sql for a
--- fresh setup — this file is only for a database that ran the older version.)
---
---   1. Adds БАБХ with a target of 7 to the season's mini-card targets.
---   2. Updates the rule that protects mini-card targets: an activity a house
---      has never saved before (like БАБХ) now takes its target from the
---      season settings too, so a leader can't set their own.
--- Past weeks are unchanged; in them БАБХ simply counts as not done (0 / 7).
--- ============================================================================
-
 update season_settings
 set activity_targets = activity_targets || '{"БАБХ": 7}'::jsonb,
     updated_at = now()
@@ -40,9 +27,6 @@ begin
     limit 1;
   end if;
 
-  -- Target per activity: the admin-set/previous value if there is one, else
-  -- the season default (covers an activity added mid-season, like БАБХ),
-  -- and only if neither exists, what was sent.
   for k in select jsonb_object_keys(new.activity) loop
     merged := merged || jsonb_build_object(
       k,
@@ -58,5 +42,4 @@ begin
 end;
 $$;
 
--- Check: should show БАБХ = 7 among the targets.
 select jsonb_pretty(activity_targets) as mini_card_targets from season_settings where id = 1;

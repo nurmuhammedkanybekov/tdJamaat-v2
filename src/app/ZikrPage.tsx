@@ -44,7 +44,7 @@ const Virtue: React.FC<{ zikr: Zikr }> = ({ zikr }) => {
 };
 
 const TARGETS = [33, 99, 100, 1000, 0];
-const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch { /* no vibration on this device */ } };
+const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch {} };
 const WEEKDAY = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
 const beadsFor = (target: number) => (target >= 3 && target <= 40 ? target : 33);

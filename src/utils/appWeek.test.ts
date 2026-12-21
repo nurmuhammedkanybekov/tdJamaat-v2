@@ -6,7 +6,7 @@ const zero: MetricValues = { 'К-К': 0, 'СВТ': 0, 'КТП': 0, 'ТХЖ': 0, 
 const rows = [
     { day: '2026-12-10', salawat: 100, zikr: 33, tasbihat: 5, pages: 4 },
     { day: '2026-12-12', salawat: 240, zikr: 100, tasbihat: 3, pages: 8 },
-    { day: '2026-12-17', salawat: 999, zikr: 999, tasbihat: 5, pages: 20 } // the next week
+    { day: '2026-12-17', salawat: 999, zikr: 999, tasbihat: 5, pages: 20 }
 ];
 
 describe("the app's week next to the paper", () => {

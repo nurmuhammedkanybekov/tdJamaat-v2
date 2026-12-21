@@ -1,18 +1,3 @@
--- Members get in even if they signed in before the captain saved their
--- address (December 2026, second fix). Run once; safe to run again.
---
--- Two cases still left people outside, so the admin had to delete their old
--- login by hand:
---  1. Their first sign-in left the account "unconfirmed" (an email and
---     password sign-up, or an old magic link). Linking asked for a confirmed
---     address, so Google sign-ins on the same account did not help. Now an
---     account that has signed in with Google counts as confirmed.
---  2. The account was already tied to another roster entry (an old house, a
---     duplicate). Saving the address did not move it. Now the newest address
---     the captain saved always wins, both when the captain saves it and when
---     the person signs in.
-
--- Confirmed: the address is confirmed, or the account has a Google sign-in.
 create or replace function account_confirmed(uid uuid) returns boolean
 language sql stable security definer set search_path = public, auth as $fn$
   select exists (select 1 from auth.users u where u.id = uid and u.email_confirmed_at is not null)
@@ -20,7 +5,6 @@ language sql stable security definer set search_path = public, auth as $fn$
 $fn$;
 revoke all on function account_confirmed(uuid) from public, anon;
 
--- Signing in: tie this account to the member whose address is its own (the newest saved).
 create or replace function link_member_account() returns jsonb
 language plpgsql security definer set search_path = public as $fn$
 declare
@@ -58,8 +42,6 @@ $fn$;
 revoke all on function link_member_account() from public, anon;
 grant execute on function link_member_account() to authenticated;
 
--- The captain saves an address: an account that already signed in with it is
--- tied at once, taken from any older roster entry.
 create or replace function prepare_member_account() returns trigger
 language plpgsql security definer set search_path = public, auth as $fn$
 declare
@@ -91,7 +73,6 @@ drop trigger if exists prepare_member_account on member_accounts;
 create trigger prepare_member_account before insert or update of email, member_id on member_accounts
   for each row execute function prepare_member_account();
 
--- What the captain sees for someone not in yet.
 create or replace function member_account_states() returns table (member_id uuid, state text)
 language sql stable security definer set search_path = public, auth as $fn$
   select a.member_id,
@@ -110,9 +91,6 @@ $fn$;
 revoke all on function member_account_states() from public, anon;
 grant execute on function member_account_states() to authenticated;
 
--- ============================================================== REPAIR
--- Ties every saved address to the account that signed in with it, the
--- newest saved address winning. Run it again whenever someone is refused.
 drop table if exists pick;
 create temp table pick as
   select distinct on (u.id) u.id as uid, a.member_id
@@ -131,7 +109,6 @@ update member_accounts a
  where a.member_id = p.member_id
    and a.user_id is distinct from p.uid;
 
--- Who is still waiting, and why.
 select m.name as member, a.email as saved_address,
        case when a.user_id is not null then 'linked'
             when not exists (select 1 from auth.users u where norm_email(u.email) = norm_email(a.email))

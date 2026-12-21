@@ -1,18 +1,3 @@
--- ============================================================================
--- Protect the history
---
--- 1. Deleting a house, a person or a week used to delete every result that
---    belonged to it (ON DELETE CASCADE). The website never deletes them (it
---    marks a house closed / a person as left), but one wrong click in the
---    Supabase table editor would have erased seasons of history. Now the
---    database refuses such a delete while results exist.
--- 2. Entered numbers are checked by the database too, not only by the
---    website: every value must be a number from 0 to 10,000,000.
---
--- Deletes and changes no data. Safe to re-run.
--- ============================================================================
-
--- 1. No cascading deletes of history -----------------------------------------
 alter table members drop constraint if exists members_house_id_fkey;
 alter table members add constraint members_house_id_fkey
   foreign key (house_id) references houses(id) on delete restrict;
@@ -33,8 +18,6 @@ alter table house_activity drop constraint if exists house_activity_week_number_
 alter table house_activity add constraint house_activity_week_number_fkey
   foreign key (week_number) references weeks(week_number) on delete restrict;
 
--- 2. Entered values must be sane numbers --------------------------------------
--- true when every value of a flat {"key": number} object is 0 … 10,000,000
 create or replace function metric_values_ok(v jsonb) returns boolean
 language sql immutable as $$
   select v is null or jsonb_typeof(v) <> 'object' or not exists (
@@ -44,7 +27,6 @@ language sql immutable as $$
   );
 $$;
 
--- the mini-card is {"key": {"actual": n, "target": n}}
 create or replace function activity_values_ok(v jsonb) returns boolean
 language sql immutable as $$
   select v is null or jsonb_typeof(v) <> 'object' or not exists (
@@ -53,7 +35,6 @@ language sql immutable as $$
   );
 $$;
 
--- Checked on new and changed rows only (existing rows are left as they are).
 create or replace function check_entered_values() returns trigger
 language plpgsql as $$
 begin
@@ -75,7 +56,6 @@ drop trigger if exists check_entered_values on house_activity;
 create trigger check_entered_values before insert or update on house_activity
   for each row execute function check_entered_values();
 
--- Check: every row must say "ok".
 select conrelid::regclass::text || ' → ' || confrelid::regclass::text as check,
        case when confdeltype = 'r' then 'ok' else 'STILL CASCADES' end as result
 from pg_constraint

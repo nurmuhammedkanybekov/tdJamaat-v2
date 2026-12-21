@@ -61,7 +61,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ data, weekIndex, ins
                 </button>
             )}
             <section className="ov-more">
-                <button type="button" className="ov-more-b" aria-expanded={more} onClick={() => setMore(m => { try { localStorage.setItem(MORE_KEY, m ? '0' : '1'); } catch { /* not critical */ } return !m; })}>
+                <button type="button" className="ov-more-b" aria-expanded={more} onClick={() => setMore(m => { try { localStorage.setItem(MORE_KEY, m ? '0' : '1'); } catch {} return !m; })}>
                     <span>{more ? t('Кыскача көрүү') : t('Толук жыйынтык')}</span>
                     <small>{t('ар бир иштин алдыңкысы, эң көп көтөрүлгөндөр, бардык катышуучулар')}</small>
                     <ChevronDown className="w-4 h-4" style={{ transform: more ? 'rotate(180deg)' : undefined }} />

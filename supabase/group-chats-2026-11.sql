@@ -1,18 +1,3 @@
--- ============================================================================
--- tdJamaat — group chats with chosen people (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs jamaat-chat-2026-11.sql and
---   polls-dm-2026-11.sql (dm_people) first.
---
--- The admin and the captains can open a conversation for the people they
--- choose (anyone in the jamaat with an account: members tied to a person,
--- captains, icl, the admin). Only those people see it and write in it. Its
--- maker (or the admin) renames it, adds or removes people, or closes it.
--- Anyone in it can leave it. Messages, reactions, polls and editing work as
--- in every other jamaat chat.
--- ============================================================================
-
 alter table chat_rooms add column if not exists created_by uuid;
 alter table chat_rooms drop constraint if exists chat_rooms_audience_check;
 alter table chat_rooms add constraint chat_rooms_audience_check check (audience in ('all', 'staff', 'custom'));
@@ -25,7 +10,6 @@ create table if not exists chat_room_members (
 );
 create index if not exists idx_chat_room_members_user on chat_room_members (user_id);
 
--- Who may read (and so write in) a conversation: now also a chosen group.
 create or replace function can_read_room(r text) returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((
@@ -39,17 +23,14 @@ language sql stable security definer set search_path = public as $$
     from chat_rooms c where c.id = r), false);
 $$;
 
--- May this account make a group (the admin and the captains)?
 create or replace function can_make_group() returns boolean
 language sql stable as $$ select is_admin() or jwt_role() = 'leader'; $$;
 
--- A group's maker, or the admin.
 create or replace function owns_group(r text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from chat_rooms c where c.id = r and c.audience = 'custom' and (c.created_by = auth.uid() or is_admin()));
 $$;
 
--- Make a group: its name, a line about it, and its people (the maker is in it too).
 create or replace function create_group(name text, about text, people uuid[]) returns text
 language plpgsql security definer set search_path = public as $$
 declare rid text;
@@ -67,7 +48,6 @@ begin
 end;
 $$;
 
--- Set a group's people (its maker or the admin): exactly these, plus the maker.
 create or replace function set_group_people(r text, people uuid[]) returns void
 language plpgsql security definer set search_path = public as $$
 declare maker uuid;
@@ -82,7 +62,6 @@ begin
 end;
 $$;
 
--- Leave a group (one's own place in it).
 create or replace function leave_group(r text) returns void
 language sql security definer set search_path = public as $$
   delete from chat_room_members where room = r and user_id = auth.uid();
@@ -95,7 +74,6 @@ grant execute on function create_group(text, text, uuid[]) to authenticated;
 grant execute on function set_group_people(text, uuid[]) to authenticated;
 grant execute on function leave_group(text) to authenticated;
 
--- Rooms: the admin as before; a group's maker renames or closes their own group.
 drop policy if exists "read chat_rooms" on chat_rooms;
 create policy "read chat_rooms" on chat_rooms for select to authenticated using (is_admin() or can_read_room(id));
 drop policy if exists "admin changes chat_rooms" on chat_rooms;
@@ -106,12 +84,10 @@ drop policy if exists "admin removes chat_rooms" on chat_rooms;
 create policy "admin removes chat_rooms" on chat_rooms for delete to authenticated
   using ((is_admin() and id not in ('all', 'staff')) or (audience = 'custom' and created_by = auth.uid()));
 
--- Who is in a group: seen by those in it.
 alter table chat_room_members enable row level security;
 drop policy if exists "read chat_room_members" on chat_room_members;
 create policy "read chat_room_members" on chat_room_members for select to authenticated using (can_read_room(room));
 revoke all on chat_room_members from anon;
 grant select on chat_room_members to authenticated;
 
--- Check.
 select policyname, cmd from pg_policies where tablename in ('chat_rooms', 'chat_room_members') order by tablename, policyname;

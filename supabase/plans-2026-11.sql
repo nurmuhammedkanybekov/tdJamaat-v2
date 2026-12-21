@@ -1,19 +1,3 @@
--- Пландар: memorization, Quran reading and books, planned and followed.
---
--- Builds on supabase/jattoo-2026-11.sql (run that first) and keeps every
--- record already written:
---   memorization_goals → plans, now in three tracks (hifz, reading, book),
---                        with a status (active, paused, done, dropped)
---   plan_events        → the history of each plan: extended, paused, done…
---   study_log          → reading progress (Quran pages, book pages)
---   memorization       → recitations; a member may now note "I memorized
---                        this" themselves, which stays unconfirmed until a
---                        captain or the admin listens.
--- Members write their own plans and progress; a captain those of their
--- house; the admin everyone's. Run once in the Supabase SQL editor. Safe to
--- run again.
-
--- ---------------------------------------------------------------- plans
 alter table memorization_goals add column if not exists track text not null default 'hifz';
 alter table memorization_goals add column if not exists status text not null default 'active';
 alter table memorization_goals add column if not exists author text;
@@ -33,7 +17,6 @@ alter table memorization_goals drop constraint if exists plan_texts;
 alter table memorization_goals add constraint plan_texts check (
   (author is null or length(author) <= 120) and (change_note is null or length(change_note) <= 300));
 
--- ---------------------------------------------------------------- history
 create table if not exists plan_events (
   id bigserial primary key,
   goal_id bigint not null references memorization_goals(id) on delete cascade,
@@ -47,7 +30,6 @@ create table if not exists plan_events (
 );
 create index if not exists idx_plan_events_goal on plan_events (goal_id);
 
--- ---------------------------------------------------------------- reading
 create table if not exists study_log (
   id bigserial primary key,
   goal_id bigint references memorization_goals(id) on delete set null,
@@ -65,16 +47,13 @@ create table if not exists study_log (
 );
 create index if not exists idx_study_log_member on study_log (member_id, on_day);
 
--- ---------------------------------------------------------------- recitations
 alter table memorization add column if not exists verified boolean not null default true;
 
--- Who is writing: 'admin', 'leader', 'inspector', or 'member' (a Google account).
 create or replace function writer_role() returns text
 language sql stable as $$
   select coalesce(nullif(auth.jwt() -> 'app_metadata' ->> 'role', ''), case when auth.uid() is null then 'database' else 'member' end);
 $$;
 
--- Plans: the size of the target follows what is planned; the history writes itself.
 create or replace function prepare_plan() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -125,7 +104,6 @@ drop trigger if exists log_plan_event on memorization_goals;
 create trigger log_plan_event after insert or update on memorization_goals
   for each row execute function log_plan_event();
 
--- Recitations: a member's own note is unconfirmed; staff writing it confirms it.
 create or replace function prepare_recitation() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -163,11 +141,9 @@ drop trigger if exists prepare_study_log on study_log;
 create trigger prepare_study_log before insert or update on study_log
   for each row execute function prepare_study_log();
 
--- ---------------------------------------------------------------- access
 alter table plan_events enable row level security;
 alter table study_log enable row level security;
 
--- Members: their own plans and recitations.
 drop policy if exists "member writes own plans" on memorization_goals;
 create policy "member writes own plans" on memorization_goals for all to authenticated
   using (member_id = current_member_id()) with check (member_id = current_member_id());
@@ -178,12 +154,10 @@ drop policy if exists "member takes back own note" on memorization;
 create policy "member takes back own note" on memorization for delete to authenticated
   using (member_id = current_member_id() and not verified);
 
--- History: read like the plans; written only by the trigger.
 drop policy if exists "read plan_events" on plan_events;
 create policy "read plan_events" on plan_events for select to authenticated
   using (can_view_results() or member_id = current_member_id());
 
--- Reading log.
 drop policy if exists "read study_log" on study_log;
 create policy "read study_log" on study_log for select to authenticated
   using (can_view_results() or member_id = current_member_id());
@@ -197,7 +171,6 @@ grant select on plan_events to authenticated;
 grant select, insert, update, delete on study_log to authenticated;
 grant usage, select on sequence study_log_id_seq to authenticated;
 
--- Check.
 select tablename, policyname, cmd from pg_policies
 where tablename in ('memorization', 'memorization_goals', 'plan_events', 'study_log')
 order by tablename, policyname;

@@ -1,12 +1,3 @@
--- tdJamaat: the month challenge, the jamaat together (December 2026).
--- Run once in the Supabase SQL Editor, after month-challenges-2026-12.sql.
--- Safe to run again.
---
--- What everyone who took the month challenge did, added up: no names, no
--- order, no house. The app shows it as "the jamaat together" (so many fasts,
--- nights, pages, Jawshan sections). Anyone signed in may read the sums;
--- nobody can read another person's row through it.
-
 create or replace function mc_days(p jsonb, k text) returns int
 language sql immutable as $$
   select count(distinct v)::int from (
@@ -41,5 +32,4 @@ grant execute on function month_together(text) to authenticated;
 
 notify pgrst, 'reload schema';
 
--- Check: this month's sums.
 select month_together(m.month) from (select max(month) as month from month_challenges) m;

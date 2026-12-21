@@ -9,6 +9,6 @@ export const useTranslit = (): [boolean, (v: boolean) => void] => {
         window.addEventListener('tdjamaat-translit', sync);
         return () => window.removeEventListener('tdjamaat-translit', sync);
     }, []);
-    const set = (v: boolean) => { try { if (v) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch { /* not critical */ } window.dispatchEvent(new Event('tdjamaat-translit')); };
+    const set = (v: boolean) => { try { if (v) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch {} window.dispatchEvent(new Event('tdjamaat-translit')); };
     return [on, set];
 };

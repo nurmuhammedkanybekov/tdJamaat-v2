@@ -1,17 +1,3 @@
--- tdJamaat: the captain is a person, not a password (December 2026).
--- Run once in the Supabase SQL Editor, after people-2026-12.sql and
--- staff-photos-2026-12.sql. Safe to run again.
---
--- Until now a house's captain worked through the house's shared login (the
--- "leader" account). Now a captain may simply sign in with their OWN account
--- (Google, or email and password): whoever the roster names as the house's
--- captain (members.role = 'imam') and whose address the admin wrote in
--- "Мүчөлөрдүн кирүүсү" gets the captain's rights for that house, at once.
--- When the admin names a new captain in the roster, the rights move to them
--- by themselves: no password changes hands. The house logins keep working.
-
--- ---------------------------------------------------------------- who captains
--- The house a personal account captains (the roster's captain), or nothing.
 create or replace function person_captain_house() returns uuid
 language sql stable security definer set search_path = public as $$
   select m.house_id
@@ -27,7 +13,6 @@ $$;
 revoke all on function person_captain_house() from public, anon;
 grant execute on function person_captain_house() to authenticated;
 
--- The house whose captain is signed in: the house login's, or the person's.
 create or replace function current_house_id() returns uuid
 language sql stable security definer set search_path = public as $$
   select coalesce(
@@ -36,7 +21,6 @@ language sql stable security definer set search_path = public as $$
     person_captain_house());
 $$;
 
--- The role as the database reads it: a person who captains is a 'leader'.
 create or replace function jwt_role() returns text
 language sql stable security definer set search_path = public as $$
   select coalesce(nullif(auth.jwt() -> 'app_metadata' ->> 'role', ''),
@@ -51,7 +35,6 @@ language sql stable security definer set search_path = public as $$
                        else 'member' end);
 $$;
 
--- For the app: the house this person captains, or null.
 create or replace function my_captain() returns jsonb
 language sql stable security definer set search_path = public as $$
   select case when h.id is null then null else jsonb_build_object('house_id', h.id, 'house_name', h.name) end
@@ -61,8 +44,6 @@ $$;
 revoke all on function my_captain() from public, anon;
 grant execute on function my_captain() to authenticated;
 
--- ---------------------------------------------------------------- chats
--- A captain writing from their own account signs with their own name.
 create or replace function prepare_jamaat_message() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -78,7 +59,6 @@ begin
     if new.member_id is not null and not exists (select 1 from members x where x.id = new.member_id and x.house_id = new.house_id) then
       new.member_id := null;
     end if;
-    -- From one's own account (not the house login): one's own name.
     if new.member_id is null and current_member_id() is not null then
       new.member_id := current_member_id();
     end if;
@@ -93,12 +73,6 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------- the address, as Gmail reads it
--- Gmail ignores dots and anything after a "+" in the name, and capitals
--- anywhere: kadyrov.muhammed@gmail.com, KadyrovMuhammed@gmail.com and
--- kadyrovmuhammed+tdj@gmail.com are one inbox. The address the admin wrote and
--- the one Google reports are compared the way Gmail reads them, so a dot more
--- or less never keeps a member (or a captain) out.
 create or replace function norm_email(e text) returns text
 language sql immutable as $$
   select case
@@ -107,7 +81,6 @@ language sql immutable as $$
     else lower(btrim(e)) end;
 $$;
 
--- Tying the account when the person signs in (as before, by the Gmail-wise address).
 create or replace function link_member_account() returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -123,7 +96,6 @@ begin
   if addr is null or not confirmed then
     return null;
   end if;
-  -- One member per account: the first one written with this address.
   update member_accounts a set user_id = uid, linked_at = coalesce(a.linked_at, now())
    where a.member_id = (select a2.member_id from member_accounts a2
                          where norm_email(a2.email) = norm_email(addr) and (a2.user_id is null or a2.user_id = uid)
@@ -141,7 +113,6 @@ $$;
 revoke all on function link_member_account() from public, anon;
 grant execute on function link_member_account() to authenticated;
 
--- Writing an address ties an account already signed in with it (Gmail-wise too).
 create or replace function prepare_member_account() returns trigger
 language plpgsql security definer set search_path = public, auth as $$
 begin
@@ -163,7 +134,6 @@ begin
 end;
 $$;
 
--- Those still waiting whose Google address differs only by a dot or a capital.
 update member_accounts a
    set user_id = x.uid, linked_at = now()
   from (select distinct on (u.id) u.id as uid, a2.member_id
@@ -176,10 +146,6 @@ update member_accounts a
          order by u.id, a2.created_at) x
  where a.member_id = x.member_id;
 
--- Why a member is not in yet, for the captain who wrote the address (and
--- the admin): no account with this address yet / the account's email is
--- not confirmed / it is a jamaat (staff) login / it is already tied to
--- another member / ready (it ties itself the next time they open the app).
 create or replace function member_account_states() returns table (member_id uuid, state text)
 language sql stable security definer set search_path = public, auth as $$
   select a.member_id,
@@ -201,7 +167,6 @@ grant execute on function member_account_states() to authenticated;
 
 notify pgrst, 'reload schema';
 
--- Check: everyone with an address written who is not in yet, and why.
 select h.name as house, m.name as member, a.email,
        case when u.id is null then 'no account with this address yet (they must sign up or use Google)'
             when coalesce(u.raw_app_meta_data ->> 'role', '') <> '' then 'this is a jamaat login, write a personal address'

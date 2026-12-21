@@ -1,30 +1,5 @@
--- ============================================================================
--- tdJamaat — excused weeks (Oct 2026).
---
---   Supabase dashboard → SQL Editor → New query → paste this whole file → Run
---
--- Safe to run more than once. Nothing changes for anyone until a leader or
--- the admin marks someone as excused. What it adds:
---
---   EXCUSED WEEK (weekly_metrics.excused). A house leader (or the admin) can
---   mark a person as excused for a week: sick, travelling, away from the
---   country. That week the person is left out of the house average and the
---   weekly ranking, and the week neither breaks nor extends their streaks.
---   Their row stays saved; un-marking brings everything back.
---
---   Same rules as every other field: a leader can only do it for their own
---   house (row-level security), a locked week can't be changed by leaders,
---   and the change appears in the change history.
---
--- The website keeps working before this file is run: it simply hides the
--- "excused" switch and never sends the new field.
--- ============================================================================
-
 alter table weekly_metrics add column if not exists excused boolean not null default false;
 
--- Change history: also record the excused flag (same function as
--- history-and-locks-2026-10.sql, plus `excused`). Logging still can never
--- block a save.
 create or replace function log_weekly_change() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -48,7 +23,6 @@ begin
       if tg_op <> 'DELETE' then new_payload := jsonb_build_object('activity', new.activity); end if;
     end if;
 
-    -- A re-save with identical values isn't a change worth recording.
     if tg_op = 'UPDATE' and old_payload is not distinct from new_payload then
       return null;
     end if;
@@ -70,10 +44,6 @@ $$;
 
 notify pgrst, 'reload schema';
 
--- ---------------------------------------------------------------------------
--- Check (one result table): the column exists, and how many rows are
--- excused (0 right after running this).
--- ---------------------------------------------------------------------------
 select 'column' as item, column_name::text as value
 from information_schema.columns
 where table_name = 'weekly_metrics' and column_name = 'excused'

@@ -1,13 +1,3 @@
--- tdJamaat — polls in the house chat (Dec 2026). Run after
--- house-chat-2026-11.sql and polls-dm-2026-11.sql. Safe to re-run.
---
--- A message in a house's own chat can be a poll, as in the jamaat chats:
--- its text is the question, `poll` holds the options (2–8), whether more
--- than one may be chosen, and whether it is closed. A vote is a person's
--- (member_id), as the reactions are; in a one-choice poll a new vote replaces
--- the old one. The author, the house's captain or the admin can close it.
--- Text only: no files, nothing that costs storage.
-
 alter table house_messages add column if not exists poll jsonb;
 alter table house_messages drop constraint if exists house_poll_shape;
 alter table house_messages add constraint house_poll_shape check (
@@ -78,7 +68,6 @@ end $$;
 
 notify pgrst, 'reload schema';
 
--- Check: the new column and table.
 select column_name from information_schema.columns where table_name = 'house_messages' and column_name = 'poll'
 union all
 select 'house_poll_votes' from information_schema.tables where table_name = 'house_poll_votes';

@@ -1,18 +1,3 @@
--- ============================================================================
--- tdJamaat — announcements to the whole jamaat, and each house's goal for the
--- week (Nov 2026).
---
---   Supabase → SQL Editor → New query → paste this whole file → Run.
---   Safe to run more than once. Needs house-chat-2026-11.sql (run it first).
---
--- 1. ANNOUNCEMENTS (Жамааттан кабар). Only the admin writes them; everyone
---    who is signed in reads them — members, captains, the inspector. They
---    show on "Менин күнүм" and arrive at once (Realtime).
--- 2. THE WEEK'S GOAL (Аптанын максаты). The house's captain (or the admin)
---    writes one line for the house for the week; it is pinned above the
---    house's conversation and on Үйүм. Read by whoever reads the house.
--- ============================================================================
-
 create table if not exists announcements (
   id bigserial primary key,
   title text check (title is null or length(btrim(title)) between 1 and 120),

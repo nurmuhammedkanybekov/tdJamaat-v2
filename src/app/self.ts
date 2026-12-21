@@ -10,7 +10,7 @@ export interface Self {
 const KEY = 'tdjamaat-self-v1';
 export const readStaff = (): Omit<Self, 'via'> | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { return null; } };
 export const saveStaffSelf = (s: Omit<Self, 'via'> | null) => {
-    try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* not critical */ }
+    try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch {}
     window.dispatchEvent(new Event('tdjamaat-self'));
 };
 

@@ -11,7 +11,7 @@ export type MyStatus = 'in' | 'asked' | 'no' | 'out';
 interface Kept { at: number; camp: Camp | null; uid: string | null; status: MyStatus }
 
 const read = <T>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') as T | null; } catch { return null; } };
-const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* not critical */ } };
+const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const tell = () => window.dispatchEvent(new Event(CAMP_EVENT));
 
 type CampRow = { id: string; name: string; first_day: string; last_day: string; starts_at: string; closed_at: string | null; points: unknown; created_at?: string };
