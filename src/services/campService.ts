@@ -20,7 +20,7 @@ const read = <T>(k: string): T | null => { try { return JSON.parse(localStorage.
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* not critical */ } };
 const tell = () => window.dispatchEvent(new Event(CAMP_EVENT));
 
-type CampRow = { id: string; name: string; first_day: string; last_day: string; starts_at: string; closed_at: string | null; points: unknown };
+type CampRow = { id: string; name: string; first_day: string; last_day: string; starts_at: string; closed_at: string | null; points: unknown; created_at?: string };
 const toCamp = (r: CampRow): Camp => ({ id: r.id, name: r.name, firstDay: r.first_day, lastDay: r.last_day, startsAt: r.starts_at, closedAt: r.closed_at, points: normalizePoints(r.points) });
 
 /** What this phone last knew: the camp (the latest not long over) and one's place in it. */
@@ -37,9 +37,21 @@ export const loadCamp = async (fresh = false): Promise<Kept> => {
     if (!uid) return { at: Date.now(), camp: null, uid: null, status: 'out' };
     if (!fresh && kept && kept.uid === uid && Date.now() - kept.at < 10 * 60000) return kept;
     const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
-    const { data, error } = await supabase.from('camps').select('*').gte('last_day', since).order('first_day', { ascending: false }).limit(1);
+    // The latest camps, in a fixed order (two with the same first day must
+    // never swap places after one is edited).
+    const { data, error } = await supabase.from('camps').select('*').gte('last_day', since)
+        .order('first_day', { ascending: false }).order('created_at', { ascending: true }).limit(5);
     if (error) return kept ?? { at: Date.now(), camp: null, uid, status: 'out' };
-    const camp = data?.[0] ? toCamp(data[0] as CampRow) : null;
+    let rows = (data ?? []) as CampRow[];
+    if (rows.length > 1) {
+        // More than one: the one this person is in (the admin: the one most
+        // people are in) comes first; the database shows each only their own rows.
+        const { data: ppl } = await supabase.from('camp_people').select('camp_id, status').in('camp_id', rows.map(r => r.id));
+        const score = new Map<string, number>();
+        for (const r of (ppl ?? []) as Array<{ camp_id: string; status: string }>) if (r.status !== 'no') score.set(r.camp_id, (score.get(r.camp_id) ?? 0) + 1);
+        rows = [...rows].sort((a, b) => (score.get(b.id) ?? 0) - (score.get(a.id) ?? 0));
+    }
+    const camp = rows[0] ? toCamp(rows[0]) : null;
     let status: MyStatus = 'out';
     if (camp && uid) {
         // camp_me: one's place, a second login of someone already in counted as in
