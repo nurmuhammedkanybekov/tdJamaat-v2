@@ -6613,3 +6613,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 @media (min-width: 640px) { .today-hero .dial-name { font-size: clamp(3.1rem, 19cqi, 4.4rem); } }
 @media (max-width: 639px) { .today-hero .dial-medallion { width: 108%; } }
 .acct-lead { margin: -.2rem 0 .6rem; font-size: .85rem; line-height: 1.5; color: var(--text-secondary); max-width: 34rem; }
+::highlight(tj-m6) { color: #a8182a; } ::highlight(tj-m4) { color: #d8392b; } ::highlight(tj-m2) { color: #e07b1f; } ::highlight(tj-m1) { color: #b8892a; }
+::highlight(tj-gh) { color: #2f8a46; } ::highlight(tj-qq) { color: #2a64b8; } ::highlight(tj-id) { color: #8a8f98; } ::highlight(tj-sl) { color: #9a9a9a; } ::highlight(tj-tf) { color: #5b2fa6; }
+.dark ::highlight(tj-m6) { color: #ff5b6b; } .dark ::highlight(tj-m4) { color: #ff7a5c; } .dark ::highlight(tj-m2) { color: #ffa04d; } .dark ::highlight(tj-m1) { color: #e2c06a; }
+.dark ::highlight(tj-gh) { color: #5fcf7c; } .dark ::highlight(tj-qq) { color: #6aa6ff; } .dark ::highlight(tj-id) { color: #a9afb8; } .dark ::highlight(tj-sl) { color: #7d7d7d; } .dark ::highlight(tj-tf) { color: #c4a2ff; }

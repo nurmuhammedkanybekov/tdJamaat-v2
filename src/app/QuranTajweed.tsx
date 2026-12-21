@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { useTajweed, useTajweedOff } from './useTajweed';
 import { withHeavy } from '../utils/tafkhim';
 import type { TajweedRanges } from './quranData';
@@ -16,6 +16,44 @@ const RULES: Array<{ cls: string[]; group: string; name: () => string }> = [
     { cls: [], group: 'tf', name: () => t('Жоон тамга: «о» деп окулат') }
 ];
 
+const forced = () => {
+    try {
+        const q = new URLSearchParams(window.location.search).get('tjpaint');
+        if (q === '1') localStorage.setItem('tdjamaat-tj-paint', '1');
+        if (q === '0') localStorage.removeItem('tdjamaat-tj-paint');
+        return localStorage.getItem('tdjamaat-tj-paint') === '1';
+    } catch { return false; }
+};
+const PAINT = typeof window !== 'undefined' && typeof CSS !== 'undefined' && 'highlights' in CSS && typeof Highlight !== 'undefined' && forced();
+const pools = new Map<string, Highlight>();
+const pool = (g: string) => {
+    let h = pools.get(g);
+    if (!h) { h = new Highlight(); CSS.highlights.set(`tj-${g}`, h); pools.set(g, h); }
+    return h;
+};
+
+const PaintedVerse: React.FC<{ text: string; ranges: ReadonlyArray<readonly [number, number, string]> }> = ({ text, ranges }) => {
+    const ref = useRef<HTMLSpanElement>(null);
+    useLayoutEffect(() => {
+        const node = ref.current?.firstChild;
+        if (!node || node.nodeType !== Node.TEXT_NODE) return;
+        const made: Array<[Highlight, Range]> = [];
+        let at = 0;
+        for (const [from, to, g] of ranges) {
+            if (from < at || to > text.length) continue;
+            const r = document.createRange();
+            r.setStart(node, from);
+            r.setEnd(node, to);
+            const h = pool(g);
+            h.add(r);
+            made.push([h, r]);
+            at = to;
+        }
+        return () => { for (const [h, r] of made) h.delete(r); };
+    }, [text, ranges]);
+    return <span ref={ref}>{text}</span>;
+};
+
 const NAME = new Map(RULES.map(r => [r.group, r.name] as const));
 export const TajweedVerse: React.FC<{ text: string; ranges: TajweedRanges }> = ({ text, ranges }) => {
     const [off] = useTajweedOff();
@@ -23,6 +61,7 @@ export const TajweedVerse: React.FC<{ text: string; ranges: TajweedRanges }> = (
         const all = off.has('tf') ? ranges : withHeavy(text, ranges as Array<[number, number, string]>);
         return off.size ? all.filter(([, , g]) => !off.has(g)) : all;
     }, [text, ranges, off]);
+    if (PAINT) return <PaintedVerse text={text} ranges={shown} />;
     const out: React.ReactNode[] = [];
     let at = 0;
     shown.forEach(([from, to, g], i) => {
