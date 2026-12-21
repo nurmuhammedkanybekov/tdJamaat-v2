@@ -1,10 +1,8 @@
 import type React from 'react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
-/** The viewer asked for less motion. */
 export const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Adds `is-in` to the element once it scrolls into view (class `reveal`). */
 export const useReveal = <T extends HTMLElement>() => {
     const ref = useRef<T>(null);
     useEffect(() => {
@@ -20,12 +18,6 @@ export const useReveal = <T extends HTMLElement>() => {
     return ref;
 };
 
-
-/**
- * Every outermost <section> inside the container that starts below the
- * screen rises into view as it is scrolled to. Runs before paint, so content
- * already on screen never flickers; re-runs when `key` changes (a new tab).
- */
 export const useAutoReveal = (container: React.RefObject<HTMLElement | null>, key: unknown) => {
     useLayoutEffect(() => {
         const root = container.current;

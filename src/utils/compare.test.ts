@@ -20,7 +20,7 @@ describe('compare', () => {
 
     it('head to head counts only weeks both sides submitted', () => {
         const h = headToHead(ins.members.get('a')!.weeks, ins.members.get('b')!.weeks, w => w.score);
-        expect(h).toEqual({ a: 1, b: 1, draws: 0 }); // week 3: B did not submit
+        expect(h).toEqual({ a: 1, b: 1, draws: 0 });
     });
 
     it('person rows: this week, places and perfect weeks', () => {
@@ -41,7 +41,7 @@ describe('compare', () => {
     });
 
     it('metric averages are percent of target over submitted weeks', () => {
-        expect(metricAverages(ins.members.get('b')!)['НФ']).toBe(Math.round((57 + 100) / 2)); // 4/7 and 7/7
+        expect(metricAverages(ins.members.get('b')!)['НФ']).toBe(Math.round((57 + 100) / 2));
     });
 
     it('default rival is the neighbour in the list', () => {

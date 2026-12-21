@@ -1,7 +1,3 @@
-// My Day's challenges, as one quiet row like "Now": the month's challenge,
-// the Tahajjud round (with tonight's mark), and the camp while it is near or
-// on. Each column is a reminder that opens its own page; the full plans live
-// there, not here.
 import { campName } from '../utils/personName';
 import React, { useEffect, useState } from 'react';
 import { Check, MoonStar } from 'lucide-react';

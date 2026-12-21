@@ -1,6 +1,3 @@
-// The whole jamaat together: season totals, this week vs last week, season
-// records, and the Hall of Fame (per season). Pure functions over the same
-// data the rest of the site uses, so every number matches the other pages.
 import type { DataFile, MetricValues, MiniCard } from '../types';
 import type { Award } from './badges';
 import { strongWeek } from './badges';
@@ -14,9 +11,7 @@ const CARD_KEYS = (card: MiniCard) => Object.keys(card) as Array<keyof MiniCard>
 export interface Totals {
     metrics: MetricValues;
     card: Record<keyof MiniCard, number>;
-    /** Person-weeks that were counted (house week counts, person not excused). */
     personWeeks: number;
-    /** House-weeks that were counted. */
     houseWeeks: number;
 }
 
@@ -27,8 +22,6 @@ const emptyTotals = (cardKeys: Array<keyof MiniCard>): Totals => ({
     houseWeeks: 0
 });
 
-/** What the jamaat did in the given weeks (indexes into data.weeks), counted weeks only.
- *  `houseIds`: only these houses (to compare two weeks fairly). */
 export const totalsFor = (data: DataFile, insights: Insights, weekIndexes: number[], houseIds?: Set<string>): Totals => {
     const firstTeam = data.weeks.find(w => w.teams.length)?.teams[0];
     const t = emptyTotals(firstTeam ? CARD_KEYS(firstTeam.miniCard) : []);
@@ -54,9 +47,6 @@ export const totalsFor = (data: DataFile, insights: Insights, weekIndexes: numbe
 
 export const seasonTotals = (data: DataFile, insights: Insights) => totalsFor(data, insights, data.weeks.map((_, i) => i));
 
-/** This week vs last week, fairly: only the houses whose week counts in BOTH
- *  (a house that hasn't entered this week yet would make every number look
- *  like a drop). */
 export const weekOverWeek = (data: DataFile, insights: Insights, weekIndex: number) => {
     const counts = (i: number) => new Set(
         [...insights.houses.values()].filter(h => weekOf(h.weeks, i)?.submitted).map(h => h.id)
@@ -81,7 +71,6 @@ export interface SeasonRecord {
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 
-/** Season records. Each is null when there is nothing to show yet. */
 export const seasonRecords = (insights: Insights, awards: Award[]): SeasonRecord[] => {
     const people = [...insights.members.values()];
     const out: SeasonRecord[] = [];
@@ -129,8 +118,6 @@ export interface HallOfFame {
     streak: { id: string; name: string; weeks: number } | null;
 }
 
-/** One season's Hall of Fame. People need at least half of the season's weeks
- *  counted, so one great week can't beat a whole season of work. */
 export const hallOfFame = (
     season: { id: number; name: string; lastWeek: number | null },
     data: DataFile,

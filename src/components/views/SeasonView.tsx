@@ -1,6 +1,3 @@
-// The Season tab: the season so far, from the summary to the detail —
-// the tables (averages), how the houses moved week by week, who rose,
-// the four-week reports, and each house's numbers.
 import React from 'react';
 import type { DataFile } from '../../types';
 import type { Insights } from '../../utils/insights';

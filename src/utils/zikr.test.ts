@@ -25,7 +25,7 @@ describe('zikr counter', () => {
         expect(todayOf(s, 'tahlil', d(10))).toBe(0);
         expect(s.current.tahlil).toBe(0);
         s = addCount(s, 'tahlil', 3, d(10));
-        s = addCount(s, 'tahlil', -1, d(11));       // a new day: yesterday's count is not touched
+        s = addCount(s, 'tahlil', -1, d(11));
         expect(todayOf(s, 'tahlil', d(10))).toBe(3);
     });
 
@@ -41,7 +41,7 @@ describe('zikr counter', () => {
         for (const day of [8, 9, 10]) s = addCount(s, 'salawat', 10, d(day));
         expect(lastDays(s, 3, d(10)).map(x => x.total)).toEqual([10, 10, 10]);
         expect(streak(s, d(10))).toBe(3);
-        expect(streak(s, d(11))).toBe(3);   // today still empty: the run is not broken yet
+        expect(streak(s, d(11))).toBe(3);
         expect(streak(s, d(12))).toBe(0);
     });
 
@@ -61,7 +61,6 @@ describe('zikr counter', () => {
 describe('weekly plan', () => {
     it('counts the jamaat week and the pace for today', async () => {
         const { planRows, setPlan, emptyStore, addCount } = await import('./zikr');
-        // Saturday 28 Nov 2026: the week began on Thursday 26th; 5 days left with today.
         const sat = new Date(2026, 10, 28, 12);
         let s = setPlan(emptyStore(), 'salawat', 700);
         s = addCount(s, 'salawat', 200, new Date(2026, 10, 26, 12));
@@ -69,7 +68,6 @@ describe('weekly plan', () => {
         const [row] = planRows(s, sat);
         expect(row.done).toBe(250);
         expect(row.daysLeft).toBe(5);
-        // 500 left before today over 5 days → 100 today, 50 already said
         expect(row.todayPace).toBe(50);
         expect(setPlan(s, 'salawat', 0).weekPlan).toEqual({});
     });

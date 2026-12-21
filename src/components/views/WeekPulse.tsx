@@ -1,7 +1,3 @@
-// The week's story under the podium: not only who is ahead, but why. For each
-// thing that is counted, the house that did it best (points per person, and
-// how many of its people met the plan there), and the people who rose most
-// since the week before.
 import React, { useMemo } from 'react';
 import { ArrowUp } from 'lucide-react';
 import type { DataFile } from '../../types';
@@ -44,8 +40,6 @@ export const WeekPulse: React.FC<{ data: DataFile; insights: Insights; weekIndex
             <h2 className="font-display wp-title">{t('Ар бир иштин алдыңкысы')}</h2>
             <p className="wp-sub">{t('Ар бир иште кайсы үй мыкты болду, анан кимдер эң көп көтөрүлдү.')}</p>
             {leaders.length > 0 && (
-                // The figure first (the best house's points against the plan),
-                // then what it is and who; a figure that met the plan is gold.
                 <ol className="wp-acts">
                     {leaders.map(({ metric, first, gap }) => (
                         <li key={metric}>

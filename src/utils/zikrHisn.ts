@@ -1,6 +1,3 @@
-// The Arabic of these dhikrs, taken by scripts from Hisn al-Muslim as stored
-// (public/dua/hisn.json): the words inside the book's (( )) marks, or the
-// dhikr a hadith there quotes. Never typed or changed by hand.
 export const HISN_ARABIC: Record<string, { hisn: number; arabic: string; target: number }> = {
     tahlil_mulk: { hisn: 93, arabic: "لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", target: 100 },
     juwayriya: { hisn: 94, arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ", target: 3 },

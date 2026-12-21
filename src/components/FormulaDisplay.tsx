@@ -1,6 +1,3 @@
-// The scoring formula, explained by doing: a calculator to try a plan and a
-// fact on any metric, the curve that softens going over the plan, the
-// weights side by side, and what a house's rating is made of.
 import React, { useMemo, useState } from 'react';
 import { Minus, Plus, ChevronDown } from 'lucide-react';
 import { MINI_CARD_POINTS, creditedPercentage, weights } from '../utils/scoring';
@@ -26,7 +23,6 @@ const Stepper: React.FC<{ label: string; value: number; onChange: (v: number) =>
     </label>
 );
 
-/** done % (0–800) against credited % — straight to 100, then bending. */
 const Curve: React.FC<{ pct: number }> = ({ pct }) => {
     const W = 320, H = 150, maxX = 800, maxY = creditedPercentage(maxX);
     const x = (v: number) => 28 + (v / maxX) * (W - 40);
@@ -67,7 +63,6 @@ export const FormulaSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         <Sheet title={t('Упай эсептөө формуласы')} onClose={onClose} width="44rem">
             <div className="fx px-4 sm:px-6 pb-8">
                 <p className="fx-intro">{t('Адамдын упайы – жумасы планга канчалык жеткени, ар бир иштин маанисине жараша. Үйдүн рейтинги – адамдарынын орточосу, мини-карта жана тазалык.')}</p>
-                {/* The whole road in one line. */}
                 <ol className="fx-road" aria-label={t('Упай кантип эсептелет')}>
                     <li><b>{t('Факт ÷ План')}</b><span>{t('аткаруу %')}</span></li>
                     <li><b>{t('Ашыгы жумшарат')}</b><span>{t('эсептелген %')}</span></li>
@@ -76,7 +71,6 @@ export const FormulaSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     <li className="is-end"><b>{t('Үйдүн рейтинги')}</b><span>{t('орточо + карта + тазалык')}</span></li>
                 </ol>
 
-                {/* The weights. */}
                 <section className="fx-card">
                     <div className="fx-h"><span className="fx-n">I</span><h3 className="font-display">{t('Салмактар')}</h3></div>
                     <ul className="fx-weights">
@@ -91,7 +85,6 @@ export const FormulaSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     <p className="fx-small">{t('Бардык планды так 100% аткарган адам')} <b>{PLAN_SCORE}</b> {t('упай алат.')} {t('Ар кимдин планы ролуна жараша.')}</p>
                 </section>
 
-                {/* A house. */}
                 <section className="fx-card">
                     <div className="fx-h"><span className="fx-n">II</span><h3 className="font-display">{t('Үйлөрдүн рейтинги')}</h3></div>
                     <div className="fx-stack" aria-hidden="true">
@@ -115,7 +108,6 @@ export const FormulaSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     )}
                 </section>
 
-                {/* Try it. */}
                 <section className="fx-card fx-try">
                     <button type="button" className="fx-try-open" aria-expanded={trying} onClick={() => setTrying(v => !v)}><span className="fx-n">✦</span><span className="font-display">{t('Өзүңүз эсептеп көрүңүз')}</span><ChevronDown className="w-4 h-4" style={{ transform: trying ? 'rotate(180deg)' : undefined }} /></button>
                     {trying && <>
@@ -145,7 +137,6 @@ export const FormulaSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     </>}
                 </section>
 
-                {/* Three people, worked out. */}
                 <section className="fx-card is-plain">
                     <div className="eyebrow mb-3" style={{ color: 'var(--gold)' }}>{t('Мисал')}</div>
                     <div className="fx-examples">

@@ -1,18 +1,3 @@
-// The page's text, written block by block (see blocks.ts): always ready to
-// type into, no "edit" switch, as in Notion.
-//   Typing   — Enter starts the next block (a list goes on; Enter on an empty
-//              list line steps it out, then ends the list); Backspace at the
-//              start undoes a block's kind, then its level, then joins it to
-//              the one above; "/" on an empty line opens the list of kinds;
-//              "# ", "## ", "### ", "[ ] ", "- ", "1. ", "> ", "! ", "---"
-//              typed at the start turn the line into that kind.
-//   Keys     — Tab / Shift+Tab: one level in / out (lists and lines);
-//              Ctrl/Cmd+Shift+↑/↓: move the block; Ctrl/Cmd+D: duplicate it;
-//              Ctrl/Cmd+Enter: tick a checkbox; Ctrl/Cmd+Z / Shift+Z: undo,
-//              redo (the whole page, not one line); Ctrl/Cmd+A twice: all.
-//   The handle — on a wide screen, beside each block: "+" adds a block under
-//              it, "⋮⋮" opens its menu (turn into, duplicate, move, delete)
-//              and drags it to another place.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, CheckSquare, ChevronDown, Copy, GripVertical, Heading1, Heading2, Heading3, IndentDecrease, IndentIncrease, Lightbulb, List, ListOrdered, Minus, Plus, Quote, Trash2, Type } from 'lucide-react';
 import { t } from '../../i18n';
@@ -40,22 +25,17 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
     const refs = useRef(new Map<string, HTMLTextAreaElement | HTMLButtonElement>());
     const focusNext = useRef<Focus | null>(autoFocus ? { id: '', at: 'end' } : null);
     const [slash, setSlash] = useState<{ id: string; q: string; i: number } | null>(null);
-    // The block the caret is in (or was last): the bar above acts on it.
     const [cur, setCur] = useState<string | null>(null);
     const [typing, setTyping] = useState(false);
-    // The whole note selected (a second Cmd/Ctrl+A), as in Notion: Cmd/Ctrl+C copies it all.
     const [allSel, setAllSel] = useState(false);
     const [menu, setMenu] = useState<string | null>(null);
     const [drag, setDrag] = useState<{ id: string; over: string | null; after: boolean } | null>(null);
     const dragAt = useRef<{ id: string; over: string | null; after: boolean } | null>(null);
     const last = useRef(body);
-    // Undo and redo for the whole page: a step is kept when a pause or a new
-    // kind of change ends the one before (not one step per letter).
     const past = useRef<Block[][]>([]);
     const future = useRef<Block[][]>([]);
     const lastPush = useRef({ at: 0, kind: '' });
 
-    // Another device (or the list) changed the note: take its text.
     useEffect(() => { if (body !== last.current) { last.current = body; setBlocks(parseBlocks(body)); } }, [body]);
 
     const commit = (next: Block[], focus?: Focus, kind = 'edit') => {
@@ -85,10 +65,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         if (keep) focusNext.current = { id: keep.id, at: 'end' };
     };
 
-    // Each textarea as tall as its text.
-    // Measured without moving the page: collapsing a line to measure it shrinks
-    // the page for a moment, and at the bottom of a note the browser would pull
-    // the page up on every key (the jumping at the last line).
     const grow = (el: HTMLTextAreaElement | null) => {
         if (!el) return;
         const y = window.scrollY;
@@ -96,8 +72,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         el.style.height = `${el.scrollHeight}px`;
         if (window.scrollY !== y) window.scrollTo(0, y);
     };
-    // The line being written keeps air under it (above the keyboard on a phone),
-    // as in a writing app: never typed at the very edge of the screen.
     const keepInView = (el: HTMLElement) => {
         const vv = window.visualViewport;
         const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
@@ -117,7 +91,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         if (el instanceof HTMLTextAreaElement) { const p = f.at === 'end' ? el.value.length : Math.min(f.at, el.value.length); el.setSelectionRange(p, p); }
         keepInView(el);
     });
-    // The block menu closes on a click elsewhere or Escape.
     useEffect(() => {
         if (!menu) return;
         const off = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.blk-menu, .blk-grip')) setMenu(null); };
@@ -159,7 +132,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         return KINDS.filter(k => !q || k.label().toLowerCase().includes(q) || k.kind.includes(q));
     }, [slash]);
 
-    /** A block turned into another kind (its text kept, unless it was the "/" typed to choose). */
     const turnInto = (b: Block, kind: BlockKind, clear = false) => {
         const i = at(b.id);
         setSlash(null);
@@ -179,7 +151,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         replace(i, { ...b, kind, text, done: kind === 'todo' ? !!b.done : undefined, indent: INDENTABLE.has(kind) ? b.indent : undefined }, { id: b.id, at: clear ? 0 : caretOf(b.id) });
     };
 
-    /** From the bar: the line the caret is in becomes this kind (again: plain text). */
     const apply = (kind: BlockKind) => {
         const id = cur && blocks.some(b => b.id === cur) ? cur : blocks[blocks.length - 1]?.id;
         const b = id ? blocks[at(id)] : undefined;
@@ -192,7 +163,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         if (!INDENTABLE.has(b.kind)) return false;
         const i = at(b.id);
         const lv = b.indent ?? 0;
-        // One level deeper than the block above, at most.
         const above = i > 0 && INDENTABLE.has(blocks[i - 1].kind) ? (blocks[i - 1].indent ?? 0) + 1 : 0;
         const next = Math.max(0, Math.min(MAX_INDENT, above, lv + by));
         if (next === lv) return by > 0;
@@ -237,7 +207,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         }
         const start = el.selectionStart, end = el.selectionEnd;
         const mod = e.metaKey || e.ctrlKey;
-        // Undo / redo, for the page.
         if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); if (e.shiftKey) restore(future, past); else restore(past, future); return; }
         if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); restore(future, past); return; }
         if (mod && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); move(b, e.key === 'ArrowUp' ? -1 : 1); return; }
@@ -248,7 +217,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
             return;
         }
         if (mod && (e.key === 'a' || e.key === 'A')) {
-            // First press: this line (the browser's own). Again, with the line already whole: the note.
             if (allSel || (start === 0 && end === el.value.length && blocks.length > 1)) { e.preventDefault(); setAllSel(true); return; }
         } else if (allSel) {
             if (mod && (e.key === 'c' || e.key === 'C' || e.key === 'x' || e.key === 'X')) {
@@ -263,7 +231,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         }
         if (e.key === 'Enter' && !e.shiftKey && !mod && !e.nativeEvent.isComposing) {
             e.preventDefault();
-            // An empty list line steps out a level, then ends the list.
             if (!b.text && b.kind !== 'text') {
                 if (b.indent) { replace(i, { ...b, indent: b.indent - 1 || undefined }, { id: b.id, at: 0 }); return; }
                 replace(i, { ...b, kind: 'text', done: undefined }, { id: b.id, at: 0 });
@@ -272,7 +239,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
             const before = b.text.slice(0, start), after = b.text.slice(end);
             const lv = INDENTABLE.has(b.kind) ? b.indent ?? 0 : 0;
             if (start === 0 && b.text) {
-                // at the very start: a new block above, the caret stays with the text
                 commit([...blocks.slice(0, i), fresh(nextKind(b.kind), lv), ...blocks.slice(i)], { id: b.id, at: 0 });
             } else {
                 const f = { ...fresh(nextKind(b.kind), lv), text: after };
@@ -281,7 +247,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
             return;
         }
         if (e.key === 'Backspace' && start === 0 && end === 0) {
-            // First the kind goes, then the level, then the line joins the one above.
             if (b.kind !== 'text') { e.preventDefault(); replace(i, { ...b, kind: 'text', done: undefined, indent: b.indent }, { id: b.id, at: 0 }); return; }
             if (b.indent) { e.preventDefault(); replace(i, { ...b, indent: b.indent - 1 || undefined }, { id: b.id, at: 0 }); return; }
             if (i > 0) {
@@ -297,7 +262,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         if (e.key === 'ArrowDown' && end === b.text.length && i < blocks.length - 1) { e.preventDefault(); focusNext.current = { id: blocks[i + 1].id, at: 0 }; setBlocks([...blocks]); return; }
     };
 
-    // Several lines pasted: several blocks.
     const onPaste = (b: Block, e: React.ClipboardEvent<HTMLTextAreaElement>) => {
         const text = e.clipboardData.getData('text/plain');
         if (!text.includes('\n')) return;
@@ -314,7 +278,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
         commit([...blocks.slice(0, i), first, ...mid, ...blocks.slice(i + 1)], { id: tail.id, at: lastB.text.length });
     };
 
-    // Dragging a block by its handle: where it would land is drawn as a gold line.
     const startDrag = (b: Block, e: React.PointerEvent<HTMLButtonElement>) => {
         if (e.button !== 0) return;
         const x0 = e.clientX, y0 = e.clientY;
@@ -358,7 +321,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
                         aria-pressed={k.kind !== 'rule' && curBlock?.kind === k.kind} data-on={(k.kind !== 'rule' && curBlock?.kind === k.kind) || undefined}
                         onClick={() => apply(k.kind)}><k.icon className="w-[1.05rem] h-[1.05rem]" /></button>
                 ))}
-                {/* Levels: for lists on a phone, where there is no Tab key. */}
                 <button type="button" className="blk-lv" aria-label={t('Сыртка чыгаруу')} title={`${t('Сыртка чыгаруу')}  Shift+Tab`} disabled={!curBlock || !curBlock.indent} onClick={() => curBlock && indentBy(curBlock, -1)}><IndentDecrease className="w-[1.05rem] h-[1.05rem]" /></button>
                 <button type="button" aria-label={t('Ичке киргизүү')} title={`${t('Ичке киргизүү')}  Tab`} disabled={!curBlock || !INDENTABLE.has(curBlock.kind)} onClick={() => curBlock && indentBy(curBlock, 1)}><IndentIncrease className="w-[1.05rem] h-[1.05rem]" /></button>
                 {typing && <button type="button" className="blk-done" onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); setTyping(false); }}><ChevronDown className="w-4 h-4" />{t('Даяр')}</button>}
@@ -433,7 +395,6 @@ export const BlockEditor: React.FC<{ body: string; onChange: (body: string) => v
                     </div>
                 );
             })}
-            {/* A tap below the last block writes on. */}
             <button type="button" className="blk-tail" aria-label={t('Улантуу')} onClick={() => {
                 const lastBlock = blocks[blocks.length - 1];
                 if (lastBlock && lastBlock.kind !== 'rule' && !lastBlock.text) { focusNext.current = { id: lastBlock.id, at: 0 }; setBlocks([...blocks]); return; }

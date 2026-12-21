@@ -1,7 +1,4 @@
 import { t } from '../i18n';
-// Hijri (Islamic) date from the browser's built-in Umm al-Qura calendar —
-// no library, no network. Month names in Kyrgyz. The local date can differ
-// by a day from moon sighting; this is the calculated calendar.
 export const HIJRI_MONTHS = [
     t('Мухаррам'), t('Сафар'), t('Рабиул-аввал'), t('Рабиус-сани'), t('Жумадал-ула'), t('Жумадал-ахыр'),
     t('Ражаб'), t('Шаабан'), t('Рамазан'), t('Шаввал'), t('Зулкаада'), t('Зулхижжа')

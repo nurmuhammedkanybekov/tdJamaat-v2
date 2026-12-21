@@ -1,11 +1,3 @@
-// The captain's form, beside the paper: what each member's app counted this
-// week (src/utils/appWeek). Three places, from wide to narrow:
-//  • over the form, how many members use the app and how many numbers it
-//    would raise, with one button for all;
-//  • under a member's name, the app's week and a button for that member;
-//  • under each number the app knows, a mark: the same as the app (✓), more
-//    on paper (the paper stands), or more in the app (tap to take it).
-// The paper and the app count the same deeds: the larger is taken, never both.
 import React from 'react';
 import { Check, PenLine, Smartphone } from 'lucide-react';
 import type { MetricValues } from '../types';
@@ -37,7 +29,6 @@ export const AppSummary: React.FC<{ weeks: Map<string, AppWeek>; actualOf: (id: 
     );
 };
 
-/** Under a member's name: the app's week, and taking it. */
 export const MemberAppLine: React.FC<{ app: AppWeek; actual: MetricValues; locked: boolean; onTake: () => void }> = ({ app, actual, locked, onTake }) => {
     const more = appMore(actual, app);
     const known = APP_METRICS.filter(k => app[k] !== undefined);
@@ -54,7 +45,6 @@ export const MemberAppLine: React.FC<{ app: AppWeek; actual: MetricValues; locke
     );
 };
 
-/** Under one number: how it stands against the app. */
 export const CellMark: React.FC<{ metric: Metric; typed: number; app: AppWeek | undefined; locked: boolean; onTake: (n: number) => void }> = ({ metric, typed, app, locked, onTake }) => {
     const a = app?.[metric];
     const mark = markOf(typed, a);

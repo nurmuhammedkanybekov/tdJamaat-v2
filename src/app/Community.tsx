@@ -1,5 +1,3 @@
-// Жамааттан кабар (announcements) and Аптанын максаты (a house's goal for
-// the week), and the switch for notifications.
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { Bell, BellOff, Check, Pencil, Pin, Trash2, X } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -16,7 +14,6 @@ import { supabase } from '../lib/supabase';
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const dateOf = (iso: string) => { const d = new Date(iso); return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
 
-/** Notifications on or off (where the phone allows them). */
 export const NotifyToggle: React.FC = () => {
     const on = useNotifyState();
     const [msg, setMsg] = useState('');
@@ -43,7 +40,6 @@ const useAnnouncements = () => {
     return { list, load };
 };
 
-/** On Менин күнүм: the latest word to the jamaat. */
 export const NewsTeaser: React.FC = () => {
     const { list } = useAnnouncements();
     if (!list || list.length === 0) return null;
@@ -128,7 +124,6 @@ export const NewsPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     );
 };
 
-/** Аптанын максаты: one line for the house for the week; its captain (or the admin) writes it. */
 export const GoalBanner: React.FC<{ houseId: string; week: number | null; canEdit: boolean }> = ({ houseId, week, canEdit }) => {
     const [goal, setGoal] = useState<HouseGoal | null | undefined>(undefined);
     const [editing, setEditing] = useState(false);

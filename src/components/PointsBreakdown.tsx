@@ -7,16 +7,11 @@ import { t } from '../i18n';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 
-/** "Where the points came from": one row per metric (points / points at
- *  100% of plan), then the total and the strongest and weakest metric.
- *  Used for a person (ProfileSheet) and a house (TeamsView). */
 export const PointsBreakdown: React.FC<{
     breakdown: Breakdown;
     totalLabel: string;
     planTotal: number;
-    /** Optional small line under a metric (e.g. "4/6 at plan"). */
     note?: (metric: keyof MetricValues) => React.ReactNode;
-    /** Extra text after the "furthest from plan" sentence. */
     missedNote?: React.ReactNode;
 }> = ({ breakdown, totalLabel, planTotal, note, missedNote }) => (
     <>

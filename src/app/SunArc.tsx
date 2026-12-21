@@ -1,6 +1,3 @@
-// The day as the sun's path: a half circle from sunrise to Maghrib with
-// Dhuhr and Asr on it, Fajr and Isha on the horizon at either end, and the
-// sun (or, at night, the moon) where it is now.
 import React from 'react';
 import type { PrayerKey } from '../utils/prayer';
 import { PRAYER_NAMES, clock } from '../utils/prayer';
@@ -13,8 +10,6 @@ export const SunArc: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: s
     const onArc = (v: number) => ({ x: CX - R * Math.cos(Math.PI * v), y: CY - R * Math.sin(Math.PI * v) });
     const day = now.getTime() >= rise && now.getTime() <= set;
     const sun = onArc(u(now));
-    // A prayer on the arc is labelled outside it, along the sun's ray, so the
-    // words never sit on the line.
     const ray = (v: number) => ({ dx: -Math.cos(Math.PI * v), dy: -Math.sin(Math.PI * v), ...onArc(v), ray: true });
     const marks: Array<{ k: PrayerKey; x: number; y: number; below?: boolean; ray?: boolean; dx?: number; dy?: number }> = [
         { k: 'fajr', x: 18, y: CY },
@@ -24,7 +19,6 @@ export const SunArc: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: s
         { k: 'maghrib', ...onArc(1), below: true },
         { k: 'isha', x: W - 18, y: CY }
     ];
-    // At night the moon travels the horizon from Isha's side back towards Fajr's.
     const nightX = now.getTime() > set ? CX + R * 0.62 : CX - R * 0.62;
     return (
         <svg viewBox={`0 0 ${W} ${H}`} className="sun-arc" role="img" aria-label={marks.map(m => `${PRAYER_NAMES[m.k]} ${clock(times[m.k], tz)}`).join(', ')}>
@@ -35,7 +29,6 @@ export const SunArc: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: s
                 const on = m.k === current;
                 let lx = m.x, ny = m.below ? m.y + 20 : m.y - 22, ty = m.below ? m.y + 34 : m.y - 9;
                 let anchor: 'middle' | 'start' | 'end' = 'middle';
-                // The two ends of the horizon keep their words inside the picture.
                 if (m.k === 'fajr') { anchor = 'start'; lx = 4; }
                 if (m.k === 'isha') { anchor = 'end'; lx = W - 4; }
                 if (m.ray && m.dx !== undefined && m.dy !== undefined) {

@@ -4,10 +4,7 @@ import { TARGETS, house, person, week } from '../test/factory';
 import type { Member, Role } from '../types';
 
 const m = (id: string, houseId: string, role: Role = 'member'): Member => ({ id, name: id, houseId, role, active: true, displayOrder: 1, photoUrl: null });
-// Adilet: deputy in weeks 1–2; made captain in the old app before week 3,
-// so week 3 was saved as captain but with the deputy's plan carried forward.
 const adiletW3 = { ...person('adilet', 'imam'), target: { ...TARGETS.zam } };
-// Daniar: Pannonia weeks 1–2, moved to Damjanich before week 3.
 const weeks = [
     week(1, [house('D', [person('adilet', 'zam')]), house('P', [person('daniar')])]),
     week(2, [house('D', [person('adilet', 'zam')]), house('P', [person('daniar')])]),

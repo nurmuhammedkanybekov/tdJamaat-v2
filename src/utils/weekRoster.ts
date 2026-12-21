@@ -1,15 +1,3 @@
-// Who belongs on a house's data-entry form for a given week.
-//
-// People move between houses and leave during a season, so "today's roster"
-// is only right for the newest week. For any week:
-//   - everyone already saved under this house that week (including people
-//     who have since moved out or left — it is their week in this house);
-//   - today's people of the house, if the house hasn't saved that week yet,
-//     or it is the newest week (someone added this week must still appear) —
-//     except anyone whose week is already saved under another house.
-// A person who joins later therefore never turns up as a false zero in an
-// earlier, already saved week. Without the per-week house (before
-// supabase/seasons-2026-10.sql) it falls back to today's roster.
 import type { Member, Role } from '../types';
 
 export interface SavedWeekRow {
@@ -21,9 +9,7 @@ export interface SavedWeekRow {
 
 export interface RosterEntry {
     member: Member;
-    /** Role the week counts under (the saved one, else today's). */
     role: Role;
-    /** The person has since moved to another house (or left): their house today, or null. */
     nowElsewhere: { houseId: string; active: boolean } | null;
 }
 

@@ -31,7 +31,6 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ data, selectedPeriod, 
     return (
         <section className="space-y-6">
             <SectionHeader eyebrow={t('Сезон')} title={t('Отчеттор')} className="mb-2!" />
-            {/* Text tabs with a gold underline, like every other switch on the site. */}
             <div className="chip-row" role="tablist">
                 {([['period', t('4 апталык отчет')], ['total', t('Жалпы рейтинг')]] as const).map(([k, label]) => (
                     <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={`chip ${mode === k ? 'is-active' : ''}`} style={{ marginRight: '1.75rem', fontSize: '0.78rem' }}>{label}</button>
@@ -52,7 +51,6 @@ const PeriodReport: React.FC<ReportsViewProps> = ({ data, selectedPeriod, setSel
     const teams = data.weeks[0]?.teams ?? [];
 
     const rows = reportRows(weeks, teams);
-    // With one week in the period, best / worst / change would only repeat the rating.
     const many = weeks.length > 1;
 
     const rising = rows.filter(r => r.trend === 'up').sort((a, b) => (b.change ?? 0) - (a.change ?? 0))[0];
@@ -71,7 +69,6 @@ const PeriodReport: React.FC<ReportsViewProps> = ({ data, selectedPeriod, setSel
                 <div className="text-center relative">
                     <div className="eyebrow">{t('{0}-мезгил / {1}', period + 1, totalPeriods)}</div>
                     <div className="font-display text-[1.9rem] leading-tight tabular" style={{ color: 'var(--text-primary)' }}>{first === last ? t('{0}-апта', first) : t('{0}–{1}-апталар', first, last)}</div>
-                    {/* Any period straight from the list, not only the next one. */}
                     {totalPeriods > 2 && (
                         <select value={period} onChange={e => setSelectedPeriod(Number(e.target.value))} aria-label={t('Мезгилди тандоо')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                             {Array.from({ length: totalPeriods }, (_, i) => {
@@ -87,7 +84,6 @@ const PeriodReport: React.FC<ReportsViewProps> = ({ data, selectedPeriod, setSel
                 </button>
             </div>
 
-            {/* The period's leader set large; the climber and the span beside it. */}
             <div className="period-facts">
                 <div className="period-lead">
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Эң мыкты үй')}</div>

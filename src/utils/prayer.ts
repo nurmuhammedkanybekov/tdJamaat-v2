@@ -1,17 +1,9 @@
-// Prayer times, calculated on the device with the open-source `adhan`
-// library (MIT) — free, offline, nothing to update or pay for.
-//
-// Settings: Muslim World League angles, Hanafi Asr (the Kyrgyz madhab),
-// and the "twilight angle" rule for summer nights at Hungary's latitude.
-// If the local mosque's timetable differs by a minute or two, adjust
-// ADJUST below (minutes per prayer) — that's the only place to change.
 import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PrayerTimes } from 'adhan';
 import { t } from '../i18n';
 
 export interface City { id: string; name: string; lat: number; lng: number; tz: string; region?: 'hu' | 'kg' | 'world' | 'here' }
 
 const c = (id: string, name: string, lat: number, lng: number, tz: string, region: City['region']): City => ({ id, name, lat, lng, tz, region });
-/** The cities to choose from: where the jamaat lives, home, and where its people travel. */
 export const CITIES: City[] = [
     c('budapest', t('Будапешт'), 47.4979, 19.0402, 'Europe/Budapest', 'hu'),
     c('siofok', t('Шиофок · Балатон'), 46.9041, 18.0480, 'Europe/Budapest', 'hu'),
@@ -58,11 +50,9 @@ export const prayerTimes = (city: City, date: Date): Record<PrayerKey, Date> => 
     return { fajr: t.fajr, sunrise: t.sunrise, dhuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha };
 };
 
-/** HH:MM in the city's own time zone (correct even when the phone is elsewhere). */
 export const clock = (d: Date, tz: string) =>
     new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz }).format(d);
 
-/** The next prayer from `now` (looks into tomorrow after Isha). Sunrise is skipped. */
 export const nextPrayer = (city: City, now: Date): { key: PrayerKey; at: Date } => {
     const today = prayerTimes(city, now);
     for (const key of PRAYER_ORDER) {
@@ -73,9 +63,6 @@ export const nextPrayer = (city: City, now: Date): { key: PrayerKey; at: Date } 
     return { key: 'fajr', at: prayerTimes(city, tomorrow).fajr };
 };
 
-/** What the hour is: the prayer whose time is running now (with when that
- *  time ends), or none between sunrise and Dhuhr. Fajr ends at sunrise; each
- *  other prayer lasts until the next one; Isha lasts until the next Fajr. */
 export interface PrayerNow { active: { key: PrayerKey; at: Date; endsKey: PrayerKey; endsAt: Date } | null; next: { key: PrayerKey; at: Date } }
 export const prayerNow = (city: City, now: Date): PrayerNow => {
     const day = prayerTimes(city, now);
@@ -104,10 +91,6 @@ export const untilText = (ms: number) => {
     return h > 0 ? t('{0} саат {1} мүн', h, m % 60) : t('{0} мүн', m);
 };
 
-/** The voluntary prayers' times, from the day's own times:
- *  · Тахажжуд: the last third of the night (from tonight's Maghrib to tomorrow's Fajr);
- *  · Ишрак: about 20 minutes after sunrise, when the sun has risen;
- *  · Духа: from Ишрак until about 10 minutes before Dhuhr (zawal). */
 export const voluntaryTimes = (city: City, date: Date) => {
     const today = prayerTimes(city, date);
     const tomorrow = prayerTimes(city, new Date(date.getTime() + 24 * 3600e3));
@@ -120,8 +103,6 @@ export const voluntaryTimes = (city: City, date: Date) => {
     };
 };
 
-/** Tonight's Тахажжуд: the last third of the night that is running or coming.
- *  Before today's Fajr that is the night now ending; after it, tonight. */
 export const tahajjudFor = (city: City, now: Date) => {
     const fajrToday = prayerTimes(city, now).fajr;
     const base = now.getTime() < fajrToday.getTime() ? new Date(now.getTime() - 24 * 3600e3) : now;

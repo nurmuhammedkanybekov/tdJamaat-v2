@@ -1,5 +1,3 @@
-// The week's top three: a podium on tablet/desktop (II · I · III, pedestals
-// rising in turn), and three rows with metal rings on a phone.
 import React from 'react';
 import type { MemberSeries, MemberWeek } from '../utils/insights';
 import { movement, ROLE_LABEL } from '../utils/insights';
@@ -10,8 +8,6 @@ import { CountUp } from './motion';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const METAL = ['var(--metal-gold)', 'var(--metal-silver)', 'var(--metal-bronze)'];
 
-// One of the week's top three, on a phone: a ring in the place's metal
-// (photo inside if there is one), the Roman place, the name, the score.
 export const Laureate: React.FC<{ s: MemberSeries; w: MemberWeek; weekIndex: number; onOpen: () => void; delay: number }> = ({ s, w, weekIndex, onOpen, delay }) => {
     const metal = METAL[(w.rank ?? 1) - 1] ?? METAL[2];
     return (
@@ -32,11 +28,7 @@ export const Laureate: React.FC<{ s: MemberSeries; w: MemberWeek; weekIndex: num
     );
 };
 
-// Tablet/desktop: a real podium — second, first, third — on pedestals that
-// rise in turn; the winner is larger.
 const PODIUM_ORDER = [1, 0, 2];
-// One level for all three: names and scores sit on one line, the place is
-// told by the metal, the numeral and the first's halo, not by height.
 const PEDESTAL = ['h-20', 'h-20', 'h-20'];
 export const Podium: React.FC<{ top: { s: MemberSeries; w: MemberWeek }[]; weekIndex: number; onOpen: (id: string) => void }> = ({ top, weekIndex, onOpen }) => (
     <div className="grid grid-cols-3 items-stretch gap-4 lg:gap-8 max-w-[56rem] mx-auto">
@@ -65,7 +57,6 @@ export const Podium: React.FC<{ top: { s: MemberSeries; w: MemberWeek }[]; weekI
                             <Movement delta={movement(s.weeks, weekIndex)} />
                         </span>
                     </button>
-                    {/* The pedestal: a hairline block in the place's metal, engraved with the Roman place. */}
                     <div className={`pedestal relative w-full mt-5 ${PEDESTAL[place] ?? PEDESTAL[2]} flex items-start justify-center pt-3`}
                         style={{ animationDelay: `${delay}ms`, borderTop: `2px solid ${metal}`, background: `linear-gradient(180deg, color-mix(in oklab, ${metal} ${first ? 22 : 14}%, transparent), color-mix(in oklab, ${metal} 3%, transparent))` }}>
                         <span className="font-display text-[2rem] leading-none" style={{ color: metal }}>{ROMAN[place]}</span>

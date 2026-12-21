@@ -1,7 +1,3 @@
-// #/help — how to use the app, told to each kind of person separately. A
-// visitor reads about the app only: nothing about houses, people or chats. A
-// captain who has never seen the site should be able to do a week's work
-// from this page alone: where to go in, what to press, in what order.
 import React, { useContext, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -16,7 +12,6 @@ type Who = 'guest' | 'member' | 'leader' | 'inspector';
 type Step = { title: string; body: string; where?: string; to?: string };
 
 const steps = (who: Who): Step[] => {
-    // Someone who is not of the jamaat: the app itself, nothing about the people in it.
     if (who === 'guest') return [
         { title: t('Менин күнүм'), body: t('Кийинки намаз, бүгүнкү пландар жана күндүн аяты.'), where: t('Менин күнүм'), to: '#/today' },
         { title: t('Намаз жана Кыбла'), body: t('Шаарыңызды тандаңыз. Намаз убактылары жана Кыбла ошого жараша болот.'), where: t('Намаз убактылары'), to: '#/namaz' },
@@ -58,8 +53,6 @@ const WHO: Array<{ key: Who; label: () => string }> = [
 export const HelpPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const { signedIn, role, member } = useContext(AppContext);
     const mine: Who = signedIn && (role === 'leader' || role === 'inspector') ? role : signedIn && (role === 'admin' || role === 'admin2') ? 'leader' : 'member';
-    // Each guide only for those it is for: the captains' and icl's ways of
-    // working are not for visitors. The admins see all three.
     const insider = signedIn || member?.status === 'linked';
     const allowed: Who[] = signedIn && (role === 'admin' || role === 'admin2') ? ['member', 'leader', 'inspector']
         : signedIn && role === 'leader' ? ['member', 'leader']

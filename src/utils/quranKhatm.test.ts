@@ -9,7 +9,6 @@ describe('the Quran khatm, from the pages marked read', () => {
         const pages = { '2026-11-01': range(300, 604), '2026-11-02': range(1, 150), '2026-11-03': [10, 20, ...range(151, 299)], '2026-11-04': [1, 2, 3] };
         const s = khatmOf(pages, at('2026-11-04'));
         expect(s.khatms).toEqual(['2026-11-03']);
-        // the next khatm began: re-reading pages 1–3 the day after counts for it
         expect(s.round.size).toBe(3);
         expect(s.since).toBe('2026-11-04');
     });
@@ -31,7 +30,7 @@ describe('the Quran khatm, from the pages marked read', () => {
         expect(s.round.size).toBe(1);
     });
     it('counts days in local time', () => {
-        expect(daysFrom('2026-03-28', '2026-03-30')).toBe(2); // across the clock change in Europe
+        expect(daysFrom('2026-03-28', '2026-03-30')).toBe(2);
         expect(daysFrom('2026-12-31', '2027-01-01')).toBe(1);
     });
 });

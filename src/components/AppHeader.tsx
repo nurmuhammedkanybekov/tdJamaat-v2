@@ -22,7 +22,6 @@ interface AppHeaderProps {
     houseName: string | null;
     theme: Theme;
     onToggleTheme: () => void;
-    /** Big-screen mode (meetings, projector). */
     screen: boolean;
     onToggleScreen: () => void;
     onLogin: () => void;
@@ -32,32 +31,21 @@ interface AppHeaderProps {
     onAdmin: () => void;
     onHistory: () => void;
     onTazalyk: () => void;
-    /** Жаттоо (only once supabase/jattoo-2026-11.sql has run). */
     onJattoo?: () => void;
-    /** Members' Google sign-in addresses. */
     onAccounts?: () => void;
     onShare: () => void;
     onPrayer: () => void;
     onCompare: () => void;
     installMode: InstallMode;
     onInstall: () => void;
-    /** Week switcher; omitted on season-wide views. */
     week?: { number: number; date: string; locked: boolean; canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; isLatest: boolean; index?: number; options?: string[]; onPick?: (i: number) => void };
-    /** The big centered statement: who leads and by how much. */
     monument?: { kicker: string; title: string; value: string; sub: string; lead?: string; complete?: boolean; race?: Array<{ name: string; avg: number; own: boolean; lead: boolean }> };
-    /** Opens the week's story (shown under the hero number). */
     onStory?: () => void;
     seasonLabel?: string;
-    /** The small line above a tab's title (default: the season's name). */
     kicker?: string;
-    /** Name of the season on screen. */
     seasonName?: string;
-    /** Season picker, shown when there is more than one season. */
     season?: { options: Array<{ id: number; name: string }>; selectedId: number; onChange: (id: number) => void };
 }
-
-
-
 
 const IconButton: React.FC<{ label: string; onClick: () => void; children: React.ReactNode; expanded?: boolean }> = ({ label, onClick, children, expanded }) => (
     <button onClick={onClick} aria-label={label} title={label} aria-expanded={expanded} className="w-10 h-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
@@ -65,8 +53,6 @@ const IconButton: React.FC<{ label: string; onClick: () => void; children: React
     </button>
 );
 
-/** The week's race at a glance: every house that entered as a diamond on
- *  one engraved scale, by its rating; the leader in gold, one's own ringed. */
 const RaceScale: React.FC<{ race: Array<{ name: string; avg: number; own: boolean; lead: boolean }> }> = ({ race }) => {
     const lo = Math.min(...race.map(r => r.avg)), hi = Math.max(...race.map(r => r.avg));
     const span = Math.max(1, hi - lo);
@@ -93,7 +79,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     installMode, onInstall, week, monument, onStory, seasonLabel, kicker, seasonName, season
 }) => {
     const isAdmin = isAdminRole(authUser?.role);
-    // The Imam sees everything and enters nothing: no forms, no account tools.
     const canWrite = !!authUser;
     const who = isAdmin ? t('Админ') : houseName ? t('{0} үйүнүн капитаны', houseName) : t('Капитан');
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
@@ -105,11 +90,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     const sky = skyAt(city, now);
     const todayTimes = prayerTimes(city, now);
 
-    // The same menu as everywhere else (the drawer), with this side's tools as one group.
     const [menu, setMenu] = useState(false);
-    // The results side's tools, in the menu as their own groups at the top:
-    // what this account does (enter, rate, plans, access, the panel), then
-    // what anyone can look at here.
     const work = canWrite ? [
         { key: 'entry', icon: PenLine, label: t('Маалымат кошуу'), sub: t('Аптанын сандарын киргизүү'), onClick: onDataEntry },
         { key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдүн тазалык баасы'), onClick: onTazalyk },
@@ -129,7 +110,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         title: t('Жыйынтыктар'),
         items: [...work, ...look],
         groups: [
-            // What a captain does every week, apart from what is only now and then.
             { title: t('Ар апта'), items: work.filter(w => w.key === 'entry' || w.key === 'jattoo') },
             { title: t('Башкаруу'), items: work.filter(w => w.key !== 'entry' && w.key !== 'jattoo') },
             { title: t('Жыйынтыктар'), items: look }
@@ -142,7 +122,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <SkyLayer phase={sky.phase} body={monument ? sky.body : undefined} progress={sky.progress} />
             {monument && <StarField />}
             <div className="app-container">
-                {/* Wordmark bar */}
                 <div className="flex items-center gap-3 h-16">
                     <div className="flex items-center gap-2.5 flex-1 min-w-0" style={{ color: 'var(--gold)' }}>
                         <Mark size={40} solid className="flex-shrink-0" />
@@ -153,7 +132,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                             <SunMedium className="w-4 h-4 hidden min-[400px]:inline" strokeWidth={1.5} /><span>{t('Күнүм')}</span>
                         </a>
                         {authUser && (
-                            // The wrapper does the hiding: .btn sets display itself and would override Tailwind's `hidden`.
                             <span className="hidden sm:inline-flex mr-1">
                                 <button onClick={onDataEntry} className="bar-act">
                                     <PenLine className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Маалымат кошуу')}
@@ -166,7 +144,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                                 {t('Кирүү')}
                             </button>
                         )}
-                        {/* Language: each option is named in its own language, so it is never translated. */}
                         <span className="bar-tools">
                             <LangSwitch className="h-10 w-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }} />
                             <i aria-hidden="true" />
@@ -180,11 +157,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                     </div>
                 </div>
 
-                {/* Monument */}
-                {/* The full monument only on the overview; the other sections get a
-                    compact version so their content starts on the first screen. */}
                 <div className={`monument relative flex flex-col items-center text-center ${monument ? 'pt-6 sm:pt-10 pb-10 sm:pb-14' : 'is-compact pt-1 sm:pt-4 pb-6 sm:pb-9'}`}>
-                    {/* The шырдак medallion turning slowly behind the week's number, as on the sign-in page. */}
                     <span className="page-medallion" aria-hidden="true"><Medallion size={monument ? 560 : 420} className="spin-slow" /></span>
                     {ramadan && (
                         <div className="flex flex-col items-center mb-2 animate-fade-in" aria-label={t('Рамазан')}>
@@ -222,7 +195,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                                 {week.options && week.onPick && week.options.length > 1 && (
                                     <>
                                         <ChevronRight className="w-3 h-3 rotate-90 opacity-70" aria-hidden="true" />
-                                        {/* The whole label opens the list of weeks (a native list: easy on a phone). */}
                                         <select value={week.index} onChange={e => week.onPick!(Number(e.target.value))} aria-label={t('Аптаны тандоо')} className="absolute inset-0 w-full opacity-0 cursor-pointer">
                                             {week.options.map((o, i) => <option key={i} value={i}>{o}</option>)}
                                         </select>
@@ -240,7 +212,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                     {monument ? (
                         <>
                             <h1 key={`t-${monument.title}`} className="font-display leading-none mt-5 text-[2.4rem] sm:text-[3.2rem] lg:text-[3.6rem] animate-view-in" style={{ color: 'var(--text-primary)' }}>{monument.title}</h1>
-                            {/* The week's number: counts up, light sweeps across it, a soft glow behind. */}
                             <div className="relative mt-2">
                                 <span className="hero-glow" aria-hidden="true" />
                                 {monument.complete && <Sparks key={`sparks-${week?.number}`} />}
@@ -269,7 +240,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                         <span>{ramadan ? t('Ифтар') : PRAYER_NAMES[next.key]} <span className="tabular" style={{ color: 'var(--gold)' }}>{clock(ramadan ? todayTimes.maghrib : next.at, city.tz)}</span></span>
                     </button>
                 </div>
-                {/* A border of ram's horns closes the header, like the edge of a шырдак. */}
                 <HornBand className={monument ? '-mt-4 mb-1' : 'mb-1'} />
             </div>
         </header>

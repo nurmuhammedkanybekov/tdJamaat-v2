@@ -1,6 +1,3 @@
-// Plans: what a person means to memorize or read, how far they are, and
-// whether anyone should look at it. Pure functions, used by the member's
-// page and by the captain's and admin's overview.
 import type { JattooGoal, JattooRecord, PlanStatus, PlanTrack } from './jattoo';
 import { quranAyahs } from './jattoo';
 
@@ -34,16 +31,12 @@ export interface PlanView {
     plan: JattooGoal;
     track: PlanTrack;
     done: number;
-    /** Hifz: ayahs the person noted but no captain has heard yet. */
     pending: number;
     target: number;
     pct: number;
     state: PlanState;
-    /** To reach the due date: units per week from now (null without one). */
     perWeek: number | null;
-    /** Days since anything was written for this plan (null: never). */
     quietDays: number | null;
-    /** 'YYYY-MM-DD' of the last progress. */
     lastDay: string | null;
 }
 
@@ -52,7 +45,6 @@ const daysBetween = (a: string, b: string) => Math.round((day(b) - day(a)) / 864
 
 export const trackOf = (g: JattooGoal): PlanTrack => g.track ?? 'hifz';
 
-/** Progress of one plan from the records and the reading log. */
 export const planView = (raw: JattooGoal, records: JattooRecord[], log: StudyEntry[], today: string): PlanView => {
     const g = raw.startDate ? raw : { ...raw, startDate: today };
     const track = trackOf(g);
@@ -108,16 +100,13 @@ export const planView = (raw: JattooGoal, records: JattooRecord[], log: StudyEnt
             perWeek = Math.ceil((target - done) / Math.max(1, left / 7));
         }
     }
-    // Nothing written for three weeks on a running plan: someone should ask.
     if ((state === 'open' || state === 'ontrack') && daysBetween(lastDay ?? g.startDate, today) > 21) state = 'stalled';
     return { plan: g, track, done, pending, target, pct, state, perWeek, quietDays, lastDay };
 };
 
-/** How much a plan needs attention (higher first): overdue, waiting to be heard, behind, stalled… */
 export const attention = (v: PlanView): number =>
     v.state === 'overdue' ? 50 : v.pending > 0 ? 40 : v.state === 'behind' ? 30 : v.state === 'stalled' ? 20 : v.state === 'paused' ? 5 : v.state === 'done' || v.state === 'dropped' ? 0 : 10;
 
-/** A suggested new due date when a plan is extended: at the pace so far. */
 export const suggestDue = (v: PlanView, today: string): string => {
     const started = v.plan.startDate;
     const elapsed = Math.max(7, daysBetween(started, today));
@@ -128,7 +117,6 @@ export const suggestDue = (v: PlanView, today: string): string => {
     return d.toISOString().slice(0, 10);
 };
 
-/** Short summary of one person's plans, for an overview row. */
 export const planSummary = (j: { goals: JattooGoal[]; records: JattooRecord[]; log?: StudyEntry[] } | undefined, memberId: string, today: string) => {
     const views = (j?.goals ?? []).filter(g => g.memberId === memberId).map(g => planView(g, j?.records ?? [], j?.log ?? [], today));
     const active = views.filter(v => v.state !== 'done' && v.state !== 'dropped');

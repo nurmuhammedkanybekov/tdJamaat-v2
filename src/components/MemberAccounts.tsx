@@ -1,6 +1,3 @@
-// Мүчөлөрдүн кирүүсү: the captain writes each person's Gmail address; the
-// person then signs in with Google and sees their own results, and the app's
-// counts reach the captain's form. The admin can do it for every house.
 import React, { useEffect, useMemo, useState } from 'react';
 import { shareText } from '../utils/shareText';
 import { Check, Loader2, Send } from 'lucide-react';
@@ -11,7 +8,6 @@ import { fetchMemberAccounts, saveMemberAccount } from '../services/memberServic
 import { Sheet } from './ui';
 import { t } from '../i18n';
 
-/** Why a written address has not let the person in yet, in plain words. */
 const WHY: Record<AccountState, () => string> = {
     'no-account': () => t('бул дарек менен аккаунт али ачыла элек'),
     unconfirmed: () => t('аккаунт ачылган, бирок почтасы ырастала элек'),
@@ -28,7 +24,6 @@ const Row: React.FC<{ name: string; account?: MemberAccount; ownerOf: (email: st
     const changed = cleanEmail(email) !== (account?.email ?? '');
     const check = email.trim() ? checkEmail(email) : null;
     const valid = !check || check.ok;
-    // Said as soon as it is typed: the wrong alphabet, or gmail misspelt.
     const hint = check && !check.ok && changed && email.includes('@')
         ? check.reason === 'letters' ? t('Дарек латын тамгалары менен жазылат') : check.reason === 'typo' ? t('Ушуну айткансызбы:') : ''
         : '';
@@ -43,7 +38,6 @@ const Row: React.FC<{ name: string; account?: MemberAccount; ownerOf: (email: st
         }
     };
     const status = account?.linked ? 'in' : account ? 'wait' : 'none';
-    // An invitation the captain can send as it is: where to go and with which address.
     const invite = () => {
         const text = t('Ассалому алейкум, {0}! tdJamaat: {1} — шилтемени Safari же Chrome\'до ачып, «Жеке» эшигинен ушул дарек менен кириңиз (Google же email): {2}', name, window.location.origin, account?.email ?? cleanEmail(email));
         shareText(text).then(r => { if (r === 'copied') setMessage(t('Чакыруу көчүрүлдү')); }).catch(() => undefined);
@@ -78,7 +72,6 @@ export const MemberAccountsSheet: React.FC<{ data: DataFile; houseId: string | n
     useEffect(() => { load(); }, []);
     const team = teams.find(tm => tm.id === pick) ?? teams[0];
     const byMember = new Map((accounts ?? []).map(a => [a.memberId, a]));
-    // Whose the address already is (a mistake: two people, one address).
     const nameOf = useMemo(() => new Map(teams.flatMap(tm => tm.members.map(m => [m.id, m.name] as const))), [teams]);
     const ownerOf = (email: string) => { const a = (accounts ?? []).find(x => sameMailbox(x.email, email)); return a ? nameOf.get(a.memberId) ?? null : null; };
     return (

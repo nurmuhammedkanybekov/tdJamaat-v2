@@ -1,6 +1,3 @@
-// Back from Google with ?code=…: exchange it for a session here, so that a
-// failure is kept and explained (Менин күнүм and #/kiruu show it), then take
-// the code out of the address.
 import { supabase } from './supabase';
 
 export const isStandaloneApp = (): boolean => {

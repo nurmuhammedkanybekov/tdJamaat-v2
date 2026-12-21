@@ -1,9 +1,3 @@
-// What a person does in the app, kept on this phone: zikr counts (utils/zikr),
-// tasbihat read, Quran pages read — and the jamaat week (Thursday → Wednesday)
-// added up the way the captain's form asks for it.
-//
-// Nothing here is sent anywhere unless the person is signed in and chooses to
-// (src/app/sync.ts); the counts work offline and without an account.
 import { dayKey, loadZikr } from '../utils/zikr';
 import type { ZikrStore } from '../utils/zikr';
 import { thursdayOf } from '../utils/weekDates';
@@ -11,18 +5,12 @@ import { localChanged } from '../utils/localEvent';
 import { dayDeltas, didOf, tellDid } from '../utils/did';
 
 const KEY = 'tdjamaat-practice-v1';
-// Three years: a khatm read slowly keeps its first pages (src/utils/quranKhatm).
 const KEEP_DAYS = 1100;
 
 export interface PracticeStore {
-    /** day → prayers whose tasbihat was read that day */
     tasbihat: Record<string, string[]>;
-    /** day → mushaf pages read that day */
     pages: Record<string, number[]>;
-    /** When a mark was taken back ("p|day|page", "t|day|prayer" → time), so
-     *  another device's older copy does not bring it back (utils/cloudMerge). */
     off?: Record<string, number>;
-    /** When a taken-back mark was made again (same keys); the later one wins. */
     on?: Record<string, number>;
 }
 
@@ -42,7 +30,6 @@ const trim = <T>(days: Record<string, T>): Record<string, T> => {
     return out;
 };
 
-/** Marks of days that are no longer kept are forgotten too. */
 const trimMarks = (m: Record<string, number> | undefined, keep: Set<string>) =>
     Object.fromEntries(Object.entries(m ?? {}).filter(([k]) => keep.has(k.split('|')[1])));
 
@@ -56,7 +43,6 @@ export const savePractice = (s: PracticeStore) => {
     tellDid([didOf('quran', dayDeltas(before.pages, pages, v => v?.length ?? 0))]);
 };
 
-// A mark taken back, or made again after that: remembered with its time.
 const stamp = (s: PracticeStore, keys: string[], undo: boolean): Pick<PracticeStore, 'off' | 'on'> => {
     const off = { ...s.off }, on = { ...s.on }, at = Date.now();
     for (const k of keys) {
@@ -84,33 +70,27 @@ export const addPages = (s: PracticeStore, pages: number[], now = new Date()): P
     return { ...s, ...stamp(s, pages.map(p => `p|${key}|${p}`), false), pages: { ...s.pages, [key]: [...have].sort((a, b) => a - b) } };
 };
 
-/** Takes a page back (marked by mistake). */
 export const removePage = (s: PracticeStore, page: number, now = new Date()): PracticeStore => {
     const key = dayKey(now);
     const have = (s.pages[key] ?? []).filter(p => p !== page);
     return { ...s, ...stamp(s, [`p|${key}|${page}`], true), pages: { ...s.pages, [key]: have } };
 };
 
-/** Takes pages back from a day. */
 export const removePages = (s: PracticeStore, pages: number[], now = new Date()): PracticeStore => {
     const key = dayKey(now), drop = new Set(pages);
     return { ...s, ...stamp(s, pages.map(p => `p|${key}|${p}`), true), pages: { ...s.pages, [key]: (s.pages[key] ?? []).filter(p => !drop.has(p)) } };
 };
 
-/** The pages marked on a day. */
 export const pagesOfDay = (s: PracticeStore, now = new Date()) => s.pages[dayKey(now)] ?? [];
 
 export const pageReadToday = (s: PracticeStore, page: number, now = new Date()) => (s.pages[dayKey(now)] ?? []).includes(page);
 
 export const pagesOn = (s: PracticeStore, now = new Date()) => (s.pages[dayKey(now)] ?? []).length;
 
-/** The zikr ids counted as salawat (СВТ); every other zikr is ИСТГ. */
 export const SALAWAT_IDS = new Set(['salawat', 'salli_sallim']);
 
 export interface WeekTotals {
-    /** Thursday the week began */
     start: string;
-    /** Wednesday it ends */
     end: string;
     salawat: number;
     zikr: number;
@@ -118,7 +98,6 @@ export interface WeekTotals {
     pages: number;
 }
 
-/** Totals of the jamaat week that contains `now` (Thursday → Wednesday). */
 export const weekTotals = (zikr: ZikrStore, practice: PracticeStore, now = new Date()): WeekTotals => {
     const start = thursdayOf(now);
     const [y, m, d] = start.split('-').map(Number);

@@ -34,7 +34,7 @@ describe('excused week (sick, travelling)', () => {
     it('neither breaks nor extends a streak', () => {
         const weeks = [1, 2, 3, 4].map(n => week(n, [house('A', [n === 3 ? away(person('p', 'member', 0)) : person('p', 'member', 1)])]));
         const series = buildInsights(dataFile(...weeks)).members.get('p')!;
-        expect(streakUntil(series.weeks, 3, w => w.perfect)).toBe(3);   // weeks 1, 2, 4 — week 3 passed over
+        expect(streakUntil(series.weeks, 3, w => w.perfect)).toBe(3);
         expect(longestStreak(series.weeks, w => w.perfect)).toBe(3);
     });
 

@@ -1,7 +1,3 @@
-// Зикир: choose what to count, then count with the whole screen as the
-// button. Each zikr says why it is said (a hadith, with where to find it).
-// Counts stay on this device (src/utils/zikr.ts) and add up into the jamaat
-// week for the captain (MyWeek).
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppContext } from './context';
 import { useMemberData } from './memberData';
@@ -25,14 +21,11 @@ import { CevsenHome, CevsenRead } from './CevsenReader';
 import { loadCevsenView } from './cevsenView';
 import { Medallion } from '../components/Ornament';
 import { NightSky } from '../components/NightSky';
-// The counter's ring sits a little below the middle: no stars there.
-// The week's salawat as the captain's СВТ counts it: every salawat dhikr.
 const salawatWeek = (st: ReturnType<typeof loadZikr>) => [...SALAWAT_IDS].reduce((n, id) => n + weekCount(st, id), 0);
 const salawatToday = (st: ReturnType<typeof loadZikr>) => [...SALAWAT_IDS].reduce((n, id) => n + todayOf(st, id), 0);
 
 const RING_CLEAR = { x: 50, y: 52, rx: 42, ry: 24 };
 
-/** Why it is said — one tap away, so the counting screen stays calm. */
 const Virtue: React.FC<{ zikr: Zikr }> = ({ zikr }) => {
     const [open, setOpen] = useState(false);
     if (!zikr.virtue) return null;
@@ -54,16 +47,11 @@ const TARGETS = [33, 99, 100, 1000, 0];
 const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch { /* no vibration on this device */ } };
 const WEEKDAY = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
-// The ring as a tasbih: thirty-three beads that light one by one as the count
-// goes round, a gold arc to the target with a bright bead at its tip, a soft
-// ripple at each tap; behind it a warm halo and the slow medallion.
-// One bead per count for a tasbih-sized target (33, 34…), else a round of 33.
 const beadsFor = (target: number) => (target >= 3 && target <= 40 ? target : 33);
 
 const Ring: React.FC<{ value: number; target: number; full?: boolean; pulse: number; children: React.ReactNode }> = ({ value, target, full, pulse, children }) => {
     const R = 136, C = 2 * Math.PI * R, BR = R - 15, BEADS = beadsFor(target);
     const part = full ? 1 : target > 0 ? (value % target) / target : 0;
-    // Lit beads: the share of the target; with no target, the round of thirty-three.
     const lit = full ? BEADS : target > 0 ? Math.round(part * BEADS) : value % BEADS;
     const tip = part * 2 * Math.PI;
     return (
@@ -89,11 +77,8 @@ const Ring: React.FC<{ value: number; target: number; full?: boolean; pulse: num
 
 const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrStore) => ZikrStore) => ZikrStore; sequence?: { index: number; onDone: () => void; onPick?: (i: number) => void } }> = ({ zikr, store, update, sequence }) => {
     const target = sequence ? AFTER_PRAYER[sequence.index].count : targetOf(store, zikr);
-    // The after-prayer set counts in its own slot, so a count in progress on
-    // the zikr's own page is left as it was.
     const slot = sequence ? `namaz:${sequence.index}` : zikr.id;
     const count = store.current[slot] ?? 0;
-    // Set when the after-prayer step is complete: further taps wait for the next zikr.
     const finished = useRef(false);
     const rounds = target > 0 ? Math.floor(count / target) : 0;
     const inRound = target > 0 ? count % target : count;
@@ -106,8 +91,6 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
 
     const tap = useCallback(() => {
         if (finished.current) return;
-        // Read the count from the store just written, not from the last
-        // render: two quick taps must never see the same number.
         const next = update(s => addCount(s, zikr.id, 1, new Date(), slot)).current[slot] ?? 0;
         const reached = target > 0 && next % target === 0;
         setPulse(p => p + 1);
@@ -120,7 +103,6 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
         } else { setDone(false); buzz(12); }
     }, [target, update, zikr.id, slot, sequence]);
 
-    // Space / Enter count too (a keyboard, or a Bluetooth clicker).
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !(e.target as HTMLElement)?.closest('button, select')) { e.preventDefault(); tap(); } };
         window.addEventListener('keydown', onKey);
@@ -130,7 +112,6 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
     return (
         <div className="flex flex-col lg:max-w-[40rem] lg:mx-auto zikr-stage">
             <NightSky clear={RING_CLEAR} glow={false} />
-            {/* The set's three steps: tap one to go straight to it. */}
             {sequence?.onPick && (
                 <div className="grid grid-cols-3 gap-3 px-4 pt-2 w-full max-w-[26rem] mx-auto" role="tablist" aria-label={t('Намаздан кийинки тасбих')}>
                     {AFTER_PRAYER.map((x, i) => {
@@ -146,7 +127,6 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
                     })}
                 </div>
             )}
-            {/* The whole upper area is the button. */}
             <button onClick={tap} className="zikr-tap flex-1 flex flex-col items-center justify-center text-center select-none py-6 w-full" aria-label={t('Саноо: {0}', zikr.reading)}>
                 {sequence && <div className="eyebrow mb-3" style={{ color: 'var(--gold)' }}>{t('Намаздан кийин · {0} / 3', sequence.index + 1)}</div>}
                 {zikr.arabic && <div dir="rtl" lang="ar" className={`${zikr.naskh ? 'naskh-text is-long' : 'quran-text'} text-[2.4rem] sm:text-[2.9rem] leading-[1.8] px-2`} style={{ color: 'var(--text-primary)' }}>{zikr.arabic}</div>}
@@ -163,7 +143,6 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
                 <div className="text-[0.82rem] mt-6 hidden lg:block" style={{ color: 'var(--text-muted)' }}>{t('Санаш үчүн басыңыз же Боштук баскычын басыңыз')}</div>
             </button>
 
-            {/* Controls: small, at the bottom, away from the counting thumb. */}
             <div className="pb-2">
                 {!sequence && (
                     <div className="pb-3 flex items-center justify-center gap-6">
@@ -179,7 +158,6 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
                     <div><div className="eyebrow">{t('Бүгүн')}</div><div className="font-display text-[1.4rem] tabular" style={{ color: 'var(--gold)' }}>{todayOf(store, zikr.id)}</div></div>
                     <div><div className="eyebrow">{t('Жалпы')}</div><div className="font-display text-[1.4rem] tabular" style={{ color: 'var(--text-primary)' }}>{allTime(store, zikr.id)}</div></div>
                 </div>
-                {/* The counter's tools: three equal places, no boxes. */}
                 <div className="ctools">
                     <button onClick={() => { if (finished.current) return; setDone(false); update(s => addCount(s, zikr.id, -1, new Date(), slot)); buzz(8); }} disabled={count === 0} aria-label={t('Бирди кайтаруу')}><Minus className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.4} /><span>{t('Бирди кайтаруу')}</span></button>
                     {!sequence ? (
@@ -197,7 +175,6 @@ const Counter: React.FC<{ zikr: Zikr; store: ZikrStore; update: (fn: (s: ZikrSto
     );
 };
 
-/** One zikr in the list: its bead fills as today's count nears its number. */
 const BeadRow: React.FC<{ z: Zikr; store: ZikrStore; onFav?: () => void }> = ({ z, store, onFav }) => {
     const today = todayOf(store, z.id), target = targetOf(store, z);
     const part = target > 0 ? Math.min(1, today / target) : today > 0 ? 1 : 0;
@@ -224,9 +201,6 @@ const BeadRow: React.FC<{ z: Zikr; store: ZikrStore; onFav?: () => void }> = ({ 
     );
 };
 
-/** Add an own zikr: only how it is read is needed (as the person reads it);
- *  in English the site shows it in Latin letters by itself. Only this person
- *  sees it (it is kept in their own store). */
 const NewZikr: React.FC<{ onAdd: (c: { reading: string; english: string; meaning?: string; arabic?: string; target: number }) => void }> = ({ onAdd }) => {
     const [open, setOpen] = useState(false);
     const [f, setF] = useState({ reading: '', english: '', meaning: '', arabic: '', target: 33 });
@@ -261,36 +235,27 @@ const NewZikr: React.FC<{ onAdd: (c: { reading: string; english: string; meaning
 
 const PRESETS = [100, 300, 700, 1000, 3000];
 
-/** The week's plan, per zikr: how far each has come since Thursday, and how
- *  many to say today to stay on pace. Members can take their jamaat plan for
- *  salawat and istighfar in one tap. */
 const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => ZikrStore) => ZikrStore; every: Zikr[]; jamaat: { salawat: number; zikr: number } | null }> = ({ store, update, every, jamaat }) => {
     const [editing, setEditing] = useState(false);
     const rows = planRows(store);
-    // The long salawat reads by its short name here; the rest by their reading.
     const name = (id: string) => (id === 'salawat' ? t('Салават') : every.find(z => z.id === id)?.reading ?? id);
-    // `done` counts each zikr up to its own number (extra of one does not fill another);
-    // the figure shown is everything said, more than planned included.
     const total = rows.reduce((n, r) => n + r.target, 0), done = rows.reduce((n, r) => n + Math.min(r.done, r.target), 0);
     const said = rows.reduce((n, r) => n + r.done, 0);
     const left = rows[0]?.daysLeft ?? 7 - ((new Date().getDay() + 3) % 7);
     const todayLeft = rows.reduce((n, r) => n + r.todayPace, 0);
     const takeJamaat = () => jamaat && update(s => setPlan(setPlan(s, 'salawat', jamaat.salawat), 'istighfar', jamaat.zikr));
     const offerJamaat = jamaat && (jamaat.salawat > 0 || jamaat.zikr > 0) && ((store.weekPlan?.salawat ?? 0) !== jamaat.salawat || (store.weekPlan?.istighfar ?? 0) !== jamaat.zikr);
-    // The week, Thursday to Wednesday: did each day carry its share of the plan?
     const now = new Date();
     const back = (now.getDay() + 3) % 7;
     const share = total / 7;
     const week = Array.from({ length: 7 }, (_, i) => {
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + i);
         const n = rows.reduce((m, r) => m + (store.days[dayKey(d)]?.[r.id] ?? 0), 0);
-        // Today counts as met once today's own share (which follows what is left) is said.
         const metToday = i === back && n > 0 && rows.every(r => r.todayPace === 0);
         return { d, n, state: i > back ? 'ahead' : metToday || (i < back && n >= share * 0.95 && n > 0) ? 'met' : n > 0 ? 'part' : i < back ? 'miss' : 'today' };
     });
     const WD = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
     const step = (z: Zikr, by: number) => update(s => setPlan(s, z.id, Math.max(0, (s.weekPlan?.[z.id] ?? 0) + by)));
-    // No plan yet: an invitation, with the jamaat's own numbers one tap away.
     if (!rows.length && !editing) return (
         <section className="zp zp-empty">
             <h2 className="font-display">{t('Апталык план')}</h2>
@@ -312,7 +277,6 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
             </header>
 
             {rows.length > 0 && !editing && (<>
-                {/* The week as seven diamonds. */}
                 <ol className="zp-week" aria-label={t('Бул апта')}>
                     {week.map((w, i) => <li key={i} data-state={w.state}><i /><small>{WD[w.d.getDay()]}</small></li>)}
                 </ol>
@@ -322,15 +286,12 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                 <ul className="zp-rows">
                     {rows.map(r => {
                         const met = r.done >= r.target;
-                        // A thread: what is said in gold, and a small open diamond where
-                        // the plan would have me by tonight — ahead of it, or behind.
                         const fill = Math.min(1, r.done / r.target);
                         const due = Math.min(1, (r.done + r.todayPace) / r.target);
                         return (
                             <li key={r.id}>
                                 <button onClick={() => go(`#/zikr/${r.id}`)} className="zp-row" data-met={met || undefined}>
                                     <span className="zp-name" title={name(r.id)}>
-                                        {/* The words in Arabic (as kept with each dhikr), the reading under them. */}
                                         {every.find(z => z.id === r.id)?.arabic && <span className={`zp-ar ${every.find(z => z.id === r.id)?.naskh ? 'naskh-text is-long' : 'quran-text'}${r.id === 'salawat' ? ' is-long' : ''}`} lang="ar" dir="rtl">{every.find(z => z.id === r.id)!.arabic}</span>}
                                         <span className="zp-read">{name(r.id)}</span>
                                     </span>
@@ -375,9 +336,6 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
     );
 };
 
-/** Today at the top: the day's count inside a fine ring (full at 500), what
- *  was said today beside it as a short list (each opens its counter), and
- *  the one I was saying, to go on with. */
 const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every }) => {
     const total = todayTotal(store);
     const said = every.map(z => ({ z, n: todayOf(store, z.id) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
@@ -416,12 +374,9 @@ const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every
     );
 };
 
-/** Жевшен: the hundred sections read in turn, one round a khatm. The text is
- *  read from the person's own book; here only what was read is marked. */
 const CevsenSection: React.FC<{ store: ZikrStore }> = ({ store }) => {
     const c = cevsenOf(store);
     const next = nextPart(c);
-    // With a khatm plan, the way in opens today's portion.
     const ps = planState(c);
     const portion = ps && !ps.done && ps.portion.read < ps.portion.to - ps.portion.from + 1 ? ps.portion : null;
     const to = portion ? `#/zikr/cevsen/${portion.from}-${portion.to}` : `#/zikr/cevsen/${next}`;
@@ -454,21 +409,17 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     const [store, setStore] = useState<ZikrStore>(loadZikr);
     const ref = useRef(store);
     const update = useCallback((fn: (s: ZikrStore) => ZikrStore) => {
-        // From the saved copy, not the one on screen: another device's counts
-        // may have arrived meanwhile, and the camp is told only the true change.
         const next = fn(loadZikr());
         ref.current = next; saveZikr(next); setStore(next);
         window.dispatchEvent(new Event('tdjamaat-practice'));
         return next;
     }, []);
-    // Counts that arrive from another device (or another page) show at once.
     useEffect(() => {
         const on = () => { const z = loadZikr(); ref.current = z; setStore(z); };
         window.addEventListener('tdjamaat-cloud', on);
         window.addEventListener('focus', on);
         return () => { window.removeEventListener('tdjamaat-cloud', on); window.removeEventListener('focus', on); };
     }, []);
-    // This jamaat week, Thursday → Wednesday (days still ahead stay empty).
     const week = useMemo(() => { const now = new Date(); const back = (now.getDay() + 3) % 7; const wed = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + 6); return lastDays(store, 7, wed); }, [store]);
     const totals = useWeekTotals();
     const [fixing, setFixing] = useState(false);
@@ -482,7 +433,6 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     const favs = every.filter(z => isFav(store, z.id));
     const rest = ZIKRS.filter(z => !isFav(store, z.id));
     const own = every.filter(z => z.id.startsWith('c-') && !isFav(store, z.id));
-    // A member's jamaat plan for salawat (СВТ) and istighfar/zikr (ИСТГ), from the latest week.
     const ctx = useContext(AppContext);
     const { data: memberData } = useMemberData(!!self && !ctx.data);
     const jamaatPlan = useMemo(() => {
@@ -495,10 +445,8 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
         return null;
     }, [ctx.data, memberData, self]);
 
-    // The after-prayer set: three counters in a row.
     const [step, setStep] = useState(0);
     const startSet = useCallback(() => { update(s => AFTER_PRAYER.reduce((acc, _, i) => resetCurrent(acc, `namaz:${i}`), s)); setStep(0); }, [update]);
-    // Every visit to the set starts it from the beginning.
     const inSet = arg === 'namaz';
     useEffect(() => { startSet(); }, [inSet, startSet]);
     if (arg === 'namaz') {
@@ -535,7 +483,6 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                 {where
                     ? <CevsenRead from={where.from} to={where.to} store={cv} onToggle={k => set(c => (c.mine?.includes(k) ? toggleRead(c, k, dayKey(new Date())) : toggleCevsen(c, k)))} onMark={k => set(c => toggleMark(c, k))} onReadAll={(a, b) => set(c => readRange(c, a, b))} />
                     : <CevsenHome store={cv} onPlan={days => set(c => setCevsenPlan(c, days))} onShare={(l, sh, fillTo) => set(c => {
-                        // The share set (or taken off); the days said to be read filled in.
                         const x = setMine(c, l, new Date(), l.length ? sh : null);
                         return fillTo && sh && l.length ? fillShare(x, sh.from, fillTo) : x;
                     })} onDay={(k, on) => set(c => setShareDay(c, k, on))} onRead={(n, k) => set(c => toggleRead(c, n, k))} />}
@@ -545,8 +492,6 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
 
     const zikr = allZikrs(store, isEnglish()).find(z => z.id === arg);
     if (zikr?.id === 'salawat') {
-        // Salawat has a page of its own: the week's salawat against the plan
-        // (the jamaat's СВТ), the counter, and the other salawat of the site.
         const week = salawatWeek(store), plan = store.weekPlan?.salawat ?? jamaatPlan?.salawat ?? 0;
         return (
             <AppFrame page="zikr" backdrop="none" title={t('Салават')} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
@@ -582,7 +527,6 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                 <div>
                     <ZikrToday store={store} every={every} />
                     <ZikrPlan store={store} update={update} every={every} jamaat={jamaatPlan} />
-                    {/* After every prayer: the three phrases and their counts, side by side. */}
                     <button onClick={() => go('#/zikr/namaz')} className="z-after">
                         <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Ар бир намаздан кийин')}</span>
                         <span className="z-after-row">
@@ -599,7 +543,6 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                         </span>
                         <span className="z-after-go">{t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></span>
                     </button>
-                    {/* Salawat: a page of its own. */}
                     <button onClick={() => go('#/zikr/salawat')} className="salawat-leaf">
                         <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Салават')}</span>
                         <span className="salawat-leaf-n font-display tabular">{salawatWeek(store)}{(store.weekPlan?.salawat ?? jamaatPlan?.salawat ?? 0) > 0 && <small> / {store.weekPlan?.salawat ?? jamaatPlan?.salawat}</small>}</span>
@@ -613,7 +556,6 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                         </Section>
                     )}
                     <Section eyebrow={t('Зикирлер')}>
-                        {/* The zikrs as beads on a thread: a bead fills as today's count nears its number. */}
                         <ul className="bead-list">{rest.map(z => <BeadRow key={z.id} z={z} store={store} onFav={() => update(s => toggleFav(s, z.id))} />)}</ul>
                     </Section>
                     <Section eyebrow={t('Өз зикирлерим')}>
@@ -636,7 +578,6 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                                 </div>
                             ))}
                         </div>
-                        {/* The last thirty days, as a strip of squares: darker for more. */}
                         <div className="zw-month-h"><span className="eyebrow">{t('Акыркы 30 күн')}</span><span className="tabular">{t('{0} күн зикир менен', month.filter(d => d.total > 0).length)}</span></div>
                         <div className="zw-month">
                             {month.map(d => <i key={d.key} title={`${d.date.getDate()}: ${d.total}`} data-l={d.total === 0 ? 0 : d.total < monthMax * 0.25 ? 1 : d.total < monthMax * 0.5 ? 2 : d.total < monthMax * 0.8 ? 3 : 4} data-today={d.key === todayKey || undefined} />)}

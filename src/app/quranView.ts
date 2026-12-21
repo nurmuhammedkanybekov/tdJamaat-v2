@@ -1,20 +1,13 @@
-// How the reading pages look, on this device: what each verse shows, the
-// mushaf's paper, and whether a mushaf page is fitted to the screen.
 import { useEffect, useState } from 'react';
 import { loadPractice, pagesOfDay } from './practice';
 import { khatmOf, planState, type KhatmPlanShape } from '../utils/quranKhatm';
 import { loadPref } from '../utils/prefs';
 
 export interface QuranView {
-    /** The Arabic text (Бет and Сүрө; the mushaf always shows it). */
     ar: boolean;
-    /** The meaning under each verse. */
     tr: boolean;
-    /** The page's colour: the app's own, or warm paper. */
     tone: 'app' | 'paper';
-    /** A mushaf page made to fit one screen, as a printed page does. */
     fit: boolean;
-    /** Learning by heart: each verse veiled after its first word, shown on a tap. */
     memo: boolean;
 }
 const KEY = 'tdjamaat-quran-view';
@@ -24,7 +17,6 @@ const DEFAULT: QuranView = { ar: true, tr: true, tone: 'app', fit: true, memo: f
 export const loadView = (): QuranView => {
     try {
         const v = { ...DEFAULT, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<QuranView>) };
-        // Never nothing to read: with both turned off, the Arabic comes back.
         if (!v.ar && !v.tr) v.ar = true;
         return v;
     } catch { return DEFAULT; }
@@ -33,7 +25,6 @@ export const loadView = (): QuranView => {
 export const saveView = (patch: Partial<QuranView>) => {
     const next = { ...loadView(), ...patch };
     if (!next.ar && !next.tr) {
-        // Turning one off while the other is off turns the other back on.
         if (patch.ar === false) next.tr = true; else next.ar = true;
     }
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* not critical */ }
@@ -50,14 +41,11 @@ export const useQuranView = (): [QuranView, (patch: Partial<QuranView>) => void]
     return [view, saveView];
 };
 
-/** In the mushaf the frame steps aside: a tap on the page shows or hides
- *  it; scrolling down hides it, scrolling up brings it back. */
 export const useImmersive = (on: boolean) => {
     const [hidden, setHidden] = useState(false);
     useEffect(() => { if (!on) setHidden(false); }, [on]);
     useEffect(() => {
         if (!on) return;
-        // Only the reader's own scrolling counts, not a jump to a verse.
         let last = window.scrollY, moved = 0;
         const mark = () => { moved = Date.now(); };
         const onScroll = () => {
@@ -76,7 +64,6 @@ export const useImmersive = (on: boolean) => {
     return { hidden: on && hidden, toggle: () => setHidden(h => !h), show: () => setHidden(false) };
 };
 
-/** The paper tone, on the whole page while reading. */
 export const usePaperTone = (paper: boolean) => {
     useEffect(() => {
         const el = document.documentElement;
@@ -85,7 +72,6 @@ export const usePaperTone = (paper: boolean) => {
     }, [paper]);
 };
 
-/** Follows the pages marked read, from any page of the app or another device. */
 const usePracticeTick = () => {
     const [, bump] = useState(0);
     useEffect(() => {
@@ -95,14 +81,12 @@ const usePracticeTick = () => {
     }, []);
 };
 
-/** The pages of the khatm now being read, and those read today. */
 export const useReadPages = (): { round: Set<number>; today: Set<number> } => {
     usePracticeTick();
     const store = loadPractice();
     return { round: khatmOf(store.pages).round, today: new Set(pagesOfDay(store)) };
 };
 
-/** Today's reading: pages marked today and, with a khatm plan, today's share. */
 export const useTodayShare = (): { read: number; target: number | null } => {
     usePracticeTick();
     const store = loadPractice();
@@ -112,6 +96,5 @@ export const useTodayShare = (): { read: number; target: number | null } => {
     if (!plan) return { read, target: null };
     const ps = planState(plan, store.pages);
     if (ps.done) return { read, target: null };
-    // Today's share counts the pages new to this khatm; shown as pages marked today.
     return { read, target: read + ps.todayLeft };
 };

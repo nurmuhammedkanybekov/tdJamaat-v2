@@ -1,8 +1,3 @@
-// The tasbihat in Russian and English: the source («Санарип таспихат») is in
-// Kyrgyz. What is read aloud stays as the source writes it (in its Cyrillic
-// letters, or in Latin letters); the directions, headings and titles around
-// it are translated here. The meanings of the duas are the source's own Kyrgyz and
-// are shown as they are.
 import { getLang } from '../../i18n';
 
 type Tr = { ru: string; en: string };
@@ -38,7 +33,6 @@ const TR: Record<string, Tr> = {
     'Тасбихаттагы салаату-саламдар окулат:': { ru: 'Читаются салаваты тасбихата:', en: 'The salawat of the tasbihat are recited:' },
     '"Таржумани исми азам" дубасы окулат:': { ru: 'Читается дуа «Тарджуман исм-и а‘зам»:', en: 'The dua "Tarjuman ism-i a‘zam" is recited:' },
     'Бул дубадан кийин тасбихат улантылат:': { ru: 'После этого дуа тасбихат продолжается:', en: 'After this dua the tasbihat continues:' },
-    // directions (they follow the words they refer to)
     'деп айтылат.': { ru: '— читается.', en: '— is recited.' },
     'Анан колдор көтөрүлүп, алакандар жайылып "Солаатан тунжина" дубасы айтылат:': { ru: 'Затем руки поднимают, раскрыв ладони, и читают дуа «Салятан тунджина»:', en: 'Then the hands are raised, palms open, and the dua "Salatan tunjina" is recited:' },
     '("аафаат" деп айтып жатканда алакан төмөн, бүткөндө өйдө каратылат.)': { ru: '(при словах «аафаат» ладони обращены вниз, затем снова вверх.)', en: '(at the word "aafaat" the palms face down, then up again.)' },
@@ -66,22 +60,15 @@ const TR: Record<string, Tr> = {
     '«Набаа» сүрөсүнүн аяттары окулуп, тасбихат бүтүрүлөт:': { ru: 'Тасбихат завершают чтением аятов суры «Ан-Наба»:', en: 'The tasbihat ends with ayahs of Surah an-Naba:' }
 };
 
-/** A direction, heading or title in the site's language (the source's Kyrgyz otherwise). */
 export const local = (text: string): string => {
     const lang = getLang();
     if (lang === 'ky') return text;
     const hit = TR[text] ?? TR[text.trim()];
     if (!hit) return text;
-    // keep the line breaks around the source text
     const lead = text.match(/^\s*/)?.[0] ?? '', tail = text.match(/\s*$/)?.[0] ?? '';
     return lead + hit[lang] + tail;
 };
 
-// Kyrgyz Cyrillic → Latin letters, for readers who do not read Cyrillic.
-// The Kyrgyz letters write long vowels twice and Allah as «Аллоох»; in Latin
-// letters the words are written the way they are usually spelled (Allah,
-// Subhanallah, la ilaha), as on the dhikr page. The Cyrillic stays as the
-// source has it.
 const LAT: Record<string, string> = {
     а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', ң: 'ng',
     о: 'o', ө: 'ö', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ү: 'ü', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: "'", ы: 'i',
@@ -93,7 +80,6 @@ const letters = (text: string) => text.replace(/[а-яёңөүА-ЯЁҢӨҮ]/g, 
     return ch === low ? lat : lat.charAt(0).toUpperCase() + lat.slice(1);
 });
 export const toLatin = (text: string) => letters(
-    // «Аллоох», «иллаллооху», «Аллоохумма» → Allah, illallahu, Allahumma
     text.replace(/(лл)оо?(х)/giu, (_m, ll: string, h: string) => `${ll}а${h}`)
 )
     // long vowels written twice → once: «Лаа илааха» → La ilaha

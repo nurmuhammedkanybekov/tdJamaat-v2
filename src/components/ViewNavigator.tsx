@@ -8,12 +8,7 @@ interface ViewNavigatorProps {
     setActiveView: (view: ActiveView) => void;
 }
 
-// Tablet/desktop: a sticky row of letterspaced text tabs, centered, with a
-// gold hairline under the active one. Phone: a fixed bottom bar within thumb
-// reach, thin-line icons, gold when active.
 export const ViewNavigator: React.FC<ViewNavigatorProps> = ({ activeView, setActiveView }) => {
-    // Desktop: one gold line that slides to the active tab (measured, since
-    // the tabs have different widths).
     const listRef = useRef<HTMLDivElement>(null);
     const [bar, setBar] = useState<{ left: number; width: number } | null>(null);
     useLayoutEffect(() => {

@@ -23,8 +23,6 @@ interface ShareSheetProps {
     onClose: () => void;
 }
 
-// Ready-made images for WhatsApp / Telegram: the week's results, a
-// person's week, or a person's season — in night or day colors.
 export const ShareSheet: React.FC<ShareSheetProps> = ({ data, weekIndex: selectedWeek, insights, awards, target, siteTheme, seasonName, seasonFinished, onClose }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [theme, setTheme] = useState<CardTheme>(siteTheme);
@@ -71,7 +69,6 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ data, weekIndex: selecte
                 setUrl(created);
             }, 'image/png');
         };
-        // A card that cannot be drawn says so instead of waiting for ever.
         draw().catch(() => { if (!cancelled) setStatus(t('Сүрөт даярдалган жок. Кайра ачып көрүңүз.')); });
         return () => { cancelled = true; if (created) URL.revokeObjectURL(created); };
     }, [data, weekIndex, insights, awards, target, series, personWeek, theme, card, weekCard, seasonName, seasonFinished]);
@@ -81,7 +78,6 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ data, weekIndex: selecte
     const share = async () => {
         if (!file) return;
         setStatus(null);
-        // Some phones refuse a title with a file: then the file alone.
         for (const payload of [{ files: [file], title: `tdJamaat — ${title}` }, { files: [file] }]) {
             try { await navigator.share(payload); return; }
             catch (err) {
@@ -93,7 +89,6 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ data, weekIndex: selecte
         download();
         setStatus(t('Бөлүшүү ачылган жок, сүрөт жүктөлдү. Аны өзүңүз жибериңиз.'));
     };
-    // The app installed on an iPhone cannot download: the picture opens, to keep with a long press.
     const standalone = (() => { try { return window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true; } catch { return false; } })();
     const download = () => {
         if (!url) return;

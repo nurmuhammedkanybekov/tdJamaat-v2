@@ -1,8 +1,3 @@
-// #/challenges/camp — the camp challenge: a few days together and a race in
-// five kinds of worship. The board is one request, refreshed every two
-// minutes while it is on screen (and at once after one's own entry); what the
-// app counts by itself (Quran pages, Jawshan parts, salawat) arrives on its
-// own. The top three stand on a podium; everyone sees the whole board.
 import { campName } from '../utils/personName';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, ChevronRight, Crown, Loader2, Minus, Plus, Radio, Shield, Sparkles, Undo2, X } from 'lucide-react';
@@ -24,14 +19,11 @@ import { campRange, campWhen, dm, hm as hhmm, toDate } from './campWhen';
 import { useSelf } from './self';
 
 const REFRESH = 120_000;
-/** Which row a staff login stands for in the camp ("campId|userId"). */
 const MINE_KEY = 'tdjamaat-camp-mine';
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
 const hm = (iso: string) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-/** "3 бет · 30 упай" — how much each kind is worth. */
 const rule = (k: CampKind, p: Points) => { const [pts, per] = p[k]; return t('{0} упай / {1}', fmt(pts), KIND_UNIT[k](per)); };
 
-/** Quick amounts for each kind, as people count them. */
 const QUICK: Record<CampKind, number[]> = { quran: [1, 5, 10, 20], quran_ru: [1, 5, 10, 20], cevsen: [1, 5, 10, 20], book: [5, 10, 20, 50], salawat: [100, 150, 500, 1000], qada: [1, 5] };
 
 export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
@@ -70,9 +62,6 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     }, [refresh]);
 
     const ranked = useMemo(() => (board && camp ? rank(board, camp.points) : []), [board, camp]);
-    // A staff login (the admin, a captain on a laptop) is not itself in the
-    // camp: it stands for the person it belongs to. A captain is known from
-    // the roster; anyone else says once which row is theirs ("This is me").
     const { self } = useSelf();
     const [mine, setMine] = useState<string | null>(() => { try { return localStorage.getItem(MINE_KEY); } catch { return null; } });
     const sayMine = (r: Ranked | null) => {
@@ -115,8 +104,6 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                         <button type="button" className="cmh-go" disabled={busy} onClick={leave}>{t('Катышпайм')}</button>
                     </> : undefined} />
 
-                    {/* Registering: one's own choice. A member is in at once, a guest
-                        asks the admin; either may withdraw until it starts. */}
                     {status !== 'in' && (!staff || ctx.member?.status === 'linked' || ctx.member?.status === 'unlinked') && (
                         <section className="camp-join">
                             {!(ctx.signedIn || ctx.member?.status) ? (<>
@@ -168,8 +155,6 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     );
 };
 
-/* ── The head, as on the Challenges page: the days on a gold line, where
-   the camp is now, and one's own place in it ── */
 const CampHead: React.FC<{ camp: Camp; foot?: React.ReactNode }> = ({ camp, foot }) => {
     const phase = phaseOf(camp);
     return (
@@ -183,7 +168,6 @@ const CampHead: React.FC<{ camp: Camp; foot?: React.ReactNode }> = ({ camp, foot
     );
 };
 
-/* ── Before the start: who has registered ── */
 const Registered: React.FC<{ rows: Ranked[]; me: string | null; onRemove?: (r: Ranked) => void }> = ({ rows, me, onRemove }) => (
     <section className="camp-reg camp-sec">
         <h2 className="chg-h font-display">{t('Катталгандар')}<small className="tabular">{rows.length}</small></h2>
@@ -201,11 +185,9 @@ const Registered: React.FC<{ rows: Ranked[]; me: string | null; onRemove?: (r: R
     </section>
 );
 
-/* ── The podium: the three first, the first raised in the middle ── */
 const MEDAL = ['gold', 'silver', 'bronze'] as const;
 const Podium: React.FC<{ top: Ranked[]; soon: boolean }> = ({ top, soon }) => {
     if (!top.length || top[0].score <= 0) return <p className="camp-empty">{soon ? t('Мелдеш башталганда, алдыңкылар ушул жерде болот.') : t('Азырынча эч ким упай ала элек. Биринчи болуңуз!')}</p>;
-    // Second, first, third: the first in the middle.
     const order = [top[1], top[0], top[2]];
     return (
         <section className="camp-podium" aria-label={t('Алдыңкы үчөө')}>
@@ -230,8 +212,6 @@ const Podium: React.FC<{ top: Ranked[]; soon: boolean }> = ({ top, soon }) => {
     );
 };
 
-/* ── One's own standing: the place and the points as on the Challenges
-   page, then what each kind has brought ── */
 const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked | null; points: Points; canAdd: boolean; onAdd: () => void; onNotMe?: () => void }> = ({ me, total, first, above, points, canAdd, onAdd, onNotMe }) => (
     <section className="cmy">
         <h2 className="chg-h font-display">{t('Менин ордум')}{onNotMe && <button type="button" className="cm-notme" onClick={onNotMe}>{me.name} · {t('мен эмесмин')}</button>}</h2>
@@ -263,7 +243,6 @@ const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked
     </section>
 );
 
-/* ── The best in each kind: faces in a row, as a house's members ── */
 const Leaders: React.FC<{ leaders: ReturnType<typeof kindLeaders> }> = ({ leaders }) => {
     const kinds = CAMP_KINDS.filter(k => leaders[k]);
     if (!kinds.length) return null;
@@ -287,8 +266,6 @@ const Leaders: React.FC<{ leaders: ReturnType<typeof kindLeaders> }> = ({ leader
     );
 };
 
-
-/* ── At the end: the camp as one house card ── */
 const KIND_CODE: Record<CampKind, () => string> = {
     quran: () => t('КУР'), quran_ru: () => t('РУС'), cevsen: () => t('ЖЕВ'), book: () => t('КИТ'), salawat: () => t('САЛ'), qada: () => t('КАЗ')
 };
@@ -322,7 +299,6 @@ const Summary: React.FC<{ camp: Camp; rows: Ranked[]; board: BoardRow[]; days: D
                     <CountUp value={Math.round(score)} decimals={0} className="font-display leading-none tabular gold-sheen house-hero-score" />
                 </div>
             </div>
-            {/* What each kind brought: the amount over its column. */}
             <div className="cs-cols">
                 {kinds.map(k => (
                     <span key={k} className="cs-col" title={KIND_NAME[k]()}>
@@ -342,7 +318,6 @@ const Summary: React.FC<{ camp: Camp; rows: Ranked[]; board: BoardRow[]; days: D
     );
 };
 
-/* ── The camp day by day: the line of the house pages ── */
 const DayLine: React.FC<{ camp: Camp; days: DayRow[] }> = ({ camp, days }) => {
     const per = new Map<string, number>();
     for (const d of days) per.set(d.day, (per.get(d.day) ?? 0) + Math.max(0, pointsOf(d.kind, d.amount, camp.points)));
@@ -352,11 +327,9 @@ const DayLine: React.FC<{ camp: Camp; days: DayRow[] }> = ({ camp, days }) => {
     return <Trajectory weeks={weeks} current={weeks.length - 1} color="var(--gold)" label={t('Күндөр боюнча')} axis={t('Күн')} />;
 };
 
-/* ── The houses, ranked like members on the results page ── */
 const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows, points }) => {
     const list = houseStandings(rows).filter(h => h.score > 0);
     if (list.filter(h => !h.guests).length < 2) return null;
-    // Each house's points per kind; the best house in a kind fills its column.
     const byHouse = new Map(list.map(h => [h.key, Object.fromEntries(CAMP_KINDS.map(k => [k, rows.filter(r => (h.guests ? r.guest || !r.house : !r.guest && r.house === h.name)).reduce((n, r) => n + pointsOf(k, r.totals[k] ?? 0, points), 0)])) as Record<CampKind, number>]));
     const top = Object.fromEntries(CAMP_KINDS.map(k => [k, Math.max(1, ...list.map(h => byHouse.get(h.key)![k]))])) as Record<CampKind, number>;
     return (
@@ -384,7 +357,6 @@ const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows, points }) 
     );
 };
 
-/* ── The whole board ── */
 const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open: string | null; setOpen: (id: string | null) => void; canFix: boolean; onFix: (r: Ranked) => void; onRemove?: (r: Ranked) => void; onMine?: (r: Ranked) => void }> = ({ rows, me, points, open, setOpen, canFix, onFix, onRemove, onMine }) => {
     const top = rows[0]?.score || 1;
     return (
@@ -423,7 +395,6 @@ const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open:
     );
 };
 
-/* ── How points are counted ── */
 const Rules: React.FC<{ points: Points }> = ({ points }) => (
     <section className="camp-rules camp-sec">
         <h2 className="chg-h font-display">{t('Упай кантип эсептелет')}</h2>
@@ -435,7 +406,6 @@ const Rules: React.FC<{ points: Points }> = ({ points }) => (
     </section>
 );
 
-/* ── Adding what was read (or a correction, for the staff) ── */
 const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; self: boolean }; onClose: () => void; onSaved: () => void }> = ({ camp, who, onClose, onSaved }) => {
     const [kind, setKind] = useState<CampKind>('quran');
     const [n, setN] = useState(0);
@@ -443,9 +413,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
     const [saving, setSaving] = useState(false);
     const [err, setErr] = useState('');
     const [log, setLog] = useState<LogEntry[] | null>(null);
-    // The last thing added, with its undo at hand for a few seconds.
     const [last, setLast] = useState<{ kind: CampKind; amount: number } | null>(null);
-    // Added a moment ago already: asked once before it goes in twice.
     const [twice, setTwice] = useState<{ amount: number; mins: number } | null>(null);
     const loadLog = useCallback(() => { fetchLog(camp.id, who.userId).then(setLog).catch(() => setLog([])); }, [camp.id, who.userId]);
     useEffect(() => { loadLog(); }, [loadLog]);
@@ -478,7 +446,6 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
                 <div className="ce-kinds" role="tablist">
                     {CAMP_KINDS.filter(k => k !== 'quran_ru').map(k => <button key={k} type="button" role="tab" aria-selected={kind === k || (k === 'quran' && kind === 'quran_ru')} onClick={() => { setKind(k); setN(0); setTwice(null); }}>{KIND_NAME[k]()}</button>)}
                 </div>
-                {/* The Quran: in Arabic or in Russian (the translation), each counted its own way. */}
                 {(kind === 'quran' || kind === 'quran_ru') && (
                     <div className="ce-lang" role="radiogroup" aria-label={t('Кайсы тилде окудуңуз?')}>
                         <span>{t('Кайсы тилде окудуңуз?')}</span>
@@ -544,9 +511,6 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
     );
 };
 
-/** The entries as one reads them: an entry taken back is marked so (and its
- *  undo gone, so it cannot be taken back twice); the taking-back itself is
- *  not listed again. Newest first, as they come. */
 const pairUndone = (log: LogEntry[]): Array<LogEntry & { undone: boolean }> => {
     const oldest = [...log].reverse();
     const undone = new Set<number>(), hidden = new Set<number>();
@@ -560,19 +524,15 @@ const pairUndone = (log: LogEntry[]): Array<LogEntry & { undone: boolean }> => {
     return log.filter(e => !hidden.has(e.id)).map(e => ({ ...e, undone: undone.has(e.id) }));
 };
 
-/* ── The admin: who may join, when it counts, how much things are worth ── */
-// The end time as the date field wants it, in this device's time.
 const local = (iso: string | null) => { if (!iso) return ''; const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${hhmm(d)}`; };
 
 const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onChanged }) => {
     const [reqs, setReqs] = useState<Request[]>([]);
     const [pts, setPts] = useState<Points>(camp.points);
     const [msg, setMsg] = useState('');
-    // The request being decided: its buttons wait, a second tap does nothing.
     const [deciding, setDeciding] = useState<string | null>(null);
     const [working, setWorking] = useState(false);
     const load = useCallback(() => { fetchRequests(camp.id).then(setReqs).catch(() => undefined); }, [camp.id]);
-    // New requests appear by themselves while the page is open.
     useEffect(() => {
         load();
         const tick = () => { if (document.visibilityState === 'visible') load(); };
@@ -590,7 +550,6 @@ const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onC
     const decideOne = async (r: Request, to: 'in' | 'no') => {
         if (deciding) return;
         setDeciding(r.userId); setMsg('');
-        // Off the list at once; back on it if the decision did not go through.
         setReqs(list => list.filter(x => x.userId !== r.userId));
         try { await decide(camp.id, r.userId, to); setMsg(to === 'in' ? t('{0} кабыл алынды', r.name) : t('Баш тартылды')); onChanged(); }
         catch (e) { setReqs(list => [r, ...list]); setMsg(e instanceof Error ? e.message : String(e)); }

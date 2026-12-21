@@ -1,10 +1,3 @@
-// Season awards ("сыйлыктар") — Strava-style badges for people and houses.
-//
-// Every badge is earned from the real weekly numbers, never granted by hand,
-// and every award carries a concrete reason ("5-апта: 8 көрсөткүчтүн баарында
-// план аткарылды") so anyone can see exactly why it was given. Only weeks a
-// house actually submitted count — nobody earns or loses anything because a
-// house hasn't entered its numbers yet.
 import type { DataFile, MetricValues } from '../types';
 import type { HouseSeries, HouseWeek, Insights, MemberSeries, MemberWeek } from './insights';
 import { METRICS, longestStreak, streakUntil, weekOf } from './insights';
@@ -24,7 +17,6 @@ export interface BadgeDef {
     name: string;
     tier: Tier;
     icon: BadgeIcon;
-    /** The rule, in one sentence — shown in the awards gallery. */
     rule: string;
 }
 
@@ -35,23 +27,13 @@ export interface Award {
     houseName: string;
     weekIndex: number;
     weekNumber: number;
-    /** Why this specific award was given. */
     reason: string;
 }
 
-// Metrics where "double the plan" is a real achievement. СВТ and ИСТГ are
-// excluded on purpose: their targets are big counts that are quick to
-// multiply, so 2× there isn't comparable to 2× pages read.
 const DOUBLE_MIN_TARGET = 5;
 const DOUBLE_EXCLUDED: Array<keyof MetricValues> = ['СВТ', 'ИСТГ'];
 
-// A "strong week" (for the consistency medals): the house's week counts and
-// at least STRONG_METRICS of the 8 metrics reached their plan. Before Oct 2026
-// these medals only needed "some score", which nearly everyone has every week,
-// so the whole jamaat got them at once and they meant nothing.
 export const STRONG_METRICS = 6;
-/** Rising (only real progress counts): three rises in a row,
- *  each at least RISING_STEP points, together at least RISING_TOTAL. */
 export const RISING_STEP = 5;
 export const RISING_TOTAL = 30;
 export const metricsAtPlan = (w: MemberWeek) =>
@@ -95,7 +77,6 @@ export const computeAwards = (data: DataFile, insights: Insights, opts: { season
         const rows = people.map(p => ({ p, w: weekOf(p.weeks, weekIndex) })).filter((x): x is { p: MemberSeries; w: MemberWeek } => !!x.w && x.w.submitted);
         if (rows.length === 0) return;
 
-        // Podium (only if somebody actually scored)
         rows.filter(r => r.w.rank === 1 && r.w.score > 0).forEach(r =>
             give('week-star', r.p.id, r.p.name, r.w.houseName, r.w, t('{0}-апта: бүт жамааттагы эң жогорку упай, {1}.', n, fmt(r.w.score))));
         rows.filter(r => (r.w.rank === 2 || r.w.rank === 3) && r.w.score > 0).forEach(r =>
@@ -108,7 +89,6 @@ export const computeAwards = (data: DataFile, insights: Insights, opts: { season
             if (perfectRun === 3) give('iron-3', p.id, p.name, w.houseName, w, t('{0}–{1}-апталар: толук план катары менен 3 апта.', n - 2, n));
             if (perfectRun === 5) give('iron-5', p.id, p.name, w.houseName, w, t('{0}–{1}-апталар: толук план катары менен 5 апта.', n - 4, n));
 
-            // Best "double" this week (one award per person per week)
             const doubles = METRICS
                 .filter(m => !DOUBLE_EXCLUDED.includes(m) && (w.member.target[m] || 0) >= DOUBLE_MIN_TARGET && w.pct[m] >= 200)
                 .sort((a, b) => w.pct[b] - w.pct[a]);
@@ -122,8 +102,6 @@ export const computeAwards = (data: DataFile, insights: Insights, opts: { season
             if (strongRun === 8) give('steady-8', p.id, p.name, w.houseName, w, t('{0}–{1}-апталар: катары менен 8 күчтүү апта.', n - 7, n));
             if (strongRun === 16) give('steady-16', p.id, p.name, w.houseName, w, t('{0}–{1}-апталар: катары менен 16 күчтүү апта.', n - 15, n));
 
-            // Rising: score up three weeks running (4 consecutive counted weeks),
-            // each rise at least RISING_STEP and all three together at least RISING_TOTAL.
             const risingRun = (ws: Array<MemberWeek | undefined>) =>
                 ws.every(x => x && x.submitted) &&
                 ws.every((x, i) => i === 0 || x!.score - ws[i - 1]!.score >= RISING_STEP) &&
@@ -166,7 +144,6 @@ export const computeAwards = (data: DataFile, insights: Insights, opts: { season
                 give('house-leap', x.h.id, x.h.name, x.h.name, x.w, t('{0}-апта: рейтинг +{1} ({2} → {3}).', n, fmt(x.delta), fmt(x.prev!.avg), fmt(x.w.avg))));
         }
 
-        // House of the month: when a 4-week period completes
         if ((weekIndex + 1) % 4 === 0) {
             const period = [0, 1, 2, 3].map(k => weekIndex - 3 + k);
             const totals = houses.map(h => {
@@ -182,15 +159,12 @@ export const computeAwards = (data: DataFile, insights: Insights, opts: { season
         }
     });
 
-    // Season finale — only once the admin has ended the season, because
-    // nobody knows in advance how many weeks a season will have.
     if (opts.seasonClosed && data.weeks.length > 0) {
         const lastIndex = data.weeks.length - 1;
         const last = { weekIndex: lastIndex, weekNumber: data.weeks[lastIndex].weekNumber };
         const label = opts.seasonName ? t('«{0}» сезону', opts.seasonName) : t('Сезон');
         const total = data.weeks.length;
         people.forEach(p => {
-            // Excused weeks (sick, travelling) are passed over, but at least one strong week is needed.
             const strong = data.weeks.every((_, i) => { const w = weekOf(p.weeks, i); return !!w && (w.excused || strongWeek(w)); })
                 && p.weeks.some(strongWeek);
             if (strong) give('full-season', p.id, p.name, p.houseName, last, t('{0}: {1} аптанын баары күчтүү апта болду.', label, total));
@@ -209,10 +183,8 @@ export const computeAwards = (data: DataFile, insights: Insights, opts: { season
     return awards;
 };
 
-/** Longest perfect-week streak — shown on profiles. */
 export const bestPerfectStreak = (weeks: MemberWeek[]) => longestStreak(weeks, w => w.perfect);
 
-/** Group awards by badge for a holder: [{def, awards}] most prestigious first. */
 const TIER_ORDER: Record<Tier, number> = { seal: 0, gold: 1, silver: 2, bronze: 3 };
 export const groupAwards = (awards: Award[]) => {
     const map = new Map<string, Award[]>();

@@ -1,5 +1,3 @@
-// Small builders for test data: a season of weeks, houses and people,
-// shaped exactly like what fetchDataFile() returns.
 import type { DataFile, MetricValues, MiniCard, Role, Team, TeamMember, WeekData } from '../types';
 
 export const TARGETS: Record<Role, MetricValues> = {
@@ -10,11 +8,9 @@ export const TARGETS: Record<Role, MetricValues> = {
 
 const CARD_TARGETS: Record<keyof MiniCard, number> = { 'БГМДТ': 7, 'КПТ': 7, 'И-Н.2': 7, 'КИТЕП': 5, 'СПОРТ': 1, 'ТСПХ': 7, 'БАБХ': 7 };
 
-/** Mini-card with every activity at `fraction` of its target (0 = nothing done). */
 export const card = (fraction = 0, overrides: Partial<Record<keyof MiniCard, number>> = {}): MiniCard =>
     Object.fromEntries(Object.entries(CARD_TARGETS).map(([k, t]) => [k, { actual: overrides[k as keyof MiniCard] ?? Math.round(t * fraction), target: t }])) as unknown as MiniCard;
 
-/** A person whose every metric is `fraction` of their role target. */
 export const person = (id: string, role: Role = 'member', fraction = 1, overrides: Partial<MetricValues> = {}): TeamMember => {
     const target = TARGETS[role];
     const actual = Object.fromEntries(Object.entries(target).map(([k, t]) => [k, Math.round(t * fraction)])) as unknown as MetricValues;

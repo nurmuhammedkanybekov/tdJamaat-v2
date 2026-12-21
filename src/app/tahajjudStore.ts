@@ -1,5 +1,3 @@
-// The Tahajjud log and rounds on this device (kept in the zikr store, so the
-// account carries them to every device), as a hook every screen shares.
 import { useCallback, useEffect, useState } from 'react';
 import type { TahajjudStore } from '../utils/tahajjud';
 import { cleanTahajjud, nightOf } from '../utils/tahajjud';
@@ -9,7 +7,6 @@ import { prayerTimes } from '../utils/prayer';
 
 export const loadTahajjud = (): TahajjudStore => cleanTahajjud(loadZikr().tahajjud);
 
-/** The night a mark made now is for (before Isha: last night). */
 export const tonightKey = (now = new Date()) => nightOf(now, prayerTimes(loadCity(), now).isha);
 
 export const useTahajjud = (): [TahajjudStore, (f: (s: TahajjudStore) => TahajjudStore) => void] => {

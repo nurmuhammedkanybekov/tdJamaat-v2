@@ -1,4 +1,3 @@
-// How a plan stands, in words and colour (plans page and profiles).
 import { t } from '../i18n';
 import type { PlanState } from './plans';
 

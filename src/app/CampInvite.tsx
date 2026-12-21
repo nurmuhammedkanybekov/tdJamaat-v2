@@ -1,6 +1,3 @@
-// The camp's invitation on My Day: shown to someone who has not registered
-// (or asked) yet, until they register, say no, or the camp has run a day.
-// Then never again for that camp. Reads what the phone already knows.
 import { campName } from '../utils/personName';
 import React, { useContext, useEffect, useState } from 'react';
 import { Loader2, X } from 'lucide-react';

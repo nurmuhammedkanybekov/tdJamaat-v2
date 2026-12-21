@@ -1,7 +1,3 @@
-// #/orozo — fasting, on a page of its own: today's suhoor and iftar with a
-// live countdown, today's fast to mark, the year in numbers, the fasts owed,
-// the sunnah days ahead, Ramadan. The marks live in the calendar's store
-// (src/app/fasting.ts), so the calendar and this page always agree.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Sunrise, Sunset, Flame } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -28,10 +24,8 @@ const useStore = () => {
     return store;
 };
 const noon = (d: Date) => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
-/** The calendar opens on this day (from "open the day" here). */
 const openInCalendar = (d: Date) => { try { sessionStorage.setItem('tdjamaat-cal-open', dayKey(d)); } catch { /* not critical */ } go('#/calendar'); };
 
-/** Days in a row, up to today (or yesterday), on which a fast was kept. */
 const streakOf = (s: CalendarStore, today: Date) => {
     let n = 0;
     let d = new Date(today);
@@ -51,7 +45,6 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const tomorrow = prayerTimes(city, shift(now, 1));
     const fast = fastOn(store, today);
     const inRamadan = h?.month === 9;
-    // The moment that matters now: the end of suhoor (Fajr) or iftar (Maghrib).
     const beforeFajr = now < times.fajr, beforeMaghrib = now < times.maghrib;
     const target = beforeFajr ? { at: times.fajr, label: t('Сухурдун акыры'), icon: Sunrise }
         : beforeMaghrib ? { at: times.maghrib, label: t('Ифтарга чейин'), icon: Sunset }
@@ -65,18 +58,15 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const kindToday: 'ramadan' | 'sunnah' | 'nafl' = inRamadan ? 'ramadan' : sunnahFast(today, h) ? 'sunnah' : 'nafl';
     const set = (k: 'ramadan' | 'sunnah' | 'nafl' | 'qaza', st: 'plan' | 'kept' | 'missed' | 'broken' | 'excused' | 'off', d: Date = today) => saveCalendar(setFast(loadCalendar(), d, k, st));
     const KIND: Record<string, string> = { ramadan: t('Рамазан орозосу'), sunnah: t('Сүннөт орозо'), nafl: t('Нафил орозо'), qaza: t('Каза орозо') };
-    // The fasting day as an arc, Fajr to Maghrib; the sun on it; gold only while fasting.
     const fajrT = times.fajr.getTime(), magT = times.maghrib.getTime();
     const u = Math.min(1, Math.max(0, (now.getTime() - fajrT) / (magT - fajrT)));
     const P = (v: number) => ({ x: 150 - 130 * Math.cos(Math.PI * v), y: 140 - 120 * Math.sin(Math.PI * v) });
     const sun = P(u);
     const during = now.getTime() >= fajrT && now.getTime() <= magT;
-    // The next two weeks: each day a diamond; the sunnah days marked; a tap intends it.
     const ahead = Array.from({ length: 14 }, (_, i) => { const d = shift(today, i + 1); const hd = hijriOf(d, store.offset); return { d, hd, sunnah: sunnahFast(d, hd), f: fastOn(store, d), no: noFast(hd) }; });
     const WD = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
     const ns = ahead.find(x => x.sunnah && !x.no);
-    // the sunnah's own name already says the weekday (Дүйшөмбү): the date beside it, once
     const nextSunnah = ns ? `${ns.sunnah} · ${ns.d.getDate()}` : null;
     const sunnahToday = sunnahFast(today, h);
 
@@ -114,13 +104,11 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </div>
                 </section>
 
-                {/* Today, said in one line, with what can be done about it now. */}
                 {!noFast(h) && (
                     <section className="oz2-today">
                         {!fast || fast.s === 'off' ? (inRamadan || sunnahToday ? (<>
                             <span className="oz2-q">{inRamadan ? t('Рамазандын {0}-күнү', h?.day ?? '') : <><b>{t('Бүгүн сүннөт орозо күнү')}</b><small className="oz2-why">{sunnahToday}</small></>}</span>
                             <span className="oz2-btns">
-                                {/* After iftar the day is over: it is recorded as kept, not intended. */}
                                 <button type="button" className="is-main" onClick={() => set(kindToday, now.getTime() > magT ? 'kept' : 'plan')}>{now.getTime() > magT ? t('Кармадым') : t('Кармап жатам')}</button>
                                 {!inRamadan && ledger.left > 0 && <button type="button" onClick={() => set('qaza', 'plan')}>{t('Каза катары')}</button>}
                                 {inRamadan && <button type="button" onClick={() => set('ramadan', 'excused')}>{t('Себептүүмүн')}</button>}
@@ -149,7 +137,6 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </section>
                 )}
 
-                {/* Two weeks ahead: one tap to intend a fast; the sunnah days are marked. */}
                 <section className="oz2-ahead">
                     <div className="oz2-h"><span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Алдыдагы эки апта')}</span><small className="oz2-key"><i aria-hidden="true" />{t('сүннөт күн')}</small></div>
                     <ol>

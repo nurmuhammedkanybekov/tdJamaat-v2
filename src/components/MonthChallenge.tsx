@@ -1,11 +1,3 @@
-// The month challenge on "My plans": Rajab, Sha'ban, Ramadan, drawn the way
-// the week's result is. Before it is chosen: the three levels on the stage,
-// as the week's top three stand (silver, gold, bronze), and what the one in
-// view asks. Once chosen: the level's seal in the turning medallion with the
-// month's ring around it, one gold number, the meter with today's mark, three
-// figures; then the deeds against their goals, in three families, each with
-// one quiet action. What the app already knows (fasts, Qur'an pages,
-// istighfar and salawat) fills in by itself.
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { Check } from 'lucide-react';
@@ -23,37 +15,30 @@ import { loadCalendar } from '../app/fasting';
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const dm = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`);
 
-/** A level's mark: a diamond in its own metal. */
 export const LevelMark: React.FC<{ level: Level; size?: number; on?: boolean }> = ({ level, size = 14, on = true }) => (
     <i className="lvl-mark" data-level={level} data-on={on || undefined} style={{ width: size, height: size }} aria-hidden="true" />
 );
 
-/** The same data, whatever the order of its keys (the database reorders them). */
 const same = (a: unknown, b: unknown): boolean => {
     const norm = (v: unknown): unknown => (Array.isArray(v) ? v.map(norm) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => !(Array.isArray(x) && x.length === 0)).sort(([x], [y]) => x.localeCompare(y)).map(([k, x]) => [k, norm(x)])) : v);
     return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 };
 
-/** Whole days since a person's challenge last changed (their own marks, or the
- *  app's counts when they open it): a captain sees who has gone quiet. */
 const quietDays = (iso: string) => { const t0 = Date.parse(iso); return Number.isFinite(t0) ? Math.floor((Date.now() - t0) / 86400000) : 0; };
 
 const ROMAN: Record<Level, string> = { gold: 'I', silver: 'II', bronze: 'III' };
 const METAL: Record<Level, string> = { gold: 'var(--metal-gold)', silver: 'var(--metal-silver)', bronze: 'var(--metal-bronze)' };
-/** The deeds in three families, as the jamaat reads them. */
 const FAMILIES: Array<{ title: () => string; keys: ItemKey[] }> = [
     { title: () => t('Намаз жана орозо'), keys: ['fast', 'tarawih', 'tahajjud', 'qaza', 'nafl'] },
     { title: () => t('Окуу'), keys: ['quran', 'cevsen', 'risale', 'pirlanta'] },
     { title: () => t('Зикир'), keys: ['istighfar', 'salawat', 'yunus'] }
 ];
 
-/** A deed's unit without its number: "5 күн" → "күн", "күнүнө 33" → "күнүнө". */
 const unitWord = (key: ItemKey, n: number): string => {
     const s = ITEMS[key].unit(n), k = String(n), i = s.indexOf(k);
     return i < 0 ? s : `${s.slice(0, i)}${s.slice(i + k.length)}`.trim();
 };
 
-/** A level's seal: an engraved ring in its metal, a diamond inside, its numeral. */
 export const LevelSeal: React.FC<{ level: Level; size?: number; on?: boolean; pct?: number; should?: number }> = ({ level, size = 96, on = true, pct, should }) => {
     const m = METAL[level];
     const R = 44, C = 2 * Math.PI * R;
@@ -74,8 +59,6 @@ export const LevelSeal: React.FC<{ level: Level; size?: number; on?: boolean; pc
     );
 };
 
-/** A deed opened: the whole month as a row of days (to mark a day forgotten,
- *  or take one back), or the exact total for an amount. */
 const DeedDays: React.FC<{ c: Challenge; l: Line; span: MonthSpan; today: number; onToggle: (day: number) => void }> = ({ c, l, span, today, onToggle }) => {
     const k = l.def.key;
     const mine = new Set(c.progress.d?.[k] ?? []), auto = new Set(c.progress.auto?.d?.[k] ?? []);
@@ -117,7 +100,6 @@ const DeedTotal: React.FC<{ c: Challenge; l: Line; onSet: (total: number) => voi
     );
 };
 
-/** The months gone: the level and how each ended. */
 const PastMonths: React.FC<{ list: Challenge[]; offset: number }> = ({ list, offset }) => {
     const rows = list.map(c => { const m = parseMonthKey(c.month); const sp = m ? monthSpan(m.year, m.month, offset) : null; return m && sp ? { c, m, r: resultOf(c, sp) } : null; }).filter((x): x is NonNullable<typeof x> => !!x);
     if (!rows.length) return null;
@@ -152,18 +134,13 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
     const span = cur?.span ?? null;
     const [held, setC] = useState<Challenge | null>(() => (span ? localChallenge(memberId, span.key) : null));
-    // Only this month's: when the date crosses into the next month, last month's is never shown or written to.
     const c = held && span && held.month === span.key ? held : null;
     const [missing, setMissing] = useState(false);
     const [loaded, setLoaded] = useState(false);
     const [picking, setPicking] = useState<Level | null>(null);
     const [err, setErr] = useState('');
     const [open, setOpen] = useState<ItemKey | null>(null);
-    // The months gone (for the history, and the level to start the next month from).
     const [past, setPast] = useState<Challenge[]>([]);
-    // A member's level is theirs until the month begins; from its first day
-    // their captain changes it (a captain's own: the admin). One's own month
-    // outside the jamaat stays one's own to change.
     const role = useContext(AppContext).role;
     const personal = memberId === PERSONAL;
     const asker = role === 'leader' ? t('админге') : t('капитаныңызга');
@@ -184,7 +161,6 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
         return () => { live = false; };
     }, [memberId, span]);
 
-    // Saving: a moment after the last tap, so a row of taps is one write.
     const pending = useRef<Challenge | null>(null);
     const timer = useRef(0);
     const save = useCallback((next: Challenge) => {
@@ -195,7 +171,6 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
             const p = pending.current; pending.current = null;
             if (p) saveChallenge(p, startsRef.current).then(() => setErr('')).catch(e => {
                 if (e instanceof LevelLocked) {
-                    // The month began before this change reached the jamaat: the saved level stands.
                     setErr(t('Ай башталып калды. Деңгээлди эми {0} аркылуу алмаштырасыз.', asker));
                     fetchMyChallenge(p.memberId, p.month, startsRef.current).then(x => { if (x) setC(x); }).catch(() => undefined);
                     return;
@@ -206,7 +181,6 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     }, [asker]);
     useEffect(() => () => { window.clearTimeout(timer.current); if (pending.current) saveChallenge(pending.current, startsRef.current).catch(() => undefined); }, []);
 
-    // What the app knows by itself, kept fresh as the person fasts, reads and counts.
     useEffect(() => {
         if (!span || !c || cur?.state !== 'now') return;
         const refresh = () => {
@@ -222,14 +196,12 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     }, [span, c, cur?.state, save]);
 
     if (missing) return null;
-    // Outside the holy months: only what is gone, if anything.
     if (!cur || !span) return past.length ? <section className="mc2"><PastMonths list={past} offset={offset} /></section> : null;
     if (!loaded && !c) return null;
     const prev = past[0] ?? null;
     const prevSpan = prev ? (() => { const m = parseMonthKey(prev.month); return m ? monthSpan(m.year, m.month, offset) : null; })() : null;
     const canChange = personal || role === 'admin' || role === 'admin2' || cur.state === 'soon';
     const choose = (level: Level) => {
-        // Joined after the first day: the month counts from today, the goals fitted to the days left.
         const late = cur.state === 'now' && cur.day > 1 ? { from: cur.day } : {};
         const next: Challenge = c ? { ...c, level } : { memberId, month: span.key, level, targets: {}, progress: late, note: null, chosenAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
         setPicking(null);
@@ -246,18 +218,14 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
         ? (cur.daysLeft <= 1 ? t('эртең башталат') : t('{0} күндөн кийин башталат', cur.daysLeft))
         : t('{0}-күн · {1} күн калды', cur.day, cur.daysLeft);
 
-    /* ── choosing: the three levels on the stage, as the week's top three ── */
-    // Choosing after the first day: the goals are for the days left, today included.
     const lateDays = c ? ownDays(c.progress, span.days) : cur.state === 'now' ? span.days - cur.day + 1 : span.days;
     if (!c || picking) {
-        // Last month's result suggests this month's level: a step up after a full month, a step down after a hard one.
         const prevPct = prev && prevSpan ? resultOf(prev, prevSpan).pct : null;
         const suggest: Level | null = prev && prevPct !== null
             ? (prevPct >= 90 && prev.level !== 'gold' ? LEVELS[LEVELS.indexOf(prev.level) - 1] : prevPct < 50 && prev.level !== 'bronze' ? LEVELS[LEVELS.indexOf(prev.level) + 1] : prev.level)
             : null;
         const view = picking ?? c?.level ?? suggest ?? 'gold';
         const order: Level[] = ['silver', 'gold', 'bronze'];
-        // Under each level, two of its numbers: the fasts (or the nights) and the Qur'an.
         const summary = (l: Level) => {
             const pick = (k: ItemKey): number | null => { const r = PLANS[span.month].find(x => x[0] === k); return r ? (r[1 + LEVELS.indexOf(l)] as number) : null; };
             const first: ItemKey = pick('fast') !== null ? 'fast' : 'tahajjud';
@@ -292,8 +260,6 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                     <HornBand className="stage-band" />
                 </div>
                 <div className="mc2-body">
-                    {/* The level's numbers as tiles, large in its metal with the unit,
-                        the deed's name under; a family to a row. */}
                     <div className="mc2-lv" data-level={view}>
                         {FAMILIES.map(fam => {
                             const rows = PLANS[span.month].filter(r => fam.keys.includes(r[0]));
@@ -321,14 +287,12 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                         <button type="button" className="btn btn-primary" onClick={() => choose(view)}>{c ? t('{0} деңгээлине өтүү', LEVEL_NAME[view]()) : t('{0} деңгээлин тандоо', LEVEL_NAME[view]())}</button>
                         {c && <button type="button" className="btn btn-ghost" onClick={() => setPicking(null)}>{t('Жок')}</button>}
                     </div>
-                    {/* Said before the choice, not after: from the first day the level is fixed. */}
                     {!personal && <p className="mc2-rule">{t('Ай башталгандан кийин деңгээлди {0} айтып гана алмаштырса болот.', asker)}</p>}
                 </div>
             </section>
         );
     }
 
-    /* ── the month: a hero like the week's, then the deeds against their goals ── */
     const live = cur.state === 'now';
     const lines = linesOf(c, span, live ? cur.day : 0);
     const total = overall(lines);
@@ -341,7 +305,6 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
         if (!live) return;
         if (l.def.mode === 'day' || l.def.mode === 'daily') save({ ...c, progress: toggleDay(c.progress, l.def.key, cur.day) });
         else {
-            // Added today: part of today's own amount (My Day shows it); taken back past today's, from the month's total.
             const k = l.def.key, mine = (handOn(c.progress, cur.day)[k] ?? 0) + dir * l.def.step;
             save({ ...c, progress: mine >= 0 ? setHand(c.progress, cur.day, k, mine) : addAmount(c.progress, k, dir * l.def.step) });
         }
@@ -359,7 +322,6 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                     <div className="eyebrow mt-1">{LEVEL_NAME[c.level]()} · {fromOf(c.progress) > 1 ? t('{0}-күндөн тартып', fromOf(c.progress)) : `${dm(span.start)} – ${dm(span.end)}`}</div>
                     <p className="text-[0.85rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{when}{canChange
                         ? <> · <button type="button" className="mc2-change" onClick={() => setPicking(c.level)}>{t('деңгээлди алмаштыруу')}</button>
-                            {/* Until the month begins one may also step out of it altogether. */}
                             {cur.state === 'soon' && <> · <button type="button" className="mc2-change" onClick={leave}>{t('катышпай калуу')}</button></>}</>
                         : <> · {t('деңгээлди алмаштыруу үчүн {0} айтыңыз', asker)}</>}
                         {c.levelBy === 'leader' && <> · {t('деңгээлди капитан өзгөрттү')}</>}{c.levelBy === 'admin' && <> · {t('деңгээлди админ өзгөрттү')}</>}</p>
@@ -371,7 +333,6 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                             <span className="mine-meter-fill" style={{ width: `${total}%` }} />
                             <span className="mine-meter-plan" style={{ left: `${should}%` }}><span>{t('бүгүн {0}%', should)}</span></span>
                         </div>
-                        {/* Behind only by the days that are over: today is still open. */}
                         <div className="text-[0.9rem] mt-7" style={{ color: total >= should ? 'var(--gold)' : 'var(--text-secondary)' }}>{total >= should ? t('Мөөнөттөн алдыдасыз') : total >= sinceYesterday ? t('Бүгүнкү максат: {0}%', should) : t('Кечээге чейин {0}% болушу керек эле', sinceYesterday)}</div>
                     </div>
                 ) : (
@@ -444,14 +405,6 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     );
 };
 
-/* ── the captain's view: the house's challenges ────────────────────────── */
-
-/** Everyone in a house for the month: their level and how far they are; a
- *  tap opens their list. The captain of the house (and the admin) may change
- *  one person's targets and leave them a word; anyone else at the desk only looks. */
-/** `list` and `onChanged`: the month's rows already loaded by the jamaat board
- *  (no second request); `bare`: without the heading (the board has its own). */
-/** `selfId`: the captain's own person (their own level is the admin's to change). */
 export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string }>; canAct: boolean; list?: Challenge[] | null; onChanged?: () => void; bare?: boolean; selfId?: string | null }> = ({ people, canAct, list, onChanged, bare, selfId }) => {
     const offset = useMemo(() => loadCalendar().offset, []);
     const today = useToday();
@@ -478,7 +431,6 @@ export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string 
     const should = day ? paceOf(undefined, day, span.days) : 0;
     const counted = rows.filter(r => r.c);
     const avg = counted.length ? Math.round(counted.reduce((s2, r) => s2 + r.pct, 0) / counted.length) : 0;
-    // Behind by each one's own month (a late start has its own pace).
     const behind = day ? counted.filter(r => r.pct < paceOf(r.c!.progress, day, span.days)).length : 0;
     return (
         <section className="mcd" data-bare={bare || undefined}>
@@ -514,9 +466,6 @@ export const ChallengeDesk: React.FC<{ people: Array<{ id: string; name: string 
 
 const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAct: boolean; isSelf?: boolean; onSaved: () => void }> = ({ c, span, lines, canAct, isSelf, onSaved }) => {
     const [edit, setEdit] = useState(false);
-    // Changing the level: a person's own choice until the month begins; then
-    // the captain's (what was done stays, the captain's changed numbers give
-    // way to the new level's).
     const [lvl, setLvl] = useState<Level | null>(null);
     const begun = new Date() >= span.start;
     const changeLevel = async (to: Level) => {
@@ -531,7 +480,6 @@ const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAc
     const [err, setErr] = useState('');
     const save = async () => {
         setBusy(true); setErr('');
-        // Only what differs from the level is kept as a change.
         const targets: Partial<Record<ItemKey, number>> = {};
         for (const l of lines) { const v = vals[l.def.key]; if (typeof v === 'number' && v !== l.base) targets[l.def.key] = v; }
         try { await adjustChallenge(c.memberId, span.key, targets, note); setEdit(false); onSaved(); }
@@ -594,15 +542,11 @@ const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAc
     );
 };
 
-/* ── one line elsewhere (My Day, the calendar): the month and where I am ── */
-
-/** "Rajab challenge · Gold · 34%" (or "choose your level"), a tap to the plans. */
 export const ChallengeLink: React.FC<{ memberId: string; now?: Date; onOpen: () => void }> = ({ memberId, now: at, onOpen }) => {
     const today = useToday();
     const now = at ?? today;
     const cur = useMemo(() => currentChallenge(now, loadCalendar().offset), [now]);
     const [c, setC] = useState<Challenge | null>(() => (cur ? localChallenge(memberId, cur.span.key) : null));
-    // Before the setup file has run, nothing to show.
     const [off, setOff] = useState(false);
     useEffect(() => {
         if (!cur) return;

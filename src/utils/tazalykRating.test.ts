@@ -23,7 +23,6 @@ const metrics: MetricRow[] = [1, 2].flatMap(w => [
     { member_id: 'a1', week_number: w, actual: full, target: TARGETS.member, house_id: 'A', role: 'member' as const },
     { member_id: 'b1', week_number: w, actual: full, target: TARGETS.member, house_id: 'B', role: 'member' as const }
 ]);
-// Week 1 doesn't count Тазалык, week 2 does; A is rated in both, B in neither.
 const weeks: WeekRow[] = [
     { week_number: 1, start_date: '2026-11-19', end_date: '2026-11-25', tazalyk: false },
     { week_number: 2, start_date: '2026-11-26', end_date: '2026-12-02', tazalyk: true }

@@ -1,8 +1,3 @@
-// The frame around every reading page, the same in the three ways of reading:
-// a slim bar on top (the juz, the surah, the settings), a floating dock at
-// the bottom (mark the page read, turn it, listen), the tajweed key, and the
-// settings sheet where the way of reading and what is shown are chosen.
-// In the mushaf the frame steps aside: a tap shows it, another hides it.
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, FileText, Loader2, Minus, Pause, Play, Plus, ScrollText, X } from 'lucide-react';
@@ -19,14 +14,9 @@ import { TajweedLegend } from './QuranTajweed';
 import { TajweedSheet } from './QuranHelp';
 import { ReadSheet } from './ReadSheet';
 
-/** The bar on top: the way back and the juz on the left, the surah in the
- *  middle — its Arabic name in gold, a tap goes anywhere — the settings on
- *  the right; under it a gold line: how far through this juz the page is. */
 export const ReaderTop: React.FC<{
     left: React.ReactNode; ar?: string; title: React.ReactNode; sub?: React.ReactNode; onTitle: () => void; onSettings: () => void; hidden?: boolean;
-    /** A small count beside the juz (the page's place in it). */
     count?: React.ReactNode;
-    /** How far through (0…1): the gold line under the bar. */
     line?: number;
 }> = ({ left, ar, title, sub, onTitle, onSettings, hidden, count, line }) => {
     const pct = line === undefined ? null : Math.min(100, Math.max(0, line * 100));
@@ -50,16 +40,12 @@ export const ReaderTop: React.FC<{
     );
 };
 
-/** "Окудум": a page counts only when the reader says so. Shows whether the
- *  page is marked and how many today; opens the sheet to mark this page, a
- *  range, a juz or a surah. */
 export const PageMark: React.FC<{ page: number; big?: boolean }> = ({ page, big }) => {
     const [open, setOpen] = useState(false);
     const { today } = useReadPages();
     const share = useTodayShare();
     const done = today.has(page);
     if (!big) {
-        // In the dock: a gem for this page, and today's reading beside it.
         return (
             <>
                 <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={`qr-gem ${done ? 'is-done' : ''}`}
@@ -87,7 +73,6 @@ export const PageMark: React.FC<{ page: number; big?: boolean }> = ({ page, big 
     );
 };
 
-/** Today's share read: said once, the moment it is. */
 const useShareDone = () => {
     const share = useTodayShare();
     const was = useRef(share.target !== null && share.read >= share.target);
@@ -100,8 +85,6 @@ const useShareDone = () => {
     return say;
 };
 
-/** The dock: mark the page, turn it (the number between the arrows goes
- *  anywhere), the tajweed key, listen. In a mushaf the next page lies to the left. */
 export const ReaderDock: React.FC<{
     page: number; label: React.ReactNode; onLabel: () => void;
     prev?: () => void; next?: () => void; prevLabel: string; nextLabel: string;
@@ -136,7 +119,6 @@ export const ReaderDock: React.FC<{
     );
 };
 
-/** The colours' key, one tap away while reading; each colour turns on and off. */
 const TajweedKey: React.FC = () => {
     const [open, setOpen] = useState(false);
     const [full, setFull] = useState(false);
@@ -172,15 +154,12 @@ const MODES: Array<{ m: ReadMode; label: () => string; note: () => string; Icon:
     { m: 'mushaf', label: () => t('Мусхаф'), note: () => t('Басылган китептегидей таза бет, бир экранга бир бет.'), Icon: BookOpen }
 ];
 
-/** A chip that turns one thing on or off, with a round check. */
 const Chip: React.FC<{ on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }> = ({ on, onClick, children, disabled }) => (
     <button type="button" role="switch" aria-checked={on} className="qs-chip" data-on={on || undefined} onClick={onClick} disabled={disabled}>
         <span className="qs-check" aria-hidden="true">{on && <Check className="w-3 h-3" strokeWidth={3} />}</span>{children}
     </button>
 );
 
-/** Everything about reading, in one sheet: the way of reading first, then
- *  what each verse shows, the size, the page's colour and the voice. */
 export const ReaderSettings: React.FC<{
     mode: ReadMode; onMode: (m: ReadMode) => void; size: number; onResize: (by: number) => void;
     flow?: PageFlow; onFlow?: (f: PageFlow) => void; theme: Theme; onToggleTheme: () => void; onClose: () => void;

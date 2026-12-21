@@ -1,7 +1,3 @@
-// "Өтүү" — go anywhere in the Quran from any reading page: a page (slider
-// 1–604 or typed), a surah by name or number, an ayah (2:255), or a juz.
-// Works the same in every reading mode: in Барак it opens the page, in
-// Мааниси / Мусхаф the ayah.
 import React, { useEffect, useMemo, useState } from 'react';
 import { CornerDownLeft } from 'lucide-react';
 import { Sheet } from '../components/ui';
@@ -11,7 +7,6 @@ import { loadJuz, loadSurah } from './quranData';
 import { parseRef, searchKey } from './quranStore';
 import { go } from './route';
 
-/** The surah a page belongs to (the last surah that starts on or before it). */
 const surahOnPage = (index: Surah[], p: number): Surah => {
     let s = index[0];
     for (const x of index) { if (x.page <= p) s = x; else break; }
@@ -26,14 +21,12 @@ export const QuranGoTo: React.FC<{ index: Surah[]; pagesMode: boolean; page: num
     useEffect(() => { loadJuz().then(setJuz).catch(() => undefined); }, []);
 
     const done = (hash: string) => { onClose(); go(hash); };
-    // An ayah: in Барак its page, elsewhere the ayah itself.
     const toAyah = async (s: number, a: number) => {
         if (!pagesMode) { done(`#/quran/${s}:${a}`); return; }
         setBusy(true);
         try { const rows = await loadSurah(s); done(`#/quran/p/${rows[Math.min(a, rows.length) - 1]?.[1] ?? index[s - 1].page}`); }
         catch { done(`#/quran/p/${index[s - 1].page}`); }
     };
-    // A page: in Барак the page, elsewhere its first ayah.
     const toPage = async (n: number) => {
         const pg = Math.min(604, Math.max(1, Math.round(n)));
         if (pagesMode) { done(`#/quran/p/${pg}`); return; }
@@ -59,7 +52,6 @@ export const QuranGoTo: React.FC<{ index: Surah[]; pagesMode: boolean; page: num
     return (
         <Sheet title={t('Өтүү')} onClose={onClose} width="34rem">
             <div className="px-5 sm:px-7 pb-7">
-                {/* A page */}
                 <section className="pt-5">
                     <div className="flex items-end justify-between gap-4">
                         <div>
@@ -77,7 +69,6 @@ export const QuranGoTo: React.FC<{ index: Surah[]; pagesMode: boolean; page: num
                     <div className="flex justify-between text-[0.7rem] tabular mt-1" style={{ color: 'var(--text-muted)' }}><span>1</span><span>{t('Учурдагы: {0}', page || 1)}</span><span>604</span></div>
                 </section>
 
-                {/* A surah or an ayah */}
                 <section className="pt-7">
                     <div className="eyebrow">{t('Сүрө же аят')}</div>
                     <form className="relative mt-2" onSubmit={e => { e.preventDefault(); if (ref) toAyah(ref.surah, ref.ayah ?? 1); else if (found[0]) toAyah(found[0].n, 1); }}>
@@ -100,7 +91,6 @@ export const QuranGoTo: React.FC<{ index: Surah[]; pagesMode: boolean; page: num
                     )}
                 </section>
 
-                {/* A juz */}
                 <section className="pt-7">
                     <div className="eyebrow">{t('Пара')}</div>
                     <div className="goto-juz mt-3">

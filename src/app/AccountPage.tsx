@@ -1,6 +1,3 @@
-// The personal account: what is saved with it and when, and the way out.
-// A guest's page is #/account; a member's account part sits at the end of
-// their own page (#/house/me).
 import { GoogleButton } from '../components/GoogleButton';
 import React, { Suspense, lazy, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, Check, CloudOff, KeyRound, Loader2, LogOut, Pencil, RefreshCw, Trash2 } from 'lucide-react';
@@ -26,7 +23,6 @@ const CitySheet = lazy(withReload(() => import('../components/CitySheet').then(m
 
 const time = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }) : '');
 
-/** What this device holds, in a few numbers. */
 const useHeld = () => {
     const zikr = loadZikr(), practice = loadPractice(), last = loadLastRead();
     const counts = Object.values(zikr.days).reduce((s, d) => s + Object.values(d).reduce((a, n) => a + n, 0), 0);
@@ -37,8 +33,6 @@ const useHeld = () => {
     return { counts, tasbihat, pages, last, marks: loadMarks().length, notes: docsOf(cal).length, fasts };
 };
 
-/** Not signed in: what this phone already holds, large, and the way to keep
- *  it on every device. Nothing here leaves the phone. */
 const GuestGate: React.FC = () => {
     const held = useHeld();
     const nums: Array<[string, number]> = [[t('Зикир'), held.counts], [t('Тасбихат'), held.tasbihat], [t('Куран, бет'), held.pages]];
@@ -57,10 +51,6 @@ const GuestGate: React.FC = () => {
     );
 };
 
-/** What the account keeps and the way out. On the member's own page (#/house/me)
- *  and on a guest's page (#/account). One ruled list, as in a ledger: the
- *  account, this device's settings, what is kept; then the way out. Only a
- *  guest's account can be deleted here; a member's account is removed by the admin. */
 export const AccountSection: React.FC<{ linked: boolean; email?: string | null }> = ({ linked, email }) => {
     const status = useSyncExternalStore(onCloudStatus, cloudStatus);
     const [asking, setAsking] = useState(false);
@@ -82,7 +72,6 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
             : status.state === 'offline' ? <><CloudOff className="w-3.5 h-3.5" />{t('Интернет жок, кийин сакталат')}</>
                 : status.state === 'off' ? <><CloudOff className="w-3.5 h-3.5" />{t('Күйгүзүлө элек')}</>
                     : <span>—</span>;
-    // What is kept: only what there is, in words.
     const kept: Array<[string, string]> = [
         [t('Зикир'), held.counts ? held.counts.toLocaleString() : ''],
         [t('Тасбихат'), held.tasbihat ? t('{0} намаздан кийин', held.tasbihat) : ''],
@@ -152,13 +141,11 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
     );
 };
 
-/** #/account: a guest's own page (a member's is #/house/me). */
 export const AccountPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const { member, signedIn } = useContext(AppContext);
     const [who, setWho] = useState<GoogleUser | null>(member?.status === 'unlinked' ? member : null);
     const linked = member?.status === 'linked';
     const personal = member?.status === 'unlinked';
-    // A member's page is their results page; it holds the account too.
     useEffect(() => { if (linked) go('#/house/me?account'); }, [linked]);
     useEffect(() => { if (personal) googleSession().then(setWho).catch(() => undefined); }, [personal]);
 
@@ -180,7 +167,6 @@ export const AccountPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                                 <div className="acct-mail">{who?.email}</div>
                             </div>
                         </header>
-                        {/* Belonging to a house: one line, the steps are on "My house". */}
                         <button type="button" className="acct-join row-link" onClick={() => go('#/house')}>
                             <span className="acct-join-gem" aria-hidden="true" />
                             <span className="flex-1 min-w-0 text-left">
@@ -198,8 +184,6 @@ export const AccountPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     );
 };
 
-/** The few things a person may change about their account: the name the app
- *  uses, and (for an email account) the password. */
 const AccountSettings: React.FC<{ who: GoogleUser; onName: (n: string) => void }> = ({ who, onName }) => {
     const [open, setOpen] = useState<'' | 'name' | 'pass'>('');
     const [name, setName] = useState(who.name);

@@ -1,6 +1,3 @@
-// Choosing the city (from My Day): a search, "my location", the cities by
-// country with today's Fajr and Maghrib beside each, and the way to the full
-// timetable. The timetable itself lives on one page only (#/namaz).
 import React, { useMemo, useState } from 'react';
 import { Check, ChevronRight, LocateFixed, Loader2, Search } from 'lucide-react';
 import type { City } from '../utils/prayer';

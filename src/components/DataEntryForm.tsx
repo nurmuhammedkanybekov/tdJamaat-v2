@@ -48,11 +48,8 @@ interface DataEntryFormProps {
     initialHouseId?: string | null;
     onClose: () => void;
     onSuccess: () => void;
-    /** Weeks changed (admin opened one) — parent should refresh, form stays open. */
     onWeeksChanged?: () => void;
-    /** Weeks the admin has locked (leaders can't change them). */
     lockedWeeks?: number[];
-    /** All seasons' data — for season week labels and season-scoped targets. */
     data?: DataFile;
 }
 
@@ -63,10 +60,6 @@ const ZERO_METRICS: MetricValues = {
 const inputStyle: React.CSSProperties = { backgroundColor: 'transparent', border: 0, borderBottom: '1.5px solid var(--border-strong)', borderRadius: 0, color: 'var(--text-primary)', fontFamily: 'var(--font-display)', fontSize: '1.2rem', paddingLeft: 0 };
 const fieldLabel: React.CSSProperties = { fontSize: '0.64rem', textTransform: 'uppercase', letterSpacing: '0.28em', color: 'var(--gold)' };
 
-// Turn a failed save into something a house leader can act on. 42501 is
-// Postgres' "insufficient privilege" — what a row-level-security rejection
-// comes back as. Anything else shows the database's own message, so a
-// problem is never hidden behind a generic "error".
 const describeSaveError = (err: unknown): string => {
     const code = (err as { code?: string } | null)?.code;
     if (code === '42501') {
@@ -79,18 +72,9 @@ const describeSaveError = (err: unknown): string => {
     return t('Сакталган жок. Интернетти текшерип, кайра аракет кылыңыз.');
 };
 
-
-// Season rules this form follows (all also enforced by the database —
-// supabase/season-2026-09.sql):
-//  - A house leader enters RESULTS (Факт) only. Targets (План) are shown
-//    read-only: the role minimum, or a custom target the admin set.
-//  - Only weeks the admin has opened can be filled in. The admin opens the
-//    next week from this form.
 const fmtPoints = (n: number) => (Math.round(n * 10) / 10).toString();
 const MINI_POINTS_MAX = MINI_CARD_POINTS * 7;
 
-/** Under each person in the form: what is still missing to reach the plan,
- *  e.g. "ДТА +1 (+50) · К-К +3 (+19.3)". Updates as numbers are typed. */
 const GoalHintLine: React.FC<{ actual: MetricValues; target: MetricValues }> = ({ actual, target }) => {
     const hints = goalHints(actual, target);
     const anyPlan = (Object.keys(target) as Array<keyof MetricValues>).some(m => (target[m] || 0) > 0);
@@ -122,8 +106,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
     const [selectedHouseId, setSelectedHouseId] = useState<string>(authUser.houseId ?? initialHouseId ?? '');
     const [weekNumbers, setWeekNumbers] = useState<number[]>([]);
     const [weekNumber, setWeekNumber] = useState<number>(defaultWeekNumber);
-    // Every person (any house, also those who left): a past week can include
-    // people who have since moved or left (see rosterForWeek).
     const [allMembers, setAllMembers] = useState<Member[]>([]);
     const [settings, setSettings] = useState<SeasonSettings>({ roleTargets: DEFAULT_TARGETS, miniCard: DEFAULT_MINICARD, tazalykItems: DEFAULT_TAZALYK_ITEMS });
     const [history, setHistory] = useState<HouseHistory | null>(null);
@@ -139,22 +121,16 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
     const [success, setSuccess] = useState(false);
     const [uploadingPhotoFor, setUploadingPhotoFor] = useState<string | null>(null);
     const [photoError, setPhotoError] = useState<string | null>(null);
-    // Photos uploaded while the form is open (kept apart from `members` so an
-    // upload never re-seeds the form and wipes what was typed).
     const [newPhotos, setNewPhotos] = useState<Record<string, string>>({});
-    // Something was typed since the form was filled from the database.
     const dirty = useRef(false);
     const [restored, setRestored] = useState(false);
-    // Typo check: shown when "Сактоо" is pressed with suspicious numbers.
     const [askTypos, setAskTypos] = useState(false);
 
     const latestWeek = weekNumbers.length ? Math.max(...weekNumbers) : 0;
-    // Week numbers are stored continuously across seasons; show them per season.
     const label = (n: number) => (data ? weekLabel(data, n) : t('{0}-апта', n));
     const weekLocked = lockedWeeks.includes(weekNumber);
     const lockedForMe = weekLocked && !isAdmin;
 
-    // Old drafts (expired, or left by a house that was renamed away) don't pile up.
     useEffect(() => { pruneDrafts(); }, []);
 
     useEffect(() => {
@@ -174,7 +150,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // Roster + that house's saved history, whenever the house changes.
     useEffect(() => {
         if (!selectedHouseId) return;
         let cancelled = false;
@@ -192,32 +167,18 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
     const houseNameOf = (id: string) =>
         houses.find(h => h.id === id)?.name ?? data?.weeks.flatMap(w => w.teams).find(team => team.id === id)?.name ?? '';
 
-    // Who is on the form for this week, with the role the week counts under.
     const roster = useMemo(
         () => (history ? rosterForWeek(selectedHouseId, weekNumber, weekNumber >= latestWeek, allMembers, history.metrics) : []),
         [history, selectedHouseId, weekNumber, latestWeek, allMembers]
     );
     const members: Member[] = useMemo(() => roster.map(e => ({ ...e.member, role: e.role })), [roster]);
     const elsewhere = useMemo(() => new Map(roster.filter(e => e.nowElsewhere).map(e => [e.member.id, e.nowElsewhere!])), [roster]);
-    // A primitive stand-in for the roster, so the seed effect below re-runs
-    // when the roster itself changes (never on an unrelated re-render).
     const rosterKey = members.map(m => `${m.id}:${m.role}`).join(',');
 
-    // Seed the form for the chosen house + week from what's really saved:
-    //  results  → that week's saved results, else zeros
-    //  targets  → that week's saved target, else the member's most recent
-    //             EARLIER target (carries an admin's custom target forward),
-    //             else the role minimum. Same rule the database applies.
-    //
-    // It runs ONLY when the house, the week or the loaded history changes.
-    // It must never depend on `data` itself: the page refreshes `data` in the
-    // background, and every new object here used to wipe everything typed so
-    // far back to the saved values (all zeros in a new week).
     const seasonStart = data ? seasonStartFor(data, weekNumber) : 0;
     useEffect(() => {
         if (!selectedHouseId || !history) return;
 
-        // Targets carry forward within the season only (same rule as the database).
         const rowsBefore = <T extends { weekNumber: number }>(rows: T[]) =>
             rows.filter(r => r.weekNumber < weekNumber && r.weekNumber >= seasonStart).sort((a, b) => b.weekNumber - a.weekNumber);
 
@@ -235,8 +196,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         members.forEach(member => {
             const mine = history.metrics.filter(r => r.memberId === member.id);
             const thisWeek = mine.find(r => r.weekNumber === weekNumber);
-            // A plan carries forward only from weeks under the same role: a new
-            // captain starts from the captain plans (same rule as the database).
             const previous = rowsBefore(mine).find(r => r.target && (r.role ?? member.role) === member.role);
             nextDrafts[member.id] = {
                 actual: thisWeek?.actual ?? ZERO_METRICS,
@@ -245,11 +204,8 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
             };
         });
 
-        // Bring back what was typed here before and never saved.
         const stored = readDraft(selectedHouseId, weekNumber);
         let fromStore = false;
-        // Leaders only get their typed results back; targets always come from
-        // the database (only the admin can change them).
         if (stored) {
             for (const id of Object.keys(nextDrafts)) {
                 const d = stored.drafts[id];
@@ -270,29 +226,23 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         setRestored(fromStore);
         setMiniCard(nextCard);
         setDrafts(nextDrafts);
-        // `members` is derived from history + week; rosterKey stands in for it.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedHouseId, weekNumber, history, settings, seasonStart, rosterKey]);
 
-    // Keep unsaved typing on the phone (see StoredDraft).
     useEffect(() => {
         if (!dirty.current || !selectedHouseId) return;
         writeDraft(selectedHouseId, weekNumber, { drafts, miniCard });
     }, [drafts, miniCard, selectedHouseId, weekNumber]);
 
-    // Throw away the unsaved typing and show what is saved.
     const discardDraft = () => {
         if (!selectedHouseId) return;
         clearDraft(selectedHouseId, weekNumber);
         setHistory(h => (h ? { ...h } : h)); // re-seed from the database
     };
 
-
     const houseTitle = houses.find(h => h.id === selectedHouseId)?.name
         ?? data?.weeks.slice().reverse().flatMap(w => w.teams).find(it => it.id === selectedHouseId)?.name ?? '';
 
-    // What the house's rating will be with the numbers as they stand now —
-    // updates as the captain types (Тазалык, rated separately, not included).
     const preview = useMemo(() => {
         const scores = members.flatMap(m => { const d = drafts[m.id]; return d && !d.excused ? [calculateMemberScore({ ...m, actual: d.actual, target: d.target })] : []; });
         if (scores.length === 0) return null;
@@ -307,8 +257,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         setMiniCard(prev => ({ ...prev, [key]: { ...prev[key], [field]: value } }));
     };
 
-    // Excused this week (sick, travelling): left out of the house average and
-    // the ranking. The typed numbers are kept, so switching it off restores them.
     const handleExcusedChange = (memberId: string, excused: boolean) => {
         dirty.current = true;
         setDrafts(prev => ({ ...prev, [memberId]: { ...prev[memberId], excused } }));
@@ -322,8 +270,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         }));
     };
 
-    // What each member's app counted this week (src/utils/appWeek): taken
-    // where it is larger than the typed number, never added to it.
     const takeAppFor = (ids: string[]) => {
         let changed = 0;
         const next = { ...drafts };
@@ -361,7 +307,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         }
     };
 
-    // Admin: open the next week (two taps — no browser pop-up confirm).
     const handleOpenWeek = async () => {
         if (!confirmOpenWeek) { setConfirmOpenWeek(true); return; }
         const next = latestWeek + 1;
@@ -383,7 +328,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         }
     };
 
-    // Admin: download a full backup of the database as a JSON file.
     const handleBackup = async () => {
         setExporting(true);
         setError(null);
@@ -405,8 +349,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         }
     };
 
-    // What each person usually enters (their earlier weeks, not excused) —
-    // the baseline for the typo check.
     const usualByMember = useMemo(() => {
         const out: Record<string, ReturnType<typeof usualValues>> = {};
         if (!history) return out;
@@ -428,7 +370,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
         })
     ], [miniCard, members, drafts, usualByMember]);
     const typoKeys = useMemo(() => new Set(typos.map(it => `${it.owner}|${it.key}`)), [typos]);
-    // Any edit closes the question (the list could be out of date).
     useEffect(() => { setAskTypos(false); }, [typos]);
 
     const handleSubmit = async (e: React.FormEvent | null, typosConfirmed = false) => {
@@ -458,9 +399,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
             await requireActiveSession();
             await assertWeekExists(weekNumber);
             await upsertHouseActivity(selectedHouseId, weekNumber, miniCard);
-            // Only rows that are new or changed: re-saving a week never touches
-            // anyone whose numbers stayed the same (e.g. someone who has since
-            // moved to another house).
             const saved = new Map((history?.metrics ?? []).filter(r => r.weekNumber === weekNumber).map(r => [r.memberId, r]));
             const changed = members.filter(member => {
                 const d = drafts[member.id], row = saved.get(member.id);
@@ -496,11 +434,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
             className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center sm:p-4 backdrop-blur-sm"
             style={{ backgroundColor: 'color-mix(in oklab, var(--text-primary) 45%, transparent)' }}
         >
-            {/* Full-screen sheet on phones (100dvh tracks the real visible
-                height as mobile browser bars show/hide), a centered dialog
-                from `sm` up. Header / scrolling body / footer are three flex
-                rows, so the Save bar is always pinned at the bottom and can
-                never end up floating over the middle of the member list. */}
             <div
                 className="w-full sm:max-w-4xl flex flex-col h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden sm:border"
                 style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
@@ -535,8 +468,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-8">
                                 <div>
                                     <label className="block mb-1.5" style={fieldLabel} htmlFor="week-select">{t('Апта')}</label>
-                                    {/* Only weeks the admin has opened — no free-typed number, so
-                                        nobody can save into a week that doesn't exist or mistype one. */}
                                     <div className="flex gap-2">
                                         <select
                                             id="week-select"
@@ -593,7 +524,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                     <h3 className="font-display text-[1.5rem]" style={{ color: 'var(--text-primary)' }}>{t('Мини-карта')}</h3>
                                     {preview && <span className="font-display text-[1.25rem] tabular" style={{ color: 'var(--gold)' }}>{fmtPoints(preview.card)}<span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}> / {MINI_POINTS_MAX}</span></span>}
                                 </div>
-                                {/* One row per activity: name, its beads of the plan, what was done, and the plan. */}
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10">
                                     {(Object.keys(DEFAULT_MINICARD) as Array<keyof MiniCard>).map(key => (
                                         <div key={key} className="flex items-center gap-3 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
@@ -631,8 +561,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                     {preview && <span className="text-[0.8rem] italic tabular" style={{ color: 'var(--text-muted)' }}>{t('{0} / {1} толтурулду', preview.filled, members.length)}</span>}
                                 </div>
                                 <p className="text-xs mb-2" style={{ color: 'var(--text-muted)' }}>{t('Сүрөттү өзгөртүү үчүн адамдын сүрөтүн басыңыз')}</p>
-                                {/* The actual/target pairs had no visible label (only a
-                                    hover tooltip, which doesn't exist on a phone). */}
                                 <p className="text-xs mb-3 flex items-center gap-3 flex-wrap" style={{ color: 'var(--text-muted)' }}>
                                     <span className="inline-flex items-center gap-1.5"><span className="inline-block w-4 h-[2px]" style={{ backgroundColor: 'var(--border-strong)' }} />  {t('үстүндө — Факт')}</span>
                                     <span className="inline-flex items-center gap-1.5"><span className="inline-block w-4 h-[1px]" style={{ borderTop: '1px dashed var(--text-muted)' }} />  {t('астында — План')}</span>
@@ -646,7 +574,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                         <p>{photoError}</p>
                                     </div>
                                 )}
-                                {/* Who is where, and who still waits: a tap goes to that person. */}
                                 {members.length > 3 && (
                                     <nav className="entry-jump" aria-label={t('Мүчөлөр')}>
                                         {members.map(m => {
@@ -688,7 +615,6 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                                                     ? <Loader2 className="w-4 h-4 text-white animate-spin" />
                                                                     : <Camera className="w-4 h-4 text-white" />}
                                                             </span>
-                                                            {/* Always-visible badge: phones have no hover to reveal the overlay. */}
                                                             <span
                                                                 className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center"
                                                                 style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}

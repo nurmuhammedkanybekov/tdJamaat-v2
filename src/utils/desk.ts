@@ -1,7 +1,3 @@
-// "The desk": what a captain (or the admin) needs to see first after logging
-// in — their own house's week at a glance, and what to do next. Pure
-// functions over the same DataFile/Insights the views use, so every number
-// here matches the tables.
 import type { DataFile, MetricValues, WeekData } from '../types';
 import type { Insights } from './insights';
 import { METRICS, PLAN_SCORE, weekOf } from './insights';
@@ -13,29 +9,18 @@ export interface HouseDesk {
     houseId: string;
     houseName: string;
     weekNumber: number;
-    /** Week number across seasons (what the data entry form works with). */
     globalWeek: number;
     locked: boolean;
-    /** The house has entered this week. */
     entered: boolean;
-    /** Place among houses whose week counts (null if it doesn't count yet). */
     rank: number | null;
-    /** Houses ranked this week. */
     ranked: number;
     rating: number | null;
-    /** Rating change since the house's previous counted week. */
     change: number | null;
-    /** The house just above / just below in the rating, with the gap in points. */
     above: { name: string; gap: number } | null;
     below: { name: string; gap: number } | null;
-    /** People counted (excused left out) and how many reached the full plan score. */
     people: number;
     onPlan: number;
     best: { id: string; name: string; score: number } | null;
-    /** Where the house lost the most points: the metric, how much the house
-     *  rating would rise if everyone below plan there had met it, and who
-     *  they are. (Counted per person, so one person's surplus never hides
-     *  another's shortfall.) */
     weakest: { metric: keyof MetricValues; missing: number; below: string[] } | null;
 }
 
@@ -75,7 +60,7 @@ export const houseDesk = (data: DataFile, insights: Insights, houseId: string, w
             let lost = 0;
             const below: string[] = [];
             for (const p of people) {
-                if (!((p.target[m] || 0) > 0)) continue;   // no plan set: nothing to earn
+                if (!((p.target[m] || 0) > 0)) continue;
                 const short = weights[m] - metricPoints(p)[m];
                 if (short > 1e-9) { lost += short; below.push(p.name); }
             }
@@ -97,10 +82,8 @@ export const houseDesk = (data: DataFile, insights: Insights, houseId: string, w
 export interface AdminDeskHouse {
     id: string;
     name: string;
-    /** Position in the house list (picks its colour). */
     colorIndex: number;
     entered: boolean;
-    /** House rating, once the week counts for it. */
     rating: number | null;
 }
 
@@ -110,11 +93,8 @@ export interface AdminDesk {
     locked: boolean;
     entered: number;
     total: number;
-    /** Every house, in the usual order, with its status this week. */
     houses: AdminDeskHouse[];
-    /** Houses that haven't entered the week yet. */
     waiting: { id: string; name: string }[];
-    /** Тазалык, when the week counts it: how many houses are rated. */
     tazalyk: { rated: number; total: number } | null;
 }
 

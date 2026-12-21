@@ -1,6 +1,3 @@
-// The menu of the everyday pages: three lines and the person's own face in
-// the top bar. It opens a quiet drawer: who is here, then every place in the
-// app as a plain row (its name and one line on what it is), then the rest.
 import { cevsenOf } from '../utils/cevsen';
 import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
@@ -29,9 +26,6 @@ const ROLE_NAME: Record<string, () => string> = {
     admin: () => t('Жамааттын админи'), leader: () => t('Капитан'), inspector: () => t('icl · Тазалык'), admin2: () => t('Байке'), member: () => t('Мүчө'), guest: () => t('Жеке аккаунт')
 };
 
-// ---------------------------------------------------------------- my photo
-
-/** A round face: the photo, or the first letter of the name on gold. */
 const Face: React.FC<{ name: string; url: string | null; size: number }> = ({ name, url, size }) => {
     const [bad, setBad] = useState(false);
     useEffect(() => setBad(false), [url]);
@@ -43,7 +37,6 @@ const Face: React.FC<{ name: string; url: string | null; size: number }> = ({ na
     );
 };
 
-/** The menu button in the top bar: three lines, and who is here. */
 export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     const ctx = useContext(AppContext);
     const { self } = useSelf();
@@ -55,7 +48,6 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     const staffPhotos = useStaffPhotos(!!ctx.signedIn);
     const staffUrl = ctx.signedIn && !self && uid ? staffPhotos.get(uid) ?? null : null;
     const photo = own ?? guest?.photo ?? null;
-    // A captain's week not entered yet: the same gold point, on every page.
     const d = ctx.signedIn ? dutyOf(ctx.data, ctx.role, ctx.houseId) : null;
     const todo = d?.kind === 'captain' && !d.entered && !d.locked;
     const said = [t('Меню'), todo && d ? t('{0}-апта киргизиле элек', d.week) : ''].filter(Boolean).join(' · ');
@@ -73,9 +65,6 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
 };
 
 type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to?: string; onClick?: () => void; dot?: boolean; short?: string };
-/** A tool opens its own sheet only after the menu's history step is gone
- *  (otherwise that step, taken back late, would close the new sheet). */
-/** The words people may search a place by (in Kyrgyz, English and Russian). */
 const KEYWORDS: Record<string, string> = {
     today: 'my day bugun бүгүн мой день главная home', namaz: 'prayer times намаз убакыт время молитвы fajr isha',
     qibla: 'qibla kibla kible qiblah kaaba kaba compass кыбла кибла кибле кааба компас', quran: 'quran koran kuran qur an куран коран сүрө сура surah sura mushaf мусхаф',
@@ -94,7 +83,6 @@ const runAfterClose = (run: () => void, close: () => void) => {
     window.setTimeout(go, 700);
     close();
 };
-/** Tools of the results side (data entry, admin panel…), shown as one more group. */
 export type MenuTools = { title: string; items: Item[]; groups?: Array<{ title: string; items: Item[] }> };
 
 export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> = ({ onClose, tools }) => {
@@ -113,18 +101,13 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const open = (hash: string) => { onClose(); go(hash); };
     const staff = ctx.signedIn && role !== 'inspector';
 
-    // Live lines for the tiles: the next prayer, the Qibla, the week.
     const city = loadCity();
     const now = new Date();
     const next = nextPrayer(city, now);
     const qibla = Math.round(Qibla(new Coordinates(city.lat, city.lng)));
     const myPage = person ? '#/house/me' : guest ? '#/account' : null;
 
-    // The places one goes to, each with a line saying plainly what it is
-    // (and, where it helps, what is there now).
     const cevsenRead = cevsenOf(loadZikr()).parts.length;
-    // A captain's or the admin's work, first of all (on the results side the
-    // same tools come from the page itself): this week, with its state.
     const duty = !tools && ctx.signedIn ? dutyOf(ctx.data, role ?? undefined, ctx.houseId) : null;
     const challengesItem: Item = { key: 'hch', icon: MoonStar, label: t('Үйлөрдүн чакырыктары'), sub: t('Ай чакырыгы жана Тахажжуд, үйлөр боюнча'), to: '#/community?do=challenges' };
     const plansItem: Item[] = ctx.data?.jattoo ? [{ key: 'hplans', icon: BookOpenCheck, label: t('Үйдүн пландары'), sub: t('Жаттоону угуу, пландарды текшерүү'), to: '#/overview?do=plans' }] : [];
@@ -161,7 +144,6 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                 ...(isAdminRole(role) ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үйдүн барагы'), to: '#/house' }] : []),
             ]
         }] : []),
-        // The site by purpose: today, worship, goals, planning.
         {
             title: t('Бүгүн'), items: [
                 { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
@@ -191,10 +173,8 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
             ]
         }
     ];
-    // Whose things first (one's own, the tools), the everyday next, the jamaat last.
     const jamaat = groups.filter(g => g.title === t('Жамаат'));
     const ordered = [...groups.filter(g => g.title !== t('Жамаат')), ...jamaat];
-    // Everything else, as a short list.
     const more: Item[] = [
         ...(tools && !tools.groups ? tools.items : []),
         { key: 'install', icon: Download, label: t('Колдонмону орнотуу'), sub: '', to: '#/install' },
@@ -202,15 +182,12 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         ...(isAdminRole(role) ? [{ key: 'check', icon: Settings2, label: t('Кирүүнү текшерүү'), sub: '', to: '#/kiruu' }] : [])
     ];
     const act = (it: Item) => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); };
-    // The search: every place, by its name, its line and the words people use for it (in the three languages).
     const [q, setQ] = useState('');
     const norm = (x: string) => x.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const found = q.trim() ? [...groups.flatMap(g => g.items), ...more].filter(it => norm(`${it.label} ${it.sub} ${KEYWORDS[it.key] ?? ''}`).includes(norm(q.trim()))) : [];
 
     const leave = async () => {
         setBusy(true);
-        // One's own account (a member, or a captain signed in as themselves) leaves
-        // with its personal copies too; a shared staff login just signs out.
         const own = ctx.member?.status === 'linked' || ctx.member?.status === 'unlinked';
         try { if (own) await signOutMember(); else await signOut(); } catch { /* signed out anyway */ }
         onClose();
@@ -219,8 +196,6 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     };
 
     const ownName = useDisplayName();
-    // An account that is not a person's (the admins, the icl, a house's
-    // captain account): its own photo and its own name, like everyone's.
     const staffAcct = !!ctx.signedIn && !person && (role === 'admin' || role === 'admin2' || role === 'inspector' || role === 'leader');
     const uid = useOwnUserId();
     const staffPhotos = useStaffPhotos(!!ctx.signedIn);
@@ -243,13 +218,11 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
             </button>
         </li>
     );
-    // Drawn at the top of the page, above every layer of whatever page opened it.
     return createPortal(
         <div className="fixed inset-0 z-[70] animate-fade-in" role="dialog" aria-modal="true" aria-label={t('Меню')}
             style={{ backgroundColor: 'color-mix(in oklab, #000 45%, transparent)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)' }}
             onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
             <aside className="nav-drawer">
-                {/* Who is here, in one line; a tap opens one's own page. */}
                 <header className="nav-head" style={{ paddingTop: 'max(.75rem, env(safe-area-inset-top))' }}>
                     {role ? (
                         staffAcct ? (
@@ -279,9 +252,6 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                     <button onClick={onClose} aria-label={t('Жабуу')} className="nav-x self-start mt-1"><X className="w-5 h-5" strokeWidth={1.4} /></button>
                 </header>
 
-                {/* A house login is the house's, not one person's: it takes no personal
-                    email (a new captain gets its password from the admin). The
-                    admin2 and icl accounts are each one person's and may. */}
                 {staffAcct && role !== 'leader' && <div className="px-4 pt-1"><EmailLink /></div>}
                 {staffAcct && role === 'leader' && <p className="nav-house-key">{t('Бул {0} үйүнүн логини. Капитан алмашса, админ сыр сөздү жаңы капитанга берет. Өз аккаунтуңуз (Google же email) менен да кирсеңиз болот.', ctx.houseName ?? '')}</p>}
                 <label className="nav-find">
@@ -313,7 +283,6 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     );
 };
 
-/** Tap the picture to put (or change) the account's own photo. */
 const PhotoPick: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
@@ -335,7 +304,6 @@ const PhotoPick: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     );
 };
 
-/** An account's own name: its own to change, whenever it likes. */
 const OwnName: React.FC<{ name: string; shown: string }> = ({ name, shown }) => {
     const [edit, setEdit] = useState(false);
     const [v, setV] = useState(name);

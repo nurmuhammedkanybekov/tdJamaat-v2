@@ -8,11 +8,11 @@ describe('camp points', () => {
         expect(scoreOf({ quran: 3 }, DEFAULT_POINTS)).toBe(15);
         expect(scoreOf({ cevsen: 20 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ book: 10 }, DEFAULT_POINTS)).toBe(20);
-        expect(scoreOf({ quran_ru: 10 }, DEFAULT_POINTS)).toBe(20); // the Quran in Russian: 2 a page
+        expect(scoreOf({ quran_ru: 10 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ salawat: 300 }, DEFAULT_POINTS)).toBe(2);
-        expect(scoreOf({ qada: 5 }, DEFAULT_POINTS)).toBe(20); // a whole day of qada
-        expect(scoreOf({ qada: 1 }, DEFAULT_POINTS)).toBe(4); // one prayer of the five
-        expect(scoreOf({ salawat: 149 }, DEFAULT_POINTS)).toBe(0); // whole points, rounded down
+        expect(scoreOf({ qada: 5 }, DEFAULT_POINTS)).toBe(20);
+        expect(scoreOf({ qada: 1 }, DEFAULT_POINTS)).toBe(4);
+        expect(scoreOf({ salawat: 149 }, DEFAULT_POINTS)).toBe(0);
         expect(scoreOf({ salawat: 449 }, DEFAULT_POINTS)).toBe(2);
     });
 
@@ -42,7 +42,6 @@ describe('camp board', () => {
     });
 
     it('equal scores share a place, the earlier one listed first', () => {
-        // C: 4 book pages (8) and 2 Jawshan sections (2) = 10, as A; C was there first.
         const r = rank([rows[0], { ...rows[2], totals: { book: 4, cevsen: 2 } }], DEFAULT_POINTS);
         expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['c', 10, 1], ['a', 10, 1]]);
     });
@@ -62,7 +61,6 @@ describe('camp time', () => {
         expect(phaseOf(camp(), new Date('2026-12-23T22:59:00Z'))).toBe('on');
         expect(phaseOf(camp(), new Date('2026-12-23T23:01:00Z'))).toBe('over');
         expect(phaseOf(camp({ closedAt: '2026-12-23T11:00:00Z' }), new Date('2026-12-23T12:00:00Z'))).toBe('over');
-        // an end set ahead of time: on until then
         expect(phaseOf(camp({ closedAt: '2026-12-23T13:00:00Z' }), new Date('2026-12-23T12:00:00Z'))).toBe('on');
     });
 

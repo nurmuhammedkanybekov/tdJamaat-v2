@@ -1,7 +1,3 @@
-// Тазалык: rating the houses' cleanliness for a week. Used by the inspector
-// (every house — it is their whole screen), by a captain (their own house)
-// and by the admin (every house). Each checklist item gets 0–5; the house
-// gets up to 25 points in the weeks the admin counts Тазалык in.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, ListChecks, Loader2, Lock, Sparkles } from 'lucide-react';
 import { fetchTazalykBoard, saveTazalyk } from '../services/dataService';
@@ -13,19 +9,15 @@ import type { TazalykScores } from '../utils/tazalyk';
 import { formatWeekRange } from '../utils/weekDates';
 import { t } from '../i18n';
 
-/** A saved rating's points, under the checklist it was given under. */
 const pointsOf = (row: { scores: unknown; items?: unknown }, current: string[]) => { const items = itemsOfRating(row.items, current); return tazalykPoints(normalizeScores(row.scores, items), items); };
 
 const WHO: Record<string, string> = { inspector: t('Тазалык текшерүүчү'), leader: t('Капитан'), admin: t('Админ') };
 
-/** The week's place in its season ("5-апта"), the way the rest of the site numbers weeks. */
 const seasonWeekOf = (board: TazalykBoard, week: number) => {
     const season = [...board.seasons].sort((a, b) => b.firstWeek - a.firstWeek).find(s => week >= s.firstWeek && (s.lastWeek === null || week <= s.lastWeek));
     return season ? week - season.firstWeek + 1 : week;
 };
 
-// One item: a zero and five diamonds (the шырдак's lozenge). A tap on the
-// third diamond means 3; the word beside it says what the number means.
 const WORD = [() => t('жок'), () => t('начар'), () => t('алсыз'), () => t('орто'), () => t('жакшы'), () => t('мыкты')];
 const Rating: React.FC<{ value: number | undefined; onChange: (v: number) => void; disabled: boolean; label: string }> = ({ value, onChange, disabled, label }) => (
     <div className="taz-rate" role="radiogroup" aria-label={label}>
@@ -43,7 +35,6 @@ const Rating: React.FC<{ value: number | undefined; onChange: (v: number) => voi
 
 const HouseRow: React.FC<{
     board: TazalykBoard; houseId: string; week: number; locked: boolean; canEdit: boolean; onSaved: () => void;
-    /** The next house to rate, once this one is saved. */
     next?: { name: string; go: () => void };
 }> = ({ board, houseId, week, locked, canEdit, onSaved, next }) => {
     const house = board.houses.find(h => h.id === houseId)!;
@@ -54,20 +45,15 @@ const HouseRow: React.FC<{
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [done, setDone] = useState(false);
-    // Fresh numbers from the database replace the form; "saved" stays until
-    // something is changed again (the label shows it only while nothing is).
     useEffect(() => { setScores(savedScores); setNote(saved?.note ?? ''); setError(null); }, [savedScores, saved]);
     useEffect(() => { setDone(false); }, [week]);
 
     const dirty = JSON.stringify(scores) !== JSON.stringify(savedScores) || (note.trim() || '') !== (saved?.note ?? '');
-    // Saved and untouched: its points under the list it was rated with; once changed, under today's list (as it will be saved).
     const total = saved && !dirty ? pointsOf(saved, board.items) : tazalykPoints(scores, board.items);
     const rated = board.items.filter(i => scores[i] !== undefined).length;
     const editable = canEdit && !locked;
-    // The house's last rating before this week: each item's earlier score, for comparison.
     const prev = useMemo(() => board.rows.filter(x => x.house_id === houseId && x.week_number < week).sort((a, b) => b.week_number - a.week_number)[0], [board.rows, houseId, week]);
     const prevScores = useMemo(() => (prev ? normalizeScores(prev.scores, board.items) : null), [prev, board.items]);
-    // Its last weeks, to the one open now: the score of each (or none).
     const history = useMemo(() => board.weeks.filter(w => w.weekNumber <= week).slice(-8).map(w => {
         const row = board.rows.find(x => x.house_id === houseId && x.week_number === w.weekNumber);
         return { w: w.weekNumber, pts: row ? pointsOf(row, board.items) : null };
@@ -104,7 +90,6 @@ const HouseRow: React.FC<{
                     </li>
                 ))}
             </ul>
-            {/* The house over its last weeks. */}
             {history.some(h => h.pts !== null) && (
                 <div className="taz-hist" aria-label={t('Акыркы апталар')}>
                     <span className="eyebrow">{t('Акыркы апталар')}</span>
@@ -140,16 +125,11 @@ const HouseRow: React.FC<{
 };
 
 export const TazalykPanel: React.FC<{
-    /** Only these houses (a captain: their own); all when omitted. */
     houseIds?: string[];
-    /** May this session rate (the database checks it again). */
     canEdit: boolean;
     isAdmin: boolean;
-    /** Called after a save (e.g. to refresh the results). */
     onSaved?: () => void;
-    /** A whole screen of its own (the icl's): houses beside the open one on a wide screen. */
     wide?: boolean;
-    /** The icl and the admin keep the checklist itself. */
     canEditItems?: boolean;
 }> = ({ houseIds, canEdit, isAdmin, onSaved, wide, canEditItems }) => {
     const [board, setBoard] = useState<TazalykBoard | null>(null);
@@ -166,14 +146,11 @@ export const TazalykPanel: React.FC<{
     if (error) return <p role="alert" className="px-5 py-8 text-center" style={{ color: 'var(--danger)' }}>{error}</p>;
     if (!board || week === null) return <div className="py-16 flex justify-center" aria-busy="true"><div className="skeleton h-1 w-24" /></div>;
 
-    // The latest season's weeks, newest first.
     const latestSeason = [...board.seasons].sort((a, b) => b.firstWeek - a.firstWeek)[0];
     const weeks = board.weeks.filter(w => !latestSeason || w.weekNumber >= latestSeason.firstWeek).slice(-10).reverse();
     const current = board.weeks.find(w => w.weekNumber === week);
     const houses = board.houses.filter(h => !houseIds || houseIds.includes(h.id));
 
-    // Every house at a glance: its saved score this week. One house is open
-    // at a time; a tap opens another.
     const saved = houses.map(h => ({ h, row: board.rows.find(r => r.house_id === h.id && r.week_number === week) }));
     const done = saved.filter(x => x.row).length;
     const open = houses.find(h => h.id === pick) ?? saved.find(x => !x.row)?.h ?? houses[0];
@@ -181,7 +158,6 @@ export const TazalykPanel: React.FC<{
     const after = open ? [...saved.slice(at + 1), ...saved.slice(0, at)].find(x => !x.row && x.h.id !== open.id)?.h : undefined;
     const choose = (id: string) => {
         setPick(id);
-        // On a phone the house is below the list: bring it up. On a wide screen it is already beside it.
         if (!window.matchMedia('(min-width: 1024px)').matches || !wide) requestAnimationFrame(() => document.getElementById('taz-open')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     };
 
@@ -218,7 +194,6 @@ export const TazalykPanel: React.FC<{
                         </div>
                     </nav>
                 )}
-                {/* The week in three numbers, once something is rated. */}
                 {wide && houses.length > 1 && done > 0 && (() => {
                     const pts = saved.filter(x => x.row).map(x => ({ h: x.h, p: pointsOf(x.row!, board.items) }));
                     const avg = pts.reduce((a, x) => a + x.p, 0) / pts.length;

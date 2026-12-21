@@ -1,5 +1,3 @@
-// The plans as a journey: the level and its light, the next seal to open,
-// and the seals themselves, open or still locked.
 import React, { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { BadgeMedal, PlanEmblemArt } from './BadgeMedal';
@@ -11,16 +9,12 @@ import { t } from '../i18n';
 import { journeyOf } from '../utils/planGame';
 import { isoDay } from '../utils/weekDates';
 
-/** One seal as a struck medal, in the season awards' hand: its own emblem,
- *  its name on the rim, its metal under it; a locked one muted, with a gold
- *  arc on the rim for how far it is. */
 const SealMedal: React.FC<{ s: Seal; size: number }> = ({ s, size }) => (
     <BadgeMedal icon="star" tier={s.tier} size={size} label={s.name()} under={TIER_LABEL[s.tier]} locked={!s.open} progress={s.open ? undefined : s.have / s.need}
         title={`${s.name()} — ${s.rule()}`}
         ornate emblem={<PlanEmblemArt kind={s.emblem} n={s.emblem === 'khatm' || s.need <= 1 ? undefined : String(s.need)} />} />
 );
 
-/** `show`: 'head' (the level and the next seal) above the plans, 'seals' (the paths) after them. */
 export const PlanJourney: React.FC<{ data: DataFile; memberId: string; show?: 'head' | 'seals' }> = ({ data, memberId, show }) => {
     const j = useMemo(() => journeyOf(data.jattoo, memberId, isoDay(new Date())), [data.jattoo, memberId]);
     const part = Math.min(1, (j.xp - j.from) / Math.max(1, j.to - j.from));
@@ -69,7 +63,6 @@ export const PlanJourney: React.FC<{ data: DataFile; memberId: string; show?: 'h
             </>}
             {show !== 'head' && <>
             <div className="pj-seals-h"><span className="eyebrow">{t('Мөөрлөр')}</span><span className="tabular">{opened}/{j.seals.length}</span></div>
-            {/* Each path: its medals from bronze to gold on one line, gold up to the last one opened. */}
             <ol className="pj-paths">
                 {SEAL_PATHS.map(p => {
                     const row = j.seals.filter(x => x.path === p.id);

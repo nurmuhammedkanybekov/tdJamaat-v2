@@ -1,6 +1,3 @@
-// The season's league table: every house by its season average, with the
-// place it took in each week (its "form"), its best week, its last change.
-// One composed table instead of a list here and a statistics grid there.
 import React, { useMemo, useState } from 'react';
 import type { Insights } from '../../utils/insights';
 import { CITIES, houseStandings } from '../../utils/standings';
@@ -17,7 +14,6 @@ const FORM_WEEKS = 8;
 export const SeasonStandings: React.FC<{ insights: Insights; weekIndex: number; weekCount: number }> = ({ insights, weekIndex, weekCount }) => {
     const [city, setCity] = useState<City | 'all'>('all');
     const rows = useMemo(() => houseStandings(insights, weekIndex, 'season', city), [insights, weekIndex, city]);
-        // The weeks shown in the form guide: the latest few of the season.
     const formWeeks = useMemo(() => {
         const any = [...insights.houses.values()][0];
         return (any?.weeks ?? []).filter(w => w.weekIndex <= weekIndex).slice(-FORM_WEEKS).map(w => ({ weekIndex: w.weekIndex, weekNumber: w.weekNumber }));

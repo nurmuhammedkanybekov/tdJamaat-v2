@@ -1,6 +1,3 @@
-// The zikr counter: what can be counted, and the counts kept on this device.
-// Nothing here is sent anywhere — it is a personal helper, separate from the
-// houses' results.
 import { getLang, t } from '../i18n';
 import { localChanged } from './localEvent';
 import { dayDeltas, didOf, tellDid } from './did';
@@ -9,22 +6,14 @@ import { HISN_ARABIC } from './zikrHisn';
 export interface Zikr {
     id: string;
     arabic: string;
-    /** How it is read, in Kyrgyz letters. */
     reading: string;
     meaning: string;
-    /** The usual number of repetitions (0 = no limit). */
     target: number;
-    /** Why it is said: a short retelling of a hadith (never a quotation). */
     virtue?: string;
-    /** Where that hadith is found. */
     source?: string;
-    /** Taken from Hisn al-Muslim (src/utils/zikrHisn.ts): shown in a naskh face,
-     *  since its ordinary Arabic commas are signs of their own in the Quran face. */
     naskh?: boolean;
 }
 
-// The virtues are retold briefly from well-known authentic hadiths; the
-// references let anyone look them up (sunnah.com).
 const V: Record<string, { virtue: string; source: string }> = {
     subhanallah: { virtue: t('Күнүнө жүз жолу тасбих айткан адамга миң сооп жазылат же миң күнөөсү өчүрүлөт.'), source: t('Муслим, 2698') },
     alhamdulillah: { virtue: t('«Алхамдулиллах» таразаны толтурат. «Субханаллах» менен «Алхамдулиллах» болсо асман менен жердин ортосун толтурат.'), source: t('Муслим, 223') },
@@ -49,7 +38,6 @@ const V: Record<string, { virtue: string; source: string }> = {
     kalimat: { virtue: t('Бир жерге токтоп ушуну айткан адамга ал жерден кеткенче эч нерсе зыян бербейт.'), source: t('Муслим, 2708') }
 };
 
-
 export const ZIKRS: Zikr[] = [
     { id: 'subhanallah', arabic: 'سُبْحَانَ ٱللَّٰهِ', reading: 'Субханаллах', meaning: t('Аллах бардык кемчиликтен аруу'), target: 33 },
     { id: 'alhamdulillah', arabic: 'ٱلْحَمْدُ لِلَّٰهِ', reading: 'Алхамдулиллах', meaning: t('Бардык мактоо Аллахка'), target: 33 },
@@ -61,7 +49,6 @@ export const ZIKRS: Zikr[] = [
     { id: 'azim', arabic: 'سُبْحَانَ ٱللَّٰهِ ٱلْعَظِيمِ', reading: 'Субханаллахил-ъазим', meaning: t('Улуу Аллах аруу'), target: 100 },
     { id: 'hawqala', arabic: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ', reading: 'Лаа хавла ва лаа куввата иллаа биллах', meaning: t('Күч-кубат Аллахтан гана'), target: 100 },
     { id: 'hasbunallah', arabic: 'حَسْبُنَا ٱللَّٰهُ وَنِعْمَ ٱلْوَكِيلُ', reading: 'Хасбуналлаху ва ниъмал-вакил', meaning: t('Бизге Аллах жетиштүү, Ал кандай жакшы коргоочу'), target: 100 },
-    // From Hisn al-Muslim: the Arabic as the book gives it (src/utils/zikrHisn.ts).
     ...([
         ['tahlil_mulk', 'Лаа илааха иллаллаху вахдаху лаа шарийка лах, лахул-мулку ва лахул-хамду ва хува ъалаа кулли шайин кодийр', t('Аллахтан башка кудай жок, Ал жалгыз, Анын шериги жок. Мүлк да, мактоо да Аныкы, Ал бардык нерсеге кудуреттүү')],
         ['juwayriya', 'Субханаллахи ва бихамдихи ъадада холкихи, ва рида нафсихи, ва зината ъаршихи, ва мидаада калимаатих', t('Аллахты мактоо менен аруулаймын: жараткандарынын санынча, Анын ыраазылыгынча, Аршынын салмагынча, сөздөрүнүн сыясынча')],
@@ -80,8 +67,6 @@ export const ZIKRS: Zikr[] = [
 
 for (const z of ZIKRS) Object.assign(z, V[z.id]);
 
-// How each is spelled for readers of Russian and English (the usual
-// spellings of these phrases; the Arabic above is the text itself).
 const READING: Record<string, { ru: string; en: string }> = {
     subhanallah: { ru: 'Субханаллах', en: 'Subhanallah' },
     alhamdulillah: { ru: 'Альхамдулиллях', en: 'Alhamdulillah' },
@@ -111,56 +96,33 @@ const READING: Record<string, { ru: string; en: string }> = {
     if (lang !== 'ky') for (const z of ZIKRS) z.reading = READING[z.id]?.[lang] ?? z.reading;
 }
 
-/** After-prayer tasbih: 33 + 33 + 34. */
 export const AFTER_PRAYER: Array<{ id: string; count: number }> = [
     { id: 'subhanallah', count: 33 }, { id: 'alhamdulillah', count: 33 }, { id: 'allahuakbar', count: 34 }
 ];
 
-// ---------------------------------------------------------------------------
-// Counts on the device: per day, per zikr.
-// ---------------------------------------------------------------------------
 export interface ZikrStore {
-    /** "2026-11-12" → zikr id → count */
     days: Record<string, Record<string, number>>;
-    /** The count on the counter right now, per zikr (survives closing the page). */
     current: Record<string, number>;
-    /** Chosen target per zikr (overrides the default). */
     targets: Record<string, number>;
-    /** Zikrs marked as favourites, shown first. */
     favs?: string[];
-    /** The person's own zikrs. */
     custom?: CustomZikr[];
-    /** How many zikrs a jamaat week (Thursday → Wednesday) should hold; 0 or none: no goal. (Older; the plan below replaces it.) */
     weekGoal?: number;
-    /** The weekly plan: zikr id → how many times in a jamaat week (Thursday → Wednesday). */
     weekPlan?: Record<string, number>;
-    /** Counts corrected by hand ("day|id" → the count and when): another
-     *  device's older, larger count does not undo a correction. */
     fixed?: Record<string, { n: number; at: number }>;
-    /** What each device added and took back ("device" → day → id → [added,
-     *  taken back]). Two devices counting on the same day add up, a taking
-     *  back stays taken back; \`days\` stays the total everyone reads. */
     tally?: Tally;
-    /** Жевшен: the hundred sections read in turn (src/utils/cevsen.ts). */
     cevsen?: unknown;
-    /** Tahajjud: the nights prayed and the 40-night rounds joined (src/utils/tahajjud.ts). */
     tahajjud?: unknown;
-    /** The month challenges of someone outside the jamaat (src/services/challengeService.ts). */
     months?: unknown;
 }
 
-/** A zikr the person adds: how it is read (Kyrgyz letters) and its English
- *  are required; the Arabic is optional and only ever what they typed. */
 export interface CustomZikr { id: string; reading: string; english: string; meaning?: string; arabic?: string; target: number }
 
 const KEY = 'tdjamaat-zikr-v1';
 const KEEP_DAYS = 400;
 
-/** device → day → zikr id → [added, taken back] */
 export type Tally = Record<string, Record<string, Record<string, [number, number]>>>;
 const DEVICE_KEY = 'tdjamaat-device-id';
 let device = '';
-/** This browser's own name among one's devices (phone, Safari, laptop, iPad). */
 export const deviceId = () => {
     if (device) return device;
     try { device = localStorage.getItem(DEVICE_KEY) ?? ''; } catch { /* below */ }
@@ -183,7 +145,6 @@ export const loadZikr = (): ZikrStore => {
 const SALAWATS = ['salawat', 'salli_sallim'];
 const salawatIn = (d: Record<string, number> | undefined) => SALAWATS.reduce((n, id) => n + (d?.[id] ?? 0), 0);
 type CevsenDays = { log?: Record<string, number>; reads?: Record<string, number[]> } | undefined;
-/** Jawshan parts read each day: every reading, a first one or again. */
 const cevsenDays = (c: CevsenDays): Record<string, number> => {
     const out: Record<string, number> = { ...(c?.log ?? {}) };
     for (const [k, list] of Object.entries(c?.reads ?? {})) out[k] = Math.max(out[k] ?? 0, list.length);
@@ -191,7 +152,6 @@ const cevsenDays = (c: CevsenDays): Record<string, number> => {
 };
 export const saveZikr = (s: ZikrStore) => {
     const before = loadZikr();
-    // Corrections of days no longer kept are forgotten with them.
     const fixed = Object.fromEntries(Object.entries(s.fixed ?? {}).filter(([k]) => k.split('|')[0] in s.days));
     try { localStorage.setItem(KEY, JSON.stringify({ ...s, fixed })); } catch { /* storage blocked: counts live for this visit only */ } localChanged();
     tellDid([
@@ -200,43 +160,33 @@ export const saveZikr = (s: ZikrStore) => {
     ]);
 };
 
-/** Add `by` (may be negative: undo) to a zikr today. Never goes below zero.
- *  `slot` is the running counter it belongs to: the zikr's own, or one of the
- *  after-prayer set's (so that set never disturbs a count in progress). */
 export const addCount = (s: ZikrStore, id: string, by: number, now = new Date(), slot = id): ZikrStore => {
     const key = dayKey(now);
     const cur = s.current[slot] ?? 0, today = s.days[key]?.[id] ?? 0;
     const step = by < 0 ? -Math.min(-by, cur, today) : by;
     if (step === 0) return s;
     const days = { ...s.days, [key]: { ...s.days[key], [id]: today + step } };
-    // old days are dropped so the store never grows without end
     const keys = Object.keys(days).sort();
     for (const k of keys.slice(0, Math.max(0, keys.length - KEEP_DAYS))) delete days[k];
-    // This device's own share, so another device's counts add to it, not replace it.
     const me = deviceId(), mine = s.tally?.[me] ?? {};
     const [plus, minus] = mine[key]?.[id] ?? [0, 0];
     const own = { ...mine, [key]: { ...mine[key], [id]: (step > 0 ? [plus + step, minus] : [plus, minus - step]) as [number, number] } };
     for (const k of Object.keys(own)) if (!(k in days)) delete own[k];
     const tally = { ...s.tally, [me]: own };
-    // Counting on after a correction moves the correction with it. Taking back
-    // is this device's own (in its tally), so it never undoes another device's counts.
     const fk = `${key}|${id}`;
     const fixed = s.fixed?.[fk] ? { ...s.fixed, [fk]: { n: today + step, at: Date.now() } } : s.fixed;
     return { ...s, days, fixed, tally, current: { ...s.current, [slot]: cur + step } };
 };
 
-/** Sets a day's count of a zikr by hand (a mistake fixed); 0 removes it. */
 export const setDayCount = (s: ZikrStore, key: string, id: string, n: number): ZikrStore => {
     const v = Math.max(0, Math.round(n || 0));
     const day = { ...s.days[key] };
     if (v) day[id] = v; else delete day[id];
     const days = { ...s.days, [key]: day };
-    // Today's running counter never shows more than the day now holds.
     const current = key === dayKey(new Date()) && (s.current[id] ?? 0) > v ? { ...s.current, [id]: v } : s.current;
     return { ...s, days, current, fixed: { ...s.fixed, [`${key}|${id}`]: { n: v, at: Date.now() } } };
 };
 
-/** Start the counter again (what was counted today stays counted). */
 export const resetCurrent = (s: ZikrStore, id: string): ZikrStore => ({ ...s, current: { ...s.current, [id]: 0 } });
 export const setTarget = (s: ZikrStore, id: string, target: number): ZikrStore => ({ ...s, targets: { ...s.targets, [id]: Math.max(0, Math.round(target)) } });
 export const targetOf = (s: ZikrStore, z: Zikr) => s.targets[z.id] ?? z.target;
@@ -245,7 +195,6 @@ export const todayTotal = (s: ZikrStore, now = new Date()) => Object.values(s.da
 export const todayOf = (s: ZikrStore, id: string, now = new Date()) => s.days[dayKey(now)]?.[id] ?? 0;
 export const allTime = (s: ZikrStore, id?: string) => Object.values(s.days).reduce((a, d) => a + (id ? d[id] ?? 0 : Object.values(d).reduce((x, y) => x + y, 0)), 0);
 
-/** The last `n` days, oldest first, with each day's total. */
 export const lastDays = (s: ZikrStore, n: number, now = new Date()): Array<{ key: string; date: Date; total: number }> =>
     Array.from({ length: n }, (_, i) => {
         const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (n - 1 - i));
@@ -253,7 +202,6 @@ export const lastDays = (s: ZikrStore, n: number, now = new Date()): Array<{ key
         return { key, date, total: Object.values(s.days[key] ?? {}).reduce((a, b) => a + b, 0) };
     });
 
-/** Days in a row with at least one zikr, ending today (or yesterday, if today is still empty). */
 export const streak = (s: ZikrStore, now = new Date()): number => {
     let n = 0;
     for (let i = 0; i < KEEP_DAYS; i++) {
@@ -265,13 +213,9 @@ export const streak = (s: ZikrStore, now = new Date()): number => {
     return n;
 };
 
-// ---------------------------------------------------------------------------
-// Favourites, own zikrs, the weekly goal.
-// ---------------------------------------------------------------------------
 export const isFav = (s: ZikrStore, id: string) => (s.favs ?? []).includes(id);
 export const toggleFav = (s: ZikrStore, id: string): ZikrStore => ({ ...s, favs: isFav(s, id) ? (s.favs ?? []).filter(x => x !== id) : [...(s.favs ?? []), id] });
 
-/** An own zikr shaped like the built-in ones (in English, its English). */
 export const asZikr = (c: CustomZikr, english: boolean): Zikr => ({
     id: c.id, arabic: c.arabic ?? '', reading: english ? c.english : c.reading,
     meaning: english ? (c.meaning ? c.english : '') : (c.meaning ?? c.english), target: c.target
@@ -285,10 +229,8 @@ export const addCustom = (s: ZikrStore, c: Omit<CustomZikr, 'id'>): ZikrStore =>
 };
 export const removeCustom = (s: ZikrStore, id: string): ZikrStore => ({ ...s, custom: (s.custom ?? []).filter(c => c.id !== id), favs: (s.favs ?? []).filter(x => x !== id) });
 
-/** Every zikr this person can count: the built-in ones, then their own. */
 export const allZikrs = (s: ZikrStore, english: boolean): Zikr[] => [...ZIKRS, ...(s.custom ?? []).map(c => asZikr(c, english))];
 
-/** The jamaat week's total (Thursday → today). */
 export const weekTotal = (s: ZikrStore, now = new Date()) => {
     const back = (now.getDay() + 3) % 7;
     let n = 0;
@@ -296,21 +238,15 @@ export const weekTotal = (s: ZikrStore, now = new Date()) => {
     return n;
 };
 
-// ---------------------------------------------------------------------------
-// The weekly plan, per zikr.
-// ---------------------------------------------------------------------------
-/** The days of this jamaat week so far: Thursday … today. */
 const weekDays = (now = new Date()) => {
     const back = (now.getDay() + 3) % 7;
     return Array.from({ length: back + 1 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + i));
 };
 
-/** How many of one zikr this jamaat week. */
 export const weekCount = (s: ZikrStore, id: string, now = new Date()) => weekDays(now).reduce((n, d) => n + (s.days[dayKey(d)]?.[id] ?? 0), 0);
 
-export interface PlanRow { id: string; target: number; done: number; today: number; /** to say today to stay on pace (0: on pace or done) */ todayPace: number; daysLeft: number }
+export interface PlanRow { id: string; target: number; done: number; today: number; todayPace: number; daysLeft: number }
 
-/** Each planned zikr: how far this week, and today's share of what is left. */
 export const planRows = (s: ZikrStore, now = new Date()): PlanRow[] => {
     const daysLeft = 7 - ((now.getDay() + 3) % 7); // today included
     return Object.entries(s.weekPlan ?? {}).filter(([, n]) => n > 0).map(([id, target]) => {

@@ -1,50 +1,28 @@
-// Жевшен (al-Jawshan al-Kabir): its hundred sections read in turn; a full
-// round of the hundred is one khatm. Only the reading is kept here, never
-// the text: the person reads from their own book.
 import type { ZikrStore } from './zikr';
 import { dayKey } from './zikr';
 
 export const CEVSEN_PARTS = 100;
 
 export interface CevsenStore {
-    /** Sections read in the round now open (1–100). */
     parts: number[];
-    /** Sections marked read on each day ("2026-12-05" → 7). */
     log: Record<string, number>;
-    /** The day each finished khatm was completed. */
     khatms: string[];
-    /** Sections bookmarked to come back to. */
     marks: number[];
-    /** The sections of this round read on one day (the last day anything was
-     *  read): today's portion is counted from where the day began. */
     day?: { k: string; parts: number[] };
-    /** The khatm the reader chose to keep (null: taken off), and when it was
-     *  last set, so two devices agree on the newer choice. */
     plan?: CevsenPlan | null;
     planAt?: number;
-    /** Which sections were read on each day ("2026-12-05" → [20, 21, 22]): how
-     *  many times a section was read is the days it was read on. */
     reads?: Record<string, number[]>;
-    /** When each day's list was last changed, so two devices agree on it. */
     readsAt?: Record<string, number>;
-    /** The sections this person reads every day (their share, when friends
-     *  divide the Jawshan between them), and when they were last chosen. */
     mine?: number[];
     mineAt?: number;
-    /** The share's days: from which day, and for how many (null: no end). */
     share?: Share;
 }
 
-/** A share read every day: begun on `from`, for `days` days (null: no end). */
 export interface Share { from: string; days: number | null }
 
-/** A khatm in `days` days, begun on `from` with `start` sections of the round
- *  already read; `khatms` is how many were finished before it, so the plan
- *  knows when its own khatm is done. */
 export interface CevsenPlan { days: number; from: string; start: number; khatms: number }
 
 export const CLOSING = CEVSEN_PARTS + 1;
-/** How many days a round is read in, as the reader chose: the day's portion follows. */
 export const PACES = [1, 3, 5, 10, 20] as const;
 export const perDay = (days: number) => Math.ceil(CEVSEN_PARTS / Math.max(1, days));
 
@@ -86,15 +64,11 @@ const clean = (v: unknown): CevsenStore => {
 
 export const cevsenOf = (s: Pick<ZikrStore, 'cevsen'>): CevsenStore => clean(s.cevsen);
 
-/** The first section not yet read in this round. */
 export const nextPart = (c: CevsenStore): number => {
     for (let i = 1; i <= CEVSEN_PARTS; i++) if (!c.parts.includes(i)) return i;
     return CEVSEN_PARTS;
 };
 
-/* ── each section's own count ──────────────────────────────────────────── */
-
-/** The day's list with `n` read (or not), and when it changed. */
 const withRead = (c: CevsenStore, k: string, n: number, on: boolean, now: Date): Pick<CevsenStore, 'reads' | 'readsAt'> => {
     const was = c.reads?.[k] ?? [];
     const list = on ? [...new Set([...was, n])].sort((a, b) => a - b) : was.filter(x => x !== n);
@@ -103,19 +77,14 @@ const withRead = (c: CevsenStore, k: string, n: number, on: boolean, now: Date):
     return { reads, readsAt: { ...c.readsAt, [k]: now.getTime() } };
 };
 
-/** Was section `n` read on day `k`? */
 export const readOn = (c: CevsenStore, n: number, k: string) => (c.reads?.[k] ?? []).includes(n);
 
-/** How many times section `n` was read: the days it was read on. */
 export const timesRead = (c: CevsenStore, n: number) => {
     let t = 0;
     for (const l of Object.values(c.reads ?? {})) if (l.includes(n)) t++;
     return t;
 };
 
-/** Section `n` read (or not) on day `k`, today or a day missed and made up.
- *  The day's count of sections follows (the month's challenge reads it); the
- *  round of the hundred is left as it is. */
 export const toggleRead = (c: CevsenStore, n: number, k: string, now = new Date()): CevsenStore => {
     if (!Number.isInteger(n) || n < 1 || n > CLOSING || !DAY_KEY.test(k)) return c;
     const on = !readOn(c, n, k);
@@ -125,7 +94,6 @@ export const toggleRead = (c: CevsenStore, n: number, k: string, now = new Date(
     return { ...c, ...withRead(c, k, n, on, now), log };
 };
 
-/** "20-22, 35" → [20, 21, 22, 35] (the closing prayer is 101). */
 export const parseSections = (s: string): number[] => {
     const out = new Set<number>();
     for (const bit of s.split(/[,;\s]+/).filter(Boolean)) {
@@ -137,7 +105,6 @@ export const parseSections = (s: string): number[] => {
     return [...out].sort((a, b) => a - b);
 };
 
-/** "20–22, 35": the sections as a person would write them. */
 export const sectionsLabel = (l: number[]): string => {
     const out: string[] = [];
     for (let i = 0; i < l.length; i++) {
@@ -158,26 +125,20 @@ export const setMine = (c: CevsenStore, list: number[], now = new Date(), share?
     return next;
 };
 
-/* ── the share: the same sections read every day, for a number of days ── */
-
 const shiftKey = (k: string, n: number) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 const keyDays = (a: string, b: string) => { const [y1, m1, d1] = a.split('-').map(Number); const [y2, m2, d2] = b.split('-').map(Number); return Math.round((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 86400000); };
 
-/** The share as it stands (or the day the sections were chosen, for a share
- *  set before days could be given). */
 export const shareOf = (c: CevsenStore): Share | null => {
     if (!c.mine?.length) return null;
     return c.share ?? { from: c.mineAt ? dayKey(new Date(c.mineAt)) : dayKey(new Date()), days: null };
 };
 
-/** Mark (or unmark) one's whole share on a day: every section of it. */
 export const setShareDay = (c: CevsenStore, k: string, on: boolean, now = new Date()): CevsenStore => {
     let acc = c;
     for (const n of c.mine ?? []) if (readOn(acc, n, k) !== on) acc = toggleRead(acc, n, k, now);
     return acc;
 };
 
-/** Every day from `from` up to `to` (both included) marked as read. */
 export const fillShare = (c: CevsenStore, from: string, to: string, now = new Date()): CevsenStore => {
     let acc = c;
     for (let k = from, i = 0; k <= to && i < 1000; k = shiftKey(k, 1), i++) acc = setShareDay(acc, k, true, now);
@@ -187,18 +148,13 @@ export const fillShare = (c: CevsenStore, from: string, to: string, now = new Da
 export type ShareDay = { k: string; state: 'full' | 'part' | 'miss' | 'open' | 'soon'; today: boolean };
 export interface ShareState {
     from: string; days: number | null;
-    /** Today's day of the share (1 the first day; 0 before it begins). */
     day: number;
-    /** The last day (null: no end). */
     end: string | null;
-    /** Days read in full, and days missed, so far. */
     full: number; missed: number;
-    /** The days to draw: the whole share, or (no end) the last ones. */
     grid: ShareDay[];
     finished: boolean;
 }
 
-/** Where the share stands today. */
 export const shareState = (c: CevsenStore, today: string, show = 70): ShareState | null => {
     const sh = shareOf(c);
     const mine = c.mine ?? [];
@@ -224,8 +180,6 @@ export const shareState = (c: CevsenStore, today: string, show = 70): ShareState
     return { from: sh.from, days: sh.days, day, end, full, missed, grid: grid.slice(-Math.max(show, sh.days ?? 0)), finished: !!end && today > end };
 };
 
-/** Mark a section read or unread. The hundredth read closes the khatm and
- *  opens a new round. A section taken back today is taken off today's count. */
 export const toggleCevsen = (c: CevsenStore, part: number, now = new Date()): CevsenStore => {
     if (!Number.isInteger(part) || part < 1 || part > CEVSEN_PARTS) return c;
     const k = dayKey(now);
@@ -238,30 +192,22 @@ export const toggleCevsen = (c: CevsenStore, part: number, now = new Date()): Ce
         return { ...c, ...rd, parts: c.parts.filter(p => p !== part), log, day: { k, parts: todays.filter(p => p !== part) } };
     }
     const parts = [...c.parts, part].sort((a, b) => a - b);
-    // Read today already (ticked on "my sections"): counted once, not twice.
     const had = (c.reads?.[k] ?? []).includes(part);
     const log = had ? c.log : { ...c.log, [k]: (c.log[k] ?? 0) + 1 };
     const rd = had ? {} : withRead(c, k, part, true, now);
-    // The round closes: a new one begins, and today's portion with it.
     if (parts.length >= CEVSEN_PARTS) return { ...c, ...rd, parts: [], log, khatms: [...c.khatms, k], day: { k, parts: [] } };
     return { ...c, ...rd, parts, log, day: { k, parts: [...todays, part] } };
 };
 
-/** Mark every section from `from` to `to` still unread (in order). */
 export const readRange = (c: CevsenStore, from: number, to: number, now = new Date()): CevsenStore => {
     let acc = c;
     for (let n = Math.max(1, from); n <= Math.min(CEVSEN_PARTS, to); n++) if (!acc.parts.includes(n)) acc = toggleCevsen(acc, n, now);
-    // Read again today (a share read every day): each section counted for today too.
     const k = dayKey(now);
     for (let n = Math.max(1, from); n <= Math.min(CLOSING, to); n++) if (!readOn(acc, n, k)) acc = toggleRead(acc, n, k, now);
     return acc;
 };
 
-/** Today's portion: as many sections as the pace gives, from the first one
- *  that was still unread when the day began, so reading today fills the
- *  portion instead of moving it on. `read` is how many of it are read. */
 export const portionOf = (c: CevsenStore, days: number, now = new Date()) => portionBy(c, perDay(days), now);
-/** Today's portion of `count` sections, from the first one unread when the day began. */
 export const portionBy = (c: CevsenStore, count: number, now = new Date()): { from: number; to: number; read: number } => {
     const todays = c.day?.k === dayKey(now) ? c.day.parts : [];
     const before = c.parts.filter(p => !todays.includes(p));
@@ -273,8 +219,6 @@ export const portionBy = (c: CevsenStore, count: number, now = new Date()): { fr
     return { from, to, read };
 };
 
-/** A name or word as it is searched: Turkish letters without their marks,
- *  no apostrophes or hyphens, lower case ("Yâ Rahîm" → "ya rahim"). */
 export const searchKey = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[’'‘ʿʾ`´-]/g, '').replace(/\s+/g, ' ').trim();
 
 export const toggleMark = (c: CevsenStore, n: number): CevsenStore =>
@@ -282,7 +226,6 @@ export const toggleMark = (c: CevsenStore, n: number): CevsenStore =>
 
 export const readToday = (c: CevsenStore, now = new Date()) => c.log[dayKey(now)] ?? 0;
 
-/** Sections read from `from` to `to` (inclusive), as khatms to one decimal. */
 export const khatmsBetween = (c: CevsenStore, from: Date, to: Date): number => {
     const a = dayKey(from), b = dayKey(to);
     let n = 0;
@@ -290,20 +233,15 @@ export const khatmsBetween = (c: CevsenStore, from: Date, to: Date): number => {
     return Math.round((n / CEVSEN_PARTS) * 10) / 10;
 };
 
-/** Two devices' rounds: the one further on is kept, each day's count is the
- *  larger, and every khatm either device finished stays. */
 export const mergeCevsen = (a: unknown, b: unknown): CevsenStore => {
     const x = clean(a), y = clean(b);
     const log: Record<string, number> = { ...y.log };
     for (const [k, n] of Object.entries(x.log)) log[k] = Math.max(log[k] ?? 0, n);
     const khatms = x.khatms.length >= y.khatms.length ? x.khatms : y.khatms;
     const parts = x.khatms.length !== y.khatms.length ? (x.khatms.length > y.khatms.length ? x.parts : y.parts) : (x.parts.length >= y.parts.length ? x.parts : y.parts);
-    // Bookmarks are this device's (the first argument) when it has any, as with favourites.
     const day = x.day && (!y.day || x.day.k >= y.day.k) ? x.day : y.day;
-    // The plan: the one set (or taken off) last.
     const pick = (x.planAt ?? 0) >= (y.planAt ?? 0) ? x : y;
     const planBits = pick.plan !== undefined ? { plan: pick.plan, ...(pick.planAt !== undefined ? { planAt: pick.planAt } : {}) } : {};
-    // Each day's sections: the list changed last wins; one with no time is joined.
     const reads: Record<string, number[]> = {}, readsAt: Record<string, number> = {};
     for (const k of new Set([...Object.keys(x.reads ?? {}), ...Object.keys(y.reads ?? {}), ...Object.keys(x.readsAt ?? {}), ...Object.keys(y.readsAt ?? {})])) {
         const tx = x.readsAt?.[k], ty = y.readsAt?.[k];
@@ -322,12 +260,9 @@ export const mergeCevsen = (a: unknown, b: unknown): CevsenStore => {
     };
 };
 
-/* ── the khatm plan ─────────────────────────────────────────────────────── */
-
 const DAY_MS = 86400000;
 const dayNo = (k: string) => { const [y, m, d] = k.split('-').map(Number); return Math.round(new Date(y, m - 1, d).getTime() / DAY_MS); };
 
-/** Begin a khatm in `days` days (or take the plan off with 0). */
 export const setPlan = (c: CevsenStore, days: number, now = new Date()): CevsenStore => {
     if (!days) return { ...c, plan: null, planAt: now.getTime() };
     const todays = c.day?.k === dayKey(now) ? c.day.parts : [];
@@ -335,21 +270,15 @@ export const setPlan = (c: CevsenStore, days: number, now = new Date()): CevsenS
 };
 
 export interface PlanState {
-    /** the plan's khatm is finished */
     done: boolean;
     portion: { from: number; to: number; read: number };
     perDay: number;
     daysLeft: number;
-    /** sections ahead of the plan (negative: behind), as the day began */
     gap: number;
-    /** when the round ends at the pace so far (null before a day has passed) */
     endsAt: Date | null;
-    /** the day the plan ends */
     until: Date;
 }
 
-/** Where a plan stands today. Today's share is set by where the day began,
- *  so reading today fills it instead of shrinking it. */
 export const planState = (c: CevsenStore, now = new Date()): PlanState | null => {
     const plan = c.plan;
     if (!plan) return null;
@@ -367,8 +296,6 @@ export const planState = (c: CevsenStore, now = new Date()): PlanState | null =>
     return { done, portion: portionBy(c, perDayN, now), perDay: perDayN, daysLeft, gap: atStart - should, endsAt, until };
 };
 
-/** `#/zikr/cevsen/<sub>`: nothing → the contents; `14-23` → those sections;
- *  `24` → from section 24, a day's portion; `101` → the closing prayer. */
 export const parseCevsenSub = (sub: string | null, days: number, count = perDay(days)): { from: number; to: number } | null => {
     if (!sub) return null;
     const m = sub.match(/^(\d+)-(\d+)$/);

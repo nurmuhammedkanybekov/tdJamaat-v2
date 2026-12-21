@@ -1,7 +1,3 @@
-// The day planner, drawn like a calendar's day view: a gutter of the
-// prayers down the left with their times, the tasks as blocks beside them,
-// a line where "now" is. One line adds a task (it reads "бешимден кийин",
-// "14:30", "!" and "#үй-бүлө"); a tap on a block opens it to edit.
 import React, { useMemo, useState } from 'react';
 import { AlignLeft, ArrowRight, Check, CornerDownLeft, Flag, Plus, Repeat as RepeatIcon, Trash2 } from 'lucide-react';
 import { t } from '../i18n';
@@ -26,7 +22,6 @@ type Part = 'night' | 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha' | 'any';
 const PARTS: Part[] = ['night', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'any'];
 const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
-/** The part of the day a task belongs to: its prayer, or where its clock time falls. */
 const partOf = (w: When, times: Record<string, Date>): Part => {
     if (!w) return 'any';
     if (!w.includes(':')) return w as Part;
@@ -85,10 +80,8 @@ export const Planner: React.FC<{ store: CalendarStore; day: Date; today: Date }>
                 </p>
             )}
 
-            {/* The day as a timeline: the prayers in the gutter, the tasks beside them. */}
             {list.length > 0 && <div className="pl-line">
                 {groups.map(({ p, items }) => {
-                    // Only the times that hold something: an empty day is not a grid of empty rows.
                     if (items.length === 0) return null;
                     return (
                         <div key={p} className="pl-slot" data-now={p === nowPart || undefined} data-empty={items.length === 0 || undefined}>
@@ -125,8 +118,6 @@ export const Planner: React.FC<{ store: CalendarStore; day: Date; today: Date }>
     );
 };
 
-/** One task, opened: its words, its time (a prayer or a clock), repeat,
- *  colour, importance and a note; then move it or let it go. */
 const TaskSheet: React.FC<{ task: Task; day: Date; times: Record<string, Date>; tz: string; onClose: () => void }> = ({ task, day, times, tz, onClose }) => {
     const [text, setText] = useState(task.text);
     const [memo, setMemo] = useState(task.memo ?? '');

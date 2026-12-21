@@ -1,6 +1,3 @@
-// "My week": what this phone counted in the jamaat week (Thursday → Wednesday),
-// in the captain's own terms — СВТ, ИСТГ, ТСП, Куран pages — with one tap to
-// copy it into a message to the captain.
 import React, { useContext, useMemo, useState } from 'react';
 import { AppContext } from './context';
 import { createPortal } from 'react-dom';
@@ -17,8 +14,6 @@ import { weekText } from './useWeekTotals';
 
 export const MyWeek: React.FC<{ totals: WeekTotals; synced?: boolean }> = ({ totals, synced }) => {
     const [copied, setCopied] = useState(false);
-    // Copying for a captain only means something inside the jamaat (a staff
-    // login); a visitor or a personal account is not told about captains.
     const staff = useContext(AppContext).signedIn;
     const rows: Array<[string, string, number]> = [
         ['СВТ', t('Салават'), totals.salawat],
@@ -43,15 +38,12 @@ export const MyWeek: React.FC<{ totals: WeekTotals; synced?: boolean }> = ({ tot
             </ul>
             <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
                 <span className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('{0} · бейшембиден шаршембиге', formatWeekRange(totals.start, totals.end))}{synced && <><br />{t('Бул сандарды капитаныңыз да көрөт.')}</>}</span>
-                {/* Synced (a member signed in, or a captain who is their own person):
-                    the numbers reach the form by themselves — no copying. */}
                 {!synced && staff && <button className="btn btn-ghost" onClick={share}>{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? t('Көчүрүлдү') : t('Капитанга көчүрүү')}</button>}
             </div>
         </div>
     );
 };
 
-/** Just the button: the week as a message for the captain. */
 export const CopyWeek: React.FC<{ totals: WeekTotals }> = ({ totals }) => {
     const [copied, setCopied] = useState(false);
     const staff = useContext(AppContext).signedIn;
@@ -66,10 +58,6 @@ export const CopyWeek: React.FC<{ totals: WeekTotals }> = ({ totals }) => {
     );
 };
 
-/** My week on My Day: four lines (salawat, dhikr, tasbihat, Quran pages),
- *  each with the seven days Thursday → Wednesday as small marks, the total,
- *  and the week's plan when there is one. A miscount is fixed in one tap
- *  (the dhikr counts of any of the last days), the rest open their page. */
 export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday: number }> = ({ totals, synced, zikrToday }) => {
     const [fixing, setFixing] = useState(false);
     const [, bump] = useState(0);
@@ -90,8 +78,6 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
     const dayNo = Math.min(7, days.findIndex(d => dayKey(d) === todayKey) + 1 || 7);
     return (
         <div className="wk7">
-            {/* The week itself: seven marks, gold on a day something was kept,
-                hollow on a day gone without; today ringed. */}
             <ol className="wk7-days" aria-label={t('{0}-күн / 7', dayNo)}>
                 {days.map((d, i) => <li key={i} data-past={(i < dayNo && rows.some(r => r.days[i] > 0)) || undefined} data-empty={(i < dayNo - 1 && !rows.some(r => r.days[i] > 0)) || undefined} data-today={i === dayNo - 1 || undefined}><i /><small>{[t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')][d.getDay()]}</small></li>)}
             </ol>
@@ -102,9 +88,7 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
                         <button key={r.key} type="button" className="wk7-fig" onClick={() => go(r.to)}>
                             <b className="font-display tabular" data-zero={r.total === 0 || undefined}>{r.total.toLocaleString()}</b>
                             <span className="wk7-name">{r.name}{r.plan > 0 && <em className="tabular"> / {r.plan.toLocaleString()}{r.total >= r.plan && ' ✓'}</em>}</span>
-                            {/* how far toward the week's plan, as one gold hairline */}
                             {r.plan > 0 && <span className="wk7-bar" data-met={r.total >= r.plan || undefined} aria-hidden="true"><i style={{ width: `${Math.min(100, (r.total / r.plan) * 100)}%` }} /></span>}
-                            {/* the seven days under the number, as fine strokes */}
                             <span className="wk7-spark" data-none={r.total === 0 || undefined} aria-hidden="true">{r.days.map((v, i) => <i key={i} data-future={i >= dayNo || undefined} style={{ height: `${v ? 25 + (v / max) * 75 : 0}%` }} />)}</span>
                         </button>
                     );

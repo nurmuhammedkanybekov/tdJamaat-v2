@@ -1,7 +1,3 @@
-// Үйүм — a member's own house: its rating week by week, the mini-card, the
-// people of the house in this week's order (own row marked), Тазалык and
-// Жаттоо — and the member's own photo, which they set themselves. The
-// database gives a member nothing about other houses.
 import { useStanding } from './useStanding';
 import { isAdminRole } from '../services/authService';
 import React, { useContext, useMemo, useRef, useState } from 'react';
@@ -62,7 +58,6 @@ const MyPhoto: React.FC<{ houseId: string; memberId: string; name: string; photo
     );
 };
 
-/** For a captain: which person of the house am I? Asked once. */
 const ChooseSelf: React.FC<{ data: DataFile; onlyHouse: string | null; onChoose: (s: Omit<Self, 'via'>) => void }> = ({ data, onlyHouse, onChoose }) => {
     const latest = data.weeks[data.weeks.length - 1];
     const teams = (latest?.teams ?? []).filter(tm => !onlyHouse || tm.id === onlyHouse);
@@ -91,11 +86,7 @@ const ChooseSelf: React.FC<{ data: DataFile; onlyHouse: string | null; onChoose:
     );
 };
 
-/** For the admin, who is no house's person: every house, its number this
- *  week, a tap to open it, and its conversation with what is new. */
 const AdminHouses: React.FC<{ data: DataFile }> = ({ data }) => {
-    // Each house with its latest entered week (a newly opened week, still
-    // empty for most houses, must not hide what they have entered).
     const latest = data.weeks[data.weeks.length - 1];
     const teams = [...(latest?.teams ?? [])].map(tm => {
         for (let w = data.weeks.length - 1; w >= 0; w--) {
@@ -130,9 +121,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     const { self, canChoose, choose } = useSelf();
     const { data, failed, reload } = useMemberData();
     const adminView = ctx.signedIn && isAdminRole(ctx.role);
-    // A member (signed in with their own account) sees the house's results and their own only.
     const privateView = !ctx.signedIn;
-    // The admin looks at a house as the admin (no "me" in it).
     const adminHouse = adminView && arg === 'h' && sub ? data?.weeks[data.weeks.length - 1]?.teams.find(tm => tm.id === sub) : undefined;
     const link: Self | null = adminHouse ? { memberId: '', name: t('Админ'), houseId: adminHouse.id, houseName: adminHouse.name, via: 'staff' } : self;
 
@@ -140,16 +129,12 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
         if (!data || !link) return [];
         return data.weeks.map(w => ({ week: w, team: w.teams.find(tm => tm.id === link.houseId) })).filter(r => r.team && r.team.members.length > 0);
     }, [data, link?.houseId]); // eslint-disable-line react-hooks/exhaustive-deps
-    // Where the house stands among all houses this week (before any early return: a hook).
     const standingAll = useStanding(data, link?.houseId ?? null);
 
-    // admin2 and icl as people (the admin listed them as a member): their own
-    // page, with their month challenge and plans.
     if (ctx.signedIn && (ctx.role === 'inspector' || ctx.role === 'admin2') && link?.server && arg === 'me') {
         return <MyResults link={link} theme={theme} onToggleTheme={onToggleTheme} />;
     }
 
-    // icl rates every house's Тазалык and sees no results: no "my house" here.
     if (ctx.signedIn && ctx.role === 'inspector') {
         return (
             <AppFrame page="house" title={t('Үйлөр')} kicker="icl" theme={theme} onToggleTheme={onToggleTheme}>
@@ -163,7 +148,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
         );
     }
 
-    // The second admin has no house of their own: every house's results, the jamaat.
     if (ctx.signedIn && ctx.role === 'admin2') {
         return (
             <AppFrame page="house" title={t('Үйлөр')} kicker={t('Админ')} theme={theme} onToggleTheme={onToggleTheme}>
@@ -180,7 +164,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
 
     const isAdmin = ctx.signedIn && isAdminRole(ctx.role);
     if (isAdmin) {
-        // The admin: #/house — every house; #/house/h/<id> — one house;
         const teams = data?.weeks[data.weeks.length - 1]?.teams ?? [];
         const house = sub ? teams.find(tm => tm.id === sub) : undefined;
         if (!(arg === 'h' && house)) {
@@ -221,7 +204,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     const cardKeys = team ? (Object.keys(team.miniCard) as Array<keyof MiniCard>) : [];
     const myPlace = (() => { const i = people.findIndex(p => p.m.id === link.memberId && p.score !== null); return i >= 0 ? i + 1 : null; })();
     const trajectory = series.slice(-10).map((r, i) => ({ weekIndex: i, weekNumber: r.week.weekNumber, avg: r.team!.submitted ? calculateHouseRating(r.team!) : 0, rank: null, submitted: r.team!.submitted }));
-    // The week at a glance: the house's strongest and weakest metric, who rose most, the card's weak spot.
     const counted = team ? team.members.filter(m => !m.excused) : [];
     const byMetric = METRICS.map(k => { const tg = counted.reduce((s, m) => s + (m.target[k] || 0), 0); const ac = counted.reduce((s, m) => s + (m.actual[k] || 0), 0); return { k, pct: tg > 0 ? (ac / tg) * 100 : null }; }).filter(x => x.pct !== null) as Array<{ k: keyof MetricValues; pct: number }>;
     const strong = [...byMetric].sort((a, b) => b.pct - a.pct)[0];
@@ -233,7 +215,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
     const best = ratings.length ? Math.max(...ratings) : null;
     const avg = ratings.length ? ratings.reduce((s, x) => s + x, 0) / ratings.length : null;
     const podium = people.filter(p => p.score !== null).slice(0, 3);
-    // Where the house stands among the houses this week, and how far the one above is.
     const standing = team?.submitted ? standingAll : null;
 
     return (
@@ -243,7 +224,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                 {!data && !failed && <Waiting />}
                 {data && team && (
                     <>
-                        {/* The house: its number, how it is made, and how it moved. */}
                         <section className="house-hero is-open mt-2" style={{ '--house': 'var(--gold)' } as React.CSSProperties}>
                             <div className="text-center">
                                 <div className="eyebrow">{t('Үйдүн рейтинги')}</div>
@@ -283,9 +263,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                         </section>
 
                         <GoalBanner houseId={link.houseId} week={latest?.week.globalWeek ?? null} canEdit={isAdminRole(ctx.role) || (ctx.role === 'leader' && ctx.houseId === link.houseId)} />
-                        {/* A member sees the house's results and their own; another
-                            person's score is theirs and their captain's to see. */}
-                        {/* The week at a glance. */}
                         {team.submitted && (strong || (riser && !privateView) || cardWeak) && (
                             <section className="hp-glance">
                                 {strong && <div className="is-strong"><Flame className="w-4 h-4" /><small>{t('Күчтүү жагыбыз')}</small><b>{metricName(strong.k)}</b><span className="tabular">{Math.round(strong.pct)}%</span></div>}
@@ -295,7 +272,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                             </section>
                         )}
 
-                        {/* Me: my photo, my number this week and my place in the house. */}
                         {!adminView && <section className="hp-me">
                             <div className="flex items-center justify-between gap-4">
                                 <div className="min-w-0"><MyPhoto houseId={link.houseId} memberId={link.memberId} name={link.name} photoUrl={me?.photoUrl ?? null} onChanged={reload} /></div>
@@ -307,7 +283,6 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                                 )}
                             </div>
                             {link.via === 'staff' && <button onClick={() => choose(null)} className="hit mt-3 text-[0.72rem] tracking-[0.16em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>{t('Башка адамды тандоо')}</button>}
-                            {/* My own results have their own page: the week, every metric, the season, my awards. */}
                             <button onClick={() => go('#/house/me')} className="hp-me-link">
                                 <span className="flex-1 min-w-0">
                                     <span className="font-display block text-[1.2rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Менин барагым')}</span>
@@ -318,10 +293,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                             </button>
                         </section>}
 
-
                         {privateView ? (
-                        /* A member sees only themselves (above): the others' names
-                           and results are theirs and their captain's. */
                         <p className="hp-private-note">{t('Үйдө {0} адам. Ар бир адамдын жыйынтыгы өзүнө жана капитанына гана көрүнөт.', team?.members.length ?? 0)}</p>
                         ) : (
                         <Section eyebrow={t('Үйдүн адамдары')}>

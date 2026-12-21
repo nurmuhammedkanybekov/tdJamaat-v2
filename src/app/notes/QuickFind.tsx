@@ -1,6 +1,3 @@
-// Quick find, as Notion's Ctrl/Cmd+K (or Ctrl/Cmd+P): one box to reach any
-// note by its title or a word inside it; the arrows choose, Enter opens. With
-// nothing typed, the latest notes.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CornerDownLeft, Plus, Search } from 'lucide-react';
@@ -10,7 +7,6 @@ import type { CalendarStore, Doc } from '../fasting';
 import { docsOf, newDoc, loadCalendar, saveCalendar, pathOf } from '../fasting';
 import { DocMark } from './NotesTree';
 
-/** A line of the body around the word found, for context. */
 const around = (body: string, needle: string) => {
     const i = body.toLowerCase().indexOf(needle);
     if (i < 0) return '';

@@ -10,9 +10,7 @@ import { CitySheet } from './CitySheet';
 import { ChevronDown, MapPin } from 'lucide-react';
 import { t } from '../i18n';
 
-
 const WEEKDAYS = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
-// Short column heads so the week table fits a phone without scrolling.
 const SHORT: Record<string, string> = { fajr: t('Баг.'), sunrise: t('Күн ч.'), dhuhr: t('Беш.'), asr: t('Аср'), maghrib: t('Шам'), isha: t('Куп.') };
 const CELL: React.CSSProperties = { paddingLeft: '0.3rem', paddingRight: '0.3rem', textAlign: 'right' };
 
@@ -22,8 +20,6 @@ export const PrayerSheet: React.FC<{ onClose: () => void; onCityChange?: (c: Cit
     </Sheet>
 );
 
-/** Today's times, the next prayer, the week ahead and the city: the sheet on
- *  the results site and the #/namaz page of the app. */
 export const PrayerTimetable: React.FC<{ onCityChange?: (c: City) => void; arc?: boolean }> = ({ onCityChange, arc }) => {
     const [city, setCity] = useState<City>(loadCity);
     const now = useNow();
@@ -87,7 +83,6 @@ export const PrayerTimetable: React.FC<{ onCityChange?: (c: City) => void; arc?:
                         })}
                     </ol>
                 )}
-                {/* Тахажжуд beside the obligatory times, the way Sunrise is: muted. */}
                 <div className="tahajjud-row">
                     <span className="font-display text-[1.35rem]" style={{ color: tahajjud.running ? 'var(--gold)' : 'var(--text-muted)' }}>{t('Тахажжуд')}</span>
                     <span className="leader" />

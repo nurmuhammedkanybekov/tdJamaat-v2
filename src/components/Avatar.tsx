@@ -26,8 +26,6 @@ const initials = (name: string) =>
         .join('')
         .toUpperCase();
 
-// Photo when we have one, a colored initials circle when we don't (or when
-// the photo fails to load) — so the roster looks finished either way.
 export const Avatar: React.FC<AvatarProps> = ({ name, role, photoUrl, size = 'md' }) => {
     const [failed, setFailed] = useState(false);
     const s = SIZE[size];

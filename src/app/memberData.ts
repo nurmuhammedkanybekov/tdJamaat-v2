@@ -1,5 +1,3 @@
-// The results a member may read (their own house only — the database decides),
-// loaded once and shared by the member's pages.
 import { useEffect, useState } from 'react';
 import { fetchDataFile } from '../services/dataService';
 import type { DataFile } from '../types';

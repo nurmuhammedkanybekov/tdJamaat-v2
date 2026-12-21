@@ -1,5 +1,3 @@
-// Back from "forgot my password": the link signs the person in for a moment;
-// here they choose the new password.
 import React, { useEffect, useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';

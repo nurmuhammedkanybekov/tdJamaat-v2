@@ -1,5 +1,3 @@
-// How each page looks, as Notion's "Style": the typeface, small text, full
-// width. Kept per page on this device (a matter of taste, not content).
 import { useEffect, useState } from 'react';
 
 export type NoteFont = 'serif' | 'sans' | 'mono';
@@ -27,7 +25,6 @@ export const useNoteStyle = (id: string): NoteStyle => {
     return s;
 };
 
-/** The notes list: as cards or as rows, and in which order. */
 export type NotesView = { layout: 'cards' | 'list'; sort: 'manual' | 'edited' | 'created' | 'title' };
 const VKEY = 'tdjamaat-notes-view';
 export const loadView = (): NotesView => { try { return { layout: 'cards', sort: 'manual', ...JSON.parse(localStorage.getItem(VKEY) ?? '{}') }; } catch { return { layout: 'cards', sort: 'manual' }; } };

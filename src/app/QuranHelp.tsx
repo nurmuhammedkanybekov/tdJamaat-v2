@@ -1,6 +1,3 @@
-// Two helpers on the Quran home: a short guide to the rules of tajweed (in
-// words only — no verse is written here), and a khatm plan: how many pages a
-// day finish the mushaf by a chosen time, with today's share.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { dateLocale, t } from '../i18n';
@@ -46,7 +43,6 @@ const RULES: Array<{ group: () => string; rules: Rule[] }> = [
         ]
     },
     {
-        // The colour "Жоон тамга" in the reader (src/utils/tafkhim.ts).
         group: () => t('Жоон жана ичке тамгалар'),
         rules: [
             { name: 'خ ص ض غ ط ق ظ', when: () => t('Бул жети тамга дайыма жоон (тафхим)'), how: () => t('Тилдин түбү көтөрүлүп, ооз толо айтылат: фатха менен «а» эмес, «о»го жакын угулат («до», «хо», «ко», «то»).') },
@@ -90,21 +86,13 @@ export const TajweedSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     document.body
 );
 
-/* ── The khatm plan ─────────────────────────────────────────────────────── */
-// Reading the whole mushaf by a chosen day. Set by days, by pages a day or
-// by a date (a preview says what each means before it is kept); then the
-// thirty juz as a row of diamonds, where the plan says one should be today
-// and where one is, today's share, and when the khatm ends at the pace kept
-// so far. Kept with the person's choices, on every device.
 const PLAN_KEY = 'tdjamaat-khatm-plan';
 type Plan = { days: number; from: string; start: number };
 const legacy = (): Plan | null => { try { return JSON.parse(localStorage.getItem(PLAN_KEY) ?? 'null') as Plan | null; } catch { return null; } };
 const loadPlan = (): Plan | null => loadPref<Plan>('khatm') ?? legacy();
 const DAY = 864e5;
-// Days are counted in the person's own time ("2026-12-06" is not read as UTC).
 const dayOf = (d: Date) => localDay(dayKey(d)).getTime();
 const addDays = (from: string, n: number) => { const d = localDay(from); d.setDate(d.getDate() + n); return d; };
-/** "19 December", with the year when it is not this year's. */
 const shortDate = (d: Date) => { const other = d.getFullYear() !== new Date().getFullYear(); return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long', ...(other ? { year: 'numeric' } : {}) }) : `${other ? `${d.getFullYear()}-ж. ` : ''}${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 type Mode = 'days' | 'pages' | 'date';
@@ -116,7 +104,6 @@ export const KhatmPlan: React.FC = () => {
     const [days, setDays] = useState(30);
     const [perDayPick, setPerDayPick] = useState(20);
     const [until, setUntil] = useState(() => dayKey(new Date(Date.now() + 60 * DAY)));
-    // Pages marked anywhere (the mushaf, "Окудум", another device) show at once.
     const [, bump] = useState(0);
     useEffect(() => {
         const on = () => bump(n => n + 1);
@@ -124,7 +111,6 @@ export const KhatmPlan: React.FC = () => {
         return () => ['tdjamaat-practice', 'tdjamaat-cloud', 'focus'].forEach(e => window.removeEventListener(e, on));
     }, []);
     const pages = loadPractice().pages;
-    // Where the khatm stands as today begins: the plan is counted from there.
     const st = khatmOf(pages);
     const from = st.beforeToday;
     const left0 = Math.max(1, MUSHAF_PAGES - from);
@@ -162,10 +148,8 @@ export const KhatmPlan: React.FC = () => {
     );
 
     const ps = planState(plan, pages);
-    // Nothing marked since the plan began: say how the plan counts.
     const silent = !ps.done && ps.read <= ps.base && dayOf(new Date()) > localDay(plan.from).getTime();
     const todayDone = Math.max(0, ps.perDay - ps.todayLeft);
-    // Today's share as pages: the unread ones from where the reading goes on.
     const todayPages = (() => {
         if (ps.todayLeft <= 0) return null;
         const at = resumeOf({ opened: loadLastRead(), marked: loadMarkedAt(), read: st.round }).page;
@@ -186,7 +170,6 @@ export const KhatmPlan: React.FC = () => {
                     <button type="button" className="bar-act" onClick={() => setOpen(true)}>{t('Жаңы хатм планы')}</button>
                 </div>
             ) : (<>
-                {/* Two figures, as on the Challenges page: today's share and the whole khatm. */}
                 <div className="chg kp3-grid">
                     <button type="button" className="chg-cell" disabled={!todayPages} onClick={() => todayPages && go(`#/quran/p/${todayPages.first}`)}>
                         <span className="chg-name">{t('Бүгүн')}</span>

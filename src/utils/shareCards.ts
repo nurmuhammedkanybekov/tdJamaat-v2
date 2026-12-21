@@ -1,9 +1,3 @@
-// Share images (1080×1350 — the portrait size WhatsApp, Telegram and
-// Instagram show uncropped), drawn on a canvas in the browser: no server.
-// Three cards share one look — the "Түн" design — in night or day colors:
-//   drawWeekCard        the week's house ranking + top three
-//   drawPersonWeekCard  one person's week: score, place, all 8 metrics
-//   drawSeasonCard      one person's season so far ("Wrapped")
 import type { DataFile } from '../types';
 import type { Insights, MemberSeries, SeasonSummary } from './insights';
 import { METRICS, ROLE_LABEL, movement, weekOf } from './insights';
@@ -22,8 +16,6 @@ const PALETTES = {
 };
 type Palette = typeof PALETTES.dark;
 
-// Same pairing as the site (index.css): Oranienbaum for numbers and Latin,
-// Prata for Cyrillic.
 const DISPLAY = '"Oranienbaum", "Prata", Georgia, serif';
 const TEXT = '"Source Serif 4 Variable", Georgia, serif';
 const ROMAN = ['I', 'II', 'III'];
@@ -44,7 +36,6 @@ const fit = (ctx: CanvasRenderingContext2D, text: string, max: number) => {
     return t + '…';
 };
 
-// Letterspaced caps (canvas letterSpacing isn't everywhere yet).
 const spaced = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number, align: 'left' | 'center' = 'left') => {
     const chars = [...text];
     const width = chars.reduce((w, c) => w + ctx.measureText(c).width + spacing, -spacing);
@@ -61,14 +52,12 @@ const strokePaths = (ctx: CanvasRenderingContext2D, paths: string[], x: number, 
     ctx.restore();
 };
 
-/** The site mark: ring, ram's horn, crescent (same geometry as <Mark solid>). (cx, cy) center; size = diameter. */
 const drawMark = (ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, p: Palette) => {
     const s = size / 120;
     ctx.save();
     ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(s, s);
     ctx.strokeStyle = p.gold; ctx.lineWidth = 3.4;
     ctx.beginPath(); ctx.arc(60, 60, 53, 0, Math.PI * 2); ctx.stroke();
-    // crescent: a disc with an offset disc cut away
     const crescent = new Path2D();
     crescent.arc(59, 30, 12.5, 0, Math.PI * 2);
     crescent.moveTo(64.5 + 10.2, 26.5);
@@ -245,7 +234,6 @@ export async function drawSeasonCard(canvas: HTMLCanvasElement, theme: CardTheme
     ctx.fillStyle = p.muted; ctx.font = `italic 400 24px ${TEXT}`;
     ctx.fillText(`${series.houseName} · ${ROLE_LABEL[series.role].toLowerCase()}`, CARD_W / 2, 410);
 
-    // "2-орун" ("2nd") as one unit: big gold numeral, smaller suffix beside it.
     const num = summary.rank ? String(summary.rank) : '—';
     ctx.font = `400 160px ${DISPLAY}`;
     const numW = ctx.measureText(num).width;
@@ -260,7 +248,6 @@ export async function drawSeasonCard(canvas: HTMLCanvasElement, theme: CardTheme
     ctx.fillStyle = p.muted; ctx.font = `italic 400 25px ${TEXT}`;
     ctx.fillText(summary.rank ? t('{0} адамдын ичинен · сезондогу орточо упай боюнча', summary.of) : t('сезондо маалымат жок'), CARD_W / 2, 616);
 
-    // 2 × 3 grid of figures with hairlines
     const cells: Array<[string, string]> = [
         [t('Орточо упай'), fmt(summary.average)],
         [t('Эң мыкты апта'), summary.best ? `${fmt(summary.best.score)}` : '—'],
@@ -300,14 +287,11 @@ export async function drawSeasonCard(canvas: HTMLCanvasElement, theme: CardTheme
 
 export type JamaatScope = { kind: 'week'; weekIndex: number } | { kind: 'season'; seasonName: string };
 
-/** The whole jamaat's week or season: every metric added up over everyone
- *  who counted, plus the houses' mini-card totals. */
 export async function drawJamaatCard(canvas: HTMLCanvasElement, theme: CardTheme, data: DataFile, insights: Insights, scope: JamaatScope) {
     const { ctx, p } = await prepare(canvas, theme);
     const indexes = scope.kind === 'week' ? [scope.weekIndex] : data.weeks.map((_, i) => i);
     const totals = totalsFor(data, insights, indexes);
     const inScope = (w: { weekIndex: number; submitted: boolean }) => w.submitted && indexes.includes(w.weekIndex);
-    // People and houses that counted at least once in the scope.
     const people = [...insights.members.values()].filter(m => m.weeks.some(inScope)).length;
     const houses = [...insights.houses.values()].filter(h => h.weeks.some(inScope)).length;
 
@@ -321,7 +305,6 @@ export async function drawJamaatCard(canvas: HTMLCanvasElement, theme: CardTheme
     ctx.fillStyle = p.muted; ctx.font = `italic 400 25px ${TEXT}`;
     ctx.fillText(totals.personWeeks ? t('{0} адам · {1} үй', people, houses) : t('Бул апта үчүн маалымат азырынча киргизиле элек.'), CARD_W / 2, 414, CARD_W - 240);
 
-    // 8 metrics, 2 columns × 4 rows.
     const colW = (CARD_W - 300) / 2, top = 470, rowH = 112;
     METRICS.forEach((m, i) => {
         const cx = 150 + colW * (i % 2) + colW / 2 + (i % 2 ? 30 : -30), y = top + rowH * Math.floor(i / 2);
@@ -332,7 +315,6 @@ export async function drawJamaatCard(canvas: HTMLCanvasElement, theme: CardTheme
         ctx.fillText(fit(ctx, metricName(m), colW - 20), cx, y + 86);
     });
 
-    // Mini-card totals: 4 + 3.
     const keys = Object.keys(totals.card) as Array<keyof typeof totals.card>;
     if (keys.length && totals.houseWeeks) {
         let y = top + rowH * 4 + 36;

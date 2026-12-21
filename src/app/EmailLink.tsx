@@ -1,6 +1,3 @@
-// For a staff account still on the site's own address (mester@…internal):
-// link a real email, and optionally choose a new password, so that next time
-// the person signs in with their own email like everywhere else.
 import React, { useEffect, useState } from 'react';
 import { AtSign, Check, Loader2 } from 'lucide-react';
 import { t } from '../i18n';

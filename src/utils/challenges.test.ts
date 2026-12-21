@@ -53,7 +53,6 @@ describe('month challenges', () => {
         expect(doneOf('fast', p)).toBe(3);
         p = toggleDay(p, 'fast', 5);
         expect(doneOf('fast', p)).toBe(2);
-        // the app's own day is not taken back by hand
         expect(toggleDay(p, 'fast', 1)).toBe(p);
     });
     it('counts the Qur\'an in juz from pages', () => {
@@ -101,7 +100,7 @@ describe('todayPlan', () => {
     const gold = (progress: Progress = {}) => ({ level: 'gold' as Level, targets: {}, progress });
     it('spreads what is left over the days left, today included', () => {
         const steps = todayPlan(gold(), span, 21, none); // 10 days left
-        const q = steps.find(s => s.key === 'quran')!; // 3 juz = 60 pages
+        const q = steps.find(s => s.key === 'quran')!;
         expect(q.need).toBe(6);
         const r = steps.find(s => s.key === 'risale')!; // 150 pages
         expect(r.need).toBe(15);
@@ -109,7 +108,7 @@ describe('todayPlan', () => {
     it('far behind on the last day, a day asks at most three days\' share', () => {
         const steps = todayPlan(gold(), span, 30, none);
         expect(steps.find(s => s.key === 'quran')!.need).toBe(6); // not 60
-        expect(steps.find(s => s.key === 'cevsen')!.need).toBe(42); // 400 sections: 14 a day, not 400
+        expect(steps.find(s => s.key === 'cevsen')!.need).toBe(42);
     });
     it('reading today fills the share instead of shrinking it', () => {
         const before = todayPlan(gold(), span, 21, none).find(s => s.key === 'quran')!;
@@ -120,7 +119,7 @@ describe('todayPlan', () => {
     });
     it('a fast is a must when the days left are just enough', () => {
         const fasts = [1, 2, 3, 4];
-        const steps = todayPlan(gold({ d: { fast: fasts } }), span, 28, none); // 3 left needed, 3 days left
+        const steps = todayPlan(gold({ d: { fast: fasts } }), span, 28, none);
         expect(steps.find(s => s.key === 'fast')).toMatchObject({ must: true, done: false });
     });
     it('no fast is asked on a day the pace is kept', () => {
@@ -156,11 +155,11 @@ describe('joining late', () => {
     it('fits the goals to the days left and counts only from the day of joining', () => {
         const c = { level: 'gold' as Level, targets: {}, progress: { from: 16, d: { fast: [3, 16] } } };
         const l = linesOf(c, span, 16);
-        expect(l.find(x => x.def.key === 'fast')).toMatchObject({ target: 4, done: 1 }); // 7 fasts in 30 days → 4 in 15
-        expect(l.find(x => x.def.key === 'quran')!.target).toBe(2); // 3 juz → 2 (1.5 rounded)
+        expect(l.find(x => x.def.key === 'fast')).toMatchObject({ target: 4, done: 1 });
+        expect(l.find(x => x.def.key === 'quran')!.target).toBe(2);
         expect(l.find(x => x.def.key === 'istighfar')!.target).toBe(100); // the daily number stays
-        expect(paceOf(c.progress, 16, 30)).toBe(7); // the first of fifteen days
-        expect(todayPlan(c, span, 15, none)).toEqual([]); // before joining: nothing asked
+        expect(paceOf(c.progress, 16, 30)).toBe(7);
+        expect(todayPlan(c, span, 15, none)).toEqual([]);
     });
     it('a captain\'s own number is kept as given', () => {
         const c = { level: 'gold' as Level, targets: { fast: 7 }, progress: { from: 16 } };
@@ -187,7 +186,7 @@ describe('amounts written by hand today', () => {
         expect(handOn(p, 3)).toEqual({});
         const back = normalizeProgress(JSON.parse(JSON.stringify(p)));
         expect(back.hand).toEqual({ day: 2, n: { risale: 20 } });
-        const next = setHand(back, 3, 'risale', 5); // a new day starts from nothing
+        const next = setHand(back, 3, 'risale', 5);
         expect(rawOf('risale', next)).toBe(25);
         expect(mergeProgress(p, next).hand).toEqual({ day: 3, n: { risale: 5 } });
     });
@@ -196,7 +195,7 @@ describe('amounts written by hand today', () => {
 describe('beyond the goal', () => {
     it('a deed whose goal was met before today still shows what is done today', () => {
         const span = { month: 7 as const, days: 30 };
-        const c = { level: 'bronze' as Level, targets: {}, progress: { n: { risale: 58 } } }; // 50 pages was the goal
+        const c = { level: 'bronze' as Level, targets: {}, progress: { n: { risale: 58 } } };
         const none = { said: {}, pages: 0, sections: 0, added: {} };
         expect(todayPlan(c, span, 10, none).find(s => s.key === 'risale')).toBeUndefined();
         expect(todayPlan(c, span, 10, { ...none, added: { risale: 8 } }).find(s => s.key === 'risale')).toMatchObject({ done: true, got: 8 });

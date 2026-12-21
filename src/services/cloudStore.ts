@@ -1,10 +1,3 @@
-// A personal Google account keeps the app's own data (zikr, tasbihat, Quran
-// pages and bookmarks, city) in user_store, so it is the same on every device.
-// See supabase/accounts-2026-11.sql.
-//
-// Sending: what this device has, when it changed. Receiving: when another
-// device saved something newer than this one last saw, the two copies are
-// merged (src/utils/cloudMerge.ts) before anything is sent back.
 import { supabase } from '../lib/supabase';
 import { isMissingSchema } from './dataService';
 import { CLOUD_KEYS, MERGE } from '../utils/cloudMerge';
@@ -20,7 +13,6 @@ const LOCAL: Record<CloudKey, string> = {
     prefs: 'tdjamaat-prefs-v1',
     ink: 'tdjamaat-ink-v1'
 };
-// The city is kept as a bare id, everything else as JSON.
 const RAW = new Set<CloudKey>(['city']);
 
 const readLocal = (k: CloudKey): unknown => {
@@ -34,7 +26,6 @@ const writeLocal = (k: CloudKey, v: unknown) => {
     try { localStorage.setItem(LOCAL[k], RAW.has(k) ? String(v) : JSON.stringify(v)); } catch { /* storage blocked */ }
 };
 
-// What this device last sent and saw, per key.
 const STATE_KEY = 'tdjamaat-cloud-v1';
 interface State { user: string; seen: Partial<Record<CloudKey, string>>; sent: Partial<Record<CloudKey, string>>; at: string | null; adopted?: boolean }
 const loadState = (user: string): State => {
@@ -47,7 +38,6 @@ const loadState = (user: string): State => {
 const saveState = (s: State) => { try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch { /* not critical */ } };
 export const forgetCloud = () => { try { localStorage.removeItem(STATE_KEY); } catch { /* not critical */ } };
 
-// ---------------------------------------------------------------- status
 export type CloudStatus = { state: 'idle' | 'saving' | 'saved' | 'offline' | 'off'; at: string | null };
 let status: CloudStatus = { state: 'idle', at: null };
 const listeners = new Set<() => void>();
@@ -55,21 +45,13 @@ const setStatus = (s: CloudStatus) => { status = s; listeners.forEach(f => f());
 export const cloudStatus = () => status;
 export const onCloudStatus = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 
-
 let running: Promise<void> | null = null;
-/** Accounts whose earlier data was already asked for in this visit. */
 const adoptTried = new Set<string>();
 
-/** Keys added later go on their own: the database may not take them yet
- *  (their SQL has not run), and then they are not asked again this session. */
 const LATER: CloudKey[] = ['prefs', 'ink'];
 const refused = new Set<CloudKey>();
-/** Asked for while a round was already reading: one more round right after it. */
 let again: Promise<void> | null = null;
 
-/** One round: receive what is newer, merge, send what changed. Asked for while a
- *  round runs, it answers with a round that starts after it (so a change made
- *  meanwhile is never taken as sent). */
 export const syncCloud = (): Promise<void> => {
     if (running) return (again ??= running.then(() => { again = null; return syncCloud(); }));
     running = (async () => {
@@ -87,9 +69,6 @@ export const syncCloud = (): Promise<void> => {
         const saved = new Map((data ?? []).map(r => [r.key as CloudKey, r as { value: unknown; updated_at: string }]));
         const rows: Array<{ key: CloudKey; value: unknown }> = [];
         let changedHere = false;
-        // Once per account: what the same person saved under another login
-        // (signed in with Google before, with a password now, or the other way
-        // round) is merged in, so nothing they counted is left behind.
         if (!state.adopted && !adoptTried.has(user.id)) {
             adoptTried.add(user.id);
             const { data: earlier, error: adoptError } = await supabase.rpc('my_earlier_store');
@@ -110,7 +89,6 @@ export const syncCloud = (): Promise<void> => {
             let next = local;
             if (remote && remote.updated_at !== state.seen[k]) {
                 next = local == null ? remote.value : MERGE[k](local, remote.value);
-                // Taken as it was saved: nothing to send back.
                 if (local == null) state.sent[k] = JSON.stringify(next);
                 if (JSON.stringify(next) !== JSON.stringify(local)) { writeLocal(k, next); changedHere = true; }
                 state.seen[k] = remote.updated_at;
@@ -120,9 +98,6 @@ export const syncCloud = (): Promise<void> => {
             if (text !== state.sent[k] || !remote) rows.push({ key: k, value: next });
             state.sent[k] = text;
         }
-        // The keys added later go one by one: a database without one of them
-        // (supabase/prefs-2026-12.sql, notes-ink-2026-12.sql not run) must not
-        // hold back the rest.
         const extra = rows.filter(r => LATER.includes(r.key));
         rows.splice(0, rows.length, ...rows.filter(r => !LATER.includes(r.key)));
         for (const one of extra) {
@@ -154,7 +129,6 @@ export const syncCloud = (): Promise<void> => {
     return running;
 };
 
-/** Delete this Google account and what it saved; this device keeps its own copy. */
 export const deleteMyAccount = async () => {
     const { error } = await supabase.rpc('delete_my_account');
     if (error) throw error;

@@ -30,7 +30,6 @@ describe('weeks a house has not submitted', () => {
         expect(b.scores).toHaveLength(1);
         expect(b.change).toBeNull();
         expect(b.trend).toBe('stable');
-        // A: first week higher than the second → down, by the real difference
         const a = rows.find(r => r.id === 'A')!;
         expect(a.trend).toBe('down');
         expect(a.change).toBeLessThan(0);

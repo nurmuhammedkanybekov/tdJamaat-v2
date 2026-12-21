@@ -1,11 +1,5 @@
-// The Duas page's contents. No dua is written here: the Quran's duas are
-// verse references, read from our own mushaf text and its translations
-// (public/quran); the others are chapters of Hisn al-Muslim, stored as the
-// book's site publishes them (public/dua/hisn.json, scripts/build-dua.mjs).
-// Only the titles, which say what each is for, are ours.
 import { t } from '../i18n';
 
-/** A dua of the Quran: [surah, first verse, last verse], and what it asks. */
 export interface QuranDua { s: number; a: number; b: number; title: () => string }
 
 export const QURAN_DUAS: QuranDua[] = [
@@ -52,7 +46,6 @@ export const QURAN_DUAS: QuranDua[] = [
     { s: 71, a: 28, b: 28, title: () => t('Ата-эне жана ыймандуулар үчүн (Нух)') }
 ];
 
-/** Hisn al-Muslim, by what one is doing. */
 export interface Theme { key: string; title: () => string; chapters: Array<[number, () => string]> }
 
 export const THEMES: Theme[] = [
@@ -98,7 +91,6 @@ export type Hisn = Record<string, { ar: string; en: string; items: HisnDua[] }>;
 let hisnCache: Promise<Hisn> | null = null;
 export const loadHisn = () => hisnCache ?? (hisnCache = fetch('/dua/hisn.json').then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Hisn>; }).catch(e => { hisnCache = null; throw e; }));
 
-// Saved duas ("q:2:201" for the Quran's, "h:120" for Hisn al-Muslim's), on this device.
 const SAVED = 'tdjamaat-dua-saved';
 export const loadSaved = (): string[] => { try { return JSON.parse(localStorage.getItem(SAVED) ?? '[]') as string[]; } catch { return []; } };
 export const toggleSaved = (key: string): string[] => {

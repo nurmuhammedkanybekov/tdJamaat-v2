@@ -1,8 +1,3 @@
-// #/challenges — the hub: the camp (while there is one), then each challenge
-// as a figure with a line of how far it has come, then the medals won. Each
-// challenge has its own page: #/challenges/month (the holy month's
-// challenge), /tahajjud (seventy nights in Rajab, Sha'ban and Ramadan),
-// /khatm (the Quran and the Jawshan), /camp (the camp's board).
 import React, { useEffect, useMemo, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { KhatmPlan } from './QuranHelp';
@@ -38,7 +33,6 @@ const toDate = (k: string) => { const [y, m, d] = k.split('-').map(Number); retu
 const civil = (k: string) => { const d = toDate(k); return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
 const hijriName = (k: string, offset: number) => { const h = hijriOf(toDate(k), offset); return h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]}` : ''; };
 
-/** The round's nights: prayed (gold), passed without (a faint ring), tonight (a gold ring), to come (a dot). */
 const NightGrid: React.FC<{ st: RoundState; onToggle: (key: string) => void; tonight: string }> = ({ st, onToggle, tonight }) => (
     <ol className="th-grid" aria-label={t('{0} түн, {1} күндүн ичинде', st.count, st.span)}>
         {st.grid.map((g, i) => {
@@ -65,7 +59,6 @@ const TahajjudChallenge: React.FC = () => {
     const today = dayKey(new Date());
     const toggle = (key: string) => update(x => toggleNight(x, key));
 
-    // Not joined (or the last round is over): the invitation.
     if (!st || st.status === 'over' || (st.status === 'won' && st.end < tonight)) {
         return (
             <section className="th th-invite">
@@ -137,7 +130,6 @@ const TahajjudChallenge: React.FC = () => {
     );
 };
 
-/** A section of the page: a word above, the name large, a gold hairline. */
 const Part: React.FC<{ id: string; k: string; title: string; bare?: boolean; children: React.ReactNode }> = ({ id, k, title, bare, children }) => (
     <section id={id} className="chp-part">
         {!bare && <div className="chp-part-h"><span className="eyebrow">{k}</span><h2 className="font-display">{title}</h2></div>}
@@ -146,22 +138,18 @@ const Part: React.FC<{ id: string; k: string; title: string; bare?: boolean; chi
 );
 
 export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg = null, theme, onToggleTheme }) => {
-    // A member's month challenge is the jamaat's (the captain sees it): their
-    // own account's, or a staff login's the jamaat knows as them; anyone else's is their own.
     const who = useMyMemberId();
     const offset = useMemo(() => loadCalendar().offset, []);
     const now = useToday();
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
     const [full, setFull] = useState(arg === 'month');
     useEffect(() => { if (arg === 'month') setFull(true); }, [arg]);
-    // The Jawshan's plan lives in the zikr store, as on the Jawshan page.
     const [cevsen, setCevsenState] = useState(() => cevsenOf(loadZikr()));
     const setCevsen = (c: CevsenStore) => { const z = loadZikr(); saveZikr({ ...z, cevsen: c }); setCevsenState(c); window.dispatchEvent(new Event('tdjamaat-zikr')); };
     const [th] = useTahajjud();
     const tonight = tonightKey();
     const round = currentRound(th, tonight, offset);
     const thGoal = round && round.status !== 'over' ? round.goal : GOAL;
-    // The figures at the top follow the month as it is marked below.
     const [, bump] = useState(0);
     useEffect(() => {
         const on = () => bump(n => n + 1);
@@ -170,10 +158,8 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     }, []);
     const month = cur ? localChallenge(who, cur.span.key) : null;
     const monthPct = cur && month && cur.state === 'now' ? overall(linesOf(month, cur.span, cur.day)) : null;
-    // The Quran khatm as the pages marked read add up (not the page left open).
     const quran = khatmOf(loadPractice().pages);
     const h = hijriOf(now, offset);
-    // What was won, as medals: forty nights, Jawshan khatms, full days of the month.
     const roundsWon = th.rounds.filter(r => { const rs = roundState(th, r.start, tonight, offset); return rs.count >= rs.goal; }).length;
     const fullDays = month?.progress.full?.length ?? 0;
     const daysLeft = round && round.status === 'on' ? Math.max(0, round.nightsLeft) : 0;
@@ -183,7 +169,6 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
         </AppFrame>
     );
 
-    // ── One challenge, on its own page ──
     if (arg === 'month' && cur) return frame(MONTH_NAME[cur.span.month](), t('Ай чакырыгы'), <>
         {who === PERSONAL && <p className="chp-own">{t('Жыйынтыгыңызды сиз гана көрөсүз.')}</p>}
         {month && cur.state === 'now' && !full
@@ -201,7 +186,6 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
         </div>
     ));
 
-    // ── The hub: every challenge as a door to its own page ──
     const monthLine = !cur ? t('Ражаб, Шаабан жана Рамазанда') : cur.state === 'soon' ? t('{0} күндөн кийин башталат', cur.daysLeft)
         : month ? t('{0} · {1}-күн', LEVEL_NAME[month.level](), cur.day) : t('Деңгээл тандоо');
     const thLine = round?.status === 'on' ? t('{0} түн калды', daysLeft) : round?.status === 'soon' ? t('{0} күндөн кийин башталат', round.until) : round?.status === 'won' ? t('Толду') : t('Ражаб, Шаабан жана Рамазан');
@@ -242,8 +226,6 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     );
 };
 
-/** A challenge on the hub, as on My Day: its name in small capitals, the
- *  figure large, one gold line of how far it has come, and one plain line. */
 const Cell: React.FC<{ to: string; name: string; line: string; fig: React.ReactNode; f: number; cta?: boolean; icon: LucideIcon; kind: string }> = ({ to, name, line, fig, f, cta, icon: Icon, kind }) => (
     <button type="button" className="chg-cell chp-cell" data-ch={kind} data-on={!cta || undefined} onClick={() => go(to)}>
         <span className="chg-name chp-name"><i className="chp-ic" aria-hidden="true"><Icon className="w-3.5 h-3.5" strokeWidth={1.5} /></i>{name}</span>

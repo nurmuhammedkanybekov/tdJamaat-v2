@@ -1,14 +1,3 @@
-// Handwritten pages (iPad and pencil, a finger, a mouse): the strokes of each
-// "ink" doc of the notes book. Kept apart from the text notes so that writing
-// a line of text never sends drawings again, and drawings never slow the
-// text: on this device (tdjamaat-ink-v1) and, with an account, in user_store
-// under 'ink' (supabase/notes-ink-2026-12.sql).
-//
-// A page is 1000 units wide and PAGE_H tall; a doc is a stack of pages. A
-// stroke keeps its tool, colour, width and its points (x, y, pressure 0–255),
-// written compactly as numbers, each point after the first as the change from
-// the one before: "~x,y,p x,y,p …" in tenths of a unit (older strokes: whole units, no "~").
-
 export const PAGE_W = 1000;
 export const PAGE_H = 1414; // A4
 export type InkTool = 'pen' | 'marker';
@@ -18,11 +7,8 @@ export type InkStore = Record<string, InkDoc>;
 
 const KEY = 'tdjamaat-ink-v1';
 export const INK_EVENT = 'tdjamaat-ink';
-/** At most this much writing per doc (characters of points), so one page cannot grow without end. */
 export const MAX_POINTS_TEXT = 400_000;
 
-/** Points are kept to a tenth of a unit (written "~x,y,p …"): a page drawn
- *  three times larger shows no steps. Older strokes, in whole units, have no "~". */
 export const encodePoints = (pts: Array<[number, number, number]>): string => {
     let px = 0, py = 0, pp = 0;
     return '~' + pts.map(([x, y, p], i) => {
@@ -49,7 +35,6 @@ export const decodePoints = (s: string): Array<[number, number, number]> => {
 const COLOR = /^#[0-9a-f]{6}$/i;
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/** Any saved shape → this one (unknown parts dropped). */
 export const normalizeInk = (raw: unknown): InkStore => {
     const out: InkStore = {};
     if (!isObj(raw)) return out;
@@ -75,7 +60,6 @@ export const normalizeInk = (raw: unknown): InkStore => {
     return out;
 };
 
-/** Two copies → one: for each doc, the later one. */
 export const mergeInk = (local: unknown, saved: unknown): InkStore => {
     const l = normalizeInk(local), s = normalizeInk(saved);
     const out: InkStore = { ...s };
@@ -83,8 +67,6 @@ export const mergeInk = (local: unknown, saved: unknown): InkStore => {
     return out;
 };
 
-// Handwriting is the heaviest thing kept (every stroke of every page): parsed
-// once per saved text and shared, never once per note on the screen.
 let cached: { raw: string | null; s: InkStore } | null = null;
 export const loadInk = (): InkStore => {
     let raw: string | null;
@@ -102,7 +84,6 @@ export const saveInkDoc = (id: string, doc: InkDoc) => {
     window.dispatchEvent(new Event(INK_EVENT));
     try { window.dispatchEvent(new Event('tdjamaat-local')); } catch { /* not in a browser */ }
 };
-/** A doc removed from the notes book takes its strokes with it. */
 export const dropInk = (ids: string[]) => {
     const all = { ...loadInk() };
     let changed = false;

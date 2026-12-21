@@ -41,7 +41,6 @@ const describe = (e: AuditEntry): { actual: Change[]; target: Change[] } => {
     return { actual: diff(flat(e.oldData, 'actual'), flat(e.newData, 'actual')), target: diff(flat(e.oldData, 'target'), flat(e.newData, 'target')) };
 };
 
-// Dates written out by hand — not every browser ships Kyrgyz locale data.
 const MONTHS = [t('январь'), t('февраль'), t('март'), t('апрель'), t('май'), t('июнь'), t('июль'), t('август'), t('сентябрь'), t('октябрь'), t('ноябрь'), t('декабрь')];
 const WEEKDAYS = [t('жекшемби'), t('дүйшөмбү'), t('шейшемби'), t('шаршемби'), t('бейшемби'), t('жума'), t('ишемби')];
 const dayLabel = (iso: string) => {
@@ -72,7 +71,6 @@ export const HistorySheet: React.FC<HistorySheetProps> = ({ authUser, data, onCl
     const [q, setQ] = useState('');
     const [limit, setLimit] = useState(PAGE);
 
-    // Names for ids, from every week (so people who left still have a name).
     const { memberName, houseName, houses } = useMemo(() => {
         const m = new Map<string, string>(), h = new Map<string, string>();
         data.weeks.forEach(w => w.teams.forEach(it => { h.set(it.id, it.name); it.members.forEach(x => m.set(x.id, x.name)); }));
@@ -94,7 +92,6 @@ export const HistorySheet: React.FC<HistorySheetProps> = ({ authUser, data, onCl
     const shown = rich.filter(x => (houseFilter === 'all' || x.e.houseId === houseFilter) && (kind === 'all' || x.kind === kind) && (who === 'all' || x.who === who)
         && (!needle || x.subject.toLowerCase().includes(needle) || (houseName.get(x.e.houseId ?? '') ?? '').toLowerCase().includes(needle)));
 
-    // The last fourteen days, as bars: how busy each day was.
     const days = useMemo(() => {
         const count = new Map<string, number>();
         shown.forEach(x => count.set(dayKeyOf(x.e.changedAt), (count.get(dayKeyOf(x.e.changedAt)) ?? 0) + 1));
@@ -176,7 +173,6 @@ export const HistorySheet: React.FC<HistorySheetProps> = ({ authUser, data, onCl
                             <ol>
                                 {g.items.map(({ e, d, kind: k, who: w, subject }) => {
                                     const { actual, target } = d;
-                                    // Excused flag (supabase/excused-weeks-2026-10.sql): show when it was set or removed.
                                     const wasExcused = e.oldData?.excused === true, isExcused = e.newData?.excused === true;
                                     const excusedChange = e.tableName === 'weekly_metrics' && wasExcused !== isExcused ? (isExcused ? 'on' : 'off') : null;
                                     const actor = w === 'admin' ? t('Админ') : w === 'inspector' ? t('Тазалык текшерүүчү') : e.actorHouseId ? houseName.get(e.actorHouseId) ?? t('Капитан') : t('База');

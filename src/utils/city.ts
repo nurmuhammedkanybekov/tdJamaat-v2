@@ -1,7 +1,3 @@
-// The person's city for prayer times, the sky and the Qibla: one of CITIES,
-// or their own place ("here", from the phone's location, worked out on the
-// device; nothing is sent anywhere). Kept as one string: a city's id, or
-// "here:<lat>,<lng>,<time zone>".
 import type { City } from './prayer';
 import { CITIES } from './prayer';
 import { localChanged } from './localEvent';
@@ -34,7 +30,6 @@ export const saveCity = (c: City) => {
     try { window.dispatchEvent(new Event('tdjamaat-city')); } catch { /* not in a browser */ }
 };
 
-/** The phone's place, as a city (asks the person once; null if refused). */
 export const locate = (): Promise<City | null> => new Promise(resolve => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) return resolve(null);
     navigator.geolocation.getCurrentPosition(

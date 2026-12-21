@@ -15,13 +15,13 @@ describe('consistency', () => {
         expect(m[2].tasbihat).toBe(2);
     });
     it('counts the current run back from today', () => {
-        expect(currentRun(zikr, practice, now)).toBe(3); // 24, 25, 26
+        expect(currentRun(zikr, practice, now)).toBe(3);
     });
     it('a run still counts while today is empty', () => {
         expect(currentRun(zikr, practice, new Date(2026, 10, 27, 9))).toBe(3);
         expect(currentRun(zikr, practice, new Date(2026, 10, 28, 9))).toBe(0);
     });
     it('finds the best run in everything stored', () => {
-        expect(bestRun(zikr, practice)).toBe(3); // 20–21 is 2, 24–26 is 3
+        expect(bestRun(zikr, practice)).toBe(3);
     });
 });

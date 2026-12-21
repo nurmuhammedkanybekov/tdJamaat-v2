@@ -1,8 +1,6 @@
 import { useEffect } from 'react';
 import { reduced } from './useReveal';
 
-/** A soft gold light follows the pointer over cards (desktop only): one
- *  listener for the page, the position passed to CSS (--mx, --my). */
 export const useSpotlight = () => {
     useEffect(() => {
         if (reduced() || !window.matchMedia?.('(hover: hover)').matches) return;

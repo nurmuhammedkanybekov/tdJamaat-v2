@@ -1,14 +1,3 @@
-// Vercel Cron → GET /api/keepalive once a day (schedule in vercel.json).
-//
-// Supabase's free plan pauses a project after 7 days without activity. A
-// quiet week (a holiday, a break between rounds) would otherwise take the
-// site down mid-season. One tiny read a day counts as activity.
-//
-// Uses the same public URL + publishable key the website itself ships with
-// (Vercel → Project → Settings → Environment Variables).
-//
-// When CRON_SECRET is set in Vercel, only Vercel's own cron may call it
-// (Vercel sends "Authorization: Bearer <CRON_SECRET>"); anyone else gets 401.
 export default async function handler(req, res) {
     const secret = process.env.CRON_SECRET;
     if (secret && req.headers.authorization !== `Bearer ${secret}`) {

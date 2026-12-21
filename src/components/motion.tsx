@@ -1,16 +1,12 @@
-// Small motion helpers: numbers that count up, sections that reveal on
-// scroll, and the night sky. Everything respects "reduce motion".
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { reduced, useReveal } from '../hooks/useReveal';
 
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 4);
 
-/** A number that counts from where it was to `value` (from 0 the first time). */
 export const CountUp: React.FC<{ value: number; decimals?: number; duration?: number; group?: boolean; className?: string; style?: React.CSSProperties }> = ({ value, decimals = 1, duration = 1400, group, className, style }) => {
     const [shown, setShown] = useState(() => (reduced() ? value : 0));
     const from = useRef(reduced() ? value : 0);
     const el = useRef<HTMLSpanElement>(null);
-    // Counting starts once the number is on screen (not while scrolled away).
     const [seen, setSeen] = useState(() => reduced() || typeof IntersectionObserver === 'undefined');
     useEffect(() => {
         if (seen || !el.current) return;
@@ -33,35 +29,23 @@ export const CountUp: React.FC<{ value: number; decimals?: number; duration?: nu
     }, [value, duration, seen]);
     const factor = Math.pow(10, decimals);
     const rounded = Math.round(shown * factor) / factor;
-    // group: thousands apart (20 984), the way the community page writes them
     const text = group ? rounded.toLocaleString('ru-RU') : rounded.toString();
     return <span ref={el} className={className} style={style}>{text}</span>;
 };
 
-/** A section that rises into view. */
 export const Reveal: React.FC<React.HTMLAttributes<HTMLElement> & { as?: 'section' | 'div' }> = ({ as = 'div', className = '', children, ...rest }) => {
     const ref = useReveal<HTMLElement>();
     const Tag = as as 'div';
     return <Tag ref={ref as React.Ref<HTMLDivElement>} className={`reveal ${className}`} {...rest}>{children}</Tag>;
 };
 
-// Deterministic "random" so the sky is the same on every render.
 const rand = (i: number) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 
-/** Faint twinkling stars (dark theme only; hidden by CSS in the light one).
- *  `rich`: the night of My Day — three depths of stars, the Milky Way's dust, Үркөр (the Pleiades, by which the Kyrgyz kept their year) and
- *  meteors that come from anywhere, now and then. */
-/** `even`: the stars spread over the whole field (My Day at night, where the sky goes down to the horizon), not gathered high up. */
 export const StarField: React.FC<{ count?: number; className?: string; rich?: boolean; even?: boolean }> = ({ count = 46, className = '', rich = false, even = false }) => (
     <div className={`starfield ${rich ? 'is-rich' : ''} ${className}`} aria-hidden="true">
         {Array.from({ length: count }, (_, i) => {
-            // More stars high up, fewer toward the page; one in nine a four-pointed
-            // star (the шырдак's star), the rest fine points of three sizes.
             const y = even ? rand(i + 101) * 100 : Math.pow(rand(i + 101), 1.7) * 100;
             const x = rand(i) * 100;
-            // The four-pointed stars are big enough to read as marks, so they
-            // keep to the sides of the sky, clear of the logo, the buttons and
-            // the page's name; the fine points may be anywhere.
             const margin = (x < 14 || x > 86) && y > 22 && y < 85;
             const kind = rand(i + 7) > 0.89 ? (margin ? 'spark' : 'mid') : rand(i + 9) > 0.7 ? 'mid' : rich && rand(i + 13) > 0.45 ? 'far' : undefined;
             return (
@@ -77,7 +61,6 @@ export const StarField: React.FC<{ count?: number; className?: string; rich?: bo
             );
         })}
         {rich && Array.from({ length: 34 }, (_, i) => {
-            // The Milky Way's dust: small, close, along one slanted band.
             const tt = rand(i + 500), w = (rand(i + 600) - 0.5) * 14;
             return <i key={`m${i}`} className="dust" style={{ left: `${(tt * 110 - 5).toFixed(2)}%`, top: `${(8 + tt * 34 + w).toFixed(2)}%`, ['--d' as string]: `${(5 + rand(i + 700) * 5).toFixed(2)}s`, ['--delay' as string]: `${(rand(i + 800) * 6).toFixed(2)}s`, ['--o' as string]: (0.25 + rand(i + 900) * 0.35).toFixed(2) }} />;
         })}
@@ -86,22 +69,11 @@ export const StarField: React.FC<{ count?: number; className?: string; rich?: bo
     </div>
 );
 
-/* ── Meteors, the way the real sky has them ─────────────────────────────
- * Most are faint and quick, a thin scratch of light. Some are clear, with a
- * head that flickers. A few are bright and leave a glowing train that hangs
- * for a moment after them. Rarely an earthgrazer runs long and low, nearly
- * flat; and very rarely a fireball, slow and coloured, that breaks apart at
- * the end. Now and then a small shower: several from one point in the sky,
- * each going its own way out from it.
- *
- * The whole meteor (head, tail, train, pieces) moves as one: a single
- * element carries it along its path, the parts inside only change light. */
 type MeteorKind = 'faint' | 'clear' | 'bright' | 'grazer' | 'fireball';
 type Meteor = { id: number; kind: MeteorKind; style: React.CSSProperties; life: number; path: { x: number; y: number; dx: number; dy: number; rot: number; dist: number } };
 
 const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 const between = (a: number, b: number) => a + Math.random() * (b - a);
-// Tints from what burns: most white, some ice-blue, magnesium green, sodium amber, gold.
 const TINTS = {
     white: ['#fffaf0', '#fff4d6'], ice: ['#eef4ff', '#cfe0ff'], green: ['#e6fff0', '#9dffc4'],
     amber: ['#fff0d6', '#ffbf6e'], gold: ['#fff6dc', '#f2cf7d']
@@ -132,8 +104,6 @@ const makeMeteor = (id: number, kind: MeteorKind, at: { x: number; y: number; ro
     return { id, kind, style, life: wait + (t + spec.train) * 1000 + 400, path: { x: at.x, y: at.y, dx: at.dx ?? 0, dy: at.dy ?? 0, rot: at.rot, dist } };
 };
 
-/** Would this meteor pass behind something solid in front of the sky (the
- *  dial on My Day)? Then it would vanish halfway — choose another path. */
 const hidden = (sky: HTMLElement | null, m: Meteor) => {
     if (!sky) return false;
     const box = sky.getBoundingClientRect();
@@ -143,7 +113,6 @@ const hidden = (sky: HTMLElement | null, m: Meteor) => {
         const r = el.getBoundingClientRect();
         if (!r.width) continue;
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2, rad = Math.max(r.width, r.height) / 2 + 16;
-        // distance from the circle's centre to the meteor's path
         const vx = ex - sx, vy = ey - sy, len2 = vx * vx + vy * vy;
         const k = Math.max(0, Math.min(1, ((cx - sx) * vx + (cy - sy) * vy) / len2));
         if (Math.hypot(sx + k * vx - cx, sy + k * vy - cy) < rad) return true;
@@ -175,13 +144,11 @@ const Meteors: React.FC<{ rich?: boolean }> = ({ rich = false }) => {
         };
         const singleOnce = (): Meteor => {
             const kind = kindNow();
-            // Never the same third of the sky twice running.
             let side = Math.floor(Math.random() * 3);
             if (side === lastSide) side = (side + 1 + Math.floor(Math.random() * 2)) % 3;
             lastSide = side;
             const right = side === 0 ? true : side === 2 ? false : Math.random() < 0.5;
             if (kind === 'grazer') {
-                // Long and low, from near the edge, almost flat.
                 const tilt = between(3, 11);
                 return makeMeteor(++id, kind, { x: right ? between(-4, 18) : between(82, 104), y: between(8, 40), rot: right ? tilt : 180 - tilt }, 0);
             }
@@ -189,12 +156,11 @@ const Meteors: React.FC<{ rich?: boolean }> = ({ rich = false }) => {
             return makeMeteor(++id, kind, { x: side * 33 + Math.random() * 33, y: between(0, 46), rot: right ? tilt : 180 - tilt }, 0);
         };
         const shower = () => {
-            // A radiant: every meteor starts a little way out from it and keeps going out.
             const x = between(15, 85), y = between(4, 30);
             const n = 3 + Math.floor(Math.random() * 3);
             let wait = 0;
             for (let k = 0; k < n; k++) {
-                const dir = between(15, 165);                    // downward, any side
+                const dir = between(15, 165);
                 const r = between(18, 70), rad = dir * Math.PI / 180;
                 const m = makeMeteor(++id, Math.random() < 0.65 ? 'faint' : 'clear', { x, y, rot: dir, dx: Math.cos(rad) * r, dy: Math.sin(rad) * r }, wait);
                 if (hidden(sky(), m)) continue;
@@ -226,7 +192,6 @@ const Meteors: React.FC<{ rich?: boolean }> = ({ rich = false }) => {
     ))}</>;
 };
 
-/** Gold sparks bursting once from the centre (a week that is complete). */
 export const Sparks: React.FC<{ count?: number }> = ({ count = 22 }) => (
     <span className="sparks" aria-hidden="true">
         {Array.from({ length: count }, (_, i) => {
@@ -247,12 +212,6 @@ export const Sparks: React.FC<{ count?: number }> = ({ count = 22 }) => (
     </span>
 );
 
-/* ── The moon as it is tonight ───────────────────────────────────────────
-   Its age from a known new moon (6 Jan 2000, 18:14 UTC) and the synodic
-   month; the lit part bounded by the limb and the terminator (an ellipse
-   whose width follows the phase). Waxing, the light is on the right; waning,
-   on the left (as seen from the north). The dark part keeps its earthshine,
-   the lit part a few soft seas, and its light grows with how full it is. */
 const SYNODIC = 29.530588853;
 const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
 const moonPhase = (d = new Date()) => {
@@ -287,11 +246,8 @@ export const Moon: React.FC = () => {
                 <filter id="moon-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0.35" /></filter>
                 <filter id="moon-sea" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9" /></filter>
             </defs>
-            {/* earthshine: the whole disc, faintly, a cool grey */}
             <circle cx="20" cy="20" r="15" fill="url(#moon-earth)" className="m-earth" />
             <path d={d} fill="url(#moon-lit)" filter="url(#moon-soft)" className="m-lit" />
-            {/* the seas, soft, only where the light is (Imbrium, Serenitatis,
-                Tranquillitatis, Nubium and the Ocean of Storms, roughly) */}
             <g clipPath="url(#moon-clip)" fill="#6b5a36" opacity="0.2" filter="url(#moon-sea)" className="m-seas">
                 <ellipse cx="16.5" cy="13.5" rx="3.6" ry="3" />
                 <ellipse cx="22.5" cy="13" rx="2.4" ry="2.2" />
@@ -299,19 +255,13 @@ export const Moon: React.FC = () => {
                 <ellipse cx="12" cy="19" rx="2.6" ry="4.4" />
                 <ellipse cx="17.5" cy="25" rx="2.4" ry="1.8" />
             </g>
-            {/* By day (the light theme) the moon is engraved, not lit: a gold
-                hairline round the whole disc and along the edge of the light. */}
             <circle cx="20" cy="20" r="15" className="m-rim" />
             <path d={d} className="m-edge" />
         </svg>
     </>);
 };
 
-/* ── A few constellations, drawn from their true shapes, kept to the edges
-   of the sky: Үркөр (the Pleiades, by which the Kyrgyz kept their year),
-   Жетиген (the Plough), Orion and Cassiopeia. Each star by its brightness;
-   a hairline joins them so the eye finds the figure, barely there. */
-type Star = [number, number, number]; // x, y, brightness 1 (faint) .. 3 (bright)
+type Star = [number, number, number];
 const CONSTELLATIONS: Record<string, { stars: Star[]; lines?: Array<[number, number]>; w: number; h: number }> = {
     urkor: { w: 34, h: 24, stars: [[24, 13, 3], [33, 13, 2], [33, 10, 1], [19, 17, 2], [14, 12, 2], [19, 6, 2], [17, 1, 1], [10, 7, 1], [26, 4, 1]] },
     jetigen: { w: 46, h: 16, stars: [[1, 10, 2], [11, 4, 2], [12, 2.6, 1], [20, 2, 3], [29, 4, 2], [44, 1, 3], [45, 11, 2], [32, 13, 2]],
@@ -330,18 +280,13 @@ const Constellation: React.FC<{ name: keyof typeof CONSTELLATIONS }> = ({ name }
     );
 };
 
-/** The sky behind the header: tinted by the time of day (src/utils/sky.ts),
- *  with the sun or the moon on its arc when `body` is set. */
 export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress?: number }> = ({ phase, body, progress = 0.5 }) => (
     <div className={`sky sky-${phase}`} aria-hidden="true" style={body ? { ['--p' as string]: progress.toFixed(3) } as React.CSSProperties : undefined}>
         {body && (
             <span className={`sky-body sky-${body}`} style={{ ['--p' as string]: progress.toFixed(3), ['--arc' as string]: Math.sin(progress * Math.PI).toFixed(3) } as React.CSSProperties}>
-                {/* By day the sun turns its rays, slowly. */}
-                {/* Soft shafts of light falling from the sun, uneven, swaying slowly. */}
                 {body === 'sun' && <i className="sun-shafts" />}
                 {body === 'sun' && <i className="sun-shafts is-b" />}
                 {body === 'sun' && <i className="sun-rays" />}
-                {/* An engraved sun: a hairline ring and eight diamond rays, turning slowly. */}
                 {body === 'sun' && (
                     <svg className="sun-crown" viewBox="-50 -50 100 100" aria-hidden="true">
                         <circle r="27" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.7" />
@@ -357,16 +302,12 @@ export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress
     </div>
 );
 
-/** The day's own life over the header, as the stars are the night's: soft
- *  clouds crossing slowly and fine gold motes rising in the light. */
 export const DayField: React.FC<{ count?: number }> = ({ count = 30 }) => (
     <div className="dayfield" aria-hidden="true">
         <span className="day-haze" />
         <span className="cloud c1" /><span className="cloud c2" /><span className="cloud c3" />
-        {/* The day's own stars: four-pointed glints that catch the light now and then. */}
         {Array.from({ length: 16 }, (_, i) => (
             <b key={`g${i}`} className="glint" style={{
-                // to the sides, clear of the logo, the buttons and the page's name
                 left: `${(rand(i + 501) < 0.5 ? 2 + rand(i + 517) * 12 : 86 + rand(i + 517) * 12).toFixed(2)}%`,
                 top: `${(10 + rand(i + 533) * 26).toFixed(2)}%`,
                 ['--d' as string]: `${(4 + rand(i + 557) * 5).toFixed(2)}s`,
@@ -386,7 +327,6 @@ export const DayField: React.FC<{ count?: number }> = ({ count = 30 }) => (
     </div>
 );
 
-/** A border of ram's horns (кочкор мүйүз), as on the edge of a шырдак. */
 export const HornBand: React.FC<{ className?: string }> = ({ className = '' }) => (
     <svg className={`horn-band ${className}`} width="100%" height="16" aria-hidden="true">
         <defs>

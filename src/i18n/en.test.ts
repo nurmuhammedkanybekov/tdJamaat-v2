@@ -5,7 +5,6 @@ import ts from 'typescript';
 import { EN } from './en';
 import { __setLangForTests, ordinalSuffix, placeSuffix, t } from './index';
 
-// Every t('…') text in the app, read straight from the source files.
 const keysInSource = (): Map<string, string> => {
     const out = new Map<string, string>();
     const walk = (dir: string) => {
@@ -54,7 +53,6 @@ describe('English texts', () => {
     });
 
     it('no Cyrillic left in the English texts', () => {
-        // The install hints quote Russian menu names on purpose.
         const bad = Object.entries(EN).filter(([, en]) => /[а-яёңөү]/i.test(en) && !/Домой|Добавить|Установить/.test(en));
         expect(bad).toEqual([]);
     });

@@ -72,7 +72,6 @@ describe('calendar store', () => {
         const m = mergeCalendarStores(phone, old);
         expect(m.fasts['2026-11-02'].s).toBe('off');
         expect(m.notes['2026-11-02'].v).toBe('a');
-        // the saved copy has a task the phone never saw: it is kept
         const saved = addTask(emptyCalendar(), d('2026-11-28'), 'from laptop');
         expect(Object.values(mergeCalendarStores(emptyCalendar(), saved).tasks).map(x => x.text)).toEqual(['from laptop']);
     });

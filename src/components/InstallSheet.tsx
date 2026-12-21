@@ -5,11 +5,6 @@ import { isIos } from '../pwa';
 import { Sheet } from './ui';
 import { t } from '../i18n';
 
-// Shown where the browser has no install button of its own. On iPhone/iPad
-// Apple lets no website install itself: the only way is the browser's own
-// "Add to Home Screen", so this explains where to find it.
-
-// Apps that open links in their own window (no "Add to Home Screen" there).
 const otherIosBrowser = () => /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(navigator.userAgent);
 
 const Name: React.FC<{ children: React.ReactNode }> = ({ children }) => (

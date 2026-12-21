@@ -1,7 +1,3 @@
-// Fixing counts by hand: a day's zikr and salawat, changed or taken back
-// (counted by mistake, or forgotten and added later). The week's totals and
-// the captain's form follow the corrected numbers; a correction is kept on
-// every device (utils/zikr setDayCount, utils/cloudMerge).
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Sheet } from '../components/ui';
@@ -12,7 +8,6 @@ import { allZikrs, dayKey, setDayCount } from '../utils/zikr';
 const WEEKDAY = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 const DAYS = 14;
 
-/** One count: typed freely, kept when the field is left (or Enter). */
 const FixRow: React.FC<{ name: string; value: number; onSet: (n: number) => void }> = ({ name, value, onSet }) => {
     const [v, setV] = useState(String(value));
     useEffect(() => setV(String(value)), [value]);
@@ -61,7 +56,6 @@ export const CountFixer: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore
                     ))}
                 </ul>
 
-                {/* A count forgotten that day. */}
                 <div className="fix-add">
                     <select value={adding} onChange={e => setAdding(e.target.value)} aria-label={t('Зикир кошуу')}>
                         <option value="">{t('Унутулган зикирди кошуу…')}</option>

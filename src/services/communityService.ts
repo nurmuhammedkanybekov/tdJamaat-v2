@@ -1,11 +1,8 @@
-// Announcements to the whole jamaat (admin only) and each house's goal for
-// the week (its captain). See supabase/community-2026-11.sql.
 import { supabase } from '../lib/supabase';
 import { isMissingSchema } from './dataService';
 
 export interface Announcement { id: number; title: string | null; body: string; pinned: boolean; createdAt: string }
 
-/** Pinned first, then the newest (null: the file has not run yet). */
 export const fetchAnnouncements = async (limit = 30): Promise<Announcement[] | null> => {
     const { data, error } = await supabase.from('announcements').select('id, title, body, pinned, created_at')
         .order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(limit);
@@ -39,7 +36,6 @@ export const saveGoal = async (houseId: string, week: number, body: string) => {
     if (error) throw error;
 };
 
-// What has been read (on this phone).
 const SEEN = 'tdjamaat-news-seen-v1';
 export const newsSeenAt = () => { try { return localStorage.getItem(SEEN); } catch { return null; } };
 export const markNewsSeen = () => { try { localStorage.setItem(SEEN, new Date().toISOString()); } catch { /* not critical */ } };

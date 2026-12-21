@@ -1,6 +1,3 @@
-// On Менин күнүм: a member's latest score next to their house's, a tap from
-// their full results (#/house/me, MyResults.tsx). The database only gives a
-// member their own house (supabase/members-2026-11.sql).
 import React, { useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useMemberData } from './memberData';
@@ -10,7 +7,6 @@ import type { MemberLink } from '../services/memberService';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 
-/** On the first page: the member's latest score next to the house's, and the way to the house. */
 export const MemberSummary: React.FC<{ link: MemberLink }> = ({ link }) => {
     const { data } = useMemberData();
     const row = useMemo(() => {

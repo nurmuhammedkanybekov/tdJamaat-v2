@@ -1,7 +1,3 @@
-// "Алгачкы кадамдар" on My Day: a newcomer's path. Six steps on a gold
-// thread, one shown at a time with why it matters, "start" and "later".
-// Each step ticks itself from what the person has already done (nothing to
-// fill in); once all are done there is one word of thanks, then it is gone.
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { t } from '../i18n';
@@ -15,30 +11,22 @@ import { roman } from '../utils/roman';
 import { loadSteps, saveSteps } from '../utils/prefs';
 import { cloudStatus, onCloudStatus } from '../services/cloudStore';
 
-// What was closed, folded, done or put off lives in src/utils/prefs.ts and
-// follows an account to every device: closed once, it never comes back.
-/** A phone or tablet: installing the app matters there; on a computer it is a choice. */
 const handheld = () => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
 const has = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 const installed = () => has(INSTALLED) || (typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true));
-/** The sign-in page, on its personal door. */
 const toAccount = () => { try { localStorage.setItem('tdjamaat-login-mode', 'member'); } catch { /* not critical */ } go('#/overview'); };
 
 export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> = ({ onCity, hasAccount }) => {
     const [st, setSt] = useState(loadSteps);
     const [picked, setPicked] = useState<string | null>(null);
-    // With an account, wait for its saved copy before showing anything: a
-    // step closed on another device must not flash here on a new sign-in.
     const [ready, setReady] = useState(() => !hasAccount || ['saved', 'off', 'offline'].includes(cloudStatus().state));
     useEffect(() => {
         const on = () => { setSt(loadSteps()); if (['saved', 'off', 'offline'].includes(cloudStatus().state)) setReady(true); };
         const off = onCloudStatus(on);
         window.addEventListener('tdjamaat-cloud', on);
-        // Never wait forever (no network, no account table).
         const tm = window.setTimeout(() => setReady(true), 6000);
         return () => { off(); window.removeEventListener('tdjamaat-cloud', on); window.clearTimeout(tm); };
     }, []);
-    // The thanks, once shown, is put away when the page is left (not while it is read).
     const thanked = useRef(false);
     useEffect(() => () => { if (thanked.current) saveSteps({ hidden: true }); }, []);
     const hidden = st.hidden, small = st.small, later = new Set(st.later);
@@ -58,15 +46,11 @@ export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> =
     if (kept.size !== st.done.length) saveSteps({ done: [...kept] });
     const done = steps.filter(s => s.done).length;
     const hide = () => put({ hidden: true });
-    // The cross folds the path into one quiet line (one tap opens it again);
-    // it goes for good only when every step is done.
     const fold = (v: boolean) => put({ small: v });
-    // The step shown: the one tapped, else the first not done and not put off (else the first not done).
     const open = steps.filter(s => !s.done);
     const current = steps.find(s => s.key === picked) ?? open.find(s => !later.has(s.key)) ?? open[0];
 
     if (!current) {
-        // The thanks is shown this once; the next visit the section is gone (on every device).
         thanked.current = true;
         return (
             <section className="fs is-done" aria-label={t('Алгачкы кадамдар')}>
@@ -92,7 +76,6 @@ export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> =
                 <span className="fs-n tabular">{done} / {steps.length}</span>
                 <button onClick={() => fold(true)} aria-label={t('Кичирейтүү')} title={t('Кичирейтүү')} className="fs-x"><X className="w-4 h-4" /></button>
             </header>
-            {/* The path: a thread with a diamond for each step, gold up to where you are. */}
             <ol className="fs-path" style={{ ['--done' as string]: `${(done / (steps.length - 1)) * 100}%` }}>
                 {steps.map((s, i) => (
                     <li key={s.key}>

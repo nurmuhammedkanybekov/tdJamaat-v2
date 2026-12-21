@@ -1,8 +1,3 @@
-// The person behind a staff login (supabase/people-2026-12.sql): a house
-// login is its house's captain now (the roster's imam), so when the captain
-// changes the house login follows; admin2 and icl are the member the admin
-// listed them as, if any. Asked once per sign-in and kept for the session.
-// A personal account is its own member already (useMember), not asked here.
 import { useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { AppContext } from './context';
@@ -10,7 +5,6 @@ import { PERSONAL } from '../services/challengeService';
 import { isMissingSchema } from '../services/dataService';
 
 export interface Person { memberId: string; name: string; houseId: string; houseName: string }
-/** `known`: the jamaat answered (the setup file has run); `person`: who, or nobody. */
 export interface PersonState { known: boolean; person: Person | null; ready: boolean }
 
 const KEY = 'tdjamaat-person-v1';
@@ -26,7 +20,6 @@ const ask = (uid: string, role: string): Promise<Cached> => {
     const p = (async (): Promise<Cached> => {
         const { data, error } = await supabase.rpc('my_person');
         if (error) {
-            // Not set up yet: nobody, and the app keeps its old ways.
             const c = { uid, role, known: !isMissingSchema(error) && !/my_person/.test(error.message ?? ''), person: null };
             return c;
         }
@@ -41,8 +34,6 @@ const ask = (uid: string, role: string): Promise<Cached> => {
     return p;
 };
 
-/** Who this staff login is as a person (nobody for the main admin and for
- *  personal accounts, which are known by useMember). */
 export const useMyPerson = (): PersonState => {
     const { signedIn, role } = useContext(AppContext);
     const staff = !!signedIn && (role === 'leader' || role === 'admin2' || role === 'inspector');
@@ -63,9 +54,6 @@ export const useMyPerson = (): PersonState => {
     return state;
 };
 
-/** Whose month challenge, Tahajjud and plans these are: a member's (their
- *  own account, or a staff login the jamaat knows as them), else one's own
- *  outside the jamaat (PERSONAL, kept with the account). */
 export const useMyMemberId = (): string => {
     const { member } = useContext(AppContext);
     const { person } = useMyPerson();

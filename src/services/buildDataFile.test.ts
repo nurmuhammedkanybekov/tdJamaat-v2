@@ -18,7 +18,6 @@ const houses: HouseRow[] = [
     { id: 'B', name: 'B', display_order: 1, active: true },
     { id: 'OLD', name: 'Old', display_order: 2, active: false }
 ];
-// Ali moved from A to B for season 2; Old house was closed after season 1.
 const members: MemberRow[] = [
     { id: 'ali', house_id: 'B', name: 'Ali', role: 'zam', photo_url: null, display_order: 0, active: true },
     { id: 'bek', house_id: 'A', name: 'Bek', role: 'member', photo_url: null, display_order: 1, active: true },
@@ -60,7 +59,6 @@ describe('buildDataFile with seasons', () => {
     });
 
     it('finished season, house not submitted that week: its own season roster at zero, not today\'s', () => {
-        // A submitted week 2 (Ali's row) → exactly who was entered.
         expect(teamOf(2, 'A')!.members.map(x => x.id)).toEqual(['ali']);
         const old2 = teamOf(2, 'OLD')!;
         expect(old2.submitted).toBe(false);

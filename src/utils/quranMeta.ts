@@ -1,5 +1,3 @@
-// The 114 surahs: name in Latin letters, Arabic name, number of ayahs (from the
-// verified Quran index, public/quran/index.json — King Fahd Complex, Hafs).
 export const SURAHS: ReadonlyArray<readonly [string, string, number]> = [
     ["Al-Fatihah", "الفاتحة", 7],
     ["Al-Baqarah", "البقرة", 286],
@@ -117,11 +115,9 @@ export const SURAHS: ReadonlyArray<readonly [string, string, number]> = [
     ["An-Nas", "الناس", 6]
 ];
 
-/** Surah n (1-114): its name, Arabic name and ayah count. */
 export const surah = (n: number) => {
     const s = SURAHS[n - 1];
     return s ? { n, name: s[0], ar: s[1], ayahs: s[2] } : null;
 };
 
-/** Ayahs in the whole Quran (6236). */
 export const TOTAL_AYAHS = SURAHS.reduce((a, s) => a + s[2], 0);

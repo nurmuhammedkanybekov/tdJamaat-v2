@@ -1,7 +1,3 @@
-// House rows for the Reports view (4-week periods and the season total).
-// Same counting rule as everywhere else (weekCounts): a week a house hasn't
-// submitted is "—" and left out while it is open, and counts as zeros once
-// the admin has locked it.
 import type { WeekData } from '../types';
 import { calculateHouseRating } from './scoring';
 import { weekCounts } from './insights';
@@ -14,20 +10,15 @@ export interface ReportRow {
     id: string;
     name: string;
     colorIndex: number;
-    /** One cell per week of the period: the house rating, or null ("—", not counted). */
     cells: Array<number | null>;
-    /** The counted weeks only. */
     scores: number[];
-    /** Average of the counted weeks; null when none counts yet ("—"). */
     average: number | null;
     best: number | null;
     worst: number | null;
-    /** Last counted week minus the first counted week of the period (null under 2 weeks). */
     change: number | null;
     trend: Trend;
 }
 
-/** A house's rating for one week, or null when that week doesn't count (yet). */
 export const houseWeekRating = (week: WeekData, houseId: string): number | null => {
     const team = week.teams.find(t => t.id === houseId);
     if (!team || team.members.length === 0 || !weekCounts(week, team)) return null;

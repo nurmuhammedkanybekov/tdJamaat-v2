@@ -1,7 +1,3 @@
-// "Бүгүнкү пландар" on My Day: the day's fast (only when it is one — a
-// sunnah day is an invitation, not a tick), then the tasks in the order of
-// the day, the next one marked, a line that understands "бешимден кийин" or
-// "14:30", and what was left from earlier days, one tap to bring it here.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronRight, CornerDownLeft, Flag, Moon, Plus, Undo2 } from 'lucide-react';
 import { t } from '../i18n';
@@ -15,8 +11,6 @@ import { dayKey } from '../utils/zikr';
 
 const KIND: Record<string, () => string> = { ramadan: () => t('Рамазан орозосу'), sunnah: () => t('Сүннөт орозо'), nafl: () => t('Нафил орозо'), qaza: () => t('Каза орозо') };
 const AFTER: Record<string, () => string> = { fajr: () => t('Багымдаттан кийин'), dhuhr: () => t('Бешимден кийин'), asr: () => t('Асрдан кийин'), maghrib: () => t('Шамдан кийин'), isha: () => t('Куптандан кийин') };
-// "Not today" is kept in the calendar itself (the day marked as not fasted),
-// so it follows the account and survives signing in; the key is the old way.
 const SKIP_KEY = 'tdjamaat-sunnah-skip';
 const skipped = (key: string) => { try { return localStorage.getItem(SKIP_KEY) === key; } catch { return false; } };
 
@@ -32,7 +26,6 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
     const key = dayKey(day);
     const save = (fn: (s: CalendarStore) => CalendarStore) => { const next = fn(loadCalendar()); saveCalendar(next); setStore(next); };
     const times = useMemo(() => prayerTimes(loadCity(), now), [now]);
-    // A task's moment today, in minutes: its clock time, or its prayer's time.
     const at = (x: Task) => {
         if (!x.when) return 24 * 60 + 1;
         if (x.when.includes(':')) { const [h, m] = x.when.split(':').map(Number); return h * 60 + m; }
@@ -48,9 +41,6 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
     const [text, setText] = useState('');
     const parsed = parseQuickTask(text);
     const done = tasks.filter(x => isDone(x, day)).length;
-    // After maghrib the day's fast is over: no invitation for it then; the
-    // invitation is for tomorrow, if tomorrow is a sunnah day (the intention
-    // is made at night, before suhoor).
     const afterIftar = now.getTime() >= times.maghrib.getTime();
     const tomorrow = useMemo(() => { const d = new Date(day); d.setDate(d.getDate() + 1); return d; }, [day]);
     const tomorrowKey = dayKey(tomorrow);
@@ -67,7 +57,6 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
 
     return (
         <div className="today-plans tp">
-            {/* The fast: an invitation on a sunnah day, a line to confirm on a fasting day. */}
             {showInvite && (
                 <div className="tp-invite">
                     <Moon className="w-4 h-4" strokeWidth={1.5} />

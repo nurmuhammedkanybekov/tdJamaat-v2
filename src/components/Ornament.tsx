@@ -1,22 +1,7 @@
 import React, { useId } from 'react';
 import { HORN_PATHS } from '../utils/ornament';
 
-// Kyrgyz ornament, drawn as a single gold hairline.
-//
-//  - кочкор мүйүз (ram's horn): two spirals rising from one stem — wishes
-//    of strength and plenty. The site's signature mark.
-//  - түндүк: the crown of the yurt, two sets of three crossing laths in a
-//    ring — home, the family, the jamaat under one roof.
-//  - тумар: the amulet triangle with pendants — protection.
-//  - сынган мүйүз ("broken horn"): the corner curl that frames a field.
-//  - ит куйрук ("dog's tail"): the running scroll used along borders.
-//
-// Every stroke has pathLength="1", so wrapping an ornament in `.draw-in`
-// makes it draw itself once, like a pen line. Colors come from
-// `currentColor` (normally var(--gold)), so both themes work.
-
 const P = { pathLength: 1, fill: 'none', stroke: 'currentColor', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-
 
 export const Horn: React.FC<{ size?: number; strokeWidth?: number; className?: string; style?: React.CSSProperties }> = ({ size = 40, strokeWidth = 2.4, className, style }) => (
     <svg width={size} height={size} viewBox="0 0 100 100" className={className} style={style} aria-hidden="true">
@@ -42,14 +27,8 @@ export const Tumar: React.FC<{ size?: number; strokeWidth?: number; className?: 
     </svg>
 );
 
-/**
- * The tdJamaat mark: a ram's horn (кочкор мүйүз) holding a crescent between
- * its spirals, inside a reeded ring like the medals. `solid` draws heavier
- * strokes for small sizes (tab icon, phone icon).
- */
 export const Mark: React.FC<{ size?: number; className?: string; style?: React.CSSProperties; solid?: boolean }> = ({ size = 30, className, style, solid }) => {
     const maskId = `mk${useId().replace(/:/g, '')}`;
-    // Crescent (outer disc minus offset disc) and horn placement, in the 120 box.
     const c = solid ? { x: 59, y: 30, r: 12.5, cx: 64.5, cy: 26.5, cr: 10.2 } : { x: 60, y: 32.4, r: 9.7, cx: 64.1, cy: 29.6, cr: 7.9 };
     const horns = solid ? 'translate(17 25) scale(0.86)' : 'translate(14 14) scale(0.92)';
     return (
@@ -73,7 +52,6 @@ export const Mark: React.FC<{ size?: number; className?: string; style?: React.C
     );
 };
 
-/** The crown over the hero: a ram's horn between two running ит куйрук scrolls. */
 export const Crown: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => {
     const scroll = (x: number, flip: boolean) => {
         const segs = [0, 1, 2].map(k => {
@@ -94,7 +72,6 @@ export const Crown: React.FC<{ className?: string; style?: React.CSSProperties }
     );
 };
 
-/** Four сынган мүйүз corner curls framing whatever sits inside the parent (parent must be relative). */
 export const Corners: React.FC<{ inset?: number; size?: number; className?: string }> = ({ inset = 0, size = 34, className }) => {
     const corner = (rot: number, pos: React.CSSProperties) => (
         <svg width={size} height={size} viewBox="0 0 60 60" aria-hidden="true" style={{ position: 'absolute', transform: `rotate(${rot}deg)`, ...pos }}>
@@ -112,7 +89,6 @@ export const Corners: React.FC<{ inset?: number; size?: number; className?: stri
     );
 };
 
-/** Tush-kiyiz medallion: eight horns radiating around a түндүк, in one line weight. */
 export const Medallion: React.FC<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 220, className, style }) => (
     <svg width={size} height={size} viewBox="0 0 300 300" className={className} style={style} aria-hidden="true">
         <circle cx="150" cy="150" r="142" {...P} strokeWidth={0.9} />
@@ -130,14 +106,12 @@ export const Medallion: React.FC<{ size?: number; className?: string; style?: Re
     </svg>
 );
 
-/** Section break: a hairline with a small тумар diamond at its center. */
 export const OrnamentDivider: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
     <div className={`rule ${className ?? ''}`} style={style} aria-hidden="true">
         <Horn size={26} strokeWidth={2.6} />
     </div>
 );
 
-/** Small signature mark (footer). */
 export const SunMark: React.FC<{ className?: string; size?: number; color?: string }> = ({ className, size = 18, color = 'var(--gold-dim)' }) => (
     <Tunduk size={size} className={className} style={{ color }} />
 );

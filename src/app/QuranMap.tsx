@@ -1,7 +1,3 @@
-// The khatm as a map: thirty juz, each a row of its pages, gold where read
-// in the khatm now being read. A juz opens into its pages: tap one to read
-// it, or (marking) to mark it read today or take a mistaken mark back. The
-// juz where the reading goes on opens by itself, so the place is never lost.
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Check, ChevronDown, PenLine } from 'lucide-react';
 import { t } from '../i18n';
@@ -13,7 +9,6 @@ import { khatmOf } from '../utils/quranKhatm';
 import { gapsIn } from '../utils/quranResume';
 import { saveMarkedAt } from './quranStore';
 
-/** Takes a page back from the khatm now being read (from every day it was marked since the khatm began). */
 const unmarkInRound = (page: number, since: string | null) => {
     const s = loadPractice();
     const pages = { ...s.pages };
@@ -64,7 +59,6 @@ export const QuranMap: React.FC<{ index: Surah[]; juzStarts: Array<[number, numb
                                     <b className="font-display">{t('{0}-пара', j)}</b>
                                     <small>{start ? t('{0}, {1}-аяттан', index[start[0] - 1]?.name ?? '', start[1]) : index[surahAt(JUZ_START[j - 1]) - 1]?.name}</small>
                                 </span>
-                                {/* One tick per page: the juz at a glance. */}
                                 <span className="qm-ticks" aria-hidden="true">
                                     {Array.from({ length: total }, (_, k) => <i key={k} data-on={read.has(a + k) || undefined} data-here={here === a + k || undefined} />)}
                                 </span>

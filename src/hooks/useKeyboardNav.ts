@@ -1,9 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-// Keyboard shortcuts for the laptop/projector in meetings:
-//   ← / →   previous / next week      1 … 9   switch tab
-// Ignored while typing, with a modifier key held, or while a sheet is open
-// (`enabled` false) — there the keys belong to the form or the sheet.
 export const useKeyboardNav = (enabled: boolean, handlers: { prev?: () => void; next?: () => void; tab?: (index: number) => void }) => {
     const ref = useRef(handlers);
     useEffect(() => { ref.current = handlers; });

@@ -1,5 +1,3 @@
-// Russian versions of the Kyrgyz texts (see src/i18n/index.ts). Anything
-// missing here shows in Kyrgyz.
 export const RU: Record<string, string> = {
     "баскычын басыңыз.": "",
     "тандаңыз.": "",

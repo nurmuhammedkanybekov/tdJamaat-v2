@@ -1,7 +1,3 @@
-// Builds public/quran/tr/<n>.json: each verse's transcription in Latin
-// letters, from the quran.com API's word-by-word transliteration (the words
-// joined by a space, each stored exactly as received). Nothing is typed or
-// changed by hand. Run: node scripts/build-translit.mjs
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const OUT = new URL('../public/quran/tr/', import.meta.url);

@@ -1,13 +1,9 @@
-// Pieces of a house's own page, shared by the results (Үйлөр) and a
-// member's own house (Үйүм): the sum that makes the rating, and the
-// rating week by week.
 import React from 'react';
 import { t } from '../i18n';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 const RECENT = 8;
 
-/** One term of the house's sum: a number in the display face over its name. */
 export const SumTerm: React.FC<{ value: string; of?: number; label: string; strong?: boolean }> = ({ value, of, label, strong }) => (
     <span className="house-sum-term">
         <span className="font-display tabular leading-none house-sum-value" style={{ color: strong ? 'var(--gold)' : 'var(--text-primary)' }}>
@@ -17,10 +13,7 @@ export const SumTerm: React.FC<{ value: string; of?: number; label: string; stro
     </span>
 );
 
-/** The house's rating week by week: a line in the house's colour, each week's
- *  number above its point, its place below. Weeks without data break the line. */
 export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber: number; avg: number; rank: number | null; submitted: boolean }>; current: number; color: string; label?: string; axis?: string }> = ({ weeks: all, current, color, label, axis }) => {
-    // The recent weeks only: a season of thirty weeks would not fit.
     const weeks = all.slice(-RECENT);
     const showRank = weeks.some(w => w.rank !== null);
     if (weeks.length < 2) return null;
@@ -30,8 +23,7 @@ export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber
     const span = hi - lo || 1;
     const n = weeks.length;
     const x = (i: number) => ((i + 0.5) / n) * 100;
-    const y = (v: number) => 82 - ((v - lo) / span) * 64; // 18 … 82 of 100
-    // Line segments between consecutive weeks that both have data.
+    const y = (v: number) => 82 - ((v - lo) / span) * 64;
     const segs: string[] = [];
     let cur: string[] = [];
     weeks.forEach((w, i) => {
@@ -56,7 +48,6 @@ export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber
                     ) : null;
                 })}
             </div>
-            {/* Under each point: the week's number, and the place the house took that week. */}
             <div className="traj-axis" style={{ gridTemplateColumns: `auto repeat(${n}, minmax(0, 1fr))` }}>
                 <span className="traj-k">{axis ?? t('Апта')}</span>
                 {weeks.map(w => <span key={w.weekIndex} className="tabular" data-now={w.weekIndex === current || undefined}>{w.weekNumber}</span>)}

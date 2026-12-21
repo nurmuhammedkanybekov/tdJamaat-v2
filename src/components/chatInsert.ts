@@ -1,4 +1,3 @@
-/** Puts `bit` into a text box where the cursor is. */
 export const insertAt = (el: HTMLTextAreaElement | null, text: string, bit: string): string => {
     if (!el) return text + bit;
     const a = el.selectionStart ?? text.length, b = el.selectionEnd ?? text.length;

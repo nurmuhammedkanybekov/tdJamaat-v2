@@ -1,15 +1,3 @@
-// tdJamaat service worker — makes the site installable and fast to open.
-//
-//  - Page (navigation): network first, so everyone always gets the latest
-//    version when online; the cached copy is only used offline.
-//  - Built assets (/assets/*, hashed file names) and fonts/icons: cache
-//    first — their names change on every deploy, so a cached copy is never
-//    stale.
-//  - The Quran text and its translations (/quran/…) never change: cache
-//    first, so a surah opened once can be read with no connection.
-//  - The Jawshan text (/cevsen/…) never changes either: cache first.
-//  - The duas (/dua/…) and the boot script: network first, kept for offline.
-//  - Supabase (the data) is never cached here: scores must always be live.
 const CACHE = 'tdjamaat-v5';
 const SHELL = ['/', '/boot.js', '/favicon.svg', '/manifest.webmanifest'];
 
@@ -29,7 +17,7 @@ self.addEventListener('fetch', event => {
     const req = event.request;
     if (req.method !== 'GET') return;
     const url = new URL(req.url);
-    if (url.origin !== self.location.origin) return; // Supabase, external links: straight to network
+    if (url.origin !== self.location.origin) return;
     if (url.pathname.startsWith('/api/')) return;
 
     if (req.mode === 'navigate') {
@@ -45,8 +33,6 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // The duas (/dua/…): network first, the copy kept for reading offline
-    // (the collection may grow, so a cached copy is not served first).
     if (url.pathname.startsWith('/dua/') || url.pathname === '/boot.js') {
         event.respondWith(
             fetch(req).then(res => {
@@ -68,8 +54,6 @@ self.addEventListener('fetch', event => {
     );
 });
 
-// The page hands over the files it loaded before this worker ran (the first
-// visit): keep them, one by one, so a missing one does not stop the rest.
 self.addEventListener('message', event => {
     const d = event.data;
     if (!d || d.type !== 'keep' || !Array.isArray(d.urls)) return;
@@ -78,7 +62,6 @@ self.addEventListener('message', event => {
         cache.match(u).then(hit => hit || fetch(u).then(res => { if (res.ok) return cache.put(u, res); }).catch(() => undefined))))));
 });
 
-// A notification (new message in the house, an announcement): open the site there.
 self.addEventListener('notificationclick', event => {
     event.notification.close();
     const url = (event.notification.data && event.notification.data.url) || '/';

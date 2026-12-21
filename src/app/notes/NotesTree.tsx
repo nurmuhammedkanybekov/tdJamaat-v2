@@ -1,6 +1,3 @@
-// The notes book as a tree, the way Notion's sidebar is: folders and pages,
-// each one opening to show what lives inside it. Also the small dialog that
-// moves a note into a folder or page.
 import React, { useState } from 'react';
 import { ChevronRight, FileText, Folder, FolderOpen, PenLine, Plus, X } from 'lucide-react';
 import { t } from '../../i18n';
@@ -11,7 +8,6 @@ import { childrenOf, descendantsOf } from '../fasting';
 const OPEN_KEY = 'tdjamaat-notes-open';
 const readOpen = (): string[] => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '[]'); } catch { return []; } };
 
-/** A doc's mark: its own emoji, or the sign of its kind. */
 export const DocMark: React.FC<{ doc: Doc; open?: boolean; className?: string }> = ({ doc, open, className = 'w-4 h-4' }) => {
     if (doc.icon) return <span className="doc-emoji" aria-hidden="true">{doc.icon}</span>;
     if (doc.kind === 'folder') return open ? <FolderOpen className={className} strokeWidth={1.5} /> : <Folder className={className} strokeWidth={1.5} />;
@@ -22,7 +18,6 @@ export const DocMark: React.FC<{ doc: Doc; open?: boolean; className?: string }>
 export const NotesTree: React.FC<{ store: CalendarStore; current: string | null; onAdd: (parent: string) => void }> = ({ store, current, onAdd }) => {
     const [open, setOpen] = useState<string[]>(readOpen);
     const toggle = (id: string) => setOpen(o => { const next = o.includes(id) ? o.filter(x => x !== id) : [...o, id]; try { localStorage.setItem(OPEN_KEY, JSON.stringify(next)); } catch { /* not critical */ } return next; });
-    // The way to the open note is always unfolded.
     const lit = new Set<string>();
     if (current) { let p = store.docs[current]?.parent; while (p && store.docs[p] && !lit.has(p)) { lit.add(p); p = store.docs[p].parent; } }
     const row = (d: Doc, depth: number): React.ReactNode => {
@@ -53,7 +48,6 @@ export const NotesTree: React.FC<{ store: CalendarStore; current: string | null;
     );
 };
 
-/** Where to move a note: the top, or any folder or page that is not the note itself or inside it. */
 export const MovePicker: React.FC<{ store: CalendarStore; doc: Doc; onPick: (parent: string | null) => void; onClose: () => void }> = ({ store, doc, onPick, onClose }) => {
     const banned = new Set([doc.id, ...descendantsOf(store, doc.id)]);
     const rows: Array<{ d: Doc; depth: number }> = [];

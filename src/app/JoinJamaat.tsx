@@ -1,6 +1,3 @@
-// What someone sees on "My house" or "Jamaat" before they belong to the
-// jamaat: the way in, as three steps on a gold thread. It says nothing about
-// how the jamaat is run (houses, captains), only that the part is for members.
 import React, { useContext, useState } from 'react';
 import { shareText } from '../utils/shareText';
 import { Check, Copy, RefreshCw, Share2 } from 'lucide-react';

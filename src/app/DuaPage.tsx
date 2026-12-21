@@ -1,6 +1,3 @@
-// #/dua — duas: the Quran's own (read from our mushaf text and its
-// translation, by verse), and Hisn al-Muslim's by what one is doing, as the
-// book publishes them. Any of them can be kept under "Saved".
 import React, { useEffect, useMemo, useState } from 'react';
 import { Bookmark, BookmarkCheck, ChevronDown, ChevronRight, Copy, Check, Search, X } from 'lucide-react';
 import type { Theme as AppTheme } from '../theme';
@@ -34,7 +31,6 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
     );
 };
 
-/** One dua of the Quran: its verses as the mushaf writes them, and their meaning. */
 const QuranCard: React.FC<{ d: QuranDua; index: Surah[] | null; saved: string[]; onSaved: (s: string[]) => void }> = ({ d, index, saved, onSaved }) => {
     const [verses, setVerses] = useState<Ayah[] | null>(null);
     const [meaning, setMeaning] = useState<Rendering[] | null>(null);
@@ -66,7 +62,6 @@ const QuranCard: React.FC<{ d: QuranDua; index: Surah[] | null; saved: string[];
     );
 };
 
-/** One dua of Hisn al-Muslim, as the book gives it. */
 const HisnCard: React.FC<{ d: HisnDua; reading: boolean; saved: string[]; onSaved: (s: string[]) => void }> = ({ d, reading, saved, onSaved }) => (
     <article className="dua is-hisn">
         <header className="dua-head">
@@ -99,12 +94,10 @@ export const DuaPage: React.FC<{ theme: AppTheme; onToggleTheme: () => void }> =
     const english = getLang() === 'en';
     const total = hisn ? Object.values(hisn).reduce((n, c) => n + c.items.length, 0) : 164;
 
-    // Search: titles in any language, and the English meaning.
     const found = useMemo(() => {
         const s = q.trim().toLowerCase();
         if (!s) return null;
         const qd = QURAN_DUAS.filter(d => d.title().toLowerCase().includes(s) || `${d.s}:${d.a}`.startsWith(s));
-        // A theme's name finds all its chapters ("сапар": every travel dua).
         const chapters = THEMES.flatMap(th => th.chapters.map(c => [c, th.title().toLowerCase().includes(s)] as const))
             .filter(([[id, title], byTheme]) => byTheme || title().toLowerCase().includes(s) || (hisn?.[id]?.en ?? '').toLowerCase().includes(s) || (hisn?.[id]?.items ?? []).some(x => x.en.toLowerCase().includes(s)))
             .map(([c]) => c);

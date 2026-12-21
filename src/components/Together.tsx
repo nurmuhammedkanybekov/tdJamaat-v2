@@ -1,6 +1,3 @@
-// The jamaat together: what everyone who took this month's challenge did,
-// added up. No names and no order: the month is each one's own race, and this
-// only says that one is not alone in it.
 import React, { useEffect, useState } from 'react';
 import { t } from '../i18n';
 import type { Together as Sums } from '../services/challengeService';
@@ -13,7 +10,6 @@ export const Together: React.FC<{ month: string }> = ({ month }) => {
         fetchTogether(month).then(x => { if (live) setV(x); }).catch(() => undefined);
         return () => { live = false; };
     }, [month]);
-    // A handful of people would be no crowd (and too easy to tell apart).
     if (!v || v.people < 3) return null;
     const figs = ([
         [v.fasts, t('күн орозо')], [v.nights, t('түн тахажжуд')], [v.tarawih, t('таравих')],

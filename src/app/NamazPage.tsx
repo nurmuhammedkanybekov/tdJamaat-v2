@@ -1,5 +1,3 @@
-// #/namaz — the prayer times as a page of their own: today, the next prayer,
-// the week ahead, the city, the voluntary prayers' times, and the Qibla.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Compass, MoonStar, Sun, Sunrise } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -14,9 +12,6 @@ import { loadCity } from '../utils/city';
 import { useNow } from '../hooks/useNow';
 import { useHashAnchor } from '../hooks/useHashAnchor';
 
-/** Тахажжуд, Ишрак, Духа: when, from the day's times. A band of the night
- *  and the morning (Isha to Dhuhr) shows where each one sits; under it, each
- *  prayer with its time, whether it is now, still ahead or gone for today. */
 const Voluntary: React.FC = () => {
     const [city, setCity] = useState<City>(loadCity);
     useEffect(() => { const on = () => setCity(loadCity()); window.addEventListener('tdjamaat-city', on); return () => window.removeEventListener('tdjamaat-city', on); }, []);
@@ -25,10 +20,8 @@ const Voluntary: React.FC = () => {
     const v = useMemo(() => voluntaryTimes(city, day), [city, day]);
     const times = useMemo(() => prayerTimes(city, day), [city, day]);
     const c = (d: Date) => clock(d, city.tz);
-    // The band runs from yesterday's Isha to today's Dhuhr (Tahajjud falls in the night before).
     const yIsha = useMemo(() => prayerTimes(city, new Date(day.getTime() - 86400000)).isha, [city, day]);
     const from = yIsha.getTime(), to = times.dhuhr.getTime();
-    // Tahajjud as it fell in the night before this morning (the band's night).
     const night = v.tahajjud.from.getTime() > times.sunrise.getTime() ? { a: new Date(v.tahajjud.from.getTime() - 86400000), b: new Date(v.tahajjud.to.getTime() - 86400000) } : { a: v.tahajjud.from, b: v.tahajjud.to };
     const x = (d: Date) => Math.min(100, Math.max(0, ((d.getTime() - from) / (to - from)) * 100));
     const state = (a: Date, b: Date) => now >= a && now <= b ? 'now' : now < a ? 'ahead' : 'past';
@@ -44,9 +37,7 @@ const Voluntary: React.FC = () => {
                 <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Нафил намаздар')}</div>
                 <h2 className="font-display text-[2rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Түн жана таң')}</h2>
             </div>
-            {/* The band: night, dawn, morning; the three prayers on it; now as a gold line. */}
             <div className="vol-band" aria-hidden="true">
-                {/* The sky in gold only: the night as dots, the dawn a broken line, the day a solid one. */}
                 <span className="vol-sky is-night" style={{ left: 0, width: `${x(times.fajr)}%` }} />
                 <span className="vol-sky is-dawn" style={{ left: `${x(times.fajr)}%`, width: `${x(times.sunrise) - x(times.fajr)}%` }} />
                 <span className="vol-sky is-day" style={{ left: `${x(times.sunrise)}%`, right: 0 }} />

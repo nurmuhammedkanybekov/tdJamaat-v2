@@ -1,10 +1,3 @@
-// Unsaved typing in the data entry form, kept on the device per house and
-// week until it is saved. Phones (iPhone especially) reload a page that was
-// in the background, e.g. after checking WhatsApp for someone's numbers;
-// without this, everything typed so far would be gone.
-//
-// Only numbers keyed by member id are stored (no names), and a draft expires
-// after a week; expired ones are removed, not just ignored.
 import type { MetricValues, MiniCard } from '../types';
 
 export type MemberDraft = { actual: MetricValues; target: MetricValues; excused: boolean };
@@ -31,7 +24,6 @@ export const clearDraft = (houseId: string, week: number) => {
     try { localStorage.removeItem(draftKey(houseId, week)); } catch { /* not critical */ }
 };
 
-/** Remove expired or unreadable drafts. Returns how many were removed. */
 export const pruneDrafts = (now = Date.now()): number => {
     try {
         const stale: string[] = [];

@@ -1,8 +1,4 @@
-// English texts, keyed by the Kyrgyz text they translate (see index.ts).
-// Metric and mini-card names live in src/utils/metrics.ts.
-// src/i18n/en.test.ts checks that every t('…') in the code has an entry here.
 export const EN: Record<string, string> = {
-    // TeamPerformanceTracker.tsx
     "Маалымат жүктөлгөн жок. Интернетти текшерип, кайра аракет кылыңыз.": "Couldn't load the data. Check your connection and try again.",
     "Ката": "Error",
     "Маалымат жок": "No data",
@@ -43,7 +39,6 @@ export const EN: Record<string, string> = {
     "Сайттын жаңы версиясы чыкты.": "A new version of the site is available.",
     "Жаңыртуу": "Update",
     "Кийинчерээк": "Later",
-    // components/AdminPanel.tsx
     "Апталар": "Weeks",
     "Сезон": "Season",
     "Курам": "Roster",
@@ -76,7 +71,6 @@ export const EN: Record<string, string> = {
     "Бүт базанын көчүрмөсү бир JSON файлда. Ар бир аптадан кийин бирди сактап коюңуз.": "A copy of the whole database in one JSON file. Keep one after every week.",
     "Көчүрмө жүктөлдү. Аны ишенимдүү жерге сактаңыз.": "Backup downloaded. Keep it somewhere safe.",
     "Камдык көчүрмөнү жүктөп алуу": "Download backup",
-    // components/AdminSeason.tsx
     "{0} (жаңы)": "{0} (new)",
     "Сезондор үчүн базаны жаңыртуу керек: supabase/seasons-2026-10.sql файлын Supabase SQL Editor аркылуу бир жолу иштетиңиз.": "The database needs an update for seasons: run supabase/seasons-2026-10.sql once in the Supabase SQL Editor.",
     "Сезондор": "Seasons",
@@ -124,7 +118,6 @@ export const EN: Record<string, string> = {
     "Үй кошулду. Капитаны кириши үчүн бул үйгө кирүү аккаунтун scripts/create-auth-users.js аркылуу түзүңүз.": "House added. So its captain can log in, create a login for it with scripts/create-auth-users.js.",
     "Үй кошуу": "Add house",
     "Жаңы үйдүн капитаны кириши үчүн анын сыр сөзү (аккаунту) өзүнчө түзүлөт: scripts/create-auth-users.js.": "The new house's captain needs their own password (account), created separately: scripts/create-auth-users.js.",
-    // components/AppHeader.tsx
     "Админ": "Admin",
     "Маалымат кошуу": "Add results",
     "Өзгөртүүлөр тарыхы": "Change history",
@@ -147,9 +140,7 @@ export const EN: Record<string, string> = {
     "кулпуланган": "locked",
     "Кийинки апта": "Next week",
     "Ифтар": "Iftar",
-    // components/BadgeMedal.tsx
     "{0} ЖОЛУ": "{0} TIMES",
-    // components/CompareSheet.tsx
     "{0}-орун": "{0:ord} place",
     "Эмнени салыштырабыз": "What to compare",
     "Адамдар": "People",
@@ -162,7 +153,6 @@ export const EN: Record<string, string> = {
     "Сезон бою план орточо канча пайызга аткарылды. Ар кимдин планы ролуна жараша.": "Average share of plan done over the season. Everyone's plan depends on their role.",
     "Апта сайын": "Week by week",
     "Динамика эки аптадан кийин көрүнөт.": "The trend appears after two weeks.",
-    // components/DataEntryForm.tsx
     "Базага жазууга уруксат жок: бул үйгө же бул аптага маалымат киргизүү укугуңуз жок. Админге кайрылыңыз.": "No permission to write: you can't enter results for this house or this week. Please contact the admin.",
     "Бул апта азырынча ачыла элек. Аны админ ачат.": "This week hasn't been opened yet. The admin opens it.",
     "Сакталган жок: {0}": "Not saved: {0}",
@@ -212,7 +202,6 @@ export const EN: Record<string, string> = {
     "Бүт базанын камдык көчүрмөсүн (JSON) жүктөп алуу": "Download a backup of the whole database (JSON)",
     "Даярдалууда…": "Preparing…",
     "Сакталууда…": "Saving…",
-    // components/FormulaDisplay.tsx
     "Упай эсептөө формуласы": "Score formula",
     "План коюлбаса (0), ал көрсөткүч 0% болот.": "If no plan is set (0), that metric counts as 0%.",
     "Пландан ашканы: ар бир кошумча 100% азыраак упай берет": "Above plan: each extra 100% gives fewer points",
@@ -236,7 +225,6 @@ export const EN: Record<string, string> = {
     "{0}: план 7, факт 7 → 100% → 1.0 × {1} =": "{0}: plan 7, done 7 → 100% → 1.0 × {1} =",
     "{0}: план 7, факт 28 → 400% → эсептелгени {1}% → {2} × {3} =": "{0}: plan 7, done 28 → 400% → counted {1}% → {2} × {3} =",
     "(мурда {0} болчу)": "(it used to be {0})",
-    // components/HistorySheet.tsx
     "январь": "January",
     "февраль": "February",
     "март": "March",
@@ -267,7 +255,6 @@ export const EN: Record<string, string> = {
     "өзгөртүлдү": "changed",
     "Себептүү деп белгиленди (ооруп / сапарда)": "Marked as excused (ill / travelling)",
     "Себептүү алынып салынды": "Excused removed",
-    // components/InstallSheet.tsx
     "Дарек сабындагы": "In the address bar, tap",
     "Төмөнкү": "At the bottom, tap",
     "же": "or",
@@ -291,12 +278,10 @@ export const EN: Record<string, string> = {
     "tdJamaat телефонуңузда тиркеме катары толук экранда ачылат.": "tdJamaat opens full screen, like any app.",
     "iPhone'до сайтты өзүңүз кошосуз. Бир мүнөт кетет.": "On iPhone you add it yourself. It takes a minute.",
     "Шилтеме Telegram, WhatsApp же Instagram'дын ичинде ачылып турат. Адегенде аны {0}'де ачыңыз (меню → «{1}»).": "The link is open inside Telegram, WhatsApp or Instagram. First open it in {0} (menu → “{1}”).",
-    // components/LoginModal.tsx
     "Кирүү мүмкүн болгон жок: {0}": "Couldn't log in: {0}",
     "интернетти текшериңиз": "check your internet",
     "Сыр сөз": "Password",
     "Кирүүдө…": "Logging in…",
-    // components/PrayerSheet.tsx
     "Жк": "Su",
     "Дш": "Mo",
     "Шш": "Tu",
@@ -318,7 +303,6 @@ export const EN: Record<string, string> = {
     "{0} калды": "{0} left",
     "Күн": "Day",
     "Убакыттар телефондун өзүндө эсептелет (Дүйнөлүк мусулман лигасы, Ханафи мазхабы, интернетсиз да иштейт). Жергиликтүү мечиттин жадыбалынан 1–2 мүнөткө айырмаланышы мүмкүн. Хижрий датасы Умм аль-Кура календары боюнча.": "Times are calculated on the phone itself, by the Muslim World League method and the Hanafi school, and work offline too. They may differ from the local mosque's timetable by 1–2 minutes. The Hijri date follows the Umm al-Qura calendar.",
-    // components/ProfileSheet.tsx
     "себептүү": "excused",
     "Упай кайдан келди": "Where the points came from",
     "Сезон (орточо)": "Season (average)",
@@ -357,7 +341,6 @@ export const EN: Record<string, string> = {
     "себептүү (ооруп / сапарда)": "excused (ill / travelling)",
     " · толук план": " · perfect plan",
     " · акыркы": " · latest",
-    // components/ShareSheet.tsx
     "{0}-аптанын жыйынтыгы": "Week {0} results",
     "{0}: {1}-апта": "{0}: week {1}",
     "{0}: сезон": "{0}: season",
@@ -366,16 +349,12 @@ export const EN: Record<string, string> = {
     "WhatsApp же Telegram үчүн даяр сүрөт": "An image ready for WhatsApp or Telegram",
     "Сүрөттүн түсү": "Card colour",
     "Түн": "Night",
-    // components/ViewNavigator.tsx
-    // components/navigation.ts
     "Сыйлык": "Awards",
-    // components/ui.tsx
     "Орду өзгөргөн жок": "No change in place",
     "{0} орунга көтөрүлдү": "Up {0|place|places}",
     "{0} орунга түштү": "Down {0|place|places}",
     "Тренд": "Trend",
     "Жүктөлүүдө": "Loading",
-    // components/views/AwardsView.tsx
     "Аптанын сыйлыктары": "This week's awards",
     "Бул аптанын маалыматы толгондо сыйлыктар ушул жерде чыгат.": "Awards appear here once this week's results are in.",
     "Эң көп сыйлык алгандар": "Most awarded",
@@ -385,7 +364,6 @@ export const EN: Record<string, string> = {
     "Коллекция": "Collection",
     "{0} жолу берилди": "Given {0|time|times}",
     "азырынча эч ким алган жок": "nobody has it yet",
-    // components/views/CommunityView.tsx
     "Сезондун рекорддору": "Season records",
     "Даңк залы": "Hall of Fame",
     "аяктады · {0} апта": "ended · {0|week|weeks}",
@@ -396,21 +374,18 @@ export const EN: Record<string, string> = {
     "{0} · {1} апта": "{0} · {1|week|weeks}",
     "Эң көп медаль": "Most medals",
     "Эң узун күчтүү серия": "Longest strong streak",
-    // components/views/OverviewView.tsx
     "Капитандар": "Captains",
     "Орун басарлар": "Deputies",
     "Аптанын үч мыктысы": "Top three of the week",
     "күтүлүүдө": "waiting",
     "Үй рейтинги": "House rating",
     "Бардык катышуучулар": "All participants",
-    // components/views/ProgressView.tsx
     "Эң көп өскөндөр": "Biggest climbers",
     "Салыштыруу үчүн эки апталык маалымат керек.": "Two weeks of data are needed to compare.",
     "{0} аптага катышты": "Took part in {0|week|weeks}",
     "Акыркы апта": "Last week",
     "Өзгөрүү": "Change",
     "Рекорд": "Record",
-    // components/views/ReportsView.tsx
     "Төмөндөө": "Falling",
     "Туруктуу": "Steady",
     "4 апталык отчет": "4-week report",
@@ -436,7 +411,6 @@ export const EN: Record<string, string> = {
     "{0}-аптадан баштап акыркы аптага чейинки апталык рейтингдердин суммасы.": "Sum of the weekly ratings from week {0} up to the latest week.",
     "{0}-аптадан баштап маалымат азырынча жок.": "No data from week {0} yet.",
     "{0} апта · орточо {1}": "{0|week|weeks} · average {1}",
-    // components/views/TeamsView.tsx
     "{0} · {1}-апта": "{0} · week {1}",
     "{0} адам{1}": "{0|person|people}{1}",
     " · {0} себептүү": " · {0} excused",
@@ -446,12 +420,9 @@ export const EN: Record<string, string> = {
     "Өзгөртүү": "Edit",
     "Командалык иштер": "Team activities",
     "Мүчөлөрдүн рейтинги": "Members' ranking",
-    // services/authService.ts
     "Кирүү мөөнөтү бүттү. Чыгып, кайра кириңиз.": "Your session has expired. Sign out and sign in again.",
-    // services/dataService.ts
     "{0}-апта али ачыла элек. Аны админ ачат.": "Week {0} isn't open yet. The admin opens it.",
     "Бул функция үчүн базаны жаңыртуу керек: supabase/history-and-locks-2026-10.sql файлын Supabase SQL Editor аркылуу бир жолу иштетиңиз.": "This feature needs a database update: run supabase/history-and-locks-2026-10.sql once in the Supabase SQL Editor.",
-    // utils/badges.ts
     "Коло": "Bronze",
     "Күмүш": "Silver",
     "Алтын": "Gold",
@@ -508,13 +479,11 @@ export const EN: Record<string, string> = {
     "«{0}» сезону": "The “{0}” season",
     "{0}: {1} аптанын баары күчтүү апта болду.": "{0}: all {1|week|weeks} were strong weeks.",
     "{0}: орточо рейтинг {1}, эң мыкты үй.": "{0}: average rating {1}, best house.",
-    // utils/community.ts
     "Эң жогорку жеке апта": "Highest personal week",
     "{0}-апта · {1}": "Week {0} · {1}",
     "Эң жогорку үй рейтинги": "Highest house rating",
     "катары менен, кеминде 6/8 көрсөткүч боюнча план аткарылган": "in a row, at least 6/8 metrics at plan",
     "Эң чоң секирик": "Biggest leap",
-    // utils/compare.ts
     "Ушул апта": "This week",
     "Аптадагы орун": "Place this week",
     "Сезондогу орточо": "Season average",
@@ -523,7 +492,6 @@ export const EN: Record<string, string> = {
     "Мүчөлөрдүн орточосу": "Members' average",
     "Мини-карта (орточо)": "Mini-card (average)",
     "1-орундагы апталар": "Weeks in 1st place",
-    // utils/hijri.ts
     "Мухаррам": "Muharram",
     "Сафар": "Safar",
     "Рабиул-аввал": "Rabi al-Awwal",
@@ -535,11 +503,9 @@ export const EN: Record<string, string> = {
     "Шаввал": "Shawwal",
     "Зулкаада": "Dhu al-Qadah",
     "Зулхижжа": "Dhu al-Hijjah",
-    // utils/insights.ts
     "Капитан": "Captain",
     "Орун басар": "Deputy",
     "Мүчө": "Member",
-    // utils/prayer.ts
     "Будапешт": "Budapest",
     "Дебрецен": "Debrecen",
     "Багымдат": "Fajr",
@@ -548,7 +514,6 @@ export const EN: Record<string, string> = {
     "Куптан": "Isha",
     "{0} саат {1} мүн": "{0} h {1} min",
     "{0} мүн": "{0} min",
-    // utils/shareCards.ts
     "Үйлөр Аптанын жылдызы": "Houses Week Star",
     "{0}-АПТА · АПТАНЫН ҮЙҮ": "WEEK {0} · HOUSE OF THE WEEK",
     "үй рейтинги": "house rating",
@@ -564,7 +529,6 @@ export const EN: Record<string, string> = {
     "{0} адамдын ичинен · сезондогу орточо упай боюнча": "of {0|person|people} · by average season score",
     "сезондо маалымат жок": "no season data",
     "эң мыкты апта: {0}-апта": "best week: week {0}",
-    // Points breakdown, goal hints, Overview filters, Compare, jamaat image (Oct 2026)
     "{0}/8 көрсөткүч боюнча алдыда": "leads in {0} of 8 metrics",
     "тең: {0}": "tied: {0}",
     "Бардык план аткарылды.": "Every plan met.",
@@ -580,7 +544,6 @@ export const EN: Record<string, string> = {
     "Жамааттын жыйынтыгы": "The jamaat's week",
     "{0} адам · {1} үй": "{0|person|people} · {1|house|houses}",
     "МИНИ-КАРТА · БАРДЫК ҮЙЛӨР": "MINI-CARD · ALL HOUSES",
-    // Desk.tsx, live refresh (TeamPerformanceTracker.tsx)
     "Интернет жок.": "No internet connection.",
     "Жаңы маалымат жүктөлгөн жок.": "Couldn't load new data.",
     "Көрсөтүлгөнү {0} абалында.": "Showing the results as of {0}.",
@@ -606,7 +569,6 @@ export const EN: Record<string, string> = {
     "Киргизүү": "Enter",
     "апта": "week",
     "бөлүмдөр": "sections",
-    // AdminSeason.tsx: roster history check
     "Бул сезондо үйү же ролу өзгөргөндөр": "House or role changed this season",
     "Текшерүү": "Check",
     "Ар бир апта кайсы үйдө жана кайсы ролдо сакталганы. Оңдоо үчүн биринчи жана акыркы аптаны, үйдү жана ролду тандап, «Оңдоо» басыңыз. Башка апталар ошол бойдон калат. Рол өзгөрсө, жаңы ролдун планы коюлат. Адамдын апталарын анын сабындагы саат белгиси ачат.": "Which house and role each week was saved under. To fix a range, pick the first and last week, the house and the role, then press Correct. Other weeks stay as they are. If the role changes, that role's plan is used. The clock button on a row opens that person's weeks.",
@@ -619,7 +581,6 @@ export const EN: Record<string, string> = {
     "{0}: {1}–{2}-апталар → {3} · {4}.": "{0}: weeks {1}–{2} → {3} · {4}.",
     "Биринчи апта": "First week",
     "Апталар боюнча тарыхы": "Week-by-week history",
-    // Redesign: tables, season, community
     "Катышуучулар": "Participants",
     "киргизилген жок": "not entered",
     "кеминде {0} апта": "at least {0|week|weeks}",

@@ -1,7 +1,3 @@
-// A person's challenges, on their page in the results (for their captain
-// and the admin): the camp (place, points, each kind), the month challenge
-// (level and how far), the Tahajjud round (nights of the goal). Each part
-// shows only when there is something; every request is one small read.
 import { campName } from '../utils/personName';
 import React, { useEffect, useMemo, useState } from 'react';
 import { t } from '../i18n';
@@ -18,8 +14,6 @@ import { go } from '../app/route';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
 
-/** own: one's own page, read from this phone first (the month and the
- *  Tahajjud round as kept here), then from the jamaat's tables. */
 export const PersonChallenges: React.FC<{ memberId: string; own?: boolean }> = ({ memberId, own }) => {
     const offset = useMemo(() => loadCalendar().offset, []);
     const cur = useMemo(() => currentChallenge(new Date(), offset), [offset]);
@@ -33,7 +27,6 @@ export const PersonChallenges: React.FC<{ memberId: string; own?: boolean }> = (
 
     useEffect(() => {
         let alive = true;
-        // The camp: the board, and this person on it (by their member id).
         (async () => {
             const k = keptCamp()?.camp ? keptCamp()! : await loadCamp();
             if (!k.camp) return;
@@ -42,9 +35,7 @@ export const PersonChallenges: React.FC<{ memberId: string; own?: boolean }> = (
             const me = ranked.find(r => r.memberId === memberId);
             if (alive && me) setCamp({ camp: k.camp, me, of: ranked.length });
         })().catch(() => undefined);
-        // The month challenge of this month.
         if (cur) fetchMyChallenges(memberId).then(list => { const m = list.find(c => c.month === cur.span.key); if (alive && m) setMonth(m); }).catch(() => undefined);
-        // The Tahajjud round now running.
         const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
         fetchRounds(since).then(rows => {
             const mine = (rows ?? []).filter(r => r.memberId === memberId).sort((a, b) => b.start.localeCompare(a.start))[0];

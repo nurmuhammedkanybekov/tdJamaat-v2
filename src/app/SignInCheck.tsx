@@ -1,6 +1,3 @@
-// #/kiruu — the Google sign-in, checked step by step, in words. Made for the
-// admin (or a member) to open on a phone and send a screenshot: each line
-// says what the site sees and, when something is wrong, what to change.
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, CircleAlert, CircleDashed, Loader2 } from 'lucide-react';
 import type { Theme } from '../theme';

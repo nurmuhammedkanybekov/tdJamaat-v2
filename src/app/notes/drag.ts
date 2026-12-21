@@ -1,11 +1,3 @@
-// Moving notes by hand. With a mouse: press and pull. With a finger or a
-// pencil: hold for a moment (the page lets go of scrolling), then pull. Drop
-// on the upper or lower edge of a note to put it before or after; drop on its
-// middle to put it inside (a folder or a page). Anything carrying
-// data-drop-parent ("All notes", a crumb) takes it in at its end.
-//
-// Every element that can be moved carries data-doc-id, data-doc-kind and
-// data-doc-axis ('y' for rows, 'x' for cards in a grid).
 import { useEffect, useRef } from 'react';
 
 export type Zone = 'before' | 'after' | 'into';
@@ -25,7 +17,6 @@ const zoneOf = (el: HTMLElement, x: number, y: number): Zone => {
     return 'into';
 };
 
-/** Attach to a container; returns nothing — it listens for presses inside it. */
 export const useDocDrag = (root: React.RefObject<HTMLElement | null>, onDrop: (d: DropAt) => void) => {
     const dropRef = useRef(onDrop);
     useEffect(() => { dropRef.current = onDrop; }, [onDrop]);
@@ -108,14 +99,12 @@ export const useDocDrag = (root: React.RefObject<HTMLElement | null>, onDrop: (d
             if (drag) { place(e.clientX, e.clientY); return; }
             const far = Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLOP;
             if (!far) return;
-            if (press.touch) { clearTimeout(press.timer); press = null; return; } // a scroll, not a hold
+            if (press.touch) { clearTimeout(press.timer); press = null; return; }
             start();
             place(e.clientX, e.clientY);
         };
         const up = (e: PointerEvent) => { if (press && e.pointerId === press.pointer) finish(true); };
         const cancel = (e: PointerEvent) => {
-            // A finger that has picked a note up keeps it even if the browser
-            // tries to turn the gesture into a scroll.
             if (press && e.pointerId === press.pointer && !drag) { clearTimeout(press.timer); press = null; }
         };
         const touchMove = (e: TouchEvent) => {

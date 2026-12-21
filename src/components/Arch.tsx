@@ -1,5 +1,3 @@
-// An engraved arch (a door): the frame of the gates at the end of My Day
-// and on the sign-in page.
 import React from 'react';
 
 export const Arch: React.FC = () => (

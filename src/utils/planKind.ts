@@ -1,5 +1,3 @@
-// The kinds of plans and notes (see components/PlanKind.tsx): each with its
-// sign, its name and its unit, the same on every page.
 import { BookOpen, BookOpenText, Brain, CircleDot, HandHeart, Library, ScrollText, Sparkles } from 'lucide-react';
 import type React from 'react';
 import { t } from '../i18n';
@@ -18,10 +16,8 @@ export const KINDS: Record<PlanKind, { icon: React.ComponentType<{ className?: s
     book: { icon: Library, label: () => t('Китеп окуу'), unit: n => t('{0} бет', n) }
 };
 
-/** A plan's kind: its track first (reading, book), else what is memorized. */
 export const kindOfGoal = (g: Pick<JattooGoal, 'track' | 'category'>): PlanKind => (g.track === 'reading' ? 'reading' : g.track === 'book' ? 'book' : g.category);
 export const kindOfRecord = (r: Pick<JattooRecord, 'category'>): PlanKind => r.category;
 export const kindLabel = (k: PlanKind) => KINDS[k].label();
-/** "12 аят", "40 бет": the unit of the kind. */
 export const kindUnit = (k: PlanKind, n: number) => KINDS[k].unit(n);
 

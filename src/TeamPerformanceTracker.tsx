@@ -1,8 +1,3 @@
-// TeamPerformanceTracker.tsx — the app shell.
-// Puts the pieces together: who is logged in (hooks/useAuthUser), the results
-// and their live refresh (hooks/useResults), the view in the URL hash
-// (hooks/useHashRoute), the theme, the keyboard, and every modal. Each view
-// computes its own layout (src/components/views/*).
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { signOut, isAdminRole } from './services/authService';
 import { useInstallPrompt, useUpdateAvailable } from './pwa';
@@ -37,14 +32,9 @@ import { LoadingScreen, Sheet, StateCard } from './components/ui';
 import { t } from './i18n';
 import { prefetch, withReload } from './lazyLoad';
 
-// The chart library (Recharts) is only needed by these four, so they load on
-// demand: the first screen comes up without it, and the chunks are fetched
-// in the background right after (see prefetchLazy), so a tap on
-// Progress or a profile doesn't wait.
 const loadSeason = withReload(() => import('./components/views/SeasonView'));
 const loadProfile = withReload(() => import('./components/ProfileSheet'));
 const loadCompare = withReload(() => import('./components/CompareSheet'));
-// The results tabs load when the results are opened (most people start on My Day).
 const OverviewView = lazy(() => withReload(() => import('./components/views/OverviewView'))().then(m => ({ default: m.OverviewView })));
 const TeamsView = lazy(() => withReload(() => import('./components/views/TeamsView'))().then(m => ({ default: m.TeamsView })));
 const AwardsView = lazy(() => withReload(() => import('./components/views/AwardsView'))().then(m => ({ default: m.AwardsView })));
@@ -52,7 +42,6 @@ const CommunityView = lazy(() => withReload(() => import('./components/views/Com
 const SeasonView = lazy(() => loadSeason().then(m => ({ default: m.SeasonView })));
 const ProfileSheet = lazy(() => loadProfile().then(m => ({ default: m.ProfileSheet })));
 const CompareSheet = lazy(() => loadCompare().then(m => ({ default: m.CompareSheet })));
-// The sheets only open on a tap: loaded on demand too, prefetched the same way.
 const loadEntry = withReload(() => import('./components/DataEntryForm'));
 const loadAdmin = withReload(() => import('./components/AdminPanel'));
 const loadShare = withReload(() => import('./components/ShareSheet'));
@@ -70,14 +59,12 @@ const PlansBoard = lazy(() => withReload(() => import('./components/Plans'))().t
 const TazalykPanel = lazy(() => withReload(() => import('./components/TazalykPanel'))().then(m => ({ default: m.TazalykPanel })));
 const InspectorScreen = lazy(() => withReload(() => import('./components/InspectorScreen'))().then(m => ({ default: m.InspectorScreen })));
 const PrayerSheet = lazy(() => withReload(() => import('./components/PrayerSheet'))().then(m => ({ default: m.PrayerSheet })));
-// Prefetch uses the plain imports: a failure there must not reload the page.
 const prefetchLazy = () => prefetch(
     () => import('./components/DataEntryForm'), () => import('./components/views/SeasonView'),
     () => import('./components/ProfileSheet'), () => import('./components/CompareSheet'), () => import('./components/ShareSheet'),
     () => import('./components/AdminPanel'), () => import('./components/HistorySheet')
 );
 
-/** Placeholder while a section's code arrives (normally already prefetched). */
 const SectionLoading: React.FC = () => (
     <div className="py-24 flex justify-center" aria-busy="true" aria-label={t('Жүктөлүүдө')}>
         <div className="skeleton h-1 w-24" />
@@ -97,22 +84,17 @@ const TeamPerformanceTracker: React.FC = () => {
     const activeView = route.view;
 
     const [modal, setModal] = useState<Modal>(null);
-    // Read by the background refresh, which must not run while someone is
-    // typing results.
     const modalRef = useRef<Modal>(null);
     useEffect(() => { modalRef.current = modal; }, [modal]);
     const entryOpen = useCallback(() => modalRef.current === 'entry', []);
     const { data: allData, houses, loading, error, reload: loadData, updatedAt, stale, offline } = useResults(authUser ? `${authUser.role}:${authUser.houseId ?? ''}` : null, authChecked, entryOpen);
-    // Logged out: close whatever was open.
     useEffect(() => { if (!authUser) setModal(null); }, [authUser]);
 
     const [seasonChoice, setSeasonChoice] = useState<number | null>(null);
-    // null = "follow the latest" (a new week appears → it's shown automatically)
     const [selectedWeek, setSelectedWeek] = useState<number | null>(null);
     const [selectedPeriod, setSelectedPeriod] = useState<number | null>(null);
     const [compareInit, setCompareInit] = useState<CompareInit>({ kind: 'person' });
     const openCompare = (init: CompareInit) => { setCompareInit(init); setModal('compare'); };
-    // The data entry form: which house and week it opens on (null = defaults).
     const [entry, setEntry] = useState<{ houseId: string | null; week: number | null }>({ houseId: null, week: null });
     const openEntry = (houseId: string | null = null, week: number | null = null) => { setEntry({ houseId, week }); setModal('entry'); };
     const [shareTarget, setShareTarget] = useState<ShareTarget>({ type: 'week' });
@@ -121,8 +103,6 @@ const TeamPerformanceTracker: React.FC = () => {
     const updateAvailable = useUpdateAvailable(true);
     const [updateDismissed, setUpdateDismissed] = useState(false);
 
-    // The season on screen (default: the running one, or the latest with
-    // weeks). Everything below works on that season only, numbered from 1.
     const seasonId = allData ? (seasonChoice !== null && allData.seasons.some(x => x.id === seasonChoice) ? seasonChoice : defaultSeasonId(allData)) : null;
     const data = useMemo(() => (allData && seasonId !== null ? seasonView(allData, seasonId) : null), [allData, seasonId]);
     const insights = useMemo(() => (data ? buildInsights(data) : null), [data]);
@@ -131,8 +111,6 @@ const TeamPerformanceTracker: React.FC = () => {
     const awards = useMemo(() => (data && insights ? computeAwards(data, insights, { seasonClosed, seasonName: seasonNameForAwards }) : []), [data, insights, seasonClosed, seasonNameForAwards]);
     const chooseSeason = (id: number) => { setSeasonChoice(id); setSelectedWeek(null); setSelectedPeriod(null); };
 
-    // The week on screen, and the keys/tab title that follow it. (Computed
-    // before the early returns below: hooks must always run.)
     const weekCount = data?.weeks.length ?? 0;
     const weekIndex = selectedWeek === null ? weekCount - 1 : Math.min(selectedWeek, weekCount - 1);
     const isWeekly = activeView === 'overview' || activeView === 'teams' || activeView === 'awards';
@@ -142,11 +120,9 @@ const TeamPerformanceTracker: React.FC = () => {
         next: isWeekly && weekIndex < weekCount - 1 ? () => goWeek(weekIndex + 1) : undefined,
         tab: i => { if (TABS[i]) setActiveView(TABS[i].key); }
     });
-    // Sections below the screen rise into view as they are scrolled to.
     const viewRef = useRef<HTMLDivElement>(null);
     useSpotlight();
     useAutoReveal(viewRef, `${activeView}|${!!allData}`);
-    // Once the results are on screen, fetch the on-demand code in the background.
     const hasData = !!allData;
     useEffect(() => {
         if (!hasData) return;
@@ -158,9 +134,6 @@ const TeamPerformanceTracker: React.FC = () => {
         document.title = authUser && tab && activeView !== 'overview' ? `${tab.label} · tdJamaat` : 'tdJamaat';
     }, [activeView, authUser]);
 
-    // A link from elsewhere in the app opens one tool straight away (the duty
-    // line on My Day, the menu's "Кызмат"): #/overview?do=enter, ?do=admin,
-    // ?do=plans, #/community?do=challenges. The address is tidied after.
     const hasJattoo = !!allData?.jattoo;
     const role = authUser?.role, ownHouse = authUser?.houseId ?? null;
     useEffect(() => {
@@ -184,16 +157,10 @@ const TeamPerformanceTracker: React.FC = () => {
         return () => window.removeEventListener('hashchange', act);
     }, [role, ownHouse, hasData, hasJattoo, appRoute]);
 
-    // The everyday pages (Бүгүн, Куран, Тасбихат, Зикир): open to everyone.
     if (appRoute) {
         const ctxHouse = authUser?.houseId ? houses.find(h => h.id === authUser.houseId)?.name ?? null : null;
         return <AppPages route={appRoute} theme={theme} onToggleTheme={toggleTheme} ctx={{ signedIn: !!authUser, role: authUser?.role, houseId: authUser?.houseId ?? null, houseName: ctxHouse, data: allData }} />;
     }
-    // A member signed in with Google: their home is "Менин күнүм" (the results
-    // behind the captains' login are not theirs).
-    // The front door is "Менин күнүм" for everyone not signed in as staff: the
-    // site opens on the day (prayer times, Quran, tasbihat), and the sign-in
-    // page is one tap away (#/overview), not a wall.
     const bare = /^#?\/?$/.test(window.location.hash);
     if (!authUser && authChecked && (bare || cachedLink())) return <AppPages route={{ page: 'today', arg: null }} theme={theme} onToggleTheme={toggleTheme} ctx={{ signedIn: false }} />;
     if (!authChecked) return <LoadingScreen />;
@@ -215,7 +182,6 @@ const TeamPerformanceTracker: React.FC = () => {
     const authHouseName = authUser?.houseId ? houses.find(h => h.id === authUser.houseId)?.name ?? null : null;
     const latestWeekNumber = Math.max(...allData.weeks.map(w => w.globalWeek));
 
-    // A new season that has no weeks yet: say so, and offer the last one.
     if (data.weeks.length === 0) {
         const previous = [...allData.seasons].reverse().find(x => allData.weeks.some(w => w.seasonId === x.id));
         return (
@@ -238,7 +204,6 @@ const TeamPerformanceTracker: React.FC = () => {
     const currentWeekData = data.weeks[weekIndex];
     const periodIndex = selectedPeriod === null ? Math.max(0, Math.ceil(data.weeks.length / 4) - 1) : selectedPeriod;
 
-    // The monument: the week's leading house and its average (submitted houses only).
     const leader = [...insights.houses.values()].find(h => weekOf(h.weeks, weekIndex)?.rank === 1);
     const leaderWeek = leader ? weekOf(leader.weeks, weekIndex) : undefined;
     const runnerUp = [...insights.houses.values()]
@@ -249,19 +214,14 @@ const TeamPerformanceTracker: React.FC = () => {
     const weekPeople = [...insights.members.values()].map(m => weekOf(m.weeks, weekIndex)).filter(w => w && w.submitted);
     const submittedHouses = currentWeekData.teams.filter(it => it.submitted).length;
     const monument = activeView === 'overview' ? {
-        // Until every house has entered (or the week is locked) the leader is
-        // only provisional: say so instead of crowning a "house of the week".
         kicker: weekComplete(currentWeekData)
             ? t('{0}-апта · аптанын үйү', currentWeekData.weekNumber)
             : t('{0}-апта · азырынча алдыда', currentWeekData.weekNumber),
         title: leader?.name ?? t('Маалымат күтүлүүдө'),
         value: leaderWeek ? fmt(leaderWeek.avg) : '—',
         sub: t('үй рейтинги · {0} адам · {1}/{2} үй киргизди', weekPeople.length, submittedHouses, currentWeekData.teams.length),
-        // The drama of the week: by how much, and over whom.
         lead: leaderWeek && runnerUp ? t('{0} упай алдыда · {1}', fmt(leaderWeek.avg - runnerUp.avg), runnerUp.name) : undefined,
-        // Every house has entered (or the week is locked): a moment of celebration.
         complete: weekComplete(currentWeekData) && !!leaderWeek,
-        // Every house that entered, on one engraved scale by its rating.
         race: [...insights.houses.values()].map(h => ({ id: h.id, name: h.name, w: weekOf(h.weeks, weekIndex) }))
             .filter(x => x.w?.submitted && x.w.rank !== null).map(x => ({ name: x.name, avg: x.w!.avg, own: x.id === authUser?.houseId, lead: x.w!.rank === 1 }))
     } : undefined;
@@ -273,7 +233,6 @@ const TeamPerformanceTracker: React.FC = () => {
         canNext: weekIndex < data.weeks.length - 1,
         onPrev: () => goWeek(weekIndex - 1),
         onNext: () => goWeek(weekIndex + 1),
-        // Any week of the season, straight from the list.
         index: weekIndex,
         options: data.weeks.map(w => {
             const range = formatWeekRange(w.startDate ?? null, w.endDate ?? null);
@@ -284,7 +243,6 @@ const TeamPerformanceTracker: React.FC = () => {
 
     const profileSeries = route.memberId ? insights.members.get(route.memberId) : undefined;
 
-    // The desk: a captain's own house this week, or (admin) who is still missing.
     const ownDesk = authUser.role === 'leader' && authUser.houseId ? houseDesk(data, insights, authUser.houseId, weekIndex) : null;
     const desk = isAdminRole(authUser.role)
         ? <AdminDeskPanel desk={adminDesk(currentWeekData, insights, weekIndex)} onEnterFor={houseId => openEntry(houseId, currentWeekData.globalWeek)} onAdmin={() => setModal('admin')} onLock={async (w, v) => { await setWeekLocked(w, v); await loadData(true); }} />
@@ -301,7 +259,6 @@ const TeamPerformanceTracker: React.FC = () => {
             />
         );
 
-    // The month challenge across the jamaat: the admin and the captains (a captain changes only their own house's).
     const boardHouses = currentWeekData.teams.map(tm => ({ id: tm.id, name: tm.name, members: tm.members.map(m => ({ id: m.id, name: m.name })) }));
     const boardOwn = authUser.role === 'leader' ? authUser.houseId ?? null : null;
     const board = isAdminRole(authUser.role) || authUser.role === 'leader'
@@ -384,7 +341,6 @@ const TeamPerformanceTracker: React.FC = () => {
                                 tdJamaat{updatedAt && <> · {t('жаңыртылды {0}', clock(updatedAt))}</>}
                             </p>
                         </div>
-                        {/* Keyboard shortcuts (hooks/useKeyboardNav), for the laptop in meetings. */}
                         <p className="hidden lg:block text-center text-[0.72rem] pb-4 -mt-2" style={{ color: 'var(--text-muted)' }}>
                             <kbd className="kbd">←</kbd> <kbd className="kbd">→</kbd> {t('апта')} · <kbd className="kbd">1</kbd>–<kbd className="kbd">{TABS.length}</kbd> {t('бөлүмдөр')}
                         </p>

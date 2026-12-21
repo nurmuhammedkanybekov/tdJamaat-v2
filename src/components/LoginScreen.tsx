@@ -14,12 +14,6 @@ import { inAppBrowser, isIos } from '../utils/inApp';
 import { LangSwitch } from './LangSwitch';
 import { GoogleButton } from './GoogleButton';
 
-// One door, as on any site: Google, or an email (or a jamaat login) and a
-// password. Who comes in is worked out from what is typed — an address is an
-// account by email; a plain login ("admin", a house's name) is one of the
-// jamaat's own accounts — so a visitor is never asked to choose between
-// kinds of account they have never heard of. The site is private, and so is
-// this page: it says nothing about the jamaat, its houses or who keeps it.
 const LAST_LOGIN = 'tdjamaat-login-name';
 const readLastLogin = () => { try { return localStorage.getItem(LAST_LOGIN) ?? localStorage.getItem('tdjamaat-login-house') ?? ''; } catch { return ''; } };
 const remember = (v: string) => { try { localStorage.setItem(LAST_LOGIN, v); localStorage.removeItem('tdjamaat-login-mode'); } catch { /* not critical */ } };
@@ -37,23 +31,18 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
     const [loading, setLoading] = useState(false);
-    // A suggested address ("gmail.con" → "gmail.com"), applied with one tap.
     const [fix, setFix] = useState('');
-    // What may follow an answer: the confirmation link sent again.
     const [follow, setFollow] = useState<'' | 'resend'>('');
     const [linkCopied, setLinkCopied] = useState(false);
     const webview = inAppBrowser();
 
     const go = (next: Step) => {
         setStep(next); setError(''); setNotice(''); setFollow(''); setFix(''); setPassword('');
-        // A jamaat login is no email: the other two screens start empty.
         if (next !== 'in') setIdent(v => (v.includes('@') ? v : ''));
     };
     const failText = (err: unknown, byLogin: boolean) => {
         const message = err instanceof Error ? err.message : '';
         const status = (err as { status?: number })?.status;
-        // Only a credentials rejection means "wrong password": a network failure
-        // must not send someone retyping a password that was right.
         if (/invalid login credentials/i.test(message)) return byLogin ? t('Логин же сыр сөз туура эмес') : t('Email же сыр сөз туура эмес. Мурда Google менен киргенсиз болсо, жогорудагы Google баскычын басыңыз.');
         if (/email not confirmed/i.test(message)) return t('Email али ырастала элек. Катыңыздагы шилтемени ачыңыз.');
         if (status === 429 || /too many|rate limit/i.test(message)) return t('Аракет өтө көп болду. Бир мүнөттөн кийин кайра аракет кылыңыз.');
@@ -66,13 +55,12 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         setError(''); setNotice(''); setFollow(''); setFix('');
         const typed = ident.trim();
         if (!typed) { setError(step === 'in' ? t('Email же логинди жазыңыз') : t('Email жазыңыз')); return; }
-        // Signing in with a login (no "@"): one of the jamaat's own accounts.
         if (step === 'in' && !typed.includes('@')) {
             if (!password) { setError(t('Сыр сөздү жазыңыз')); return; }
             setLoading(true);
             try { await signInStaff(typed, password, []); remember(typed); }
             catch (err) { setError(failText(err, true)); setLoading(false); }
-            return; // the app shell takes it from here; the button keeps spinning
+            return;
         }
         const checked = checkEmail(typed);
         if (!checked.ok) {
@@ -97,7 +85,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
             const message = err instanceof Error ? err.message : '';
             const code = (err as { code?: string })?.code;
             if (step === 'up' && (code === 'user_already_exists' || /already registered|already been registered|already exists/i.test(message))) {
-                // They have an account already: to signing in, the address kept.
                 go('in'); setIdent(clean);
                 setNotice(t('Бул email менен аккаунтуңуз мурдатан бар. Сыр сөзүңүз менен кириңиз. Google менен ачкан болсоңуз, Google баскычын басыңыз; сыр сөздү унутсаңыз, жаңысын коюңуз.'));
             } else {
@@ -120,26 +107,18 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
 
     return (
         <main className="lgn">
-            {/* One page, one sky: the name rises in it and the card sits beneath,
-                on a phone and on a wide screen alike. At night the stars, and the Kyrgyz constellations
-                (Үркөр, Жетиген) among them. */}
             <div className="lgn-sky hero login-sky" aria-hidden="true">
                 <SkyLayer phase={sky.phase} progress={sky.progress} />
                 <StarField count={110} rich />
-                {/* On a wide screen, two great medallions turning very slowly at
-                    the sides, half in view: the page framed, never empty. */}
                 <span className="lgn-side is-l"><Medallion size={720} className="spin-slow" /></span>
                 <span className="lgn-side is-r"><Medallion size={720} className="spin-slow" /></span>
             </div>
             <header className="lgn-brand animate-fade-up">
-                {/* A great medallion turning very slowly behind the mark, and a soft light. */}
                 <span className="lgn-halo" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span>
                 <span className="hero-glow lgn-glow" aria-hidden="true" />
                 <Mark size={52} className="lgn-mark pop-in" style={{ color: 'var(--gold)' }} />
                 <div className="lgn-name font-display gold-sheen">tdJamaat</div>
                 <span className="lgn-rule" aria-hidden="true"><i /><b /><i /></span>
-                {/* The Bismillah, as the Qur'an page has it: the first verse of al-Fatiha in the
-                    King Fahd Complex's text (stored as received), in its own typeface. */}
                 <p dir="rtl" lang="ar" className="lgn-basmala quran-text">{basmala || '\u00a0'}</p>
             </header>
 
@@ -211,7 +190,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                         </p>
                     )}
                 </div>
-                {/* Signing in is never required: the everyday pages work without it. */}
                 <a href="#/today" className="lgn-skip">{t('Азырынча аккаунтсуз улантуу')}<ArrowRight className="w-3.5 h-3.5" /></a>
             </section>
         </main>

@@ -46,7 +46,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ data, onClose, onChanged
     const latestWeek = data.weeks.length ? Math.max(...data.weeks.map(w => w.globalWeek)) : 0;
     const label = (n: number) => weekLabel(data, n);
     const [applyFrom, setApplyFrom] = useState(latestWeek);
-    // Week dates: the Thursday the running season's first week began.
     const seasonFirst = [...data.seasons].sort((a, b) => b.firstWeek - a.firstWeek)[0]?.firstWeek ?? (data.weeks[0]?.globalWeek ?? 1);
     const firstWeekData = data.weeks.find(w => w.globalWeek === seasonFirst);
     const [firstThursday, setFirstThursday] = useState<string>(firstWeekData?.startDate ?? thursdayOf(new Date()));
@@ -118,7 +117,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ data, onClose, onChanged
                         </button>
                     )}
 
-                    {/* The jamaat week runs Thursday → Wednesday. */}
                     <div className="card card-pad mb-5">
                         <div className="flex items-center gap-2 font-bold" style={{ color: 'var(--text-primary)' }}><CalendarDays className="w-4 h-4" style={{ color: 'var(--gold)' }} />{t('Апталардын даталары')}</div>
                         <p className="text-[0.8rem] mt-1" style={{ color: 'var(--text-muted)' }}>{t('Апта бейшембиден шаршембиге чейин. Сезондун {0} башталган бейшембини тандасаңыз, калган апталар өзү эсептелет.', label(seasonFirst))}</p>

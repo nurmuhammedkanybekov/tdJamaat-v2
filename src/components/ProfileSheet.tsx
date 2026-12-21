@@ -32,7 +32,6 @@ interface ProfileSheetProps {
     onShare: (card: 'week' | 'season') => void;
     onCompare: () => void;
     onClose: () => void;
-    /** The captain of this person's house or an admin: memorization notes can be corrected here. */
     manage?: { staff: boolean; onChanged: () => void };
 }
 
@@ -80,7 +79,6 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
         >
             <div className="w-full max-w-[54rem] max-h-[94dvh] sm:max-h-[92vh] flex flex-col overflow-hidden rounded-t-[6px] sm:rounded-[3px] animate-sheet-up" style={{ backgroundColor: 'var(--page-plane)', boxShadow: 'var(--shadow-lift)', border: '1px solid var(--border-strong)' }}>
                 <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-                    {/* Portrait */}
                     <div className="relative px-6 sm:px-12 pt-10 sm:pt-12 pb-10 text-center">
                         <Corners inset={14} size={30} />
                         <button onClick={onClose} aria-label={t('Жабуу')} className="absolute top-4 right-4 sm:top-5 sm:right-5 w-10 h-10 inline-flex items-center justify-center z-10 transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>
@@ -112,7 +110,6 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                     </div>
 
                     <div className="px-6 sm:px-12 pb-12 space-y-14">
-                        {/* Trend */}
                         <section>
                             <H3 aside={<span className="text-[0.78rem] italic" style={{ color: 'var(--text-muted)' }}>{t('үзүк сызык: план 100% ({0})', PLAN_SCORE)}</span>}>{t('Упай динамикасы')}</H3>
                             {chartData.length >= 2 ? (
@@ -139,7 +136,6 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                             )}
                         </section>
 
-                        {/* Season so far — "Wrapped" */}
                         <section>
                             <H3 aside={<span className="text-[0.78rem] italic" style={{ color: 'var(--text-muted)' }}>{seasonFinished ? t('сезон аяктады') : t('азырынча')}</span>}>{t('Сезон {0}', seasonName)}</H3>
                             <div className="profile-season grid grid-cols-2 sm:grid-cols-3">
@@ -161,7 +157,6 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                             {summary.excusedWeeks > 0 && <p className="text-[0.82rem] italic text-center mt-1" style={{ color: 'var(--text-muted)' }}>{t('{0} апта себептүү (ооруп же сапарда), эсепке кирген жок.', summary.excusedWeeks)}</p>}
                         </section>
 
-                        {/* Targets */}
                         <section>
                             <H3 aside={<span className="text-[0.78rem] italic" style={{ color: 'var(--text-muted)' }}>{current.perfect ? t('бардык план аткарылды') : t('аткарылды / план')}</span>}>{t('{0}-апта: планга карата', current.weekNumber)}</H3>
                             {current.submitted ? (
@@ -171,7 +166,6 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                             )}
                         </section>
 
-                        {/* Where the points came from */}
                         <section>
                             <h3 className="font-display text-[1.6rem] mb-2" style={{ color: 'var(--text-primary)' }}>{t('Упай кайдан келди')}</h3>
                             <div className="flex flex-wrap gap-1 mb-6" role="group" aria-label={t('Упай кайдан келди')}>
@@ -189,7 +183,6 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                             )}
                         </section>
 
-                        {/* Medals */}
                         <section>
                             <H3>{t('Сыйлыктар')}</H3>
                             {grouped.length === 0 ? (
@@ -223,7 +216,6 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                             )}
                         </section>
 
-                        {/* History */}
                         <section>
                             <H3 aside={perfectBest >= 2 ? <span className="text-[0.78rem] italic" style={{ color: 'var(--text-muted)' }}>{t('эң узун серия: {0} апта', perfectBest)}</span> : undefined}>{t('Апталар')}</H3>
                             <ol>
@@ -240,7 +232,6 @@ export const ProfileSheet: React.FC<ProfileSheetProps> = ({ series, data, insigh
                             </ol>
                         </section>
                         <JattooProfile data={data} memberId={series.id} manage={manage} />
-                        {/* The camp, the month challenge and the Tahajjud round (for the captain and the admin). */}
                         {manage?.staff && <PersonChallenges memberId={series.id} />}
                     </div>
                 </div>

@@ -36,7 +36,6 @@ describe('a rating keeps the checklist it was given under', () => {
         const scores = { A: 5, B: 5, C: 5, D: 5, E: 5 };
         const items = itemsOfRating(old, now);
         expect(tazalykPoints(normalizeScores(scores, items), items)).toBe(25);
-        // without the remembered list it would have fallen
         expect(tazalykPoints(normalizeScores(scores, now), now)).toBeLessThan(25);
     });
     it('falls back to the current list when none was kept', () => {

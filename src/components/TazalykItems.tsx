@@ -1,8 +1,3 @@
-// The Тазалык checklist, kept by the icl (and the admin): rename an item, add
-// one, take one away, change the order. Each line remembers its first name,
-// so a rename carries the item's past scores with it (the database moves
-// them, supabase/tazalyk-items-2026-12.sql), and a past week keeps the list
-// it was rated under — adding or removing an item never changes old points.
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Loader2, Plus, X } from 'lucide-react';
 import { saveTazalykItems } from '../services/dataService';

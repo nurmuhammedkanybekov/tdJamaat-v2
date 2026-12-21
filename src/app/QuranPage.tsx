@@ -1,8 +1,3 @@
-// Куран. The contents (surahs or juz, a search that understands «бакара»,
-// «baqara» or «2:255», where you stopped, saved ayahs) and the reader:
-// ayah by ayah with the meaning under each, or the mushaf's continuous text.
-// The Arabic is the King Fahd Complex's text in its own typeface; the meaning
-// is a published translation (quranData.ts). Nothing is typed in by hand.
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, BookmarkCheck, Check, Repeat, ChevronLeft, ChevronRight, Copy, Languages, MoreHorizontal, Play, Search, X } from 'lucide-react';
 import { recite, reciteRepeat, useRecitation } from './recitation';
@@ -40,7 +35,6 @@ const useIndex = () => {
 
 const placeName = (s: Surah) => (s.place === 'makkah' ? t('Мекке') : t('Мадина'));
 
-/** A number in the eight-pointed star of the mushaf (۞, two squares). */
 const Diamond: React.FC<{ n: number | string; size?: number }> = ({ n, size = 36 }) => (
     <span className="q-star tabular" style={{ width: size, height: size, fontSize: size > 30 ? '0.84rem' : '0.72rem' }}>
         <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8.5" y="8.5" width="23" height="23" /><rect x="8.5" y="8.5" width="23" height="23" transform="rotate(45 20 20)" /></svg>
@@ -48,9 +42,6 @@ const Diamond: React.FC<{ n: number | string; size?: number }> = ({ n, size = 36
     </span>
 );
 
-// ---------------------------------------------------------------------------
-// Contents
-// ---------------------------------------------------------------------------
 const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const { index, failed, retry } = useIndex();
     const [tab, setTab] = useState<'surah' | 'juz' | 'saved'>('surah');
@@ -58,8 +49,6 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
     const [q, setQ] = useState('');
     const last = loadLastRead();
     const marks = loadMarks();
-    // Where the reading goes on: after the pages last marked read, or the
-    // place last opened, whichever was later (src/utils/quranResume).
     const resume = resumeOf({ opened: last, marked: loadMarkedAt(), read: khatmOf(loadPractice().pages).round });
     const byMark = resume.from === 'marked';
     const resumeSurah = byMark ? surahAt(resume.page) : last?.surah ?? 1;
@@ -79,8 +68,6 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
     return (
         <AppFrame page="quran" title={t('Куран')} sub={t('{0} сүрө · 30 пара · {1} бет', total, 604)} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto">
-                {/* Where I stopped: a bookmark ribbon, the surah's own name in Arabic,
-                    and how far through the 604 pages of the mushaf that is. */}
                 <section className="q-mark">
                     <span className="q-ribbon" aria-hidden="true" />
                     <button onClick={() => go(byMark ? `#/quran/p/${resume.page}` : last ? (loadMode() !== 'surah' && last.page ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran/1')} className="q-mark-main">
@@ -106,15 +93,11 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
                             </div>
                         );
                     })()}
-                    {/* Two ways on from here, as two leaves of one spread: the
-                        mushaf's pages, and the record of what was read. */}
                     <KhatmRing page={byMark ? resume.page : last?.page ?? 0} />
                 </section>
                 <KhatmPlan />
                 {tajweed && <TajweedSheet onClose={() => setTajweed(false)} />}
 
-                {/* The book's contents: surahs, juz or what was saved, a search over
-                    them, and the tajweed rules close at hand. */}
                 <div className="qh">
                     <div className="qh-tabs" role="tablist">
                         {([['surah', t('Сүрөлөр')], ['juz', t('Паралар')], ['saved', t('Сакталгандар')]] as const).map(([k, label]) => (
@@ -186,13 +169,8 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
     );
 };
 
-// ---------------------------------------------------------------------------
-// Reader
-// ---------------------------------------------------------------------------
 const copy = async (text: string) => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
 
-/** What can be done with one ayah: listen from it, keep it, read its
- *  meaning, copy it — a card over the dock, each action named. */
 const AyahActions: React.FC<{ surah: Surah; ayah: number; text: string; meaning?: string; onMeaning?: () => void; onClose: () => void }> = ({ surah, ayah, text, meaning, onMeaning, onClose }) => {
     const [marked, setMarked] = useState(() => isMarked(surah.n, ayah));
     const [copied, setCopied] = useState(false);
@@ -235,14 +213,11 @@ const Footnote: React.FC<{ text: string }> = ({ text }) => {
     );
 };
 
-
-/** The ayah at the top of the screen (the reading position). */
 const topAyah = (): HTMLElement | null => {
     const marks = [...document.querySelectorAll<HTMLElement>('[data-ayah]')];
     return marks.find(m => m.getBoundingClientRect().bottom > 110) ?? marks[marks.length - 1] ?? null;
 };
 
-/** The ayah being recited stays in sight and in gold. */
 const useFollowVoice = () => {
     const rec = useRecitation();
     useEffect(() => {
@@ -258,11 +233,6 @@ const useFollowVoice = () => {
     }, [rec.surah, rec.ayah, rec.playing]);
 };
 
-/** "Окудум": pages count only when the reader says so, not by scrolling past
- *  them. Shows whether the open page is marked and how many today; opens the
- *  sheet to mark this page, a range, a juz or a surah. */
-// A verse to show and light up once the mushaf page that holds it is drawn
-// (coming from the meaning view, a search, a dua's reference…).
 const FLASH = 'tdjamaat-quran-flash';
 const flashAt = (surah: number, ayah: number) => { try { sessionStorage.setItem(FLASH, `${surah}:${ayah}`); } catch { /* not critical */ } };
 const useFlash = (ready: unknown) => {
@@ -280,12 +250,6 @@ const useFlash = (ready: unknown) => {
     }, [ready]);
 };
 
-
-/** On the Quran's first page: today's pages, and the way to mark what was
- *  read (also from a paper mushaf). */
-/** The khatm as a rosette: thirty arcs, one for each juz, filling gold as
- *  its pages are read; a diamond where the reader stopped; the page in the
- *  middle. Under it two words: open the mushaf, mark today's reading. */
 const KhatmRing: React.FC<{ page: number }> = ({ page }) => {
     const [, bump] = useState(0);
     const [open, setOpen] = useState(false);
@@ -296,7 +260,6 @@ const KhatmRing: React.FC<{ page: number }> = ({ page }) => {
     }, []);
     const store = loadPractice();
     const today = pagesOn(store);
-    // The khatm now being read: the pages marked since the last khatm closed.
     const kh = khatmOf(store.pages);
     const read = kh.round;
     const R = 84, gap = 2.2;
@@ -345,14 +308,8 @@ const KhatmRing: React.FC<{ page: number }> = ({ page }) => {
     );
 };
 
-
-// ---------------------------------------------------------------------------
-// One verse, as Бет and Сүрө show it: its number, the Arabic, the
-// transcription and the meaning, each shown or not by the reader's choice.
-// ---------------------------------------------------------------------------
 interface Extras { meaning: Record<string, Rendering[]>; tl: Record<number, string[]>; taj: Record<number, TajweedRanges[]> }
 
-/** The meaning, transcription and tajweed of the surahs on screen, loaded only when shown. */
 const useExtras = (surahs: number[], want: { tr: boolean; tl: boolean; taj: boolean }): Extras => {
     const key = [...new Set(surahs)].join(',');
     const lang = translationLang();
@@ -371,8 +328,6 @@ const useExtras = (surahs: number[], want: { tr: boolean; tl: boolean; taj: bool
 };
 const meaningOf = (ex: Extras, surah: number, ayah: number): Rendering | undefined => ex.meaning[`${translationLang()}:${surah}`]?.[ayah - 1];
 
-/** Learning by heart: the verse's first word, the rest veiled until a tap;
- *  the verse's number stays in sight. */
 const MemoVerse: React.FC<{ text: string; size: number }> = ({ text, size }) => {
     const [open, setOpen] = useState(false);
     const num = /[\s\u00a0]*[\u0660-\u0669]+\s*$/.exec(text);
@@ -424,7 +379,6 @@ const AyahRow: React.FC<{
     );
 };
 
-/** A surah's head, as in a mushaf: its name in a frame, then the basmala. */
 const SurahHead: React.FC<{ surah: Surah; basmala: string | null; size?: number; compact?: boolean }> = ({ surah, basmala, size, compact }) => (
     <>
         <header className={`surah-head text-center ${compact ? 'my-5' : 'mb-6'}`}>
@@ -439,9 +393,6 @@ const SurahHead: React.FC<{ surah: Surah; basmala: string | null; size?: number;
 
 const resized = (s: number, by: number) => { const next = Math.min(3.2, Math.max(1.2, Math.round((s + by) * 10) / 10)); saveSize(next); return next; };
 
-// ---------------------------------------------------------------------------
-// Сүрө: a whole surah, verse by verse
-// ---------------------------------------------------------------------------
 const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleTheme: () => void }> = ({ n, at, theme, onToggleTheme }) => {
     const { index } = useIndex();
     const surah = index?.[n - 1];
@@ -475,13 +426,9 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
         return () => { alive = false; };
     }, [n, attempt]);
 
-    // Return to the place asked for (or where the reader stopped); then
-    // remember the ayah at the top.
     const ready = !!ayahs && !!surah;
     useEffect(() => {
         if (!ready) return;
-        // The jump happens once per surah: a later run of this effect (the
-        // surah's data arriving again) must not throw the reader back to the top.
         const first = placed.current !== n;
         placed.current = n;
         const resume = first ? startAt.current : null;
@@ -518,7 +465,6 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
     const switchMode = (m: ReadMode) => {
         saveMode(m);
         if (m === 'surah') return;
-        // The same verse, on its page.
         flashAt(n, where.ayah);
         go(`#/quran/p/${where.page || surah?.page || 1}`);
     };
@@ -553,7 +499,6 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                             })}
                         </ol>
 
-                        {/* The end of the surah: the next one, as a mushaf turns its page. */}
                         <div className="mt-10 pt-6 text-center" style={{ borderTop: '1px solid var(--gold-dim)' }}>
                             {n < 114 && index && (
                                 <button onClick={() => go(`#/quran/${n + 1}`)} className="row-link inline-flex flex-col items-center px-6 py-3">
@@ -579,18 +524,14 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
     );
 };
 
-// ---------------------------------------------------------------------------
-// Бет and Мусхаф: the mushaf's 604 pages
-// ---------------------------------------------------------------------------
 let pagesCache: Array<[number, number]> | null = null;
 const loadPages = async () => pagesCache ?? (pagesCache = await (await fetch('/quran/pages.json')).json() as Array<[number, number]>);
 
 interface PageLine { surah: number; ayah: number; text: string; juz: number; sajda: boolean }
-/** The ayahs on mushaf page `p` (1…604). */
 const pageContent = async (p: number): Promise<PageLine[]> => {
     const pages = await loadPages();
     const [s0, a0] = pages[p - 1];
-    const end = pages[p]; // first ayah of the next page
+    const end = pages[p];
     const out: PageLine[] = [];
     let s = s0, a = a0;
     for (;;) {
@@ -604,8 +545,6 @@ const pageContent = async (p: number): Promise<PageLine[]> => {
     return out;
 };
 
-/** On a touch screen the mushaf is read, not tapped: a tap shows or hides
- *  the frame, a long press opens the verse. With a mouse a click opens it. */
 const COARSE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basmala: string | null; size: number; onPick: (l: PageLine) => void; onTap?: () => void; leaf?: 'next' | 'prev' | 'still'; fit?: boolean; picked?: string; read?: 'today' | 'round' }> = ({ p, lines, index, basmala, size, onPick, onTap, leaf, fit, picked, read }) => {
@@ -619,8 +558,6 @@ const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basma
         return a ? lines.find(l => l.surah === Number(a.dataset.surah) && l.ayah === Number(a.dataset.ayah)) ?? null : null;
     };
 
-    // The page made to fit the screen: the largest text with which the whole
-    // page stands between the bar and the dock.
     const tajLoaded = surahs.every(n => !taj || ex.taj[n]);
     useLayoutEffect(() => {
         const el = sheet.current, body = el?.querySelector<HTMLElement>('.quran-body'), stage = el?.closest<HTMLElement>('.qr-stage');
@@ -644,7 +581,6 @@ const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basma
         return () => { alive = false; window.removeEventListener('resize', run); };
     }, [fit, size, lines, tajLoaded]);
 
-    // A tap or a long press, told apart (touch screens).
     const press = useRef<{ x: number; y: number; timer: number; fired: boolean } | null>(null);
     const onPointerDown = (e: React.PointerEvent) => {
         if (!COARSE) return;
@@ -670,7 +606,6 @@ const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basma
 
     return (
         <section ref={sheet} className={`mushaf-sheet ${leaf ? `is-leaf turn-${leaf}` : ''} ${fit ? 'is-fit' : ''}`} data-sheet={p} data-read={read} aria-label={t('{0}-бет', p)}>
-            {/* A page read: a gold ribbon today, a gold corner for this khatm. */}
             {read && <span className="mushaf-read" aria-label={read === 'today' ? t('Бүгүн окулду') : t('Бул хатмда окулган')} title={read === 'today' ? t('Бүгүн окулду') : t('Бул хатмда окулган')} />}
             <div className="mushaf-head">
                 <span>{first ? index[first.surah - 1].name : ''}</span>
@@ -691,8 +626,6 @@ const MushafPage: React.FC<{ p: number; lines: PageLine[]; index: Surah[]; basma
     );
 };
 
-/** Pages one at a time, like a book: a swipe, the arrows or the dock turn
- *  them. As in a mushaf, the next page comes from the left. */
 const useLeaf = (start: number) => {
     const [cur, setCur] = useState(start);
     const [dir, setDir] = useState<'next' | 'prev' | 'still'>('still');
@@ -711,7 +644,6 @@ const useLeaf = (start: number) => {
     return { cur, dir, lines: cache[cur] ?? null, linesOf: (p: number) => cache[p] ?? null, failed, retry: () => { setFailed(false); fetchPage(cur); }, turn };
 };
 
-/** A first look at the mushaf on a phone: how it is turned and opened. */
 const HINT = 'tdjamaat-mushaf-hint';
 const useFirstHint = (on: boolean) => {
     const [show, setShow] = useState(false);
@@ -746,11 +678,8 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
     const bottom = useRef<HTMLDivElement>(null);
     const leaf = useLeaf(start);
     const mushaf = mode === 'mushaf';
-    // Бет is always a page at a time; the mushaf as a book or as one scroll.
     const single = !mushaf || flow === 'page';
     const fit = mushaf && single && view.fit;
-    // A wide screen shows two facing pages, as an open mushaf: the odd page on
-    // the right, the even one on the left; a turn moves two pages.
     const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1100px)').matches);
     useEffect(() => {
         const mq = window.matchMedia('(min-width: 1100px)');
@@ -785,7 +714,6 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
     useEffect(() => { loadSurah(1).then(f => setBasmala(basmalaOf(f))).catch(() => undefined); }, []);
     useEffect(() => { if (!single) add(start); }, [single, start, add]);
 
-    // The next page arrives before the reader reaches the end of this one.
     const last = sheets[sheets.length - 1]?.p ?? start;
     useEffect(() => {
         const el = bottom.current;
@@ -793,22 +721,17 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
         const io = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) add(last + 1); }, { rootMargin: '1200px 0px' });
         io.observe(el);
         return () => io.disconnect();
-        // A new observer after each page reports at once if the end is still near.
     }, [last, sheets.length, add, single]);
 
     const remember = useCallback((p: number, surah: number, ayah: number, juz: number) => {
         if (!index) return;
         setWhere({ p, surah, ayah, juz });
         saveLastRead({ surah, ayah, name: index[surah - 1].name, page: p });
-        // Only a page's own address is kept up to date: once the reader has
-        // gone elsewhere (a surah, the contents), the address is not taken back.
         const h = window.location.hash;
-        // The view's letter (p: pages, m: mushaf) is kept, so a reload opens the same view.
         const kind = /^#\/quran\/([pm])\/\d+$/.exec(h)?.[1];
         if (kind && h !== `#/quran/${kind}/${p}`) window.history.replaceState(null, '', `#/quran/${kind}/${p}`);
     }, [index]);
 
-    // Where the reader is: remembered, shown in the bar and the address.
     useEffect(() => {
         if (single && mushaf) return;
         let timer = 0;
@@ -826,20 +749,17 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
         return () => { window.removeEventListener('scroll', onScroll); window.clearTimeout(timer); };
     }, [remember, single, mushaf, leaf.lines, sheets, where.juz]);
 
-    // One long scroll: the place is the first page until the reader scrolls.
     const firstSheetLines = sheets.find(x => x.p === start)?.lines ?? null;
     useEffect(() => {
         if (single || !firstSheetLines?.length) return;
         remember(start, firstSheetLines[0].surah, firstSheetLines[0].ayah, firstSheetLines[0].juz);
     }, [single, firstSheetLines, start, remember]);
 
-    // One page at a time: the open page is the place.
     useEffect(() => {
         if (!single || !rightLines?.length) return;
         remember(right, rightLines[0].surah, rightLines[0].ayah, rightLines[0].juz);
     }, [single, right, rightLines, remember]);
 
-    // Listening turns the page: when the voice reaches the next page, it opens.
     const rec = useRecitation();
     useEffect(() => {
         if (!single || !rec.playing || !rec.surah || !rec.ayah) return;
@@ -849,7 +769,6 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
         if (on(right + step) || (spread && on(right + step + 1))) leaf.turn(right + step);
     }, [rec.surah, rec.ayah, rec.playing, single, spread, right, step, leaf]);
 
-    // The arrow keys turn the page (the left one forward, as in a mushaf).
     useEffect(() => {
         if (!single) return;
         const on = (e: KeyboardEvent) => {
@@ -861,7 +780,6 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
         return () => window.removeEventListener('keydown', on);
     }, [single, leaf, right, step]);
 
-    // A swipe: from left to right brings the next page.
     const touch = useRef<{ x: number; y: number } | null>(null);
     const onTouchStart = (e: React.TouchEvent) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
     const onTouchEnd = (e: React.TouchEvent) => {
@@ -892,7 +810,6 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
     useFlash(single ? leaf.lines : sheets.length);
 
     const surahName = index?.[where.surah - 1]?.name ?? '';
-    // The page's place in its juz, as the line under the bar shows it.
     const inJuz = (() => { const [a, b] = juzPages(juzOf(shownP)); return { at: shownP - a + 1, of: b - a + 1 }; })();
     const read = useReadPages();
     const readOf = (p: number): 'today' | 'round' | undefined => (read.today.has(p) ? 'today' : read.round.has(p) ? 'round' : undefined);
@@ -923,7 +840,6 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
                                             </React.Fragment>
                                         ))}
                                     </ol>
-                                    {/* The end of the page: mark it read, then the next. */}
                                     <div className="qp-end">
                                         <span className="qp-end-n"><Diamond n={leaf.cur} size={30} /></span>
                                         <PageMark page={leaf.cur} big />
@@ -980,11 +896,8 @@ export const QuranPage: React.FC<{ arg: string | null; sub?: string | null; them
     if (arg === 'p' || arg === 'm') {
         const p = Number(sub);
         const start = Number.isInteger(p) && p >= 1 && p <= 604 ? p : 1;
-        // A page asked for opens as Бет when that is the way chosen, else as
-        // the mushaf; #/quran/m/… is always the mushaf (the khatm rosette).
         return <PagesReader key={`${arg}${start}`} start={start} initial={arg === 'm' || loadMode() !== 'page' ? 'mushaf' : 'page'} theme={theme} onToggleTheme={onToggleTheme} />;
     }
-    // #/quran/2:255, and the same written #/quran/2/255.
     const ref = arg ? parseRef(`${arg.replace(':', ' ')}${sub && /^\d+$/.test(sub) && !arg.includes(':') ? ` ${sub}` : ''}`) : null;
     if (ref && loadMode() !== 'surah') return <ToMushaf key={`${ref.surah}:${ref.ayah ?? ''}`} surah={ref.surah} ayah={ref.ayah} theme={theme} onToggleTheme={onToggleTheme} />;
     return ref
@@ -992,7 +905,6 @@ export const QuranPage: React.FC<{ arg: string | null; sub?: string | null; them
         : <Contents theme={theme} onToggleTheme={onToggleTheme} />;
 };
 
-/** A surah or a verse asked for while reading by pages: its page, the verse lit. */
 const ToMushaf: React.FC<{ surah: number; ayah: number | null; theme: Theme; onToggleTheme: () => void }> = ({ surah, ayah, theme, onToggleTheme }) => {
     const [page, setPage] = useState<number | null>(null);
     useEffect(() => {

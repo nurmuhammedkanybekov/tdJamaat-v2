@@ -26,7 +26,7 @@ describe('points breakdown', () => {
 
     it('names the strongest and the most-missed metric', () => {
         const b = weekBreakdown(week(person('a', 'member', 1, { 'К-К': 14, 'ДТА': 0 })))!;
-        expect(b.top?.metric).toBe('К-К');            // 200% → 169% of 45
+        expect(b.top?.metric).toBe('К-К');
         expect(b.missed?.row.metric).toBe('ДТА');     // 0 of 50
         expect(b.missed?.missing).toBe(50);
     });
@@ -61,7 +61,7 @@ describe('points breakdown', () => {
     it('goal hints: what is missing to reach each plan, biggest gain first', () => {
         const m = person('g', 'member', 1, { 'К-К': 4, 'ДТА': 0, 'СВТ': 2000 });
         const hints = goalHints(m.actual, m.target);
-        expect(hints.map(h => h.metric)).toEqual(['ДТА', 'К-К']);   // ДТА 0/1 → +50, К-К 4/7 → +19.3
+        expect(hints.map(h => h.metric)).toEqual(['ДТА', 'К-К']);
         expect(hints[0]).toMatchObject({ need: 1, gain: 50 });
         expect(hints[1].need).toBe(3);
         expect(hints[1].gain).toBeCloseTo(45 * 3 / 7);

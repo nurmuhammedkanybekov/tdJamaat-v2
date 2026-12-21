@@ -14,15 +14,10 @@ import { t } from '../../i18n';
 import { JattooCommunity } from '../Jattoo';
 
 interface CommunityViewProps {
-    /** The month and Tahajjud challenges across the houses (admin and captains only). */
     challenges?: React.ReactNode;
-    /** Opens the share window with the jamaat's week image. */
     onShareWeek?: (weekIndex: number) => void;
-    /** Opens the share window with the jamaat's season image. */
     onShareSeason?: () => void;
-    /** The season on screen. */
     data: DataFile;
-    /** Every season (for the Hall of Fame). */
     allData: DataFile;
     insights: Insights;
     awards: Award[];
@@ -31,7 +26,6 @@ interface CommunityViewProps {
 }
 
 const ROMAN = ['I', 'II', 'III'];
-// 12400 → "12 400" (narrow no-break space, so a number never splits).
 const big = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, allData, insights, awards, seasonName, onOpenProfile, onShareWeek, onShareSeason }) => {
@@ -39,7 +33,6 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, 
     const last = data.weeks.length - 1;
     const records = useMemo(() => seasonRecords(insights, awards), [insights, awards]);
 
-    // Hall of Fame: every season that has weeks, newest first.
     const halls = useMemo(() => [...allData.seasons]
         .reverse()
         .map(season => {
@@ -51,13 +44,10 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, 
         })
         .filter((h): h is NonNullable<typeof h> => !!h), [allData]);
 
-
     return (
         <div className="space-y-16 sm:space-y-20">
-            {/* The season together, the week's pulse, the race of the houses. */}
             <JamaatStory data={data} insights={insights} seasonName={seasonName} onShareSeason={onShareSeason} onShareWeek={onShareWeek ? () => onShareWeek(last) : undefined} />
 
-            {/* The mini-card, all houses together. */}
             <section>
                 <h3 className="font-display text-[1.6rem] mb-1" style={{ color: 'var(--text-primary)' }}>{t('Мини-карта: бардык үйлөр бирге')}</h3>
                 <p className="text-[0.85rem] mb-4" style={{ color: 'var(--text-muted)' }}>{t('{0} үй-апта эсептелди.', totals.houseWeeks)}</p>
@@ -73,13 +63,9 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, 
                 </ul>
             </section>
 
-            {/* Season records */}
             {records.length > 0 && (
                 <section>
                     <SectionHeader eyebrow={t('Сезон {0}', seasonName)} title={t('Сезондун рекорддору')} />
-                    {/* One engraved plate: the hairlines on each cell's right and
-                        bottom edge are clipped by the plate. */}
-                    {/* The record book: one line per record — what, how much, whose. */}
                     <ol className="record-book">
                         {records.map(r => {
                             const body = (
@@ -104,7 +90,6 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, 
                 </section>
             )}
 
-            {/* Hall of Fame */}
             <section>
                 <SectionHeader eyebrow={t('Ар бир сезон')} title={t('Даңк залы')} sub={t('Сезондун эң мыктылары. Жеке орун үчүн сезондун жарымына катышуу керек.')} />
                 <div className="space-y-10">
@@ -149,7 +134,6 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, 
                 </div>
             </section>
             <JattooCommunity data={allData} />
-            {/* The challenges across the houses: for the admin and the captains, at the end. */}
             {challenges && (
                 <section id="jm-challenges" className="jm-ch">
                     <SectionHeader eyebrow={t('Админ жана капитандар')} title={t('Чакырыктар')} sub={t('Ай чакырыгы жана Тахажжуд, үйлөр боюнча. Үйдү ачсаңыз, адамдары көрүнөт.')} />

@@ -1,7 +1,3 @@
-// The week as a planner (like a calendar's week view, but the rows are the
-// parts of the day the prayers make, not hours): seven days across, after
-// Fajr … after Isha and "any time" down. A task is added right into its
-// cell, ticked there, and (with a mouse) dragged to another day or prayer.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Plus, Undo2 } from 'lucide-react';
 import { t, dateLocale } from '../i18n';
@@ -20,7 +16,6 @@ const monday = (d: Date) => noon(shift(d, -((d.getDay() + 6) % 7)));
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const KY_WD = () => [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
 
-/** Which part of the day a task sits in: its prayer, or where its clock time falls. */
 const partOf = (w: When, times: Record<string, Date>): Part => {
     if (!w) return '';
     if (!w.includes(':')) return w as Part;
@@ -63,7 +58,6 @@ export const WeekPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: 
     const mName = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { month: 'long' }) : KY_MONTHS[d.getMonth()]);
     const monthLabel = `${mName(days[0])}${days[0].getMonth() !== days[6].getMonth() ? ` – ${mName(days[6])}` : ''}, ${days[6].getFullYear()}`;
     const thisWeek = monday(today).getTime() === start.getTime();
-    // On a phone the week scrolls sideways: open it at today.
     const scroller = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const el = scroller.current; if (!el || el.scrollWidth <= el.clientWidth) return;
@@ -143,8 +137,6 @@ export const WeekPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: 
     );
 };
 
-/** The week on a phone: seven ruled days down the page, each with its holy day,
- *  its fast and its tasks in prayer order, and a line to add one more. */
 const WeekList: React.FC<{ store: CalendarStore; days: Date[]; times: Array<Record<string, Date>>; today: Date; onOpen: (d: Date) => void }> = ({ store, days, times, today, onOpen }) => {
     const [adding, setAdding] = useState<number | null>(null);
     const [text, setText] = useState('');

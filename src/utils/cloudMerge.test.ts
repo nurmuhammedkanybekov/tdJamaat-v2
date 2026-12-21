@@ -9,7 +9,6 @@ describe('cloud merge', () => {
         expect(m.days).toEqual({ '2026-11-27': { subhanallah: 33, salawat: 10 }, '2026-11-26': { salawat: 5 } });
         expect(m.current).toEqual({ subhanallah: 7 });
         expect(m.targets).toEqual({ salawat: 100, x: 1 });
-        // same both ways for the counts
         expect(mergeZikr(b, a).days).toEqual(m.days);
     });
 
@@ -89,11 +88,9 @@ describe('the month challenge between devices', () => {
 describe('counting on several devices at once', () => {
     const D = '2026-12-20';
     it('two devices counting the same day add up', () => {
-        // Both started from 100 (synced before), then the phone said 10 more, the laptop 5 more.
         const phone = { days: { [D]: { salawat: 110 } }, tally: { phone: { [D]: { salawat: [10, 0] } } } };
         const laptop = { days: { [D]: { salawat: 105 } }, tally: { laptop: { [D]: { salawat: [5, 0] } } } };
         expect((mergeZikr(phone, laptop) as { days: Record<string, Record<string, number>> }).days[D].salawat).toBe(115);
-        // and syncing again changes nothing (the same copies never add twice)
         const once = mergeZikr(phone, laptop);
         expect((mergeZikr(once, laptop) as { days: Record<string, Record<string, number>> }).days[D].salawat).toBe(115);
         expect((mergeZikr(once, once) as { days: Record<string, Record<string, number>> }).days[D].salawat).toBe(115);

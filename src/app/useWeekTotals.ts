@@ -1,4 +1,3 @@
-// The jamaat week's totals on this phone, kept fresh as counts change.
 import { useEffect, useState } from 'react';
 import { t } from '../i18n';
 import { formatWeekRange } from '../utils/weekDates';

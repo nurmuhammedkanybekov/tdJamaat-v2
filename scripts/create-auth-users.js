@@ -1,27 +1,3 @@
-// scripts/create-auth-users.js
-//
-// One-time (and safely re-runnable) setup script: creates the Supabase Auth
-// accounts that leaders and the admin log in with. Each house gets its own
-// account (email is <slug>@tdjamaat.internal — not a real inbox, just an
-// identifier Supabase Auth requires), tagged with app_metadata so the RLS
-// policies know which house it may read and write (app_metadata can only be
-// set with the service key; user_metadata gets the same values for older
-// versions of the website).
-//
-// Re-running this script is safe: it updates the password/metadata of any
-// account that already exists instead of failing, so it's also how you
-// rotate a house's password later.
-//
-// Usage:
-//   1. Fill in scripts/syr_sozdor.json (copy from .example, don't commit it —
-//      the name is deliberately opaque so it doesn't read as "credentials
-//      file" to anyone browsing the public repo; syr sozdor = "secret words")
-//   2. node --env-file=.env.admin scripts/create-auth-users.js
-//      where .env.admin has:
-//        SUPABASE_URL=https://xxxx.supabase.co
-//        SUPABASE_SERVICE_ROLE_KEY=eyJ...   (Project Settings > API > service_role
-//                                             — NEVER the anon key, and never commit this)
-
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -53,7 +29,6 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 });
 
 async function findExistingUser(email) {
-    // Admin API is paginated; the account list here will always be tiny (houses + 1).
     const { data, error } = await supabase.auth.admin.listUsers({ perPage: 200 });
     if (error) throw error;
     return data.users.find(u => u.email === email);
@@ -90,12 +65,10 @@ async function main() {
     }
     await upsertAuthUser(`admin@${EMAIL_DOMAIN}`, passwords.admin, { role: 'admin' }, 'admin');
 
-    // The Тазалык inspector (optional): rates every house's Тазалык, sees no results.
     if (passwords.inspector) {
         await upsertAuthUser(`inspector@${EMAIL_DOMAIN}`, passwords.inspector, { role: 'inspector' }, 'Тазалык inspector');
     }
 
-    // One account per house, matched by slug
     const { data: houses, error } = await supabase.from('houses').select('id, slug, name');
     if (error) throw error;
 

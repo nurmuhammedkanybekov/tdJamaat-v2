@@ -1,10 +1,3 @@
-// Builds public/cevsen/cevsen.json: al-Jawshan al-Kabir (Cevşen-i Kebîr), the
-// Sunni text as read by the students of the Risale-i Nur, from Hayırhah
-// (hayirhah.com/cevsen, a free service of the KuranTime non-profit): per
-// section the Arabic lines, their reading in Turkish letters and their
-// Turkish meaning, each stored exactly as received. Only the page's markup is
-// taken away (tags, and the "●" it draws between the Arabic lines); the
-// words are never typed or changed by hand. Run: node scripts/build-cevsen.mjs
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const OUT = new URL('../public/cevsen/', import.meta.url);
@@ -26,7 +19,6 @@ const text = h => h
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<[^>]+>/g, '')
     .replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m);
-/** A numbered line "3) …" without its number. */
 const numbered = (s, i) => {
     const m = s.match(/^\s*(\d+)\)\s*([\s\S]*?)\s*$/);
     if (!m || +m[1] !== i + 1) throw new Error(`line ${i + 1}: ${s.slice(0, 40)}`);
@@ -49,7 +41,6 @@ for (let page = 1; page <= 10; page++) {
     }
 }
 sections.sort((a, b) => a.n - b.n);
-// 100 sections, then the closing prayer (101).
 if (sections.length !== 101 || sections.some((s, i) => s.n !== i + 1)) throw new Error(`sections: ${sections.length}`);
 await writeFile(new URL('cevsen.json', OUT), JSON.stringify(sections));
 console.log(`ok: ${sections.length} sections, ${sections.reduce((n, s) => n + s.ar.length, 0)} lines`);

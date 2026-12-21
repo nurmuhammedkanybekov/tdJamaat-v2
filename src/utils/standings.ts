@@ -1,13 +1,8 @@
-// Overview lists: the selected week or the whole season so far, optionally
-// for one city only.
 import type { HouseSeries, HouseWeek, Insights, MemberSeries, MemberWeek } from './insights';
 import { weekOf } from './insights';
 import { houseDisplayName } from './houseName';
 import { t } from '../i18n';
 
-// Houses by city: Pannonia, Damjanich and Mester are in
-// Budapest; every other house is in Debrecen. A new Budapest house needs
-// adding here.
 export type City = 'budapest' | 'debrecen';
 const BUDAPEST = new Set(['pannonia', 'damjanich', 'mester']);
 export const CITIES: { id: City; label: string }[] = [
@@ -21,11 +16,8 @@ export type Scope = 'week' | 'season';
 
 export interface HouseStanding {
     h: HouseSeries;
-    /** Place within the list shown (null: not ranked). */
     rank: number | null;
-    /** Week: that week's rating. Season: the average over its counted weeks. */
     value: number | null;
-    /** Counted weeks (season scope). */
     weeks: number;
     week?: HouseWeek;
 }
@@ -42,7 +34,6 @@ export interface PersonStanding {
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Places 1, 2, 3… in list order for the ranked rows; equal values share a place. */
 const placeRanks = <T extends { rank: number | null; value: number | null }>(rows: T[], ranked: (r: T) => boolean): T[] => {
     let place = 0, seen = 0, last: number | null = null;
     return rows.map(r => {
@@ -53,8 +44,6 @@ const placeRanks = <T extends { rank: number | null; value: number | null }>(row
     });
 };
 
-/** Houses, best first. Week: by that week's rating. Season: by the average
- *  rating over the weeks that counted, up to and including weekIndex. */
 export const houseStandings = (insights: Insights, weekIndex: number, scope: Scope, city: City | 'all'): HouseStanding[] => {
     const rows = [...insights.houses.values()]
         .filter(h => city === 'all' || houseCity(h.name) === city)
@@ -70,14 +59,10 @@ export const houseStandings = (insights: Insights, weekIndex: number, scope: Sco
         })
         .filter((x): x is HouseStanding => x !== null)
         .sort((a, b) => (b.value ?? -1) - (a.value ?? -1) || a.h.name.localeCompare(b.h.name));
-    // The plain weekly list keeps the ranks used everywhere else on the site.
     if (scope === 'week' && city === 'all') return rows.map(r => ({ ...r, rank: r.week?.rank ?? null }));
     return placeRanks(rows, r => r.value !== null);
 };
 
-/** People, best first. Season: average score over their counted weeks; to
- *  get a place they need at least half of the weeks so far (like the Hall
- *  of Fame), so one great week can't top a whole season. */
 export const personStandings = (insights: Insights, weekIndex: number, scope: Scope, city: City | 'all', weeksSoFar: number): PersonStanding[] => {
     const minWeeks = Math.max(1, Math.ceil(weeksSoFar / 2));
     const rows = [...insights.members.values()]
@@ -90,7 +75,6 @@ export const personStandings = (insights: Insights, weekIndex: number, scope: Sc
             }
             const upTo = s.weeks.filter(w => w.weekIndex <= weekIndex);
             if (upTo.length === 0) return null;
-            // City: the house they were in at the selected week (or their latest one).
             const at = weekOf(s.weeks, weekIndex) ?? upTo[upTo.length - 1];
             if (city !== 'all' && houseCity(at.houseName) !== city) return null;
             const ws = upTo.filter(w => w.submitted);

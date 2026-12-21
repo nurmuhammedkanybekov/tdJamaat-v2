@@ -1,9 +1,3 @@
-// House names are always shown in Latin letters, in both languages: they
-// are Hungarian place and street names. A name stored in Latin is shown
-// exactly as stored; one stored in Cyrillic is shown in its Latin spelling. The database keeps whatever was entered.
-
-// Known names, with their Hungarian spelling (a letter-by-letter
-// transliteration would give "Damyanich", "Debretsen").
 const KNOWN: Record<string, string> = {
     'местер': 'Mester',
     'дамянич': 'Damjanich',
@@ -45,7 +39,6 @@ const transliterate = (word: string): string => {
     return out;
 };
 
-/** The house name as people see it: always in Latin letters. */
 export const houseDisplayName = (name: string): string => {
     if (!CYRILLIC.test(name)) return name;
     const whole = KNOWN[name.trim().toLowerCase()];

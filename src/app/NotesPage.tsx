@@ -1,8 +1,3 @@
-// #/notes — the notes book. Everything is a file: a page of text, a page
-// written by hand (iPad and pencil), or a folder; a page can hold pages too,
-// as in Notion. #/notes/<id> opens one (a folder opens to what is inside).
-// Kept with the calendar, on this device and, with an account, on every
-// device; handwriting is kept apart (utils/ink.ts).
 import React, { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { shareText } from '../utils/shareText';
 import { ArrowLeft, Check, ClipboardCopy, LayoutGrid, List as ListIcon, AlignLeft, Maximize2, Type as TypeIcon, RotateCcw, Undo2, ChevronRight, Copy, CalendarPlus, FileText, Folder, FolderInput, Feather, ListChecks, MoreHorizontal, Mic, PenLine, Pin, PinOff, Plus, Search, Share2, Tag, Trash2, X, BookOpen } from 'lucide-react';
@@ -38,7 +33,6 @@ const useStore = () => {
     return store;
 };
 const save = (fn: (s: CalendarStore) => CalendarStore) => saveCalendar(fn(loadCalendar()));
-/** Where a note was dropped: before or after another, or inside it. */
 const dropDoc = ({ id, target, zone }: DropAt) => save(s => {
     if (zone === 'into') return placeDoc(s, id, target, Number.MAX_SAFE_INTEGER);
     const near = target ? s.docs[target] : null;
@@ -48,15 +42,11 @@ const dropDoc = ({ id, target, zone }: DropAt) => save(s => {
     const i = row.findIndex(x => x.id === near.id);
     return placeDoc(s, id, parent, zone === 'after' ? i + 1 : i);
 });
-/** Emptied for good: the notes go, and their handwriting with them. */
 const purge = (all: boolean) => { const { store, ids } = emptyTrash(loadCalendar(), all); if (ids.length) { dropInk(ids); saveCalendar(store); } };
 
-/* Removing a note puts it in the trash and offers to undo it, for a few
-   seconds, at the bottom of the screen. */
 type Trashed = { id: string; title: string } | null;
 const TrashCtx = createContext<(id: string) => void>(() => undefined);
 const useTrash = () => useContext(TrashCtx);
-/** Quick find (Ctrl/Cmd+K), from any button that asks for it. */
 const FindCtx = createContext<() => void>(() => undefined);
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -73,7 +63,6 @@ const COLOR_NAME: Record<DocColor, () => string> = {
 const PAPER_NAME: Record<Paper, () => string> = { plain: () => t('Таза'), lined: () => t('Сызыктуу'), grid: () => t('Торчолуу'), dots: () => t('Чекиттүү') };
 const ICONS = ['📖', '🕌', '🌙', '⭐', '🤲', '📿', '✍️', '💡', '🎯', '📚', '🗂️', '🏠', '💼', '🌿', '❤️', '🕰️'];
 
-/** Ways to begin: each fills the title and the first lines. */
 const TEMPLATES: Array<{ key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: () => string; sub: () => string; make: () => Partial<Doc> }> = [
     { key: 'list', icon: ListChecks, label: () => t('Тизме'), sub: () => t('белгилей турган иштер'), make: () => ({ title: t('Тизме'), body: '[ ] \n[ ] \n[ ] ', color: 'green' }) },
     { key: 'journal', icon: Feather, label: () => t('Күндүн дептери'), sub: () => t('шүгүр, сабак, эртеңки ниет'), make: () => ({ title: todayLine(), color: 'gold', tags: [t('дептер')], body: `## ${t('Бүгүн эмнеге шүгүр кылам')}\n- \n\n## ${t('Бүгүн эмнени үйрөндүм')}\n- \n\n## ${t('Эртеңки ниетим')}\n[ ] ` }) },
@@ -91,7 +80,6 @@ export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
     const store = useStore();
     const doc = arg && alive(store.docs[arg]) ? store.docs[arg] : null;
     const [undo, setUndo] = useState<Trashed>(null);
-    // What has been in the trash for thirty days is emptied, once per visit.
     useEffect(() => { purge(false); }, []);
     useEffect(() => { if (!undo) return; const h = window.setTimeout(() => setUndo(null), 6000); return () => window.clearTimeout(h); }, [undo]);
     const trash = useCallback((id: string) => {
@@ -142,8 +130,6 @@ export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
     );
 };
 
-/* ── the way to here ───────────────────────────────────────────────────── */
-
 const Crumbs: React.FC<{ store: CalendarStore; doc: Doc | null }> = ({ store, doc }) => {
     const path = doc ? pathOf(store, doc.id) : [];
     return (
@@ -154,8 +140,6 @@ const Crumbs: React.FC<{ store: CalendarStore; doc: Doc | null }> = ({ store, do
         </nav>
     );
 };
-
-/* ── a folder (or the top): what lives in it ───────────────────────────── */
 
 const NewMenu: React.FC<{ parent: string | null }> = ({ parent }) => {
     const [open, setOpen] = useState(false);
@@ -212,7 +196,6 @@ const DocCard: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag
     );
 };
 
-/** A note as one row (the list view). */
 const DocRow: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag?: boolean }> = ({ store, d, showPath, drag }) => {
     const c = docChecks(d.body);
     const inside = childrenOf(store, d.id).length;
@@ -250,11 +233,9 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
     const found = searching ? docs
         .filter(d => d.kind !== 'folder' || needle)
         .filter(d => (!tag || d.tags.includes(tag)) && (!needle || `${d.title}\n${d.body}\n${d.tags.join(' ')}`.toLowerCase().includes(needle)))
-        // A match in the title first, then the pinned, then the latest.
         .sort((a, b) => Number(!!needle && b.title.toLowerCase().includes(needle)) - Number(!!needle && a.title.toLowerCase().includes(needle)) || Number(b.pinned) - Number(a.pinned) || b.at - a.at) : [];
     const here = childrenOf(store, folder?.id ?? null);
     const folders = here.filter(d => d.kind === 'folder');
-    // At the top: the pinned notes from anywhere, first; then what lives here.
     const pinned = !folder ? docs.filter(d => d.pinned && d.kind !== 'folder').sort((a, b) => b.at - a.at) : [];
     const pages = here.filter(d => d.kind !== 'folder' && !(pinned.length && d.pinned));
     const inTrash = !folder ? trashOf(store).length : 0;
@@ -368,8 +349,6 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
     );
 };
 
-/* ── what can be done with a note ──────────────────────────────────────── */
-
 const DocMenu: React.FC<{ doc: Doc; onMove: () => void; extra?: React.ReactNode }> = ({ doc, onMove, extra }) => {
     const trash = useTrash();
     const [open, setOpen] = useState(false);
@@ -401,7 +380,6 @@ const DocMenu: React.FC<{ doc: Doc; onMove: () => void; extra?: React.ReactNode 
     );
 };
 
-/** The page's style, as in Notion: the typeface, small text, full width. */
 const FONTS: Array<{ f: NoteFont; label: () => string }> = [{ f: 'serif', label: () => t('Классика') }, { f: 'sans', label: () => t('Жөнөкөй') }, { f: 'mono', label: () => t('Машинка') }];
 const StyleRows: React.FC<{ id: string }> = ({ id }) => {
     const st = useNoteStyle(id);
@@ -421,7 +399,6 @@ const StyleRows: React.FC<{ id: string }> = ({ id }) => {
     );
 };
 
-/** The page's headings, to jump to (a wide screen shows it beside the text). */
 const Outline: React.FC<{ body: string }> = ({ body }) => {
     const items = useMemo(() => outlineOf(parseBlocks(body)), [body]);
     if (items.length < 2) return null;
@@ -431,7 +408,6 @@ const Outline: React.FC<{ body: string }> = ({ body }) => {
         window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
         el.querySelector('textarea')?.focus({ preventScroll: true });
     };
-    // Only non-empty headings are listed: count among them.
     const nonEmpty: number[] = [];
     parseBlocks(body).forEach(b => { if (b.kind === 'h1' || b.kind === 'h2' || b.kind === 'h3') nonEmpty.push(b.text.trim() ? 1 : 0); });
     const order = nonEmpty.map((v, i) => (v ? i : -1)).filter(i => i >= 0);
@@ -460,8 +436,6 @@ const IconPick: React.FC<{ doc: Doc }> = ({ doc }) => {
     );
 };
 
-/* ── a page of text ───────────────────────────────────────────────────── */
-
 const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) => {
     const [title, setTitle] = useState(doc.title);
     const [body, setBody] = useState(doc.body);
@@ -471,17 +445,14 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
     const [details, setDetails] = useState(false);
     const [sent, setSent] = useState(0);
     const fresh = useRef(Date.now() - doc.created < 15000);
-    // Saves itself a moment after each change.
     useEffect(() => {
         if (title === doc.title && body === doc.body) return;
         const h = window.setTimeout(() => { save(s => editDoc(s, doc.id, { title, body })); setSavedAt(Date.now()); }, 450);
         return () => window.clearTimeout(h);
     }, [title, body, doc.id, doc.title, doc.body]);
-    // …and at once when leaving.
     const latest = useRef({ title, body });
     latest.current = { title, body };
     useEffect(() => () => { const cur = loadCalendar().docs[doc.id]; if (cur && !cur.gone && (cur.title !== latest.current.title || cur.body !== latest.current.body)) save(s => editDoc(s, doc.id, latest.current)); }, [doc.id]);
-    // Another device changed this note while it was open.
     useEffect(() => { if (doc.at > savedAt && doc.body !== body) { setBody(doc.body); setTitle(doc.title); setSavedAt(doc.at); } }, [doc.at]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const st = useNoteStyle(doc.id);
@@ -535,7 +506,6 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
                 <BlockEditor body={body} onChange={setBody} autoFocus={fresh.current && !!doc.title && !doc.body} />
             </article>
 
-            {/* Pages inside this page, as in Notion. */}
             <section className="note-kids">
                 {kids.length > 0 && <h3 className="notes-group-h"><span>{t('Ичиндеги барактар')}</span><i /><b className="tabular">{kids.length}</b></h3>}
                 {kids.length > 0 && (
@@ -552,8 +522,6 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
         </div>
     );
 };
-
-/* ── a page written by hand ───────────────────────────────────────────── */
 
 const InkView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) => {
     const [moving, setMoving] = useState(false);
@@ -579,8 +547,6 @@ const InkView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) =
         </div>
     );
 };
-
-/* ── the trash ────────────────────────────────────────────────────────── */
 
 const TrashView: React.FC<{ store: CalendarStore }> = ({ store }) => {
     const list = trashOf(store);

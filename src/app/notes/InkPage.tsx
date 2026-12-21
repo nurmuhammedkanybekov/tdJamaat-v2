@@ -1,17 +1,3 @@
-// A handwritten page: written with an Apple Pencil (or any pen, a finger, a
-// mouse) on paper that looks like paper — plain, lined, squared or dotted —
-// page after page, as in a paper notebook. Made for the iPad first:
-//   · the pen's pressure gives the line its weight, and the line appears
-//     under the pen as it moves (a light layer drawn once a frame);
-//   · once a pen has been used on this device, fingers never write: one
-//     finger scrolls as usual, two fingers pinch to zoom; the pencil never
-//     scrolls the page. The hand button lets a finger write again;
-//   · a pen, a marker that lies under the ink, an eraser that takes whole
-//     strokes (also the pen's own eraser end); five inks, three widths; undo
-//     and redo; zoom from 60% to 300%, pages drawn sharp at every zoom;
-//   · only the pages near the screen hold a canvas, and a finished stroke is
-//     added to its page without drawing the page again.
-// The strokes are saved a moment after each one (utils/ink.ts).
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Eraser, Hand, Highlighter, Minus, PenLine, Plus, Redo2, Undo2 } from 'lucide-react';
 import { t } from '../../i18n';
@@ -23,9 +9,6 @@ const INKS = ['#1d1b18', '#9a7a2e', '#2b4c7e', '#a33b2b', '#3d6b4f'];
 const INK_NAME = [() => t('Кара'), () => t('Алтын'), () => t('Көк'), () => t('Кызыл'), () => t('Жашыл')];
 const WIDTHS = [2.2, 3.6, 6];
 const ZOOM = { min: 0.6, max: 3, step: 0.25 };
-/** The most pixels one page's canvas may hold (iPad Safari refuses huge canvases). */
-// Sharp when zoomed in, and within what an iPad's browser allows for a canvas
-// (only the pages near the screen hold one).
 const MAX_PIXELS = 12_000_000;
 type Tool = InkTool | 'eraser';
 type Pt = [number, number, number];
@@ -35,14 +18,11 @@ const penSeen = () => { try { return localStorage.getItem(PEN_KEY) === '1'; } ca
 const rememberPen = () => { try { localStorage.setItem(PEN_KEY, '1'); } catch { /* not critical */ } };
 
 const dark = () => document.documentElement.classList.contains('dark');
-/** The black ink reads as light ink on dark paper. */
 const shown = (c: string) => (dark() && c === '#1d1b18' ? '#ece6da' : c);
 
-/** A stroke's points, decoded once. */
 const ptsCache = new WeakMap<Stroke, Pt[]>();
 const ptsOf = (s: Stroke): Pt[] => { let p = ptsCache.get(s); if (!p) { p = decodePoints(s.p); ptsCache.set(s, p); } return p; };
 
-/** One stroke: smooth curves through the points, the width following the pressure. */
 const drawStroke = (ctx: CanvasRenderingContext2D, s: Pick<Stroke, 't' | 'c' | 'w'>, scale: number, pts: Pt[]) => {
     if (!pts.length) return;
     ctx.save();
@@ -61,7 +41,6 @@ const drawStroke = (ctx: CanvasRenderingContext2D, s: Pick<Stroke, 't' | 'c' | '
         }
         const l = pts[pts.length - 1]; ctx.lineTo(l[0] * scale, l[1] * scale); ctx.stroke();
     } else {
-        // segment by segment, each with its own width, joined by the midpoints
         let px = pts[0][0], py = pts[0][1];
         for (let i = 1; i < pts.length; i++) {
             const [x, y, p] = pts[i];
@@ -74,10 +53,8 @@ const drawStroke = (ctx: CanvasRenderingContext2D, s: Pick<Stroke, 't' | 'c' | '
     ctx.restore();
 };
 
-/** Is a point (page units) within `r` of a stroke? */
 const touches = (s: Stroke, x: number, y: number, r: number) => ptsOf(s).some(([a, b]) => (a - x) ** 2 + (b - y) ** 2 <= r * r);
 
-/** A canvas's backing size for a page: sharp, within what the device allows. */
 const backing = (w: number, h: number) => {
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     return Math.min(dpr, Math.sqrt(MAX_PIXELS / Math.max(1, w * h)));
@@ -92,7 +69,6 @@ const PageCanvas = memo<{ index: number; strokes: Stroke[]; paper: Paper; width:
         const c = ref.current; if (!c || !near) { drawn.current = null; return; }
         const ctx = c.getContext('2d'); if (!ctx) return;
         const prev = drawn.current;
-        // A stroke added at the end: draw it alone.
         if (prev && prev.width === width && prev.theme === theme && strokes.length === prev.list.length + 1 && prev.list.every((s, i) => s === strokes[i])) {
             const s = strokes[strokes.length - 1];
             drawStroke(ctx, s, scale, ptsOf(s));
@@ -120,7 +96,6 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
     const [tool, setTool] = useState<Tool>('pen');
     const [color, setColor] = useState(INKS[0]);
     const [wIdx, setWIdx] = useState(1);
-    // Until a pen has been used on this device, a finger writes too.
     const [fingers, setFingers] = useState(() => !penSeen());
     const undo = useRef<Stroke[][]>([]);
     const redo = useRef<Stroke[][]>([]);
@@ -138,12 +113,10 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         const measure = () => { const w = box.current?.clientWidth ?? 720; setFit(Math.max(280, Math.min(900, w))); };
         measure();
         const ro = new ResizeObserver(measure); if (box.current) ro.observe(box.current);
-        // The theme changes the black ink: draw again.
         const mo = new MutationObserver(() => setTheme(dark() ? 'dark' : 'light'));
         mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         return () => { ro.disconnect(); mo.disconnect(); };
     }, []);
-    // Only the pages on or near the screen hold a canvas.
     useEffect(() => {
         const root = pagesRef.current; if (!root) return;
         const io = new IntersectionObserver(entries => {
@@ -156,7 +129,6 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         root.querySelectorAll('.ink-sheet').forEach(el => io.observe(el));
         return () => io.disconnect();
     }, [doc.pages, width]);
-    // Another device saved this page: take it (not while writing).
     useEffect(() => {
         const on = () => { if (!drawing.current) setDoc(inkOf(id)); };
         window.addEventListener(INK_EVENT, on);
@@ -167,7 +139,6 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         window.clearTimeout(saveT.current);
         saveT.current = window.setTimeout(() => saveInkDoc(id, next), 500);
     }, [id]);
-    // Leaving the page saves what is still waiting.
     useEffect(() => () => { if (saveT.current) { window.clearTimeout(saveT.current); saveInkDoc(id, docRef.current); } }, [id]);
 
     const change = (strokes: Stroke[], pages = docRef.current.pages) => {
@@ -178,7 +149,6 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         docRef.current = next; setDoc(next); persist(next);
     };
 
-    // Each page's strokes, keeping the same list for a page that did not change.
     const byPage = useRef<Map<number, Stroke[]>>(new Map());
     const pageLists = useMemo(() => {
         const fresh = new Map<number, Stroke[]>();
@@ -197,16 +167,15 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
     const live = useRef<{ cancel: () => void } | null>(null);
     const onDown = useCallback((e: React.PointerEvent<HTMLDivElement>, page: number, scale: number) => {
         if (e.pointerType === 'pen') { if (fingers) setFingers(false); rememberPen(); }
-        if (e.pointerType === 'touch' && !fingers) return; // a finger scrolls or pinches
+        if (e.pointerType === 'touch' && !fingers) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (live.current) return; // one stroke at a time
+        if (live.current) return;
         e.preventDefault();
         const sheet = e.currentTarget;
         try { sheet.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone: the line still follows it */ }
         const rect = sheet.getBoundingClientRect();
         const toPage = (ev: { clientX: number; clientY: number; pressure: number; pointerType: string }): Pt =>
             [(ev.clientX - rect.left) / scale, (ev.clientY - rect.top) / scale, ev.pointerType === 'pen' ? (ev.pressure || 0.5) : 0.5];
-        // The pen's own eraser end (or its eraser button) erases.
         const erasing = tool === 'eraser' || (e.pointerType === 'pen' && (e.buttons & 32) !== 0);
         const off: Array<() => void> = [];
         const listen = (type: string, fn: (ev: PointerEvent) => void) => { sheet.addEventListener(type, fn as EventListener); off.push(() => sheet.removeEventListener(type, fn as EventListener)); };
@@ -232,7 +201,6 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
             return;
         }
 
-        // The live line: on one light canvas over the page, drawn once a frame.
         drawing.current = true;
         const ov = overlay.current;
         const octx = ov?.getContext('2d') ?? null;
@@ -262,7 +230,6 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
             if (ev.pointerId !== e.pointerId) return;
             stop(); clear();
             if (ev.type === 'pointercancel' && pts.length < 3) return;
-            // fewer points where the line is straight: a smaller page
             const thin = pts.filter((p, i) => i === 0 || i === pts.length - 1 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.8);
             change([...docRef.current.strokes, { ...style, pg: page, p: encodePoints(thin) }]);
         };
@@ -270,12 +237,10 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tool, color, wIdx, fingers, zoom, persist]);
 
-    // ── Zoom: buttons, and two fingers anywhere on the pages ──
     const zoomTo = useCallback((z: number, at?: { x: number; y: number }) => {
         const nz = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, z)) * 100) / 100;
         const root = pagesRef.current;
         if (!root) { setZoom(nz); return; }
-        // Keep the point under the fingers (or the screen's middle) where it is.
         const r = root.getBoundingClientRect();
         const px = at ? at.x : window.innerWidth / 2, py = at ? at.y : window.innerHeight / 2;
         const fx = (px - r.left + root.scrollLeft) / Math.max(1, root.scrollWidth), fy = (py - r.top) / Math.max(1, r.height);
@@ -296,10 +261,9 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         const mid = (a: Touch, b: Touch) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
         const stylus = (ev: TouchEvent) => Array.from(ev.touches).some(tc => (tc as Touch & { touchType?: string }).touchType === 'stylus');
         const start = (ev: TouchEvent) => {
-            // The pencil never scrolls the page.
             if (stylus(ev)) { ev.preventDefault(); return; }
             if (ev.touches.length === 2) {
-                live.current?.cancel(); // the first finger's line was the start of a pinch
+                live.current?.cancel();
                 const [a, b] = [ev.touches[0], ev.touches[1]];
                 const m = mid(a, b);
                 pinch = { d: dist(a, b), z: zoom, x: m.x, y: m.y, sl: root.scrollLeft, sy: window.scrollY };
@@ -313,7 +277,6 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
             const [a, b] = [ev.touches[0], ev.touches[1]];
             const k = dist(a, b) / Math.max(1, pinch.d);
             const m = mid(a, b);
-            // While pinching, the pages are scaled as a picture; drawn again sharp at the end.
             const s = Math.min(ZOOM.max, Math.max(ZOOM.min, pinch.z * k)) / pinch.z;
             root.style.transformOrigin = `${pinch.x - root.getBoundingClientRect().left + root.scrollLeft}px ${pinch.y - root.getBoundingClientRect().top}px`;
             root.style.transform = `translate(${m.x - pinch.x}px, ${m.y - pinch.y}px) scale(${s})`;

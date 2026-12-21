@@ -1,5 +1,3 @@
-// How the Jawshan is read, kept on this device: the view, the Arabic's size,
-// what is shown under it, and the pace (a round in how many days).
 import { useState } from 'react';
 import { PACES } from '../utils/cevsen';
 

@@ -16,7 +16,6 @@ import { metricLabel } from '../utils/metrics';
 
 export interface CompareInit {
     kind: CompareKind;
-    /** Pre-selected left side (member or house id). */
     a?: string;
 }
 
@@ -35,8 +34,6 @@ const COLOR_B = 'var(--text-primary)';
 const show = (row: CompareRow, v: number | null) =>
     v === null ? '—' : row.format === 'rank' ? t('{0}-орун', v) : row.format === 'pct' ? `${v}%` : String(v);
 
-/** The chosen name in display type, with a transparent native select on top
- *  (keeps the phone's own picker, and the name can wrap instead of being cut). */
 const Picker: React.FC<{ value: string; text: string; onChange: (v: string) => void; label: string; color: string; align: 'left' | 'right'; children: React.ReactNode }> = ({ value, text, onChange, label, color, align, children }) => (
     <label className={`relative inline-block max-w-full cursor-pointer transition-opacity hover:opacity-80 ${align === 'right' ? 'text-right' : 'text-left'}`}>
         <span className="font-display text-[1.25rem] sm:text-[1.6rem] leading-tight break-words" style={{ color }}>
@@ -52,7 +49,6 @@ const Picker: React.FC<{ value: string; text: string; onChange: (v: string) => v
     </label>
 );
 
-/** Two bars that meet in the middle, each as long as its share. */
 const SplitBar: React.FC<{ a: number; b: number; winner: 'a' | 'b' | null }> = ({ a, b, winner }) => {
     const total = Math.abs(a) + Math.abs(b);
     const pa = total ? (Math.abs(a) / total) * 100 : 50;
@@ -67,7 +63,6 @@ const SplitBar: React.FC<{ a: number; b: number; winner: 'a' | 'b' | null }> = (
 
 const Row: React.FC<{ row: CompareRow }> = ({ row }) => {
     const w = rowWinner(row);
-    // Places: a smaller number is better, so the bar uses the inverse.
     const bar = row.lowerBetter
         ? { a: row.a ? 1 / row.a : 0, b: row.b ? 1 / row.b : 0 }
         : { a: row.a ?? 0, b: row.b ?? 0 };
@@ -86,7 +81,6 @@ const Row: React.FC<{ row: CompareRow }> = ({ row }) => {
 export const CompareSheet: React.FC<CompareSheetProps> = ({ data, insights, awards, weekIndex, init, onClose }) => {
     const [kind, setKind] = useState<CompareKind>(init.kind);
 
-    // People ordered by house, then by this week's score; houses by this week's rank.
     const people = useMemo(() => [...insights.members.values()].sort((x, y) => {
         const wx = weekOf(x.weeks, weekIndex), wy = weekOf(y.weeks, weekIndex);
         return (wy?.score ?? -1) - (wx?.score ?? -1);
@@ -109,7 +103,6 @@ export const CompareSheet: React.FC<CompareSheetProps> = ({ data, insights, awar
     const setSide = (side: 0 | 1, id: string) => setPair(p => {
         const next: [string, string] = [...p[kind]];
         next[side] = id;
-        // Picking the same one on both sides: swap instead.
         if (next[0] === next[1]) next[1 - side] = p[kind][side];
         return { ...p, [kind]: next };
     });
@@ -160,7 +153,6 @@ export const CompareSheet: React.FC<CompareSheetProps> = ({ data, insights, awar
                 <p className="px-5 sm:px-7 py-10 italic text-center" style={{ color: 'var(--text-muted)' }}>{t('Салыштыруу үчүн жок дегенде экөө керек.')}</p>
             ) : (
                 <div className="px-5 sm:px-7 py-7 space-y-10">
-                    {/* The two sides */}
                     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                         <div className="min-w-0 flex flex-col items-end text-right">
                             {kind === 'person' && pa && <Avatar name={pa.name} role={roleAt(pa, weekIndex)} photoUrl={pa.photoUrl} size="lg" />}
@@ -182,7 +174,6 @@ export const CompareSheet: React.FC<CompareSheetProps> = ({ data, insights, awar
                         </div>
                     </div>
 
-                    {/* Head to head */}
                     {h2h && h2h.a + h2h.b + h2h.draws > 0 && (
                         <div className="text-center compare-score">
                             <div className="eyebrow">{t('Бетме-бет · ким көп аптада утту')}</div>
@@ -198,10 +189,8 @@ export const CompareSheet: React.FC<CompareSheetProps> = ({ data, insights, awar
                         </div>
                     )}
 
-                    {/* Numbers */}
                     <section>{rows.map(r => <Row key={r.label} row={r} />)}</section>
 
-                    {/* Per-metric, people only */}
                     {metrics && (
                         <section>
                             <h3 className="font-display text-[1.4rem] mb-1" style={{ color: 'var(--text-primary)' }}>{t('Көрсөткүчтөр')}</h3>
@@ -210,7 +199,6 @@ export const CompareSheet: React.FC<CompareSheetProps> = ({ data, insights, awar
                                 const lead = metricLeads(metrics.a, metrics.b);
                                 return (
                                     <div className="mb-4">
-                                        {/* Eight cells, one per practice: who leads it. */}
                                         <div className="flex gap-[3px]" aria-hidden="true">
                                             {Array.from({ length: lead.a }).map((_, i) => <span key={`a${i}`} className="flex-1 h-[6px]" style={{ backgroundColor: COLOR_A }} />)}
                                             {Array.from({ length: lead.draws }).map((_, i) => <span key={`d${i}`} className="flex-1 h-[6px]" style={{ backgroundColor: 'var(--border-strong)' }} />)}
@@ -228,7 +216,6 @@ export const CompareSheet: React.FC<CompareSheetProps> = ({ data, insights, awar
                         </section>
                     )}
 
-                    {/* Trend */}
                     <section>
                         <h3 className="font-display text-[1.4rem] mb-1" style={{ color: 'var(--text-primary)' }}>{t('Апта сайын')}</h3>
                         <div className="flex flex-wrap gap-4 text-[0.8rem] mb-3" style={{ color: 'var(--text-muted)' }}>

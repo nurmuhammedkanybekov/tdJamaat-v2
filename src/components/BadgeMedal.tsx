@@ -3,11 +3,6 @@ import type { BadgeIcon, Tier } from '../utils/badges';
 import { HORN_PATHS } from '../utils/ornament';
 import { t } from '../i18n';
 
-// An award, drawn like a struck medal: a reeded edge, the badge's name
-// engraved around the rim, and an emblem built from Kyrgyz ornament at the
-// center — every badge has its own drawing, nothing is a stock icon. One
-// metal per tier, line only (a "seal" award is the one filled disc).
-
 const METAL: Record<Tier, string> = {
     gold: 'var(--metal-gold)',
     silver: 'var(--metal-silver)',
@@ -21,7 +16,6 @@ const horn = (transform: string, sw = 3) => (
     <g transform={transform}>{HORN_PATHS.map((d, i) => <path key={i} d={d} {...L} strokeWidth={sw} />)}</g>
 );
 
-/** The rim's arc from the top, clockwise, for a share 0–1. */
 const arcPath = (p: number) => {
     const a = Math.min(0.999, Math.max(0.001, p)) * Math.PI * 2;
     const x = 60 + Math.sin(a) * 55, y = 60 - Math.cos(a) * 55;
@@ -30,9 +24,6 @@ const arcPath = (p: number) => {
 
 const diamond = (cx: number, cy: number, r: number) => `M${cx} ${cy - r} L${cx + r} ${cy} L${cx} ${cy + r} L${cx - r} ${cy} Z`;
 
-// Emblems live in a 100×100 box; strokes are scaled with it.
-
-/** The plan seals' own emblems (My plans), drawn in the same hand. */
 export type PlanEmblem = 'sprout' | 'heard' | 'ayah' | 'lamp' | 'dua' | 'names' | 'mushaf' | 'khatm' | 'book' | 'hourglass' | 'lattice';
 const num = (n: string, y = 56, size = 20) => <text x="50" y={y} textAnchor="middle" fontFamily="'Source Serif 4 Variable', Georgia, serif" fontSize={size} fill="currentColor" stroke="none">{n}</text>;
 export const PlanEmblemArt: React.FC<{ kind: PlanEmblem; n?: string }> = ({ kind, n }) => {
@@ -49,7 +40,7 @@ export const PlanEmblemArt: React.FC<{ kind: PlanEmblem; n?: string }> = ({ kind
             return <g {...L} strokeWidth={3}><path d="M22 56 C26 80 74 80 78 56 Z" /><path d={diamond(38, 40, 4.5)} fill="currentColor" /><path d={diamond(50, 27, 5.5)} fill="currentColor" /><path d={diamond(62, 40, 4.5)} fill="currentColor" /><path d="M50 82 V90" />{n && num(n, 72, 13)}</g>;
         case 'names': // the 99 names: a tasbih ring with its tassel
             return <g stroke="none" fill="currentColor">{Array.from({ length: 33 }, (_, i) => { const a = (i / 33) * Math.PI * 2 + Math.PI / 2; return <circle key={i} cx={50 + Math.cos(a) * 30} cy={46 + Math.sin(a) * 30} r={2.3} />; })}<path d={diamond(50, 84, 5)} /><path d="M50 76 V80" stroke="currentColor" strokeWidth={2} />{num(n ?? '99', 53, 18)}</g>;
-        case 'mushaf': // Quran pages: an open mushaf on its stand
+        case 'mushaf':
         case 'khatm': // the whole Quran: the mushaf crowned with a rosette
             return <g {...L} strokeWidth={2.8}><path d="M50 42 C40 36 26 36 16 40 V76 C26 72 40 72 50 78 C60 72 74 72 84 76 V40 C74 36 60 36 50 42 Z" /><path d="M50 42 V78" /><path d="M24 50 H42 M24 58 H42 M58 50 H76 M58 58 H76" opacity="0.6" />{kind === 'khatm' ? <g><rect x="41" y="12" width="18" height="18" /><rect x="41" y="12" width="18" height="18" transform="rotate(45 50 21)" /></g> : n && num(n, 30, 16)}<path d="M36 88 L50 80 L64 88" /></g>;
         case 'book': // a book finished: bound, with its ribbon
@@ -150,16 +141,10 @@ interface BadgeMedalProps {
     count?: number;
     locked?: boolean;
     title?: string;
-    /** Engraved around the top of the rim (badge name). Omit on tiny medals. */
     label?: string;
-    /** A drawing in place of the badge's emblem (the plan seals have their own). */
     emblem?: React.ReactNode;
-    /** Engraved around the bottom of the rim instead of the jamaat's name. */
     under?: string;
-    /** 0–1: how far a locked medal is; a gold arc on the rim. */
     progress?: number;
-    /** The rank drawn around the medal: silver a ring with four diamonds,
-     *  gold a ring with eight and rays; opened ones carry a sheen of their metal. */
     ornate?: boolean;
 }
 
@@ -198,7 +183,6 @@ export const BadgeMedal: React.FC<BadgeMedalProps> = ({ icon, tier, size = 64, c
                     })}
                 </g>
             )}
-            {/* reeded edge */}
             <g stroke="currentColor" strokeWidth={0.7} opacity={0.75}>
                 {Array.from({ length: 90 }).map((_, i) => {
                     const a = (i / 90) * Math.PI * 2;

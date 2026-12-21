@@ -1,8 +1,3 @@
-// Notifications while the app is open or in the background: a new
-// announcement from the jamaat. It comes from the live connection (Supabase
-// Realtime); the chats that once sent messages here were taken out
-// (docs/CHATS-ARCHIVE.md). When the app is fully
-// closed nothing arrives — that would need a push server (not set up).
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { t } from '../i18n';
@@ -42,15 +37,12 @@ const show = async (title: string, body: string, url: string, tag: string) => {
     } catch { /* not allowed here */ }
 };
 
-/** Mounted once for the whole app. */
 export const useNotifier = () => {
     const [tick, setTick] = useState(0);
     useEffect(() => {
         const f = () => setTick(n => n + 1);
         window.addEventListener('tdjamaat-notify', f);
         window.addEventListener('tdjamaat-self', f);
-        // Opening the app: the counts inside show what is new; the number on
-        // the icon (from while it was away) has done its job.
         const shown = () => { if (document.visibilityState === 'visible') clearBadge(); };
         shown();
         document.addEventListener('visibilitychange', shown);

@@ -1,8 +1,3 @@
-// The month challenge across the jamaat, for the admin and the captains: who
-// chose which level, and how each house is going against where it should be
-// by today. One request for the whole month; a house opens to its people
-// (the same rows the captain sees on the plans page), where the captain of
-// that house (or the admin) may change a person's targets.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { ChevronDown } from 'lucide-react';
@@ -18,7 +13,6 @@ import { ruleOf } from '../utils/tahajjud';
 
 interface House { id: string; name: string; members: Array<{ id: string; name: string }> }
 
-/** `selfId`: a captain's own person (whose level only the admin changes). */
 export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null; admin: boolean; selfId?: string | null }> = ({ houses, ownHouse, admin, selfId }) => {
     const offset = useMemo(() => loadCalendar().offset, []);
     const today = useToday();
@@ -48,7 +42,6 @@ export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null
     const counted = rows.filter(r => r.chosen);
     const jamaatAvg = counted.length ? Math.round(counted.reduce((s, r) => s + r.avg * r.chosen, 0) / Math.max(1, chosen)) : 0;
     const levelsAll = Object.fromEntries(LEVELS.map(l => [l, rows.reduce((s, r) => s + r.levels[l], 0)])) as Record<Level, number>;
-    // The captain's own house first, then the houses by how they are going.
     const order = [...rows].sort((a, b) => (a.h.id === ownHouse ? -1 : b.h.id === ownHouse ? 1 : day ? b.avg - a.avg : b.chosen / Math.max(1, b.total) - a.chosen / Math.max(1, a.total)));
 
     return (
@@ -99,27 +92,21 @@ export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null
     );
 };
 
-/* ── The Tahajjud forty across the jamaat ─────────────────────────────── */
-
 const dayK = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const plusDays = (k: string, n: number) => { const [y, m, d] = k.split('-').map(Number); return dayK(new Date(y, m - 1, d + n)); };
 const daysFrom = (a: string, b: string) => { const [y1, m1, d1] = a.split('-').map(Number); const [y2, m2, d2] = b.split('-').map(Number); return Math.round((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 86400000); };
 
-/** Who joined the round on now (or the coming one), and how each house goes:
- *  the nights against forty, and against where they should be by today. */
 export const TahajjudBoard: React.FC<{ houses: House[]; ownHouse: string | null }> = ({ houses, ownHouse }) => {
     const [rows, setRows] = useState<RoundRow[] | null | 'off'>(null);
     const [open, setOpen] = useState<string | null>(ownHouse);
     const today = dayK(new Date());
     useEffect(() => { fetchRounds(plusDays(today, -120)).then(r => setRows(r ?? 'off')).catch(() => setRows('off')); }, [today]);
     if (rows === null || rows === 'off' || !houses.length) return null;
-    // The round: the one running today, else the coming one, else the last.
     const starts = [...new Set(rows.map(r => r.start))].sort();
     const offset = loadCalendar().offset;
     const running = starts.filter(s => s <= today && plusDays(s, ruleOf(s, offset).span - 1) >= today).pop();
     const start = running ?? starts.find(s => s > today) ?? starts[starts.length - 1];
     if (!start) return null;
-    // The round's own rule: seventy of the holy months' ninety, or the older forty of sixty.
     const { goal: TH_GOAL, span: TH_SPAN } = ruleOf(start, offset);
     const these = rows.filter(r => r.start === start);
     const byMember = new Map(these.map(r => [r.memberId, r.nights.length]));

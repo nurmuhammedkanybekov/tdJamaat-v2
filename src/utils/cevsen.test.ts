@@ -47,12 +47,11 @@ describe('Jawshan', () => {
         expect(perDay(3)).toBe(34);
         expect(perDay(1)).toBe(100);
         const c = toggleCevsen(toggleCevsen(emptyCevsen(), 1, day(5)), 2, day(5));
-        // Read yesterday: today's portion starts after them.
         expect(portionOf(c, 10, day(6))).toEqual({ from: 3, to: 12, read: 0 });
         expect(portionOf(c, 1, day(6))).toEqual({ from: 3, to: 100, read: 0 });
     });
     it('reading today fills today\'s portion; it does not move on', () => {
-        let c = readRange(emptyCevsen(), 1, 5, day(4));      // yesterday: 1–5
+        let c = readRange(emptyCevsen(), 1, 5, day(4));
         expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 0 });
         c = toggleCevsen(c, 6, day(5));
         expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 1 });
@@ -60,9 +59,7 @@ describe('Jawshan', () => {
         expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 5 });
         c = toggleCevsen(c, 11, day(5));                     // read ahead
         expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 5 });
-        // The next day the portion begins where today ended.
         expect(portionOf(c, 20, day(6))).toEqual({ from: 12, to: 16, read: 0 });
-        // Taking a section back today puts it back in the portion.
         c = toggleCevsen(c, 7, day(5));
         expect(portionOf(c, 20, day(5))).toEqual({ from: 6, to: 10, read: 4 });
     });
@@ -138,7 +135,7 @@ describe('the Jawshan khatm plan', () => {
     it('a day missed: the rest is spread over the days left, and it says behind', () => {
         let c = setPlan(emptyCevsen(), 10, d('2026-12-05'));
         c = readRange(c, 1, 10, d('2026-12-05'));
-        const st = planState(c, d('2026-12-07'))!; // two days on, only day one read
+        const st = planState(c, d('2026-12-07'))!;
         expect(st.gap).toBe(-10);
         expect(st.perDay).toBe(Math.ceil(90 / 8));
     });
@@ -163,13 +160,11 @@ describe('each section counted on its own', () => {
         let c = emptyCevsen();
         c = toggleRead(c, 20, '2026-12-04', d1);
         c = toggleRead(c, 20, '2026-12-06', d3);
-        c = toggleRead(c, 20, '2026-12-05', d3); // a missed day, made up
+        c = toggleRead(c, 20, '2026-12-05', d3);
         expect(timesRead(c, 20)).toBe(3);
-        // marked in the reader on a day it was already ticked: still once
         c = toggleCevsen(c, 20, d3);
         expect(readToday(c, d3)).toBe(1);
         expect(timesRead(c, 20)).toBe(3);
-        // read again from the reader the next day, though it is in the round already
         const d4 = new Date(2026, 11, 7, 9);
         c = readRange(c, 20, 22, d4);
         expect([20, 21, 22].every(n => readOn(c, n, '2026-12-07'))).toBe(true);
@@ -242,7 +237,6 @@ describe('the share: the same sections every day, for a number of days', () => {
         c = setMine(c, [20, 21], at('2026-12-04'), { from: '2026-12-02', days: 40 });
         expect(timesRead(c, 20)).toBe(1);
         expect(shareOf(c)).toEqual({ from: '2026-12-02', days: 40 });
-        // sections changed again, nothing said of the days: they stay
         c = setMine(c, [20], at('2026-12-05'));
         expect(shareOf(c)?.days).toBe(40);
     });

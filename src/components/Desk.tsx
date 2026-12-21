@@ -1,6 +1,3 @@
-// The desk: the first thing a captain or the admin sees on the overview —
-// their own house's week (or, for the admin, who is still missing) and the
-// one action that matters next. Numbers come from src/utils/desk.ts.
 import React, { useEffect, useState } from 'react';
 import { currentChallenge, MONTH_NAME } from '../utils/challenges';
 import { fetchChallenges } from '../services/challengeService';
@@ -31,9 +28,6 @@ const Fact: React.FC<{ label: string; children: React.ReactNode; note?: React.Re
     </div>
 );
 
-/** A captain's jobs this week, as a short list: each says whether it is done
- *  and opens the place to do it. Only what a captain does; the rest of the
- *  page is there to look at. */
 const CaptainJobs: React.FC<{ desk: HouseDesk; canEdit: boolean; onEnter: () => void; toHear: number; memberIds: string[]; onPlans?: () => void }> = ({ desk, canEdit, onEnter, toHear, memberIds, onPlans }) => {
     const cur = currentChallenge(new Date());
     const [chosen, setChosen] = useState<number | null>(null);
@@ -75,7 +69,6 @@ export const CaptainDesk: React.FC<{
     memberIds?: string[];
     onPlans?: () => void;
 }> = ({ desk, canEdit, onEnter, onOpenHouse, onOpenPerson, toHear = 0, memberIds = [], onPlans }) => {
-    // The one strong button is for a week not yet entered; a change is in the jobs below.
     const action = canEdit && !desk.entered && (
         <button onClick={onEnter} className={desk.entered ? 'desk-edit' : 'btn btn-primary'}>
             <PenLine className="w-4 h-4" />{desk.entered ? t('Өзгөртүү') : t('{0}-аптаны киргизүү', desk.weekNumber)}
@@ -153,8 +146,6 @@ export const CaptainDesk: React.FC<{
     );
 };
 
-// A ready reminder for the houses that haven't entered: shared straight to
-// WhatsApp (or anywhere) on a phone, copied to the clipboard on a computer.
 const ReminderButton: React.FC<{ weekNumber: number; houses: string[] }> = ({ weekNumber, houses }) => {
     const [copied, setCopied] = useState(false);
     const text = t('{0}-апта: {1} али маалымат киргизе элек. Сураныч, киргизип коюңуз: {2}', weekNumber, houses.join(', '), window.location.origin);
@@ -176,16 +167,10 @@ const ReminderButton: React.FC<{ weekNumber: number; houses: string[] }> = ({ we
     );
 };
 
-// The admin's desk: the week as a line with one diamond per house (gold once
-// it has entered — like the day's prayers on Менин күнүм), what is left in
-// one sentence, and every house under its diamond: its rating, or a tap to
-// enter the week for its captain. Labelled buttons for the reminder and the
-// admin panel.
 export const AdminDeskPanel: React.FC<{
     desk: AdminDesk;
     onEnterFor: (houseId: string) => void;
     onAdmin: () => void;
-    /** Locks (or reopens) the week; resolves once saved. */
     onLock?: (globalWeek: number, locked: boolean) => Promise<void>;
 }> = ({ desk, onEnterFor, onAdmin, onLock }) => {
     const [locking, setLocking] = useState(false);
@@ -214,7 +199,6 @@ export const AdminDeskPanel: React.FC<{
                 {desk.locked ? t('Жыйынтыктар акыркы.') : allIn ? t('Эми аптаны бекитсеңиз болот. Анда жыйынтыктар өзгөрбөйт.') : t('Күтүлүүдө: {0}', desk.waiting.map(h => h.name).join(', '))}
                 {desk.tazalyk && <span style={{ color: desk.tazalyk.rated === desk.tazalyk.total ? 'var(--success)' : 'var(--text-muted)' }}> · {t('Тазалык: {0} / {1} үй бааланды', desk.tazalyk.rated, desk.tazalyk.total)}</span>}
             </p>
-            {/* When everyone is in: lock the week here, without opening the panel. */}
             {onLock && (allIn || desk.locked) && (
                 <div className="desk-lock">
                     {desk.locked
@@ -224,7 +208,6 @@ export const AdminDeskPanel: React.FC<{
                 </div>
             )}
 
-            {/* The line: one diamond per house; the gold part is how far the week has come. */}
             <div className="desk-track" style={{ '--n': desk.houses.length } as React.CSSProperties}>
                 <span className="desk-track-line" aria-hidden="true"><span style={{ width: `${share * 100}%` }} /></span>
                 <ol className="desk-houses">
@@ -244,7 +227,6 @@ export const AdminDeskPanel: React.FC<{
                     })}
                 </ol>
             </div>
-            {/* The desk's two doors, as engraved text under the line (no pills). */}
             <div className="desk-acts">
                 {waiting && <ReminderButton weekNumber={desk.weekNumber} houses={desk.waiting.map(h => h.name)} />}
                 <button onClick={onAdmin} className="desk-edit"><Settings className="w-4 h-4" />{t('Админ панели')}</button>

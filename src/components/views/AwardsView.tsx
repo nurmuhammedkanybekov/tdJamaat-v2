@@ -24,8 +24,6 @@ const METAL: Record<Tier, string> = { gold: 'var(--metal-gold)', silver: 'var(--
 
 type Leader = { id: string; name: string; houseName: string; points: number; tiers: Record<Tier, number>; scope: 'person' | 'house' };
 
-/** The season's medals as a table: one column per metal, struck coins in the
- *  head, the leader in gold. A person's row opens their profile. */
 const MedalTable: React.FC<{ rows: Leader[]; onOpen?: (id: string) => void }> = ({ rows, onOpen }) => (
     <div className="medal-table" role="table">
         <div className="medal-row medal-head" role="row">
@@ -70,7 +68,6 @@ export const AwardsView: React.FC<AwardsViewProps> = ({ data, weekIndex, awards,
         return [...map.values()];
     }, [thisWeek]);
 
-    // The highest honours of the week go on the plaque (up to two).
     const featured = groups.filter(g => g.def.tier === 'gold' || g.def.tier === 'seal').slice(0, 2);
     const rest = groups.filter(g => !featured.includes(g));
 
@@ -89,8 +86,6 @@ export const AwardsView: React.FC<AwardsViewProps> = ({ data, weekIndex, awards,
 
     return (
         <div className="space-y-20">
-            {/* This week's citations: the highest honours set on one plaque,
-                the rest as a roll beneath. */}
             <section>
                 <SectionHeader
                     eyebrow={t('{0}-апта', week.weekNumber)}
@@ -156,7 +151,6 @@ export const AwardsView: React.FC<AwardsViewProps> = ({ data, weekIndex, awards,
                 )}
             </section>
 
-            {/* The season's medal table: people, and the houses beside them. */}
             <div className="grid grid-cols-1 gap-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
                 <section>
                     <SectionHeader eyebrow={t('Сезон')} title={t('Эң көп сыйлык алгандар')} />
@@ -172,7 +166,6 @@ export const AwardsView: React.FC<AwardsViewProps> = ({ data, weekIndex, awards,
                 </section>
             </div>
 
-            {/* The collection */}
             <section>
                 <SectionHeader
                     eyebrow={t('Бардык сыйлыктар')}

@@ -1,6 +1,3 @@
-// The language: Кыргызча, Русский, English. The current one as two letters
-// in the display face; a tap opens a small leaf with the three names, each
-// in its own language, the one in use underlined in gold like a tab.
 import React, { useEffect, useRef, useState } from 'react';
 import { LANGS, getLang, setLang } from '../i18n';
 

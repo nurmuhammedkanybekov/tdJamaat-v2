@@ -1,19 +1,9 @@
-// Typo warnings for the data-entry form. One extra zero (2100 → 21000) can
-// win a whole week, so a suspicious number asks "are you sure?" before saving.
-//
-// A number is suspicious only when BOTH are true:
-//   - it is at least 10× the plan, and
-//   - it is at least 3× what this person usually enters for that metric
-//     (median of their recent weeks; skipped when there's no history).
-// So someone who really does a lot isn't nagged every week, while a slip of
-// the finger — or 10 fasts in a 7-day week — is caught.
 import type { MetricValues, MiniCard } from '../types';
 
 export const TYPO_PLAN_FACTOR = 10;
 export const TYPO_USUAL_FACTOR = 3;
 
 export interface TypoWarning {
-    /** Who or what: a member id, or 'card' for the mini-card. */
     owner: string;
     key: string;
     value: number;
@@ -28,7 +18,6 @@ const median = (xs: number[]): number | null => {
     return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 };
 
-/** Usual value per metric from earlier weeks (most recent 8, ignoring zeros). */
 export const usualValues = (history: MetricValues[]): Partial<Record<keyof MetricValues, number>> => {
     const recent = history.slice(-8);
     const out: Partial<Record<keyof MetricValues, number>> = {};

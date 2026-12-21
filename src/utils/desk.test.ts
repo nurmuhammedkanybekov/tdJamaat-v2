@@ -51,7 +51,7 @@ describe('the captain\'s desk', () => {
         const solo = dataFile(week(1, [house('S', [person('s1', 'member', 2), person('s2', 'member', 1, { 'СВТ': 0 })])]));
         const d = houseDesk(solo, buildInsights(solo), 'S', 0)!;
         expect(d.weakest?.metric).toBe('СВТ');
-        expect(d.weakest?.missing).toBe(5);        // s2 lost all 10 points of СВТ, over 2 people
+        expect(d.weakest?.missing).toBe(5);
         expect(d.weakest?.below).toEqual(['s2']);
     });
 

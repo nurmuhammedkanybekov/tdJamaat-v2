@@ -17,7 +17,6 @@ describe('plan seals', () => {
         const nine = [105, 106, 107, 108, 109, 110, 111, 112, 113].map(n => whole(n));
         expect(seal(nine, 'lastten')).toMatchObject({ open: false, have: 9, need: 10 });
         expect(seal([...nine, whole(114)], 'lastten').open).toBe(true);
-        // a note the captain has not heard yet does not count
         expect(seal([...nine, { ...whole(114), verified: false }], 'lastten').open).toBe(false);
     });
     it('the same ayahs heard twice count once towards a thousand', () => {

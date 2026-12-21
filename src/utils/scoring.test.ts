@@ -53,7 +53,7 @@ describe('member score', () => {
     });
 
     it('rounds to one decimal', () => {
-        const m = person('a', 'member', 0, { 'К-К': 1 }); // 1/7 × 45 = 6.428…
+        const m = person('a', 'member', 0, { 'К-К': 1 });
         expect(calculateMemberScore(m)).toBe(6.4);
     });
 });

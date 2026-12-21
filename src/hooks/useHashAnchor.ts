@@ -1,6 +1,3 @@
-// "#/house/me?jattoo" opens the page at its section #jattoo, whether the
-// page was already open or not: on every change of the address, the named
-// section is scrolled to as soon as it is on the page (it may still be loading).
 import { useEffect } from 'react';
 
 export const useHashAnchor = (ids: string[]) => {

@@ -1,7 +1,3 @@
-// "Окудум" — what the reader read, said the way people say it: this page,
-// pages 23 to 41, the 3rd juz, Yasin and al-Mulk. For today, yesterday or
-// any earlier day (forgot to mark it, or marked it by mistake). The pages count for the day; nothing is
-// counted by scrolling past it.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
 import { Sheet } from '../components/ui';
@@ -17,12 +13,11 @@ type Tab = 'pages' | 'juz' | 'surah';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-/** "12-ноябрь", "12 November", "12 ноября". */
 const dayName = (d: Date) => { const loc = dateLocale(); return loc ? d.toLocaleDateString(loc, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
 const dayAt = (back: number) => { const d = new Date(); d.setDate(d.getDate() - back); d.setHours(12, 0, 0, 0); return d; };
 
 export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => void }> = ({ page, surah, onClose }) => {
-    const [back, setBack] = useState(0); // days ago: 0 today, 1 yesterday, or any earlier day
+    const [back, setBack] = useState(0);
     const [tab, setTab] = useState<Tab>('pages');
     const [from, setFrom] = useState(page || 1);
     const [to, setTo] = useState(page || 1);
@@ -32,7 +27,6 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
     const [q, setQ] = useState('');
     const [index, setIndex] = useState<Surah[] | null>(null);
     const [said, setSaid] = useState('');
-    // The second tap of a long stretch counts only for that same stretch and day.
     const [sureFor, setSureFor] = useState('');
     const [, bump] = useState(0);
     useEffect(() => { loadIndex().then(setIndex).catch(() => undefined); }, []);
@@ -45,21 +39,18 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
     const mark = (pages: number[], what: string) => {
         const fresh = pages.filter(p => !have.has(p));
         savePractice(addPages(loadPractice(), pages, when));
-        // "Where I stopped" follows the reading marked (src/utils/quranResume).
         if (pages.length) saveMarkedAt(Math.max(...pages));
         setSaid(fresh.length ? t('{0}: +{1} бет', what, fresh.length) : t('{0} мурун эле белгиленген', what));
         bump(n => n + 1);
     };
     const unmark = (pages: number[]) => { savePractice(removePages(loadPractice(), pages, when)); setSaid(''); bump(n => n + 1); };
 
-    // What the chosen tab would mark.
     const chosen = useMemo(() => {
         if (tab === 'pages') return pageList(from, to);
         if (tab === 'juz') return [...juz].sort((a, b) => a - b).flatMap(j => pageList(...juzPages(j)));
         return [...suras].sort((a, b) => a - b).flatMap(n => pageList(...SURAH_PAGES[n - 1]));
     }, [tab, from, to, juz, suras]);
     const chosenSet = [...new Set(chosen)];
-    // Only what is not marked yet is counted again; a second press adds nothing.
     const fresh = chosenSet.filter(p => !have.has(p));
     const what = tab === 'pages' ? (from === to ? t('{0}-бет', clampPage(from)) : t('{0}–{1}-беттер', Math.min(clampPage(from), clampPage(to)), Math.max(clampPage(from), clampPage(to))))
         : tab === 'juz' ? [...juz].sort((a, b) => a - b).map(j => t('{0}-пара', j)).join(', ')
@@ -72,7 +63,6 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
         const key = searchKey(q.trim());
         const n = Number(q.trim());
         const list = !q.trim() ? index : index.filter(s => (n && s.n === n) || (key && searchKey(s.name).includes(key)) || s.ar.includes(q.trim()));
-        // The surah being read first, then the chosen ones, then the rest.
         return [...list].sort((a, b) => Number(b.n === here) - Number(a.n === here) || Number(suras.has(b.n)) - Number(suras.has(a.n)) || a.n - b.n).slice(0, q.trim() ? 12 : 8);
     }, [index, q, here, suras]);
 
@@ -86,8 +76,6 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                         {chosenSet.length ? <><span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-primary)' }}>{fresh.length ? t('+{0} бет', fresh.length) : t('Мурун белгиленген')}</span>{what ? <span className="block truncate">{what}</span> : null}</> : <span style={{ color: 'var(--text-muted)' }}>{tab === 'juz' ? t('Параны тандаңыз') : t('Сүрөнү тандаңыз')}</span>}
                     </div>
                     <button className="btn btn-primary" disabled={!fresh.length} onClick={() => {
-                        // A long stretch typed by a slip ("9999") would mark the whole
-                        // mushaf: more than two juz asks for a second tap.
                         if (fresh.length > 40 && !sure) { setSureFor(sig); return; }
                         mark(chosenSet, what); setSureFor(''); setJuz(new Set()); if (tab === 'surah') setSuras(new Set());
                     }}>
@@ -98,12 +86,10 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                 {said && <p className="read-said" role="status">{said}</p>}
             </>}>
             <div className="px-5 sm:px-7 pb-8">
-                {/* Which day */}
                 <div className="read-day" role="tablist" aria-label={t('Күн')}>
                     {[t('Бүгүн'), t('Кечээ')].map((l, i) => (
                         <button key={l} role="tab" aria-selected={back === i} data-on={back === i || undefined} onClick={() => { setBack(i); setSaid(''); }}>{l}</button>
                     ))}
-                    {/* Any earlier day: to add what was forgotten or take back a mistake. */}
                     <label className="read-day-other" data-on={back > 1 || undefined}>
                         <span>{back > 1 ? dayName(when) : t('Башка күн')}</span>
                         <input type="date" aria-label={t('Башка күн')} max={iso(dayAt(0))} value={iso(when)}
@@ -112,7 +98,6 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                     <span className="read-day-n tabular">{t('{0} бет', marked.length)}</span>
                 </div>
 
-                {/* The page that is open, and whether it is marked (the button below marks it). */}
                 {page > 0 && (
                     <div className="read-this">
                         <div className="eyebrow" style={{ color: 'var(--gold)' }}><span className="greet-horn" aria-hidden="true"><Horn size={16} strokeWidth={4} /></span>{t('Ачык турган бет')}<span className="greet-horn" aria-hidden="true"><Horn size={16} strokeWidth={4} /></span></div>
@@ -126,7 +111,6 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                     </div>
                 )}
 
-                {/* More than one page */}
                 <div className="plans-tabs mt-7" role="tablist">
                     {([['pages', t('Беттер')], ['juz', t('Пара')], ['surah', t('Сүрө')]] as const).map(([k, l]) => (
                         <button key={k} role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => setTab(k)}>{l}</button>
@@ -191,7 +175,6 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                     </div>
                 )}
 
-                {/* The day so far */}
                 <section className="pt-8">
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{back === 0 ? t('Бүгүн окулганы') : back === 1 ? t('Кечээ окулганы') : t('{0} окулганы', dayName(when))}</div>
                     {marked.length === 0 ? (

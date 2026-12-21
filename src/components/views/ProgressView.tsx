@@ -21,9 +21,6 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 
 interface EndLabel { id: string; name: string; value: number; color: string; stale: boolean; dim: boolean }
 
-// House names written at the right end of the chart, level with each line's
-// last point, so nobody has to match colours against the legend. Labels that
-// would touch are pushed apart, keeping their order.
 const EndLabels: React.FC<{ items: EndLabel[] }> = ({ items }) => {
     const area = usePlotArea();
     const domain = useYAxisDomain();
@@ -55,8 +52,6 @@ const EndLabels: React.FC<{ items: EndLabel[] }> = ({ items }) => {
 export const ProgressView: React.FC<ProgressViewProps> = ({ data, insights, onCompare }) => {
     const isPhone = useIsPhone();
     const calm = useMediaQuery('(prefers-reduced-motion: reduce)');
-    // The house whose legend chip is under the pointer (or focused): its line
-    // stays, the others step back.
     const [focus, setFocus] = useState<string | null>(null);
     const houses = useMemo(() => [...insights.houses.values()].sort((a, b) => a.colorIndex - b.colorIndex), [insights]);
     const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -74,7 +69,6 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ data, insights, onCo
 
     const lastIndex = data.weeks.length - 1;
 
-    // Where each visible line ends: its last entered week.
     const endLabels: EndLabel[] = houses.filter(h => !hidden.has(h.id)).flatMap(h => {
         for (let i = scoreData.length - 1; i >= 0; i--) {
             const v = scoreData[i][h.id];
@@ -82,7 +76,6 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ data, insights, onCo
         }
         return [];
     });
-    // Room on the right for the longest house name.
     const labelRoom = Math.min(130, 30 + Math.max(0, ...endLabels.map(l => l.name.length)) * 8);
 
     const legend = (
@@ -132,7 +125,6 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ data, insights, onCo
     );
 };
 
-/** The people who gained most since the previous week. */
 export const Risers: React.FC<{ data: DataFile; insights: Insights; onOpenProfile: (memberId: string) => void }> = ({ data, insights, onOpenProfile }) => {
     const lastIndex = data.weeks.length - 1;
     const risers = [...insights.members.values()]

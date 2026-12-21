@@ -1,13 +1,9 @@
-// Four weeks of practice, one diamond per day: the more kinds of practice
-// kept that day (zikr/salawat, tasbihat, Quran pages), the fuller the gold.
-// The run of kept days and the best run sit beside it.
 import React, { useMemo } from 'react';
 import { isEnglish, t, dateLocale, isRussian } from '../i18n';
 import { loadZikr } from '../utils/zikr';
 import { loadPractice } from './practice';
 import { bestRun, currentRun, lastMarks } from './consistency';
 
-// The jamaat week runs Thursday → Wednesday, so the columns do too.
 const WEEKDAYS_KY = ['Бш', 'Жм', 'Иш', 'Жк', 'Дш', 'Шш', 'Шр'];
 const WEEKDAYS_EN = ['Th', 'Fr', 'Sa', 'Su', 'Mo', 'Tu', 'We'];
 const WEEKDAYS_RU = ['Чт', 'Пт', 'Сб', 'Вс', 'Пн', 'Вт', 'Ср'];
@@ -15,7 +11,6 @@ const WEEKDAYS_RU = ['Чт', 'Пт', 'Сб', 'Вс', 'Пн', 'Вт', 'Ср'];
 export const DayCalendar: React.FC<{ now: Date }> = ({ now }) => {
     const { marks, run, best } = useMemo(() => {
         const zikr = loadZikr(), practice = loadPractice();
-        // 4 jamaat weeks, Thursday-first, ending with the week of today.
         const offset = (now.getDay() + 3) % 7; // 0 = Thursday
         const n = 21 + offset + 1;
         return { marks: lastMarks(zikr, practice, n, now), run: currentRun(zikr, practice, now), best: bestRun(zikr, practice) };

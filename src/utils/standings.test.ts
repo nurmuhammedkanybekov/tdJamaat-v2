@@ -3,7 +3,6 @@ import { buildInsights } from './insights';
 import { houseCity, houseStandings, personStandings } from './standings';
 import { dataFile, house, person, week } from '../test/factory';
 
-// Mester and Pannonia are in Budapest, Baksai in Debrecen.
 const data = dataFile(
     week(1, [house('Mester', [person('m1', 'member', 1)]), house('Pannonia', [person('p1', 'member', 0.5)]), house('Baksai', [person('b1', 'member', 0.8), person('late', 'member', 0, {})])]),
     week(2, [house('Mester', [person('m1', 'member', 0.6)]), house('Pannonia', [person('p1', 'member', 1.2)]), house('Baksai', [person('b1', 'member', 0.9), person('late', 'member', 1.5)])]),
@@ -33,7 +32,7 @@ describe('house standings', () => {
         expect(rows.map(r => r.rank)).toEqual([1, 2, 3]);
         const mester = insights.houses.get('Mester')!.weeks.map(w => w.avg);
         expect(rows.find(r => r.h.name === 'Mester')!.value).toBeCloseTo((mester[0] + mester[1] + mester[2]) / 3, 0);
-        expect(rows.find(r => r.h.name === 'Baksai')!.weeks).toBe(2);       // week 3 not entered: not counted
+        expect(rows.find(r => r.h.name === 'Baksai')!.weeks).toBe(2);
         expect(rows.find(r => r.h.name === 'Pannonia')!.weeks).toBe(3);
     });
 
@@ -47,12 +46,10 @@ describe('house standings', () => {
 
 describe('person standings', () => {
     it('season: someone with under half of the weeks is listed without a place', () => {
-        // "late" counted only in week 2 (week 1 at 0 counts too: house submitted) → check with week 3 cut
         const rows = personStandings(insights, 2, 'season', 'all', 3);
         const ranked = rows.filter(r => r.rank !== null).map(r => r.s.id);
         expect(ranked).toContain('p1');
         expect(rows[rows.length - 1].rank === null || rows.every(r => r.rank !== null)).toBe(true);
-        // ranks are 1..n without gaps for distinct values
         const ranks = rows.filter(r => r.rank !== null).map(r => r.rank);
         expect(ranks).toEqual([...ranks].sort((a, b) => a! - b!));
     });

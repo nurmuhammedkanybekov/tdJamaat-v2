@@ -1,10 +1,3 @@
-// My Day, in the holy months: today's milestone of the month challenge. Not
-// the whole plan (that is on "My plans"), only what today asks — each goal's
-// share for the day, worked out from what was left when the day began and the
-// days still to come. A fast or a night is marked with one tap; pages and
-// prayers are added with one tap; what the app counts by itself (the Qur'an
-// reader, the Jawshan, the dhikr counter) fills in as it is done there.
-// Before the month or before a level is chosen: the one line to choose it.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { t } from '../i18n';
@@ -22,9 +15,6 @@ import { cevsenOf, readToday } from '../utils/cevsen';
 import { go } from '../app/route';
 import { ChallengeLink, LevelMark } from './MonthChallenge';
 
-/* Today's steps in three kinds: what is marked once (a fast, a night, a prayer
-   made up), today's share of an amount (pages, sections, prayers), and the
-   dhikr counted on the counter. */
 type Group = 'mark' | 'share' | 'dhikr';
 const GROUPS: Array<{ key: Group; label: () => string }> = [
     { key: 'mark', label: () => t('Белгилөө') }, { key: 'share', label: () => t('Бүгүнкү үлүш') }, { key: 'dhikr', label: () => t('Зикир') }
@@ -33,18 +23,14 @@ const groupOf = (st: TodayStep): Group => (ITEMS[st.key].mode === 'amount' || IT
 
 const METAL_OF: Record<string, string> = { gold: 'var(--metal-gold)', silver: 'var(--metal-silver)', bronze: 'var(--metal-bronze)' };
 
-/** Where a step is done in the app. */
 const PLACE: Partial<Record<ItemKey, string>> = { quran: '#/quran', cevsen: '#/zikr/cevsen', istighfar: '#/zikr', salawat: '#/zikr' };
 
-/** compact: My Day's small column (the figure, the month, today's count),
- *  still keeping the day's record as the full block does. */
 export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> = ({ memberId, compact }) => {
     const now = useToday();
     const offset = useMemo(() => loadCalendar().offset, []);
     const cur = useMemo(() => currentChallenge(now, offset), [now, offset]);
     const span = cur?.span ?? null;
     const [held, setC] = useState<Challenge | null>(() => (span ? localChallenge(memberId, span.key) : null));
-    // Only this month's: when the date crosses into the next month, last month's is never shown or written to.
     const c = held && span && held.month === span.key ? held : null;
     const [off, setOff] = useState(false);
     const [tick, setTick] = useState(0);
@@ -56,7 +42,6 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
         return () => { live = false; };
     }, [memberId, span]);
 
-    // Saving a moment after the last tap: a row of taps is one write.
     const pending = useRef<Challenge | null>(null);
     const startsRef = useRef(span ? dayKey(span.start) : undefined);
     startsRef.current = span ? dayKey(span.start) : undefined;
@@ -69,7 +54,6 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
     }, []);
     useEffect(() => () => { window.clearTimeout(timer.current); if (pending.current) saveChallenge(pending.current, startsRef.current).catch(() => undefined); }, []);
 
-    // The app's own counts (fasts, pages, dhikr, Jawshan) kept fresh while the page is open.
     useEffect(() => {
         if (!span || !c || cur?.state !== 'now') return;
         const refresh = () => {
@@ -85,14 +69,12 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
         return () => evs.forEach(e => window.removeEventListener(e, refresh));
     }, [span, c, cur?.state, save]);
 
-    // Today's steps (computed before any early return: the full-day record below is an effect).
     const live = !off && !!cur && !!span && cur.state === 'now' && !!c;
     const day = cur?.day ?? 0, k = dayKey(now);
     void tick;
     const zikr = loadZikr();
     const said = zikr.days[k] ?? {};
     const added = c ? handOn(c.progress, day) : {};
-    // Read in the app today; what was written by hand comes on top (a paper mushaf, a printed Jawshan).
     const inApp: Partial<Record<ItemKey, number>> = { quran: (loadPractice().pages[k] ?? []).length, cevsen: readToday(cevsenOf(zikr), now) };
     const todayOf = (key: ItemKey) => (inApp[key] ?? 0) + (added[key] ?? 0);
     const steps = live && span && c ? todayPlan(c, span, day, {
@@ -104,7 +86,6 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
     const [editing, setEditing] = useState<ItemKey | null>(null);
     const done = steps.filter(s => s.done).length;
     const allDone = steps.length > 0 && done === steps.length;
-    // A day whose milestone is done in full is kept (the streak, the path, the captain's view).
     useEffect(() => {
         if (!live || !c || !day) return;
         const next = setFullDay(c.progress, day, allDone);
@@ -112,9 +93,7 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
     }, [live, allDone, day, c, save]);
 
     if (off || !cur || !span) return null;
-    // The month challenge has one home: the Challenges page, opened at the month.
     const open = () => go('#/challenges/month');
-    // Before the month, or no level yet: the line that leads to choosing.
     if (compact && (cur.state !== 'now' || !c)) return (
         <button type="button" className="now3-col" onClick={open}>
             <span className="now3-n font-display tabular" aria-hidden="true">{cur.state === 'now' ? cur.day : cur.daysLeft}</span>
@@ -125,28 +104,23 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
     if (cur.state !== 'now' || !c) return <ChallengeLink memberId={memberId} onOpen={open} />;
 
     const lines = linesOf(c, span, day);
-    // Where one should be by the end of today, and by the end of yesterday: behind only by the days that are over.
     const pct = overall(lines), should = paceOf(c.progress, day, span.days), due = paceOf(c.progress, day - 1, span.days);
     const from = fromOf(c.progress);
     const streak = fullStreak(c.progress, day);
     const fullSet = new Set(c.progress.full ?? []);
 
-    // Today's amount as the person writes it: never below what the app itself counted today.
     const setToday = (key: ItemKey, total: number) => {
         const next = setHand(c.progress, day, key, total - (inApp[key] ?? 0));
         if (next !== c.progress) save({ ...c, progress: next });
     };
     const amount = (s: TodayStep) => ITEMS[s.key].mode === 'amount' || ITEMS[s.key].mode === 'count';
     const act = (s: TodayStep) => {
-        // An amount opens its line: today's number, as much as was done.
         if (amount(s)) { setEditing(e => (e === s.key ? null : s.key)); return; }
         if (s.kind === 'read') { const to = PLACE[s.key]; if (to) go(to); return; }
-        // Tahajjud: the one night log (the night before today's Fajr), read back by the app's own count.
         if (s.key === 'tahajjud') { const eve = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1); toggleTahajjud(x => toggleNight(x, dayKey(eve))); return; }
         save({ ...c, progress: toggleDay(c.progress, s.key, day) });
     };
 
-    // Units, small and in words only where a number needs one (in the number's own plural).
     const unitN = (key: ItemKey, n: number) => (key === 'quran' || key === 'risale' || key === 'pirlanta' ? t('{0} бет', n) : key === 'cevsen' ? t('{0} бөлүм', n) : key === 'nafl' ? t('{0} жолу', n) : '');
     const unit = (key: ItemKey, n: number) => unitN(key, n).replace(/^\d+\s*/, '');
     const opened = editing ? steps.find(st => st.key === editing) ?? null : null;
@@ -168,7 +142,6 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
                 <span className="mct-pct" data-ahead={pct >= due || undefined}><b className="font-display tabular">{pct}<small>%</small></b><small>{pct >= should ? t('пландан алдыда') : pct >= due ? t('Бүгүнкү максат: {0}%', should) : t('пландан {0}% артта', due - pct)}</small></span>
             </button>
             {allDone && <p className="mct-won" role="status">{t('Бүгүнкү тапшырма толук. Машаллах!')}</p>}
-            {/* The month as a path: a full day gold, today a ring, a day gone faint, the days to come a dot. */}
             <ol className="mct-path" aria-label={t('{0} толук күн', fullSet.size)}>
                 {Array.from({ length: span.days }, (_, i) => i + 1).map(d => (
                     <li key={d} data-full={fullSet.has(d) || undefined} data-today={d === day || undefined} data-past={(d < day && d >= from && !fullSet.has(d)) || undefined} data-before={d < from || undefined} title={t('{0}-күн', d)} />
@@ -190,7 +163,6 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
                             const mark = ITEMS[st.key].mode === 'day';
                             const amt = amount(st);
                             const fill = st.need ? Math.min(100, (st.got / st.need) * 100) : 0;
-                            // Done: what was done (more than asked shows as more); not yet: what is left today.
                             const shown = st.done ? (amt ? todayOf(st.key) : st.got) : st.need - st.got;
                             return (
                                 <li key={st.key} data-done={st.done || undefined} data-must={(st.must && !st.done) || undefined} data-open={editing === st.key || undefined}>
@@ -225,9 +197,6 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
     );
 };
 
-/** One amount for today, written as it was: the steppers move by a few, the
- *  field takes any number; what the app counted itself (pages read in the
- *  reader, sections in the Jawshan) is the least it can be. */
 const STEP: Partial<Record<ItemKey, number>> = { quran: 1, cevsen: 1, nafl: 1, risale: 5, pirlanta: 5 };
 const TodayAmount: React.FC<{ item: ItemKey; total: number; inApp: number; need: number; unit: (n: number) => string; onSet: (n: number) => void; onClose: () => void }> = ({ item, total, inApp, need, unit, onSet, onClose }) => {
     const [v, setV] = useState(String(total));

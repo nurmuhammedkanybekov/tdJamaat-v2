@@ -58,7 +58,7 @@ describe('awards', () => {
         expect(ids(run(strong), 'r')).toContain('rising');
         expect(ids(run(tiny), 'r')).not.toContain('rising');           // every step under +5
         expect(score(0.62) - score(0.5)).toBeLessThan(30);
-        expect(ids(run(short), 'r')).not.toContain('rising');          // steps ≥ +5 but under +30 in total
+        expect(ids(run(short), 'r')).not.toContain('rising');
     });
 
     it('rising is given once per run, not again every week while it continues', () => {
@@ -115,7 +115,7 @@ describe('season finale awards', () => {
 
     it('"full season" goes only to people with a strong week every week, whatever the season length', () => {
         const full = season(true).filter(a => a.def.id === 'full-season').map(a => a.holderId);
-        expect(full).toEqual(['steady']); // 'gap' had a 0 week; 'b' was active but at 60%, never at plan
+        expect(full).toEqual(['steady']);
     });
 
     it('"house of the season" goes to the best average rating', () => {
@@ -137,7 +137,7 @@ describe('consistency medals (Туруктуу, Ишенимдүү)', () => {
 
     it('need at least 6 of the 8 metrics at plan, 4 weeks running', () => {
         expect(run(1)).toHaveLength(1);
-        expect(run(1, { 'НФ': 0, 'ТСП': 0 })).toHaveLength(1);           // 6/8 → strong
-        expect(run(1, { 'НФ': 0, 'ТСП': 0, 'ТХЖ': 0 })).toHaveLength(0); // 5/8 → not
+        expect(run(1, { 'НФ': 0, 'ТСП': 0 })).toHaveLength(1);
+        expect(run(1, { 'НФ': 0, 'ТСП': 0, 'ТХЖ': 0 })).toHaveLength(0);
     });
 });

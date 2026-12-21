@@ -1,13 +1,3 @@
-// #/calendar — the Islamic calendar, the fasts and the day plans.
-//
-//   · today: the hijri date, what the day is, what is left from before;
-//   · the month: gregorian and hijri days, holy days, sunnah fasting days,
-//     fasts (intended, kept, missed) and days with plans;
-//   · the chosen day: its fast (kind and state), its tasks (once or
-//     repeating, after a prayer or at a time) and a note;
-//   · below: the seven days ahead, the fasting record (Ramadan, make-up
-//     fasts owed and made up) and the dates of the year.
-// Everything is saved at once, on this device and (with an account) to it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { Planner } from './Planner';
@@ -37,17 +27,12 @@ const monthShort = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale(
 const WEEK = () => [t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш'), t('Жк')];
 const noon = (d: Date) => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
 
-/* ── names ─────────────────────────────────────────────────────────────── */
-
 const KIND_FULL: Record<FastKind, () => string> = {
     ramadan: () => t('Рамазан орозосу'), sunnah: () => t('Сүннөт орозо'), nafl: () => t('Нафил орозо'), qaza: () => t('Каза орозо')
 };
 const STATE_NAME: Record<Exclude<FastState, 'off'>, () => string> = {
     plan: () => t('Пландалган'), kept: () => t('Кармадым'), missed: () => t('Кармаган жокмун'), excused: () => t('Себептүү'), broken: () => t('Бузулду')
 };
-/** The days marked in the month as sunnah fasting days: Monday, Thursday,
- *  Arafa, Ashura and Shawwal's six (the white days stay in the day's own
- *  words only, so the month is not crowded). */
 const markedSunnah = (d: Date, h: HijriDate | null) => {
     const why = sunnahFast(d, h);
     if (why && h && h.day >= 13 && h.day <= 15 && why === t('Ак күндөр (13, 14, 15)')) return d.getDay() === 1 || d.getDay() === 4 ? why : null;
@@ -58,8 +43,6 @@ const WHEN_NAME: Record<string, () => string> = {
 };
 const whenName = (w: When) => (!w ? '' : WHEN_NAME[w]?.() ?? w);
 
-/** The fast one would most likely keep on this day. */
-/** Re-read the store whenever it changes (here, or from another device). */
 const useCalendar = () => {
     const [s, set] = useState(loadCalendar);
     useEffect(() => {
@@ -79,7 +62,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
     const store = useCalendar();
     const day0 = useToday();
     const today = useMemo(() => noon(day0), [day0]);
-        // Another page (Orozo) can ask the calendar to open on a given day.
     const [picked, setPicked] = useState<Date>(() => {
         try { const k = sessionStorage.getItem('tdjamaat-cal-open'); sessionStorage.removeItem('tdjamaat-cal-open'); if (k && /^\d{4}-\d{2}-\d{2}$/.test(k)) return noon(new Date(`${k}T12:00:00`)); } catch { /* not critical */ }
         return today;
@@ -91,7 +73,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
     const off = store.offset;
     const leafRef = useRef<HTMLElement>(null);
 
-    /** Open a day: its month in the grid, its leaf in view (on a phone). */
     const open = (d: Date, scroll = true) => {
         setPicked(noon(d));
         setMonth(new Date(d.getFullYear(), d.getMonth(), 1, 12));
@@ -108,7 +89,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
     return (
         <AppFrame page="calendar" title={t('Календарь')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[68rem] mx-auto pt-6">
-                {/* Today */}
                 <header className="cal-today">
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}><span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span>{t('Бүгүн')}<span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span></div>
                     <div className="font-display cal-today-h">{h ? formatHijri(h) : ''}</div>
@@ -121,7 +101,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
                     </p>
                 </header>
 
-                {/* What is waiting from earlier days */}
                 {(left.length > 0 || unconfirmed.length > 0) && (
                     <section className="cal-wait" aria-label={t('Мурунку күндөрдөн')}>
                         {unconfirmed.map(({ day, fast }) => (
@@ -145,7 +124,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
                     </section>
                 )}
 
-                {/* Two ways to look: the month with the day beside it, or the week as a planner. */}
                 <nav className="cal-kinds cal-view" role="tablist" aria-label={t('Көрүнүш')}>
                     <button role="tab" aria-selected={view === 'month'} data-on={view === 'month' || undefined} onClick={() => setView('month')}>{t('Ай')}</button>
                     <button role="tab" aria-selected={view === 'week'} data-on={view === 'week' || undefined} onClick={() => setView('week')}>{t('Апта')}</button>
@@ -160,7 +138,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
 
                 <OrnamentDivider className="mt-20" />
 
-                {/* Below: the week ahead, the fasts, the year */}
                 <div className="max-w-[46rem] mx-auto mt-8">
                     <nav className="cal-kinds cal-tabs" role="tablist">
                         {([['week', t('Жума ичинде')], ['year', t('Майрамдар')]] as Array<[Tab, string]>).map(([k, l]) => (
@@ -174,8 +151,6 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
         </AppFrame>
     );
 };
-
-/* ── The month ─────────────────────────────────────────────────────────── */
 
 const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.Dispatch<React.SetStateAction<Date>>; picked: Date; today: Date; onPick: (d: Date) => void }> = ({ store, month, setMonth, picked, today, onPick }) => {
     const off = store.offset;
@@ -194,8 +169,6 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
     }, [month, off]);
     const thisMonth = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth();
     const go = (n: number) => setMonth(m => new Date(m.getFullYear(), m.getMonth() + n, 1, 12));
-    // On a keyboard, as in a desktop calendar: ← → turn the month, T comes back to today
-    // (never while typing in a field).
     useEffect(() => {
         const key = (e: KeyboardEvent) => {
             const el = e.target as HTMLElement | null;
@@ -207,7 +180,6 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
         window.addEventListener('keydown', key);
         return () => window.removeEventListener('keydown', key);
     }, [setMonth, today, onPick]);
-    // a swipe sideways turns the month (on a phone)
     const touch = useRef<number | null>(null);
 
     return (
@@ -220,7 +192,6 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
                 </div>
                 <button onClick={() => go(1)} aria-label={t('Кийинки ай')} className="cal-nav"><ChevronRight className="w-5 h-5" /></button>
             </div>
-            {/* The month in three figures, and its holy days in a line. */}
             {(() => {
                 const ds = cells.filter((d): d is Date => !!d);
                 const sun = ds.filter(d => { const hd = hijriOf(d, off); return markedSunnah(d, hd) && !noFast(hd); }).length;
@@ -273,8 +244,6 @@ const MonthGrid: React.FC<{ store: CalendarStore; month: Date; setMonth: React.D
     );
 };
 
-/* ── The chosen day ────────────────────────────────────────────────────── */
-
 const DayLeaf: React.FC<{ store: CalendarStore; day: Date; today: Date }> = ({ store, day, today }) => {
     const off = store.offset;
     const h = hijriOf(day, off);
@@ -293,8 +262,6 @@ const DayLeaf: React.FC<{ store: CalendarStore; day: Date; today: Date }> = ({ s
     );
 };
 
-/** The night before this day's Fajr: was tahajjud prayed? One tap, into the same
- *  night log the Tahajjud challenge and the month's challenge read. */
 const TahajjudDay: React.FC<{ day: Date; today: Date }> = ({ day, today }) => {
     const [th, update] = useTahajjud();
     if (daysBetween(today, day) > 0) return null;
@@ -323,8 +290,6 @@ export const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Dat
     if (noFast(h)) return <p className="fx-day is-quiet">{t('Бул күнү орозо кармалбайт.')}</p>;
     const k: FastKind = inRamadan ? 'ramadan' : sunnah ? 'sunnah' : 'nafl';
     const set = (kind: FastKind, st: FastState) => save(s2 => setFast(s2, day, kind, st));
-    // One sentence and the few things that can be done about it, for this day.
-    // An ordinary day: no invitation, only a quiet way to mark a voluntary or make-up fast.
     if ((!fast || fast.s === 'off') && !inRamadan && !sunnah && !wantFast) {
         return (
             <div className="fx-day is-quiet">
@@ -360,14 +325,11 @@ export const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Dat
     );
 };
 
-
-
 const DayNote: React.FC<{ store: CalendarStore; day: Date }> = ({ store, day }) => {
     const [text, setText] = useState(() => noteOn(store, day));
     const [saved, setSaved] = useState<'' | 'saving' | 'saved'>('');
     const latest = useRef(text);
     latest.current = text;
-    // Saved as one types (a moment after the last key), and on leaving the day.
     useEffect(() => {
         if (text === noteOn(loadCalendar(), day)) return;
         setSaved('saving');
@@ -384,8 +346,6 @@ const DayNote: React.FC<{ store: CalendarStore; day: Date }> = ({ store, day }) 
     );
 };
 
-/* ── The seven days ahead ──────────────────────────────────────────────── */
-
 const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) => void }> = ({ store, today, onOpen }) => {
     const days = Array.from({ length: 7 }, (_, i) => shift(today, i));
     return (
@@ -398,7 +358,6 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
                 const tasks = tasksOn(store, d);
                 const friday = d.getDay() === 5;
                 const doneN = tasks.filter(x => isDone(x, d)).length;
-                // A day with nothing on it is a quiet one-line row, not "nothing yet" seven times.
                 const empty = !holy.length && !fast && !tasks.length && !sunnah && !friday;
                 return (
                     <li key={i} data-empty={empty || undefined} data-today={i === 0 || undefined} data-friday={friday || undefined}>
@@ -422,8 +381,6 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
         </ul>
     );
 };
-
-/* ── The fasting record ────────────────────────────────────────────────── */
 
 export const FastRecord: React.FC<{ store: CalendarStore; today: Date }> = ({ store, today }) => {
     const ledger = qazaLedger(store);
@@ -468,9 +425,6 @@ export const FastRecord: React.FC<{ store: CalendarStore; today: Date }> = ({ st
     );
 };
 
-/* ── Planning fasts ────────────────────────────────────────────────────── */
-
-/** The sunnah fasting days of the next four weeks, each planned with a tap. */
 export const FastPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) => void }> = ({ store, today, onOpen }) => {
     const off = store.offset;
     const days = useMemo(() => Array.from({ length: 28 }, (_, i) => shift(today, i + 1)).map(d => ({ d, h: hijriOf(d, off) })).filter(x => x.h?.month !== 9 && !noFast(x.h) && markedSunnah(x.d, x.h)), [today, off]);
@@ -506,8 +460,6 @@ export const FastPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: 
     );
 };
 
-/* ── Ramadan ───────────────────────────────────────────────────────────── */
-
 export const RamadanView: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) => void }> = ({ store, today, onOpen }) => {
     const off = store.offset;
     const ramadan = useMemo(() => ramadanDays(today, off), [today, off]);
@@ -540,9 +492,6 @@ export const RamadanView: React.FC<{ store: CalendarStore; today: Date; onOpen: 
     );
 };
 
-/* ── The dates of the year ─────────────────────────────────────────────── */
-
-/** What a person can do on each of the dates (kept short and plain). */
 const HOLY_DO: Record<string, () => string[]> = {
     newyear: () => [t('Өткөн жылга тообо кылып, жаңы жылга ниет коюу'), t('Мухаррам: Аллахтын ыйык айларынын бири')],
     ashura: () => [t('Орозо: 9 жана 10-күнү, же 10 жана 11-күнү'), t('Үй-бүлөгө кенен кылуу')],
@@ -565,7 +514,6 @@ export const YearAhead: React.FC<{ store: CalendarStore; today: Date; onOpen: (d
     const planned = (d: Date, text: string) => tasksOn(store, d).some(x => x.text === text);
     return (
         <div className="mt-4">
-            {/* The year as a ribbon of twelve hijri months, the dates on it, and where we are. */}
             {h && (
                 <div className="holy-year" aria-hidden="true">
                     {HIJRI_MONTHS.map((m, i) => (
@@ -625,7 +573,6 @@ export const YearAhead: React.FC<{ store: CalendarStore; today: Date; onOpen: (d
     );
 };
 
-/** The things to do on a date, each one a tap away from the day's plan. */
 const HolyDo: React.FC<{ date: Date; k: string; plan: (d: Date, text: string) => void; planned: (d: Date, text: string) => boolean; compact?: boolean }> = ({ date, k, plan, planned, compact }) => {
     const items = HOLY_DO[k]?.() ?? [];
     if (!items.length) return null;

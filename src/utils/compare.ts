@@ -1,6 +1,3 @@
-// Side-by-side comparison of two people or two houses (CompareSheet).
-// Everything is derived from Insights, so the numbers match the profile
-// pages and the tables exactly.
 import type { MetricValues } from '../types';
 import type { Award } from './badges';
 import type { HouseSeries, Insights, MemberSeries } from './insights';
@@ -13,23 +10,19 @@ export interface CompareRow {
     label: string;
     a: number | null;
     b: number | null;
-    /** How to print the value. */
     format: 'score' | 'rank' | 'count' | 'pct';
-    /** Smaller wins (places). */
     lowerBetter?: boolean;
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const avgOf = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
 
-/** Which side wins a row: 'a', 'b', or null (tie / nothing to compare). */
 export const rowWinner = (row: CompareRow): 'a' | 'b' | null => {
     if (row.a === null || row.b === null || row.a === row.b) return null;
     const aBetter = row.lowerBetter ? row.a < row.b : row.a > row.b;
     return aBetter ? 'a' : 'b';
 };
 
-/** Weeks both sides took part in, and who scored more in each. */
 export const headToHead = <T extends { weekIndex: number; submitted: boolean }>(a: T[], b: T[], value: (w: T) => number) => {
     let aWins = 0, bWins = 0, draws = 0;
     a.forEach(wa => {
@@ -41,7 +34,6 @@ export const headToHead = <T extends { weekIndex: number; submitted: boolean }>(
     return { a: aWins, b: bWins, draws };
 };
 
-/** Average percent of target per metric over the weeks a person's house submitted. */
 export const metricAverages = (s: MemberSeries): MetricValues => {
     const counted = s.weeks.filter(w => w.submitted);
     const out = {} as MetricValues;
@@ -49,7 +41,6 @@ export const metricAverages = (s: MemberSeries): MetricValues => {
     return out;
 };
 
-/** Per metric, who did more of their plan on average: { a, b, draws } out of 8. */
 export const metricLeads = (a: MetricValues, b: MetricValues) => {
     let aLeads = 0, bLeads = 0, draws = 0;
     METRICS.forEach(m => { if (a[m] > b[m]) aLeads += 1; else if (b[m] > a[m]) bLeads += 1; else draws += 1; });
@@ -72,7 +63,6 @@ export const personRows = (a: MemberSeries, b: MemberSeries, insights: Insights,
     ];
 };
 
-/** Place of each house by its average weekly rating over submitted weeks. */
 const houseSeasonRanks = (insights: Insights) => {
     const list = [...insights.houses.values()]
         .map(h => { const ws = h.weeks.filter(w => w.submitted); return { id: h.id, avg: avgOf(ws.map(w => w.avg)), n: ws.length }; })
@@ -103,7 +93,6 @@ export const houseRows = (a: HouseSeries, b: HouseSeries, insights: Insights, aw
     ];
 };
 
-/** A sensible opponent: the person/house ranked right next to `id` this season. */
 export const defaultRival = (ids: string[], id: string | undefined): string | undefined => {
     if (ids.length < 2) return undefined;
     const i = id ? ids.indexOf(id) : -1;

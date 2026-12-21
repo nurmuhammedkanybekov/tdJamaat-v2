@@ -1,7 +1,5 @@
 import { useEffect } from 'react';
 
-/** Keeps the screen on while a page is being read or counted on, where the
- *  phone allows it. Released when the page is left. */
 export const useWakeLock = () => {
     useEffect(() => {
         let lock: { release: () => Promise<void> } | null = null;

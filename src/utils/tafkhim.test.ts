@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { heavyRanges } from './tafkhim';
 
-// Verses from our own mushaf files (never typed here).
 const verse = (s: number, a: number): string => (JSON.parse(readFileSync(`public/quran/${s}.json`, 'utf8')) as Array<[string]>)[a - 1][0];
 const heavy = (text: string) => heavyRanges(text).map(([a, b]) => text.slice(a, b)[0]);
 
@@ -17,9 +16,7 @@ describe('heavy letters (tafkhim)', () => {
         expect(heavy(verse(1, 1))).toEqual(['ر', 'ر']);
     });
     it('al-Ikhlas: Allah heavy at the start and after a damma, light after a tanween', () => {
-        // قُلۡ هُوَ ٱللَّهُ أَحَدٌ — after a fatha (هُوَ): heavy
         expect(heavy(verse(112, 1))).toEqual(['ق', 'ل']);
-        // ٱللَّهُ ٱلصَّمَدُ — at the start: heavy; ص always
         expect(heavy(verse(112, 2))).toEqual(['ل', 'ص']);
     });
     it('a ra with sukun after a fatha is heavy (وَٱنۡحَرۡ), after a kasra light (فِرۡعَوۡنَ)', () => {

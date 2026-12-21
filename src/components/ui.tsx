@@ -1,4 +1,3 @@
-// Small shared building blocks for the redesigned views.
 import React from 'react';
 import { ArrowDown, ArrowUp, Minus, X } from 'lucide-react';
 import { useModal } from '../hooks/useModal';
@@ -7,7 +6,6 @@ import { perfBarColor } from '../utils/style';
 import { Crown, Mark } from './Ornament';
 import { t } from '../i18n';
 
-/** ▲2 / ▼1 / — : places gained since last week. */
 export const Movement: React.FC<{ delta: number | null; size?: 'sm' | 'md'; onDark?: boolean }> = ({ delta, size = 'sm', onDark }) => {
     const fs = size === 'sm' ? '0.72rem' : '0.82rem';
     if (delta === null) return <span aria-hidden="true" style={{ width: '2.1em', display: 'inline-block' }} />;
@@ -31,7 +29,6 @@ export const Movement: React.FC<{ delta: number | null; size?: 'sm' | 'md'; onDa
     );
 };
 
-/** Tiny trend line — a person's or house's score over the weeks. */
 export const Sparkline: React.FC<{ values: number[]; color?: string; width?: number; height?: number; label?: string }> = ({ values, color = 'var(--accent)', width = 64, height = 22, label }) => {
     if (values.length < 2) return <span style={{ display: 'inline-block', width, height }} aria-hidden="true" />;
     const max = Math.max(...values), min = Math.min(...values);
@@ -48,7 +45,6 @@ export const Sparkline: React.FC<{ values: number[]; color?: string; width?: num
     );
 };
 
-/** Section heading: small caps eyebrow, display title, optional action on the right. */
 export const SectionHeader: React.FC<{ eyebrow?: string; title: React.ReactNode; action?: React.ReactNode; sub?: React.ReactNode; className?: string }> = ({ eyebrow, title, action, sub, className }) => (
     <div className={`flex items-end justify-between gap-3 flex-wrap mb-6 ${className ?? ''}`}>
         <div className="min-w-0">
@@ -60,7 +56,6 @@ export const SectionHeader: React.FC<{ eyebrow?: string; title: React.ReactNode;
     </div>
 );
 
-/** Horizontal progress bar toward a target (100% = full; beyond shows an overflow mark). */
 export const ProgressBar: React.FC<{ pct: number; color?: string; height?: number }> = ({ pct, color, height = 2 }) => {
     const shown = Math.max(0, Math.min(pct, 100));
     const c = color ?? perfBarColor(pct);
@@ -71,13 +66,10 @@ export const ProgressBar: React.FC<{ pct: number; color?: string; height?: numbe
     );
 };
 
-
-/** Recharts tooltip in the site's style (works in both themes). */
 export const ChartTooltip: React.FC<{
     active?: boolean;
     payload?: Array<{ name?: string; value?: number | string; color?: string; dataKey?: string | number; payload?: Record<string, unknown> }>;
     label?: string | number;
-    /** Text after each value, or a function of the value (e.g. a place suffix). */
     unit?: string | ((value: number) => string);
 }> = ({ active, payload, label, unit }) => {
     if (!active || !payload?.length) return null;
@@ -98,11 +90,6 @@ export const ChartTooltip: React.FC<{
     );
 };
 
-
-/**
- * Modal sheet: slides up as a full-height sheet on phones, a centered
- * dialog from `sm` up. Header, scrolling body and an optional footer.
- */
 export const Sheet: React.FC<{
     title: React.ReactNode;
     onClose: () => void;
@@ -147,7 +134,6 @@ export const Sheet: React.FC<{
     );
 };
 
-/** Loading: the crown draws itself while data arrives. */
 export const LoadingScreen: React.FC = () => (
     <div className="min-h-screen flex flex-col items-center justify-center gap-6" style={{ backgroundColor: 'var(--page-plane)' }} aria-busy="true" aria-label={t('Жүктөлүүдө')}>
         <Mark size={72} className="animate-fade-in" style={{ color: 'var(--gold)' }} />
@@ -157,7 +143,6 @@ export const LoadingScreen: React.FC = () => (
     </div>
 );
 
-/** Empty / error state card. */
 export const StateCard: React.FC<{ title: string; text: string; action?: React.ReactNode }> = ({ title, text, action }) => (
     <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: 'var(--page-plane)' }}>
         <div className="max-w-md text-center flex flex-col items-center">
@@ -169,16 +154,12 @@ export const StateCard: React.FC<{ title: string; text: string; action?: React.R
     </div>
 );
 
-/** One engraved plate with the gold corner ornaments — the frame the profile
- *  uses, for any group of related numbers (instead of a row of boxes). */
 export const Plate: React.FC<{ children: React.ReactNode; className?: string; tight?: boolean }> = ({ children, className = '', tight }) => (
     <div className={`plate ${tight ? 'is-tight' : ''} ${className}`}>
         {children}
     </div>
 );
 
-/** Fulfilment beads: one diamond per unit of the plan (at most ten), gold up
- *  to what was done; more than the plan shows as +n. */
 export const Beads: React.FC<{ actual: number; target: number }> = ({ actual, target }) => {
     const n = Math.max(1, Math.min(10, Math.round(target) || 1));
     const filled = target > 0 ? Math.min(n, Math.floor((Math.min(actual, target) / target) * n + 1e-9)) : 0;
@@ -191,14 +172,11 @@ export const Beads: React.FC<{ actual: number; target: number }> = ({ actual, ta
     );
 };
 
-/** Eight thin columns: how much of each metric's plan was done (a skyline of
- *  the week), up to one and a half times the plan; the hairline is the plan. */
 export const Skyline: React.FC<{ items: Array<{ label: string; title: string; pct: number }> }> = ({ items }) => (
     <span className="skyline" role="img" aria-label={items.map(i => `${i.title} ${Math.round(i.pct)}%`).join(', ')}>
         {items.map(i => (
             <span key={i.label} className="skyline-col" title={`${i.title} — ${Math.round(i.pct)}%`}>
                 <span className="skyline-bar">
-                    {/* The column is 150% of the plan tall; the hairline marks the plan. */}
                     <span className="skyline-fill" style={{ height: `${Math.max(3, Math.min(150, i.pct)) / 1.5}%`, background: i.pct >= 100 ? 'var(--gold)' : perfBarColor(i.pct), opacity: i.pct >= 100 ? 1 : 0.75 }} />
                     <span className="skyline-plan" />
                 </span>

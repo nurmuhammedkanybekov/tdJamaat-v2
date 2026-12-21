@@ -1,9 +1,3 @@
-// Тасбихат: what is read after each prayer. The list (the prayer whose time
-// it is now first, with what has been read today), then the text: the words
-// large and calm, the directions in gold, a counter on every line that is read
-// more than once, the meaning one tap away (or all at once), and — for the
-// Quran passage that closes each tasbihat — the ayahs themselves from the
-// mushaf. At the end, "read": it counts towards the week (ТСП).
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, BookText, Check, ChevronDown, ChevronRight, Minus, Plus, RotateCcw, Type } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -26,19 +20,16 @@ import { loadPractice, markTasbihat, savePractice, tasbihatDone } from './practi
 import { addCount, dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import { localChanged } from '../utils/localEvent';
 
-/** «ХАШР» СҮРӨСҮ → «Хашр» сүрөсү: the source's capitals, as a title. */
 const titleCase = (v: string) => v.toLocaleLowerCase('ky').replace(/(^|«|")(\p{L})/u, (_m, a: string, b: string) => a + b.toLocaleUpperCase('ky'));
 
 const KEY = 'tdjamaat-tasbihat-v1';
 interface Store { size?: number; naaria?: number; meanings?: boolean; script?: Script; lh?: 'snug' | 'calm' | 'airy'; paper?: 'page' | 'sepia' | 'dusk'; width?: 'narrow' | 'wide' }
 type Script = 'cyr' | 'lat';
-/** How the words read aloud are written: the source's Cyrillic, or the same in Latin letters. */
 const ScriptCtx = createContext<Script>('cyr');
 const read = (): Store => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Store; } catch { return {}; } };
 const write = (patch: Store) => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch })); } catch { /* not critical */ } localChanged(); };
 const buzz = (pattern: number | number[]) => { try { navigator.vibrate?.(pattern); } catch { /* no vibration on this device */ } };
 
-/** The Quran passage that closes each tasbihat (by the heading the source gives it). */
 const PASSAGES: Record<string, { surah: number; from: number; to: number }> = {
     '«ХАШР» СҮРӨСҮ': { surah: 59, from: 20, to: 24 },
     '«ФАТХ» СҮРӨСҮ': { surah: 48, from: 27, to: 29 },
@@ -46,9 +37,6 @@ const PASSAGES: Record<string, { surah: number; from: number; to: number }> = {
     '«БАКАРА» СҮРӨСҮ': { surah: 2, from: 285, to: 286 }
 };
 
-/** The week (Thursday → Wednesday) as five rows of seven: what was read. */
-/** The week (Thursday to Wednesday): each day a column of five, filled
- *  when read, with the day's count under it. */
 const WeekGrid: React.FC<{ now: Date }> = ({ now }) => {
     const practice = loadPractice();
     const back = (now.getDay() - 4 + 7) % 7;
@@ -85,14 +73,12 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
     const practice = loadPractice();
     const doneNow = tasbihatDone(practice, current, now);
     const readToday = TASBIHAT_ORDER.filter(id => tasbihatDone(practice, id, now)).length;
-    // Days in a row with all five read (today counts once it is full).
     let full = 0;
     for (let i = readToday === TASBIHAT_ORDER.length ? 0 : 1; i < 400; i++) {
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
         if (TASBIHAT_ORDER.every(id => (practice.tasbihat[dayKey(d)] ?? []).includes(id))) full++; else break;
     }
     const [, bump] = useState(0);
-    // The longest run of full days on record, and this week's count (Thursday to Wednesday).
     const fullDays = Object.entries(practice.tasbihat).filter(([, v]) => TASBIHAT_ORDER.every(id => v.includes(id))).map(([k]) => k).sort();
     let best = 0, run = 0, prevDay = '';
     for (const k of fullDays) { const d = new Date(`${k}T12:00:00`); const p = new Date(d); p.setDate(p.getDate() - 1); run = prevDay === dayKey(p) ? run + 1 : 1; best = Math.max(best, run); prevDay = k; }
@@ -102,11 +88,9 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
         <AppFrame page="tasbihat" title={t('Тасбихат')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto sky-stage">
                 <NightSky />
-                {/* The prayer whose time it is: the one to open. */}
                 <button onClick={() => go(`#/tasbihat/${current}`)} className="t-now">
                     <span className="eyebrow block" style={{ color: 'var(--gold)' }}>{doneNow ? t('Азыр · окулду') : t('Азыр')}</span>
                     <span className="t-now-medallion" aria-hidden="true"><Medallion size={380} className="spin-slow" /></span>
-                    {/* The prayer whose time it is: its name, and its time as the one large figure. */}
                     <span className="block font-display text-[1.9rem] sm:text-[2.2rem] leading-none mt-3" style={{ color: 'var(--gold)' }}>{PRAYER_NAMES[current]}</span>
                     <span className="block font-display tabular leading-none text-[4.4rem] sm:text-[5.2rem] mt-2 gold-sheen">{clock(times[current], city.tz)}</span>
                     <span className="block text-[0.85rem] mt-3" style={{ color: 'var(--text-muted)' }}>
@@ -114,7 +98,6 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                     </span>
                     <span className="t-now-go">{doneNow ? t('Кайра окуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></span>
                 </button>
-                {/* Today, the week, the run of full days. */}
                 <div className="t-stats">
                     <div><b className="font-display tabular">{readToday}<small>/5</small></b><span>{t('бүгүн')}</span></div>
                     <div><b className="font-display tabular">{weekCount}<small>/35</small></b><span>{t('ушул апта')}</span></div>
@@ -122,8 +105,6 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                     <div><b className="font-display tabular">{best}</b><span>{t('эң узун катар')}</span></div>
                 </div>
                 <Section eyebrow={t('Беш убак')}>
-                    {/* The day's five in a quiet row: the time, the name, a round mark
-                        to tick it read without opening it. The one whose time it is, in gold. */}
                     <ol className="pc-day">
                         {TASBIHAT_ORDER.map(id => {
                             const done = tasbihatDone(practice, id, now);
@@ -173,13 +154,10 @@ const Words: React.FC<{ parts: Part[] }> = ({ parts }) => {
     );
 };
 
-// A line read several times: the line itself is the button.
 const Repeated: React.FC<{ line: Line; centred: boolean }> = ({ line, centred }) => {
     const target = line.repeat!;
     const [count, setCount] = useState(0);
     const done = count >= target;
-    // A dhikr of the Dhikr page (subhanallah, alhamdulillah…) counts there too,
-    // in the day's total and the week: said here, it was said.
     const zid = zikrIdOf(line);
     const tap = () => {
         if (done) return;
@@ -203,15 +181,12 @@ const Repeated: React.FC<{ line: Line; centred: boolean }> = ({ line, centred })
 
 type MeaningTr = { en?: string; ru?: string; q?: [number, number, number] };
 const TR_MEANING = MEANINGS as unknown as Record<string, MeaningTr>;
-/** A Quran passage's meaning, from the site's own translation of the Quran. */
 const QuranMeaning: React.FC<{ q: [number, number, number] }> = ({ q: [surah, from, to] }) => {
     const [text, setText] = useState<string | null>(null);
     useEffect(() => { loadTranslation(surah).then(r => setText(r.slice(from - 1, to).map(x => plainMeaning(x[0])).join(' '))).catch(() => undefined); }, [surah, from, to]);
     return <p lang={translationLang()}>{text ?? '…'} <span className="tasbihat-meaning-src">({surah}:{from}{to > from ? `–${to}` : ''})</span></p>;
 };
 
-/** The meaning: the source's Kyrgyz, or its English or Russian translation;
- *  where the meaning is a Quran passage, the site's translation of the Quran. */
 const MeaningText: React.FC<{ m: string }> = ({ m }) => {
     const lang = getLang();
     if (lang === 'ky') return <p>{m}</p>;
@@ -242,7 +217,6 @@ const Meaning: React.FC<{ block: Block; all: boolean }> = ({ block, all }) => {
     );
 };
 
-/** The ayahs of a passage, from the mushaf: what the Kyrgyz letters above spell. */
 const Passage: React.FC<{ surah: number; from: number; to: number }> = ({ surah, from, to }) => {
     const [open, setOpen] = useState(false);
     const [rows, setRows] = useState<Ayah[] | null>(null);
@@ -270,7 +244,6 @@ const Passage: React.FC<{ surah: number; from: number; to: number }> = ({ surah,
 const Paragraph: React.FC<{ block: Block; all: boolean }> = ({ block, all }) => {
     const lines = useMemo(() => linesOf(block.parts ?? []), [block.parts]);
     const centred = !!block.c;
-    // A lead-in line is a direction, not words to read: translated, never respelled.
     if (block.b) return (
         <div className={`tasbihat-p is-lead ${centred ? 'text-center' : ''}`}>
             <span className="block">{local((block.parts ?? []).map(p => p[1]).join(''))}</span>
@@ -287,10 +260,8 @@ const Paragraph: React.FC<{ block: Block; all: boolean }> = ({ block, all }) => 
     );
 };
 
-// The Naaria salawat is counted without an end: a counter that stays.
 const OpenCounter: React.FC = () => {
     const [count, setCount] = useState(() => read().naaria ?? 0);
-    // Each salawat counted here is a salawat in the day's dhikr too (taken back with «бирди артка»; a reset keeps what was said).
     const set = (n: number) => {
         const d = n - count;
         if (d !== 0 && n !== 0) saveZikr(addCount(loadZikr(), 'salawat', d, new Date(), 'tasbihat:naaria'));
@@ -319,9 +290,6 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
     const [script, setScript] = useState<Script>(() => { const v = read().script as string | undefined; return v === 'cyr' || v === 'lat' ? v : isEnglish() ? 'lat' : 'cyr'; });
     const [attempt, setAttempt] = useState(0);
     const [sizing, setSizing] = useState(false);
-    // Reading comfort: the line's spacing, the paper's tone, the column's width.
-    // Long devotional text reads best at 45–70 letters a line, generous leading,
-    // and a warm, low-glare page, darker still at night.
     const [lh, setLh] = useState(() => read().lh ?? 'calm');
     const [paper, setPaper] = useState(() => read().paper ?? 'page');
     const [width, setWidth] = useState(() => read().width ?? 'narrow');
@@ -347,7 +315,6 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
         if (next) buzz([30, 50, 90]);
     };
 
-    // How far through the text the reader is, and which part is on screen.
     const bar = useRef<HTMLDivElement>(null);
     const [part, setPart] = useState(0);
     useEffect(() => {
@@ -363,7 +330,6 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
     }, [data]);
-    // Keep the chip of the part on screen visible in the strip.
 
     const order = TASBIHAT_ORDER as string[];
     const at = order.indexOf(id);
@@ -382,7 +348,6 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
             {!data && !failed && <Waiting />}
             {data && (
                 <>
-                    {/* The parts of the text, always at hand: where you are, and a tap to go. */}
                     {heads.length > 0 && (
                         <div className="sticky top-0 z-30 quran-modebar">
                             <div className="mx-auto max-w-[46rem] t-parts" role="tablist" aria-label={t('Бөлүмдөр')} style={{ gridTemplateColumns: `repeat(${heads.length}, minmax(0, 1fr))` }}>
@@ -458,7 +423,6 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                     </div>
                 </div>
             )}
-            {/* The reader's own bar: back to the list, the letters, the meanings, the size. */}
             <nav className="t-bar" aria-label={t('Окуу')}>
                 <div className="t-bar-row">
                 <button onClick={() => (window.history.length > 1 ? window.history.back() : go('#/tasbihat'))}><ArrowLeft strokeWidth={1.5} /><span>{t('Артка')}</span></button>

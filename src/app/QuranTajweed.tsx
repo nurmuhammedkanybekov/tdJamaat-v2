@@ -1,13 +1,9 @@
-// Tajweed in colour: our own mushaf text, unchanged, with the letters that
-// carry a rule (public/quran/tajweed, from quran.com's marked text, see
-// scripts/build-tajweed.mjs) in the colour a tajweed mushaf gives them.
 import React, { useMemo } from 'react';
 import { useTajweed, useTajweedOff } from './useTajweed';
 import { withHeavy } from '../utils/tafkhim';
 import type { TajweedRanges } from './quranData';
 import { t } from '../i18n';
 
-/** The rules, in the order a reader learns them, with the colour group each belongs to. */
 const RULES: Array<{ cls: string[]; group: string; name: () => string }> = [
     { cls: ['madda_necessary'], group: 'm6', name: () => t('Мадд лазим · 6 харакат') },
     { cls: ['madda_obligatory'], group: 'm4', name: () => t('Мадд муттасил, мунфасил · 4–5 харакат') },
@@ -17,15 +13,12 @@ const RULES: Array<{ cls: string[]; group: string; name: () => string }> = [
     { cls: ['qalaqah'], group: 'qq', name: () => t('Калкала') },
     { cls: ['idgham_wo_ghunnah', 'idgham_mutajanisayn', 'idgham_mutaqaribayn'], group: 'id', name: () => t('Идгам ганнасыз') },
     { cls: ['ham_wasl', 'slnt', 'laam_shamsiyah'], group: 'sl', name: () => t('Окулбаган тамга') },
-    // Worked out here from the text itself (src/utils/tafkhim.ts).
     { cls: [], group: 'tf', name: () => t('Жоон тамга: «о» деп окулат') }
 ];
 
 const NAME = new Map(RULES.map(r => [r.group, r.name] as const));
-/** One verse, our own text unchanged, with its rules' letters in colour. */
 export const TajweedVerse: React.FC<{ text: string; ranges: TajweedRanges }> = ({ text, ranges }) => {
     const [off] = useTajweedOff();
-    // The rules shown: the heavy letters added, the groups turned off left out.
     const shown = useMemo(() => {
         const all = off.has('tf') ? ranges : withHeavy(text, ranges as Array<[number, number, string]>);
         return off.size ? all.filter(([, , g]) => !off.has(g)) : all;
@@ -42,7 +35,6 @@ export const TajweedVerse: React.FC<{ text: string; ranges: TajweedRanges }> = (
     return <>{out}</>;
 };
 
-/** The colours, explained; each one a switch (to practise one rule at a time). */
 export const TajweedLegend: React.FC<{ compact?: boolean }> = ({ compact }) => {
     const [off, toggle] = useTajweedOff();
     return (
@@ -59,7 +51,6 @@ export const TajweedLegend: React.FC<{ compact?: boolean }> = ({ compact }) => {
     );
 };
 
-/** The switch, with its legend when on. */
 export const TajweedSwitch: React.FC = () => {
     const [on, set] = useTajweed();
     return (

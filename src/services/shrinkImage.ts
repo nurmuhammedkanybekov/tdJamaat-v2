@@ -1,7 +1,3 @@
-// A photo from a phone can be several megabytes; a face in the site needs
-// far less. Before it is uploaded it is redrawn at most `max` pixels on its
-// longer side as a JPEG, so storage stays small however many people there
-// are. Anything that cannot be redrawn here is uploaded as it is.
 export const shrinkImage = async (file: File, max = 720, quality = 0.86): Promise<File> => {
     if (!file.type.startsWith('image/') || file.type === 'image/gif' || typeof createImageBitmap !== 'function') return file;
     try {

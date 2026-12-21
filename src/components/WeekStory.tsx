@@ -1,8 +1,3 @@
-// "Апта жыйынтыгы": the week told as a short full-screen story — the house of
-// the week, the race between houses, the top three, the biggest jump, and what
-// everyone did together. For meetings and for sharing. Tap the right side (or
-// →) for the next slide, the left side (or ←) for the previous one; it moves
-// on by itself every few seconds (not with "reduce motion").
 import React, { useEffect, useMemo, useState } from 'react';
 import { Share2, X } from 'lucide-react';
 import type { DataFile, MetricValues } from '../types';
@@ -198,7 +193,6 @@ export const WeekStory: React.FC<{
             onClick={e => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); go(e.clientX - r.left < r.width / 3 ? i - 1 : i + 1); }}>
             <StarField count={80} />
             <span className="hero-glow" aria-hidden="true" />
-            {/* Progress: one segment per slide. */}
             <div className="absolute top-0 left-0 right-0 flex gap-1.5 px-4 pt-[max(0.9rem,env(safe-area-inset-top))]">
                 {slides.map((s, n) => (
                     <span key={s.key} className="flex-1 h-[3px] rounded-full overflow-hidden" style={{ backgroundColor: 'var(--border-strong)' }}>

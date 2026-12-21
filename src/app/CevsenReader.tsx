@@ -1,10 +1,3 @@
-// Жевшен, to read. The contents: the round so far, today's portion at the
-// pace the reader chose, the hundred sections as one map, and a search of the
-// names. A reading: a run of sections, each line the Arabic over its reading
-// in Turkish letters (and its Turkish meaning when asked for), or the Arabic
-// as one continuous text, at the size the reader chose. The text is
-// Hayırhah's (public/cevsen/README.md), shown exactly as stored; a section
-// read here is the same mark as on the Zikr page's tracker.
 import '@fontsource/scheherazade-new/arabic-400.css';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, Check, ChevronLeft, ChevronRight, Pencil, Search, X } from 'lucide-react';
@@ -32,22 +25,15 @@ const useCevsenText = () => {
     return { all, failed };
 };
 
-/** The source parts some lines with a star (٭ in the Arabic, * in the
- *  reading); it is drawn as the page's own small dot. The text itself is
- *  shown as stored. */
 const Parted: React.FC<{ text: string }> = ({ text }) => {
     const parts = text.split(/\s*[٭*]\s*/).filter(Boolean);
     return <>{parts.map((x, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}{x}</React.Fragment>)}</>;
 };
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-/** "19 December", with the year when it is not this year's. */
 const shortDate = (d: Date) => { const other = d.getFullYear() !== new Date().getFullYear(); return dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long', ...(other ? { year: 'numeric' } : {}) }) : `${other ? `${d.getFullYear()}-ж. ` : ''}${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
 const PLAN_DAYS = [1, 3, 5, 7, 10, 15, 20, 30, 40];
 
-/** The khatm plan, as on the Qur'an page: nothing is asked until the reader
- *  chooses to begin one; then today's portion, the days left, ahead or behind,
- *  and when the round ends at the pace so far. */
 export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number) => void }> = ({ store: c, onPlan }) => {
     const ps = planState(c);
     const [open, setOpen] = useState(false);
@@ -132,16 +118,6 @@ export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number
 
 const rangeName = (from: number, to: number) => (from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? t('{0}-бөлүм', from) : t('{0}-бөлүмдөр', `${from}–${to}`));
 
-
-/* ── My sections: a person's share, each section counted on its own ───────
-   When friends divide the Jawshan, each reads the same few sections every
-   day. Each gets a line: its number, its first name, the last fourteen days
-   (a day missed is an open ring, and can be made up with a tap), how many
-   times it has been read in all, and today's tick. */
-
-/** Choosing one's sections: the hundred as a grid (and the closing prayer).
- *  A tap takes a section or gives it back; a finger drawn across the grid
- *  takes (or gives back) every section it passes, so 20–30 is one stroke. */
 const SectionGrid: React.FC<{ sel: Set<number>; onSel: (s: Set<number>) => void }> = ({ sel, onSel }) => {
     const drag = useRef<{ on: boolean; last: number } | null>(null);
     const cur = useRef(sel);
@@ -166,9 +142,6 @@ const SHARE_DAYS = [7, 21, 40, 100] as const;
 const plusDays = (k: string, n: number) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 const keyDate = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 
-/** Setting one's share, or changing it: the sections, the day it began (today
- *  or earlier), for how many days, and, when it began earlier, whether those
- *  days were read. Readings are kept per day, so a change never loses any. */
 const ShareSetup: React.FC<{ mine: number[]; share: Share | null; restart?: boolean; onDone: (list: number[], share: Share, fillTo: string | null) => void; onStop: () => void; onCancel: () => void }> = ({ mine, share, restart, onDone, onStop, onCancel }) => {
     const today = dayKey(new Date());
     const [sel, setSel] = useState<Set<number>>(() => new Set(mine));
@@ -178,9 +151,6 @@ const ShareSetup: React.FC<{ mine: number[]; share: Share | null; restart?: bool
     const [fill, setFill] = useState(true);
     const list = [...sel].sort((a, b) => a - b);
     const isNew = !mine.length || restart;
-    // Days to fill in: from the new start up to yesterday when the share is new;
-    // when it is changed, only the days the start was moved back over (the
-    // days already there keep whatever was marked on them).
     const oldFrom = !isNew && share ? share.from : null;
     const fillTo = oldFrom && oldFrom <= today ? plusDays(oldFrom, -1) : plusDays(today, -1);
     const before = from <= fillTo ? Math.round((keyDate(fillTo).getTime() - keyDate(from).getTime()) / 86400000) + 1 : 0;
@@ -231,7 +201,6 @@ const ShareSetup: React.FC<{ mine: number[]; share: Share | null; restart?: bool
     );
 };
 
-/** [20, 21, 22, 35] → [[20, 22], [35, 35]]; the closing prayer is a run of its own. */
 const runsOf = (l: number[]): Array<[number, number]> => {
     const out: Array<[number, number]> = [];
     for (const n of l) {
@@ -240,15 +209,8 @@ const runsOf = (l: number[]): Array<[number, number]> => {
     }
     return out;
 };
-/** "times" after a count, in the form the number asks for ("1 раз", "2 раза"). */
 const timesWord = (n: number) => t('{0} жолу', n).replace(String(n), '').trim();
 
-/* ── My sections: one's share, read every day for a number of days ───────
-   On top, how far: days read in full against the days set, and the end.
-   Then the days themselves, one round mark each (read in full, partly,
-   missed, still to come); a tap on a past day marks or clears the whole share
-   for it. Then today, section by section, each with how many times it has
-   been read in all. */
 const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share: Share | null, fillTo: string | null) => void; onRead: (n: number, k: string) => void; onDay: (k: string, on: boolean) => void }> = ({ store: c, onShare, onRead, onDay }) => {
     const { all } = useCevsenText();
     const mine = c.mine ?? [];
@@ -288,7 +250,6 @@ const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share
                 <button type="button" className="cvm-edit" onClick={() => setEdit('edit')} aria-label={t('Өзгөртүү')} title={t('Өзгөртүү')}><Pencil className="w-3.5 h-3.5" strokeWidth={1.6} /></button>
             </header>
 
-            {/* How far: days read in full, against the days set. */}
             <div className="cvm-sum">
                 <div className="cvm-big"><b className="font-display tabular">{st.full}</b><small>{st.days ? `/ ${st.days} ${t('күн')}` : t('күн толук')}</small></div>
                 <div className="cvm-meta">
@@ -305,7 +266,6 @@ const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share
                 </div>
             )}
 
-            {/* The days: a tap marks or clears the whole share on that day. */}
             <ol className="cvm-grid" aria-label={t('Күндөр')}>
                 {st.grid.map(d => (
                     <li key={d.k}>
@@ -323,7 +283,6 @@ const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share
                 <span className="cvm-key-tip">{t('Күндү басып белгилеңиз же өчүрүңүз.')}</span>
             </p>
 
-            {/* Today, section by section. */}
             {!st.finished && (
                 <ol className="cvm-list">
                     {mine.map(n => {
@@ -343,7 +302,6 @@ const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share
                 </ol>
             )}
             <footer className="cvm-f">
-                {/* One way in per run of sections that follow each other (20–22, then 35). */}
                 <nav className="cvm-go" aria-label={t('Окуу')}>
                     <span>{t('Окуу')}</span>
                     {runsOf(mine).map(([a, b]) => (
@@ -355,14 +313,12 @@ const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share
     );
 };
 
-/** The contents. */
 export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void; onShare?: (list: number[], share: Share | null, fillTo: string | null) => void; onRead?: (n: number, k: string) => void; onDay?: (k: string, on: boolean) => void }> = ({ store: c, onPlan, onShare, onRead, onDay }) => {
     const { all } = useCevsenText();
     const [q, setQ] = useState('');
     const ps = planState(c);
     const inPortion = (n: number) => !!ps && !ps.done && n >= ps.portion.from && n <= ps.portion.to;
 
-    // The names: every line whose reading holds what was typed.
     const key = searchKey(q);
     const found = useMemo(() => {
         if (!all || key.length < 2) return [];
@@ -373,7 +329,6 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
 
     return (
         <div className="cvh">
-            {/* The round so far */}
             <section className="cvh-hero">
                 <div className="cvh-fig"><b className="font-display tabular">{c.parts.length}</b><small>/ {CEVSEN_PARTS}</small></div>
                 <dl className="cvh-facts">
@@ -389,13 +344,10 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                 </a>
             </section>
 
-            {/* My sections, when friends share the Jawshan: each counted on its own. */}
             {onShare && onRead && onDay && <MySections store={c} onShare={onShare} onRead={onRead} onDay={onDay} />}
 
-            {/* The khatm plan: chosen, or not (reading goes on either way). */}
             <CevsenPlanBox store={c} onPlan={onPlan} />
 
-            {/* The hundred, as one map */}
             <section className="cvh-sec">
                 <h2 className="cvh-h font-display">{t('Бөлүмдөр')}</h2>
                 <ol className="cvh-map">
@@ -414,7 +366,6 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                 </div>
             </section>
 
-            {/* The names */}
             <section className="cvh-sec">
                 <h2 className="cvh-h font-display">{t('Аттардан издөө')}</h2>
                 <label className="cvh-search">
@@ -452,8 +403,6 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
     );
 };
 
-/** One section's lines: the names in the middle; its opening plea (when it
- *  has one) leads, and its closing refrain stands apart. */
 const SectionLines: React.FC<{ s: CevsenSection; v: CevsenView }> = ({ s, v }) => {
     const line = (i: number, cls = '') => (
         <li key={i} className={cls}>
@@ -475,11 +424,9 @@ const SectionLines: React.FC<{ s: CevsenSection; v: CevsenView }> = ({ s, v }) =
     );
 };
 
-/** A run of sections, read. */
 export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore; onToggle: (n: number) => void; onMark: (n: number) => void; onReadAll: (from: number, to: number) => void }> = ({ from, to, store: c, onToggle, onMark, onReadAll }) => {
     const { all, failed } = useCevsenText();
     const [v, setV] = useCevsenView();
-    // The closing prayer follows the hundredth section.
     const list = useMemo(() => {
         const l: number[] = [];
         for (let n = from; n <= to; n++) l.push(n);
@@ -492,7 +439,6 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
     if (!all) return <div className="py-20 flex justify-center" aria-busy="true"><div className="skeleton h-1 w-24" /></div>;
     const counted = list.filter(n => n <= CEVSEN_PARTS);
     const today = dayKey(new Date());
-    // Left: not yet in the round, or (a share read every day) not yet read today.
     const isRead = (n: number) => (c.mine?.includes(n) ? readOn(c, n, today) : c.parts.includes(n));
     const left = counted.filter(n => !isRead(n)).length;
     const span = Math.max(1, to - from + 1);
@@ -502,7 +448,6 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
 
     return (
         <article className="cvs" style={{ ['--cv-size' as string]: `${v.size}rem` }}>
-            {/* The bar: where, the size of the Arabic, the view */}
             <div className="sticky top-0 z-30 quran-modebar cvs-bar">
                 <div className="mx-auto max-w-[46rem] flex items-center gap-2 h-12">
                     <button type="button" className="cvs-to" onClick={() => go('#/zikr/cevsen')}><ChevronLeft className="w-4 h-4 flex-shrink-0" /><span className="truncate">{from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? from : `${from}–${to}`}</span></button>
@@ -519,7 +464,6 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
             </div>
 
             <div className="cvs-in">
-                {/* The run: its range, and a mark for each of its sections */}
                 <header className="cvs-hero">
                     {counted.length > 1 && <b className="font-display tabular cvs-hero-n">{`${from}–${to}`}</b>}
                     {counted.length > 1 && (
@@ -538,7 +482,6 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
 
                 {list.map(n => {
                     const s = all[n - 1];
-                    // One's own sections are read every day: read means read today.
                     const read = isRead(n);
                     return (
                         <section key={n} id={`cv${n}`} className="cvs-sec" data-read={read || undefined}>
@@ -551,7 +494,6 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                             {v.mode === 'lines'
                                 ? <SectionLines s={s} v={v} />
                                 : <p dir="rtl" lang="ar" className="cv-ar cvs-flow">{s.ar.map((ar, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}<Parted text={ar} /></React.Fragment>)}</p>}
-                            {/* Marked where the reading ends, not back at the top. */}
                             {n !== CLOSING && (
                                 <div className="cvs-fin">
                                     <button type="button" className="cvs-read" aria-pressed={read} data-on={read || undefined} onClick={() => onToggle(n)} aria-label={read ? t('{0}-бөлүм: бүгүн окулду', n) : t('{0}-бөлүм: бүгүн окудум', n)}>
@@ -564,7 +506,6 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                 })}
 
                 <footer className="cvs-end">
-                    {/* "All read" only when more than the last section's own button is left. */}
                     {left > 1 || (left === 1 && isRead(counted[counted.length - 1])) ? <button type="button" className="bar-act" onClick={() => { onReadAll(from, to); go(next ? `#/zikr/cevsen/${next.from}-${next.to}` : '#/zikr/cevsen'); }}><Check className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Баары окулду')}</button> : null}
                     <nav className="cvs-nav">
                         <button type="button" disabled={!prev} onClick={() => prev && go(`#/zikr/cevsen/${prev.from}-${prev.to}`)}><ChevronLeft className="w-4 h-4" />{prev ? rangeName(prev.from, prev.to) : ''}</button>

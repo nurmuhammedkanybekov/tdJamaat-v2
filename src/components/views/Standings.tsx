@@ -1,5 +1,3 @@
-// The league tables: houses and people, for one week or for the season so
-// far. Used by the Week tab (scope "week") and the Season tab ("season").
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, Clock3, Lock } from 'lucide-react';
 import type { Role, WeekData } from '../../types';
@@ -18,15 +16,11 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
-/** Houses, best first, each with a bar in its colour. In a week, a house that
- *  hasn't entered says so in its own row. */
 export const HouseTable: React.FC<{ insights: Insights; weekIndex: number; scope: Scope; week?: WeekData }> = ({ insights, weekIndex, scope, week }) => {
     const [city, setCity] = useState<City | 'all'>('all');
     const rows = useMemo(() => houseStandings(insights, weekIndex, scope, city), [insights, weekIndex, scope, city]);
     const leaderValue = rows.find(r => r.rank === 1)?.value ?? null;
     const second = rows.find(r => r.rank === 2)?.value ?? null;
-    // One scale for all, from just under the lowest to just over the highest:
-    // close ratings sit apart, a real gap shows as one.
     const vals = rows.filter(r => r.value !== null && !(scope === 'week' && week?.teams.find(it => it.id === r.h.id)?.submitted === false)).map(r => r.value!);
     const lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(0.5, (hi - lo) * 0.18);
     const at = (v: number) => vals.length < 2 || hi === lo ? 50 : ((v - (lo - pad)) / (hi - lo + 2 * pad)) * 100;
@@ -44,9 +38,6 @@ export const HouseTable: React.FC<{ insights: Insights; weekIndex: number; scope
                 <button className="chip" aria-pressed={city === 'all'} onClick={() => setCity('all')}>{t('Бардык шаарлар')}</button>
                 {CITIES.map(c => <button key={c.id} className="chip" aria-pressed={city === c.id} onClick={() => setCity(c.id)}>{c.label}</button>)}
             </div>
-            {/* A race: the place, the house, its rating as a line in the house's
-                colour measured from zero, the figure at the end (the leader's
-                larger, in gold); under the name, how far ahead or behind. */}
             <ol key={`${scope}-${city}-${weekIndex}`} className="hr stagger">
                 {rows.map(({ h, rank, value, weeks }, i) => {
                     const color = TEAM_COLORS[h.colorIndex % TEAM_COLORS.length];
@@ -83,15 +74,12 @@ export const HouseTable: React.FC<{ insights: Insights; weekIndex: number; scope
     );
 };
 
-/** Everyone, best first, filterable by the role they had at that week. */
 export const PeopleTable: React.FC<{ insights: Insights; weekIndex: number; scope: Scope; title: string; onOpenProfile: (id: string) => void; limit?: number; columns?: boolean }> = ({ insights, weekIndex, scope, title, onOpenProfile, limit, columns }) => {
     const [role, setRole] = useState<'all' | Role>('all');
     const [showWaiting, setShowWaiting] = useState(false);
     const [showAll, setShowAll] = useState(false);
     const weeksSoFar = weekIndex + 1;
     const people = useMemo(() => personStandings(insights, weekIndex, scope, 'all', weeksSoFar), [insights, weekIndex, scope, weeksSoFar]);
-    // The role each person had at this week (a new captain is listed as a
-    // captain only from the week the change started).
     const filtered = role === 'all' ? people : people.filter(p => roleAt(p.s, weekIndex) === role);
     const listed = filtered.filter(p => p.value !== null || p.excused);
     const waiting = filtered.filter(p => p.value === null && !p.excused);

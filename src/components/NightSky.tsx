@@ -1,7 +1,3 @@
-// The sky behind a page of remembrance (the dhikr counter, the Tasbihat):
-// fine stars over the whole screen, a few four-pointed ones that breathe
-// slowly, a deep blue high up at night; by day, warm gold dust. `clear` keeps
-// an ellipse empty (the counter's ring); `quiet` dims it under text to read.
 import React, { useMemo } from 'react';
 
 const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -15,7 +11,6 @@ const Sky: React.FC<{ clear?: { x: number; y: number; rx: number; ry: number }; 
     return (
         <>
             {glow && <div className="zsky-glow" aria-hidden="true" />}
-            {/* By day: morning light through a window, soft circles drifting in it. */}
             <div className="zsky-day" data-quiet={quiet || undefined} aria-hidden="true">
                 <span className="zsky-sun" />
                 {BOKEH.map((b, i) => <b key={i} style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.s}rem`, height: `${b.s}rem`, ['--d' as string]: `${b.d}s`, ['--delay' as string]: `${b.delay}s` }} />)}
@@ -30,5 +25,4 @@ const Sky: React.FC<{ clear?: { x: number; y: number; rx: number; ry: number }; 
     );
 };
 
-/** Drawn once: a tap on the counter (or any change of the page) does not draw the sky again. */
 export const NightSky = React.memo(Sky, (a, b) => a.quiet === b.quiet && a.glow === b.glow && a.count === b.count && JSON.stringify(a.clear) === JSON.stringify(b.clear));

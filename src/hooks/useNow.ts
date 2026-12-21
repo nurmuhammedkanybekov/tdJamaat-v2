@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-/** Current time, refreshed every 30 s (for countdowns). */
 export const useNow = (ms = 30_000) => {
     const [now, setNow] = useState(() => new Date());
     useEffect(() => { const id = window.setInterval(() => setNow(new Date()), ms); return () => window.clearInterval(id); }, [ms]);
@@ -8,8 +7,6 @@ export const useNow = (ms = 30_000) => {
 };
 
 const dayOf = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-/** A moment of today that changes only when the date does: an app left open
- *  overnight (or brought back the next morning) moves to the new day. */
 export const useToday = () => {
     const [now, setNow] = useState(() => new Date());
     useEffect(() => {

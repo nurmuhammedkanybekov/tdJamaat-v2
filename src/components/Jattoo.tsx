@@ -1,6 +1,3 @@
-// Жаттоо (memorization): the captain's sheet for writing down what people
-// recited, and the sections that show it — on a profile, a house page, the
-// community page and the awards. No points; badges only.
 import React, { useMemo, useState } from 'react';
 import { Check, Loader2, Lock, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { DataFile } from '../types';
@@ -33,7 +30,6 @@ const STATUS: Record<string, { label: string; color: string }> = {
 };
 const dateLabel = (iso: string) => { const [y, m, d] = iso.split('-'); return `${+d}.${m}.${y}`; };
 
-/** Everyone's name by id, from every week (people who left keep theirs). */
 const namesOf = (data: DataFile) => {
     const m = new Map<string, string>();
     data.weeks.forEach(w => w.teams.forEach(team => team.members.forEach(x => m.set(x.id, x.name))));
@@ -49,7 +45,6 @@ const summaryLine = (records: JattooRecord[]) => {
     return parts.join(' · ');
 };
 
-// ---------------------------------------------------------------- the form
 const RecordForm: React.FC<{ memberId: string; mode: 'record' | 'goal'; onSaved: () => void }> = ({ memberId, mode, onSaved }) => {
     const [category, setCategory] = useState<JattooCategory>('quran');
     const [surahN, setSurahN] = useState(67);
@@ -125,7 +120,6 @@ const RecordForm: React.FC<{ memberId: string; mode: 'record' | 'goal'; onSaved:
     );
 };
 
-// ---------------------------------------------------------------- goals list
 export const GoalList: React.FC<{ goals: JattooGoal[]; records: JattooRecord[]; onDelete?: (id: number) => void }> = ({ goals, records, onDelete }) => (
     <ul>
         {goals.map((g, i) => {
@@ -154,7 +148,6 @@ export const GoalList: React.FC<{ goals: JattooGoal[]; records: JattooRecord[]; 
     </ul>
 );
 
-/** A note corrected in place: the ayahs (or what and how much) and the day. */
 const RecordEdit: React.FC<{ r: JattooRecord; onSave: (patch: Parameters<typeof updateJattooRecord>[1]) => Promise<void>; onCancel: () => void }> = ({ r, onSave, onCancel }) => {
     const quran = r.category === 'quran';
     const [surahN, setSurahN] = useState(r.surah ?? 1);
@@ -193,8 +186,6 @@ const RecordEdit: React.FC<{ r: JattooRecord; onSave: (patch: Parameters<typeof 
     );
 };
 
-/** Who may change a note: anyone given `canEdit` for it (the captain and the
- *  admin: any note; a member: any of their own; a changed heard note goes back to the captain). */
 const RecordList: React.FC<{ records: JattooRecord[]; onDelete?: (id: number) => void; onSave?: (id: number, patch: Parameters<typeof updateJattooRecord>[1]) => Promise<void>; canEdit?: (r: JattooRecord) => boolean; limit?: number }> = ({ records, onDelete, onSave, canEdit = () => true, limit }) => {
     const [editing, setEditing] = useState<number | null>(null);
     const list = [...records].sort((a, b) => (b.recitedOn > a.recitedOn ? 1 : b.recitedOn < a.recitedOn ? -1 : b.id - a.id)).slice(0, limit);
@@ -226,10 +217,8 @@ const RecordList: React.FC<{ records: JattooRecord[]; onDelete?: (id: number) =>
     );
 };
 
-// ---------------------------------------------------------------- the sheet
 export const JattooSheet: React.FC<{
     data: DataFile;
-    /** The captain's house; null for the admin (every house). */
     houseId: string | null;
     onChanged: () => Promise<void> | void;
     onClose: () => void;
@@ -256,7 +245,6 @@ export const JattooSheet: React.FC<{
                 )}
                 <div>
                     <div className="jattoo-step"><span>1</span>{t('Ким айтып берди')}</div>
-                    {/* The house as a row of faces: easier to find someone than in a list of names. */}
                     <div className="jattoo-roster">
                         {people.map(p => {
                             const has = (data.jattoo?.records ?? []).some(r => r.memberId === p.id);
@@ -298,9 +286,6 @@ export const JattooSheet: React.FC<{
     );
 };
 
-// ---------------------------------------------------------------- display
-/** The plan seals this person has opened, as small struck medals (the same
- *  set and drawing as on My plans). */
 const BadgeRow: React.FC<{ data: DataFile; memberId: string }> = ({ data, memberId }) => {
     const seals = useMemo(() => journeyOf(data.jattoo, memberId, today()).seals.filter(x => x.open), [data.jattoo, memberId]);
     if (!seals.length) return null;
@@ -316,26 +301,21 @@ const BadgeRow: React.FC<{ data: DataFile; memberId: string }> = ({ data, member
     );
 };
 
-/** Profile: what this person has memorized. */
 export const JattooProfile: React.FC<{
     data: DataFile; memberId: string; hideGoals?: boolean;
-    /** One's own page: every note (heard or not), each to be corrected or taken back. */
     manage?: { staff: boolean; onChanged: () => void };
 }> = ({ data, memberId, hideGoals, manage }) => {
-    // Only what a captain has heard counts as memorized.
     const records = (data.jattoo?.records ?? []).filter(r => r.memberId === memberId && r.verified !== false);
     const notes = (data.jattoo?.records ?? []).filter(r => r.memberId === memberId);
     const log = (data.jattoo?.log ?? []).filter(e => e.memberId === memberId);
     const [err, setErr] = useState('');
     const act = async (fn: () => Promise<void>) => { setErr(''); try { await fn(); manage?.onChanged(); } catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/policy|permission/i.test(m) ? t('Бул үчүн админ supabase/own-records-2026-12.sql файлын иштетиши керек.') : m); throw e; } };
     const goals = hideGoals ? [] : (data.jattoo?.goals ?? []).filter(g => g.memberId === memberId);
-    // Plans the way the plans page sees them: a book in pages, the Quran in ayahs.
     const views = goals.map(g => planView(g, data.jattoo?.records ?? [], data.jattoo?.log ?? [], today()))
         .filter(v => v.state !== 'dropped').sort((a, b) => Number(a.state === 'done') - Number(b.state === 'done'));
     if (!data.jattoo || (!records.length && !goals.length && !log.length && !(manage && notes.length))) return null;
     const s = summarize(records);
     const pages = (track: 'reading' | 'book') => log.filter(e => e.track === track).reduce((a, e) => a + e.amount, 0);
-    // What this person has: one tile per kind, in the kind's colour.
     const tiles: Array<{ kind: PlanKind; n: number }> = [
         { kind: 'quran' as PlanKind, n: s.ayahs },
         ...(['hadith', 'dua', 'zikr', 'names', 'other'] as const).map(c => ({ kind: c as PlanKind, n: s.counts[c] })),
@@ -372,7 +352,6 @@ export const JattooProfile: React.FC<{
                     <h4 className="mem-h font-display">{t('Жазуулар')}</h4>
                     <RecordList records={notes}
                         onSave={async (id, p) => {
-                            // A member changing a note the captain heard: it goes back to be heard again.
                             const r = notes.find(x => x.id === id);
                             if (!manage.staff && r && r.verified !== false && !window.confirm(t('Капитан уккан жазуу өзгөрсө, ал кайра «угула элек» болот, капитан дагы бир жолу угат. Өзгөртөсүзбү?'))) return;
                             await act(() => updateJattooRecord(id, p));
@@ -386,7 +365,6 @@ export const JattooProfile: React.FC<{
     );
 };
 
-/** One plan on a profile: what kind it is, how far, and whether it is on time. */
 const MemPlan: React.FC<{ v: PlanView }> = ({ v }) => {
     const g = v.plan;
     const kind = kindOfGoal(g);
@@ -415,7 +393,6 @@ const MemPlan: React.FC<{ v: PlanView }> = ({ v }) => {
     );
 };
 
-/** House page: every member's memorization at a glance. */
 export const JattooHouse: React.FC<{ data: DataFile; houseId: string; memberIds: string[]; onOpenProfile: (id: string) => void }> = ({ data, houseId, memberIds, onOpenProfile }) => {
     const names = useMemo(() => namesOf(data), [data]);
     const records = (data.jattoo?.records ?? []).filter(r => memberIds.includes(r.memberId) || r.houseId === houseId);
@@ -439,12 +416,10 @@ export const JattooHouse: React.FC<{ data: DataFile; houseId: string; memberIds:
     );
 };
 
-/** Community page: what the jamaat memorized together. */
 export const JattooCommunity: React.FC<{ data: DataFile }> = ({ data }) => {
     if (!data.jattoo || !data.jattoo.records.length) return null;
     const s = summarize(data.jattoo.records);
     const people = new Set(data.jattoo.records.map(r => r.memberId)).size;
-    // Ayahs per person, then summed (two people memorizing the same surah both count).
     const byPerson = new Map<string, JattooRecord[]>();
     data.jattoo.records.forEach(r => byPerson.set(r.memberId, [...(byPerson.get(r.memberId) ?? []), r]));
     const ayahs = [...byPerson.values()].reduce((a, list) => a + summarize(list).ayahs, 0);
@@ -463,7 +438,6 @@ export const JattooCommunity: React.FC<{ data: DataFile }> = ({ data }) => {
     );
 };
 
-/** Awards tab: who has opened which plan seal, each seal as its medal. */
 export const JattooAwards: React.FC<{ data: DataFile; onOpenProfile: (id: string) => void }> = ({ data, onOpenProfile }) => {
     const names = useMemo(() => namesOf(data), [data]);
     const groups = useMemo(() => {

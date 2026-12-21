@@ -1,14 +1,5 @@
-// Duas from Hisn al-Muslim ("Fortress of the Muslim", Sa'id ibn Wahf
-// al-Qahtani), from the book's own site (hisnmuslim.com/api). The chapters the
-// Duas page shows are stored as received: the Arabic text, its reading in
-// Latin letters, the English meaning and how many times it is said. No word is
-// written or changed here.
-//
-//   node scripts/build-dua.mjs --fetch <dir>   download the chosen chapters
-//   node scripts/build-dua.mjs <dir>           write public/dua/hisn.json
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-// The chapters the page shows (src/app/duaData.ts groups and names them).
 export const CHAPTERS = [1, 2, 3, 6, 7, 8, 9, 10, 11, 28, 29, 31, 69, 70, 77, 87,
     12, 13, 14, 15, 16, 19, 24, 25, 26, 32,
     27,
@@ -24,8 +15,6 @@ const args = process.argv.slice(2);
 const fetchMode = args[0] === '--fetch';
 const dir = fetchMode ? args[1] : args[0];
 if (!dir) throw new Error('usage: build-dua.mjs [--fetch] <dir>');
-// Some files carry a raw line break inside a string: escaped (inside strings
-// only), so the text reads exactly as published. A leading byte-order mark is dropped.
 const BOM = String.fromCharCode(0xfeff), BS = String.fromCharCode(92), QT = String.fromCharCode(34);
 const lenient = text => {
     let out = '', inStr = false, esc = false;
@@ -40,8 +29,6 @@ const lenient = text => {
     }
     return out;
 };
-// One file (en/126) leaves its chapter title unclosed ("…frightened:" and a
-// line break): only that title is mended, the duas are not touched.
 const mendTitle = text => text.replace(/^(\s*\{\s*"[^"\n]*?):\s*\n(\s*\[)/, (_, head, open) => `${head.trimEnd()}": ${open}`);
 const read = f => {
     const raw = readFileSync(f, 'utf8'), text = raw.startsWith(BOM) ? raw.slice(1) : raw;

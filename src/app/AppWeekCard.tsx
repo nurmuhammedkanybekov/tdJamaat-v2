@@ -1,7 +1,3 @@
-// On a member's own page: what the app has counted this jamaat week, which
-// is what the captain sees beside the paper sheet (src/components/AppMarks).
-// From this phone alone: no request. Says the one rule both sides keep: the
-// paper holds the week's whole number; the larger of the two is taken.
 import React, { useEffect, useState } from 'react';
 import { Smartphone } from 'lucide-react';
 import { t } from '../i18n';
@@ -15,7 +11,6 @@ import { formatWeekRange } from '../utils/weekDates';
 
 const addDays = (k: string, n: number) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 
-/** The app's counts for the days [start, end] on this phone (kept about a year). */
 const countsFor = (start: string, end: string) => {
     const zikr = loadZikr(), practice = loadPractice();
     let salawat = 0, other = 0, tasbihat = 0, pages = 0;
@@ -24,14 +19,11 @@ const countsFor = (start: string, end: string) => {
         tasbihat += (practice.tasbihat[k] ?? []).length;
         pages += (practice.pages[k] ?? []).length;
     }
-    // Tahajjud reaches the captain only within a forty-night round (as there).
     const th = cleanTahajjud(zikr.tahajjud);
     const rounds = th.rounds.map(r => ({ start: r.start, nights: th.nights }));
     return appWeekOf([{ day: start, salawat, zikr: other, tasbihat, pages }], rounds, start, end, true);
 };
 
-/** The week picked on My page: what the app counted then, and (once the
- *  captain has entered the week) the number that went into the results. */
 export const AppWeekCard: React.FC<{ weekNumber: number; start?: string | null; end?: string | null; entered?: MetricValues | null }> = ({ weekNumber, start, end, entered }) => {
     const [, bump] = useState(0);
     useEffect(() => {
@@ -39,7 +31,6 @@ export const AppWeekCard: React.FC<{ weekNumber: number; start?: string | null; 
         ['tdjamaat-zikr', 'tdjamaat-practice'].forEach(e => window.addEventListener(e, on));
         return () => ['tdjamaat-zikr', 'tdjamaat-practice'].forEach(e => window.removeEventListener(e, on));
     }, []);
-    // A week without stored dates: only the one running now can be named.
     const today = dayKey(new Date());
     const wk = start && end ? { start, end } : (() => { const w = weekTotals(loadZikr(), loadPractice()); return { start: w.start, end: w.end }; })();
     if (!start && !entered && wk.end < today) return null;

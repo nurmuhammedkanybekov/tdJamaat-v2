@@ -1,4 +1,3 @@
-// Whether the Quran reader shows each verse's transcription in Latin letters.
 import { useEffect, useState } from 'react';
 
 const KEY = 'tdjamaat-quran-translit';

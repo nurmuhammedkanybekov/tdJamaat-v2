@@ -1,7 +1,4 @@
 import type { PlanEmblem } from '../components/BadgeMedal';
-// The game in the plans: what has been memorized (heard) and read gives
-// light (нур), light gives a level, and some steps unlock seals. Only what
-// a captain has heard counts for memorization, as elsewhere.
 import { t } from '../i18n';
 import type { JattooGoal, JattooRecord } from './jattoo';
 import type { StudyEntry } from './plans';
@@ -13,11 +10,6 @@ export interface Seal { path: SealPath; id: string; name: () => string; rule: ()
 export interface Journey { xp: number; level: number; title: string; station: Station; nextStation: Station | null; from: number; to: number; seals: Seal[]; next: Seal | null; weeks: number }
 
 const PER: Record<JattooRecord['category'], number> = { quran: 3, hadith: 15, dua: 10, zikr: 8, names: 4, other: 10 };
-/** The levels: eight stations on the path of knowledge, each with what it
- *  means and the light (нур) it takes. Light comes only from real work: an
- *  ayah heard 3, a hadith 15, a dua 10, a page of the Quran read 1, a page of
- *  a book ½, a plan finished 50. So Juz 'Amma heard (564 ayahs) is about the
- *  fourth station, a thousand ayahs the fifth. */
 export interface Station { n: number; at: number; name: () => string; meaning: () => string; emblem: PlanEmblem; tier: 'bronze' | 'silver' | 'gold' }
 export const STATIONS: Station[] = [
     { n: 1, at: 0, name: () => t('Жолго чыккан'), meaning: () => t('Биринчи план, жаттоо же окулган бет.'), emblem: 'sprout', tier: 'bronze' },
@@ -29,7 +21,6 @@ export const STATIONS: Station[] = [
     { n: 7, at: 7500, name: () => t('Нурдун ээси'), meaning: () => t('Жылдар бою үзгүлтүксүз эмгек.'), emblem: 'ayah', tier: 'gold' },
     { n: 8, at: 12000, name: () => t('Устаттын жолунда'), meaning: () => t('Жаттаганын үйрөтүүгө даяр.'), emblem: 'khatm', tier: 'gold' }
 ];
-/** Light needed to reach level n (1-based). */
 export const levelAt = (n: number) => STATIONS[Math.min(n, STATIONS.length) - 1].at;
 
 const weekOf = (day: string) => { const d = new Date(`${day.slice(0, 10)}T12:00:00Z`); const on = (d.getUTCDay() + 3) % 7; d.setUTCDate(d.getUTCDate() - on); return d.toISOString().slice(0, 10); };
@@ -45,7 +36,6 @@ export const journeyOf = (j: { goals: JattooGoal[]; records: JattooRecord[]; log
     const onTime = done.filter(v => !v.plan.dueDate || (v.lastDay ?? today) <= v.plan.dueDate).length;
     const weekSet = new Set([...heard.map(r => weekOf(r.recitedOn)), ...log.map(e => weekOf(e.onDay))]);
     const weeks = weekSet.size;
-    // The longest run of weeks in a row with some progress.
     let run = 0;
     { const sorted = [...weekSet].sort(); let cur = 0, prev = '';
       for (const w of sorted) { cur = prev && Date.parse(w) - Date.parse(prev) === 7 * 864e5 ? cur + 1 : 1; prev = w; run = Math.max(run, cur); } }
@@ -55,9 +45,6 @@ export const journeyOf = (j: { goals: JattooGoal[]; records: JattooRecord[]; log
     const EMBLEM: Record<string, PlanEmblem> = { lastten: 'sprout', amma: 'ayah', ayah1000: 'ayah', sunnah5: 'heard', hadith10: 'lamp', hadith40: 'lamp', hadith100: 'lamp', dua15: 'dua', dua40: 'dua', dua100: 'dua', names: 'names', half: 'mushaf', khatm: 'khatm', khatm3: 'khatm', book: 'book', books5: 'book', books12: 'book', ontime3: 'hourglass', ontime10: 'hourglass', ontime25: 'hourglass', run4: 'lattice', run12: 'lattice', run26: 'lattice' };
     const PATH: Record<string, SealPath> = { lastten: 'hifz', amma: 'hifz', ayah1000: 'hifz', hadith10: 'hadith', hadith40: 'hadith', hadith100: 'hadith', dua15: 'dua', dua40: 'dua', dua100: 'dua', half: 'reading', khatm: 'reading', khatm3: 'reading', book: 'books', books5: 'books', books12: 'books', ontime3: 'word', ontime10: 'word', ontime25: 'word', run4: 'steady', run12: 'steady', run26: 'steady', sunnah5: 'special', names: 'special' };
     const seal = (id: string, mark: string, name: () => string, rule: () => string, have: number, need: number, tier: Seal['tier'] = 'bronze'): Seal => ({ id, mark, name, rule, have: Math.min(have, need), need, open: have >= need, tier, emblem: EMBLEM[id] ?? 'sprout', path: PATH[id] ?? 'special' });
-    // Seals: each stands for something real and asks for real effort. Only
-    // what a captain has heard counts for memorization; ayahs are counted
-    // once each (a passage heard twice is one passage).
     const mem = summarize(heard);
     const whole = (list: number[]) => list.filter(n => mem.surahsComplete.includes(n)).length;
     const LAST_TEN = [105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
@@ -93,7 +80,6 @@ export const journeyOf = (j: { goals: JattooGoal[]; records: JattooRecord[]; log
     return { xp, level, title: STATIONS[level - 1].name(), station: STATIONS[level - 1], nextStation: STATIONS[level] ?? null, from: STATIONS[level - 1].at, to: STATIONS[level]?.at ?? STATIONS[level - 1].at, seals, next, weeks };
 };
 
-/** The paths the seals stand on, in order, with what each measures. */
 export const SEAL_PATHS: Array<{ id: SealPath; name: () => string }> = [
     { id: 'hifz', name: () => t('Куран жаттоо') },
     { id: 'hadith', name: () => t('Хадис жаттоо') },

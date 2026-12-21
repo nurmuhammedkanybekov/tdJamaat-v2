@@ -15,19 +15,18 @@ const awards = computeAwards(df, ins);
 describe('community totals', () => {
     it('sum every counted person-week (not excused, not an unsubmitted open week)', () => {
         const t = seasonTotals(df, ins);
-        // К-К member target 7: a 3×7 + b (round(3.5)=4 + 7) + c 2×7 (week 2 not submitted) = 21 + 11 + 14
         expect(t.metrics['К-К']).toBe(46);
         expect(t.personWeeks).toBe(7);
     });
 
     it('mini-card totals only from submitted house weeks', () => {
         const t = seasonTotals(df, ins);
-        expect(t.card['БГМДТ']).toBe(21);   // house A, 3 weeks × 7
+        expect(t.card['БГМДТ']).toBe(21);
         expect(t.houseWeeks).toBe(5);       // A×3 + B×2
     });
 
     it('a single week (this week vs last week)', () => {
-        expect(totalsFor(df, ins, [1]).metrics['К-К']).toBe(TARGETS.member['К-К']); // only a: b excused, B not submitted
+        expect(totalsFor(df, ins, [1]).metrics['К-К']).toBe(TARGETS.member['К-К']);
     });
 });
 
@@ -65,6 +64,6 @@ describe('this week vs last week', () => {
         const i = buildInsights(d);
         const w = weekOverWeek(d, i, 1);
         expect(w.houses).toBe(1);
-        expect(w.thisWeek.metrics['К-К']).toBe(w.lastWeek.metrics['К-К']); // same house, same work → no change
+        expect(w.thisWeek.metrics['К-К']).toBe(w.lastWeek.metrics['К-К']);
     });
 });

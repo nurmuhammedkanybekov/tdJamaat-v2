@@ -1,6 +1,3 @@
-// Пландар: what a person means to memorize or read, and how it is going.
-// The same list serves the member (their own plans) and the captain or the
-// admin (anyone's), who also confirm recitations they have listened to.
 import React, { useMemo, useState } from 'react';
 import { ChallengeDesk } from './MonthChallenge';
 import { Eye, Check, ChevronDown, Ear, MessageCircleWarning, Pencil, Plus, Trash2, X } from 'lucide-react';
@@ -19,7 +16,6 @@ import { kindOfGoal, kindUnit } from '../utils/planKind';
 import { PLAN_STATE } from '../utils/planState';
 import { addJattooRecord, addPlan, addStudyEntry, deleteJattooRecord, deletePlan, deleteStudyEntry, updatePlan, verifyRecitation } from '../services/dataService';
 
-/** What each kind of memorizing is, in a few words: so a hadith is never taken for an ayah. */
 const KIND_HINT: Record<JattooCategory, () => string> = {
     quran: () => t('сүрө же анын аяттары'),
     hadith: () => t('мис. Нававинин 40 хадиси'),
@@ -40,7 +36,6 @@ const TRACKS: Array<{ key: PlanTrack; label: () => string; kind: 'quran' | 'read
     { key: 'hifz', label: () => t('Жаттоо'), kind: 'quran' }, { key: 'reading', label: () => t('Куран окуу'), kind: 'reading' }, { key: 'book', label: () => t('Китептер'), kind: 'book' }
 ];
 
-
 const EVENT: Record<PlanEvent['kind'], () => string> = {
     created: () => t('Пландалды'), extended: () => t('Мөөнөтү жылды'), paused: () => t('Токтотулду'), resumed: () => t('Уланды'),
     done: () => t('Бүттү'), dropped: () => t('Ташталды'), reopened: () => t('Кайра ачылды'), changed: () => t('Өзгөрдү')
@@ -59,8 +54,6 @@ const subtitle = (v: PlanView) => {
 const field: React.CSSProperties = { backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', color: 'var(--text-primary)' };
 const Err: React.FC<{ e: string }> = ({ e }) => (e ? <p role="alert" className="text-[0.85rem] px-3 py-2 mt-2" style={{ borderLeft: '2px solid var(--danger)', color: 'var(--danger)' }}>{/row-level|policy|does not exist|schema cache|column/i.test(e) ? t('Бул үчүн админ supabase/plans-2026-11.sql файлын иштетиши керек.') : e}</p> : null);
 
-// ---------------------------------------------------------------- one plan
-/** What was written down for a plan: hifz recitations, or reading entries. */
 type Entry = { key: string; day: string; what: string; heard?: boolean; remove?: () => Promise<void> };
 const entriesOf = (v: PlanView, records: JattooRecord[], log: StudyEntry[], staff: boolean): Entry[] => {
     const g = v.plan;
@@ -71,7 +64,6 @@ const entriesOf = (v: PlanView, records: JattooRecord[], log: StudyEntry[], staf
         return mine.map(r => ({
             key: `r${r.id}`, day: r.recitedOn, heard: r.verified !== false,
             what: r.category === 'quran' ? t('{0}–{1}-аяттар', r.ayahFrom ?? '', r.ayahTo ?? '') : unitLabel(r.category, r.amount),
-            // A member takes back only what no one has heard yet; the captain and the admin, anything.
             remove: staff || r.verified === false ? () => deleteJattooRecord(r.id) : undefined
         })).sort((a, b) => b.day.localeCompare(a.day));
     }
@@ -88,7 +80,6 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; s
     const [err, setErr] = useState('');
     const g = v.plan;
     const st = PLAN_STATE[v.state];
-    // Looking at another house's plans: everything can be read, nothing changed.
     const live = !readOnly && v.state !== 'done' && v.state !== 'dropped';
     const closed = !readOnly && !live;
     const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn(); setOpen(null); onChanged(); } catch (e) { setErr((e as Error)?.message ?? String(e)); } finally { setBusy(false); } };
@@ -104,7 +95,6 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; s
                 <span className="plan-state" style={{ color: st.tone }}>{st.label()}</span>
             </div>
 
-            {/* Progress: the line, the diamond where they are, and what still waits to be heard. */}
             <div className="plan-line" aria-label={`${v.done} / ${v.target}`}>
                 <i style={{ width: `${v.pct}%` }} />
                 {v.pending > 0 && <u style={{ left: `${v.pct}%`, width: `${Math.min(100 - v.pct, (v.pending / v.target) * 100)}%` }} />}
@@ -162,7 +152,6 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; s
     );
 };
 
-/** What the plan is, fixed after the fact; or the plan removed for good. */
 const EditForm: React.FC<{ v: PlanView; busy: boolean; onSave: (patch: Parameters<typeof updatePlan>[1]) => void; onDelete: () => void }> = ({ v, busy, onSave, onDelete }) => {
     const g = v.plan;
     const quran = v.track === 'hifz' && g.category === 'quran';
@@ -201,7 +190,6 @@ const EditForm: React.FC<{ v: PlanView; busy: boolean; onSave: (patch: Parameter
     );
 };
 
-/** "I memorized / read this": the next part, prefilled. */
 const LogForm: React.FC<{ v: PlanView; staff: boolean; busy: boolean; onSave: (fn: () => Promise<void>) => void }> = ({ v, staff, busy, onSave }) => {
     const g = v.plan;
     const s = g.surah ? surahOf(g.surah) : null;
@@ -247,15 +235,11 @@ const ExtendForm: React.FC<{ v: PlanView; busy: boolean; onSave: (due: string | 
     );
 };
 
-// ---------------------------------------------------------------- a new plan
-/** A deadline as a few quiet words (a month, three, six, a year, none) or a day of one's own. */
 const DUE_CHOICES: Array<{ m: number; label: () => string }> = [
     { m: 1, label: () => t('1 ай') }, { m: 3, label: () => t('3 ай') }, { m: 6, label: () => t('6 ай') }, { m: 12, label: () => t('1 жыл') }, { m: 0, label: () => t('мөөнөтсүз') }
 ];
 const inMonths = (m: number) => { const d = new Date(); d.setMonth(d.getMonth() + m); return isoDay(d); };
 
-/** A new plan, written as one ruled leaf: what (a kind, then its few fields), how
- *  much, by when; then the plan in one line before it is kept. */
 const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void }> = ({ memberId, track, onDone }) => {
     const [surahN, setSurahN] = useState(67);
     const s = surahOf(surahN)!;
@@ -333,7 +317,6 @@ const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void
                 {dueM === 'own' && <input type="date" value={own} min={today()} onChange={e => setOwn(e.target.value)} aria-label={t('Мөөнөтү')} />}
             </div>
 
-            {/* The plan in one line, before it is kept: the number leads. */}
             {size > 0 && (
                 <p className="np-preview">
                     <b className="font-display tabular">{size}</b> {unitOf(size).replace(/^\d+\s*/, '')}
@@ -349,7 +332,6 @@ const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void
     );
 };
 
-// ---------------------------------------------------------------- one person's plans
 export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: boolean; readOnly?: boolean; onChanged: () => void }> = ({ data, memberId, staff = false, readOnly = false, onChanged }) => {
     const j = data.jattoo;
     const [track, setTrack] = useState<PlanTrack>('hifz');
@@ -375,7 +357,6 @@ export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: bool
                 {!readOnly && <button className="plans-add" onClick={() => setAdding(a => !a)} aria-expanded={adding}>{adding ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}{t('Жаңы план')}</button>}
             </div>
 
-            {/* Recitations the person noted that no one has heard yet. */}
             {staff && !readOnly && pendingRecs.length > 0 && track === 'hifz' && (
                 <div className="plans-wait">
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Угуп бериңиз')}</div>
@@ -401,16 +382,9 @@ export const PlanList: React.FC<{ data: DataFile; memberId: string; staff?: bool
     );
 };
 
-// ---------------------------------------------------------------- the captain's and admin's overview
-/** The house's plans as a desk: what to do now (recitations to hear, plans
- *  that need a word), then everyone as a card with their plans as bars. A
- *  tap opens that person's plans. Everyone at the desk can look through every
- *  house; a captain acts (hears a recitation, changes a plan) only in their
- *  own, the admin in any. The database holds the same rule. */
 type Lens = 'all' | 'attention' | 'waiting' | 'none';
 export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onChanged: () => void; onRecord: () => void; onClose: () => void }> = ({ data, houseId: own, onChanged, onRecord, onClose }) => {
     const latest = data.weeks[data.weeks.length - 1];
-    // My own house first, then the others.
     const houses = useMemo(() => (latest ? [...latest.teams].sort((a, b) => Number(b.id === own) - Number(a.id === own)) : []), [latest, own]);
     const [house, setHouse] = useState(own ?? houses[0]?.id ?? '');
     const canAct = !own || house === own;
@@ -443,10 +417,8 @@ export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onCh
                     </div>
                 )}
                 {!canAct && <p className="pb-look"><Eye className="w-4 h-4" />{t('Башка үйдүн пландары, көрүү үчүн гана.')}</p>}
-                {/* The holy months: the month challenge first, then the year's plans. */}
                 <ChallengeDesk key={house} people={members.map(m => ({ id: m.id, name: m.name }))} canAct={canAct} selfId={own && house === own ? members.find(m => m.role === 'imam')?.id ?? null : null} />
 
-                {/* The house in four numbers, each one a filter. */}
                 <div className="pb-figs">
                     {([['all', totals.active, t('иштеп жаткан план')], ['attention', totals.late, t('көңүл керек')], ['waiting', totals.waiting, t('угула элек')], ['none', without, t('планы жок адам')]] as Array<[Lens, number, string]>).map(([k, n, l]) => (
                         <button key={k} type="button" data-lens={k} data-on={lens === k || undefined} data-zero={!n || undefined} onClick={() => setLens(lens === k && k !== 'all' ? 'all' : k)}>
@@ -455,7 +427,6 @@ export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onCh
                     ))}
                 </div>
 
-                {/* What to do now. */}
                 {(toHear.length > 0 || needWord.length > 0) && (
                     <div className="pb-now">
                         {toHear.length > 0 && (
@@ -491,7 +462,6 @@ export const PlansBoard: React.FC<{ data: DataFile; houseId: string | null; onCh
                     </div>
                 )}
 
-                {/* Everyone. */}
                 <div className="pb-people-h eyebrow">{lens === 'all' ? t('Үйдүн адамдары') : lens === 'attention' ? t('Көңүл керек') : lens === 'waiting' ? t('Угула элек') : t('Планы жок')}<span className="tabular">{shown.length}</span></div>
                 {shown.length === 0 && <p className="plans-empty">{t('Бул тандоо боюнча эч ким жок.')}</p>}
                 <ul className="pb-people">

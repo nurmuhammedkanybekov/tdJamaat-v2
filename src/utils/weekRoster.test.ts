@@ -8,8 +8,6 @@ const m = (id: string, houseId: string, role: Role = 'member', active = true, di
     ({ id, name: id, houseId, role, active, displayOrder, photoUrl: null });
 const row = (memberId: string, weekNumber: number, houseId: string | null, role: Role | null = 'member'): SavedWeekRow => ({ memberId, weekNumber, houseId, role });
 
-// Weeks 1–2: Abdulazim (captain) and Muhammed in Damjanich, Daniar in Pannonia.
-// From week 3: Abdulazim left, Adilet captain, Daniar ↔ Muhammed swapped, Chyngyz joined in week 3.
 const members = [
     m('abdulazim', D, 'imam', false, 1), m('adilet', D, 'imam', true, 2), m('daniar', D), m('muhammed', P), m('baiel', D), m('chyngyz', D)
 ];
@@ -45,7 +43,7 @@ describe('who is on a house form for a week', () => {
         expect(w2.find(e => e.member.id === 'adilet')!.role).toBe('zam');
         expect(w2.find(e => e.member.id === 'muhammed')!.nowElsewhere).toEqual({ houseId: P, active: true });
         expect(w2.find(e => e.member.id === 'abdulazim')!.nowElsewhere).toEqual({ houseId: D, active: false });
-        expect(w2[w2.length - 1].nowElsewhere).not.toBeNull();   // people elsewhere now are listed last
+        expect(w2[w2.length - 1].nowElsewhere).not.toBeNull();
     });
 
     it('without per-week houses (old database) it falls back to today\'s roster', () => {

@@ -1,5 +1,3 @@
-// The Тазалык inspector's whole website: rate every house's cleanliness for a
-// week. The inspector sees no results (the database shows them none).
 import React, { useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { AppContext } from '../app/context';
@@ -15,13 +13,10 @@ import type { Theme } from '../theme';
 
 export const InspectorScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const [menu, setMenu] = useState(false);
-    // The hour's sky over the page, as on the other pages.
     const sky = skyAt(loadCity(), new Date());
     const quiet = 'w-10 h-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]';
     return (
         <div className="ins-page min-h-[100dvh] page-gutter" style={{ backgroundColor: 'var(--page-plane)', paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
-            {/* The scenery: the sky of the hour at the top, the шырдак lattice
-                fading toward the middle, and two medallions turning on the edges. */}
             <div className="ins-sky" aria-hidden="true">
                 <SkyLayer phase={sky.phase} body={sky.body} progress={sky.progress} />
                 {(theme === 'dark' || sky.phase === 'night') && <StarField count={70} />}
@@ -35,7 +30,6 @@ export const InspectorScreen: React.FC<{ theme: Theme; onToggleTheme: () => void
                     <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className={quiet} style={{ color: 'var(--text-secondary)' }}>
                         {theme === 'dark' ? <Sun className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} /> : <Moon className="w-[1.1rem] h-[1.1rem]" strokeWidth={1.5} />}
                     </button>
-                    {/* The same menu as everywhere: My Day, the account and signing out. */}
                     <AppContext.Provider value={{ signedIn: true, role: 'inspector', houseId: null, houseName: null }}>
                         <AccountMark onClick={() => setMenu(true)} />
                         {menu && <AccountSheet onClose={() => setMenu(false)} />}

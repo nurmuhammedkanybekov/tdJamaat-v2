@@ -12,7 +12,7 @@ describe('typo warnings', () => {
     });
 
     it('below 10× the plan is never a warning', () => {
-        expect(isSuspicious(3, 1, null)).toBe(false);     // 3 fasts, plan 1
+        expect(isSuspicious(3, 1, null)).toBe(false);
         expect(isSuspicious(6900, 700, null)).toBe(false);
     });
 

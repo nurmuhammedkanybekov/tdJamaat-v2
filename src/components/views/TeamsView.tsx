@@ -20,7 +20,6 @@ import { SumTerm, Trajectory } from '../HouseParts';
 import { Corners } from '../Ornament';
 import { ROMAN } from '../../utils/roman';
 
-// The default cleanliness items in the reader's language; ones a house named itself stay as written.
 const TAZ_WHO: Record<string, string> = { inspector: t('Тазалык текшерүүчү'), leader: t('Капитан'), admin: t('Админ') };
 
 interface TeamsViewProps {
@@ -44,7 +43,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
     const hw = series ? weekOf(series.weeks, weekIndex) : undefined;
     const color = TEAM_COLORS[(series?.colorIndex ?? 0) % TEAM_COLORS.length];
 
-    // Members of this house this week, ranked within the house.
     const members = useMemo(() => {
         if (!team) return [];
         return team.members
@@ -53,7 +51,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                 return { s, w: weekOf(s.weeks, weekIndex)! };
             })
             .filter(x => x.s && x.w)
-            // Excused people (sick, travelling) go last, without a place.
             .sort((a, b) => Number(a.w.excused) - Number(b.w.excused) || b.w.score - a.w.score);
     }, [team, insights, weekIndex]);
 
@@ -65,8 +62,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
 
     return (
         <div className="space-y-6 sm:space-y-8">
-            {/* The houses as a scoreboard: each one's place and rating this
-                week; the chosen one opens below. */}
             <div className="-mx-4 sm:mx-0">
                 <div className="house-strip scroll-row px-4 sm:px-0" role="tablist" aria-label={t('Үйлөр')}>
                     {week.teams.map(it => {
@@ -85,8 +80,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                 </div>
             </div>
 
-            {/* The house itself: its place, its name, its number — and how the
-                number is made, and how it has moved week by week. */}
             <section key={team.id} className="house-hero animate-view-in" style={{ '--house': color } as React.CSSProperties}>
                 <Corners inset={8} size={26} />
                 {canEditHouse(team.id) && (
@@ -123,7 +116,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                     </div>
                 </div>
 
-                {/* The team: every member's portrait, in this week's order. */}
                 <div className="team-row" aria-label={t('Мүчөлөр')}>
                     {members.map(({ s: m, w }, i) => (
                         <button key={m.id} onClick={() => onOpenProfile(m.id)} className="team-face" title={`${w.member.name} · ${w.excused ? t('себептүү') : fmt(w.score)}`} style={{ animationDelay: `${i * 60}ms` }}>
@@ -134,7 +126,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                     ))}
                 </div>
 
-                {/* How the number is made, as a sum. */}
                 {hw?.submitted && (
                     <div className="house-sum">
                         <SumTerm value={fmt(hw.memberAvg)} label={t('мүчөлөрдүн орточосу')} />
@@ -157,8 +148,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                 )}
             </section>
 
-            {/* The house's shared work: the mini-card and, in the weeks it
-                counts, Тазалык — side by side. */}
             <div className={`grid grid-cols-1 gap-14 ${team.tazalyk !== undefined ? 'lg:grid-cols-[1.5fr_1fr] lg:gap-16' : ''}`}>
                 <section className="min-w-0">
                     <div className="ledger-head">
@@ -223,14 +212,12 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                 )}
             </div>
 
-            {/* Members */}
             <section>
                 <SectionHeader
                     eyebrow={team.name}
                     title={t('Мүчөлөрдүн рейтинги')}
                 />
 
-                {/* Phone & tablet: cards */}
                 <Plate className="lg:hidden" tight>
                     <ol className="stagger">
                         {members.map(({ s, w }, i) => (
@@ -241,7 +228,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                     </ol>
                 </Plate>
 
-                {/* Desktop: table */}
                 <Plate className="hidden lg:block" tight>
                     <table className="data-table">
                         <thead>
@@ -278,7 +264,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                 </Plate>
             </section>
 
-            {/* Where the house's points came from */}
             <section>
                 <SectionHeader
                     eyebrow={t('{0}-апта', week.weekNumber)}
@@ -333,8 +318,6 @@ const MemberRow: React.FC<{ s: MemberSeries; w: MemberWeek; place: number; weekI
     </button>
 );
 
-/** A member's share of the plan for one metric: the percent, and under it a
- *  hairline that fills to the plan (gold once the plan is met). */
 const PctCell: React.FC<{ pct: number }> = ({ pct }) => {
     const met = pct >= 100;
     return (

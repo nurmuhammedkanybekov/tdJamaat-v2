@@ -1,9 +1,3 @@
-// #/house/me — "Менин барагым": a member's own page after signing in: their
-// photo, their results, their plans and (for a Google account) the account.
-// The week (any week of the season, not only the latest), the number against
-// the plan, every metric with how far it went, the season's path, and the
-// person's own awards with the next ones in reach. Computed from the member's
-// own house only (the database gives them nothing else).
 import { PersonChallenges } from '../components/PersonChallenges';
 import { isAdminRole } from '../services/authService';
 import { AppWeekCard } from './AppWeekCard';
@@ -38,8 +32,6 @@ import { AccountSection } from './AccountPage';
 import { uploadMemberPhoto } from '../services/dataService';
 import { googleSession } from '../services/memberService';
 
-/** A week's dates: its own, or worked out from another week that has them
- *  (weeks are seven days apart), or, with none set, from this week counting back. */
 const weekDatesOf = (weeks: Array<{ globalWeek?: number; weekNumber: number; startDate?: string | null; endDate?: string | null }>, i: number): { start: string; end: string } => {
     const w = weeks[i];
     if (w?.startDate && w.endDate) return { start: w.startDate, end: w.endDate };
@@ -55,7 +47,6 @@ type MineTab = 'week' | 'season' | 'plans' | 'challenges' | 'account';
 const MINE_TABS: MineTab[] = ['week', 'season', 'plans', 'challenges', 'account'];
 const TAB_KEY = 'tdjamaat-mine-tab';
 
-/** The parts of my page, as a ruled row of tabs that stays in reach. */
 const MineTabs: React.FC<{ tab: MineTab; onTab: (t: MineTab) => void; hasAccount: boolean; awards: number }> = ({ tab, onTab, hasAccount, awards }) => {
     const names: Record<MineTab, string> = { week: t('Апта'), season: t('Сезон'), plans: t('Пландарым'), challenges: t('Чакырыктарым'), account: t('Аккаунт') };
     return (
@@ -86,8 +77,6 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
     }, [data, link.houseId, link.memberId]);
     const [picked, setPicked] = useState<number | null>(null);
     const [share, setShare] = useState<'week' | 'season' | null>(null);
-    // The page in four parts, one shown at a time: the week, the season, my
-    // plans (memorization …), the account. #/house/me?jattoo opens plans.
     const [tab, setTabState] = useState<MineTab>(() => {
         const h = window.location.hash;
         if (/[?&]jattoo/.test(h)) return 'plans';
@@ -96,7 +85,6 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
         return 'week';
     });
     const setTab = (v: MineTab) => { setTabState(v); try { sessionStorage.setItem(TAB_KEY, v); } catch { /* not critical */ } };
-    // #/house/me?jattoo opens at Жаттоо.
     const ready = !!view;
     useHashAnchor(['jattoo', 'account']);
     void ready;
@@ -122,7 +110,6 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                         <h1 className="font-display text-[2.3rem] sm:text-[2.7rem] leading-tight mt-3" style={{ color: 'var(--text-primary)' }}>{link.name}</h1>
                         <div className="eyebrow mt-1">{link.houseName}</div>
                     </div>
-                    {/* icl sees no weekly results by design: only their plans and challenge. */}
                     {ctx.role !== 'inspector' && <p className="text-center py-10 max-w-[30rem] mx-auto" style={{ color: 'var(--text-muted)' }}>{t('Азырынча сиздин жыйынтыгыңыз жок. Капитан аптанын маалыматын киргизгенде бул жерде көрүнөт.')}</p>}
                 </section>
                 {member?.status === 'linked' && <AppWeekCard weekNumber={0} />}
@@ -143,11 +130,9 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
             <MineTabs tab={tab} onTab={setTab} hasAccount={!!account} awards={myAwards(view.awards, link.memberId).length} />
             {tab === 'week' && <>
                 {member?.status === 'linked' && (() => {
-                    // The week picked above: its own dates, and the numbers entered for it.
                     const range = weekDatesOf(view.d.weeks, cur.weekIndex);
                     return <AppWeekCard key={cur.weekIndex} weekNumber={cur.weekNumber} start={range.start} end={range.end} entered={cur.submitted ? cur.member.actual : null} />;
                 })()}
-                {/* A picture of my week or my season, ready for WhatsApp / Telegram. */}
                 <nav className="almanac mine-share" aria-label={t('Бөлүшүү')}>
                     <button disabled={!cur.submitted} onClick={() => setShare('week')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Аптамды бөлүшүү')}</span></button>
                     <button onClick={() => setShare('season')}><Share2 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Сезонумду бөлүшүү')}</span></button>
@@ -161,7 +146,6 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                 <Awards memberId={link.memberId} awards={view.awards} weeks={weeks} />
             </>}
             {tab === 'plans' && <MyJattoo data={view.d} memberId={link.memberId} own={link.via === 'google' || !!link.server} onChanged={reload} />}
-            {/* My challenges, apart from my plans: the camp, the month, Tahajjud, then the way to all of them. */}
             {tab === 'challenges' && <>
                 <PersonChallenges memberId={link.memberId} own />
                 <button type="button" className="mine-all-ch" onClick={() => go('#/challenges')}><span>{t('Бардык чакырыктар')}</span><ChevronRight className="w-4 h-4" /></button>
@@ -179,9 +163,6 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
     );
 };
 
-/* ── The week: who, which week, the number against the plan ─────────────── */
-
-/** My face in the шырдак medallion; a tap on it changes the photo. */
 const Face: React.FC<{ link: Self; name: string; role: Parameters<typeof Avatar>[0]['role']; photoUrl: string | null; onChanged: () => void }> = ({ link, name, role, photoUrl, onChanged }) => {
     const input = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
@@ -227,13 +208,11 @@ const Hero: React.FC<{ link: Self; onChanged: () => void; series: MemberSeries; 
     return (
         <section className="mine-hero">
             <div className="flex flex-col items-center text-center">
-                {/* The face inside the шырдак medallion, as the mark sits on the sign-in page. */}
                 <Face link={link} name={series.name} role={roleAt(series, cur.weekIndex)} photoUrl={series.photoUrl} onChanged={onChanged} />
                 <h1 className="font-display text-[2.3rem] sm:text-[2.7rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{series.name}</h1>
                 <div className="eyebrow mt-1">{ROLE_LABEL[roleAt(series, cur.weekIndex)]} · {cur.houseName}</div>
             </div>
 
-            {/* Any week: arrows for the next one, the name for the whole list. */}
             <div className="flex items-center justify-center gap-4 mt-7">
                 <button className={arrow} style={{ border: '1px solid var(--border-strong)', color: 'var(--text-secondary)' }} disabled={pos === 0} onClick={() => onPick(pos - 1)} aria-label={t('Мурунку апта')}><ChevronLeft className="w-5 h-5" /></button>
                 <div className="relative text-center min-w-[11rem]">
@@ -259,7 +238,6 @@ const Hero: React.FC<{ link: Self; onChanged: () => void; series: MemberSeries; 
                 ) : (
                     <>
                         <div className="font-display tabular leading-none text-[4.8rem] sm:text-[5.6rem] gold-sheen">{fmt(cur.score)}</div>
-                        {/* The number on a scale, with the plan marked on it. */}
                         <div className="mine-meter mt-5" role="img" aria-label={t('Планга {0}%', pct)}>
                             <span className="mine-meter-fill" style={{ width: `${Math.min(100, (cur.score / scale) * 100)}%` }} />
                             <span className="mine-meter-plan" style={{ left: `${(PLAN_SCORE / scale) * 100}%` }}><span>{t('план {0}', PLAN_SCORE)}</span></span>
@@ -280,20 +258,15 @@ const Hero: React.FC<{ link: Self; onChanged: () => void; series: MemberSeries; 
     );
 };
 
-/* ── Every metric against its plan ───────────────────────────────────────── */
-
 const AgainstPlan: React.FC<{ w: MemberWeek }> = ({ w }) => w.submitted ? (
     <Section eyebrow={t('Планга салыштырмалуу')} action={<span className="text-[0.8rem] italic" style={{ color: 'var(--text-muted)' }}>{t('аткарылды / план')}</span>}>
         <PlanRows w={w} />
     </Section>
 ) : null;
 
-/* ── The season's path: tap a week to open it ───────────────────────────── */
-
 const Path: React.FC<{ series: MemberSeries; houseWeeks: Array<{ weekIndex: number; memberAvg: number; submitted: boolean }>; cur: MemberWeek; onPick: (w: MemberWeek) => void }> = ({ series, houseWeeks, cur, onPick }) => {
     const W = 340, H = 160, L = 14, R = 14, T = 22, B = 24;
     const pts = series.weeks;
-    // The range of the numbers themselves (with the plan), so a change of 15 points is visible.
     const vals = [PLAN_SCORE, ...pts.filter(w => w.submitted).map(w => w.score), ...houseWeeks.filter(h => h.submitted).map(h => h.memberAvg)];
     const pad = Math.max(15, (Math.max(...vals) - Math.min(...vals)) * 0.2);
     const lo = Math.max(0, Math.min(...vals) - pad), hi = Math.max(...vals) + pad;
@@ -326,12 +299,6 @@ const Path: React.FC<{ series: MemberSeries; houseWeeks: Array<{ weekIndex: numb
     );
 };
 
-/* ── The season as a thread: a bead for every week ─────────────────────── */
-
-/** Every week of my season on one thread, in order: a gold diamond where the
- *  whole plan was met, an ink one for a counted week, a small dot when excused,
- *  an empty outline when the week did not count. The open week is ringed.
- *  A tap opens that week. */
 const SeasonThread: React.FC<{ weeks: MemberWeek[]; cur: MemberWeek; name: string; onPick: (w: MemberWeek) => void }> = ({ weeks, cur, name, onPick }) => {
     const counted = weeks.filter(w => w.submitted);
     const perfect = counted.filter(w => w.perfect).length;
@@ -364,8 +331,6 @@ const SeasonThread: React.FC<{ weeks: MemberWeek[]; cur: MemberWeek; name: strin
     );
 };
 
-/* ── The season in numbers ───────────────────────────────────────────────── */
-
 const SeasonNumbers: React.FC<{ series: MemberSeries; ins: ReturnType<typeof buildInsights>; total: number; onPick: (w: MemberWeek) => void }> = ({ series, ins, total, onPick }) => {
     const s = seasonSummary(series, ins, total);
     const counted = series.weeks.filter(w => w.submitted).length;
@@ -389,8 +354,6 @@ const SeasonNumbers: React.FC<{ series: MemberSeries; ins: ReturnType<typeof bui
         </Section>
     );
 };
-
-/* ── My awards, and the next ones in reach ───────────────────────────────── */
 
 const Awards: React.FC<{ memberId: string; awards: ReturnType<typeof computeAwards>; weeks: MemberWeek[] }> = ({ memberId, awards, weeks }) => {
     const mine = useMemo(() => myAwards(awards, memberId), [awards, memberId]);
@@ -453,8 +416,6 @@ const Awards: React.FC<{ memberId: string; awards: ReturnType<typeof computeAwar
     );
 };
 
-/* ── Жаттоо: what I have memorized, and my plans ─────────────────────────── */
-
 const SealsFold: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [open, setOpen] = useState(false);
     return (
@@ -469,9 +430,7 @@ const SealsFold: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; memberId: string; own?: boolean; onChanged: () => void }> = ({ data, memberId, own = false, onChanged }) => {
     const ctx = useContext(AppContext);
-    // The captain and the admin correct any note; a member, theirs until it is heard.
     const staff = !!ctx.signedIn && (isAdminRole(ctx.role) || ctx.role === 'leader');
-    // The month challenge first: in the holy months it is the plan of the month.
     const month = own ? <MonthChallenge memberId={memberId} /> : null;
     if (!data.jattoo) return month;
     const has = data.jattoo.records.some(r => r.memberId === memberId);
@@ -482,12 +441,9 @@ const MyJattoo: React.FC<{ data: Parameters<typeof JattooProfile>[0]['data']; me
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Жаттоо, Куран, китептер')}</div>
             <h2 className="font-display text-[2rem] sm:text-[2.4rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Пландарым')}</h2>
             <PlanJourney data={data} memberId={memberId} show="head" />
-            {/* What this week asks of each running plan, before the plans themselves. */}
             <PlanFocus jattoo={data.jattoo} memberId={memberId} />
             <PlanList data={data} memberId={memberId} onChanged={onChanged} />
-            {/* The seals after the work they come from: folded until asked for. */}
             <SealsFold><PlanJourney data={data} memberId={memberId} show="seals" /></SealsFold>
-            {/* What has been heard and confirmed so far, with its badges. */}
             {has && <div className="mt-12"><JattooProfile data={data} memberId={memberId} hideGoals manage={{ staff, onChanged }} /></div>}
         </div>
         </>

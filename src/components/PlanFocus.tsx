@@ -1,6 +1,3 @@
-// "This week" at the top of My plans: each running plan, what it asks for
-// this week to keep its date (a day's share of it today), and how it stands —
-// ahead, behind, late, quiet. The one place to look before opening the rest.
 import React, { useMemo } from 'react';
 import type { JattooGoal, JattooRecord } from '../utils/jattoo';
 import { unitLabel } from '../utils/jattoo';

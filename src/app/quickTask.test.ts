@@ -7,7 +7,6 @@ describe('parseQuickTask', () => {
         expect(r.when).toBe('dhuhr');
         expect(r.text).toBe('Куран 20 бет');
         expect(parseQuickTask('Read after dhuhr')).toMatchObject({ when: 'dhuhr', text: 'Read' });
-        // a prayer named otherwise stays in the words
         expect(parseQuickTask('Бешимге чейин китеп')).toMatchObject({ when: 'dhuhr', text: 'Бешимге чейин китеп' });
     });
     it('takes a clock time out of the text', () => {

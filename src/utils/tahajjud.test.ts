@@ -21,7 +21,6 @@ describe('the Tahajjud challenge', () => {
         expect(GOAL).toBe(70);
         expect(rule.span).toBeGreaterThanOrEqual(87);
         expect(rule.span).toBeLessThanOrEqual(90);
-        // the day after the round is the first of Shawwal
         expect(hijriOf(new Date(y, m - 1, d + rule.span))).toMatchObject({ day: 1, month: 10 });
     });
     it('the holy months can be joined while seventy nights are still possible; then next year', () => {
@@ -48,7 +47,7 @@ describe('the Tahajjud challenge', () => {
     });
     it('says when forty can no longer be reached, and ends after sixty days', () => {
         const s = joinRound(emptyTahajjud(), '2026-12-11');
-        expect(roundState(s, '2026-12-11', '2027-01-01').possible).toBe(false); // 22 days gone, nothing marked
+        expect(roundState(s, '2026-12-11', '2027-01-01').possible).toBe(false);
         expect(roundState(s, '2026-12-11', '2027-02-10').status).toBe('over');
     });
     it('nights outside the round do not count; tonight not yet prayed keeps the run', () => {
@@ -60,7 +59,7 @@ describe('the Tahajjud challenge', () => {
     });
     it('between devices the later choice for a night wins, also a night taken back', () => {
         const a = toggleNight(emptyTahajjud(), '2026-12-12', new Date(1000));
-        const b = toggleNight(a, '2026-12-12', new Date(2000)); // taken back later, on another device
+        const b = toggleNight(a, '2026-12-12', new Date(2000));
         expect(mergeTahajjud(a, b).nights).toEqual([]);
         expect(mergeTahajjud(b, a).nights).toEqual([]);
     });

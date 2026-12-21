@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LEGACY_VIEWS, TABS } from '../components/navigation';
 import type { ActiveView } from '../components/navigation';
 
-// The view and the open profile live in the URL hash (#/teams?m=<member id>),
-// so the phone's back button closes a profile and a link opens the same page.
 export interface Route { view: ActiveView; memberId: string | null }
 
 const VIEW_KEYS = TABS.map(it => it.key) as string[];
@@ -19,11 +17,7 @@ export const hashFor = (view: ActiveView, memberId?: string | null) => `#/${view
 
 export const useHashRoute = () => {
     const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
-    // Opening a profile pushes a history entry; closing it goes back, so the
-    // back button and the close button do the same thing.
     const pushedProfile = useRef(false);
-    // The view, read by the callbacks below (history calls must not run
-    // inside a state updater: React may call those twice).
     const viewRef = useRef(route.view);
     useEffect(() => { viewRef.current = route.view; }, [route.view]);
 

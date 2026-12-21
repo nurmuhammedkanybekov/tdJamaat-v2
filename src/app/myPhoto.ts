@@ -1,9 +1,7 @@
-// The signed-in person's own photo, for the menu button and the drawer.
 import { useEffect, useState } from 'react';
 import type { Self } from './self';
 
 export const PHOTO_KEY = 'tdjamaat-photo-v1';
-/** The person's photo, if they set one: read once, kept for the session. */
 export const useMyPhoto = (self: Self | null): string | null => {
     const id = self?.memberId ?? null;
     const [url, setUrl] = useState<string | null>(() => {

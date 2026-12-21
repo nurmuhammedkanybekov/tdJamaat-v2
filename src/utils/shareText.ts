@@ -1,6 +1,3 @@
-// Sending a piece of text on: the phone's share sheet where there is one,
-// else (a computer, or a share that was refused) the clipboard. Says which,
-// so the page can tell the person what happened.
 export type ShareResult = 'shared' | 'copied' | 'closed' | 'failed';
 
 export const shareText = async (text: string): Promise<ShareResult> => {

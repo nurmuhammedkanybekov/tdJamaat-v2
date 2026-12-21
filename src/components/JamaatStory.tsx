@@ -1,7 +1,3 @@
-// The jamaat, told as a story rather than a ledger: what everyone did
-// together this season (the Quran read as whole readings of the mushaf),
-// the week's pulse in one sentence, the race of the houses and each house's
-// share. Used on the results site (Жамаат) and on the members' page (#/jamaat).
 import { useIsPhone } from '../hooks/useMediaQuery';
 import React, { useMemo } from 'react';
 import { Crown, Share2, TrendingDown, TrendingUp } from 'lucide-react';
@@ -16,11 +12,9 @@ import { StarField } from './motion';
 
 const big = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
-/** The Madinah mushaf has 604 pages: Quran pages read, as whole readings. */
 const MUSHAF_PAGES = 604;
 
 type Key = keyof MetricValues;
-/** How each practice is counted, for the small line under its number. */
 const UNIT: Partial<Record<Key, () => string>> = {
     'К-К': () => t('бет Куран'), 'СВТ': () => t('салават'), 'КТП': () => t('бет китеп'), 'ТХЖ': () => t('тахажжуд'),
     'ДТА': () => t('күн орозо'), 'ИСТГ': () => t('истигфар, зикир'), 'НФ': () => t('нафил намаз'), 'ТСП': () => t('тасбихат')
@@ -32,8 +26,6 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
     const wow = useMemo(() => (last > 0 ? weekOverWeek(data, insights, last) : null), [data, insights, last]);
     const people = useMemo(() => new Set([...insights.members.values()].filter(s => s.weeks.some(w => w.submitted)).map(s => s.id)).size, [insights]);
 
-    // The week in one sentence: the practice that grew the most (fairly: the
-    // houses that entered both weeks), or the one that fell, said gently.
     const pulse = useMemo(() => {
         if (!wow || wow.houses === 0) return null;
         const rows = METRICS.map(m => {
@@ -44,8 +36,6 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
         return { rows, best: up[0], worst: up[up.length - 1] };
     }, [wow]);
 
-    // The houses: this week's number and place, the season average, and the
-    // share of all the points the jamaat earned this season.
     const houses = useMemo(() => {
         const totalPoints = [...insights.members.values()].reduce((s, p) => s + p.weeks.filter(w => w.submitted).reduce((a, w) => a + w.score, 0), 0);
         return [...insights.houses.values()].map(h => {
@@ -66,7 +56,6 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
 
     return (
         <div className="space-y-16 sm:space-y-20">
-            {/* Together */}
             <section className="js-together stage">
                 <StarField />
                 <div className="stage-inner relative text-center">
@@ -89,7 +78,6 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                 </div>
             </section>
 
-            {/* The race of the houses, and each house's share */}
             <section>
                 <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта', data.weeks[last]?.weekNumber ?? 1)}</div>
                 <h2 className="font-display text-[1.8rem] sm:text-[2.2rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Үйлөрдүн жарышы')}</h2>
@@ -129,7 +117,6 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                 )}
             </section>
 
-            {/* The week's pulse */}
             {pulse && pulse.best && (
                 <section>
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта · {1}-аптага караганда', data.weeks[last].weekNumber, data.weeks[last - 1].weekNumber)}</div>
@@ -160,15 +147,12 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                 </section>
             )}
 
-            {/* The season as lines: each house week by week; one's own in gold. */}
             {data.weeks.length > 1 && <SeasonLines data={data} insights={insights} ownHouseId={ownHouseId ?? null} />}
 
         </div>
     );
 };
 
-/** Every house's rating week by week on one ruled chart: one's own house in
- *  gold and named at its end, the others quiet; the jamaat's average dotted. */
 const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: string | null }> = ({ data, insights, ownHouseId }) => {
     const phone = useIsPhone();
     const n = data.weeks.length;
@@ -178,7 +162,6 @@ const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: st
     if (all.length < 2) return null;
     const avg = Array.from({ length: n }, (_, i) => { const v = series.map(s => s.pts[i]).filter((x): x is number => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
     const lo = Math.floor(Math.min(...all) / 20) * 20, hi = Math.ceil(Math.max(...all) / 20) * 20;
-    // A phone draws on a narrower sheet, so the words keep a readable size.
     const W = phone ? 380 : 640, H = phone ? 250 : 220, L = 30, R = phone ? 74 : 86, T = 14, B = 26;
     const x = (i: number) => L + (n === 1 ? 0 : (i / (n - 1)) * (W - L - R));
     const y = (v: number) => T + (1 - (v - lo) / Math.max(1, hi - lo)) * (H - T - B);
@@ -186,8 +169,6 @@ const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: st
     const own = series.find(s => s.id === ownHouseId);
     const ticks = [lo, (lo + hi) / 2, hi];
     const lastOf = (s: typeof series[number]) => { for (let i = n - 1; i >= 0; i--) if (s.pts[i] !== null) return i; return -1; };
-    // The houses' names at their line's end, never on top of each other: names
-    // ending near the same week are spread to keep a line's height between them.
     const ends = series.map(s => { const i = lastOf(s); return i < 0 ? null : { s, i, v: s.pts[i]!, ly: y(s.pts[i]!) }; })
         .filter((e): e is { s: typeof series[number]; i: number; v: number; ly: number } => e !== null)
         .sort((a, b) => a.ly - b.ly);

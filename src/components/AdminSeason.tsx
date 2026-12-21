@@ -9,17 +9,11 @@ import { ROLE_LABEL } from '../utils/insights';
 import { t } from '../i18n';
 import { handOverHouse } from '../services/authService';
 
-// Admin: the season lifecycle and the roster (who is in which house).
-// People change houses after each season — the roster tab is where that
-// happens. Moving someone never touches their past results: every saved
-// week remembers the house it was earned in.
-
 type Run = (key: string, fn: () => Promise<string | void>) => Promise<void>;
 
 const input: React.CSSProperties = { backgroundColor: 'var(--surface)', border: '1px solid var(--border-strong)', borderRadius: 2, color: 'var(--text-primary)' };
 const ROLES: Role[] = ['imam', 'zam', 'member'];
 
-// "2026–27" → "2027–28", "2027" → "2028"; anything else stays a suggestion to edit.
 const nextSeasonName = (name: string) => {
     const pair = name.match(/(\d{4})\s*[–-]\s*(\d{2,4})/);
     if (pair) {
@@ -132,7 +126,6 @@ export const SeasonTab: React.FC<{ data: DataFile; busy: string | null; run: Run
 export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run; onChanged: () => void }> = ({ data, busy, run, onChanged }) => {
     const [houses, setHouses] = useState<House[] | null>(null);
     const [settings, setSettings] = useState<SeasonSettings | null>(null);
-    // A move or a new role starts from a chosen week (default: the newest one).
     const [fromWeek, setFromWeek] = useState<Record<string, number>>({});
     const [members, setMembers] = useState<Member[]>([]);
     const [drafts, setDrafts] = useState<Record<string, Partial<Member>>>({});
@@ -140,13 +133,10 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
     const [newMember, setNewMember] = useState<Record<string, { name: string; role: Role }>>({});
     const [newHouse, setNewHouse] = useState({ name: '', slug: '' });
     const [showLeft, setShowLeft] = useState(false);
-    // The week-range editor: which weeks, and which house/role they count under.
     const [fix, setFix] = useState<Record<string, { from?: number; to?: number; houseId?: string; role?: Role }>>({});
     const [openHistory, setOpenHistory] = useState<Record<string, boolean>>({});
-    // Finding someone in a long roster: by name, or one house at a time.
     const [q, setQ] = useState('');
     const [onlyHouse, setOnlyHouse] = useState<string | null>(null);
-    // Handing a house's login to a new captain: which house is open, its new password.
     const [handing, setHanding] = useState<{ house: string; pass: string } | null>(null);
 
     const reload = async () => {
@@ -155,8 +145,6 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
     };
     useEffect(() => { reload(); }, []);
 
-    // Weeks of the running season, plus "next week" for a change that starts
-    // before the next week is opened.
     const running = runningSeason(data.seasons);
     const seasonWeeks = data.weeks.filter(w => !running || w.seasonId === running.id);
     const newest = seasonWeeks[seasonWeeks.length - 1];
@@ -169,9 +157,6 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
     const sortedHouses = useMemo(() => [...(houses ?? [])].sort((a, b) => Number(b.active) - Number(a.active) || a.displayOrder - b.displayOrder), [houses]);
     if (!houses) return <div className="flex items-center justify-center gap-2 py-12" style={{ color: 'var(--text-muted)' }}><Loader2 className="w-5 h-5 animate-spin" />  {t('Жүктөлүүдө…')}</div>;
 
-    // People whose house or role changed this season, and whether their saved
-    // weeks agree with today (changes made before "from which week" existed
-    // changed only the current house/role).
     const history = rosterHistory(seasonWeeks, members, settings?.roleTargets ?? null);
     const allHistory = rosterHistory(seasonWeeks, members, settings?.roleTargets ?? null, true);
     const newestGlobal = newest?.globalWeek ?? 1;
@@ -234,7 +219,6 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
             {weekOptions.filter(o => !o.upcoming).map(o => <option key={o.value} value={o.value}>{o.seasonWeek}</option>)}
         </select>
     );
-    // "Weeks X–Y count under house H, role R" — for any saved weeks.
     const rangeEditor = (h: (typeof history)[number]) => {
         const v = fixValue(h);
         const set = (patch: Partial<typeof v>) => setFix(f => ({ ...f, [h.member.id]: { ...f[h.member.id], ...patch } }));
@@ -383,8 +367,6 @@ export const RosterTab: React.FC<{ data: DataFile; busy: string | null; run: Run
                         </div>
                         <div className="eyebrow mb-1">{t('{0} адам', people.length)}</div>
                         <ul>{people.map(memberRow)}</ul>
-                        {/* The house login is the house's: when the captain changes, it is
-                            handed over with a new password (the old captain is signed out). */}
                         {h.active && (
                             <div className="hand-over">
                                 {handing?.house !== h.id ? (
