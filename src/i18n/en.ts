@@ -2805,7 +2805,6 @@ export const EN: Record<string, string> = {
     "{0} саат {1} өзү бүтөт.": "Ends by itself on {0} at {1}.",
     "Убакыт коюлбаса, {0} аягында бүтөт.": "Without an end time it ends at the close of {0}.",
     "Коноктор": "Guests",
-    "{0} киши · орточо {1}": "{0} people · {1} on average",
     "Күндөр боюнча": "Day by day",
     "КУР": "QUR",
     "РУС": "RUS",
@@ -2820,4 +2819,7 @@ export const EN: Record<string, string> = {
     "Жевшен хатм": "Jawshan khatms",
     "Жевшен бөлүм": "Jawshan sections",
     "каза намаз": "qada prayers",
+    "Үйдүн упайы: мүчөлөрүнүн упайлары кошулат.": "A house's points are its members' points added up.",
+    "{0} киши · бир кишиге орточо {1} упай": "{0} people · {1} points per person on average",
+    "Эң көп: {0}": "Most of all: {0}",
 };

@@ -5,7 +5,7 @@ import type { Theme } from '../theme';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
 import { t } from '../i18n';
-import { Sheet, Skyline } from '../components/ui';
+import { Sheet } from '../components/ui';
 import { Avatar } from '../components/Avatar';
 import { SumTerm, Trajectory } from '../components/HouseParts';
 import { ROMAN } from '../utils/roman';
@@ -128,19 +128,18 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                         onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
 
                     {board && phase !== 'soon' && (<>
-                        {phase === 'over' && <Summary camp={camp} rows={ranked} board={board} days={days} />}
                         <Podium top={ranked.slice(0, 3)} soon={false} />
                         {me && <MyCard me={me} total={ranked.length} first={ranked[0]?.score ?? 0} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
                             canAdd={phase === 'on' || (admin && phase === 'over')} onAdd={() => setAdding({ userId: me.userId, name: me.name, self: true })}
                             onNotMe={standIn ? () => sayMine(null) : undefined} />}
                         {!me && staff && ranked.length > 0 && <p className="cm-whoami">{t('Өзүңүз да катышсаңыз, тизмеден атыңызды ачып, «Бул менмин» дегенди басыңыз.')}</p>}
-                        <Houses rows={ranked} points={camp.points} />
-                        {phase === 'on' && <section className="camp-sec"><DayLine camp={camp} days={days} /></section>}
                         <Leaders leaders={leaders} />
                         {ranked.length > 0 && <Board rows={ranked} me={me?.userId ?? uid} points={camp.points} open={open} setOpen={setOpen}
                             canFix={staff} onFix={r => setAdding({ userId: r.userId, name: r.name, self: false })}
                             onMine={staff && !own ? r => sayMine(r) : undefined}
                             onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
+                        <Houses rows={ranked} points={camp.points} />
+                        {phase === 'over' ? <Summary camp={camp} rows={ranked} board={board} days={days} /> : <section className="camp-sec"><DayLine camp={camp} days={days} /></section>}
                     </>)}
 
                     <Rules points={camp.points} />
@@ -243,25 +242,28 @@ const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked
     </section>
 );
 
+
 const Leaders: React.FC<{ leaders: ReturnType<typeof kindLeaders> }> = ({ leaders }) => {
     const kinds = CAMP_KINDS.filter(k => leaders[k]);
     if (!kinds.length) return null;
     return (
         <section className="camp-sec" aria-label={t('Түрлөр боюнча алдыңкылар')}>
             <h2 className="chg-h font-display">{t('Түрлөр боюнча алдыңкылар')}</h2>
-            <div className="team-row cl-faces">
-                {kinds.map((k, i) => {
+            <ul className="cl-list">
+                {kinds.map(k => {
                     const l = leaders[k]!;
                     return (
-                        <span key={k} className="team-face" style={{ animationDelay: `${i * 60}ms` }} title={`${KIND_NAME[k]()} · ${l.name}`}>
-                            <span className="team-face-ring is-first"><Avatar name={l.name} role="member" size="md" /></span>
-                            <span className="team-face-name">{l.name}</span>
-                            <span className="cl-kind">{KIND_CODE[k]()}</span>
-                            <span className="team-face-score tabular">{KIND_UNIT[k](l.amount)}</span>
-                        </span>
+                        <li key={k}>
+                            <Avatar name={l.name} role="member" size="sm" />
+                            <span className="cl-who">
+                                <small>{KIND_NAME[k]()}</small>
+                                <b className="font-display">{l.name}</b>
+                            </span>
+                            <span className="cl-amt font-display tabular">{KIND_UNIT[k](l.amount)}</span>
+                        </li>
                     );
                 })}
-            </div>
+            </ul>
         </section>
     );
 };
@@ -329,29 +331,39 @@ const DayLine: React.FC<{ camp: Camp; days: DayRow[] }> = ({ camp, days }) => {
 
 const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows, points }) => {
     const list = houseStandings(rows).filter(h => h.score > 0);
-    if (list.filter(h => !h.guests).length < 2) return null;
-    const byHouse = new Map(list.map(h => [h.key, Object.fromEntries(CAMP_KINDS.map(k => [k, rows.filter(r => (h.guests ? r.guest || !r.house : !r.guest && r.house === h.name)).reduce((n, r) => n + pointsOf(k, r.totals[k] ?? 0, points), 0)])) as Record<CampKind, number>]));
-    const top = Object.fromEntries(CAMP_KINDS.map(k => [k, Math.max(1, ...list.map(h => byHouse.get(h.key)![k]))])) as Record<CampKind, number>;
+    const houses = list.filter(h => !h.guests);
+    if (houses.length < 2) return null;
+    const of = (h: { guests: boolean; name: string | null }) => rows.filter(r => (h.guests ? r.guest || !r.house : !r.guest && r.house === h.name));
+    // The kinds each house brought the most of, among all the houses.
+    const leads = new Map<string, CampKind[]>();
+    for (const k of CAMP_KINDS) {
+        let best: { key: string; n: number } | null = null;
+        for (const h of houses) { const n = of(h).reduce((x, r) => x + pointsOf(k, r.totals[k] ?? 0, points), 0); if (n > 0 && (!best || n > best.n)) best = { key: h.key, n }; }
+        if (best) leads.set(best.key, [...(leads.get(best.key) ?? []), k]);
+    }
+    const top = houses[0].score || 1;
     return (
         <section className="camp-sec ch-houses" aria-label={t('Үйлөр')}>
             <h2 className="chg-h font-display">{t('Үйлөр')}</h2>
+            <p className="chh-how">{t('Үйдүн упайы: мүчөлөрүнүн упайлары кошулат.')}</p>
             <ol>
-                {list.map(h => (
-                    <li key={h.key} className="chh-row" data-guests={h.guests || undefined}>
-                        <div className="flex items-center gap-3">
-                            <span className="w-7 font-display text-[1.35rem] tabular text-center" style={{ color: h.place === 1 ? 'var(--gold)' : 'var(--text-muted)' }}>{h.guests ? '—' : h.place === 1 ? <Crown className="w-5 h-5 mx-auto" /> : h.place}</span>
-                            <Avatar name={h.guests ? t('Коноктор') : h.name ?? ''} role="member" size="md" />
-                            <div className="flex-1 min-w-0">
-                                <div className="font-display text-[1.25rem] leading-tight truncate" style={{ color: 'var(--text-primary)' }}>{h.guests ? t('Коноктор') : h.name}</div>
-                                <div className="text-[0.78rem] italic truncate" style={{ color: 'var(--text-muted)' }}>{t('{0} киши · орточо {1}', h.people, fmt(Math.round(h.avg)))}{h.best ? ` · ${h.best.name}` : ''}</div>
+                {list.map(h => {
+                    const people = of(h);
+                    const mine = leads.get(h.key) ?? [];
+                    return (
+                        <li key={h.key} className="chh-row" data-first={h.place === 1 || undefined} data-guests={h.guests || undefined}>
+                            <div className="chh-top">
+                                <span className="chh-place font-display tabular">{h.guests ? '' : h.place === 1 ? <Crown className="w-5 h-5" /> : h.place}</span>
+                                <span className="chh-name font-display">{h.guests ? t('Коноктор') : h.name}</span>
+                                <span className="chh-score font-display tabular">{fmt(Math.round(h.score))}</span>
                             </div>
-                            <div className="font-display text-[1.7rem] leading-none tabular" style={{ color: 'var(--text-primary)' }}>{fmt(Math.round(h.score))}</div>
-                        </div>
-                        <div className="mt-3 pl-10">
-                            <Skyline items={CAMP_KINDS.map(k => ({ label: KIND_CODE[k](), title: KIND_NAME[k](), pct: (byHouse.get(h.key)![k] / top[k]) * 100 }))} />
-                        </div>
-                    </li>
-                ))}
+                            {!h.guests && <span className="chg-bar chh-bar" aria-hidden="true"><i style={{ width: `${Math.min(1, h.score / top) * 100}%` }} /></span>}
+                            <p className="chh-meta">{t('{0} киши · бир кишиге орточо {1} упай', h.people, fmt(Math.round(h.avg)))}</p>
+                            {!h.guests && mine.length > 0 && <p className="chh-leads"><Crown className="w-3.5 h-3.5" />{t('Эң көп: {0}', mine.map(k => KIND_NAME[k]()).join(', '))}</p>}
+                            <p className="chh-people">{people.map(r => r.name).join(' · ')}</p>
+                        </li>
+                    );
+                })}
             </ol>
         </section>
     );
