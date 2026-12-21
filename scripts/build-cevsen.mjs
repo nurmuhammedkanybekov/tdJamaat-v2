@@ -8,7 +8,7 @@ const get = async url => {
         try {
             const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (tdJamaat build script)' } });
             if (r.ok) return r.text();
-        } catch { /* retried below */ }
+        } catch { }
         await new Promise(r => setTimeout(r, 1500 * (i + 1)));
     }
     throw new Error(`failed: ${url}`);

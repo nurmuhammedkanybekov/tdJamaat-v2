@@ -9,7 +9,7 @@ const get = async url => {
         try {
             const r = await fetch(url);
             if (r.ok) return r.json();
-        } catch { /* retried below */ }
+        } catch { }
         await new Promise(r => setTimeout(r, 1000 * (i + 1)));
     }
     throw new Error(`failed: ${url}`);

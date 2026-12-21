@@ -58,7 +58,6 @@ async function upsertAuthUser(email, password, userMetadata, label) {
 }
 
 async function main() {
-    // Admin account
     if (!passwords.admin) {
         console.error('scripts/syr_sozdor.json is missing an "admin" password.');
         process.exit(1);
