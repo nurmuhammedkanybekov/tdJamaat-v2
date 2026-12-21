@@ -5,13 +5,13 @@ const camp = (o: Partial<Camp> = {}): Camp => ({ id: 'c', name: 'Camp', firstDay
 
 describe('camp points', () => {
     it('turns each kind into points as agreed', () => {
-        expect(scoreOf({ quran: 3 }, DEFAULT_POINTS)).toBe(30);
+        expect(scoreOf({ quran: 3 }, DEFAULT_POINTS)).toBe(15);
         expect(scoreOf({ cevsen: 20 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ book: 10 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ quran_ru: 10 }, DEFAULT_POINTS)).toBe(20); // the Quran in Russian: 2 a page
         expect(scoreOf({ salawat: 300 }, DEFAULT_POINTS)).toBe(2);
-        expect(scoreOf({ qada: 5 }, DEFAULT_POINTS)).toBe(30); // a whole day of qada
-        expect(scoreOf({ qada: 1 }, DEFAULT_POINTS)).toBe(6); // one prayer of the five
+        expect(scoreOf({ qada: 5 }, DEFAULT_POINTS)).toBe(20); // a whole day of qada
+        expect(scoreOf({ qada: 1 }, DEFAULT_POINTS)).toBe(4); // one prayer of the five
         expect(scoreOf({ salawat: 149 }, DEFAULT_POINTS)).toBe(0); // whole points, rounded down
         expect(scoreOf({ salawat: 449 }, DEFAULT_POINTS)).toBe(2);
     });
@@ -38,13 +38,13 @@ describe('camp board', () => {
 
     it('ranks best first; a book and the Quran in Russian at 2 a page', () => {
         const r = rank(rows, DEFAULT_POINTS);
-        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['b', 50, 1], ['c', 24, 2], ['a', 20, 3], ['d', 0, 4]]);
+        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['b', 25, 1], ['c', 24, 2], ['a', 10, 3], ['d', 0, 4]]);
     });
 
     it('equal scores share a place, the earlier one listed first', () => {
-        // C: 4 book pages (8) and 12 Jawshan sections (12) = 20, as A; C was there first.
-        const r = rank([rows[0], { ...rows[2], totals: { book: 4, cevsen: 12 } }], DEFAULT_POINTS);
-        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['c', 20, 1], ['a', 20, 1]]);
+        // C: 4 book pages (8) and 2 Jawshan sections (2) = 10, as A; C was there first.
+        const r = rank([rows[0], { ...rows[2], totals: { book: 4, cevsen: 2 } }], DEFAULT_POINTS);
+        expect(r.map(x => [x.userId, x.score, x.place])).toEqual([['c', 10, 1], ['a', 10, 1]]);
     });
 
     it('names the leader of each kind', () => {
