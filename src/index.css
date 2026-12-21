@@ -6612,3 +6612,4 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .today-hero .dial-medallion > svg { width: 100% !important; height: 100% !important; }
 @media (min-width: 640px) { .today-hero .dial-name { font-size: clamp(3.1rem, 19cqi, 4.4rem); } }
 @media (max-width: 639px) { .today-hero .dial-medallion { width: 108%; } }
+.acct-lead { margin: -.2rem 0 .6rem; font-size: .85rem; line-height: 1.5; color: var(--text-secondary); max-width: 34rem; }

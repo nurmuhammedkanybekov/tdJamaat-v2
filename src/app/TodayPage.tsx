@@ -1,5 +1,6 @@
 import { useStanding } from './useStanding';
 import { Skyline } from '../components/Skyline';
+import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar, PenLine } from 'lucide-react';
 import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
@@ -359,6 +360,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const myMember = useMyMemberId();
     const { self } = useSelf();
     const zikrToday = todayTotal(zikr);
+    const stats = useStatsShown('day');
     const readToday = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, now)).length;
     const doneNow = tasbihatDone(practice, prayer, now);
 
@@ -449,6 +451,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     <DailyAyah now={now} />
                 </Section>
 
+                {stats && <>
                 <Section eyebrow={t('Менин аптам')} action={<span className="text-[0.72rem]" style={{ color: 'var(--text-muted)' }}>{formatWeekRange(totals.start, totals.end)}</span>}>
                     <WeekCard totals={totals} synced={!!self} zikrToday={zikrToday} />
                 </Section>
@@ -456,6 +459,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <Section eyebrow={t('Акыркы төрт аптам')}>
                     <DayCalendar now={now} />
                 </Section>
+                </>}
 
                 {(linked || signedIn || member?.status === 'unlinked') && (
                     <Section eyebrow={linked ? t('Менин үйүм') : member?.status === 'unlinked' ? t('Аккаунт') : t('Жамаат')}>

@@ -16,6 +16,7 @@ import { useSelf } from './self';
 import { useWeekTotals } from './useWeekTotals';
 import { toLatin } from './tasbihat/lang';
 import type { CevsenStore } from '../utils/cevsen';
+import { useStatsShown } from '../utils/statsPref';
 import { CEVSEN_PARTS, fillShare, setMine, setShareDay, toggleRead, cevsenOf, nextPart, parseCevsenSub, planState, readRange, setPlan as setCevsenPlan, readToday as cevsenToday, markRead, unmarkRead, toggleMark } from '../utils/cevsen';
 import { CevsenHome, CevsenRead } from './CevsenReader';
 import { loadCevsenView } from './cevsenView';
@@ -423,6 +424,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     const week = useMemo(() => { const now = new Date(); const back = (now.getDay() + 3) % 7; const wed = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back + 6); return lastDays(store, 7, wed); }, [store]);
     const totals = useWeekTotals();
     const [fixing, setFixing] = useState(false);
+    const stats = useStatsShown('zikr');
     const { self } = useSelf();
     const synced = !!self;
     const weekMax = Math.max(1, ...week.map(d => d.total));
@@ -522,7 +524,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     }
 
     return (
-        <AppFrame page="zikr" title={t('Зикир')} sub={streak(store) > 1 ? t('Катары менен {0} күн', streak(store)) : t('Бүгүн: {0}', todayTotal(store))} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="zikr" title={t('Зикир')} sub={!stats ? undefined : streak(store) > 1 ? t('Катары менен {0} күн', streak(store)) : t('Бүгүн: {0}', todayTotal(store))} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:items-start max-w-[64rem] mx-auto">
                 <div>
                     <ZikrToday store={store} every={every} />
@@ -564,6 +566,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                     </Section>
                 </div>
                 <div className="lg:sticky lg:top-20">
+                    {stats ? <>
                     <Section eyebrow={t('Бул апта')}>
                         <div className="zw-head">
                             <div><b className="font-display tabular">{week.reduce((n, d) => n + d.total, 0)}</b><span>{t('ушул аптада')}</span></div>
@@ -588,6 +591,10 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                     <Section eyebrow={t('Менин аптам')}>
                         <MyWeek totals={totals} synced={synced} />
                     </Section>
+                    </> : <div className="pt-2">
+                        <button type="button" className="fix-open" onClick={() => setFixing(true)}>{t('Эсепти оңдоо')}</button>
+                        {fixing && <CountFixer store={store} update={update} onClose={() => setFixing(false)} />}
+                    </div>}
                     <p className="text-[0.8rem] italic mt-6" style={{ color: 'var(--text-muted)' }}>{synced ? t('Сандар капитандын формасына түшөт.') : t('Сандар ушул телефондо сакталат. Кирсеңиз, жоголбойт.')}</p>
                 </div>
             </div>

@@ -2833,4 +2833,9 @@ export const EN: Record<string, string> = {
     "{0}: дагы бир жолу окулду": "{0}: read once more",
     "дагы бир жолу: {0}": "read again: {0}",
     "Окудум · {0} бет": "Read · {0} pages",
+    "Статистика": "Statistics",
+    "Санактарсыз окугуңуз келсе, ушул жерден өчүрүңүз. Белгилегениңиз баары бир сакталат.": "If you prefer to read without numbers, turn them off here. What you mark is still saved.",
+    "Апта, ай жана жалпы сан": "Week, month and total",
+    "Аптанын тору": "Week grid",
+    "Апта жана календарь": "Week and calendar",
 };

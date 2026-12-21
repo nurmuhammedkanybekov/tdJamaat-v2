@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, BookText, Check, ChevronDown, ChevronRight, Minus, Plus, RotateCcw, Type } from 'lucide-react';
 import type { Theme } from '../theme';
+import { useStatsShown } from '../utils/statsPref';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
 import { PRAYER_NAMES, clock, prayerTimes, untilText } from '../utils/prayer';
@@ -66,6 +67,7 @@ const WeekGrid: React.FC<{ now: Date }> = ({ now }) => {
 };
 
 const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
+    const stats = useStatsShown('tasbihat');
     const now = useNow();
     const city = loadCity();
     const times = prayerTimes(city, now);
@@ -130,9 +132,11 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                         <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
                     </button>
                 </Section>
-                <Section eyebrow={t('Бул апта')}>
-                    <WeekGrid now={now} />
-                </Section>
+                {stats && (
+                    <Section eyebrow={t('Бул апта')}>
+                        <WeekGrid now={now} />
+                    </Section>
+                )}
                 <p className="text-[0.78rem] italic mt-8" style={{ color: 'var(--text-muted)' }}>{t('Булагы: «Санарип таспихат» (addua.vercel.app). Куран аяттары: Мадина мусхафы.')}{getLang() !== 'ky' ? ` ${t('Дубалардын мааниси булактын кыргызча маанисинен которулду. Куран аяттарынын мааниси сайттагы Куран котормосунан алынды.')}` : ''}</p>
             </div>
         </AppFrame>

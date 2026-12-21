@@ -9,6 +9,9 @@ import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
 import { go } from './route';
 import { loadPractice, pagesCount } from './practice';
+import { hiddenStats, setStatHidden } from '../utils/statsPref';
+import type { StatSpot } from '../utils/statsPref';
+import { LOCAL_EVENT } from '../utils/localEvent';
 import { loadMarks, loadLastRead } from './quranStore';
 import { Mark } from '../components/Ornament';
 import { loadZikr } from '../utils/zikr';
@@ -48,6 +51,38 @@ const GuestGate: React.FC = () => {
             <span className="acct-gsi"><GoogleButton label={t('Google менен улантуу')} onClick={() => { signInWithGoogle('#/account').catch(() => undefined); }} /></span>
             <a href="#/overview" className="chat-gate-alt">{t('Email менен кирүү')}</a>
         </section>
+    );
+};
+
+const statRows = (): Array<[StatSpot, string, string]> => [
+    ['day', t('Менин күнүм'), t('Апта жана календарь')],
+    ['zikr', t('Зикир'), t('Апта, ай жана жалпы сан')],
+    ['tasbihat', t('Тасбихат'), t('Аптанын тору')]
+];
+
+const StatsSwitches: React.FC = () => {
+    const [hidden, setHidden] = useState(hiddenStats);
+    useEffect(() => {
+        const on = () => setHidden(hiddenStats());
+        window.addEventListener(LOCAL_EVENT, on);
+        window.addEventListener('tdjamaat-cloud', on);
+        return () => { window.removeEventListener(LOCAL_EVENT, on); window.removeEventListener('tdjamaat-cloud', on); };
+    }, []);
+    return (
+        <>
+            <h3 className="acct-h"><span>{t('Статистика')}</span><i aria-hidden="true" /></h3>
+            <p className="acct-lead">{t('Санактарсыз окугуңуз келсе, ушул жерден өчүрүңүз. Белгилегениңиз баары бир сакталат.')}</p>
+            {statRows().map(([spot, name, what]) => {
+                const on = !hidden.has(spot);
+                return (
+                    <div key={spot} className="acct-set-row">
+                        <span className="acct-set-k">{name}</span>
+                        <span className="acct-set-v">{what}</span>
+                        <button type="button" className="acct-switch" role="switch" aria-checked={on} aria-label={`${t('Статистика')}: ${name}`} onClick={() => setStatHidden(spot, on)}><i /></button>
+                    </div>
+                );
+            })}
+        </>
     );
 };
 
@@ -111,6 +146,8 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
                         onClick={async () => { if (notifying) disableNotify(); else { setNotifyAsked(true); await enableNotify(); } }}><i /></button>
                 </div>
             )}
+
+            <StatsSwitches />
 
             <h3 className="acct-h"><span>{t('Сакталгандар')}</span><i aria-hidden="true" /></h3>
             {kept.length === 0
