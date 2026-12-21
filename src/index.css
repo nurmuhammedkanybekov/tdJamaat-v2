@@ -6617,3 +6617,4 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 ::highlight(tj-gh) { color: #2f8a46; } ::highlight(tj-qq) { color: #2a64b8; } ::highlight(tj-id) { color: #8a8f98; } ::highlight(tj-sl) { color: #9a9a9a; } ::highlight(tj-tf) { color: #5b2fa6; }
 .dark ::highlight(tj-m6) { color: #ff5b6b; } .dark ::highlight(tj-m4) { color: #ff7a5c; } .dark ::highlight(tj-m2) { color: #ffa04d; } .dark ::highlight(tj-m1) { color: #e2c06a; }
 .dark ::highlight(tj-gh) { color: #5fcf7c; } .dark ::highlight(tj-qq) { color: #6aa6ff; } .dark ::highlight(tj-id) { color: #a9afb8; } .dark ::highlight(tj-sl) { color: #7d7d7d; } .dark ::highlight(tj-tf) { color: #c4a2ff; }
+:root:not(.dark) .cvs-fin .cvs-read[data-on] { color: color-mix(in oklab, var(--gold) 82%, #000); }
