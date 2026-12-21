@@ -5,19 +5,22 @@
 // own. The top three stand on a podium; everyone sees the whole board.
 import { campName } from '../utils/personName';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { BookOpen, Check, ChevronRight, Loader2, Minus, Plus, Radio, Shield, Sparkles, Undo2, X } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Crown, Loader2, Minus, Plus, Radio, Shield, Sparkles, Undo2, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
 import { t } from '../i18n';
-import { Sheet } from '../components/ui';
+import { Sheet, Skyline } from '../components/ui';
+import { Avatar } from '../components/Avatar';
+import { SumTerm, Trajectory } from '../components/HouseParts';
+import { ROMAN } from '../utils/roman';
 import { CountUp } from '../components/motion';
 import { Corners, Medallion } from '../components/Ornament';
-import { CAMP_EVENT, addEntry, decide, fetchBoard, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, type LogEntry, type MyStatus, type Request } from '../services/campService';
-import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, kindLeaders, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
+import { CAMP_EVENT, addEntry, decide, fetchBoard, fetchDays, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, type DayRow, type LogEntry, type MyStatus, type Request } from '../services/campService';
+import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, campTotals, dayOf, houseStandings, kindLeaders, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
 import { go } from './route';
 import { CampDays } from './CampCard';
-import { campRange, campWhen } from './campWhen';
+import { campRange, campWhen, dm, hm as hhmm, toDate } from './campWhen';
 import { useSelf } from './self';
 
 const REFRESH = 120_000;
@@ -37,6 +40,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     const staff = admin || (ctx.signedIn && ctx.role === 'leader');
     const [kept, setKept] = useState(keptCamp);
     const [board, setBoard] = useState<BoardRow[] | null>(null);
+    const [days, setDays] = useState<DayRow[]>([]);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const [adding, setAdding] = useState<{ userId: string; name: string; self: boolean } | null>(null);
@@ -51,7 +55,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
         try {
             const k = await loadCamp(fresh);
             setKept(k);
-            if (k.camp && (k.status === 'in' || staff)) { setBoard(await fetchBoard(k.camp.id)); }
+            if (k.camp && (k.status === 'in' || staff)) { setBoard(await fetchBoard(k.camp.id)); setDays(await fetchDays(k.camp.id)); }
         } catch { /* offline: the last board stays */ }
     }, [staff]);
 
@@ -137,11 +141,14 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                         onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
 
                     {board && phase !== 'soon' && (<>
+                        {phase === 'over' && <Summary camp={camp} rows={ranked} board={board} days={days} />}
                         <Podium top={ranked.slice(0, 3)} soon={false} />
                         {me && <MyCard me={me} total={ranked.length} first={ranked[0]?.score ?? 0} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
                             canAdd={phase === 'on' || (admin && phase === 'over')} onAdd={() => setAdding({ userId: me.userId, name: me.name, self: true })}
                             onNotMe={standIn ? () => sayMine(null) : undefined} />}
                         {!me && staff && ranked.length > 0 && <p className="cm-whoami">{t('Өзүңүз да катышсаңыз, тизмеден атыңызды ачып, «Бул менмин» дегенди басыңыз.')}</p>}
+                        <Houses rows={ranked} points={camp.points} />
+                        {phase === 'on' && <section className="camp-sec"><DayLine camp={camp} days={days} /></section>}
                         <Leaders leaders={leaders} />
                         {ranked.length > 0 && <Board rows={ranked} me={me?.userId ?? uid} points={camp.points} open={open} setOpen={setOpen}
                             canFix={staff} onFix={r => setAdding({ userId: r.userId, name: r.name, self: false })}
@@ -256,24 +263,123 @@ const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked
     </section>
 );
 
-/* ── The best in each kind ── */
+/* ── The best in each kind: faces in a row, as a house's members ── */
 const Leaders: React.FC<{ leaders: ReturnType<typeof kindLeaders> }> = ({ leaders }) => {
-    if (!Object.keys(leaders).length) return null;
+    const kinds = CAMP_KINDS.filter(k => leaders[k]);
+    if (!kinds.length) return null;
     return (
         <section className="camp-sec" aria-label={t('Түрлөр боюнча алдыңкылар')}>
             <h2 className="chg-h font-display">{t('Түрлөр боюнча алдыңкылар')}</h2>
-            <div className="chg cld">
-                {CAMP_KINDS.map(k => {
-                    const l = leaders[k];
+            <div className="team-row cl-faces">
+                {kinds.map((k, i) => {
+                    const l = leaders[k]!;
                     return (
-                        <div key={k} className="chg-cell" data-none={!l || undefined}>
-                            <span className="chg-name">{KIND_NAME[k]()}</span>
-                            <b className="cld-who font-display">{l?.name ?? '—'}</b>
-                            <small className="chg-line tabular">{l ? KIND_UNIT[k](l.amount) : t('азырынча эч ким')}</small>
-                        </div>
+                        <span key={k} className="team-face" style={{ animationDelay: `${i * 60}ms` }} title={`${KIND_NAME[k]()} · ${l.name}`}>
+                            <span className="team-face-ring is-first"><Avatar name={l.name} role="member" size="md" /></span>
+                            <span className="team-face-name">{l.name}</span>
+                            <span className="cl-kind">{KIND_CODE[k]()}</span>
+                            <span className="team-face-score tabular">{KIND_UNIT[k](l.amount)}</span>
+                        </span>
                     );
                 })}
             </div>
+        </section>
+    );
+};
+
+
+/* ── At the end: the camp as one house card ── */
+const KIND_CODE: Record<CampKind, () => string> = {
+    quran: () => t('КУР'), quran_ru: () => t('РУС'), cevsen: () => t('ЖЕВ'), book: () => t('КИТ'), salawat: () => t('САЛ'), qada: () => t('КАЗ')
+};
+const ONE_KHATM = 604;
+const Summary: React.FC<{ camp: Camp; rows: Ranked[]; board: BoardRow[]; days: DayRow[] }> = ({ camp, rows, board, days }) => {
+    const sum = campTotals(board);
+    const pts = (k: CampKind) => pointsOf(k, sum[k] ?? 0, camp.points);
+    const kinds = CAMP_KINDS.filter(k => (sum[k] ?? 0) > 0);
+    const score = rows.reduce((n, r) => n + r.score, 0);
+    const span = dayOf(camp, camp.lastDay).of;
+    const pages = (sum.quran ?? 0) + (sum.quran_ru ?? 0);
+    const best = Math.max(1, ...kinds.map(pts));
+    return (
+        <section className="house-hero cs-hero">
+            <Corners inset={8} size={26} />
+            <div className="relative grid grid-cols-[auto_1fr] items-end gap-x-5 gap-y-5">
+                <div className="text-center">
+                    <div className="font-display leading-[0.8] tabular house-hero-rank" style={{ color: 'var(--gold)' }}>{ROMAN[span - 1] ?? span}</div>
+                    <div className="eyebrow mt-3">{t('күн')}</div>
+                </div>
+                <div className="min-w-0 pb-1">
+                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Жыйынтык')} · {campRange(camp)}</div>
+                    <h2 className="font-display leading-[0.95] mt-2 house-hero-name truncate" style={{ color: 'var(--text-primary)' }}>{campName(camp.name)}</h2>
+                    <div className="flex items-center gap-x-4 gap-y-1 mt-3 text-[0.85rem] flex-wrap" style={{ color: 'var(--text-muted)' }}>
+                        <span className="inline-flex items-center gap-2"><span className="w-5 h-[2px]" style={{ backgroundColor: 'var(--gold)' }} />{t('{0} катышуучу', rows.length)}</span>
+                        <span className="inline-flex items-center gap-1.5 italic" style={{ color: 'var(--success)' }}><Check className="w-3.5 h-3.5" />{t('мелдеш бүттү')}</span>
+                    </div>
+                </div>
+                <div className="col-span-2 pb-1">
+                    <div className="eyebrow">{t('Жалпы упай')}</div>
+                    <CountUp value={Math.round(score)} decimals={0} className="font-display leading-none tabular gold-sheen house-hero-score" />
+                </div>
+            </div>
+            {/* What each kind brought: the amount over its column. */}
+            <div className="cs-cols">
+                {kinds.map(k => (
+                    <span key={k} className="cs-col" title={KIND_NAME[k]()}>
+                        <b className="font-display tabular">{fmt(sum[k] ?? 0)}</b>
+                        <span className="cs-bar"><i style={{ height: `${Math.max(4, (pts(k) / best) * 100)}%` }} data-top={pts(k) === best || undefined} /></span>
+                        <small>{KIND_CODE[k]()}</small>
+                    </span>
+                ))}
+            </div>
+            <div className="house-sum">
+                {pages > 0 && <SumTerm value={pages >= ONE_KHATM ? fmt(Math.floor((pages / ONE_KHATM) * 10) / 10) : fmt(pages)} label={pages >= ONE_KHATM ? t('Куран хатм') : t('Куран бет')} />}
+                {(sum.cevsen ?? 0) > 0 && <><span className="house-sum-op">·</span><SumTerm value={(sum.cevsen ?? 0) >= 100 ? fmt(Math.floor((sum.cevsen ?? 0) / 10) / 10) : fmt(sum.cevsen ?? 0)} label={(sum.cevsen ?? 0) >= 100 ? t('Жевшен хатм') : t('Жевшен бөлүм')} /></>}
+                {(sum.qada ?? 0) > 0 && <><span className="house-sum-op">·</span><SumTerm value={fmt(sum.qada ?? 0)} label={t('каза намаз')} /></>}
+            </div>
+            <DayLine camp={camp} days={days} />
+        </section>
+    );
+};
+
+/* ── The camp day by day: the line of the house pages ── */
+const DayLine: React.FC<{ camp: Camp; days: DayRow[] }> = ({ camp, days }) => {
+    const per = new Map<string, number>();
+    for (const d of days) per.set(d.day, (per.get(d.day) ?? 0) + Math.max(0, pointsOf(d.kind, d.amount, camp.points)));
+    const list = [...per].filter(([d]) => d >= camp.firstDay && d <= camp.lastDay).sort(([a], [b]) => (a < b ? -1 : 1));
+    if (list.length < 2) return null;
+    const weeks = list.map(([d, n], i) => ({ weekIndex: i, weekNumber: toDate(d).getDate(), avg: Math.round(n), rank: null, submitted: true }));
+    return <Trajectory weeks={weeks} current={weeks.length - 1} color="var(--gold)" label={t('Күндөр боюнча')} axis={t('Күн')} />;
+};
+
+/* ── The houses, ranked like members on the results page ── */
+const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows, points }) => {
+    const list = houseStandings(rows).filter(h => h.score > 0);
+    if (list.filter(h => !h.guests).length < 2) return null;
+    // Each house's points per kind; the best house in a kind fills its column.
+    const byHouse = new Map(list.map(h => [h.key, Object.fromEntries(CAMP_KINDS.map(k => [k, rows.filter(r => (h.guests ? r.guest || !r.house : !r.guest && r.house === h.name)).reduce((n, r) => n + pointsOf(k, r.totals[k] ?? 0, points), 0)])) as Record<CampKind, number>]));
+    const top = Object.fromEntries(CAMP_KINDS.map(k => [k, Math.max(1, ...list.map(h => byHouse.get(h.key)![k]))])) as Record<CampKind, number>;
+    return (
+        <section className="camp-sec ch-houses" aria-label={t('Үйлөр')}>
+            <h2 className="chg-h font-display">{t('Үйлөр')}</h2>
+            <ol>
+                {list.map(h => (
+                    <li key={h.key} className="chh-row" data-guests={h.guests || undefined}>
+                        <div className="flex items-center gap-3">
+                            <span className="w-7 font-display text-[1.35rem] tabular text-center" style={{ color: h.place === 1 ? 'var(--gold)' : 'var(--text-muted)' }}>{h.guests ? '—' : h.place === 1 ? <Crown className="w-5 h-5 mx-auto" /> : h.place}</span>
+                            <Avatar name={h.guests ? t('Коноктор') : h.name ?? ''} role="member" size="md" />
+                            <div className="flex-1 min-w-0">
+                                <div className="font-display text-[1.25rem] leading-tight truncate" style={{ color: 'var(--text-primary)' }}>{h.guests ? t('Коноктор') : h.name}</div>
+                                <div className="text-[0.78rem] italic truncate" style={{ color: 'var(--text-muted)' }}>{t('{0} киши · орточо {1}', h.people, fmt(Math.round(h.avg)))}{h.best ? ` · ${h.best.name}` : ''}</div>
+                            </div>
+                            <div className="font-display text-[1.7rem] leading-none tabular" style={{ color: 'var(--text-primary)' }}>{fmt(Math.round(h.score))}</div>
+                        </div>
+                        <div className="mt-3 pl-10">
+                            <Skyline items={CAMP_KINDS.map(k => ({ label: KIND_CODE[k](), title: KIND_NAME[k](), pct: (byHouse.get(h.key)![k] / top[k]) * 100 }))} />
+                        </div>
+                    </li>
+                ))}
+            </ol>
         </section>
     );
 };
@@ -455,6 +561,9 @@ const pairUndone = (log: LogEntry[]): Array<LogEntry & { undone: boolean }> => {
 };
 
 /* ── The admin: who may join, when it counts, how much things are worth ── */
+// The end time as the date field wants it, in this device's time.
+const local = (iso: string | null) => { if (!iso) return ''; const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${hhmm(d)}`; };
+
 const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onChanged }) => {
     const [reqs, setReqs] = useState<Request[]>([]);
     const [pts, setPts] = useState<Points>(camp.points);
@@ -488,6 +597,8 @@ const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onC
         setDeciding(null); load();
     };
     const phase = phaseOf(camp);
+    const [endAt, setEndAt] = useState(() => local(camp.closedAt));
+    useEffect(() => { setEndAt(local(camp.closedAt)); }, [camp.closedAt]);
     return (
         <section className="camp-admin">
             <h2 className="eyebrow"><Sparkles className="w-3.5 h-3.5" /> {t('Админ')}</h2>
@@ -507,10 +618,23 @@ const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onC
             </div>
             <div className="ca-block">
                 <h3>{t('Убакыт')}</h3>
+                {phase !== 'over' && (
+                    <div className="ca-end">
+                        <label>
+                            <span>{t('Бүтүү убактысы')}</span>
+                            <input type="datetime-local" value={endAt} onChange={e => setEndAt(e.target.value)} />
+                        </label>
+                        <div className="ca-row">
+                            <button type="button" className="btn btn-primary" disabled={!endAt} onClick={() => act(() => updateCamp(camp.id, { closed_at: new Date(endAt).toISOString() }), t('Бүтүү убактысы сакталды'))}>{t('Сактоо')}</button>
+                            {camp.closedAt && <button type="button" className="btn btn-ghost" onClick={() => { setEndAt(''); void act(() => updateCamp(camp.id, { closed_at: null }), t('Бүтүү убактысы алынды')); }}>{t('Алып салуу')}</button>}
+                        </div>
+                        <p className="ce-muted">{camp.closedAt ? t('{0} саат {1} өзү бүтөт.', dm(new Date(camp.closedAt)), hhmm(new Date(camp.closedAt))) : t('Убакыт коюлбаса, {0} аягында бүтөт.', dm(toDate(camp.lastDay)))}</p>
+                    </div>
+                )}
                 <div className="ca-row">
                     {phase === 'soon' && <button type="button" className="btn btn-ghost" onClick={() => act(() => updateCamp(camp.id, { starts_at: new Date().toISOString() }), t('Мелдеш башталды'))}>{t('Азыр баштоо')}</button>}
-                    {phase === 'on' && <button type="button" className="btn btn-ghost" onClick={() => { if (window.confirm(t('Мелдешти бүтүрөсүзбү? Мындан ары эч нерсе эсептелбейт.'))) void act(() => updateCamp(camp.id, { closed_at: new Date().toISOString() }), t('Мелдеш бүттү')); }}>{t('Мелдешти бүтүрүү')}</button>}
-                    {camp.closedAt && <button type="button" className="btn btn-ghost" onClick={() => act(() => updateCamp(camp.id, { closed_at: null }), t('Кайра ачылды'))}>{t('Кайра ачуу')}</button>}
+                    {phase === 'on' && <button type="button" className="btn btn-ghost" onClick={() => { if (window.confirm(t('Мелдешти бүтүрөсүзбү? Мындан ары эч нерсе эсептелбейт.'))) void act(() => updateCamp(camp.id, { closed_at: new Date().toISOString() }), t('Мелдеш бүттү')); }}>{t('Азыр бүтүрүү')}</button>}
+                    {camp.closedAt && phase === 'over' && <button type="button" className="btn btn-ghost" onClick={() => act(() => updateCamp(camp.id, { closed_at: null }), t('Кайра ачылды'))}>{t('Кайра ачуу')}</button>}
                 </div>
             </div>
             <div className="ca-block">

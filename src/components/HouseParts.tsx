@@ -19,7 +19,7 @@ export const SumTerm: React.FC<{ value: string; of?: number; label: string; stro
 
 /** The house's rating week by week: a line in the house's colour, each week's
  *  number above its point, its place below. Weeks without data break the line. */
-export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber: number; avg: number; rank: number | null; submitted: boolean }>; current: number; color: string; label?: string }> = ({ weeks: all, current, color, label }) => {
+export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber: number; avg: number; rank: number | null; submitted: boolean }>; current: number; color: string; label?: string; axis?: string }> = ({ weeks: all, current, color, label, axis }) => {
     // The recent weeks only: a season of thirty weeks would not fit.
     const weeks = all.slice(-RECENT);
     const showRank = weeks.some(w => w.rank !== null);
@@ -58,7 +58,7 @@ export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber
             </div>
             {/* Under each point: the week's number, and the place the house took that week. */}
             <div className="traj-axis" style={{ gridTemplateColumns: `auto repeat(${n}, minmax(0, 1fr))` }}>
-                <span className="traj-k">{t('Апта')}</span>
+                <span className="traj-k">{axis ?? t('Апта')}</span>
                 {weeks.map(w => <span key={w.weekIndex} className="tabular" data-now={w.weekIndex === current || undefined}>{w.weekNumber}</span>)}
                 {showRank && <>
                     <span className="traj-k">{t('Орун')}</span>

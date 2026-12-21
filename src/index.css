@@ -7327,3 +7327,20 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .cvs-bar .cvs-modes .chip { border: 0; border-radius: 999px; padding: .4rem .8rem; font-family: var(--ui-font); font-size: .78rem; font-weight: 600; letter-spacing: -.005em; text-transform: none; color: var(--text-secondary); }
 .cvs-bar .cvs-modes .chip.is-active { background: var(--page-plane); color: var(--gold-bright, var(--gold)); box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .35); }
 :root:not(.dark) .cvs-bar .cvs-modes .chip.is-active { color: var(--gold); }
+/* ── The camp at its end, its houses, its champions ── */
+.cs-hero { margin-top: 1.6rem; padding: 2rem 1.2rem 1.4rem; }
+.cs-cols { display: flex; align-items: flex-end; gap: .4rem; height: 9.5rem; margin-top: 2rem; padding-bottom: .2rem; border-bottom: 1px solid var(--border); }
+.cs-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .35rem; }
+.cs-col > b { font-weight: 400; font-size: .95rem; color: var(--text-primary); white-space: nowrap; }
+.cs-bar { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.cs-bar > i { display: block; width: min(2rem, 64%); background: color-mix(in oklab, var(--gold) 45%, var(--text-muted)); opacity: .75; }
+.cs-bar > i[data-top] { background: var(--gold); opacity: 1; }
+.cs-col > small { font-size: .62rem; letter-spacing: .14em; color: var(--text-muted); }
+.ch-houses ol { margin-top: .6rem; }
+.chh-row { padding: 1rem .25rem; border-bottom: 1px solid var(--border); }
+.chh-row[data-guests] { opacity: .8; }
+.cl-faces { margin-top: 1.2rem; }
+.cl-kind { font-size: .6rem; letter-spacing: .16em; color: var(--gold); }
+.ca-end { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .8rem; }
+.ca-end label { display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; color: var(--text-secondary); }
+.ca-end input { padding: .65rem .8rem; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); font: inherit; }

@@ -136,6 +136,13 @@ export const decide = async (campId: string, userId: string, status: 'in' | 'no'
     const { error } = await supabase.from('camp_people').update({ status }).eq('camp_id', campId).eq('user_id', userId);
     if (error) throw error;
 };
+/** The camp day by day: what everyone did each day (Budapest days). */
+export type DayRow = { day: string; kind: CampKind; amount: number };
+export const fetchDays = async (campId: string): Promise<DayRow[]> => {
+    const { data, error } = await supabase.rpc('camp_days', { p_camp: campId });
+    if (error || !Array.isArray(data)) return [];
+    return (data as Array<{ day: string; kind: CampKind; amount: number }>).map(r => ({ day: String(r.day).slice(0, 10), kind: r.kind, amount: Number(r.amount) || 0 }));
+};
 export const updateCamp = async (campId: string, patch: Partial<{ starts_at: string; closed_at: string | null; points: unknown; name: string }>) => {
     const { error } = await supabase.from('camps').update(patch).eq('id', campId);
     if (error) throw error;

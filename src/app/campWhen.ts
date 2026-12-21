@@ -6,7 +6,7 @@ import { dateLocale, t } from '../i18n';
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 export const toDate = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
-const dm = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`);
+export const dm = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`);
 export const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 /** "19–22 December" (the camp's days, for its heading). */
@@ -23,5 +23,6 @@ export const campWhen = (camp: Camp, now = new Date()) => {
     if (phase === 'soon') return start.toDateString() === now.toDateString() ? t('Бүгүн саат {0} башталат', hm(start))
         : start.toDateString() === tomorrow.toDateString() ? t('Эртең саат {0} башталат', hm(start))
             : t('{0}, саат {1} башталат', dm(start), hm(start));
+    if (phase === 'on' && camp.closedAt) { const end = new Date(camp.closedAt); return t('Жүрүп жатат · {0} саат {1} бүтөт', end.toDateString() === now.toDateString() ? t('бүгүн') : dm(end), hm(end)); }
     return phase === 'on' ? t('Жүрүп жатат · {0}-күн', dayOf(camp, dayKey(now)).day) : t('Мелдеш бүттү. Аллах кабыл кылсын.');
 };

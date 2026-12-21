@@ -61,7 +61,9 @@ describe('camp time', () => {
         expect(phaseOf(camp(), new Date('2026-12-21T09:00:00Z'))).toBe('on');
         expect(phaseOf(camp(), new Date('2026-12-23T22:59:00Z'))).toBe('on');
         expect(phaseOf(camp(), new Date('2026-12-23T23:01:00Z'))).toBe('over');
-        expect(phaseOf(camp({ closedAt: '2026-12-23T13:00:00Z' }), new Date('2026-12-23T12:00:00Z'))).toBe('over');
+        expect(phaseOf(camp({ closedAt: '2026-12-23T11:00:00Z' }), new Date('2026-12-23T12:00:00Z'))).toBe('over');
+        // an end set ahead of time: on until then
+        expect(phaseOf(camp({ closedAt: '2026-12-23T13:00:00Z' }), new Date('2026-12-23T12:00:00Z'))).toBe('on');
     });
 
     it('says which day of the camp it is', () => {
