@@ -103,7 +103,8 @@ export const houseStandings = (rows: Ranked[]): HouseStanding[] => {
         const score = list.reduce((s, r) => s + r.score, 0);
         return { key: key || 'guests', name: key || null, guests: !key, people: list.length, score, avg: list.length ? score / list.length : 0, best: list[0] ?? null, place: 0 };
     });
-    const houses = all.filter(h => !h.guests).sort((a, b) => b.score - a.score || b.avg - a.avg);
-    houses.forEach((h, i) => { h.place = i > 0 && h.score === houses[i - 1].score ? houses[i - 1].place : i + 1; });
-    return [...houses, ...all.filter(h => h.guests)];
+    // the guests compete as one team beside the houses
+    const teams = all.sort((a, b) => b.score - a.score || b.avg - a.avg);
+    teams.forEach((h, i) => { h.place = i > 0 && h.score === teams[i - 1].score ? teams[i - 1].place : i + 1; });
+    return teams;
 };

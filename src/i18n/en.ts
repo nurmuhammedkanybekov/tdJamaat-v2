@@ -2827,6 +2827,7 @@ export const EN: Record<string, string> = {
     "Эң көп катышкан": "Most people",
     "{0} киши": "{0} people",
     "{0} · {1} упай": "{0} · {1} points",
-    "{0} киши · орточо {1}": "{0} people · {1} on average",
     "Алдыда": "Leading",
+    "Киши": "People",
+    "конок командасы": "guest team",
 };

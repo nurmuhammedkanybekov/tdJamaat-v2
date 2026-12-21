@@ -6497,9 +6497,9 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .camp-board li .cb-place[data-medal="silver"] { color: #b9bcc4; box-shadow: none; }
 .camp-board li .cb-place[data-medal="bronze"] { color: #c08a5a; box-shadow: none; }
 /* top three: Roman numerals in metal */
-.camp-board li .cb-place[data-medal], .chh-list .chh-place[data-medal] { width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; font-size: 1.45rem; font-weight: 500; letter-spacing: .02em; line-height: 1;
+.camp-board li .cb-place[data-medal], .chh-list .chh-place[data-medal], .chh-tr .chh-place[data-medal] { width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; font-size: 1.45rem; font-weight: 500; letter-spacing: .02em; line-height: 1;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; position: relative; padding-bottom: .3rem; }
-.camp-board li .cb-place[data-medal]::after, .chh-list .chh-place[data-medal]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1.1rem; height: 1px; transform: translateX(-50%); background: currentColor; opacity: .7; }
+.camp-board li .cb-place[data-medal]::after, .chh-list .chh-place[data-medal]::after, .chh-tr .chh-place[data-medal]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1.1rem; height: 1px; transform: translateX(-50%); background: currentColor; opacity: .7; }
 [data-medal="gold"].cb-place, [data-medal="gold"].chh-place { color: #d9b866; background-image: linear-gradient(180deg, #f6e3a1 0%, #d4a845 48%, #9c7424 100%); filter: drop-shadow(0 0 6px rgba(212, 168, 69, .35)); }
 [data-medal="silver"].cb-place, [data-medal="silver"].chh-place { color: #c4c8d0; background-image: linear-gradient(180deg, #f4f6f9 0%, #b9bec7 50%, #7d838d 100%); }
 [data-medal="bronze"].cb-place, [data-medal="bronze"].chh-place { color: #c58c5c; background-image: linear-gradient(180deg, #f0c49b 0%, #c4864f 50%, #8a5630 100%); }
@@ -6523,3 +6523,22 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
   .ch-hi .chg-cell:first-child, .cl-grid .chg-cell:nth-child(3n+1) { border-left: 0; padding-left: .1rem; }
   .cl-grid .chg-cell:last-child:nth-child(odd) { grid-column: auto; }
 }
+.chh-table { margin-top: 1.4rem; }
+.chh-head, .chh-tr { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) 2.6rem 3.4rem 4.2rem; column-gap: .6rem; align-items: start; }
+@media (min-width: 768px) { .chh-head, .chh-tr { grid-template-columns: 3rem minmax(0, 1fr) 5rem 6rem 6.5rem; } }
+.chh-head { padding: 0 .3rem .55rem; border-bottom: 1px solid var(--gold-dim); font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.chh-head > :first-child { text-align: center; }
+.chh-num { text-align: right; }
+.chh-tr { padding: .95rem .3rem; border-bottom: 1px solid var(--border); }
+.chh-tr > .chh-num:not(.chh-score) { padding-top: .25rem; font-size: .92rem; color: var(--text-secondary); }
+.chh-tr[data-first] { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 8%, transparent), transparent 85%); }
+.chh-tr .chh-place { display: flex; justify-content: center; font-size: 1.25rem; color: var(--text-muted); }
+.chh-tr .chh-who { min-width: 0; display: flex; flex-direction: column; }
+.chh-tr .chh-who b { font-weight: 400; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chh-tr .cb-line { margin-top: .5rem; }
+.chh-tr .chh-score { font-size: 1.35rem; color: var(--text-primary); line-height: 1.1; }
+.chh-tr[data-first] .chh-score { color: var(--gold); }
+.chh-tag { margin-left: .45rem; font-family: var(--font-serif); font-size: .7rem; font-style: italic; color: var(--text-muted); }
+.chh-tr .chh-names { margin-top: .45rem; font-size: .76rem; font-style: italic; color: var(--text-muted); white-space: normal; }
+.chh-tr .chh-place[data-medal] { padding-bottom: .3rem; }
+@media (max-width: 767px) { .chh-head { font-size: .56rem; letter-spacing: .06em; } .chh-head, .chh-tr { grid-template-columns: 2rem minmax(0, 1fr) 2.8rem 3.8rem 4rem; column-gap: .45rem; } }

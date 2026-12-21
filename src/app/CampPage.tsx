@@ -339,9 +339,11 @@ const DayLine: React.FC<{ camp: Camp; days: DayRow[] }> = ({ camp, days }) => {
     return <Trajectory weeks={weeks} current={weeks.length - 1} color="var(--gold)" label={t('Күндөр боюнча')} axis={t('Күн')} />;
 };
 
+const teamName = (h: { guests: boolean; name: string | null }) => (h.guests ? t('Коноктор') : h.name ?? '');
+
 const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows }) => {
-    const list = houseStandings(rows);
-    const houses = list.filter(h => !h.guests && h.score > 0);
+    const list = houseStandings(rows).filter(h => h.score > 0);
+    const houses = list;
     if (houses.length < 2) return null;
     const first = houses[0];
     const byAvg = [...houses].sort((a, b) => b.avg - a.avg)[0];
@@ -355,39 +357,47 @@ const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows }) => {
             <div className="chg cld ch-hi">
                 <div className="chg-cell">
                     <span className="chg-name chp-name"><i className="chp-ic" aria-hidden="true"><Crown className="w-3.5 h-3.5" strokeWidth={1.5} /></i>{t('Алдыда')}</span>
-                    <b className="cld-who font-display">{first.name}</b>
+                    <b className="cld-who font-display">{teamName(first)}</b>
                     <small className="chg-line tabular">{gap > 0 ? t('{0} упай алдыда', fmt(Math.round(gap))) : t('{0} упай', fmt(Math.round(first.score)))}</small>
                 </div>
                 <div className="chg-cell">
                     <span className="chg-name chp-name"><i className="chp-ic" aria-hidden="true"><TrendingUp className="w-3.5 h-3.5" strokeWidth={1.5} /></i>{t('Бир кишиге эң көп')}</span>
-                    <b className="cld-who font-display">{byAvg.name}</b>
+                    <b className="cld-who font-display">{teamName(byAvg)}</b>
                     <small className="chg-line tabular">{t('орточо {0} упай', fmt(Math.round(byAvg.avg)))}</small>
                 </div>
                 <div className="chg-cell">
                     <span className="chg-name chp-name"><i className="chp-ic" aria-hidden="true"><Users className="w-3.5 h-3.5" strokeWidth={1.5} /></i>{t('Эң көп катышкан')}</span>
-                    <b className="cld-who font-display">{most.name}</b>
+                    <b className="cld-who font-display">{teamName(most)}</b>
                     <small className="chg-line tabular">{t('{0} киши', most.people)}</small>
                 </div>
                 <div className="chg-cell">
                     <span className="chg-name chp-name"><i className="chp-ic" aria-hidden="true"><Star className="w-3.5 h-3.5" strokeWidth={1.5} /></i>{t('Үйлөрдүн мыктысы')}</span>
                     <b className="cld-who font-display">{houses.map(h => h.best!).sort((a, b) => b.score - a.score)[0]?.name ?? '—'}</b>
-                    <small className="chg-line tabular">{(() => { const b = houses.map(h => ({ h, r: h.best! })).sort((a, c) => c.r.score - a.r.score)[0]; return b ? t('{0} · {1} упай', b.h.name ?? '', fmt(Math.round(b.r.score))) : ''; })()}</small>
+                    <small className="chg-line tabular">{(() => { const b = houses.map(h => ({ h, r: h.best! })).sort((a, c) => c.r.score - a.r.score)[0]; return b ? t('{0} · {1} упай', teamName(b.h), fmt(Math.round(b.r.score))) : ''; })()}</small>
                 </div>
             </div>
-            <ol className="chh-list">
-                {list.filter(h => h.score > 0).map(h => (
-                    <li key={h.key} data-first={h.place === 1 || undefined} data-guests={h.guests || undefined}>
-                        <span className="chh-place font-display" data-medal={!h.guests && h.place <= 3 ? MEDAL[h.place - 1] : undefined}>{h.guests ? '·' : h.place <= 3 ? ROMAN[h.place - 1] : h.place}</span>
-                        <span className="chh-who">
-                            <b>{h.guests ? t('Коноктор') : h.name}</b>
-                            <small className="tabular">{t('{0} киши · орточо {1}', h.people, fmt(Math.round(h.avg)))}</small>
+            <div className="chh-table" role="table" aria-label={t('Үйлөр')}>
+                <div className="chh-head" role="row">
+                    <span role="columnheader">#</span>
+                    <span role="columnheader">{t('Үй')}</span>
+                    <span role="columnheader" className="chh-num">{t('Киши')}</span>
+                    <span role="columnheader" className="chh-num">{t('Орточо')}</span>
+                    <span role="columnheader" className="chh-num">{t('Упай')}</span>
+                </div>
+                {list.map(h => (
+                    <div key={h.key} role="row" className="chh-tr" data-first={h.place === 1 || undefined} data-guests={h.guests || undefined}>
+                        <span role="cell" className="chh-place font-display" data-medal={h.place <= 3 ? MEDAL[h.place - 1] : undefined}>{h.place <= 3 ? ROMAN[h.place - 1] : h.place}</span>
+                        <span role="cell" className="chh-who">
+                            <b>{teamName(h)}{h.guests && <em className="chh-tag">{t('конок командасы')}</em>}</b>
                             <span className="chg-bar cb-line" aria-hidden="true"><i style={{ width: `${Math.min(1, h.score / top) * 100}%` }} /></span>
                             <small className="chh-names">{of(h).filter(r => r.score > 0).map(r => r.name).join(' · ')}</small>
                         </span>
-                        <span className="chh-score font-display tabular">{fmt(Math.round(h.score))}</span>
-                    </li>
+                        <span role="cell" className="chh-num tabular">{h.people}</span>
+                        <span role="cell" className="chh-num tabular">{fmt(Math.round(h.avg))}</span>
+                        <span role="cell" className="chh-num chh-score font-display tabular">{fmt(Math.round(h.score))}</span>
+                    </div>
                 ))}
-            </ol>
+            </div>
         </section>
     );
 };
