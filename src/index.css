@@ -6461,3 +6461,13 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .chh-meta { color: var(--text-secondary); }
 .chh-leads { display: flex; align-items: center; gap: .35rem; color: var(--gold); }
 .chh-people { color: var(--text-muted); font-style: italic; }
+.chh-bar { display: flex; gap: 2px; height: 6px; margin: .65rem 0 0 2.6rem; max-width: calc(100% - 2.6rem); }
+.chh-bar > i { display: block; min-width: 3px; height: 100%; border-radius: 1px; background: color-mix(in oklab, var(--gold) 55%, transparent); }
+.chh-bar > i:first-child { background: var(--gold); }
+.chh-row[data-guests] .chh-bar > i { background: color-mix(in oklab, var(--text-muted) 50%, transparent); }
+.chh-people { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: .55rem 0 0 2.6rem; font-style: normal; }
+.chh-people > li { display: inline-flex; gap: .35rem; font-size: .82rem; color: var(--text-secondary); }
+.chh-people > li b { font-weight: 400; color: var(--text-muted); }
+.chh-people > li:first-child span { color: var(--text-primary); }
+.chh-meta { color: var(--text-muted); font-style: italic; }
+.cb-all { display: flex; align-items: center; justify-content: center; gap: .3rem; width: 100%; margin-top: .8rem; padding: .75rem; border-radius: 999px; background: var(--fill, rgba(118,118,128,.2)); color: var(--gold); font-size: .9rem; }

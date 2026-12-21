@@ -128,18 +128,19 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                         onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
 
                     {board && phase !== 'soon' && (<>
+                        {phase === 'over' && <Summary camp={camp} rows={ranked} board={board} days={days} />}
                         <Podium top={ranked.slice(0, 3)} soon={false} />
                         {me && <MyCard me={me} total={ranked.length} first={ranked[0]?.score ?? 0} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
                             canAdd={phase === 'on' || (admin && phase === 'over')} onAdd={() => setAdding({ userId: me.userId, name: me.name, self: true })}
                             onNotMe={standIn ? () => sayMine(null) : undefined} />}
                         {!me && staff && ranked.length > 0 && <p className="cm-whoami">{t('Өзүңүз да катышсаңыз, тизмеден атыңызды ачып, «Бул менмин» дегенди басыңыз.')}</p>}
-                        <Leaders leaders={leaders} />
                         {ranked.length > 0 && <Board rows={ranked} me={me?.userId ?? uid} points={camp.points} open={open} setOpen={setOpen}
                             canFix={staff} onFix={r => setAdding({ userId: r.userId, name: r.name, self: false })}
                             onMine={staff && !own ? r => sayMine(r) : undefined}
                             onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(String(e))); } : undefined} />}
                         <Houses rows={ranked} points={camp.points} />
-                        {phase === 'over' ? <Summary camp={camp} rows={ranked} board={board} days={days} /> : <section className="camp-sec"><DayLine camp={camp} days={days} /></section>}
+                        <Leaders leaders={leaders} />
+                        {phase === 'on' && <section className="camp-sec"><DayLine camp={camp} days={days} /></section>}
                     </>)}
 
                     <Rules points={camp.points} />
@@ -345,7 +346,7 @@ const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows, points }) 
     return (
         <section className="camp-sec ch-houses" aria-label={t('Үйлөр')}>
             <h2 className="chg-h font-display">{t('Үйлөр')}</h2>
-            <p className="chh-how">{t('Үйдүн упайы: мүчөлөрүнүн упайлары кошулат.')}</p>
+            <p className="chh-how">{houses[1] ? t('{0} алдыда. {1} {2} упай артта.', houses[0].name ?? '', houses[1].name ?? '', fmt(Math.round(houses[0].score - houses[1].score))) : null} {t('Үйдүн упайы: мүчөлөрүнүн упайлары кошулат.')}</p>
             <ol>
                 {list.map(h => {
                     const people = of(h);
@@ -357,10 +358,14 @@ const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows, points }) 
                                 <span className="chh-name font-display">{h.guests ? t('Коноктор') : h.name}</span>
                                 <span className="chh-score font-display tabular">{fmt(Math.round(h.score))}</span>
                             </div>
-                            {!h.guests && <span className="chg-bar chh-bar" aria-hidden="true"><i style={{ width: `${Math.min(1, h.score / top) * 100}%` }} /></span>}
-                            <p className="chh-meta">{t('{0} киши · бир кишиге орточо {1} упай', h.people, fmt(Math.round(h.avg)))}</p>
-                            {!h.guests && mine.length > 0 && <p className="chh-leads"><Crown className="w-3.5 h-3.5" />{t('Эң көп: {0}', mine.map(k => KIND_NAME[k]()).join(', '))}</p>}
-                            <p className="chh-people">{people.map(r => r.name).join(' · ')}</p>
+                            {/* the house's bar is its members' points, one piece each */}
+                            <span className="chh-bar" aria-hidden="true" style={{ width: `${Math.min(1, h.score / top) * 100}%` }}>
+                                {people.filter(r => r.score > 0).map(r => <i key={r.userId} style={{ flexGrow: r.score }} />)}
+                            </span>
+                            <ul className="chh-people">
+                                {people.filter(r => r.score > 0).map(r => <li key={r.userId}><span>{r.name}</span><b className="tabular">{fmt(Math.round(r.score))}</b></li>)}
+                            </ul>
+                            <p className="chh-meta">{t('{0} киши · бир кишиге орточо {1} упай', h.people, fmt(Math.round(h.avg)))}{!h.guests && mine.length > 0 ? ` · ${t('Эң көп: {0}', mine.map(k => KIND_NAME[k]()).join(', '))}` : ''}</p>
                         </li>
                     );
                 })}
@@ -371,11 +376,14 @@ const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows, points }) 
 
 const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open: string | null; setOpen: (id: string | null) => void; canFix: boolean; onFix: (r: Ranked) => void; onRemove?: (r: Ranked) => void; onMine?: (r: Ranked) => void }> = ({ rows, me, points, open, setOpen, canFix, onFix, onRemove, onMine }) => {
     const top = rows[0]?.score || 1;
+    const [all, setAll] = useState(false);
+    // The first ten and one's own row; the rest a tap away.
+    const shown = all || rows.length <= 12 ? rows : rows.filter((r, i) => i < 10 || r.userId === me);
     return (
         <section className="camp-board camp-sec">
             <h2 className="chg-h font-display">{t('Жалпы тизме')}<small className="tabular">{rows.length}</small></h2>
             <ol>
-                {rows.map(r => {
+                {shown.map(r => {
                     const isOpen = open === r.userId;
                     return (
                         <li key={r.userId} data-me={r.userId === me || undefined} data-top={r.place <= 3 || undefined}>
@@ -403,6 +411,7 @@ const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open:
                     );
                 })}
             </ol>
+            {shown.length < rows.length && <button type="button" className="cb-all" onClick={() => setAll(true)}>{t('Бардыгын көрүү ({0})', rows.length)}<ChevronRight className="w-4 h-4" /></button>}
         </section>
     );
 };

@@ -2822,4 +2822,6 @@ export const EN: Record<string, string> = {
     "Үйдүн упайы: мүчөлөрүнүн упайлары кошулат.": "A house's points are its members' points added up.",
     "{0} киши · бир кишиге орточо {1} упай": "{0} people · {1} points per person on average",
     "Эң көп: {0}": "Most of all: {0}",
+    "{0} алдыда. {1} {2} упай артта.": "{0} is leading. {1} is {2} points behind.",
+    "Бардыгын көрүү ({0})": "Show all ({0})",
 };
