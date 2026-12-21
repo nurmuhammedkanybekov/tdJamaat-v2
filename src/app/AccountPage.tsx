@@ -8,7 +8,7 @@ import { withReload } from '../lazyLoad';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
 import { go } from './route';
-import { loadPractice } from './practice';
+import { loadPractice, pagesCount } from './practice';
 import { loadMarks, loadLastRead } from './quranStore';
 import { Mark } from '../components/Ornament';
 import { loadZikr } from '../utils/zikr';
@@ -27,7 +27,7 @@ const useHeld = () => {
     const zikr = loadZikr(), practice = loadPractice(), last = loadLastRead();
     const counts = Object.values(zikr.days).reduce((s, d) => s + Object.values(d).reduce((a, n) => a + n, 0), 0);
     const tasbihat = Object.values(practice.tasbihat).reduce((s, d) => s + d.length, 0);
-    const pages = Object.values(practice.pages).reduce((s, d) => s + d.length, 0);
+    const pages = Object.keys({ ...practice.pages, ...practice.again }).reduce((s, k) => s + pagesCount(practice, k), 0);
     const cal = loadCalendar();
     const fasts = Object.values(cal.fasts).filter(f => f.s === 'kept').length;
     return { counts, tasbihat, pages, last, marks: loadMarks().length, notes: docsOf(cal).length, fasts };

@@ -23,6 +23,19 @@ export interface Share { from: string; days: number | null }
 export interface CevsenPlan { days: number; from: string; start: number; khatms: number }
 
 export const CLOSING = CEVSEN_PARTS + 1;
+const READ_CAP = 20;
+const capReads = (l: number[]) => {
+    const seen = new Map<number, number>();
+    const out: number[] = [];
+    for (const n of l) { const c = seen.get(n) ?? 0; if (c < READ_CAP) { seen.set(n, c + 1); out.push(n); } }
+    return out.sort((a, b) => a - b);
+};
+const unionReads = (a: number[], b: number[]) => {
+    const count = (l: number[]) => { const m = new Map<number, number>(); for (const n of l) m.set(n, (m.get(n) ?? 0) + 1); return m; };
+    const ma = count(a), mb = count(b), out: number[] = [];
+    for (const n of new Set([...a, ...b])) for (let i = Math.max(ma.get(n) ?? 0, mb.get(n) ?? 0); i > 0; i--) out.push(n);
+    return out.sort((p, q) => p - q);
+};
 export const PACES = [1, 3, 5, 10, 20] as const;
 export const perDay = (days: number) => Math.ceil(CEVSEN_PARTS / Math.max(1, days));
 
@@ -46,7 +59,7 @@ const clean = (v: unknown): CevsenStore => {
     const planAt = typeof o.planAt === 'number' && Number.isFinite(o.planAt) ? o.planAt : undefined;
     const sec = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= CLOSING;
     const reads: Record<string, number[]> = {};
-    if (o.reads && typeof o.reads === 'object') for (const [k, v] of Object.entries(o.reads as Record<string, unknown>)) if (DAY_KEY.test(k) && Array.isArray(v)) { const l = [...new Set(v.filter(sec))].sort((a, b) => a - b); if (l.length) reads[k] = l; }
+    if (o.reads && typeof o.reads === 'object') for (const [k, v] of Object.entries(o.reads as Record<string, unknown>)) if (DAY_KEY.test(k) && Array.isArray(v)) { const l = capReads(v.filter(sec)); if (l.length) reads[k] = l; }
     const readsAt: Record<string, number> = {};
     if (o.readsAt && typeof o.readsAt === 'object') for (const [k, v] of Object.entries(o.readsAt as Record<string, unknown>)) if (DAY_KEY.test(k) && typeof v === 'number' && Number.isFinite(v)) readsAt[k] = v;
     const mine = Array.isArray(o.mine) ? [...new Set(o.mine.filter(sec))].sort((a, b) => a - b) : undefined;
@@ -69,29 +82,59 @@ export const nextPart = (c: CevsenStore): number => {
     return CEVSEN_PARTS;
 };
 
-const withRead = (c: CevsenStore, k: string, n: number, on: boolean, now: Date): Pick<CevsenStore, 'reads' | 'readsAt'> => {
-    const was = c.reads?.[k] ?? [];
-    const list = on ? [...new Set([...was, n])].sort((a, b) => a - b) : was.filter(x => x !== n);
+const withList = (c: CevsenStore, k: string, list: number[], now: Date): Pick<CevsenStore, 'reads' | 'readsAt'> => {
     const reads = { ...c.reads };
-    if (list.length) reads[k] = list; else delete reads[k];
+    if (list.length) reads[k] = [...list].sort((a, b) => a - b); else delete reads[k];
     return { reads, readsAt: { ...c.readsAt, [k]: now.getTime() } };
 };
 
+const withRead = (c: CevsenStore, k: string, n: number, on: boolean, now: Date): Pick<CevsenStore, 'reads' | 'readsAt'> => {
+    const was = c.reads?.[k] ?? [];
+    return withList(c, k, on ? (was.includes(n) ? was : [...was, n]) : was.filter(x => x !== n), now);
+};
+
+const bumpLog = (log: Record<string, number>, k: string, by: number) => {
+    const out = { ...log };
+    const v = (out[k] ?? 0) + by;
+    if (v > 0) out[k] = v; else delete out[k];
+    return out;
+};
+
 export const readOn = (c: CevsenStore, n: number, k: string) => (c.reads?.[k] ?? []).includes(n);
+export const readCount = (c: CevsenStore, n: number, k: string) => (c.reads?.[k] ?? []).filter(x => x === n).length;
 
 export const timesRead = (c: CevsenStore, n: number) => {
     let t = 0;
-    for (const l of Object.values(c.reads ?? {})) if (l.includes(n)) t++;
+    for (const l of Object.values(c.reads ?? {})) for (const x of l) if (x === n) t++;
     return t;
 };
 
 export const toggleRead = (c: CevsenStore, n: number, k: string, now = new Date()): CevsenStore => {
     if (!Number.isInteger(n) || n < 1 || n > CLOSING || !DAY_KEY.test(k)) return c;
-    const on = !readOn(c, n, k);
-    const log = { ...c.log };
-    const v = (log[k] ?? 0) + (on ? 1 : -1);
-    if (v > 0) log[k] = v; else delete log[k];
-    return { ...c, ...withRead(c, k, n, on, now), log };
+    const had = readCount(c, n, k);
+    return { ...c, ...withRead(c, k, n, !had, now), log: bumpLog(c.log, k, had ? -had : 1) };
+};
+
+export const markRead = (c: CevsenStore, n: number, now = new Date(), round = true): CevsenStore => {
+    if (!Number.isInteger(n) || n < 1 || n > CLOSING) return c;
+    const k = dayKey(now);
+    if (readCount(c, n, k) >= READ_CAP) return c;
+    const next: CevsenStore = { ...c, ...withList(c, k, [...(c.reads?.[k] ?? []), n], now), log: bumpLog(c.log, k, 1) };
+    if (!round || n > CEVSEN_PARTS || c.parts.includes(n)) return next;
+    const todays = c.day?.k === k ? c.day.parts : [];
+    const parts = [...c.parts, n].sort((a, b) => a - b);
+    if (parts.length >= CEVSEN_PARTS) return { ...next, parts: [], khatms: [...c.khatms, k], day: { k, parts: [] } };
+    return { ...next, parts, day: { k, parts: [...todays, n] } };
+};
+
+export const unmarkRead = (c: CevsenStore, n: number, now = new Date()): CevsenStore => {
+    const k = dayKey(now);
+    const was = c.reads?.[k] ?? [];
+    const at = was.lastIndexOf(n);
+    if (at < 0) return c;
+    const next: CevsenStore = { ...c, ...withList(c, k, [...was.slice(0, at), ...was.slice(at + 1)], now), log: bumpLog(c.log, k, -1) };
+    if (readCount(next, n, k) > 0 || c.day?.k !== k || !c.day.parts.includes(n) || !c.parts.includes(n)) return next;
+    return { ...next, parts: c.parts.filter(p => p !== n), day: { k, parts: c.day.parts.filter(p => p !== n) } };
 };
 
 export const parseSections = (s: string): number[] => {
@@ -201,9 +244,8 @@ export const toggleCevsen = (c: CevsenStore, part: number, now = new Date()): Ce
 
 export const readRange = (c: CevsenStore, from: number, to: number, now = new Date()): CevsenStore => {
     let acc = c;
-    for (let n = Math.max(1, from); n <= Math.min(CEVSEN_PARTS, to); n++) if (!acc.parts.includes(n)) acc = toggleCevsen(acc, n, now);
     const k = dayKey(now);
-    for (let n = Math.max(1, from); n <= Math.min(CLOSING, to); n++) if (!readOn(acc, n, k)) acc = toggleRead(acc, n, k, now);
+    for (let n = Math.max(1, from); n <= Math.min(CLOSING, to); n++) if (!readOn(acc, n, k)) acc = markRead(acc, n, now, !c.mine?.includes(n));
     return acc;
 };
 
@@ -247,7 +289,7 @@ export const mergeCevsen = (a: unknown, b: unknown): CevsenStore => {
         const tx = x.readsAt?.[k], ty = y.readsAt?.[k];
         const l = tx !== undefined || ty !== undefined
             ? ((tx ?? 0) >= (ty ?? 0) ? x.reads?.[k] : y.reads?.[k]) ?? []
-            : [...new Set([...(x.reads?.[k] ?? []), ...(y.reads?.[k] ?? [])])].sort((p, q) => p - q);
+            : unionReads(x.reads?.[k] ?? [], y.reads?.[k] ?? []);
         if (l.length) reads[k] = l;
         const at = Math.max(tx ?? 0, ty ?? 0);
         if (at) readsAt[k] = at;

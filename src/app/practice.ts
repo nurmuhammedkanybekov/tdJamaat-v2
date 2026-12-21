@@ -12,14 +12,38 @@ export interface PracticeStore {
     pages: Record<string, number[]>;
     off?: Record<string, number>;
     on?: Record<string, number>;
+    again?: Record<string, Again>;
 }
+
+export interface Again { at: number; l: number[] }
+
+const cleanAgain = (v: unknown): Record<string, Again> => {
+    const out: Record<string, Again> = {};
+    if (!v || typeof v !== 'object') return out;
+    for (const [k, a] of Object.entries(v as Record<string, unknown>)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !a || typeof a !== 'object') continue;
+        const { at, l } = a as { at?: unknown; l?: unknown };
+        if (typeof at !== 'number' || !Array.isArray(l)) continue;
+        out[k] = { at, l: l.filter((p): p is number => Number.isInteger(p) && p >= 1 && p <= 604).slice(0, 2000) };
+    }
+    return out;
+};
+
+export const againOf = (s: PracticeStore, k: string) => s.again?.[k]?.l ?? [];
+export const pagesCount = (s: PracticeStore, k: string) => (s.pages[k] ?? []).length + againOf(s, k).length;
+export const pageTimesOn = (s: PracticeStore, page: number, k: string) => ((s.pages[k] ?? []).includes(page) ? 1 : 0) + againOf(s, k).filter(p => p === page).length;
+const countsOf = (s: PracticeStore) => {
+    const out: Record<string, number> = {};
+    for (const k of new Set([...Object.keys(s.pages), ...Object.keys(s.again ?? {})])) out[k] = pagesCount(s, k);
+    return out;
+};
 
 const empty = (): PracticeStore => ({ tasbihat: {}, pages: {} });
 
 export const loadPractice = (): PracticeStore => {
     try {
         const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<PracticeStore> | null;
-        return { tasbihat: s?.tasbihat ?? {}, pages: s?.pages ?? {}, off: s?.off ?? {}, on: s?.on ?? {} };
+        return { tasbihat: s?.tasbihat ?? {}, pages: s?.pages ?? {}, off: s?.off ?? {}, on: s?.on ?? {}, again: cleanAgain(s?.again) };
     } catch { return empty(); }
 };
 
@@ -37,10 +61,11 @@ export const savePractice = (s: PracticeStore) => {
     const before = loadPractice();
     const pages = trim(s.pages), tasbihat = trim(s.tasbihat);
     const keep = new Set([...Object.keys(pages), ...Object.keys(tasbihat)]);
-    try { localStorage.setItem(KEY, JSON.stringify({ tasbihat, pages, off: trimMarks(s.off, keep), on: trimMarks(s.on, keep) })); } catch {}
+    const again = trim(s.again ?? {});
+    try { localStorage.setItem(KEY, JSON.stringify({ tasbihat, pages, off: trimMarks(s.off, keep), on: trimMarks(s.on, keep), ...(Object.keys(again).length ? { again } : {}) })); } catch {}
     window.dispatchEvent(new Event('tdjamaat-practice'));
     localChanged();
-    tellDid([didOf('quran', dayDeltas(before.pages, pages, v => v?.length ?? 0))]);
+    tellDid([didOf('quran', dayDeltas(countsOf(before), countsOf({ ...s, pages, again }), v => v ?? 0))]);
 };
 
 const stamp = (s: PracticeStore, keys: string[], undo: boolean): Pick<PracticeStore, 'off' | 'on'> => {
@@ -70,22 +95,43 @@ export const addPages = (s: PracticeStore, pages: number[], now = new Date()): P
     return { ...s, ...stamp(s, pages.map(p => `p|${key}|${p}`), false), pages: { ...s.pages, [key]: [...have].sort((a, b) => a - b) } };
 };
 
-export const removePage = (s: PracticeStore, page: number, now = new Date()): PracticeStore => {
-    const key = dayKey(now);
-    const have = (s.pages[key] ?? []).filter(p => p !== page);
-    return { ...s, ...stamp(s, [`p|${key}|${page}`], true), pages: { ...s.pages, [key]: have } };
+const withAgain = (s: PracticeStore, key: string, l: number[]): PracticeStore => {
+    const again = { ...s.again };
+    again[key] = { at: Date.now(), l: [...l].sort((a, b) => a - b) };
+    return { ...s, again };
 };
+
+export const readPages = (s: PracticeStore, pages: number[], now = new Date()): PracticeStore => {
+    const key = dayKey(now);
+    const have = new Set(s.pages[key] ?? []);
+    const fresh = [...new Set(pages)].filter(p => !have.has(p));
+    const repeat = [...new Set(pages)].filter(p => have.has(p));
+    const next = fresh.length ? addPages(s, fresh, now) : s;
+    return repeat.length ? withAgain(next, key, [...againOf(next, key), ...repeat]) : next;
+};
+
+export const unreadPage = (s: PracticeStore, page: number, now = new Date()): PracticeStore => {
+    const key = dayKey(now);
+    const l = againOf(s, key);
+    const at = l.lastIndexOf(page);
+    if (at >= 0) return withAgain(s, key, [...l.slice(0, at), ...l.slice(at + 1)]);
+    return removePage(s, page, now);
+};
+
+export const removePage = (s: PracticeStore, page: number, now = new Date()): PracticeStore => removePages(s, [page], now);
 
 export const removePages = (s: PracticeStore, pages: number[], now = new Date()): PracticeStore => {
     const key = dayKey(now), drop = new Set(pages);
-    return { ...s, ...stamp(s, pages.map(p => `p|${key}|${p}`), true), pages: { ...s.pages, [key]: (s.pages[key] ?? []).filter(p => !drop.has(p)) } };
+    const base = { ...s, ...stamp(s, pages.map(p => `p|${key}|${p}`), true), pages: { ...s.pages, [key]: (s.pages[key] ?? []).filter(p => !drop.has(p)) } };
+    const l = againOf(s, key);
+    return l.some(p => drop.has(p)) ? withAgain(base, key, l.filter(p => !drop.has(p))) : base;
 };
 
 export const pagesOfDay = (s: PracticeStore, now = new Date()) => s.pages[dayKey(now)] ?? [];
 
 export const pageReadToday = (s: PracticeStore, page: number, now = new Date()) => (s.pages[dayKey(now)] ?? []).includes(page);
 
-export const pagesOn = (s: PracticeStore, now = new Date()) => (s.pages[dayKey(now)] ?? []).length;
+export const pagesOn = (s: PracticeStore, now = new Date()) => pagesCount(s, dayKey(now));
 
 export const SALAWAT_IDS = new Set(['salawat', 'salli_sallim']);
 
@@ -109,7 +155,7 @@ export const weekTotals = (zikr: ZikrStore, practice: PracticeStore, now = new D
             if (SALAWAT_IDS.has(id)) salawat += n; else other += n;
         }
         tasbihat += (practice.tasbihat[key] ?? []).length;
-        pages += (practice.pages[key] ?? []).length;
+        pages += pagesCount(practice, key);
     }
     return { start, end, salawat, zikr: other, tasbihat, pages };
 };

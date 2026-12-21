@@ -1,9 +1,9 @@
 import '@fontsource/scheherazade-new/arabic-400.css';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Bookmark, Check, ChevronLeft, ChevronRight, Pencil, Search, X } from 'lucide-react';
+import { Bookmark, Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, X } from 'lucide-react';
 import { dateLocale, t } from '../i18n';
 import type { CevsenStore } from '../utils/cevsen';
-import { CEVSEN_PARTS, CLOSING, nextPart, planState, readOn, readToday, searchKey, sectionsLabel, shareOf, shareState, timesRead } from '../utils/cevsen';
+import { CEVSEN_PARTS, CLOSING, nextPart, planState, readCount, readOn, readToday, searchKey, sectionsLabel, shareOf, shareState, timesRead } from '../utils/cevsen';
 import type { Share } from '../utils/cevsen';
 import { dayKey } from '../utils/zikr';
 import type { CevsenView } from './cevsenView';
@@ -27,7 +27,7 @@ const useCevsenText = () => {
 
 const Parted: React.FC<{ text: string }> = ({ text }) => {
     const parts = text.split(/\s*[٭*]\s*/).filter(Boolean);
-    return <>{parts.map((x, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}{x}</React.Fragment>)}</>;
+    return <>{parts.map((x, i) => <React.Fragment key={i}>{i > 0 && ' '}<span className="cvs-ph">{x}{i < parts.length - 1 && <i className="cvs-sep" aria-hidden="true" />}</span></React.Fragment>)}</>;
 };
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -424,7 +424,7 @@ const SectionLines: React.FC<{ s: CevsenSection; v: CevsenView }> = ({ s, v }) =
     );
 };
 
-export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore; onToggle: (n: number) => void; onMark: (n: number) => void; onReadAll: (from: number, to: number) => void }> = ({ from, to, store: c, onToggle, onMark, onReadAll }) => {
+export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore; onRead: (n: number) => void; onUndo: (n: number) => void; onMark: (n: number) => void; onReadAll: (from: number, to: number) => void }> = ({ from, to, store: c, onRead, onUndo, onMark, onReadAll }) => {
     const { all, failed } = useCevsenText();
     const [v, setV] = useCevsenView();
     const list = useMemo(() => {
@@ -439,8 +439,8 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
     if (!all) return <div className="py-20 flex justify-center" aria-busy="true"><div className="skeleton h-1 w-24" /></div>;
     const counted = list.filter(n => n <= CEVSEN_PARTS);
     const today = dayKey(new Date());
-    const isRead = (n: number) => (c.mine?.includes(n) ? readOn(c, n, today) : c.parts.includes(n));
-    const left = counted.filter(n => !isRead(n)).length;
+    const isRead = (n: number) => readOn(c, n, today) || (!c.mine?.includes(n) && c.parts.includes(n));
+    const left = counted.filter(n => !readOn(c, n, today)).length;
     const span = Math.max(1, to - from + 1);
     const prev = from > 1 && from <= CEVSEN_PARTS ? { from: Math.max(1, from - span), to: from - 1 } : null;
     const next = to < CEVSEN_PARTS ? { from: to + 1, to: Math.min(CEVSEN_PARTS, to + span) } : null;
@@ -483,6 +483,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                 {list.map(n => {
                     const s = all[n - 1];
                     const read = isRead(n);
+                    const todayN = readCount(c, n, today);
                     return (
                         <section key={n} id={`cv${n}`} className="cvs-sec" data-read={read || undefined}>
                             <header className="cvs-head">
@@ -493,12 +494,21 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                             </header>
                             {v.mode === 'lines'
                                 ? <SectionLines s={s} v={v} />
-                                : <p dir="rtl" lang="ar" className="cv-ar cvs-flow">{s.ar.map((ar, i) => <React.Fragment key={i}>{i > 0 && <i className="cvs-sep" aria-hidden="true" />}<Parted text={ar} /></React.Fragment>)}</p>}
+                                : <p dir="rtl" lang="ar" className="cv-ar cvs-flow"><Parted text={s.ar.join(' ٭ ')} /></p>}
                             {n !== CLOSING && (
                                 <div className="cvs-fin">
-                                    <button type="button" className="cvs-read" aria-pressed={read} data-on={read || undefined} onClick={() => onToggle(n)} aria-label={read ? t('{0}-бөлүм: бүгүн окулду', n) : t('{0}-бөлүм: бүгүн окудум', n)}>
-                                        <i aria-hidden="true">{read && <Check className="w-3.5 h-3.5" strokeWidth={2} />}</i><span>{read ? t('Окулду') : t('Окудум')}</span>
-                                    </button>
+                                    {todayN > 0 ? (
+                                        <>
+                                            <button type="button" className="cvs-read" aria-pressed="true" data-on onClick={() => onUndo(n)} title={t('Кайтаруу')} aria-label={t('{0}-бөлүм: бүгүн окулду. Кайтаруу', n)}>
+                                                <i aria-hidden="true"><Check className="w-3.5 h-3.5" strokeWidth={2} /></i><span>{t('Окулду')}</span>{todayN > 1 && <b className="tabular">×{todayN}</b>}
+                                            </button>
+                                            <button type="button" className="cvs-again" onClick={() => onRead(n)} aria-label={t('{0}-бөлүмдү дагы окудум', n)}><Plus className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />{t('Дагы окудум')}</button>
+                                        </>
+                                    ) : (
+                                        <button type="button" className="cvs-read" aria-pressed="false" onClick={() => onRead(n)} aria-label={t('{0}-бөлүм: бүгүн окудум', n)}>
+                                            <i aria-hidden="true" /><span>{read ? t('Дагы окудум') : t('Окудум')}</span>
+                                        </button>
+                                    )}
                                 </div>
                             )}
                         </section>
@@ -506,7 +516,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                 })}
 
                 <footer className="cvs-end">
-                    {left > 1 || (left === 1 && isRead(counted[counted.length - 1])) ? <button type="button" className="bar-act" onClick={() => { onReadAll(from, to); go(next ? `#/zikr/cevsen/${next.from}-${next.to}` : '#/zikr/cevsen'); }}><Check className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Баары окулду')}</button> : null}
+                    {left > 1 || (left === 1 && readOn(c, counted[counted.length - 1], today)) ? <button type="button" className="bar-act" onClick={() => { onReadAll(from, to); go(next ? `#/zikr/cevsen/${next.from}-${next.to}` : '#/zikr/cevsen'); }}><Check className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Баары окулду')}</button> : null}
                     <nav className="cvs-nav">
                         <button type="button" disabled={!prev} onClick={() => prev && go(`#/zikr/cevsen/${prev.from}-${prev.to}`)}><ChevronLeft className="w-4 h-4" />{prev ? rangeName(prev.from, prev.to) : ''}</button>
                         <button type="button" disabled={!next} onClick={() => next && go(`#/zikr/cevsen/${next.from}-${next.to}`)}>{next ? rangeName(next.from, next.to) : ''}<ChevronRight className="w-4 h-4" /></button>

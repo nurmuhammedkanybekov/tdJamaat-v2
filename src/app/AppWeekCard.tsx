@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Smartphone } from 'lucide-react';
 import { t } from '../i18n';
-import { SALAWAT_IDS, weekTotals, loadPractice } from './practice';
+import { SALAWAT_IDS, weekTotals, loadPractice, pagesCount } from './practice';
 import { dayKey, loadZikr } from '../utils/zikr';
 import type { MetricValues } from '../types';
 import { cleanTahajjud } from '../utils/tahajjud';
@@ -17,7 +17,7 @@ const countsFor = (start: string, end: string) => {
     for (let k = start, i = 0; k <= end && i < 14; k = addDays(k, 1), i++) {
         for (const [id, n] of Object.entries(zikr.days[k] ?? {})) { if (SALAWAT_IDS.has(id)) salawat += n; else other += n; }
         tasbihat += (practice.tasbihat[k] ?? []).length;
-        pages += (practice.pages[k] ?? []).length;
+        pages += pagesCount(practice, k);
     }
     const th = cleanTahajjud(zikr.tahajjud);
     const rounds = th.rounds.map(r => ({ start: r.start, nights: th.nights }));

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadPractice, pagesOfDay } from './practice';
+import { loadPractice, pagesOfDay, pagesOn } from './practice';
 import { khatmOf, planState, type KhatmPlanShape } from '../utils/quranKhatm';
 import { loadPref } from '../utils/prefs';
 
@@ -90,7 +90,7 @@ export const useReadPages = (): { round: Set<number>; today: Set<number> } => {
 export const useTodayShare = (): { read: number; target: number | null } => {
     usePracticeTick();
     const store = loadPractice();
-    const read = pagesOfDay(store).length;
+    const read = pagesOn(store);
     let plan: KhatmPlanShape | null = null;
     try { plan = loadPref<KhatmPlanShape>('khatm') ?? (JSON.parse(localStorage.getItem('tdjamaat-khatm-plan') ?? 'null') as KhatmPlanShape | null); } catch { plan = null; }
     if (!plan) return { read, target: null };

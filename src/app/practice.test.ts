@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { addCount, emptyStore } from '../utils/zikr';
-import { addPages, markTasbihat, pagesOn, tasbihatDone, weekTotals } from './practice';
-
+import { mergePractice } from '../utils/cloudMerge';
+import { addPages, markTasbihat, pageTimesOn, pagesCount, pagesOn, readPages, removePages, tasbihatDone, unreadPage, weekTotals } from './practice';
+import type { PracticeStore } from './practice';
 const at = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12); };
 
 describe('practice', () => {
@@ -29,5 +30,36 @@ describe('ayah of the day', () => {
         const { SURAHS } = await import('../utils/quranMeta');
         for (const [s, a] of DAILY_AYAHS) expect(a).toBeLessThanOrEqual(SURAHS[s - 1][2]);
         expect(ayahOfDay(new Date(2026, 10, 24))).not.toEqual(ayahOfDay(new Date(2026, 10, 25)));
+    });
+});
+
+const day = new Date(2026, 11, 20, 12);
+const empty = (): PracticeStore => ({ tasbihat: {}, pages: {} });
+
+describe('reading a page again on the same day', () => {
+    it('counts the repeat without touching the set of pages', () => {
+        let s = readPages(empty(), [10, 11], day);
+        s = readPages(s, [10], day);
+        expect(s.pages['2026-12-20']).toEqual([10, 11]);
+        expect(pagesCount(s, '2026-12-20')).toBe(3);
+        expect(pageTimesOn(s, 10, '2026-12-20')).toBe(2);
+    });
+    it('undo takes the repeat back first, then the page', () => {
+        let s = readPages(readPages(empty(), [5], day), [5], day);
+        s = unreadPage(s, 5, day);
+        expect(pagesCount(s, '2026-12-20')).toBe(1);
+        s = unreadPage(s, 5, day);
+        expect(pagesCount(s, '2026-12-20')).toBe(0);
+    });
+    it('removing a page removes its repeats too', () => {
+        let s = readPages(readPages(empty(), [7, 8], day), [7, 7], day);
+        s = removePages(s, [7], day);
+        expect(pagesCount(s, '2026-12-20')).toBe(1);
+    });
+    it('keeps the newer list of repeats when merging', () => {
+        const a = { pages: { '2026-12-20': [1] }, again: { '2026-12-20': { at: 5, l: [1, 1] } } };
+        const b = { pages: { '2026-12-20': [1] }, again: { '2026-12-20': { at: 9, l: [1] } } };
+        expect(mergePractice(a, b).again?.['2026-12-20'].l).toEqual([1]);
+        expect(mergePractice({ pages: {} }, { pages: {} })).not.toHaveProperty('again');
     });
 });

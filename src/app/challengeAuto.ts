@@ -1,6 +1,6 @@
 import type { ItemKey, MonthSpan, Progress } from '../utils/challenges';
 import { loadCalendar } from './fasting';
-import { SALAWAT_IDS, loadPractice } from './practice';
+import { SALAWAT_IDS, loadPractice, pagesCount } from './practice';
 import { dayKey, loadZikr } from '../utils/zikr';
 import { cevsenOf } from '../utils/cevsen';
 import { cleanTahajjud } from '../utils/tahajjud';
@@ -23,7 +23,7 @@ export const autoProgress = (span: MonthSpan, daily: Partial<Record<ItemKey, num
         if (cal.fasts[k]?.s === 'kept') d.fast!.push(day);
         const eve = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
         if (nights.has(dayKey(eve))) d.tahajjud!.push(day);
-        pages += (practice.pages[k] ?? []).length;
+        pages += pagesCount(practice, k);
         sections += cv.log[k] ?? 0;
         const said = zikr.days[k] ?? {};
         for (const id of ['istighfar', 'salawat', 'yunus'] as const) {

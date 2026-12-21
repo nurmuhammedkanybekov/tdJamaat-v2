@@ -2,7 +2,7 @@ import React, { useContext, useMemo, useState } from 'react';
 import { AppContext } from './context';
 import { createPortal } from 'react-dom';
 import { go } from './route';
-import { loadPractice, SALAWAT_IDS } from './practice';
+import { loadPractice, pagesCount, SALAWAT_IDS } from './practice';
 import { dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import type { ZikrStore } from '../utils/zikr';
 import { CountFixer } from './CountFixer';
@@ -73,7 +73,7 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
         { key: 'svt', code: 'СВТ', name: t('Салават'), total: totals.salawat, plan: salawatPlan, days: per(k => sumOf(k, id => SALAWAT_IDS.has(id))), to: '#/zikr/salawat' },
         { key: 'istg', code: 'ИСТГ', name: t('Зикир'), total: totals.zikr, plan: zikrPlan, days: per(k => sumOf(k, id => !SALAWAT_IDS.has(id))), to: '#/zikr' },
         { key: 'tsp', code: 'ТСП', name: t('Тасбихат'), total: totals.tasbihat, plan: 35, days: per(k => (practice.tasbihat[k] ?? []).length), to: '#/tasbihat' },
-        { key: 'kk', code: 'К-К', name: t('Куран, бет'), total: totals.pages, plan: 0, days: per(k => (practice.pages[k] ?? []).length), to: '#/quran' }
+        { key: 'kk', code: 'К-К', name: t('Куран, бет'), total: totals.pages, plan: 0, days: per(k => pagesCount(practice, k)), to: '#/quran' }
     ];
     const dayNo = Math.min(7, days.findIndex(d => dayKey(d) === todayKey) + 1 || 7);
     return (

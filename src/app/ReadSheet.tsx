@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Search, X } from 'lucide-react';
+import { Check, Plus, Search, X } from 'lucide-react';
 import { Sheet } from '../components/ui';
 import { Horn } from '../components/Ornament';
 import { dateLocale, t } from '../i18n';
 import type { Surah } from './quranData';
 import { loadIndex } from './quranData';
 import { saveMarkedAt, searchKey } from './quranStore';
-import { addPages, loadPractice, pagesOfDay, removePages, savePractice } from './practice';
+import { againOf, loadPractice, pageTimesOn, pagesOfDay, readPages, removePages, savePractice, unreadPage } from './practice';
 import { SURAH_PAGES, clampPage, surahAt, juzOf, juzPages, pageList, toRanges, wholeJuz } from './quranPages';
 
 type Tab = 'pages' | 'juz' | 'surah';
@@ -32,17 +32,22 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
     useEffect(() => { loadIndex().then(setIndex).catch(() => undefined); }, []);
 
     const when = dayAt(back);
-    const marked = pagesOfDay(loadPractice(), when);
+    const store = loadPractice();
+    const marked = pagesOfDay(store, when);
+    const again = againOf(store, iso(when));
     const have = new Set(marked);
     const onPage = page > 0 && have.has(page);
+    const pageTimes = page > 0 ? pageTimesOn(store, page, iso(when)) : 0;
 
     const mark = (pages: number[], what: string) => {
         const fresh = pages.filter(p => !have.has(p));
-        savePractice(addPages(loadPractice(), pages, when));
+        savePractice(readPages(loadPractice(), pages, when));
         if (pages.length) saveMarkedAt(Math.max(...pages));
-        setSaid(fresh.length ? t('{0}: +{1} бет', what, fresh.length) : t('{0} мурун эле белгиленген', what));
+        setSaid(fresh.length ? t('{0}: +{1} бет', what, fresh.length) : t('{0}: дагы бир жолу окулду', what));
         bump(n => n + 1);
     };
+    const readThis = () => { savePractice(readPages(loadPractice(), [page], when)); saveMarkedAt(page); setSaid(''); bump(n => n + 1); };
+    const undoThis = () => { savePractice(unreadPage(loadPractice(), page, when)); setSaid(''); bump(n => n + 1); };
     const unmark = (pages: number[]) => { savePractice(removePages(loadPractice(), pages, when)); setSaid(''); bump(n => n + 1); };
 
     const chosen = useMemo(() => {
@@ -56,7 +61,8 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
         : tab === 'juz' ? [...juz].sort((a, b) => a - b).map(j => t('{0}-пара', j)).join(', ')
             : [...suras].sort((a, b) => a - b).map(n => index?.[n - 1]?.name ?? String(n)).join(', ');
 
-    const sig = `${back}|${what}|${fresh.length}`;
+    const sig = `${back}|${what}|${chosenSet.length}`;
+    const big = chosenSet.length > 40;
     const sure = sureFor === sig;
     const found = useMemo(() => {
         if (!index) return [];
@@ -73,16 +79,16 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
         <Sheet title={t('Окугандарым')} onClose={onClose} width="36rem" footer={<>
                 <div className="read-go">
                     <div className="min-w-0 text-[0.9rem]" style={{ color: 'var(--text-secondary)' }}>
-                        {chosenSet.length ? <><span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-primary)' }}>{fresh.length ? t('+{0} бет', fresh.length) : t('Мурун белгиленген')}</span>{what ? <span className="block truncate">{what}</span> : null}</> : <span style={{ color: 'var(--text-muted)' }}>{tab === 'juz' ? t('Параны тандаңыз') : t('Сүрөнү тандаңыз')}</span>}
+                        {chosenSet.length ? <><span className="font-display text-[1.2rem] tabular" style={{ color: 'var(--text-primary)' }}>{fresh.length ? t('+{0} бет', fresh.length) : t('Дагы бир жолу')}</span>{what ? <span className="block truncate">{what}</span> : null}</> : <span style={{ color: 'var(--text-muted)' }}>{tab === 'juz' ? t('Параны тандаңыз') : t('Сүрөнү тандаңыз')}</span>}
                     </div>
-                    <button className="btn btn-primary" disabled={!fresh.length} onClick={() => {
-                        if (fresh.length > 40 && !sure) { setSureFor(sig); return; }
+                    <button className="btn btn-primary" disabled={!chosenSet.length} onClick={() => {
+                        if (big && !sure) { setSureFor(sig); return; }
                         mark(chosenSet, what); setSureFor(''); setJuz(new Set()); if (tab === 'surah') setSuras(new Set());
                     }}>
-                        <Check className="w-4 h-4" />{sure && fresh.length > 40 ? t('Ооба, {0} бет', fresh.length) : back === 1 ? t('Кечээ окудум') : t('Окудум')}
+                        <Check className="w-4 h-4" />{sure && big ? t('Ооба, {0} бет', chosenSet.length) : !fresh.length ? t('Дагы окудум') : back === 1 ? t('Кечээ окудум') : t('Окудум')}
                     </button>
                 </div>
-                {sure && fresh.length > 40 && <p className="read-said" role="alert">{t('{0} бет бир учурда белгиленет. Туурабы? Дагы бир жолу басыңыз.', fresh.length)}</p>}
+                {sure && big && <p className="read-said" role="alert">{t('{0} бет бир учурда белгиленет. Туурабы? Дагы бир жолу басыңыз.', chosenSet.length)}</p>}
                 {said && <p className="read-said" role="status">{said}</p>}
             </>}>
             <div className="px-5 sm:px-7 pb-8">
@@ -95,7 +101,7 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                         <input type="date" aria-label={t('Башка күн')} max={iso(dayAt(0))} value={iso(when)}
                             onChange={e => { const v = e.target.value; if (!v) return; const [y, m, d] = v.split('-').map(Number); const pick = new Date(y, m - 1, d, 12); setBack(Math.max(0, Math.round((dayAt(0).getTime() - pick.getTime()) / 86400000))); setSaid(''); }} />
                     </label>
-                    <span className="read-day-n tabular">{t('{0} бет', marked.length)}</span>
+                    <span className="read-day-n tabular">{t('{0} бет', marked.length + again.length)}</span>
                 </div>
 
                 {page > 0 && (
@@ -105,8 +111,11 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                         <div className="read-this-j">{t('{0}-пара', juzOf(page))} · {index?.[surahAt(page) - 1]?.name ?? ''}</div>
                         <div className="read-this-state">
                             {onPage
-                                ? <button className="read-this-done" onClick={() => unmark([page])} aria-pressed="true"><Check className="w-4 h-4" strokeWidth={2.4} />{t('Окулду')}<span className="read-undo">{t('кайтаруу')}</span></button>
-                                : <span className="read-this-not">{t('белгилене элек')}</span>}
+                                ? <>
+                                    <button className="read-this-done" onClick={undoThis} aria-pressed="true"><Check className="w-4 h-4" strokeWidth={2.4} />{t('Окулду')}{pageTimes > 1 && <b className="tabular">×{pageTimes}</b>}<span className="read-undo">{t('кайтаруу')}</span></button>
+                                    <button className="read-this-again" onClick={readThis}><Plus className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />{t('Дагы окудум')}</button>
+                                </>
+                                : <button className="read-this-again" onClick={readThis}><Check className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />{back === 1 ? t('Кечээ окудум') : t('Окудум')}</button>}
                         </div>
                     </div>
                 )}
@@ -191,7 +200,7 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                                 ))}
                             </ul>
                             <p className="mt-3 text-[0.9rem]" style={{ color: 'var(--text-secondary)' }}>
-                                {t('Жалпы {0} бет', marked.length)}{full.length ? ` · ${t('толук пара: {0}', full.join(', '))}` : ''}
+                                {t('Жалпы {0} бет', marked.length)}{again.length ? ` · ${t('дагы бир жолу: {0}', again.length)}` : ''}{full.length ? ` · ${t('толук пара: {0}', full.join(', '))}` : ''}
                             </p>
                         </>
                     )}

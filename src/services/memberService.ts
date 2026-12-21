@@ -7,7 +7,7 @@ import { cleanEmail } from '../utils/email';
 import type { AppWeek, PracticeRow, Round } from '../utils/appWeek';
 import { appWeekOf } from '../utils/appWeek';
 import { dayKey, loadZikr } from '../utils/zikr';
-import { SALAWAT_IDS, loadPractice } from '../app/practice';
+import { SALAWAT_IDS, loadPractice, pagesCount } from '../app/practice';
 
 export interface MemberLink { memberId: string; name: string; houseId: string; houseName: string }
 
@@ -86,7 +86,7 @@ export const practiceRows = (memberId: string, days = 10, now = new Date()) => {
         const key = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
         let salawat = 0, other = 0;
         for (const [id, n] of Object.entries(zikr.days[key] ?? {})) { if (SALAWAT_IDS.has(id)) salawat += n; else other += n; }
-        const tasbihat = Math.min(5, (practice.tasbihat[key] ?? []).length), pages = Math.min(604, (practice.pages[key] ?? []).length);
+        const tasbihat = Math.min(5, (practice.tasbihat[key] ?? []).length), pages = Math.min(604, pagesCount(practice, key));
         if (salawat || other || tasbihat || pages) rows.push({ member_id: memberId, day: key, salawat, zikr: other, tasbihat, pages });
     }
     return rows;

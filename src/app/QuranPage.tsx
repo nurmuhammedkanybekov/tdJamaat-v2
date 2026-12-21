@@ -10,13 +10,13 @@ import type { Ayah, Rendering, Surah } from './quranData';
 import { QuranGoTo } from './QuranGoTo';
 import { basmalaOf, cachedIndex, cachedSurah, cachedTajweed, cachedTranslit, loadIndex, loadJuz, loadSurah, loadTajweed, loadTranslation, loadTranslit, plainMeaning, sourceNote, translationLang, withoutNumber, type TajweedRanges } from './quranData';
 import { TajweedVerse } from './QuranTajweed';
-import { PageMark, ReaderDock, ReaderSettings, ReaderTop } from './QuranChrome';
+import { ReadDone, ReaderDock, ReaderSettings, ReaderTop } from './QuranChrome';
 import { useImmersive, usePaperTone, useQuranView, useReadPages } from './quranView';
 import { useTajweed } from './useTajweed';
 import { useTranslit } from './useTranslit';
 import type { PageFlow, ReadMode } from './quranStore';
 import { isMarked, loadFlow, loadLastRead, loadMarkedAt, loadMarks, loadMode, loadSize, saveFlow, parseRef, saveLastRead, saveMode, saveSize, searchKey, toggleMark } from './quranStore';
-import { SURAH_PAGES, juzOf, juzPages, surahAt } from './quranPages';
+import { SURAH_PAGES, juzOf, juzPages, pageList, surahAt } from './quranPages';
 import { loadPractice, pagesOn } from './practice';
 import { ReadSheet } from './ReadSheet';
 import { createPortal } from 'react-dom';
@@ -500,6 +500,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                         </ol>
 
                         <div className="mt-10 pt-6 text-center" style={{ borderTop: '1px solid var(--gold-dim)' }}>
+                            <ReadDone pages={pageList(...SURAH_PAGES[n - 1])} label={surah.name} />
                             {n < 114 && index && (
                                 <button onClick={() => go(`#/quran/${n + 1}`)} className="row-link inline-flex flex-col items-center px-6 py-3">
                                     <span className="eyebrow">{t('Кийинки сүрө')}</span>
@@ -842,7 +843,7 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
                                     </ol>
                                     <div className="qp-end">
                                         <span className="qp-end-n"><Diamond n={leaf.cur} size={30} /></span>
-                                        <PageMark page={leaf.cur} big />
+                                        <ReadDone pages={[leaf.cur]} label={t('{0}-бет', leaf.cur)} />
                                         {readOf(leaf.cur) === 'round' && <p className="qp-end-note">{t('Бул бет ушул хатмда окулган. Кайра белгилесеңиз, бүгүнкү окууга кошулат.')}</p>}
                                         {leaf.cur < 604
                                             ? <button type="button" className="qp-next" onClick={() => leaf.turn(leaf.cur + 1)}><ChevronLeft className="w-4 h-4" />{t('Кийинки бет')} <span className="tabular">{leaf.cur + 1}</span></button>

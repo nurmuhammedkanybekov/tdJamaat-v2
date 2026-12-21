@@ -1,6 +1,7 @@
 import { dayKey } from '../utils/zikr';
 import type { ZikrStore } from '../utils/zikr';
 import type { PracticeStore } from './practice';
+import { pagesCount } from './practice';
 
 export interface DayMark {
     key: string;
@@ -15,7 +16,7 @@ const markOf = (zikr: ZikrStore, practice: PracticeStore, date: Date): DayMark =
     const key = dayKey(date);
     const z = Object.values(zikr.days[key] ?? {}).reduce((a, b) => a + b, 0);
     const tb = (practice.tasbihat[key] ?? []).length;
-    const pg = (practice.pages[key] ?? []).length;
+    const pg = pagesCount(practice, key);
     return { key, date, zikr: z, tasbihat: tb, pages: pg, level: (z > 0 ? 1 : 0) + (tb > 0 ? 1 : 0) + (pg > 0 ? 1 : 0) };
 };
 
@@ -31,7 +32,7 @@ export const currentRun = (zikr: ZikrStore, practice: PracticeStore, now = new D
 };
 
 export const bestRun = (zikr: ZikrStore, practice: PracticeStore): number => {
-    const keys = new Set([...Object.keys(zikr.days), ...Object.keys(practice.tasbihat), ...Object.keys(practice.pages)]);
+    const keys = new Set([...Object.keys(zikr.days), ...Object.keys(practice.tasbihat), ...Object.keys(practice.pages), ...Object.keys(practice.again ?? {})]);
     const kept = [...keys].filter(k => {
         const [y, m, d] = k.split('-').map(Number);
         return markOf(zikr, practice, new Date(y, m - 1, d)).level > 0;

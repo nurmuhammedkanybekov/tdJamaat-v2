@@ -1369,7 +1369,6 @@ button.help-where:hover { border-bottom-color: var(--gold); }
 .read-this-state { margin-top: .8rem; display: flex; justify-content: center; }
 
 .read-this-done { display: inline-flex; align-items: center; gap: .45rem; font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; color: var(--success); white-space: nowrap; }
-.read-this-not { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
 
 .plan-acts { gap: .1rem 1.4rem; }
 .plan-acts button { position: relative; padding: .45rem 0; border-bottom: 0; }
@@ -6570,3 +6569,17 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 :root[data-paper="dusk"] .nav-row[aria-current="page"] { background: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .04)); }
 :root[data-paper="dusk"] .nav-row[aria-current="page"] .nav-row-l, :root[data-paper="dusk"] .nav-row[aria-current="page"] > svg { color: var(--gold-bright); }
 :root[data-paper="dusk"] .nav-drawer::after, :root[data-paper="dusk"] .lang-menu::after, :root[data-paper="dusk"] .sheet-glass::after { background: linear-gradient(150deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .1) 30%, rgba(255, 255, 255, .03) 60%, rgba(255, 255, 255, .22)); }
+.cvs-fin { gap: .5rem; flex-wrap: wrap; }
+.cvs-fin .cvs-read > b { font-weight: 500; font-size: .85rem; margin-left: .1rem; opacity: .85; }
+.cvs-again { display: inline-flex; align-items: center; gap: .35rem; height: 2.75rem; padding: 0 1.1rem 0 .9rem; border-radius: 999px; border: 1px dashed var(--gold-dim); color: var(--text-secondary); font-size: .9rem; transition: color .15s, border-color .15s; }
+@media (hover: hover) { .cvs-again:hover { color: var(--gold); border-color: var(--gold); } }
+.cvs-again:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cvs-flow { text-align: center; text-align-last: center; text-wrap: pretty; }
+.cvs-ph { display: inline-block; max-width: 100%; }
+.cvs-ph .cvs-sep { margin-inline: .5em 0; }
+.read-this-state { gap: .6rem; flex-wrap: wrap; align-items: center; }
+.read-this-done > b { font-weight: 500; letter-spacing: .04em; }
+.read-this-again { display: inline-flex; align-items: center; gap: .35rem; height: 2.3rem; padding: 0 1rem 0 .8rem; border-radius: 999px; border: 1px solid var(--gold-dim); color: var(--gold); font-size: .85rem; transition: border-color .15s, background .15s; }
+@media (hover: hover) { .read-this-again:hover { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 8%, transparent); } }
+.read-done { align-items: center; }
+.read-done-n { flex-basis: 100%; text-align: center; font-size: .75rem; color: var(--text-muted); margin-top: .1rem; }

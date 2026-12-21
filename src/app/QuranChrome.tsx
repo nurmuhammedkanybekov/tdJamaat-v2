@@ -13,6 +13,9 @@ import { useQuranView, useReadPages, useTodayShare } from './quranView';
 import { TajweedLegend } from './QuranTajweed';
 import { TajweedSheet } from './QuranHelp';
 import { ReadSheet } from './ReadSheet';
+import { loadPractice, pageTimesOn, readPages, savePractice, unreadPage } from './practice';
+import { saveMarkedAt } from './quranStore';
+import { dayKey } from '../utils/zikr';
 
 export const ReaderTop: React.FC<{
     left: React.ReactNode; ar?: string; title: React.ReactNode; sub?: React.ReactNode; onTitle: () => void; onSettings: () => void; hidden?: boolean;
@@ -40,36 +43,51 @@ export const ReaderTop: React.FC<{
     );
 };
 
-export const PageMark: React.FC<{ page: number; big?: boolean }> = ({ page, big }) => {
+export const PageMark: React.FC<{ page: number }> = ({ page }) => {
     const [open, setOpen] = useState(false);
     const { today } = useReadPages();
     const share = useTodayShare();
     const done = today.has(page);
-    if (!big) {
-        return (
-            <>
-                <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={`qr-gem ${done ? 'is-done' : ''}`}
-                    aria-label={`${done ? t('Окулду') : t('Окудум')} · ${t('Бүгүн окулган беттер: {0}', share.read)}`}>
-                    <span className="qr-gem-d" aria-hidden="true">{done && <Check className="w-3.5 h-3.5" strokeWidth={2.6} />}</span>
-                    <span className="qr-gem-t">
-                        <b>{done ? t('Окулду') : t('Окудум')}</b>
-                        <small className="tabular">{share.target ? t('бүгүн {0}/{1}', share.read, share.target) : t('бүгүн {0}', share.read)}</small>
-                    </span>
-                </button>
-                {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
-            </>
-        );
-    }
     return (
         <>
-            <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" title={t('Бүгүн окулган беттер: {0}', share.read)}
-                className={`page-mark is-big ${done ? 'is-done' : ''}`}>
-                <span className="page-mark-gem" aria-hidden="true">{done && <Check className="w-3 h-3" strokeWidth={2.4} />}</span>
-                <span>{done ? t('Окулду') : t('{0}-бетти окудум', page)}</span>
-                {share.read > 0 && <span className="page-mark-n tabular" aria-label={t('Бүгүн окулган беттер: {0}', share.read)}>{share.read}</span>}
+            <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={`qr-gem ${done ? 'is-done' : ''}`}
+                aria-label={`${done ? t('Окулду') : t('Окудум')} · ${t('Бүгүн окулган беттер: {0}', share.read)}`}>
+                <span className="qr-gem-d" aria-hidden="true">{done && <Check className="w-3.5 h-3.5" strokeWidth={2.6} />}</span>
+                <span className="qr-gem-t">
+                    <b>{done ? t('Окулду') : t('Окудум')}</b>
+                    <small className="tabular">{share.target ? t('бүгүн {0}/{1}', share.read, share.target) : t('бүгүн {0}', share.read)}</small>
+                </span>
             </button>
             {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
         </>
+    );
+};
+
+export const ReadDone: React.FC<{ pages: number[]; label: string }> = ({ pages, label }) => {
+    useReadPages();
+    const share = useTodayShare();
+    const store = loadPractice();
+    const k = dayKey(new Date());
+    const times = pages.length ? Math.min(...pages.map(p => pageTimesOn(store, p, k))) : 0;
+    const read = () => { savePractice(readPages(loadPractice(), pages)); saveMarkedAt(Math.max(...pages)); };
+    const undo = () => { let s = loadPractice(); for (const p of pages) s = unreadPage(s, p); savePractice(s); };
+    const n = pages.length;
+    return (
+        <div className="cvs-fin read-done">
+            {times > 0 ? (
+                <>
+                    <button type="button" className="cvs-read" aria-pressed="true" data-on onClick={undo} title={t('Кайтаруу')} aria-label={`${label}: ${t('Окулду')}. ${t('Кайтаруу')}`}>
+                        <i aria-hidden="true"><Check className="w-3.5 h-3.5" strokeWidth={2} /></i><span>{t('Окулду')}</span>{times > 1 && <b className="tabular">×{times}</b>}
+                    </button>
+                    <button type="button" className="cvs-again" onClick={read}><Plus className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />{t('Дагы окудум')}</button>
+                </>
+            ) : (
+                <button type="button" className="cvs-read" aria-pressed="false" onClick={read} aria-label={`${label}: ${t('Окудум')}`}>
+                    <i aria-hidden="true" /><span>{n > 1 ? t('Окудум · {0} бет', n) : t('Окудум')}</span>
+                </button>
+            )}
+            {share.read > 0 && <small className="read-done-n tabular">{share.target ? t('бүгүн {0}/{1}', share.read, share.target) : t('Бүгүн окулган беттер: {0}', share.read)}</small>}
+        </div>
     );
 };
 

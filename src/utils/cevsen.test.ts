@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadZikr, saveZikr } from './zikr';
 import { mergeZikr } from './cloudMerge';
-import { CEVSEN_PARTS, CLOSING, cevsenOf, emptyCevsen, khatmsBetween, mergeCevsen, nextPart, parseCevsenSub, perDay, planState, portionOf, readRange, readToday, searchKey, setPlan, toggleCevsen, toggleMark } from './cevsen';
+import { CEVSEN_PARTS, CLOSING, cevsenOf, emptyCevsen, khatmsBetween, markRead, mergeCevsen, readCount, readOn, timesRead, unmarkRead, nextPart, parseCevsenSub, perDay, planState, portionOf, readRange, readToday, searchKey, setPlan, toggleCevsen, toggleMark } from './cevsen';
 
 const day = (d: number) => new Date(2026, 11, d, 12);
 
@@ -238,5 +238,54 @@ describe('the share: the same sections every day, for a number of days', () => {
         expect(shareOf(c)).toEqual({ from: '2026-12-02', days: 40 });
         c = setMine(c, [20], at('2026-12-05'));
         expect(shareOf(c)?.days).toBe(40);
+    });
+});
+
+describe('reading a section again', () => {
+    const at = new Date(2026, 11, 20, 10);
+    const next = new Date(2026, 11, 21, 10);
+    it('counts each reading and moves the round only once', () => {
+        let c = markRead(emptyCevsen(), 5, at);
+        c = markRead(c, 5, at);
+        expect(c.parts).toEqual([5]);
+        expect(readCount(c, 5, '2026-12-20')).toBe(2);
+        expect(c.log['2026-12-20']).toBe(2);
+        expect(timesRead(c, 5)).toBe(2);
+        c = markRead(c, 5, next);
+        expect(timesRead(c, 5)).toBe(3);
+        expect(c.parts).toEqual([5]);
+    });
+    it('undo removes one reading and leaves earlier days alone', () => {
+        let c = markRead(emptyCevsen(), 7, at);
+        c = markRead(c, 7, next);
+        c = unmarkRead(c, 7, next);
+        expect(c.parts).toEqual([7]);
+        expect(c.log['2026-12-20']).toBe(1);
+        expect(c.log['2026-12-21']).toBeUndefined();
+        expect(unmarkRead(c, 7, next)).toBe(c);
+    });
+    it('undo on the same day takes the section out of the round', () => {
+        let c = markRead(emptyCevsen(), 3, at);
+        c = unmarkRead(c, 3, at);
+        expect(c.parts).toEqual([]);
+        expect(c.log).toEqual({});
+    });
+    it('finishing the hundredth section closes a khatm', () => {
+        let c = emptyCevsen();
+        for (let n = 1; n <= 100; n++) c = markRead(c, n, at);
+        expect(c.khatms).toEqual(['2026-12-20']);
+        expect(c.parts).toEqual([]);
+        c = markRead(c, 1, next);
+        expect(c.parts).toEqual([1]);
+    });
+    it('keeps repeated readings through clean and merge', () => {
+        const c = markRead(markRead(emptyCevsen(), 9, at), 9, at);
+        const plain = { ...c, readsAt: undefined };
+        expect(mergeCevsen(plain, { ...emptyCevsen(), reads: { '2026-12-20': [9] } }).reads?.['2026-12-20']).toEqual([9, 9]);
+    });
+    it('sections of my own share stay out of the round', () => {
+        const c = markRead(emptyCevsen(), 12, at, false);
+        expect(c.parts).toEqual([]);
+        expect(readOn(c, 12, '2026-12-20')).toBe(true);
     });
 });
