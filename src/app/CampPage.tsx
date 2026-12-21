@@ -352,7 +352,7 @@ const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows }) => {
     return (
         <section className="camp-sec ch-houses" aria-label={t('Үйлөр')}>
             <h2 className="chg-h font-display">{t('Үйлөр')}</h2>
-            <div className="chg cld">
+            <div className="chg cld ch-hi">
                 <div className="chg-cell">
                     <span className="chg-name chp-name"><i className="chp-ic" aria-hidden="true"><Crown className="w-3.5 h-3.5" strokeWidth={1.5} /></i>{t('Алдыда')}</span>
                     <b className="cld-who font-display">{first.name}</b>
