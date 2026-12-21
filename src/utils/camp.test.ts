@@ -9,11 +9,11 @@ describe('camp points', () => {
         expect(scoreOf({ cevsen: 20 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ book: 10 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ quran_ru: 10 }, DEFAULT_POINTS)).toBe(20);
-        expect(scoreOf({ salawat: 300 }, DEFAULT_POINTS)).toBe(2);
+        expect(scoreOf({ salawat: 300 }, DEFAULT_POINTS)).toBe(3);
         expect(scoreOf({ qada: 5 }, DEFAULT_POINTS)).toBe(20);
         expect(scoreOf({ qada: 1 }, DEFAULT_POINTS)).toBe(4);
-        expect(scoreOf({ salawat: 149 }, DEFAULT_POINTS)).toBe(0);
-        expect(scoreOf({ salawat: 449 }, DEFAULT_POINTS)).toBe(2);
+        expect(scoreOf({ salawat: 99 }, DEFAULT_POINTS)).toBe(0);
+        expect(scoreOf({ salawat: 449 }, DEFAULT_POINTS)).toBe(4);
     });
 
     it('never counts below zero', () => {
