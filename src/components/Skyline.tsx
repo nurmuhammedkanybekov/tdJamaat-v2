@@ -65,15 +65,21 @@ export const Skyline: React.FC = () => {
     return (
         <div className="horizon" aria-hidden="true">
             <span className="horizon-glow" />
-            <svg viewBox={`0 -24 ${W} ${BASE + 26}`} preserveAspectRatio="xMidYMax slice">
+            <svg viewBox={`${-W / 2} -24 ${W * 2} ${BASE + 26}`} preserveAspectRatio="xMidYMax slice">
                 <g className="sk-back">
-                    <Houses from={0} to={W} seed={5} lo={22} hi={40} lit={false} />
+                    <Houses from={-W / 2} to={W * 1.5} seed={5} lo={22} hi={40} lit={false} />
+                    <Dome x={-250} r={14} y={BASE - 32} />
+                    <Dome x={1260} r={13} y={BASE - 33} />
                     <Dome x={150} r={16} y={BASE - 34} />
                     <Dome x={862} r={15} y={BASE - 36} />
                 </g>
                 <g className="sk-far">
-                    <Houses from={0} to={360} seed={3} lo={10} hi={28} />
-                    <Houses from={640} to={W} seed={7} lo={10} hi={28} />
+                    <Houses from={-W / 2} to={360} seed={3} lo={10} hi={28} />
+                    <Houses from={640} to={W * 1.5} seed={7} lo={10} hi={28} />
+                    <Dome x={-118} r={11} y={BASE - 18} />
+                    <Minaret x={-330} h={52} w={4} />
+                    <Dome x={1128} r={12} y={BASE - 20} />
+                    <Minaret x={1350} h={50} w={4} />
                     <Masjid x={262} r={20} side={1} />
                     <Masjid x={738} r={21} side={-1} />
                 </g>
@@ -91,7 +97,7 @@ export const Skyline: React.FC = () => {
                     <Minaret x={398} h={108} />
                     <Minaret x={602} h={108} />
                 </g>
-                <line x1={0} y1={BASE} x2={W} y2={BASE} className="sk-ground" />
+                <line x1={-W / 2} y1={BASE} x2={W * 1.5} y2={BASE} className="sk-ground" />
             </svg>
         </div>
     );

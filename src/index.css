@@ -6583,3 +6583,32 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 @media (hover: hover) { .read-this-again:hover { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 8%, transparent); } }
 .read-done { align-items: center; }
 .read-done-n { flex-basis: 100%; text-align: center; font-size: .75rem; color: var(--text-muted); margin-top: .1rem; }
+.app-hero { overflow-x: clip; }
+.today-hero .horizon { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); align-self: center; }
+.today-hero .horizon svg { max-width: none; width: 100%; aspect-ratio: auto; height: 6rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+@media (min-width: 640px) { .today-hero .horizon svg { height: 8.6rem; } }
+@media (min-width: 1024px) { .today-hero .horizon svg { height: 10rem; } }
+@media (min-width: 640px) {
+  .today-hero { min-height: calc(100svh - 5.5rem); justify-content: flex-start; }
+  .today-hero > :first-child { margin-top: auto; }
+  .today-hero .horizon { margin-top: auto; padding-top: 1.6rem; }
+  .today-hero .almanac { margin-bottom: 0; }
+}
+@media (min-width: 640px) and (max-height: 1000px) {
+  .today-hero .dial { width: min(23.4rem, calc(100svh - 34.5rem)); min-width: 17rem; }
+  .today-hero .horizon svg { height: 7.5rem; }
+  .today-hero .horizon { padding-top: 1rem; }
+}
+@media (min-width: 640px) and (min-height: 1001px) { .today-hero .dial { width: min(27rem, 66vw); } }
+@media (max-width: 639px) {
+  .today-hero { padding-top: .8rem; }
+  .today-hero .dial { margin-top: 1.6rem; }
+  .today-hero .dial-medallion > svg { width: min(328px, 84vw); height: min(328px, 84vw); }
+  .today-hero .dp2 { margin-top: 1.75rem; }
+  .today-hero .horizon svg { height: 5.6rem; }
+}
+.today-hero .dial { container-type: inline-size; }
+.today-hero .dial-medallion { width: 116%; aspect-ratio: 1; display: grid; place-items: center; }
+.today-hero .dial-medallion > svg { width: 100% !important; height: 100% !important; }
+@media (min-width: 640px) { .today-hero .dial-name { font-size: clamp(3.1rem, 19cqi, 4.4rem); } }
+@media (max-width: 639px) { .today-hero .dial-medallion { width: 108%; } }
