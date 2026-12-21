@@ -20,6 +20,4 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      # Only checks that it builds: the Supabase keys are not needed for that
-      # (Vercel builds the real site with them).
       - run: npm run build
