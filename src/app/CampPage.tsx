@@ -1,6 +1,6 @@
 import { campName } from '../utils/personName';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { BookOpen, BookOpenText, Check, ChevronRight, Clock3, Crown, Heart, Languages, Library, Loader2, Minus, Plus, Radio, Shield, Sparkles, Star, TrendingUp, Undo2, Users, X } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Crown, Loader2, Minus, Plus, Radio, Shield, Sparkles, Star, TrendingUp, Undo2, Users, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
@@ -269,10 +269,24 @@ const Leaders: React.FC<{ rows: Ranked[] }> = ({ rows }) => {
 const KIND_CODE: Record<CampKind, () => string> = {
     quran: () => t('КУР'), quran_ru: () => t('РУС'), cevsen: () => t('ЖЕВ'), book: () => t('КИТ'), salawat: () => t('САЛ'), qada: () => t('КАЗ')
 };
-const KIND_ICON: Record<CampKind, React.FC<{ className?: string; strokeWidth?: number }>> = {
-    quran: BookOpenText, quran_ru: Languages, cevsen: Shield, book: Library, salawat: Heart, qada: Clock3
+const GLYPH: Record<CampKind, React.ReactNode> = {
+    // the mushaf open on its stand
+    quran: <><path d="M3.5 8.5c3-1.2 5.8-1 8.5 1 2.7-2 5.5-2.2 8.5-1v9c-3-1.1-5.8-.9-8.5 1-2.7-1.9-5.5-2.1-8.5-1z" /><path d="M12 9.5v9" /><path d="M6 21l6-2.5 6 2.5" /><path d="M12 3.2l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" /></>,
+    // the meaning: a bound book with the crescent on its cover
+    quran_ru: <><path d="M6 3.5h11.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.5-1.5v-14A1.5 1.5 0 0 1 6 3.5z" /><path d="M7.5 3.5v17" /><path d="M14.6 8.4a3.1 3.1 0 1 0 0 5.2 2.5 2.5 0 1 1 0-5.2z" /><path d="M16.4 10.2l.35.7.75.1-.55.5.15.75-.7-.35-.7.35.15-.75-.55-.5.75-.1z" /></>,
+    // the Jawshan: armour, a shield with an eight-pointed star
+    cevsen: <><path d="M12 2.8l7.5 2.7v5.8c0 4.6-3.1 8.2-7.5 10.1-4.4-1.9-7.5-5.5-7.5-10.1V5.5z" /><path d="M12 7.6l1.2 1.6 2-.1-.1 2 1.6 1.2-1.6 1.2.1 2-2-.1L12 17l-1.2-1.6-2 .1.1-2-1.6-1.2 1.6-1.2-.1-2 2 .1z" /></>,
+    // books on a shelf
+    book: <><path d="M3.5 20.5h17" /><path d="M5 20.5V6h3.5v14.5M8.5 20.5V8.5H12v12" /><path d="M13.6 8l3.4-.9 3.2 12.6-3.4.9z" /><path d="M5 9h3.5M8.5 11H12" /></>,
+    // a rose, the gift of salawat
+    salawat: <><path d="M12 13.5c-3 0-4.6-2.2-4.6-4.6 0-1.7 1-3.2 2.4-3.9.5 1.2 1.3 1.9 2.2 2.2.9-.3 1.7-1 2.2-2.2 1.4.7 2.4 2.2 2.4 3.9 0 2.4-1.6 4.6-4.6 4.6z" /><path d="M10.2 9.2c.6.7 1.1 1 1.8 1s1.2-.3 1.8-1" /><path d="M12 13.5v7.5" /><path d="M12 17.5c-1.6-1.6-3.6-1.8-5-1.2 1 1.6 3 2.2 5 1.2zM12 16c1.4-1.3 3.2-1.5 4.5-.9-.9 1.4-2.7 1.9-4.5.9z" /></>,
+    // the prayer rug, its mihrab arch
+    qada: <><path d="M6.5 3.5h11v16h-11z" /><path d="M9.2 19.5v-6.2a2.8 2.8 0 0 1 5.6 0v6.2" /><path d="M12 6.5v1.6" /><path d="M6.5 21.5v-2M9 21.5v-2M11.5 21.5v-2M14 21.5v-2M17.5 21.5v-2" /></>
 };
-const KindIc: React.FC<{ k: CampKind }> = ({ k }) => { const I = KIND_ICON[k]; return <i className="chp-ic" aria-hidden="true"><I className="w-3.5 h-3.5" strokeWidth={1.5} /></i>; };
+const Glyph: React.FC<{ k: CampKind; className?: string }> = ({ k, className }) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.35} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">{GLYPH[k]}</svg>
+);
+const KindIc: React.FC<{ k: CampKind }> = ({ k }) => <i className="chp-ic cl-ic" aria-hidden="true"><Glyph k={k} className="w-[1.05rem] h-[1.05rem]" /></i>;
 
 const ONE_KHATM = 604;
 const Summary: React.FC<{ camp: Camp; rows: Ranked[]; board: BoardRow[]; days: DayRow[] }> = ({ camp, rows, board, days }) => {
@@ -370,7 +384,7 @@ const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows }) => {
             <ol className="chh-list">
                 {list.filter(h => h.score > 0).map(h => (
                     <li key={h.key} data-first={h.place === 1 || undefined} data-guests={h.guests || undefined}>
-                        <span className="chh-place font-display tabular">{h.guests ? '·' : h.place === 1 ? <Crown className="w-4 h-4" /> : h.place}</span>
+                        <span className="chh-place font-display" data-medal={!h.guests && h.place <= 3 ? MEDAL[h.place - 1] : undefined}>{h.guests ? '·' : h.place <= 3 ? ROMAN[h.place - 1] : h.place}</span>
                         <span className="chh-who">
                             <b>{h.guests ? t('Коноктор') : h.name}</b>
                             <small className="tabular">{t('{0} киши · орточо {1}', h.people, fmt(Math.round(h.avg)))}</small>
@@ -399,11 +413,11 @@ const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open:
                     return (
                         <li key={r.userId} data-me={r.userId === me || undefined} data-top={r.place <= 3 || undefined}>
                             <button type="button" className="cb-row" onClick={() => setOpen(isOpen ? null : r.userId)} aria-expanded={isOpen}>
-                                <span className="cb-place font-display tabular" data-medal={r.score > 0 && r.place <= 3 ? MEDAL[r.place - 1] : undefined}>{r.place}</span>
+                                <span className="cb-place font-display tabular" data-medal={r.score > 0 && r.place <= 3 ? MEDAL[r.place - 1] : undefined}>{r.score > 0 && r.place <= 3 ? ROMAN[r.place - 1] : r.place}</span>
                                 <Avatar name={r.name} role="member" size="sm" />
                                 <span className="cb-who">
                                     <b>{r.name}</b>
-                                    <small>{r.guest ? t('конок') : r.house ?? ''}{(() => { const ks = CAMP_KINDS.filter(k => (r.totals[k] ?? 0) > 0); return ks.length ? <span className="cb-kinds" aria-hidden="true">{ks.map(k => { const I = KIND_ICON[k]; return <I key={k} className="w-3 h-3" strokeWidth={1.6} />; })}</span> : null; })()}</small>
+                                    <small>{r.guest ? t('конок') : r.house ?? ''}{(() => { const ks = CAMP_KINDS.filter(k => (r.totals[k] ?? 0) > 0); return ks.length ? <span className="cb-kinds" aria-hidden="true">{ks.map(k => <Glyph key={k} k={k} className="w-[.85rem] h-[.85rem]" />)}</span> : null; })()}</small>
                                     <span className="chg-bar cb-line" aria-hidden="true"><i style={{ width: `${(r.score / top) * 100}%` }} /></span>
                                 </span>
                                 <span className="cb-score font-display tabular">{fmt(r.score)}</span>

@@ -6496,3 +6496,15 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .chh-list .chh-score { font-size: 1.4rem; color: var(--text-primary); }
 .camp-board li .cb-place[data-medal="silver"] { color: #b9bcc4; box-shadow: none; }
 .camp-board li .cb-place[data-medal="bronze"] { color: #c08a5a; box-shadow: none; }
+/* top three: Roman numerals in metal */
+.camp-board li .cb-place[data-medal], .chh-list .chh-place[data-medal] { width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; font-size: 1.45rem; font-weight: 500; letter-spacing: .02em; line-height: 1;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; position: relative; padding-bottom: .3rem; }
+.camp-board li .cb-place[data-medal]::after, .chh-list .chh-place[data-medal]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1.1rem; height: 1px; transform: translateX(-50%); background: currentColor; opacity: .7; }
+[data-medal="gold"].cb-place, [data-medal="gold"].chh-place { color: #d9b866; background-image: linear-gradient(180deg, #f6e3a1 0%, #d4a845 48%, #9c7424 100%); filter: drop-shadow(0 0 6px rgba(212, 168, 69, .35)); }
+[data-medal="silver"].cb-place, [data-medal="silver"].chh-place { color: #c4c8d0; background-image: linear-gradient(180deg, #f4f6f9 0%, #b9bec7 50%, #7d838d 100%); }
+[data-medal="bronze"].cb-place, [data-medal="bronze"].chh-place { color: #c58c5c; background-image: linear-gradient(180deg, #f0c49b 0%, #c4864f 50%, #8a5630 100%); }
+:root:not(.dark) [data-medal="gold"].cb-place, :root:not(.dark) [data-medal="gold"].chh-place { background-image: linear-gradient(180deg, #c99a2e 0%, #8a6418 100%); filter: none; }
+:root:not(.dark) [data-medal="silver"].cb-place, :root:not(.dark) [data-medal="silver"].chh-place { background-image: linear-gradient(180deg, #9aa0aa 0%, #5d636c 100%); }
+:root:not(.dark) [data-medal="bronze"].cb-place, :root:not(.dark) [data-medal="bronze"].chh-place { background-image: linear-gradient(180deg, #b77a45 0%, #7a4a26 100%); }
+.cl-ic { width: 2.1rem; height: 2.1rem; border-color: color-mix(in oklab, var(--gold) 55%, transparent); background: radial-gradient(circle at 50% 35%, color-mix(in oklab, var(--gold) 14%, transparent), transparent 70%); }
+.cb-kinds svg { opacity: .85; }
