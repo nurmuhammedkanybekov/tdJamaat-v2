@@ -3156,7 +3156,7 @@ img, svg { -webkit-user-drag: none; }
 .tasbihat[data-lh="calm"] { line-height: 1.8; }
 .tasbihat[data-lh="airy"] { line-height: 2.05; letter-spacing: .005em; }
 .tasbihat[data-lh="airy"] .tasbihat-p { margin-top: 1.1em; }
-:root[data-paper="sepia"] { --gold: #7a5a22; --gold-bright: #a87c32; --gold-dim: #7a5e2c; --gold-ink: #f8f1e0; --page-plane: #f4ecd8; --surface: #efe5cc; --text-primary: #3b2f1e; --text-secondary: #5a4a33; --text-muted: #8a7758; --border: #e2d5b6; --border-strong: #d4c39b; }
+:root[data-paper="sepia"] { --gold: #7a5a22; --gold-bright: #a87c32; --gold-dim: #7a5e2c; --gold-ink: #f8f1e0; --page-plane: #f4ecd8; --surface: #efe5cc; --text-primary: #3b2f1e; --text-secondary: #5a4a33; --text-muted: #6b5a40; --border: #e2d5b6; --border-strong: #d4c39b; }
 :root[data-paper="dusk"] { --gold: #c9a961; --gold-bright: #dcc285; --gold-dim: #937d4b; --gold-ink: #0c0c0d; --page-plane: #1c1915; --surface: #24201b; --text-primary: #e8dcc2; --text-secondary: #c9bb9c; --text-muted: #8f8370; --border: #332d25; --border-strong: #453d31; }
 :root[data-paper] body { background: var(--page-plane); }
 :root[data-paper] .bd, :root[data-paper] .zsky, :root[data-paper] .zsky-day, :root[data-paper] .zsky-glow { display: none; }
@@ -6564,3 +6564,9 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 :root[data-paper="sepia"] .t-bar button[data-on], :root[data-paper="sepia"] .t-bar button:hover { color: var(--gold); }
 :root[data-paper="sepia"] .t-bar button::before { background: rgba(60, 40, 10, .07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 .5px rgba(60, 40, 10, .08); }
 :root[data-paper="sepia"] .t-bar-row::after, :root[data-paper="sepia"] .t-size.t-comfort::after { background: linear-gradient(150deg, #fff, rgba(255, 255, 255, .5) 35%, rgba(60, 40, 10, .08) 70%, rgba(60, 40, 10, .12)); }
+:root:not(.dark) .ctools-target select { color: color-mix(in oklab, var(--gold) 72%, #000); }
+:root[data-paper="dusk"] .nav-drawer { background: linear-gradient(180deg, color-mix(in oklab, var(--page-plane) 80%, transparent), color-mix(in oklab, var(--page-plane) 90%, transparent)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 .5px rgba(255, 255, 255, .1), 0 30px 70px -20px rgba(0, 0, 0, .7); }
+:root[data-paper="dusk"] .nav-find, :root[data-paper="dusk"] .nav-x { background: rgba(255, 255, 255, .07); }
+:root[data-paper="dusk"] .nav-row[aria-current="page"] { background: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .04)); }
+:root[data-paper="dusk"] .nav-row[aria-current="page"] .nav-row-l, :root[data-paper="dusk"] .nav-row[aria-current="page"] > svg { color: var(--gold-bright); }
+:root[data-paper="dusk"] .nav-drawer::after, :root[data-paper="dusk"] .lang-menu::after, :root[data-paper="dusk"] .sheet-glass::after { background: linear-gradient(150deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .1) 30%, rgba(255, 255, 255, .03) 60%, rgba(255, 255, 255, .22)); }
