@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useEffect, useState } from 'react';
 import { TazalykItems } from './TazalykItems';
 import { AlertCircle, CalendarDays, CalendarPlus, CheckCircle2, Download, Loader2, Lock, LockOpen, Save, Sparkles, Target, Trash2 } from 'lucide-react';
@@ -67,7 +68,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ data, onClose, onChanged
             const msg = await fn();
             if (msg) setOk(msg);
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            setError(errText(err));
         } finally {
             setBusy(null);
         }

@@ -80,6 +80,10 @@ export const endOf = (c: Camp) => {
     const [y, m, d] = c.lastDay.split('-').map(Number);
     return new Date(Date.UTC(y, m - 1, d + 1) - 3600_000);
 };
+export const endsAt = (c: Camp) => {
+    const end = endOf(c), closed = c.closedAt ? new Date(c.closedAt) : null;
+    return closed && closed < end ? closed : end;
+};
 export const dayOf = (c: Camp, today: string) => {
     const a = new Date(`${c.firstDay}T12:00:00Z`).getTime(), b = new Date(`${today}T12:00:00Z`).getTime(), z = new Date(`${c.lastDay}T12:00:00Z`).getTime();
     const all = Math.round((z - a) / 864e5) + 1;
@@ -103,7 +107,6 @@ export const houseStandings = (rows: Ranked[]): HouseStanding[] => {
         const score = list.reduce((s, r) => s + r.score, 0);
         return { key: key || 'guests', name: key || null, guests: !key, people: list.length, score, avg: list.length ? score / list.length : 0, best: list[0] ?? null, place: 0 };
     });
-    // the guests compete as one team beside the houses
     const teams = all.sort((a, b) => b.score - a.score || b.avg - a.avg);
     teams.forEach((h, i) => { h.place = i > 0 && h.score === teams[i - 1].score ? teams[i - 1].place : i + 1; });
     return teams;

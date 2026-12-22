@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, ListChecks, Loader2, Lock, Sparkles } from 'lucide-react';
 import { fetchTazalykBoard, saveTazalyk } from '../services/dataService';
@@ -62,7 +63,7 @@ const HouseRow: React.FC<{
     const save = async () => {
         setBusy(true); setError(null);
         try { await saveTazalyk(houseId, week, scores, note); setDone(true); onSaved(); }
-        catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+        catch (e) { setError(errText(e)); }
         finally { setBusy(false); }
     };
 
@@ -140,7 +141,7 @@ export const TazalykPanel: React.FC<{
     const load = () => fetchTazalykBoard().then(b => {
         setBoard(b);
         setWeek(w => w ?? (b.weeks.length ? b.weeks[b.weeks.length - 1].weekNumber : null));
-    }).catch(e => setError(e instanceof Error ? e.message : String(e)));
+    }).catch(e => setError(errText(e)));
     useEffect(() => { load(); }, []);
 
     if (error) return <p role="alert" className="px-5 py-8 text-center" style={{ color: 'var(--danger)' }}>{error}</p>;

@@ -1,6 +1,6 @@
 import { getLang, t } from '../i18n';
 import { localChanged } from './localEvent';
-import { dayDeltas, didOf, tellDid } from './did';
+import { cevsenGain, dayDeltas, didOf, tellDid } from './did';
 import { HISN_ARABIC } from './zikrHisn';
 
 export interface Zikr {
@@ -144,19 +144,13 @@ export const loadZikr = (): ZikrStore => {
 };
 const SALAWATS = ['salawat', 'salli_sallim'];
 const salawatIn = (d: Record<string, number> | undefined) => SALAWATS.reduce((n, id) => n + (d?.[id] ?? 0), 0);
-type CevsenDays = { log?: Record<string, number>; reads?: Record<string, number[]> } | undefined;
-const cevsenDays = (c: CevsenDays): Record<string, number> => {
-    const out: Record<string, number> = { ...(c?.log ?? {}) };
-    for (const [k, list] of Object.entries(c?.reads ?? {})) out[k] = Math.max(out[k] ?? 0, list.length);
-    return out;
-};
 export const saveZikr = (s: ZikrStore) => {
     const before = loadZikr();
     const fixed = Object.fromEntries(Object.entries(s.fixed ?? {}).filter(([k]) => k.split('|')[0] in s.days));
     try { localStorage.setItem(KEY, JSON.stringify({ ...s, fixed })); } catch {} localChanged();
     tellDid([
         didOf('salawat', dayDeltas(before.days, s.days, salawatIn)),
-        didOf('cevsen', dayDeltas(cevsenDays(before.cevsen as CevsenDays), cevsenDays(s.cevsen as CevsenDays), v => v ?? 0))
+        didOf('cevsen', cevsenGain(before.cevsen as Parameters<typeof cevsenGain>[0], s.cevsen as Parameters<typeof cevsenGain>[1]))
     ]);
 };
 

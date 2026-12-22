@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, CircleAlert, CircleDashed, Loader2 } from 'lucide-react';
 import type { Theme } from '../theme';
@@ -51,7 +52,7 @@ export const SignInCheck: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                 }
             }
             setSteps(out);
-        })().catch(e => setSteps([{ label: t('Ката'), state: 'bad', text: String((e as Error)?.message ?? e) }]));
+        })().catch(e => setSteps([{ label: t('Ката'), state: 'bad', text: errText(e) }]));
     }, []);
 
     const icon = (s: State) => s === 'ok' ? <CheckCircle2 className="w-5 h-5" style={{ color: 'var(--success)' }} />

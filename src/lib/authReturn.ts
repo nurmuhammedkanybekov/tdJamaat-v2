@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import { supabase } from './supabase';
 
 export const isStandaloneApp = (): boolean => {
@@ -16,7 +17,7 @@ export const finishGoogleReturn = async (): Promise<void> => {
         const { error } = await supabase.auth.exchangeCodeForSession(code);
         if (error) throw error;
     } catch (e) {
-        const msg = (e as Error)?.message ?? String(e);
+        const msg = errText(e);
         try {
             sessionStorage.setItem('tdjamaat-auth-error', msg);
             const back = JSON.parse(sessionStorage.getItem('tdjamaat-auth-return') ?? 'null') ?? {};

@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import { GoogleButton } from '../components/GoogleButton';
 import React, { Suspense, lazy, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, Check, CloudOff, KeyRound, Loader2, LogOut, Pencil, RefreshCw, Trash2 } from 'lucide-react';
@@ -100,7 +101,7 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
     const remove = async () => {
         setBusy(true); setErr('');
         try { await deleteMyAccount(); go('#/today'); window.location.reload(); }
-        catch (e) { setErr((e as Error)?.message ?? String(e)); setBusy(false); }
+        catch (e) { setErr(errText(e)); setBusy(false); }
     };
     const statusLine = status.state === 'saving' ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />{t('Сакталууда…')}</>
         : status.state === 'saved' ? <><Check className="w-3.5 h-3.5" />{t('Сакталды · {0}', time(status.at))}</>
@@ -230,7 +231,7 @@ const AccountSettings: React.FC<{ who: GoogleUser; onName: (n: string) => void }
     const run = async (fn: () => Promise<void>, ok: string) => {
         setBusy(true); setMsg(null);
         try { await fn(); setMsg({ ok: true, text: ok }); setOpen(''); setPass(''); }
-        catch (e) { setMsg({ ok: false, text: (e as Error)?.message ?? String(e) }); }
+        catch (e) { setMsg({ ok: false, text: errText(e) }); }
         setBusy(false);
     };
     const email = who.provider === 'email';

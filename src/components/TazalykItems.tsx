@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Loader2, Plus, X } from 'lucide-react';
 import { saveTazalykItems } from '../services/dataService';
@@ -31,7 +32,7 @@ export const TazalykItems: React.FC<{ items: string[]; onSaved: () => void }> = 
             await saveTazalykItems(names, renames);
             setRows(names.map(name => ({ orig: name, name })));
             setOk(true); onSaved();
-        } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+        } catch (e) { setErr(errText(e)); }
         finally { setBusy(false); }
     };
     return (

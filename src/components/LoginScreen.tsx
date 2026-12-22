@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useEffect, useState } from 'react';
 import { basmalaOf, loadSurah } from '../app/quranData';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
@@ -100,7 +101,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         catch (err) { setError(failText(err, false)); }
         setLoading(false);
     };
-    const google = () => { setLoading(true); signInWithGoogle().catch(err => { setLoading(false); setError(t('Кирүү мүмкүн болгон жок: {0}', err instanceof Error ? err.message : String(err))); }); };
+    const google = () => { setLoading(true); signInWithGoogle().catch(err => { setLoading(false); setError(t('Кирүү мүмкүн болгон жок: {0}', errText(err))); }); };
 
     const heading = step === 'in' ? t('Кирүү') : step === 'up' ? t('Каттоо') : t('Жаңы сыр сөз');
     const lead = step === 'forgot' ? t('Email дарегиңизге шилтеме жөнөтөбүз.') : '';

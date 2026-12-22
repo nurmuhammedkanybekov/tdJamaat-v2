@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useEffect, useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -24,7 +25,7 @@ export const PasswordReset: React.FC = () => {
         e.preventDefault();
         if (pw.length < 8) { setError(t('Сыр сөз кеминде 8 белги болсун')); return; }
         setBusy(true); setError('');
-        try { await setNewPassword(pw); setDone(true); } catch (err) { setError(err instanceof Error ? err.message : String(err)); }
+        try { await setNewPassword(pw); setDone(true); } catch (err) { setError(errText(err)); }
         setBusy(false);
     };
     return (

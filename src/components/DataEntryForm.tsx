@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import { DEFAULT_TAZALYK_ITEMS } from '../utils/tazalyk';
 import { useModal } from '../hooks/useModal';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -145,7 +146,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
             if (!weeks.includes(defaultWeekNumber) && weeks.length) setWeekNumber(Math.max(...weeks));
             if (isAdmin && !selectedHouseId && houseList.length > 0) setSelectedHouseId(houseList[0].id);
         }).catch(err => {
-            setError(t('Маалымат жүктөлгөн жок: {0}', err instanceof Error ? err.message : String(err)));
+            setError(t('Маалымат жүктөлгөн жок: {0}', errText(err)));
         }).finally(() => setLoading(false));
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -160,7 +161,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                 const hist = await fetchHouseHistory(selectedHouseId, today.map(m => m.id));
                 if (!cancelled) { setAllMembers(all); setHistory(hist); }
             })
-            .catch(err => { if (!cancelled) setError(t('Мүчөлөр жүктөлгөн жок: {0}', err instanceof Error ? err.message : String(err))); });
+            .catch(err => { if (!cancelled) setError(t('Мүчөлөр жүктөлгөн жок: {0}', errText(err))); });
         return () => { cancelled = true; };
     }, [selectedHouseId]);
 

@@ -23,3 +23,16 @@ export const dayDelta = <T>(before: Record<string, T> | undefined, after: Record
 
 export const didOf = (kind: DidKind, days: Record<string, number>): Did =>
     ({ kind, amount: Object.values(days).reduce((s, n) => s + n, 0), days });
+
+const distinct = (v: number[] | undefined) => new Set(v ?? []).size;
+export const pageDays = (before: Record<string, number[]> | undefined, after: Record<string, number[]> | undefined, now = new Date()) => dayDeltas(before, after, distinct, now);
+
+type CevsenBit = { parts?: number[]; khatms?: string[]; reads?: Record<string, number[]>; mine?: number[] } | undefined;
+export const cevsenGain = (before: CevsenBit, after: CevsenBit, now = new Date()): Record<string, number> => {
+    const round = (c: CevsenBit) => (c?.khatms?.length ?? 0) * 100 + (c?.parts?.length ?? 0);
+    const mine = new Set(after?.mine ?? []);
+    const out = mine.size ? dayDeltas(before?.reads, after?.reads, v => distinct((v ?? []).filter(n => mine.has(n))), now) : {};
+    const today = ymd(now), step = round(after) - round(before);
+    if (step) { const n = (out[today] ?? 0) + step; if (n) out[today] = n; else delete out[today]; }
+    return out;
+};

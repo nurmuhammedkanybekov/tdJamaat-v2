@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useMemo, useState } from 'react';
 import { Check, Loader2, Lock, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { DataFile } from '../types';
@@ -69,7 +70,7 @@ const RecordForm: React.FC<{ memberId: string; mode: 'record' | 'goal'; onSaved:
             if (mode === 'record') await addJattooRecord({ ...base, amount: category === 'quran' ? to - from + 1 : amount, recitedOn: date });
             else await addJattooGoal({ ...base, target: category === 'quran' ? to - from + 1 : amount, dueDate: due || null });
             setSaved(true); setTitle(''); setNote(''); onSaved();
-        } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+        } catch (e) { setError(errText(e)); }
         finally { setBusy(false); }
     };
 
@@ -163,7 +164,7 @@ const RecordEdit: React.FC<{ r: JattooRecord; onSave: (patch: Parameters<typeof 
     const save = async () => {
         setBusy(true); setErr('');
         try { await onSave(quran ? { title: s.name, surah: surahN, ayahFrom: from, ayahTo: to, recitedOn: day } : { title, amount, recitedOn: day }); }
-        catch (e) { setErr(e instanceof Error ? e.message : String(e)); setBusy(false); }
+        catch (e) { setErr(errText(e)); setBusy(false); }
     };
     const num = (v: number, set: (n: number) => void, max?: number) => <input type="number" inputMode="numeric" min={1} max={max} value={v} onChange={e => set(Number(e.target.value))} className="w-[4.8rem] px-2.5 py-2 tabular" style={field} />;
     return (
@@ -232,7 +233,7 @@ export const JattooSheet: React.FC<{
     const [error, setError] = useState<string | null>(null);
     const records = (data.jattoo?.records ?? []).filter(r => r.memberId === memberId);
     const goals = (data.jattoo?.goals ?? []).filter(g => g.memberId === memberId);
-    const remove = async (fn: () => Promise<void>) => { setError(null); try { await fn(); await onChanged(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } };
+    const remove = async (fn: () => Promise<void>) => { setError(null); try { await fn(); await onChanged(); } catch (e) { setError(errText(e)); } };
 
     return (
         <Sheet title={t('Жаттоо')} onClose={onClose} width="44rem">
@@ -309,7 +310,7 @@ export const JattooProfile: React.FC<{
     const notes = (data.jattoo?.records ?? []).filter(r => r.memberId === memberId);
     const log = (data.jattoo?.log ?? []).filter(e => e.memberId === memberId);
     const [err, setErr] = useState('');
-    const act = async (fn: () => Promise<void>) => { setErr(''); try { await fn(); manage?.onChanged(); } catch (e) { const m = e instanceof Error ? e.message : String(e); setErr(/policy|permission/i.test(m) ? t('Бул үчүн админ supabase/own-records-2026-12.sql файлын иштетиши керек.') : m); throw e; } };
+    const act = async (fn: () => Promise<void>) => { setErr(''); try { await fn(); manage?.onChanged(); } catch (e) { const m = errText(e); setErr(/policy|permission/i.test(m) ? t('Бул үчүн админ supabase/own-records-2026-12.sql файлын иштетиши керек.') : m); throw e; } };
     const goals = hideGoals ? [] : (data.jattoo?.goals ?? []).filter(g => g.memberId === memberId);
     const views = goals.map(g => planView(g, data.jattoo?.records ?? [], data.jattoo?.log ?? [], today()))
         .filter(v => v.state !== 'dropped').sort((a, b) => Number(a.state === 'done') - Number(b.state === 'done'));

@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import { cevsenOf } from '../utils/cevsen';
 import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
@@ -311,7 +312,7 @@ const OwnName: React.FC<{ name: string; shown: string }> = ({ name, shown }) => 
     const [err, setErr] = useState('');
     const save = async () => {
         setBusy(true); setErr('');
-        try { await saveDisplayName(v); setEdit(false); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+        try { await saveDisplayName(v); setEdit(false); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
     };
     if (!edit) return (
         <button type="button" className="own-name" onClick={() => { setV(name); setEdit(true); }} title={t('Атымды өзгөртүү')}>

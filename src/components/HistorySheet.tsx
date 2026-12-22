@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { isAdminRole } from '../services/authService';
 import { AlertCircle, ArrowRight, Loader2, PlusCircle, ShieldCheck, Home, Pencil, Search, Trash2, Sparkles, LayoutGrid, Target } from 'lucide-react';
@@ -80,7 +81,7 @@ export const HistorySheet: React.FC<HistorySheetProps> = ({ authUser, data, onCl
     useEffect(() => {
         fetchAuditLog({ houseId: isAdmin ? null : authUser.houseId, limit: 400 })
             .then(setEntries)
-            .catch(err => setError(err instanceof Error ? err.message : String(err)));
+            .catch(err => setError(errText(err)));
     }, [isAdmin, authUser.houseId]);
 
     const rich = useMemo(() => (entries ?? []).map(e => {

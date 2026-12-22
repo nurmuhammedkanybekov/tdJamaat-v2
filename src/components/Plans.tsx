@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useMemo, useState } from 'react';
 import { ChallengeDesk } from './MonthChallenge';
 import { Eye, Check, ChevronDown, Ear, MessageCircleWarning, Pencil, Plus, Trash2, X } from 'lucide-react';
@@ -82,7 +83,7 @@ const PlanCard: React.FC<{ v: PlanView; events: PlanEvent[]; entries: Entry[]; s
     const st = PLAN_STATE[v.state];
     const live = !readOnly && v.state !== 'done' && v.state !== 'dropped';
     const closed = !readOnly && !live;
-    const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn(); setOpen(null); onChanged(); } catch (e) { setErr((e as Error)?.message ?? String(e)); } finally { setBusy(false); } };
+    const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn(); setOpen(null); onChanged(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); } };
     const s = g.surah ? surahOf(g.surah) : null;
 
     return (
@@ -268,7 +269,7 @@ const NewPlan: React.FC<{ memberId: string; track: PlanTrack; onDone: () => void
             else if (track === 'reading') await addPlan({ memberId, track, title: title || (pFrom === 1 && amount === 604 ? t('Толук Куран (хатм)') : t('Куран окуу')), pageFrom: pFrom, pageTo: Math.min(604, pFrom + amount - 1), target: amount, dueDate: due || null });
             else await addPlan({ memberId, track, title, author, target: amount, dueDate: due || null });
             onDone();
-        } catch (e) { setErr((e as Error)?.message ?? String(e)); } finally { setBusy(false); }
+        } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
     };
     const ok = (quran ? to >= from : track === 'reading' ? amount > 0 : title.trim().length > 0 && amount > 0) && (dueM !== 'own' || !!own);
     return (

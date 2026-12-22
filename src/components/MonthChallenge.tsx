@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { Check } from 'lucide-react';
@@ -471,7 +472,7 @@ const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAc
     const changeLevel = async (to: Level) => {
         setBusy(true); setErr('');
         try { await adjustChallenge(c.memberId, span.key, {}, c.note, to); setLvl(null); onSaved(); }
-        catch (e) { setErr((e as Error)?.message === 'no-access' ? t('Бул адамдын планын өзгөртүүгө укук жок.') : (e as Error)?.message ?? String(e)); }
+        catch (e) { setErr((e as Error)?.message === 'no-access' ? t('Бул адамдын планын өзгөртүүгө укук жок.') : errText(e)); }
         setBusy(false);
     };
     const [vals, setVals] = useState<Partial<Record<ItemKey, number>>>(() => Object.fromEntries(lines.map(l => [l.def.key, l.target])));
@@ -483,7 +484,7 @@ const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAc
         const targets: Partial<Record<ItemKey, number>> = {};
         for (const l of lines) { const v = vals[l.def.key]; if (typeof v === 'number' && v !== l.base) targets[l.def.key] = v; }
         try { await adjustChallenge(c.memberId, span.key, targets, note); setEdit(false); onSaved(); }
-        catch (e) { setErr((e as Error)?.message === 'no-access' ? t('Бул адамдын планын өзгөртүүгө укук жок.') : (e as Error)?.message ?? String(e)); }
+        catch (e) { setErr((e as Error)?.message === 'no-access' ? t('Бул адамдын планын өзгөртүүгө укук жок.') : errText(e)); }
         setBusy(false);
     };
     return (

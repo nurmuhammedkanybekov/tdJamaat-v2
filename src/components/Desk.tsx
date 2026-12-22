@@ -1,3 +1,4 @@
+import { errText } from '../utils/errText';
 import React, { useEffect, useState } from 'react';
 import { currentChallenge, MONTH_NAME } from '../utils/challenges';
 import { fetchChallenges } from '../services/challengeService';
@@ -179,7 +180,7 @@ export const AdminDeskPanel: React.FC<{
         if (!onLock) return;
         if (v && desk.tazalyk && desk.tazalyk.rated < desk.tazalyk.total && !window.confirm(t('Тазалык {0} / {1} үйгө гана коюлду. Баары бир бекитесизби?', desk.tazalyk.rated, desk.tazalyk.total))) return;
         setLocking(true); setLockErr('');
-        try { await onLock(desk.globalWeek, v); } catch (e) { setLockErr((e as Error)?.message ?? String(e)); }
+        try { await onLock(desk.globalWeek, v); } catch (e) { setLockErr(errText(e)); }
         setLocking(false);
     };
     const waiting = !desk.locked && desk.waiting.length > 0;

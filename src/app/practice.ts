@@ -2,7 +2,7 @@ import { dayKey, loadZikr } from '../utils/zikr';
 import type { ZikrStore } from '../utils/zikr';
 import { thursdayOf } from '../utils/weekDates';
 import { localChanged } from '../utils/localEvent';
-import { dayDeltas, didOf, tellDid } from '../utils/did';
+import { dayDeltas, didOf, pageDays, tellDid } from '../utils/did';
 
 const KEY = 'tdjamaat-practice-v1';
 const KEEP_DAYS = 1100;
@@ -33,11 +33,6 @@ const cleanAgain = (v: unknown): Record<string, Again> => {
 export const againOf = (s: PracticeStore, k: string) => s.again?.[k]?.l ?? [];
 export const pagesCount = (s: PracticeStore, k: string) => (s.pages[k] ?? []).length + againOf(s, k).length;
 export const pageTimesOn = (s: PracticeStore, page: number, k: string) => ((s.pages[k] ?? []).includes(page) ? 1 : 0) + againOf(s, k).filter(p => p === page).length;
-const countsOf = (s: PracticeStore) => {
-    const out: Record<string, number> = {};
-    for (const k of new Set([...Object.keys(s.pages), ...Object.keys(s.again ?? {})])) out[k] = pagesCount(s, k);
-    return out;
-};
 
 const empty = (): PracticeStore => ({ tasbihat: {}, pages: {} });
 
@@ -67,8 +62,8 @@ export const savePractice = (s: PracticeStore) => {
     window.dispatchEvent(new Event('tdjamaat-practice'));
     localChanged();
     tellDid([
-        didOf('quran', dayDeltas(countsOf(before), countsOf({ ...s, pages, again }), v => v ?? 0)),
-        didOf('quran_ru', dayDeltas(before.tr, tr, v => v?.l.length ?? 0))
+        didOf('quran', pageDays(before.pages, pages)),
+        didOf('quran_ru', dayDeltas(before.tr, tr, v => new Set(v?.l ?? []).size))
     ]);
 };
 

@@ -1,0 +1,5 @@
+select 'function' as kind, f as missing
+  from unnest(array['camp_board', 'camp_days', 'camp_me', 'camp_person_log', 'camp_requests', 'chat_photos', 'delete_my_account', 'hand_over_house', 'jamaat_rows', 'link_member_account', 'member_account_states', 'month_together', 'my_captain', 'my_earlier_store', 'my_person', 'results_version', 'set_tazalyk_items', 'set_week_dates', 'staff_email', 'start_new_season']) f
+ where not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = f)
+union all
+select 'table', t from unnest(array['account_photos', 'announcements', 'audit_log', 'camp_log', 'camp_people', 'camps', 'house_activity', 'house_goals', 'house_tazalyk', 'houses', 'member_accounts', 'member_practice', 'members', 'memorization', 'memorization_goals', 'month_challenges', 'plan_events', 'season_settings', 'seasons', 'study_log', 'tahajjud_rounds', 'user_store', 'weekly_metrics', 'weeks']) t where to_regclass('public.' || t) is null;
