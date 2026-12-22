@@ -36,6 +36,7 @@ const campError = (e: unknown): string => {
     if (/not counting/i.test(m)) return t('Мелдеш азыр жүрбөй жатат, ошондуктан жазуу кошулбайт.');
     if (/not in this camp/i.test(m)) return t('Сиз бул мелдешке катталган эмессиз.');
     if (/not yours/i.test(m)) return t('Бул адамдын эсебин оңдоого укугуңуз жок.');
+    if (/out of range|amount_check/i.test(m)) return t('Сан өтө чоң. Аны бөлүп, бир нече жолу кошуңуз.');
     if (/too much/i.test(m)) return /^\d+$/.test(d) ? t('Бир жолу эң көбү {0} кошсо болот. Калганын экинчи жолу кошуңуз.', fmt(Number(d))) : t('Сан өтө чоң. Аны бөлүп, бир нече жолу кошуңуз.');
     if (/daily limit/i.test(m)) { const [had, cap] = d.split('/').map(Number); return had >= 0 && cap > 0 ? t('Бүгүн буга чейин {0} кошулган. Бир күндө эң көбү {1}. Көбүрөөк болсо, админге жазыңыз.', fmt(had), fmt(cap)) : t('Бүгүнкү чекке жеттиңиз. Санды азайтып көрүңүз же админге жазыңыз.'); }
     if (/fetch|network|load failed/i.test(m)) return t('Интернет жок. Жазууңуз кошулган жок, бир аздан кийин кайра басыңыз.');
@@ -60,6 +61,7 @@ export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggle
     const [kept, setKept] = useState(() => { const k = keptCamp(); return !campId || k?.camp?.id === campId ? k : null; });
     const [board, setBoard] = useState<BoardRow[] | null>(null);
     const [days, setDays] = useState<DayRow[]>([]);
+    const [boardAt, setBoardAt] = useState(0);
     const [loaded, setLoaded] = useState(false);
     const [ceremony, setCeremony] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -78,7 +80,7 @@ export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggle
             setLoaded(true);
             if (!k) return;
             setKept(k);
-            if (k.camp && (k.status === 'in' || staff)) { setBoard(await fetchBoard(k.camp.id)); setDays(await fetchDays(k.camp.id)); }
+            if (k.camp && (k.status === 'in' || staff)) { const asked = Date.now(); setBoard(await fetchBoard(k.camp.id)); setBoardAt(asked); setDays(await fetchDays(k.camp.id)); }
         } catch { setLoaded(true); }
     }, [staff, campId]);
 
@@ -102,13 +104,16 @@ export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggle
     }, [endAt, refresh]);
 
     const ranked = useMemo(() => (board && camp ? rank(board, camp.points) : []), [board, camp]);
+    const sheetWas = useRef(false);
+    useEffect(() => { if (adding) sheetWas.current = true; }, [adding]);
     const winners = ranked.filter(r => r.score > 0).slice(0, 3);
     const celebrate = phase === 'over' && winners.length > 0;
     useEffect(() => {
-        if (!celebrate || !camp || adding || resultSeen(camp)) return;
-        const id = window.setTimeout(() => setCeremony(true), 450);
+        if (!celebrate || !camp || adding || boardAt < endAt || resultSeen(camp)) return;
+        const id = window.setTimeout(() => setCeremony(true), sheetWas.current ? 450 : 60);
         return () => window.clearTimeout(id);
-    }, [celebrate, camp, adding]);
+    }, [celebrate, camp, adding, boardAt, endAt]);
+    const waitForShow = celebrate && !!camp && !resultSeen(camp);
     const endCeremony = useCallback(() => { if (camp) sawResult(camp); setCeremony(false); }, [camp]);
     const { self } = useSelf();
     const [mine, setMine] = useState<string | null>(() => { try { return localStorage.getItem(MINE_KEY); } catch { return null; } });
@@ -143,7 +148,7 @@ export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggle
     return (
         <AppFrame page="challenges" title={title} kicker={t('Мелдеш')} back="#/challenges" theme={theme} onToggleTheme={onToggleTheme}>
             <div className="camp">
-                {!camp && !loaded && ctx.signedIn ? <p className="camp-empty">…</p> : !camp ? (
+                {!camp && !loaded ? <p className="camp-empty">…</p> : !camp ? (
                     <p className="camp-empty">{ctx.signedIn || ctx.member?.status ? t('Азырынча мелдеш жок.') : t('Мелдешти көрүү үчүн аккаунтуңуз менен кириңиз.')}</p>
                 ) : (<>
                     <CampHead camp={camp} foot={status === 'in' && phase === 'soon' ? <>
@@ -174,7 +179,8 @@ export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggle
                     {board && phase === 'soon' && <Registered rows={ranked} me={me?.userId ?? uid}
                         onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(campError(e))); } : undefined} />}
 
-                    {board && phase !== 'soon' && (<>
+                    {waitForShow && <p className="camp-empty" aria-hidden="true">…</p>}
+                    {board && phase !== 'soon' && !waitForShow && (<>
                         <Podium top={ranked.slice(0, 3)} soon={false} final={phase === 'over'} points={camp.points} onReplay={celebrate ? () => setCeremony(true) : undefined} />
                         {phase === 'over' && <Summary camp={camp} rows={ranked} board={board} days={days} />}
                         {me && <MyCard me={me} total={ranked.length} first={ranked[0]?.score ?? 0} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
