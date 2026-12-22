@@ -26,7 +26,7 @@ import { hijriOf } from '../utils/islamicCalendar';
 import { HIJRI_MONTHS } from '../utils/hijri';
 import { ChallengeToday } from '../components/ChallengeToday';
 import { Medallion } from '../components/Ornament';
-import { CampCard } from './CampCard';
+import { CampCard, PastCamps } from './CampCard';
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const toDate = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -189,27 +189,36 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     const monthLine = !cur ? t('Ражаб, Шаабан жана Рамазанда') : cur.state === 'soon' ? t('{0} күндөн кийин башталат', cur.daysLeft)
         : month ? t('{0} · {1}-күн', LEVEL_NAME[month.level](), cur.day) : t('Деңгээл тандоо');
     const thLine = round?.status === 'on' ? t('{0} түн калды', daysLeft) : round?.status === 'soon' ? t('{0} күндөн кийин башталат', round.until) : round?.status === 'won' ? t('Толду') : t('Ражаб, Шаабан жана Рамазан');
+    const monthName = cur ? t('{0} чакырыгы', MONTH_NAME[cur.span.month]()) : '';
+    const quranName = getLang() === 'ky' ? 'Куран хатмы' : t('Куранды хатм кылуу'), cevsenName = getLang() === 'ky' ? 'Жевшен хатмы' : t('Жевшенди хатм кылуу');
+    const active = [
+        cur && cur.state === 'now' && month && <Cell key="m" icon={CalendarCheck} kind="month" to="#/challenges/month" name={monthName} line={monthLine} f={(monthPct ?? 0) / 100} fig={<>{monthPct ?? 0}<small>%</small></>} />,
+        round && round.status !== 'over' && <Cell key="t" icon={MoonStar} kind="tahajjud" to="#/challenges/tahajjud" name={t('Тахажжуд')} line={thLine} f={round.count / round.goal} fig={<>{round.count}<small>/{round.goal}</small></>} />,
+        quran.round.size > 0 && <Cell key="q" icon={BookOpen} kind="quran" to="#/challenges/khatm" name={quranName} line={t('{0} бет калды', MUSHAF_PAGES - quran.round.size)} f={quran.round.size / MUSHAF_PAGES} fig={<>{quran.round.size}<small>/{MUSHAF_PAGES}</small></>} />,
+        cevsen.parts.length > 0 && <Cell key="c" icon={Shield} kind="cevsen" to="#/challenges/khatm" name={cevsenName} line={t('{0} бөлүм калды', 100 - cevsen.parts.length)} f={cevsen.parts.length / 100} fig={<>{cevsen.parts.length}<small>/100</small></>} />
+    ].filter(Boolean);
+    const open = [
+        cur && !(cur.state === 'now' && month) && <OpenRow key="m" icon={CalendarCheck} to="#/challenges/month" name={monthName} say={t('Деңгээлди өзүңүз тандап, ай бою күн сайын аткарасыз.')} side={cur.state === 'soon' ? t('{0} күндөн кийин башталат', cur.daysLeft) : t('{0} күн калды', cur.span.days - cur.day + 1)} />,
+        !(round && round.status !== 'over') && <OpenRow key="t" icon={MoonStar} to="#/challenges/tahajjud" name={t('Тахажжуд')} say={t('Түнкү намазга туруп, окулган түндөрдү белгилейсиз.')} side={t('{0} түн', GOAL)} />,
+        !quran.round.size && <OpenRow key="q" icon={BookOpen} to="#/challenges/khatm" name={quranName} say={t('Куранды өз ылдамдыгыңызда башынан аягына чейин окуйсуз.')} side={t('{0} бет', MUSHAF_PAGES)} />,
+        !cevsen.parts.length && <OpenRow key="c" icon={Shield} to="#/challenges/khatm" name={cevsenName} say={t('Жевшендин бөлүмдөрүн кезеги менен окуп бүтүрөсүз.')} side={t('{0} бөлүм', 100)} />
+    ].filter(Boolean);
     return (
         <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="chl chp">
                 <p className="chg-date eyebrow">{h ? `${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year}` : ''}</p>
                 <CampCard />
 
-                <h2 className="chg-h font-display">{t('Менин чакырыктарым')}</h2>
-                <nav className="chg" aria-label={t('Чакырыктар')}>
-                    {cur && (
-                        <Cell icon={CalendarCheck} kind="month" to="#/challenges/month" name={t('{0} чакырыгы', MONTH_NAME[cur.span.month]())} cta={cur.state === 'now' && !month}
-                            line={monthLine} f={monthPct !== null ? monthPct / 100 : 0}
-                            fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small> {t('күн')}</small></> : <>{cur.span.days - cur.day + 1}<small> {t('күн калды')}</small></>} />
-                    )}
-                    {round && round.status !== 'over'
-                        ? <Cell icon={MoonStar} kind="tahajjud" to="#/challenges/tahajjud" name={t('Тахажжуд')} line={thLine} f={round.count / round.goal} fig={<>{round.count}<small>/{round.goal}</small></>} />
-                        : <Cell icon={MoonStar} kind="tahajjud" to="#/challenges/tahajjud" name={t('Тахажжуд')} line={t('Кошулуу')} cta f={0} fig={<>{GOAL}<small> {t('түн')}</small></>} />}
-                    <Cell icon={BookOpen} kind="quran" to="#/challenges/khatm" name={getLang() === 'ky' ? 'Куран хатмы' : t('Куранды хатм кылуу')} line={quran.round.size ? t('{0} бет калды', MUSHAF_PAGES - quran.round.size) : t('Окуп баштоо')} cta={!quran.round.size}
-                        f={quran.round.size / MUSHAF_PAGES} fig={<>{quran.round.size}<small>/{MUSHAF_PAGES}</small></>} />
-                    <Cell icon={Shield} kind="cevsen" to="#/challenges/khatm" name={getLang() === 'ky' ? 'Жевшен хатмы' : t('Жевшенди хатм кылуу')} line={cevsen.parts.length ? t('{0} бөлүм калды', 100 - cevsen.parts.length) : t('Окуп баштоо')} cta={!cevsen.parts.length}
-                        f={cevsen.parts.length / 100} fig={<>{cevsen.parts.length}<small>/100</small></>} />
-                </nav>
+                {active.length > 0 && <>
+                    <h2 className="chg-h font-display">{t('Менин чакырыктарым')}</h2>
+                    <nav className="chg chp-mine" data-n={active.length} aria-label={t('Менин чакырыктарым')}>{active}</nav>
+                </>}
+                {open.length > 0 && <>
+                    <h2 className="chg-h font-display">{active.length ? t('Дагы баштасаңыз болот') : t('Баштасаңыз болот')}</h2>
+                    <nav className="chp-open" aria-label={t('Баштасаңыз болот')}>{open}</nav>
+                </>}
+
+                <PastCamps />
 
                 {(roundsWon + quran.khatms.length + cevsen.khatms.length + fullDays) > 0 && (
                 <Part id="chp-won" k={t('Жетишкендиктер')} title={t('Жеңиштер')}>
@@ -226,11 +235,20 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     );
 };
 
-const Cell: React.FC<{ to: string; name: string; line: string; fig: React.ReactNode; f: number; cta?: boolean; icon: LucideIcon; kind: string }> = ({ to, name, line, fig, f, cta, icon: Icon, kind }) => (
-    <button type="button" className="chg-cell chp-cell" data-ch={kind} data-on={!cta || undefined} onClick={() => go(to)}>
+const Cell: React.FC<{ to: string; name: string; line: string; fig: React.ReactNode; f: number; icon: LucideIcon; kind: string }> = ({ to, name, line, fig, f, icon: Icon, kind }) => (
+    <button type="button" className="chg-cell chp-cell" data-ch={kind} data-on onClick={() => go(to)}>
         <span className="chg-name chp-name"><i className="chp-ic" aria-hidden="true"><Icon className="w-3.5 h-3.5" strokeWidth={1.5} /></i>{name}</span>
         <span className="chg-fig font-display tabular">{fig}</span>
         <span className="chg-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(1, f)) * 100}%` }} /></span>
-        <small className="chg-line" data-cta={cta || undefined}>{line}</small>
+        <small className="chg-line">{line}</small>
+    </button>
+);
+
+const OpenRow: React.FC<{ to: string; name: string; say: string; side: string; icon: LucideIcon }> = ({ to, name, say, side, icon: Icon }) => (
+    <button type="button" className="chp-row" onClick={() => go(to)}>
+        <i className="chp-ic" aria-hidden="true"><Icon className="w-4 h-4" strokeWidth={1.4} /></i>
+        <span className="chp-row-t"><b className="font-display">{name}</b><small>{say}</small></span>
+        <span className="chp-row-s tabular">{side}</span>
+        <ChevronRight className="w-4 h-4" aria-hidden="true" />
     </button>
 );

@@ -20,6 +20,13 @@ const toCamp = (r: CampRow): Camp => ({ id: r.id, name: r.name, firstDay: r.firs
 
 export const keptCamp = (): Kept | null => read<Kept>(CAMP_KEY);
 
+const statusIn = async (campId: string, uid: string): Promise<MyStatus | null> => {
+    const viaRpc = await supabase.rpc('camp_me', { p_camp: campId });
+    if (!viaRpc.error && typeof viaRpc.data === 'string') return viaRpc.data as MyStatus;
+    const { data, error } = await supabase.from('camp_people').select('status').eq('camp_id', campId).eq('user_id', uid).maybeSingle();
+    return error ? null : (data?.status as MyStatus | undefined) ?? 'out';
+};
+
 export const loadCamp = async (fresh = false): Promise<Kept> => {
     const kept = keptCamp();
     const { data: s } = await supabase.auth.getSession();
@@ -41,18 +48,35 @@ export const loadCamp = async (fresh = false): Promise<Kept> => {
     const camp = rows[0] ? toCamp(rows[0]) : null;
     let status: MyStatus = 'out';
     if (camp && uid) {
-        const viaRpc = await supabase.rpc('camp_me', { p_camp: camp.id });
-        if (!viaRpc.error && typeof viaRpc.data === 'string') status = viaRpc.data as MyStatus;
-        else {
-            const { data: me, error: meError } = await supabase.from('camp_people').select('status').eq('camp_id', camp.id).eq('user_id', uid).maybeSingle();
-            if (meError) return kept && kept.uid === uid ? kept : { at: 0, camp, uid, status: 'out' };
-            status = (me?.status as MyStatus | undefined) ?? 'out';
-        }
+        const s = await statusIn(camp.id, uid);
+        if (!s) return kept && kept.uid === uid ? kept : { at: 0, camp, uid, status: 'out' };
+        status = s;
     }
     const next: Kept = { at: Date.now(), camp, uid, status };
     write(CAMP_KEY, next);
     tell();
     return next;
+};
+
+export const loadOneCamp = async (id: string): Promise<Kept | null> => {
+    const { data: s } = await supabase.auth.getSession();
+    const uid = s.session?.user.id ?? null;
+    if (!uid) return null;
+    const { data, error } = await supabase.from('camps').select('*').eq('id', id).maybeSingle();
+    if (error || !data) return null;
+    return { at: Date.now(), camp: toCamp(data as CampRow), uid, status: await statusIn(id, uid) ?? 'out' };
+};
+
+export const fetchPast = async (): Promise<Camp[]> => {
+    const { data, error } = await supabase.from('camps').select('*').order('last_day', { ascending: false }).limit(20);
+    if (error) throw error;
+    const over = ((data ?? []) as CampRow[]).map(toCamp).filter(c => phaseOf(c) === 'over');
+    if (!over.length) return [];
+    const { data: ppl } = await supabase.from('camp_people').select('camp_id, status').in('camp_id', over.map(c => c.id));
+    const mine = new Set(((ppl ?? []) as Array<{ camp_id: string; status: string }>).filter(p => p.status === 'in').map(p => p.camp_id));
+    const kept = keptCamp();
+    if (kept?.camp && kept.status === 'in') mine.add(kept.camp.id);
+    return over.filter(c => mine.has(c.id));
 };
 
 export const joinCamp = async (campId: string, name: string): Promise<MyStatus> => {

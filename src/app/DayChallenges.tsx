@@ -8,7 +8,9 @@ import { useTahajjud, tonightKey } from './tahajjudStore';
 import { currentRound, toggleNight } from '../utils/tahajjud';
 import { loadCalendar } from './fasting';
 import { CAMP_EVENT, keptCamp } from '../services/campService';
-import { dayOf, phaseOf } from '../utils/camp';
+import { dayOf, endsAt, phaseOf } from '../utils/camp';
+import { resultSeen } from './campWhen';
+import { Crown } from 'lucide-react';
 import { dayKey } from '../utils/zikr';
 import { hm } from './campWhen';
 
@@ -42,7 +44,16 @@ const CampCol: React.FC = () => {
     const camp = kept?.camp;
     if (!camp || kept?.status !== 'in') return null;
     const phase = phaseOf(camp);
-    if (phase === 'over') return null;
+    if (phase === 'over') {
+        if (resultSeen(camp) || Date.now() - endsAt(camp).getTime() > 3 * 864e5) return null;
+        return (
+            <button type="button" className="now3-col" onClick={() => go('#/challenges/camp')}>
+                <span className="now3-n" aria-hidden="true"><Crown className="w-8 h-8" strokeWidth={1.2} /></span>
+                <span className="now3-t font-display">{campName(camp.name)}</span>
+                <span className="now3-s">{t('Жеңүүчүлөрдү көрүү')}</span>
+            </button>
+        );
+    }
     const { day, of } = dayOf(camp, dayKey(new Date()));
     const start = new Date(camp.startsAt);
     return (

@@ -1,4 +1,4 @@
-import { dayOf, phaseOf, type Camp } from '../utils/camp';
+import { dayOf, endsAt, phaseOf, type Camp } from '../utils/camp';
 import { dayKey } from '../utils/zikr';
 import { dateLocale, t } from '../i18n';
 
@@ -6,6 +6,10 @@ const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель',
 export const toDate = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 export const dm = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`);
 export const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+const seenKey = (c: Camp) => `tdjamaat-camp-seen-${c.id}-${endsAt(c).getTime()}`;
+export const resultSeen = (c: Camp) => { try { return localStorage.getItem(seenKey(c)) !== null; } catch { return true; } };
+export const sawResult = (c: Camp) => { try { localStorage.setItem(seenKey(c), '1'); } catch {} };
 
 export const campRange = (camp: Camp) => {
     const first = toDate(camp.firstDay), last = toDate(camp.lastDay);

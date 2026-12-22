@@ -1,7 +1,7 @@
 import { errDetail, errText } from '../utils/errText';
 import { campName } from '../utils/personName';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronLeft, ChevronRight, Crown, History, Loader2, Minus, Pencil, Plus, Radio, Shield, Sparkles, Star, TrendingUp, Undo2, Users, X } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Crown, History, Loader2, Minus, Pencil, Plus, Radio, RotateCcw, Shield, Sparkles, Star, TrendingUp, Undo2, Users, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
@@ -12,12 +12,15 @@ import { SumTerm, Trajectory } from '../components/HouseParts';
 import { ROMAN } from '../utils/roman';
 import { CountUp } from '../components/motion';
 import { Corners, Medallion } from '../components/Ornament';
-import { CAMP_EVENT, addEntry, decide, editEntry, fetchBoard, fetchDays, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, waitingCamp, type DayRow, type MyStatus, type Request } from '../services/campService';
+import { CAMP_EVENT, addEntry, decide, editEntry, fetchBoard, fetchDays, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, loadOneCamp, waitingCamp, type DayRow, type MyStatus, type Request } from '../services/campService';
 import { ASK_FROM, buildHistory, byDay, type HistoryEntry, type LogEntry } from '../utils/campLog';
 import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, campTotals, dayOf, endsAt, houseStandings, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
 import { go } from './route';
 import { CampDays } from './CampCard';
-import { campRange, campWhen, dm, hm as hhmm, toDate } from './campWhen';
+import { campRange, campWhen, dm, hm as hhmm, resultSeen, sawResult, toDate } from './campWhen';
+import { createPortal } from 'react-dom';
+import { useBackCloses } from '../hooks/useBackCloses';
+import { useModal } from '../hooks/useModal';
 import { useSelf } from './self';
 
 const REFRESH = 120_000;
@@ -50,13 +53,15 @@ const FAIR: Record<CampKind, () => [string, string]> = {
 
 const QUICK: Record<CampKind, number[]> = { quran: [1, 5, 10, 20], quran_ru: [1, 5, 10, 20], cevsen: [1, 5, 10, 20], book: [5, 10, 20, 50], salawat: [100, 300, 500, 1000], qada: [1, 5] };
 
-export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
+export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggleTheme: () => void }> = ({ campId = null, theme, onToggleTheme }) => {
     const ctx = useContext(AppContext);
     const admin = ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'admin2');
     const staff = admin || (ctx.signedIn && ctx.role === 'leader');
-    const [kept, setKept] = useState(keptCamp);
+    const [kept, setKept] = useState(() => { const k = keptCamp(); return !campId || k?.camp?.id === campId ? k : null; });
     const [board, setBoard] = useState<BoardRow[] | null>(null);
     const [days, setDays] = useState<DayRow[]>([]);
+    const [loaded, setLoaded] = useState(false);
+    const [ceremony, setCeremony] = useState(false);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState('');
     const [adding, setAdding] = useState<{ userId: string; name: string; self: boolean; history?: boolean } | null>(null);
@@ -69,21 +74,23 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
 
     const refresh = useCallback(async (fresh = false) => {
         try {
-            const k = await loadCamp(fresh);
+            const k = campId ? await loadOneCamp(campId) : await loadCamp(fresh);
+            setLoaded(true);
+            if (!k) return;
             setKept(k);
             if (k.camp && (k.status === 'in' || staff)) { setBoard(await fetchBoard(k.camp.id)); setDays(await fetchDays(k.camp.id)); }
-        } catch {}
-    }, [staff]);
+        } catch { setLoaded(true); }
+    }, [staff, campId]);
 
     useEffect(() => {
         void refresh(true);
-        const tick = () => { if (document.visibilityState === 'visible') void refresh(); };
+        const tick = () => { if (document.visibilityState === 'visible') void refresh(true); };
         const id = window.setInterval(tick, REFRESH);
-        const onCamp = () => setKept(keptCamp());
+        const onCamp = () => { if (!campId) setKept(keptCamp()); };
         document.addEventListener('visibilitychange', tick);
         window.addEventListener(CAMP_EVENT, onCamp);
         return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); window.removeEventListener(CAMP_EVENT, onCamp); };
-    }, [refresh]);
+    }, [refresh, campId]);
 
     const [, turn] = useState(0);
     const endAt = camp ? endsAt(camp).getTime() : 0;
@@ -95,6 +102,14 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     }, [endAt, refresh]);
 
     const ranked = useMemo(() => (board && camp ? rank(board, camp.points) : []), [board, camp]);
+    const winners = ranked.filter(r => r.score > 0).slice(0, 3);
+    const celebrate = phase === 'over' && winners.length > 0;
+    useEffect(() => {
+        if (!celebrate || !camp || adding || resultSeen(camp)) return;
+        const id = window.setTimeout(() => setCeremony(true), 450);
+        return () => window.clearTimeout(id);
+    }, [celebrate, camp, adding]);
+    const endCeremony = useCallback(() => { if (camp) sawResult(camp); setCeremony(false); }, [camp]);
     const { self } = useSelf();
     const [mine, setMine] = useState<string | null>(() => { try { return localStorage.getItem(MINE_KEY); } catch { return null; } });
     const sayMine = (r: Ranked | null) => {
@@ -126,9 +141,9 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
 
     const title = camp ? campName(camp.name) : t('Мелдеш');
     return (
-        <AppFrame page="challenges" title={title} kicker={t('Мелдеш')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="challenges" title={title} kicker={t('Мелдеш')} back="#/challenges" theme={theme} onToggleTheme={onToggleTheme}>
             <div className="camp">
-                {!camp ? (
+                {!camp && !loaded && ctx.signedIn ? <p className="camp-empty">…</p> : !camp ? (
                     <p className="camp-empty">{ctx.signedIn || ctx.member?.status ? t('Азырынча мелдеш жок.') : t('Мелдешти көрүү үчүн аккаунтуңуз менен кириңиз.')}</p>
                 ) : (<>
                     <CampHead camp={camp} foot={status === 'in' && phase === 'soon' ? <>
@@ -160,7 +175,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                         onRemove={admin ? r => { if (window.confirm(t('{0} мелдештен чыгарылсынбы?', r.name))) void removeFromCamp(camp.id, r.userId).then(() => refresh(true)).catch(e => setErr(campError(e))); } : undefined} />}
 
                     {board && phase !== 'soon' && (<>
-                        <Podium top={ranked.slice(0, 3)} soon={false} final={phase === 'over'} points={camp.points} />
+                        <Podium top={ranked.slice(0, 3)} soon={false} final={phase === 'over'} points={camp.points} onReplay={celebrate ? () => setCeremony(true) : undefined} />
                         {phase === 'over' && <Summary camp={camp} rows={ranked} board={board} days={days} />}
                         {me && <MyCard me={me} total={ranked.length} first={ranked[0]?.score ?? 0} above={ranked.find(r => r.place === me.place - 1) ?? null} points={camp.points}
                             canAdd={phase === 'on' || (admin && phase === 'over')} over={phase === 'over'} onAdd={() => setAdding({ userId: me.userId, name: me.name, self: true })} onHistory={() => setAdding({ userId: me.userId, name: me.name, self: true, history: true })}
@@ -180,6 +195,7 @@ export const CampPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                     {admin && <AdminTools camp={camp} onChanged={() => void refresh(true)} />}
                 </>)}
             </div>
+            {ceremony && !adding && camp && celebrate && <Ceremony camp={camp} top={winners} onDone={endCeremony} />}
             {adding && camp && (
                 <EntrySheet camp={camp} who={adding} canEdit={admin || phase === 'on'} onClose={() => setAdding(null)} onSaved={() => void refresh(true)} />
             )}
@@ -230,7 +246,7 @@ const Laurel: React.FC<{ className?: string }> = ({ className }) => (
     </svg>
 );
 
-const Podium: React.FC<{ top: Ranked[]; soon: boolean; final?: boolean; points?: Points }> = ({ top, soon, final, points }) => {
+const Podium: React.FC<{ top: Ranked[]; soon: boolean; final?: boolean; points?: Points; onReplay?: () => void; bare?: boolean }> = ({ top, soon, final, points, onReplay, bare }) => {
     if (!top.length || top[0].score <= 0) return <p className="camp-empty">{final ? t('Бул мелдеште упай жазылган жок.') : soon ? t('Мелдеш башталганда, алдыңкылар ушул жерде болот.') : t('Азырынча эч ким упай ала элек. Биринчи болуңуз!')}</p>;
     const three = top.filter(r => r.score > 0);
     const order = [three[1], three[0], three[2]];
@@ -251,7 +267,7 @@ const Podium: React.FC<{ top: Ranked[]; soon: boolean; final?: boolean; points?:
                         </div>
                         <b className="cp-name font-display">{r.name}</b>
                         {final && <span className="cp-house">{r.guest ? t('конок') : r.house ?? ''}</span>}
-                        <span className="cp-score font-display tabular"><CountUp value={r.score} decimals={0} /></span>
+                        <span className="cp-score font-display tabular">{bare ? fmt(r.score) : <CountUp value={r.score} decimals={0} />}</span>
                         <small>{t('упай')}</small>
                         <div className="cp-plinth"><Corners inset={3} size={12} />{best && <span className="cp-best"><Glyph k={best} className="w-4 h-4" /><i className="tabular">{KIND_UNIT[best](r.totals[best] ?? 0)}</i></span>}</div>
                     </div>
@@ -259,17 +275,32 @@ const Podium: React.FC<{ top: Ranked[]; soon: boolean; final?: boolean; points?:
             })}
         </section>
     );
-    if (!final) return steps;
+    if (!final || bare) return steps;
     return (
         <div className="cp-final">
-            <span className="cp-dust" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 37 + 7) % 100}%`, animationDelay: `${(i * 0.9) % 7}s`, animationDuration: `${7 + (i % 4)}s` }} />)}</span>
-            <header className="cp-final-h">
-                <h2 className="font-display">{t('Жеңүүчүлөр')}</h2>
-                <p>{t('Катышкан ар бир адамдын окуганын жана ибадатын Аллах кабыл кылсын.')}</p>
-            </header>
+            <h2 className="cp-final-t font-display">{t('Жеңүүчүлөр')}</h2>
             {steps}
+            {onReplay && <button type="button" className="cp-again" onClick={onReplay}><RotateCcw className="w-3.5 h-3.5" />{t('Кайра көрсөтүү')}</button>}
         </div>
     );
+};
+
+const Ceremony: React.FC<{ camp: Camp; top: Ranked[]; onDone: () => void }> = ({ camp, top, onDone }) => {
+    const [all, setAll] = useState(false);
+    useModal(onDone);
+    useBackCloses(onDone);
+    useEffect(() => { const id = window.setTimeout(() => setAll(true), 7600); return () => window.clearTimeout(id); }, []);
+    return createPortal(
+        <div className="cv-stage" role="dialog" aria-modal="true" aria-label={t('Жеңүүчүлөр')} data-all={all || undefined} data-n={top.length}>
+            <span className="cp-dust" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ left: `${(i * 41 + 5) % 100}%`, animationDelay: `${(i * 0.9) % 7}s`, animationDuration: `${7 + (i % 4)}s` }} />)}</span>
+            {!all && <button type="button" className="cv-skip" onClick={() => setAll(true)}>{t('Өткөрүү')}</button>}
+            <div className="cv-in">
+                <span className="eyebrow cv-k">{campName(camp.name)} · {campRange(camp)}</span>
+                <h2 className="cv-t font-display">{t('Жеңүүчүлөр')}</h2>
+                <Podium top={top} soon={false} final points={camp.points} bare />
+                <button type="button" className="btn btn-primary cv-go" onClick={onDone}>{t('Жыйынтыкты көрүү')}</button>
+            </div>
+        </div>, document.body);
 };
 
 const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked | null; points: Points; canAdd: boolean; over: boolean; onAdd: () => void; onHistory: () => void; onNotMe?: () => void }> = ({ me, total, first, above, points, canAdd, over, onAdd, onHistory, onNotMe }) => (
@@ -457,7 +488,7 @@ const Houses: React.FC<{ rows: Ranked[]; points: Points }> = ({ rows }) => {
                     <div key={h.key} role="row" className="chh-tr" data-first={h.place === 1 || undefined} data-guests={h.guests || undefined}>
                         <span role="cell" className="chh-place font-display" data-medal={h.place <= 3 ? MEDAL[h.place - 1] : undefined}>{h.place <= 3 ? ROMAN[h.place - 1] : h.place}</span>
                         <span role="cell" className="chh-who">
-                            <b>{teamName(h)}{h.guests && <em className="chh-tag">{t('конок командасы')}</em>}</b>
+                            <b>{teamName(h)}</b>
                             <span className="chg-bar cb-line" aria-hidden="true"><i style={{ width: `${Math.min(1, h.score / top) * 100}%` }} /></span>
                             <small className="chh-names">{of(h).filter(r => r.score > 0).map(r => r.name).join(' · ')}</small>
                         </span>
@@ -513,19 +544,36 @@ const Board: React.FC<{ rows: Ranked[]; me: string | null; points: Points; open:
     );
 };
 
+const MORE: Partial<Record<CampKind, () => string>> = {
+    quran: () => t('Колдонмодо ошол эле бетти кайра окусаңыз, мелдешке бир эле жолу кошулат.'),
+    cevsen: () => t('Колдонмодо ошол эле бөлүмдү кайра окусаңыз, мелдешке бир эле жолу кошулат.'),
+    book: () => t('Китеп окууга Рисале-и Нур, Пырланта, Сийрат жана башка диний китептер кирет.'),
+    qada: () => t('Бир күндүк каза деп багымдаттан куптанга чейинки беш парз намаз эсептелет.')
+};
+
 const Rules: React.FC<{ points: Points }> = ({ points }) => (
     <section className="camp-rules camp-sec">
-        <h2 className="chg-h font-display">{t('Упай кантип эсептелет')}</h2>
-        <ul>
-            {CAMP_KINDS.map(k => <li key={k}><span>{KIND_NAME[k]()}</span><b>{rule(k, points)}</b></li>)}
-        </ul>
-        <h3 className="cr-fair-h font-display">{t('Адилет болсун')}</h3>
-        <ol className="cr-fair">
-            {CAMP_KINDS.map(k => { const [a, b] = FAIR[k](); return <li key={k}><KindIc k={k} /><div><b className="font-display">{KIND_NAME[k]()}</b><p>{a} {b}</p></div></li>; })}
-        </ol>
-        <p>{t('Колдонмодо бир эле бетти же бөлүмдү кайра окусаңыз, ал мелдешке экинчи жолу кошулбайт.')}</p>
-        <p>{t('Бир күндүк каза деп багымдаттан куптанга чейинки беш парз намаз эсептелет.')}</p>
-        <p>{t('Китеп окууга Рисале-и Нур, Пырланта, Сийрат жана башка диний китептер кирет.')}</p>
+        <div className="cr-lead">
+            <Corners inset={6} size={18} />
+            <h2 className="font-display">{t('Адилет болсун')}</h2>
+            <p>{t('Бул мелдеш ишенимге таянат. Окуганыңызды толук окуп, болгонун гана жазыңыз.')}</p>
+        </div>
+        <div className="cr-list">
+            {CAMP_KINDS.map(k => {
+                const [a, b] = FAIR[k](), more = MORE[k]?.();
+                return (
+                    <details key={k} className="cr-one">
+                        <summary>
+                            <KindIc k={k} />
+                            <span className="cr-what"><b className="font-display">{KIND_NAME[k]()}</b><small>{a}</small></span>
+                            <span className="cr-pts"><b className="font-display tabular">{t('{0} упай', fmt(points[k][0]))}</b><small className="tabular">{KIND_UNIT[k](points[k][1])}</small></span>
+                            <ChevronDown className="cr-chev w-4 h-4" aria-hidden="true" />
+                        </summary>
+                        <div className="cr-more"><p>{b}</p>{more && <p>{more}</p>}</div>
+                    </details>
+                );
+            })}
+        </div>
     </section>
 );
 
