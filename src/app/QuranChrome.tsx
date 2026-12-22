@@ -10,7 +10,7 @@ import type { PageFlow, ReadMode } from './quranStore';
 import { useTajweed } from './useTajweed';
 import { useTranslit } from './useTranslit';
 import { useQuranView, useReadPages, useTodayShare } from './quranView';
-import { TajweedLegend } from './QuranTajweed';
+import { TajweedLegend, TajweedMark } from './QuranTajweed';
 import { TajweedSheet } from './QuranHelp';
 import { ReadSheet } from './ReadSheet';
 import { loadPractice, pageTimesOn, readPages, readTranslation, savePractice, trCount, trTimesOn, unreadPage, unreadTranslation } from './practice';
@@ -152,7 +152,7 @@ const TajweedKey: React.FC = () => {
     return (
         <>
             <button type="button" className="qr-tjkey" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={t('Тажвид түстөрү')}>
-                <i className="tj-key tj-m6" /><i className="tj-key tj-m1" /><i className="tj-key tj-gh" /><i className="tj-key tj-qq" />
+                <TajweedMark />
             </button>
             {open && (
                 <>

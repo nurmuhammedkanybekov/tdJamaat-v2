@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { useTajweed, useTajweedOff } from './useTajweed';
 import { withHeavy } from '../utils/tafkhim';
+import { paintVerse, type Span } from './tajweedPaint';
 import type { TajweedRanges } from './quranData';
 import { t } from '../i18n';
 
@@ -16,41 +17,21 @@ const RULES: Array<{ cls: string[]; group: string; name: () => string }> = [
     { cls: [], group: 'tf', name: () => t('Жоон тамга: «о» деп окулат') }
 ];
 
-const forced = () => {
+const choice = () => {
     try {
         const q = new URLSearchParams(window.location.search).get('tjpaint');
-        if (q === '1') localStorage.setItem('tdjamaat-tj-paint', '1');
-        if (q === '0') localStorage.removeItem('tdjamaat-tj-paint');
-        return localStorage.getItem('tdjamaat-tj-paint') === '1';
-    } catch { return false; }
+        if (q === '1' || q === '0') localStorage.setItem('tdjamaat-tj-paint', q);
+        return localStorage.getItem('tdjamaat-tj-paint');
+    } catch { return null; }
 };
-const PAINT = typeof window !== 'undefined' && typeof CSS !== 'undefined' && 'highlights' in CSS && typeof Highlight !== 'undefined' && forced();
-const pools = new Map<string, Highlight>();
-const pool = (g: string) => {
-    let h = pools.get(g);
-    if (!h) { h = new Highlight(); CSS.highlights.set(`tj-${g}`, h); pools.set(g, h); }
-    return h;
-};
+const APPLE = typeof navigator !== 'undefined' && /^Apple/.test(navigator.vendor);
+const chosen = typeof window === 'undefined' ? null : choice();
+/** Safari breaks a word apart when its letters sit in separate elements, so there the verse stays one text and the colours are laid under it. */
+const PAINT = chosen === '1' || (APPLE && chosen !== '0');
 
-const PaintedVerse: React.FC<{ text: string; ranges: ReadonlyArray<readonly [number, number, string]> }> = ({ text, ranges }) => {
+const PaintedVerse: React.FC<{ text: string; ranges: ReadonlyArray<Span> }> = ({ text, ranges }) => {
     const ref = useRef<HTMLSpanElement>(null);
-    useLayoutEffect(() => {
-        const node = ref.current?.firstChild;
-        if (!node || node.nodeType !== Node.TEXT_NODE) return;
-        const made: Array<[Highlight, Range]> = [];
-        let at = 0;
-        for (const [from, to, g] of ranges) {
-            if (from < at || to > text.length) continue;
-            const r = document.createRange();
-            r.setStart(node, from);
-            r.setEnd(node, to);
-            const h = pool(g);
-            h.add(r);
-            made.push([h, r]);
-            at = to;
-        }
-        return () => { for (const [h, r] of made) h.delete(r); };
-    }, [text, ranges]);
+    useLayoutEffect(() => (ref.current ? paintVerse(ref.current, ranges) : undefined), [text, ranges]);
     return <span ref={ref}>{text}</span>;
 };
 
@@ -74,6 +55,20 @@ export const TajweedVerse: React.FC<{ text: string; ranges: TajweedRanges }> = (
     return <>{out}</>;
 };
 
+const HORN = 'M20 16.6V10C20 6.2 17.9 4.4 15.7 4.4c-2 0-3.3 1.5-3.3 3.1 0 1.5 1.1 2.5 2.4 2.5 1 0 1.8-.7 1.8-1.6';
+const PETALS = [['m6', 0], ['gh', 90], ['qq', 180], ['m1', 270]] as const;
+export const TajweedMark: React.FC<{ size?: number; className?: string }> = ({ size = 30, className }) => (
+    <svg viewBox="0 0 40 40" width={size} height={size} className={className} fill="none" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {PETALS.map(([g, a]) => (
+            <g key={g} className={`tj-${g}`} stroke="currentColor" transform={`rotate(${a} 20 20)`}>
+                <path d={HORN} />
+                <path d={HORN} transform="matrix(-1 0 0 1 40 0)" />
+            </g>
+        ))}
+        <path className="tj-mark-c" d="M20 17.9 22.1 20 20 22.1 17.9 20z" />
+    </svg>
+);
+
 export const TajweedLegend: React.FC<{ compact?: boolean }> = ({ compact }) => {
     const [off, toggle] = useTajweedOff();
     return (
@@ -95,7 +90,7 @@ export const TajweedSwitch: React.FC = () => {
     return (
         <div className="tj-switch">
             <button type="button" role="switch" aria-checked={on} onClick={() => set(!on)} className="tj-toggle" data-on={on || undefined}>
-                <span className="tj-dots" aria-hidden="true"><i className="tj-key tj-m6" /><i className="tj-key tj-gh" /><i className="tj-key tj-qq" /><i className="tj-key tj-m1" /></span>
+                <TajweedMark size={24} />
                 <span className="flex-1 text-left">{t('Тажвид түстөрү')}</span>
                 <span className="tj-knob" aria-hidden="true"><i /></span>
             </button>
