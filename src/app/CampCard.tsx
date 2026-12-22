@@ -66,11 +66,7 @@ export const CampCard: React.FC = () => {
             <h2 className="lc-name font-display">{campName(camp.name)}</h2>
             <CampClock camp={camp} />
             {inIt && phase === 'on' && me && rows ? <>
-                <div className="lc-me">
-                    <span><b className="font-display tabular">{me.place}<small>/{rows.length}</small></b><small>{t('менин ордум')}</small></span>
-                    <span><b className="font-display tabular">{Math.floor(me.score).toLocaleString()}</b><small>{t('менин упайым')}</small></span>
-                </div>
-                <Race rows={rows} me={me} />
+                <Ladder rows={rows} me={me} />
                 <p className="lc-say">{me.score <= 0 ? t('Биринчи жазууңузду кошуңуз.') : me.place === 1 ? t('Сиз алдыда барасыз.') : above ? t('{0}-орунга {1} упай калды', above.place, Math.max(1, Math.ceil(above.score - me.score))) : ''}</p>
                 <button type="button" className="btn btn-primary lc-add" onClick={() => go('#/challenges/camp/add')}><Plus className="w-4 h-4" />{t('Аткарганымды кошуу')}</button>
                 <button type="button" className="lc-all" onClick={() => go('#/challenges/camp')}>{t('Толук тизме')}<ChevronRight className="w-4 h-4" /></button>
@@ -84,16 +80,22 @@ export const CampCard: React.FC = () => {
     );
 };
 
-const Race: React.FC<{ rows: Ranked[]; me: Ranked }> = ({ rows, me }) => {
-    const top = Math.max(1, rows[0]?.score ?? 1);
-    const at = (r: Ranked) => `${3 + (Math.max(0, r.score) / top) * 94}%`;
+const Ladder: React.FC<{ rows: Ranked[]; me: Ranked }> = ({ rows, me }) => {
+    const at = rows.findIndex(r => r.userId === me.userId);
+    const from = Math.max(0, Math.min(at - 1, rows.length - 3));
     return (
-        <div className="race" role="img" aria-label={t('{0} катышуучунун арасында {1}-орун', rows.length, me.place)}>
-            <span className="race-way"><i style={{ width: at(me) }} /></span>
-            {rows.filter(r => r.userId !== me.userId).map(r => <i key={r.userId} className="race-dot" data-medal={r.score > 0 && r.place <= 3 ? ['gold', 'silver', 'bronze'][r.place - 1] : undefined} style={{ left: at(r) }} />)}
-            <i className="race-me" style={{ left: at(me) }} />
-            {rows[0] && rows[0].userId !== me.userId && rows[0].score > 0 && <span className="race-top">{rows[0].name} · {Math.floor(rows[0].score).toLocaleString()}</span>}
-        </div>
+        <ol className="ladder" aria-label={t('{0} катышуучунун арасында {1}-орун', rows.length, me.place)}>
+            {rows.slice(from, from + 3).map(r => {
+                const own = r.userId === me.userId;
+                return (
+                    <li key={r.userId} data-me={own || undefined}>
+                        <span className="ladder-n font-display tabular">{r.place}</span>
+                        <span className="ladder-who">{own ? t('Сиз') : r.name}</span>
+                        <span className="ladder-s font-display tabular">{Math.floor(r.score).toLocaleString()}</span>
+                    </li>
+                );
+            })}
+        </ol>
     );
 };
 

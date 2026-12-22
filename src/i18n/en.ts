@@ -2890,10 +2890,8 @@ export const EN: Record<string, string> = {
     "Куттуктайбыз! Сиз {0}-орунду алдыңыз.": "Congratulations! You finished {0:ord}.",
     "сиздин ордуңуз": "your place",
     "сиздин упайыңыз": "your points",
-    "менин упайым": "my points",
     "Биринчи жазууңузду кошуңуз.": "Add your first entry.",
     "Толук тизме": "Full board",
     "{0} катышуучунун арасында {1}-орун": "Place {1} of {0}",
-    "{0} беттен": "of {0} pages",
-    "{0} бөлүмдөн": "of {0} sections",
+    "Сиз": "You",
 };

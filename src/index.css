@@ -6783,48 +6783,21 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .lc { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; margin-top: .4rem; padding: 2.2rem 1.3rem 1.2rem; text-align: center; border: 1px solid var(--gold-dim); background: radial-gradient(90% 60% at 50% 0%, color-mix(in oklab, var(--gold) 14%, transparent), transparent 75%); }
 .lc .corners { color: var(--gold); }
 .lc > .eyebrow { color: var(--gold); }
-.lc .cmh-orn { opacity: .08; }
+.lc .cmh-orn { opacity: .045; }
 .lc-name { margin: .5rem 0 .55rem; font-weight: 400; font-size: clamp(2.7rem, 12vw, 4rem); line-height: 1; color: var(--text-primary); }
-.lc-me { display: flex; justify-content: center; gap: 3rem; margin-top: 1.7rem; }
-.lc-me span { display: flex; flex-direction: column; align-items: center; }
-.lc-me b { font-weight: 400; font-size: 3.1rem; line-height: 1; color: var(--text-primary); }
-.lc-me b small { font-size: 1.2rem; color: var(--text-muted); }
-.lc-me span > small { margin-top: .4rem; font-size: .84rem; color: var(--text-secondary); }
-.race { position: relative; width: 100%; max-width: 30rem; height: 3.7rem; margin-top: 1rem; }
-.race-way { position: absolute; left: 0; right: 0; top: 2.5rem; height: 1px; background: var(--border-strong); }
-.race-way i { position: absolute; left: 0; top: -1px; height: 3px; background: linear-gradient(90deg, transparent, var(--gold)); }
-.race-dot { position: absolute; top: 2.5rem; width: 9px; height: 9px; margin: -4px 0 0 -4.5px; border-radius: 50%; border: 1px solid var(--gold-dim); background: var(--page-plane); }
-.race-dot[data-medal="gold"] { border-color: var(--lvl-gold); background: var(--lvl-gold); }
-.race-dot[data-medal="silver"] { border-color: var(--lvl-silver); background: var(--lvl-silver); }
-.race-dot[data-medal="bronze"] { border-color: var(--lvl-bronze); background: var(--lvl-bronze); }
-.race-me { position: absolute; top: 2.5rem; width: 16px; height: 16px; margin: -7.5px 0 0 -8px; transform: rotate(45deg); border: 1px solid var(--page-plane); background: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 18px color-mix(in oklab, var(--gold) 55%, transparent); }
-.race-top { position: absolute; right: 0; top: .5rem; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; color: var(--text-secondary); }
-.lc-say { margin-top: .2rem; min-height: 1.4rem; font-size: .95rem; color: var(--text-secondary); }
+.ladder { width: 100%; max-width: 27rem; margin-top: 1.7rem; }
+.ladder li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; align-items: baseline; gap: .8rem; padding: .7rem .9rem; color: var(--text-secondary); }
+.ladder-n { text-align: center; font-size: 1.35rem; line-height: 1; }
+.ladder-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 1rem; }
+.ladder-s { text-align: right; font-size: 1.35rem; line-height: 1; }
+.ladder li[data-me] { padding: 1.15rem .9rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 13%, transparent) 50%, transparent); color: var(--text-primary); }
+.ladder li[data-me] .ladder-n { font-size: 3.1rem; color: var(--gold); }
+.ladder li[data-me] .ladder-who { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; }
+.ladder li[data-me] .ladder-s { font-size: 2.2rem; }
+.lc-say { margin-top: 1rem; min-height: 1.4rem; font-size: .95rem; color: var(--text-secondary); }
 .lc-add { width: 100%; max-width: 24rem; margin-top: 1.3rem; }
 .lc-all { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.9rem; padding: 0 1rem; font-size: .92rem; color: var(--text-secondary); }
 .lc-all:hover { color: var(--gold); }
-.seals { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1rem; padding: 1.7rem 0 .8rem; }
-@media (min-width: 768px) { .seals { grid-template-columns: repeat(4, 1fr); gap: 1.4rem; } }
-.seal { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
-.seal-ring { position: relative; display: block; width: min(100%, 10.5rem); aspect-ratio: 1; }
-.seal-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.seal-rim { fill: none; stroke: var(--gold-dim); stroke-width: .8; }
-.seal-seg { fill: none; stroke: var(--border-strong); stroke-width: 11; }
-.seal-tick { stroke: var(--border-strong); stroke-width: 1.5; }
-.seal-seg.is-full, .seal-tick.is-full { stroke: var(--gold); }
-.seal-tick.is-full { stroke-width: 2.4; }
-.seal-seg[data-now], .seal-tick[data-now]:not(.is-full) { stroke: var(--gold-dim); }
-.seal-in { position: absolute; inset: 15%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.seal-ic { width: 1.15rem; height: 1.15rem; margin-bottom: .3rem; color: var(--gold); }
-.seal-in b { font-weight: 400; font-size: 2.25rem; line-height: 1; color: var(--text-primary); }
-.seal-in b small { font-size: .95rem; color: var(--text-muted); }
-.seal-in > small { margin-top: .25rem; font-size: .76rem; color: var(--text-muted); }
-.seal-name { margin-top: .85rem; font-size: 1.22rem; line-height: 1.15; color: var(--text-primary); text-wrap: balance; }
-.seal-line { margin-top: .3rem; font-size: .86rem; line-height: 1.35; color: var(--text-secondary); }
-.seal:not([data-on]) .seal-in b { color: var(--text-muted); }
-.seal:not([data-on]) .seal-line { color: var(--gold); }
-.seal:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
-@media (hover: hover) { .seal:hover .seal-name { color: var(--gold); } .seal:hover .seal-rim { stroke: var(--gold); } }
 @media (max-height: 760px) { .cv-in { padding-top: 3rem; padding-bottom: 1rem; } .cv-stage .camp-podium[data-final] { margin-top: 3.4rem; } .cv-stage .camp-podium[data-final] .cp-step[data-medal="gold"] .cp-plinth { height: 4.6rem; } .cv-stage .camp-podium[data-final] .cp-step[data-medal="silver"] .cp-plinth { height: 3.9rem; } .cv-stage .camp-podium[data-final] .cp-step[data-medal="bronze"] .cp-plinth { height: 3.5rem; } .cv-stage .cp-best svg { display: none; } }
 .cv-on #root { visibility: hidden; }
 .cv-on #root *, .cv-on #root *::before, .cv-on #root *::after { animation-play-state: paused !important; }
