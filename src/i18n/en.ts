@@ -2704,7 +2704,6 @@ export const EN: Record<string, string> = {
     "Кагаз Курандан окусаңыз, беттерин бул жерге жазыңыз. Колдонмодо окуганыңыз өзү кошулат.": "Reading from a printed Quran? Add the pages here. What you read in the app is added by itself.",
     "Катышууга сурангандар": "Asking to join",
     "Катышууга сурануу": "Ask to join",
-    "Колдонмодо окулган Куран беттери, Жевшен бөлүмдөрү жана салават санагычы өзү кошулат.": "Quran pages read in the app, Jawshan sections and the salawat counter are added by themselves.",
     "Мелдеш": "Challenge",
     "Мелдеш башталды": "The challenge has started",
     "Мелдеш бүттү": "The challenge has ended",
@@ -2842,4 +2841,6 @@ export const EN: Record<string, string> = {
     "Котормо өзүнчө эсептелет, хатмга кошулбайт. Чакырыкта «Куран (котормо)» болуп түшөт.": "The translation is counted separately and does not go into the khatm. In a challenge it counts as Quran (translation).",
     "котормо · бүгүн {0}": "translation · today {0}",
     "Котормо катары эсептелет": "Counted as translation",
+    "Китептен окусаңыз, беттерин бул жерге жазыңыз. Колдонмодо котормону гана ачып окуп, «Окудум» деп белгилесеңиз, өзү кошулат.": "If you read from a book, enter the pages here. In the app, open the translation only and press Read, and it is added by itself.",
+    "Колдонмодо окулган Куран беттери (арабча же котормосу), Жевшен бөлүмдөрү жана салават санагычы өзү кошулат.": "Quran pages read in the app (Arabic or translation), Jawshan sections and the salawat counter are added by themselves.",
 };

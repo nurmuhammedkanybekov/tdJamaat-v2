@@ -238,7 +238,7 @@ const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked
             ))}
         </ul>
         {canAdd && <button type="button" className="btn btn-primary w-full cm-add" onClick={onAdd}><Plus className="w-4 h-4" />{t('Аткарганымды кошуу')}</button>}
-        <p className="cm-auto">{t('Колдонмодо окулган Куран беттери, Жевшен бөлүмдөрү жана салават санагычы өзү кошулат.')}</p>
+        <p className="cm-auto">{t('Колдонмодо окулган Куран беттери (арабча же котормосу), Жевшен бөлүмдөрү жана салават санагычы өзү кошулат.')}</p>
     </section>
 );
 
@@ -518,6 +518,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
                 </div>
                 {!who.self && <input className="ce-note" value={note} maxLength={200} onChange={e => setNote(e.target.value)} placeholder={t('Себеби (милдеттүү эмес)')} />}
                 {kind === 'quran' && who.self && <p className="ce-hint"><BookOpen className="w-3.5 h-3.5" />{t('Кагаз Курандан окусаңыз, беттерин бул жерге жазыңыз. Колдонмодо окуганыңыз өзү кошулат.')}</p>}
+                {kind === 'quran_ru' && who.self && <p className="ce-hint"><BookOpen className="w-3.5 h-3.5" />{t('Китептен окусаңыз, беттерин бул жерге жазыңыз. Колдонмодо котормону гана ачып окуп, «Окудум» деп белгилесеңиз, өзү кошулат.')}</p>}
                 {err && <p className="camp-err">{err}</p>}
                 {twice ? (
                     <div className="ce-twice" role="alert">
