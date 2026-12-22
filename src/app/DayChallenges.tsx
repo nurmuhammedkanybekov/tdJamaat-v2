@@ -9,7 +9,8 @@ import { currentRound, toggleNight } from '../utils/tahajjud';
 import { loadCalendar } from './fasting';
 import { CAMP_EVENT, keptCamp } from '../services/campService';
 import { dayOf, endsAt, phaseOf } from '../utils/camp';
-import { resultSeen } from './campWhen';
+import { campLeft, resultSeen } from './campWhen';
+import { useNow } from '../hooks/useNow';
 import { Crown } from 'lucide-react';
 import { dayKey } from '../utils/zikr';
 import { hm } from './campWhen';
@@ -41,6 +42,7 @@ const TahajjudCol: React.FC<{ from: string; running: boolean }> = ({ from, runni
 const CampCol: React.FC = () => {
     const [kept, setKept] = useState(keptCamp);
     useEffect(() => { const on = () => setKept(keptCamp()); window.addEventListener(CAMP_EVENT, on); return () => window.removeEventListener(CAMP_EVENT, on); }, []);
+    const now = useNow(20_000);
     const camp = kept?.camp;
     if (!camp || kept?.status !== 'in') return null;
     const phase = phaseOf(camp);
@@ -55,12 +57,12 @@ const CampCol: React.FC = () => {
         );
     }
     const { day, of } = dayOf(camp, dayKey(new Date()));
-    const start = new Date(camp.startsAt);
+    const start = new Date(camp.startsAt), left = campLeft(camp, now);
     return (
         <button type="button" className="now3-col" onClick={() => go('#/challenges/camp')}>
             <span className="now3-n font-display tabular" aria-hidden="true">{phase === 'on' ? <>{day}<small>/{of}</small></> : start.getDate()}</span>
             <span className="now3-t font-display">{campName(camp.name)}</span>
-            <span className="now3-s tabular">{phase === 'on' ? t('{0}-күн', day) : t('саат {0} башталат', hm(start))}</span>
+            <span className="now3-s tabular">{left ? t('{0} калды', left) : phase === 'on' ? t('{0}-күн', day) : t('саат {0} башталат', hm(start))}</span>
         </button>
     );
 };

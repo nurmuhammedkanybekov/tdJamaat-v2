@@ -1,7 +1,7 @@
 import { errDetail, errText } from '../utils/errText';
 import { campName } from '../utils/personName';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Crown, History, Loader2, Minus, Pencil, Plus, Radio, RotateCcw, Shield, Sparkles, Star, TrendingUp, Undo2, Users, X } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Crown, History, Loader2, Minus, Pencil, Plus, RotateCcw, Shield, Sparkles, Star, TrendingUp, Undo2, Users, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
@@ -16,8 +16,8 @@ import { CAMP_EVENT, addEntry, decide, editEntry, fetchBoard, fetchDays, fetchLo
 import { ASK_FROM, buildHistory, byDay, type HistoryEntry, type LogEntry } from '../utils/campLog';
 import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, campTotals, dayOf, endsAt, houseStandings, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
 import { go } from './route';
-import { CampDays } from './CampCard';
-import { campRange, campWhen, dm, hm as hhmm, resultSeen, sawResult, toDate } from './campWhen';
+import { CampClock, CampDays } from './CampCard';
+import { campRange, dm, hm as hhmm, resultSeen, sawResult, toDate } from './campWhen';
 import { createPortal } from 'react-dom';
 import { useBackCloses } from '../hooks/useBackCloses';
 import { useModal } from '../hooks/useModal';
@@ -33,28 +33,28 @@ const dayOfIso = (iso: string) => { const d = new Date(iso); return `${d.getFull
 
 const campError = (e: unknown): string => {
     const m = errText(e), d = errDetail(e);
-    if (/not counting/i.test(m)) return t('Мелдеш азыр жүрбөй жатат, ошондуктан жазуу кошулбайт.');
+    if (/not counting/i.test(m)) return t('Мелдеш азыр жүрүп жаткан жок, жазуу кошууга болбойт.');
     if (/not in this camp/i.test(m)) return t('Сиз бул мелдешке катталган эмессиз.');
     if (/not yours/i.test(m)) return t('Бул адамдын эсебин оңдоого укугуңуз жок.');
     if (/out of range|amount_check/i.test(m)) return t('Сан өтө чоң. Аны бөлүп, бир нече жолу кошуңуз.');
     if (/too much/i.test(m)) return /^\d+$/.test(d) ? t('Бир жолу эң көбү {0} кошсо болот. Калганын экинчи жолу кошуңуз.', fmt(Number(d))) : t('Сан өтө чоң. Аны бөлүп, бир нече жолу кошуңуз.');
     if (/daily limit/i.test(m)) { const [had, cap] = d.split('/').map(Number); return had >= 0 && cap > 0 ? t('Бүгүн буга чейин {0} кошулган. Бир күндө эң көбү {1}. Көбүрөөк болсо, админге жазыңыз.', fmt(had), fmt(cap)) : t('Бүгүнкү чекке жеттиңиз. Санды азайтып көрүңүз же админге жазыңыз.'); }
     if (/fetch|network|load failed/i.test(m)) return t('Интернет жок. Жазууңуз кошулган жок, бир аздан кийин кайра басыңыз.');
-    return t('Кошулбай калды. Кайра басып көрүңүз, болбосо админге жазыңыз.');
+    return t('Жазуу кошулган жок. Дагы бир жолу басып көрүңүз, болбосо админге жазыңыз.');
 };
 
 const FAIR: Record<CampKind, () => [string, string]> = {
-    quran: () => [t('Бет башынан аягына чейин окулганда эсептелет.'), t('Фатиханы же кыска сүрөлөрдү көп жолу кайталап, аны бет кылып жазууга болбойт. Мындай жол башкаларга адилетсиз болуп калат.')],
-    quran_ru: () => [t('Котормонун ар бир бети толук окулганда эсептелет.'), t('Көз жүгүртүп чыккан беттериңизди кошпоңуз. Шашпай окулган аз бет көп беттен баалуу.')],
-    cevsen: () => [t('Жевшен биринчи бөлүмдөн жүзүнчүгө чейин толук окулат.'), t('Даниэль байке айткандай, баарын бүтүрмөйүнчө ошол эле бөлүмдөрдү кайра окуп кошууга болбойт. Толук окуп бүткөндө, кайра башынан баштаңыз.')],
-    book: () => [t('Барактаганыңыз эмес, окуганыңыз эсептелет.'), t('Бул күндөрү чын эле окуган беттериңизди жазыңыз. Мурун окулган китепти кошпоңуз.')],
-    salawat: () => [t('Ар бир салават толук айтылганда эсептелет.'), t('Санды болжолдоп же тегеректеп жазбаңыз. Санап айтканыңызды гана кошуңуз.')],
-    qada: () => [t('Окулуп бүткөн каза намаз гана эсептелет.'), t('Беш парз бир күнгө барабар. Окуйм деп ниет кылганыңызды эмес, окуганыңызды жазыңыз.')]
+    quran: () => [t('Бет башынан аягына чейин окулганда эсептелет.'), t('Фатиханы же кыска сүрөлөрдү кайра-кайра окуп, бет катары кошууга болбойт. Бул башка катышуучуларга адилетсиздик болот.')],
+    quran_ru: () => [t('Котормонун ар бир бети толук окулганда эсептелет.'), t('Жөн гана көз жүгүртүп чыккан беттерди кошпоңуз. Шашпай, түшүнүп окулган бир нече бет алда канча баалуу.')],
+    cevsen: () => [t('Жевшен биринчи бөлүмдөн жүзүнчүгө чейин толук окулат.'), t('Даниэль байке айткандай, жүз бөлүмдү толук бүтүрмөйүнчө, окулган бөлүмдөрдү кайталап кошууга болбойт. Бүтүргөндөн кийин кайра башынан баштасаңыз болот.')],
+    book: () => [t('Барактаганыңыз эмес, окуганыңыз эсептелет.'), t('Ушул күндөрү чындап окуган беттериңизди гана жазыңыз. Мурда окуган китептериңизди кошпоңуз.')],
+    salawat: () => [t('Ар бир салават толук айтылганда эсептелет.'), t('Болжоп же тегеректеп жазбаңыз. Канча айтсаңыз, ошончо кошуңуз.')],
+    qada: () => [t('Окулган каза намаздар гана эсептелет.'), t('Эми окуйм деген намазыңызды эмес, окуп бүткөнүңүздү жазыңыз.')]
 };
 
 const QUICK: Record<CampKind, number[]> = { quran: [1, 5, 10, 20], quran_ru: [1, 5, 10, 20], cevsen: [1, 5, 10, 20], book: [5, 10, 20, 50], salawat: [100, 300, 500, 1000], qada: [1, 5] };
 
-export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggleTheme: () => void }> = ({ campId = null, theme, onToggleTheme }) => {
+export const CampPage: React.FC<{ campId?: string | null; add?: boolean; theme: Theme; onToggleTheme: () => void }> = ({ campId = null, add = false, theme, onToggleTheme }) => {
     const ctx = useContext(AppContext);
     const admin = ctx.signedIn && (ctx.role === 'admin' || ctx.role === 'admin2');
     const staff = admin || (ctx.signedIn && ctx.role === 'leader');
@@ -126,6 +126,13 @@ export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggle
     const standIn = !own && staff && camp ? ranked.find(r => (self?.memberId && r.memberId === self.memberId) || mine === `${camp.id}|${r.userId}`) ?? null : null;
     const me = own ?? standIn;
 
+    const meId = me?.userId, meName = me?.name;
+    useEffect(() => {
+        if (!add || !meId || phase !== 'on') return;
+        window.history.replaceState(window.history.state, '', '#/challenges/camp');
+        setAdding({ userId: meId, name: meName ?? '', self: true });
+    }, [add, meId, meName, phase]);
+
     const join = async () => {
         if (!camp) return;
         setBusy(true); setErr('');
@@ -167,7 +174,7 @@ export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggle
                             ) : status === 'no' ? (
                                 <p>{t('Бул мелдешке катыша албайсыз. Суроо болсо, админге жазыңыз.')}</p>
                             ) : (<>
-                                <p>{phase === 'over' ? t('Мелдеш бүттү.') : ctx.member?.status === 'linked' ? t('Катышсаңыз, бул жерден катталыңыз. Жамааттын мүчөсү катары дароо кошуласыз.') : t('Конок катары катышсаңыз, сурам жөнөтүңүз. Админ кабыл алат.')}</p>
+                                <p>{phase === 'over' ? t('Мелдеш бүттү.') : ctx.member?.status === 'linked' ? t('Катышуу үчүн ушул жерден катталыңыз. Жамааттын мүчөсү болгондуктан, дароо кошуласыз.') : t('Конок катары катышуу үчүн сурам жөнөтүңүз. Аны админ кабыл алат.')}</p>
                                 {phase !== 'over' && <button type="button" className="btn btn-primary" disabled={busy} onClick={join}>
                                     {busy && <Loader2 className="w-4 h-4 animate-spin" />}{ctx.member?.status === 'linked' ? t('Катталуу') : t('Катышууга сурануу')}
                                 </button>}
@@ -201,7 +208,7 @@ export const CampPage: React.FC<{ campId?: string | null; theme: Theme; onToggle
                     {admin && <AdminTools camp={camp} onChanged={() => void refresh(true)} />}
                 </>)}
             </div>
-            {ceremony && !adding && camp && celebrate && <Ceremony camp={camp} top={winners} onDone={endCeremony} />}
+            {ceremony && !adding && camp && celebrate && <Ceremony camp={camp} top={winners} me={me} total={ranked.length} onDone={endCeremony} />}
             {adding && camp && (
                 <EntrySheet camp={camp} who={adding} canEdit={admin || phase === 'on'} onClose={() => setAdding(null)} onSaved={() => void refresh(true)} />
             )}
@@ -215,7 +222,7 @@ const CampHead: React.FC<{ camp: Camp; foot?: React.ReactNode }> = ({ camp, foot
         <header className="cmh is-page" data-phase={phase}>
             <span className="cmh-orn" aria-hidden="true"><Medallion size={300} className="spin-slow" /></span>
             <span className="eyebrow">{campRange(camp)}</span>
-            <span className="cmh-when">{phase === 'on' && <Radio className="w-3.5 h-3.5" />}{campWhen(camp)}</span>
+            <CampClock camp={camp} />
             <CampDays camp={camp} />
             {foot && <span className="cmh-foot">{foot}</span>}
         </header>
@@ -291,19 +298,32 @@ const Podium: React.FC<{ top: Ranked[]; soon: boolean; final?: boolean; points?:
     );
 };
 
-const Ceremony: React.FC<{ camp: Camp; top: Ranked[]; onDone: () => void }> = ({ camp, top, onDone }) => {
+const Ceremony: React.FC<{ camp: Camp; top: Ranked[]; me: Ranked | null; total: number; onDone: () => void }> = ({ camp, top, me, total, onDone }) => {
     const [all, setAll] = useState(false);
+    const stage = useRef<HTMLDivElement>(null);
     useModal(onDone);
     useBackCloses(onDone);
-    useEffect(() => { const id = window.setTimeout(() => setAll(true), 7600); return () => window.clearTimeout(id); }, []);
+    useEffect(() => { document.documentElement.classList.add('cv-on'); return () => document.documentElement.classList.remove('cv-on'); }, []);
+    useEffect(() => { const id = window.setTimeout(() => setAll(true), 7000); return () => window.clearTimeout(id); }, []);
+    const skip = () => {
+        for (const a of stage.current?.getAnimations?.({ subtree: true }) ?? []) { try { if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); } catch {} }
+        setAll(true);
+    };
     return createPortal(
-        <div className="cv-stage" role="dialog" aria-modal="true" aria-label={t('Жеңүүчүлөр')} data-all={all || undefined} data-n={top.length}>
-            <span className="cp-dust" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ left: `${(i * 41 + 5) % 100}%`, animationDelay: `${(i * 0.9) % 7}s`, animationDuration: `${7 + (i % 4)}s` }} />)}</span>
-            {!all && <button type="button" className="cv-skip" onClick={() => setAll(true)}>{t('Өткөрүү')}</button>}
+        <div ref={stage} className="cv-stage" role="dialog" aria-modal="true" aria-label={t('Жеңүүчүлөр')}>
+            <span className="cp-dust" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ left: `${(i * 41 + 5) % 100}%`, animationDelay: `${5 + ((i * 1.7) % 8)}s`, animationDuration: `${9 + (i % 4)}s` }} />)}</span>
+            <button type="button" className="cv-skip" data-gone={all || undefined} disabled={all} onClick={skip}>{t('Өткөрүү')}</button>
             <div className="cv-in">
                 <span className="eyebrow cv-k">{campName(camp.name)} · {campRange(camp)}</span>
                 <h2 className="cv-t font-display">{t('Жеңүүчүлөр')}</h2>
                 <Podium top={top} soon={false} final points={camp.points} bare />
+                {me && me.score > 0 && (
+                    <div className="cv-me">
+                        {top.some(r => r.userId === me.userId)
+                            ? <p className="font-display">{t('Куттуктайбыз! Сиз {0}-орунду алдыңыз.', me.place)}</p>
+                            : <><span><b className="font-display tabular">{me.place}<small>/{total}</small></b><small>{t('сиздин ордуңуз')}</small></span><span><b className="font-display tabular">{fmt(me.score)}</b><small>{t('сиздин упайыңыз')}</small></span></>}
+                    </div>
+                )}
                 <button type="button" className="btn btn-primary cv-go" onClick={onDone}>{t('Жыйынтыкты көрүү')}</button>
             </div>
         </div>, document.body);
@@ -329,7 +349,7 @@ const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked
         <ul className="cmy-kinds">
             {CAMP_KINDS.map(k => (
                 <li key={k} data-none={!me.totals[k] || undefined}>
-                    <span>{KIND_NAME[k]()}</span>
+                    <span><Glyph k={k} className="w-4 h-4" />{KIND_NAME[k]()}</span>
                     <b className="tabular">{KIND_UNIT[k](me.totals[k] ?? 0)}</b>
                     <small className="tabular">{fmt(pointsOf(k, me.totals[k] ?? 0, points))}</small>
                 </li>
@@ -561,8 +581,8 @@ const Rules: React.FC<{ points: Points }> = ({ points }) => (
     <section className="camp-rules camp-sec">
         <div className="cr-lead">
             <Corners inset={6} size={18} />
-            <h2 className="font-display">{t('Адилет болсун')}</h2>
-            <p>{t('Бул мелдеш ишенимге таянат. Окуганыңызды толук окуп, болгонун гана жазыңыз.')}</p>
+            <h2 className="font-display">{t('Адилет бололу')}</h2>
+            <p>{t('Бул мелдеш ишенимге негизделген. Толук окуп, чындап аткарганыңызды гана жазыңыз.')}</p>
         </div>
         <div className="cr-list">
             {CAMP_KINDS.map(k => {
@@ -594,9 +614,9 @@ const AskFirst: React.FC<{ kind: CampKind; amount: number; points: Points; savin
             <div id="ck-t" className="ck-text">
                 <p className="font-display">{rule1}</p>
                 <p>{rule2}</p>
-                {twice > 0 && <p className="ck-twice">{t('Ушундай эле жазууну {0} мүнөт мурун кошкондуңуз.', twice)}</p>}
+                {twice > 0 && <p className="ck-twice">{t('Ушундай эле жазууну {0} мүнөт мурун кошконсуз.', twice)}</p>}
             </div>
-            <p className="ck-trust">{t('Бул мелдеш ишенимге таянат.')}</p>
+            <p className="ck-trust">{t('Биз сизге ишенебиз.')}</p>
             {err && <p className="camp-err" role="alert">{err}</p>}
             <button type="button" className="btn btn-primary w-full" disabled={saving} onClick={onYes} autoFocus>{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{kind === 'salawat' ? t('Ооба, баарын айттым') : t('Ооба, толук окудум')}</button>
             <button type="button" className="ck-no" disabled={saving} onClick={onNo}>{t('Санды оңдойм')}</button>
@@ -617,7 +637,7 @@ const HistoryRow: React.FC<{ e: HistoryEntry; canEdit: boolean; saving: boolean;
             <button type="button" className="ch-row" disabled={!editable} aria-expanded={editable ? open : undefined} onClick={() => setOpen(o => !o)}>
                 <span className="ch-time tabular">{hm(e.at)}</span>
                 <KindIc k={e.kind} />
-                <span className="ch-what"><b>{KIND_NAME[e.kind]()}</b><small>{e.undone ? t('алынып салынды') : e.edited ? t('{0} ордуна', fmt(e.amount)) : from}{e.note ? ` · ${e.note}` : ''}</small></span>
+                <span className="ch-what"><b>{KIND_NAME[e.kind]()}</b><small>{e.undone ? t('өчүрүлдү') : e.edited ? t('{0} ордуна', fmt(e.amount)) : from}{e.note ? ` · ${e.note}` : ''}</small></span>
                 <span className="ch-n font-display tabular">{fmt(e.undone ? e.amount : e.now)}</span>
                 {editable ? <Pencil className="ch-pen w-3.5 h-3.5" aria-label={t('Оңдоо')} /> : <i aria-hidden="true" />}
             </button>
@@ -636,7 +656,7 @@ const HistoryRow: React.FC<{ e: HistoryEntry; canEdit: boolean; saving: boolean;
                     {self && n >= ASK_FROM[k] && n > e.now && <p className="ch-fair">{FAIR[k]()[0]} {FAIR[k]()[1]}</p>}
                     <div className="ch-acts">
                         <button type="button" className="btn btn-primary" disabled={saving || !n || (n === e.now && k === e.kind)} onClick={() => void done(n, k)}>{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('Сактоо')}</button>
-                        <button type="button" className="ch-del" disabled={saving} onClick={() => void done(0, e.kind)}><Undo2 className="w-3.5 h-3.5" />{t('Алып салуу')}</button>
+                        <button type="button" className="ch-del" disabled={saving} onClick={() => void done(0, e.kind)}><X className="w-3.5 h-3.5" />{t('Өчүрүү')}</button>
                     </div>
                 </div>
             )}
@@ -696,7 +716,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
     };
     const undoLast = () => { const e = last && entries.find(x => !x.undone && x.kind === last.kind && x.now === last.amount); if (e) void edit(e, 0, e.kind); };
     const pts = pointsOf(kind, Math.abs(n), camp.points) * Math.sign(n);
-    const title = ask?.big ? t('Бир аз токтоңуз') : history ? (who.self ? t('Менин жазууларым') : t('{0} · жазуулар', who.name)) : who.self ? t('Аткарганымды кошуу') : t('{0} · оңдоо', who.name);
+    const title = ask?.big ? t('Кошуудан мурун') : history ? (who.self ? t('Менин жазууларым') : t('{0} · жазуулар', who.name)) : who.self ? t('Аткарганымды кошуу') : t('{0} · оңдоо', who.name);
     const shown = only ? entries.filter(e => e.kind === only) : entries;
     const kindsIn = CAMP_KINDS.filter(k => entries.some(e => e.kind === k));
     const dayName = (k: string) => (k === dayOfIso(new Date().toISOString()) ? t('Бүгүн') : dm(toDate(k)));
@@ -709,7 +729,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
                 ) : history ? (<>
                     {canEdit && <button type="button" className="ch-back" onClick={() => { setView('add'); setErr(''); }}><ChevronLeft className="w-4 h-4" />{who.self ? t('Жаңы жазуу кошуу') : t('Оңдоо')}</button>}
                     {!canEdit && <p className="ce-muted">{t('Мелдеш бүттү. Жазууларды көрсө болот, бирок өзгөртүүгө болбойт.')}</p>}
-                    {canEdit && entries.length > 0 && <p className="ce-log-tip">{t('Жазууну басып, санын оңдосоңуз же алып салсаңыз болот.')}</p>}
+                    {canEdit && entries.length > 0 && <p className="ce-log-tip">{t('Жазууну бассаңыз, санын оңдоп же өчүрө аласыз.')}</p>}
                     {err && <p className="camp-err" role="alert">{err}</p>}
                     {kindsIn.length > 1 && (
                         <div className="ce-kinds ch-only">
@@ -759,7 +779,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
                     {err && <p className="camp-err" role="alert">{err}</p>}
                     {ask ? (
                         <div className="ce-twice" role="alert">
-                            <p>{t('Ушундай жазуу {0} мүнөт мурун кошулган. Дагы кошосузбу?', ask.mins)}</p>
+                            <p>{t('Ушундай эле жазуу {0} мүнөт мурун кошулган. Дагы кошосузбу?', ask.mins)}</p>
                             <div>
                                 <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void add(ask.amount)}>{t('Ооба, кошуу')}</button>
                                 <button type="button" className="btn btn-ghost" onClick={() => setAsk(null)}>{t('Жок')}</button>

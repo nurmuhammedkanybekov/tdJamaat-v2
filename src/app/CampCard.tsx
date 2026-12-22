@@ -1,14 +1,21 @@
 import { campName } from '../utils/personName';
 import React, { useEffect, useState } from 'react';
-import { Check, ChevronRight, Radio } from 'lucide-react';
+import { Check, ChevronRight, Hourglass, Plus, Radio } from 'lucide-react';
 import { CAMP_EVENT, fetchBoard, fetchPast, keptCamp, loadCamp } from '../services/campService';
 import { dayOf, phaseOf, rank, type Camp, type Ranked } from '../utils/camp';
 import { dayKey } from '../utils/zikr';
 import { t } from '../i18n';
 import { ROMAN } from '../utils/roman';
 import { go } from './route';
-import { Medallion } from '../components/Ornament';
-import { campRange, campWhen, toDate } from './campWhen';
+import { Corners, Medallion } from '../components/Ornament';
+import { campLeft, campRange, campWhen, toDate } from './campWhen';
+import { useNow } from '../hooks/useNow';
+
+export const CampClock: React.FC<{ camp: Camp }> = ({ camp }) => {
+    const now = useNow(20_000);
+    const left = campLeft(camp, now);
+    return <span className="cmh-when" data-last={left ? true : undefined}>{phaseOf(camp, now) === 'on' && (left ? <Hourglass className="w-3.5 h-3.5" /> : <Radio className="w-3.5 h-3.5" />)}<span className="tabular">{campWhen(camp, now)}</span></span>;
+};
 
 export const CampDays: React.FC<{ camp: Camp }> = ({ camp }) => {
     const phase = phaseOf(camp);
@@ -35,33 +42,58 @@ export const CampCard: React.FC = () => {
         loadCamp().then(k => setKept(k)).catch(() => undefined);
         return () => window.removeEventListener(CAMP_EVENT, on);
     }, []);
-    const [mine, setMine] = useState<{ place: number; score: number } | null>(null);
-    const campId = kept?.camp?.id, uid = kept?.uid, inIt = kept?.status === 'in', live = !!kept?.camp && phaseOf(kept.camp) !== 'soon';
+    const [rows, setRows] = useState<Ranked[] | null>(null);
+    const campId = kept?.camp?.id, uid = kept?.uid, inIt = kept?.status === 'in', live = !!kept?.camp && phaseOf(kept.camp) === 'on';
     useEffect(() => {
         if (!campId || !uid || !inIt || !live) return;
         let alive = true;
-        fetchBoard(campId).then(rows => { const k = keptCamp(); const me = k?.camp ? rank(rows, k.camp.points).find(r => r.userId === uid) : null; if (alive && me) setMine({ place: me.place, score: me.score }); }).catch(() => undefined);
-        return () => { alive = false; };
+        const load = () => { fetchBoard(campId).then(r => { const k = keptCamp(); if (alive && k?.camp) setRows(rank(r, k.camp.points)); }).catch(() => undefined); };
+        load();
+        window.addEventListener(CAMP_EVENT, load);
+        return () => { alive = false; window.removeEventListener(CAMP_EVENT, load); };
     }, [campId, uid, inIt, live]);
     const camp = kept?.camp;
     if (!camp || !kept?.uid) return null;
     const phase = phaseOf(camp);
     if (phase === 'over') return null;
+    const me = rows?.find(r => r.userId === uid) ?? null;
+    const above = me && me.place > 1 ? rows?.find(r => r.place === me.place - 1) ?? null : null;
     return (
-        <button type="button" className="cmh" data-phase={phase} onClick={() => go('#/challenges/camp')}>
-            <span className="cmh-orn" aria-hidden="true"><Medallion size={300} className="spin-slow" /></span>
+        <section className="lc" data-phase={phase} aria-label={campName(camp.name)}>
+            <Corners inset={8} size={24} />
+            <span className="cmh-orn" aria-hidden="true"><Medallion size={360} className="spin-slow" /></span>
             <span className="eyebrow">{t('Мелдеш')} · {campRange(camp)}</span>
-            <b className="font-display">{campName(camp.name)}</b>
-            <span className="cmh-when">{phase === 'on' && <Radio className="w-3.5 h-3.5" />}{campWhen(camp)}</span>
-            <CampDays camp={camp} />
-            <span className="cmh-foot">
-                {kept.status === 'in' && mine && phase !== 'soon' ? <span className="is-in tabular">{t('{0}-орун', mine.place)} · {t('{0} упай', Math.floor(mine.score))}</span>
-                    : kept.status === 'in' ? <span className="is-in"><Check className="w-3.5 h-3.5" />{phase === 'soon' ? t('Катталдыңыз') : t('Катышып жатасыз')}</span>
-                    : kept.status === 'asked' ? <span>{t('Сурамыңыз күтүүдө')}</span>
-                        : <span className="is-in">{t('Катышуу үчүн басыңыз')}</span>}
-                <span className="cmh-go">{t('Тизме')}<ChevronRight className="w-3.5 h-3.5" /></span>
-            </span>
-        </button>
+            <h2 className="lc-name font-display">{campName(camp.name)}</h2>
+            <CampClock camp={camp} />
+            {inIt && phase === 'on' && me && rows ? <>
+                <div className="lc-me">
+                    <span><b className="font-display tabular">{me.place}<small>/{rows.length}</small></b><small>{t('менин ордум')}</small></span>
+                    <span><b className="font-display tabular">{Math.floor(me.score).toLocaleString()}</b><small>{t('менин упайым')}</small></span>
+                </div>
+                <Race rows={rows} me={me} />
+                <p className="lc-say">{me.score <= 0 ? t('Биринчи жазууңузду кошуңуз.') : me.place === 1 ? t('Сиз алдыда барасыз.') : above ? t('{0}-орунга {1} упай калды', above.place, Math.max(1, Math.ceil(above.score - me.score))) : ''}</p>
+                <button type="button" className="btn btn-primary lc-add" onClick={() => go('#/challenges/camp/add')}><Plus className="w-4 h-4" />{t('Аткарганымды кошуу')}</button>
+                <button type="button" className="lc-all" onClick={() => go('#/challenges/camp')}>{t('Толук тизме')}<ChevronRight className="w-4 h-4" /></button>
+            </> : <>
+                <CampDays camp={camp} />
+                <button type="button" className={kept.status === 'in' || kept.status === 'asked' ? 'lc-all' : 'btn btn-primary lc-add'} onClick={() => go('#/challenges/camp')}>
+                    {kept.status === 'in' ? <><Check className="w-4 h-4" />{phase === 'soon' ? t('Катталдыңыз') : t('Катышып жатасыз')}</> : kept.status === 'asked' ? t('Сурамыңыз күтүүдө') : t('Катышуу')}<ChevronRight className="w-4 h-4" />
+                </button>
+            </>}
+        </section>
+    );
+};
+
+const Race: React.FC<{ rows: Ranked[]; me: Ranked }> = ({ rows, me }) => {
+    const top = Math.max(1, rows[0]?.score ?? 1);
+    const at = (r: Ranked) => `${3 + (Math.max(0, r.score) / top) * 94}%`;
+    return (
+        <div className="race" role="img" aria-label={t('{0} катышуучунун арасында {1}-орун', rows.length, me.place)}>
+            <span className="race-way"><i style={{ width: at(me) }} /></span>
+            {rows.filter(r => r.userId !== me.userId).map(r => <i key={r.userId} className="race-dot" data-medal={r.score > 0 && r.place <= 3 ? ['gold', 'silver', 'bronze'][r.place - 1] : undefined} style={{ left: at(r) }} />)}
+            <i className="race-me" style={{ left: at(me) }} />
+            {rows[0] && rows[0].userId !== me.userId && rows[0].score > 0 && <span className="race-top">{rows[0].name} · {Math.floor(rows[0].score).toLocaleString()}</span>}
+        </div>
     );
 };
 

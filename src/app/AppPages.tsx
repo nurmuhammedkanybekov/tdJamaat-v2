@@ -115,7 +115,7 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
                                 : route.page === 'install' ? <InstallPage {...props} />
                                 : route.page === 'notes' ? <NotesPage arg={route.arg} {...props} />
                                 : route.page === 'orozo' ? <OrozoPage {...props} />
-                                : route.page === 'challenges' && route.arg === 'camp' ? <CampPage key={route.sub ?? 'now'} campId={route.sub ?? null} {...props} />
+                                : route.page === 'challenges' && route.arg === 'camp' ? <CampPage key={route.sub && route.sub !== 'add' ? route.sub : 'now'} campId={route.sub && route.sub !== 'add' ? route.sub : null} add={route.sub === 'add'} {...props} />
                                 : route.page === 'challenges' ? <ChallengesPage arg={route.arg} {...props} />
                                 : route.page === 'dua' ? <DuaPage {...props} />
                             : <TodayPage {...props} />}
