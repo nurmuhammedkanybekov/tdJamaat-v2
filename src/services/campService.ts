@@ -18,6 +18,8 @@ const tell = () => window.dispatchEvent(new Event(CAMP_EVENT));
 type CampRow = { id: string; name: string; first_day: string; last_day: string; starts_at: string; closed_at: string | null; points: unknown; created_at?: string };
 const toCamp = (r: CampRow): Camp => ({ id: r.id, name: r.name, firstDay: r.first_day, lastDay: r.last_day, startsAt: r.starts_at, closedAt: r.closed_at, points: normalizePoints(r.points) });
 
+const onLastDay = (c: Camp | null) => !!c && phaseOf(c) === 'on' && endsAt(c).getTime() - Date.now() < 864e5;
+
 export const keptCamp = (): Kept | null => read<Kept>(CAMP_KEY);
 
 const statusIn = async (campId: string, uid: string): Promise<MyStatus | null> => {
@@ -32,7 +34,7 @@ export const loadCamp = async (fresh = false): Promise<Kept> => {
     const { data: s } = await supabase.auth.getSession();
     const uid = s.session?.user.id ?? null;
     if (!uid) return { at: Date.now(), camp: null, uid: null, status: 'out' };
-    if (!fresh && kept && kept.uid === uid && Date.now() - kept.at < 10 * 60000) return kept;
+    if (!fresh && kept && kept.uid === uid && Date.now() - kept.at < (onLastDay(kept.camp) ? 90000 : 10 * 60000)) return kept;
     const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
     const { data, error } = await supabase.from('camps').select('*').gte('last_day', since)
         .order('first_day', { ascending: false }).order('created_at', { ascending: true }).limit(8);

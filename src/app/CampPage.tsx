@@ -23,7 +23,7 @@ import { useBackCloses } from '../hooks/useBackCloses';
 import { useModal } from '../hooks/useModal';
 import { useSelf } from './self';
 
-const REFRESH = 120_000;
+const REFRESH = 120_000, LAST_DAY_REFRESH = 40_000;
 const MINE_KEY = 'tdjamaat-camp-mine';
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
 const hm = (iso: string) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -74,6 +74,8 @@ export const CampPage: React.FC<{ campId?: string | null; add?: boolean; theme: 
     const uid = kept?.uid ?? null;
     const phase = camp ? phaseOf(camp) : null;
 
+    const lastDay = phase === 'on' && camp?.lastDay === dayOfIso(new Date().toISOString());
+
     const refresh = useCallback(async (fresh = false) => {
         try {
             const k = campId ? await loadOneCamp(campId) : await loadCamp(fresh);
@@ -87,12 +89,12 @@ export const CampPage: React.FC<{ campId?: string | null; add?: boolean; theme: 
     useEffect(() => {
         void refresh(true);
         const tick = () => { if (document.visibilityState === 'visible') void refresh(true); };
-        const id = window.setInterval(tick, REFRESH);
+        const id = window.setInterval(tick, lastDay ? LAST_DAY_REFRESH : REFRESH);
         const onCamp = () => { if (!campId) setKept(keptCamp()); };
         document.addEventListener('visibilitychange', tick);
         window.addEventListener(CAMP_EVENT, onCamp);
         return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); window.removeEventListener(CAMP_EVENT, onCamp); };
-    }, [refresh, campId]);
+    }, [refresh, campId, lastDay]);
 
     const [, turn] = useState(0);
     const endAt = camp ? endsAt(camp).getTime() : 0;

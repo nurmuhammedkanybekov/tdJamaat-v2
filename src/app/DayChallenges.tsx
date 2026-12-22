@@ -42,7 +42,8 @@ const TahajjudCol: React.FC<{ from: string; running: boolean }> = ({ from, runni
 const CampCol: React.FC = () => {
     const [kept, setKept] = useState(keptCamp);
     useEffect(() => { const on = () => setKept(keptCamp()); window.addEventListener(CAMP_EVENT, on); return () => window.removeEventListener(CAMP_EVENT, on); }, []);
-    const now = useNow(20_000);
+    useNow(20_000);
+    const now = new Date();
     const camp = kept?.camp;
     if (!camp || kept?.status !== 'in') return null;
     const phase = phaseOf(camp);
