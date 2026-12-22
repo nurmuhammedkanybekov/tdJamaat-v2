@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addCount, emptyStore } from '../utils/zikr';
 import { mergePractice } from '../utils/cloudMerge';
-import { addPages, markTasbihat, pageTimesOn, pagesCount, pagesOn, readPages, removePages, tasbihatDone, unreadPage, weekTotals } from './practice';
+import { addPages, markTasbihat, pageTimesOn, pagesCount, pagesOn, readPages, readTranslation, removePages, removeTranslation, trCount, unreadTranslation, tasbihatDone, unreadPage, weekTotals } from './practice';
 import type { PracticeStore } from './practice';
 const at = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12); };
 
@@ -61,5 +61,23 @@ describe('reading a page again on the same day', () => {
         const b = { pages: { '2026-12-20': [1] }, again: { '2026-12-20': { at: 9, l: [1] } } };
         expect(mergePractice(a, b).again?.['2026-12-20'].l).toEqual([1]);
         expect(mergePractice({ pages: {} }, { pages: {} })).not.toHaveProperty('again');
+    });
+});
+
+describe('reading the translation', () => {
+    it('keeps translation pages apart from the Arabic ones', () => {
+        let s = readTranslation(empty(), [3, 4], day);
+        s = readTranslation(s, [3], day);
+        expect(trCount(s, '2026-12-20')).toBe(3);
+        expect(pagesCount(s, '2026-12-20')).toBe(0);
+        s = unreadTranslation(s, 3, day);
+        expect(trCount(s, '2026-12-20')).toBe(2);
+        s = removeTranslation(s, [3, 4], day);
+        expect(trCount(s, '2026-12-20')).toBe(0);
+    });
+    it('keeps the newer translation list when merging', () => {
+        const a = { pages: {}, tr: { '2026-12-20': { at: 9, l: [2] } } };
+        const b = { pages: {}, tr: { '2026-12-20': { at: 4, l: [2, 3] } } };
+        expect(mergePractice(a, b).tr?.['2026-12-20'].l).toEqual([2]);
     });
 });

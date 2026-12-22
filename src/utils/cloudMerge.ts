@@ -109,26 +109,27 @@ const laterTimes = (a: unknown, b: unknown) => {
     return out;
 };
 
-const againBits = (a: unknown, b: unknown) => {
+const againOf = (a: unknown, b: unknown): Record<string, { at: number; l: number[] }> | undefined => {
     const out: Record<string, { at: number; l: number[] }> = {};
     for (const src of [obj(a), obj(b)]) for (const [k, v] of Object.entries(src)) {
         if (!isObj(v) || !Array.isArray(v.l)) continue;
         const at = num(v.at);
         if (!out[k] || at > out[k].at) out[k] = { at, l: (v.l as unknown[]).filter((p): p is number => typeof p === 'number') };
     }
-    return Object.keys(out).length ? { again: out } : {};
+    return Object.keys(out).length ? out : undefined;
 };
 
 export const mergePractice = (local: unknown, saved: unknown) => {
     const l = obj(local), s = obj(saved);
     const off = laterTimes(l.off, s.off), on = laterTimes(l.on, s.on);
     const gone = (k: string) => !!off[k] && !((on[k] ?? 0) > off[k]);
+    const again = againOf(l.again, s.again), tr = againOf(l.tr, s.tr);
     const keepOnly = <T extends string | number>(days: Record<string, T[]>, kind: string) =>
         Object.fromEntries(Object.entries(days).map(([d, list]) => [d, list.filter(x => !gone(`${kind}|${d}|${x}`))]));
     return {
         tasbihat: keepOnly(joinDays<string>(l.tasbihat, s.tasbihat, (x, y) => x.localeCompare(y)), 't'),
         pages: keepOnly(joinDays<number>(l.pages, s.pages, (x, y) => x - y), 'p'),
-        off, on, ...againBits(l.again, s.again)
+        off, on, ...(again ? { again } : {}), ...(tr ? { tr } : {})
     };
 };
 

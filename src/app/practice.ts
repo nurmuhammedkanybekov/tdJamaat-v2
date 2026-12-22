@@ -13,6 +13,7 @@ export interface PracticeStore {
     off?: Record<string, number>;
     on?: Record<string, number>;
     again?: Record<string, Again>;
+    tr?: Record<string, Again>;
 }
 
 export interface Again { at: number; l: number[] }
@@ -43,7 +44,7 @@ const empty = (): PracticeStore => ({ tasbihat: {}, pages: {} });
 export const loadPractice = (): PracticeStore => {
     try {
         const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<PracticeStore> | null;
-        return { tasbihat: s?.tasbihat ?? {}, pages: s?.pages ?? {}, off: s?.off ?? {}, on: s?.on ?? {}, again: cleanAgain(s?.again) };
+        return { tasbihat: s?.tasbihat ?? {}, pages: s?.pages ?? {}, off: s?.off ?? {}, on: s?.on ?? {}, again: cleanAgain(s?.again), tr: cleanAgain(s?.tr) };
     } catch { return empty(); }
 };
 
@@ -61,11 +62,14 @@ export const savePractice = (s: PracticeStore) => {
     const before = loadPractice();
     const pages = trim(s.pages), tasbihat = trim(s.tasbihat);
     const keep = new Set([...Object.keys(pages), ...Object.keys(tasbihat)]);
-    const again = trim(s.again ?? {});
-    try { localStorage.setItem(KEY, JSON.stringify({ tasbihat, pages, off: trimMarks(s.off, keep), on: trimMarks(s.on, keep), ...(Object.keys(again).length ? { again } : {}) })); } catch {}
+    const again = trim(s.again ?? {}), tr = trim(s.tr ?? {});
+    try { localStorage.setItem(KEY, JSON.stringify({ tasbihat, pages, off: trimMarks(s.off, keep), on: trimMarks(s.on, keep), ...(Object.keys(again).length ? { again } : {}), ...(Object.keys(tr).length ? { tr } : {}) })); } catch {}
     window.dispatchEvent(new Event('tdjamaat-practice'));
     localChanged();
-    tellDid([didOf('quran', dayDeltas(countsOf(before), countsOf({ ...s, pages, again }), v => v ?? 0))]);
+    tellDid([
+        didOf('quran', dayDeltas(countsOf(before), countsOf({ ...s, pages, again }), v => v ?? 0)),
+        didOf('quran_ru', dayDeltas(before.tr, tr, v => v?.l.length ?? 0))
+    ]);
 };
 
 const stamp = (s: PracticeStore, keys: string[], undo: boolean): Pick<PracticeStore, 'off' | 'on'> => {
@@ -116,6 +120,23 @@ export const unreadPage = (s: PracticeStore, page: number, now = new Date()): Pr
     const at = l.lastIndexOf(page);
     if (at >= 0) return withAgain(s, key, [...l.slice(0, at), ...l.slice(at + 1)]);
     return removePage(s, page, now);
+};
+
+export const trOf = (s: PracticeStore, k: string) => s.tr?.[k]?.l ?? [];
+export const trCount = (s: PracticeStore, k: string) => trOf(s, k).length;
+export const trTimesOn = (s: PracticeStore, page: number, k: string) => trOf(s, k).filter(p => p === page).length;
+const withTr = (s: PracticeStore, key: string, l: number[]): PracticeStore => ({ ...s, tr: { ...s.tr, [key]: { at: Date.now(), l: [...l].sort((a, b) => a - b) } } });
+export const readTranslation = (s: PracticeStore, pages: number[], now = new Date()): PracticeStore => {
+    const key = dayKey(now);
+    return withTr(s, key, [...trOf(s, key), ...new Set(pages)]);
+};
+export const unreadTranslation = (s: PracticeStore, page: number, now = new Date()): PracticeStore => {
+    const key = dayKey(now), l = trOf(s, key), at = l.lastIndexOf(page);
+    return at < 0 ? s : withTr(s, key, [...l.slice(0, at), ...l.slice(at + 1)]);
+};
+export const removeTranslation = (s: PracticeStore, pages: number[], now = new Date()): PracticeStore => {
+    const key = dayKey(now), drop = new Set(pages);
+    return withTr(s, key, trOf(s, key).filter(p => !drop.has(p)));
 };
 
 export const removePage = (s: PracticeStore, page: number, now = new Date()): PracticeStore => removePages(s, [page], now);

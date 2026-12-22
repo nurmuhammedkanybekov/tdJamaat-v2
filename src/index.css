@@ -6618,3 +6618,8 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .dark ::highlight(tj-m6) { color: #ff5b6b; } .dark ::highlight(tj-m4) { color: #ff7a5c; } .dark ::highlight(tj-m2) { color: #ffa04d; } .dark ::highlight(tj-m1) { color: #e2c06a; }
 .dark ::highlight(tj-gh) { color: #5fcf7c; } .dark ::highlight(tj-qq) { color: #6aa6ff; } .dark ::highlight(tj-id) { color: #a9afb8; } .dark ::highlight(tj-sl) { color: #7d7d7d; } .dark ::highlight(tj-tf) { color: #c4a2ff; }
 :root:not(.dark) .cvs-fin .cvs-read[data-on] { color: color-mix(in oklab, var(--gold) 82%, #000); }
+.read-kind { display: inline-flex; margin-top: 1.1rem; padding: 3px; gap: 2px; border: 1px solid var(--border-strong); border-radius: 999px; }
+.read-kind > button { padding: .4rem 1rem; border-radius: 999px; font-size: .85rem; color: var(--text-secondary); transition: background .15s, color .15s; }
+.read-kind > button[data-on] { background: color-mix(in oklab, var(--gold) 14%, transparent); color: var(--text-primary); }
+.read-kind > button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.read-kind-note { margin-top: .5rem; font-size: .8rem; line-height: 1.45; color: var(--text-muted); }

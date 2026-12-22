@@ -1,4 +1,4 @@
-export type DidKind = 'quran' | 'cevsen' | 'salawat';
+export type DidKind = 'quran' | 'quran_ru' | 'cevsen' | 'salawat';
 export interface Did { kind: DidKind; amount: number; days?: Record<string, number> }
 export const DID_EVENT = 'tdjamaat-did';
 

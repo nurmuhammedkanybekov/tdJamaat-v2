@@ -500,7 +500,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
                         </ol>
 
                         <div className="mt-10 pt-6 text-center" style={{ borderTop: '1px solid var(--gold-dim)' }}>
-                            <ReadDone pages={pageList(...SURAH_PAGES[n - 1])} label={surah.name} />
+                            <ReadDone pages={pageList(...SURAH_PAGES[n - 1])} label={surah.name} translation={!view.ar} />
                             {n < 114 && index && (
                                 <button onClick={() => go(`#/quran/${n + 1}`)} className="row-link inline-flex flex-col items-center px-6 py-3">
                                     <span className="eyebrow">{t('Кийинки сүрө')}</span>
@@ -516,7 +516,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
             {picked !== null && surah && ayahs ? (
                 <AyahActions key={picked} surah={surah} ayah={picked + 1} text={ayahs[picked][0]} meaning={meaningOf(ex, n, picked + 1) ? plainMeaning(meaningOf(ex, n, picked + 1)![0]) : undefined} onClose={() => setPicked(null)} />
             ) : (
-                <ReaderDock hidden={chrome.hidden} page={where.page} label={surah ? `${n}:${where.ayah}` : ''} onLabel={() => setGoto(true)} tajweedKey={show.taj}
+                <ReaderDock translation={!view.ar} hidden={chrome.hidden} page={where.page} label={surah ? `${n}:${where.ayah}` : ''} onLabel={() => setGoto(true)} tajweedKey={show.taj}
                     next={n < 114 ? () => go(`#/quran/${n + 1}`) : undefined} nextLabel={t('Кийинки сүрө')}
                     prev={n > 1 ? () => go(`#/quran/${n - 1}`) : undefined} prevLabel={t('Мурунку сүрө')}
                     listenFrom={() => ({ surah: n, ayah: where.ayah || 1 })} />
@@ -843,7 +843,7 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
                                     </ol>
                                     <div className="qp-end">
                                         <span className="qp-end-n"><Diamond n={leaf.cur} size={30} /></span>
-                                        <ReadDone pages={[leaf.cur]} label={t('{0}-бет', leaf.cur)} />
+                                        <ReadDone pages={[leaf.cur]} label={t('{0}-бет', leaf.cur)} translation={!view.ar} />
                                         {readOf(leaf.cur) === 'round' && <p className="qp-end-note">{t('Бул бет ушул хатмда окулган. Кайра белгилесеңиз, бүгүнкү окууга кошулат.')}</p>}
                                         {leaf.cur < 604
                                             ? <button type="button" className="qp-next" onClick={() => leaf.turn(leaf.cur + 1)}><ChevronLeft className="w-4 h-4" />{t('Кийинки бет')} <span className="tabular">{leaf.cur + 1}</span></button>
@@ -884,7 +884,7 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
                     onMeaning={mushaf ? () => { flashAt(picked.surah, picked.ayah); switchMode('page'); } : undefined}
                     onClose={() => setPicked(null)} />
             ) : (
-                <ReaderDock hidden={chrome.hidden} page={shownP} label={pageLabel} onLabel={() => setGoto(true)} tajweedKey={taj && (mushaf || view.ar)}
+                <ReaderDock translation={!mushaf && !view.ar} hidden={chrome.hidden} page={shownP} label={pageLabel} onLabel={() => setGoto(true)} tajweedKey={taj && (mushaf || view.ar)}
                     next={shownP + step <= 604 ? () => jump(right + step) : undefined} nextLabel={t('Кийинки бет')}
                     prev={shownP > 1 ? () => jump(right - step) : undefined} prevLabel={t('Мурунку бет')}
                     listenFrom={() => ({ surah: where.surah, ayah: where.ayah })} />

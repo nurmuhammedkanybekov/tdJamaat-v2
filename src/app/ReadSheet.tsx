@@ -6,7 +6,7 @@ import { dateLocale, t } from '../i18n';
 import type { Surah } from './quranData';
 import { loadIndex } from './quranData';
 import { saveMarkedAt, searchKey } from './quranStore';
-import { againOf, loadPractice, pageTimesOn, pagesOfDay, readPages, removePages, savePractice, unreadPage } from './practice';
+import { againOf, loadPractice, pageTimesOn, pagesOfDay, readPages, readTranslation, removePages, removeTranslation, savePractice, trOf, trTimesOn, unreadPage, unreadTranslation } from './practice';
 import { SURAH_PAGES, clampPage, surahAt, juzOf, juzPages, pageList, toRanges, wholeJuz } from './quranPages';
 
 type Tab = 'pages' | 'juz' | 'surah';
@@ -16,8 +16,9 @@ const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель',
 const dayName = (d: Date) => { const loc = dateLocale(); return loc ? d.toLocaleDateString(loc, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`; };
 const dayAt = (back: number) => { const d = new Date(); d.setDate(d.getDate() - back); d.setHours(12, 0, 0, 0); return d; };
 
-export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => void }> = ({ page, surah, onClose }) => {
+export const ReadSheet: React.FC<{ page: number; surah?: number; translation?: boolean; onClose: () => void }> = ({ page, surah, translation, onClose }) => {
     const [back, setBack] = useState(0);
+    const [tr, setTr] = useState(!!translation);
     const [tab, setTab] = useState<Tab>('pages');
     const [from, setFrom] = useState(page || 1);
     const [to, setTo] = useState(page || 1);
@@ -33,22 +34,24 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
 
     const when = dayAt(back);
     const store = loadPractice();
-    const marked = pagesOfDay(store, when);
-    const again = againOf(store, iso(when));
+    const trList = trOf(store, iso(when));
+    const marked = tr ? [...new Set(trList)].sort((a, b) => a - b) : pagesOfDay(store, when);
+    const again = tr ? trList.slice(marked.length) : againOf(store, iso(when));
     const have = new Set(marked);
     const onPage = page > 0 && have.has(page);
-    const pageTimes = page > 0 ? pageTimesOn(store, page, iso(when)) : 0;
+    const pageTimes = page > 0 ? (tr ? trTimesOn(store, page, iso(when)) : pageTimesOn(store, page, iso(when))) : 0;
+    const readSome = (pages: number[]) => savePractice(tr ? readTranslation(loadPractice(), pages, when) : readPages(loadPractice(), pages, when));
 
     const mark = (pages: number[], what: string) => {
         const fresh = pages.filter(p => !have.has(p));
-        savePractice(readPages(loadPractice(), pages, when));
+        readSome(pages);
         if (pages.length) saveMarkedAt(Math.max(...pages));
         setSaid(fresh.length ? t('{0}: +{1} бет', what, fresh.length) : t('{0}: дагы бир жолу окулду', what));
         bump(n => n + 1);
     };
-    const readThis = () => { savePractice(readPages(loadPractice(), [page], when)); saveMarkedAt(page); setSaid(''); bump(n => n + 1); };
-    const undoThis = () => { savePractice(unreadPage(loadPractice(), page, when)); setSaid(''); bump(n => n + 1); };
-    const unmark = (pages: number[]) => { savePractice(removePages(loadPractice(), pages, when)); setSaid(''); bump(n => n + 1); };
+    const readThis = () => { readSome([page]); saveMarkedAt(page); setSaid(''); bump(n => n + 1); };
+    const undoThis = () => { savePractice(tr ? unreadTranslation(loadPractice(), page, when) : unreadPage(loadPractice(), page, when)); setSaid(''); bump(n => n + 1); };
+    const unmark = (pages: number[]) => { savePractice(tr ? removeTranslation(loadPractice(), pages, when) : removePages(loadPractice(), pages, when)); setSaid(''); bump(n => n + 1); };
 
     const chosen = useMemo(() => {
         if (tab === 'pages') return pageList(from, to);
@@ -103,6 +106,13 @@ export const ReadSheet: React.FC<{ page: number; surah?: number; onClose: () => 
                     </label>
                     <span className="read-day-n tabular">{t('{0} бет', marked.length + again.length)}</span>
                 </div>
+
+                <div className="read-kind" role="radiogroup" aria-label={t('Эмнени окудуңуз')}>
+                    {([[false, t('Арабча')], [true, t('Котормосу')]] as const).map(([v, l]) => (
+                        <button key={l} type="button" role="radio" aria-checked={tr === v} data-on={tr === v || undefined} onClick={() => { setTr(v); setSaid(''); }}>{l}</button>
+                    ))}
+                </div>
+                {tr && <p className="read-kind-note">{t('Котормо өзүнчө эсептелет, хатмга кошулбайт. Чакырыкта «Куран (котормо)» болуп түшөт.')}</p>}
 
                 {page > 0 && (
                     <div className="read-this">

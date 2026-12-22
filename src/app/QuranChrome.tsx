@@ -13,7 +13,7 @@ import { useQuranView, useReadPages, useTodayShare } from './quranView';
 import { TajweedLegend } from './QuranTajweed';
 import { TajweedSheet } from './QuranHelp';
 import { ReadSheet } from './ReadSheet';
-import { loadPractice, pageTimesOn, readPages, savePractice, unreadPage } from './practice';
+import { loadPractice, pageTimesOn, readPages, readTranslation, savePractice, trCount, trTimesOn, unreadPage, unreadTranslation } from './practice';
 import { saveMarkedAt } from './quranStore';
 import { dayKey } from '../utils/zikr';
 
@@ -43,11 +43,12 @@ export const ReaderTop: React.FC<{
     );
 };
 
-export const PageMark: React.FC<{ page: number }> = ({ page }) => {
+export const PageMark: React.FC<{ page: number; translation?: boolean }> = ({ page, translation }) => {
     const [open, setOpen] = useState(false);
     const { today } = useReadPages();
     const share = useTodayShare();
-    const done = today.has(page);
+    const trToday = trCount(loadPractice(), dayKey(new Date()));
+    const done = translation ? trTimesOn(loadPractice(), page, dayKey(new Date())) > 0 : today.has(page);
     return (
         <>
             <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={`qr-gem ${done ? 'is-done' : ''}`}
@@ -55,22 +56,22 @@ export const PageMark: React.FC<{ page: number }> = ({ page }) => {
                 <span className="qr-gem-d" aria-hidden="true">{done && <Check className="w-3.5 h-3.5" strokeWidth={2.6} />}</span>
                 <span className="qr-gem-t">
                     <b>{done ? t('Окулду') : t('Окудум')}</b>
-                    <small className="tabular">{share.target ? t('бүгүн {0}/{1}', share.read, share.target) : t('бүгүн {0}', share.read)}</small>
+                    <small className="tabular">{translation ? t('котормо · бүгүн {0}', trToday) : share.target ? t('бүгүн {0}/{1}', share.read, share.target) : t('бүгүн {0}', share.read)}</small>
                 </span>
             </button>
-            {open && createPortal(<ReadSheet page={page} onClose={() => setOpen(false)} />, document.body)}
+            {open && createPortal(<ReadSheet page={page} translation={translation} onClose={() => setOpen(false)} />, document.body)}
         </>
     );
 };
 
-export const ReadDone: React.FC<{ pages: number[]; label: string }> = ({ pages, label }) => {
+export const ReadDone: React.FC<{ pages: number[]; label: string; translation?: boolean }> = ({ pages, label, translation }) => {
     useReadPages();
     const share = useTodayShare();
     const store = loadPractice();
     const k = dayKey(new Date());
-    const times = pages.length ? Math.min(...pages.map(p => pageTimesOn(store, p, k))) : 0;
-    const read = () => { savePractice(readPages(loadPractice(), pages)); saveMarkedAt(Math.max(...pages)); };
-    const undo = () => { let s = loadPractice(); for (const p of pages) s = unreadPage(s, p); savePractice(s); };
+    const times = pages.length ? Math.min(...pages.map(p => (translation ? trTimesOn(store, p, k) : pageTimesOn(store, p, k)))) : 0;
+    const read = () => { savePractice(translation ? readTranslation(loadPractice(), pages) : readPages(loadPractice(), pages)); saveMarkedAt(Math.max(...pages)); };
+    const undo = () => { let s = loadPractice(); for (const p of pages) s = translation ? unreadTranslation(s, p) : unreadPage(s, p); savePractice(s); };
     const n = pages.length;
     return (
         <div className="cvs-fin read-done">
@@ -86,7 +87,9 @@ export const ReadDone: React.FC<{ pages: number[]; label: string }> = ({ pages, 
                     <i aria-hidden="true" /><span>{n > 1 ? t('Окудум · {0} бет', n) : t('Окудум')}</span>
                 </button>
             )}
-            {share.read > 0 && <small className="read-done-n tabular">{share.target ? t('бүгүн {0}/{1}', share.read, share.target) : t('Бүгүн окулган беттер: {0}', share.read)}</small>}
+            {translation
+                ? <small className="read-done-n tabular">{t('Котормо катары эсептелет')}{trCount(store, k) ? ` · ${t('бүгүн {0}', trCount(store, k))}` : ''}</small>
+                : share.read > 0 && <small className="read-done-n tabular">{share.target ? t('бүгүн {0}/{1}', share.read, share.target) : t('Бүгүн окулган беттер: {0}', share.read)}</small>}
         </div>
     );
 };
@@ -106,8 +109,8 @@ const useShareDone = () => {
 export const ReaderDock: React.FC<{
     page: number; label: React.ReactNode; onLabel: () => void;
     prev?: () => void; next?: () => void; prevLabel: string; nextLabel: string;
-    listenFrom: () => { surah: number; ayah: number }; hidden?: boolean; tajweedKey?: boolean;
-}> = ({ page, label, onLabel, prev, next, prevLabel, nextLabel, listenFrom, hidden, tajweedKey }) => {
+    listenFrom: () => { surah: number; ayah: number }; hidden?: boolean; tajweedKey?: boolean; translation?: boolean;
+}> = ({ page, label, onLabel, prev, next, prevLabel, nextLabel, listenFrom, hidden, tajweedKey, translation }) => {
     const rec = useRecitation();
     const shareDone = useShareDone();
     return (
@@ -119,7 +122,7 @@ export const ReaderDock: React.FC<{
                 </p>
             )}
             <div className="qr-dock-in">
-                {page > 0 ? <PageMark page={page} /> : <span />}
+                {page > 0 ? <PageMark page={page} translation={translation} /> : <span />}
                 <div className="qr-turn" role="group" aria-label={t('Барактар')}>
                     <button type="button" className="qr-ic" disabled={!next} onClick={next} aria-label={nextLabel}><ChevronLeft className="w-4 h-4" /></button>
                     <button type="button" className="qr-turn-n tabular" onClick={onLabel} aria-label={t('Өтүү')}>{label}</button>

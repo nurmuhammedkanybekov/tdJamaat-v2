@@ -266,7 +266,7 @@ const Leaders: React.FC<{ rows: Ranked[] }> = ({ rows }) => {
 };
 
 const KIND_CODE: Record<CampKind, () => string> = {
-    quran: () => t('КУР'), quran_ru: () => t('РУС'), cevsen: () => t('ЖЕВ'), book: () => t('КИТ'), salawat: () => t('САЛ'), qada: () => t('КАЗ')
+    quran: () => t('КУР'), quran_ru: () => t('КОТ'), cevsen: () => t('ЖЕВ'), book: () => t('КИТ'), salawat: () => t('САЛ'), qada: () => t('КАЗ')
 };
 const GLYPH: Record<CampKind, React.ReactNode> = {
     quran: <><path d="M3.5 8.5c3-1.2 5.8-1 8.5 1 2.7-2 5.5-2.2 8.5-1v9c-3-1.1-5.8-.9-8.5 1-2.7-1.9-5.5-2.1-8.5-1z" /><path d="M12 9.5v9" /><path d="M6 21l6-2.5 6 2.5" /><path d="M12 3.2l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" /></>,
@@ -501,7 +501,7 @@ const EntrySheet: React.FC<{ camp: Camp; who: { userId: string; name: string; se
                         <div>
                             {(['quran', 'quran_ru'] as const).map(k => (
                                 <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => { setKind(k); setTwice(null); }}>
-                                    {k === 'quran' ? t('Арабча') : t('Орусча')}<small>{rule(k, camp.points)}</small>
+                                    {k === 'quran' ? t('Арабча') : t('Котормосу')}<small>{rule(k, camp.points)}</small>
                                 </button>
                             ))}
                         </div>

@@ -8,7 +8,7 @@ export const DEFAULT_POINTS: Points = { quran: [5, 1], quran_ru: [2, 1], cevsen:
 
 export const KIND_NAME: Record<CampKind, () => string> = {
     quran: () => t('Куран'),
-    quran_ru: () => t('Куран (орусча)'),
+    quran_ru: () => t('Куран (котормо)'),
     cevsen: () => t('Жевшен'),
     book: () => t('Китеп окуу'),
     salawat: () => t('Салават'),
