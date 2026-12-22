@@ -2894,4 +2894,6 @@ export const EN: Record<string, string> = {
     "Толук тизме": "Full board",
     "{0} катышуучунун арасында {1}-орун": "Place {1} of {0}",
     "Сиз": "You",
+    "Акыркы күн. Бешим менен аср арасында бүтөт.": "The last day. It ends between Dhuhr and Asr.",
+    "Бүгүн акыркы күн": "Today is the last day",
 };

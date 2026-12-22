@@ -6785,15 +6785,15 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .lc > .eyebrow { color: var(--gold); }
 .lc .cmh-orn { opacity: .045; }
 .lc-name { margin: .5rem 0 .55rem; font-weight: 400; font-size: clamp(2.7rem, 12vw, 4rem); line-height: 1; color: var(--text-primary); }
-.ladder { width: 100%; max-width: 27rem; margin-top: 1.7rem; }
-.ladder li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; align-items: baseline; gap: .8rem; padding: .7rem .9rem; color: var(--text-secondary); }
-.ladder-n { text-align: center; font-size: 1.35rem; line-height: 1; }
-.ladder-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 1rem; }
-.ladder-s { text-align: right; font-size: 1.35rem; line-height: 1; }
-.ladder li[data-me] { padding: 1.15rem .9rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 13%, transparent) 50%, transparent); color: var(--text-primary); }
-.ladder li[data-me] .ladder-n { font-size: 3.1rem; color: var(--gold); }
-.ladder li[data-me] .ladder-who { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; }
-.ladder li[data-me] .ladder-s { font-size: 2.2rem; }
+.ladder { width: 100%; max-width: 26rem; margin-top: 1.6rem; }
+.ladder li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; gap: .9rem; padding: .85rem .4rem; font-family: var(--font-display); font-size: 1.15rem; line-height: 1; color: var(--text-secondary); }
+.ladder { font-size-adjust: cap-height .72; }
+@supports not (font-size-adjust: cap-height .72) { :root:not([lang="en"]) .ladder li[data-me] .ladder-who { font-size: .88em; } }
+.ladder-n { text-align: center; }
+.ladder-who { overflow: hidden; padding: .15em 0; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.ladder-s { text-align: right; }
+.ladder li[data-me] { padding-block: 1.25rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); font-size: 1.95rem; color: var(--text-primary); }
+.ladder li[data-me] .ladder-n { color: var(--gold); }
 .lc-say { margin-top: 1rem; min-height: 1.4rem; font-size: .95rem; color: var(--text-secondary); }
 .lc-add { width: 100%; max-width: 24rem; margin-top: 1.3rem; }
 .lc-all { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.9rem; padding: 0 1rem; font-size: .92rem; color: var(--text-secondary); }
@@ -6802,3 +6802,4 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .cv-on #root { visibility: hidden; }
 .cv-on #root *, .cv-on #root *::before, .cv-on #root *::after { animation-play-state: paused !important; }
 .cv-on body { background: var(--page-plane); }
+.cmh-when { text-wrap: balance; text-align: center; }

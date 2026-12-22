@@ -14,7 +14,8 @@ import { useNow } from '../hooks/useNow';
 export const CampClock: React.FC<{ camp: Camp }> = ({ camp }) => {
     const now = useNow(20_000);
     const left = campLeft(camp, now);
-    return <span className="cmh-when" data-last={left ? true : undefined}>{phaseOf(camp, now) === 'on' && (left ? <Hourglass className="w-3.5 h-3.5" /> : <Radio className="w-3.5 h-3.5" />)}<span className="tabular">{campWhen(camp, now)}</span></span>;
+    const last = phaseOf(camp, now) === 'on' && (!!left || camp.lastDay === dayKey(now));
+    return <span className="cmh-when" data-last={last || undefined}>{left ? <Hourglass className="w-3.5 h-3.5" /> : phaseOf(camp, now) === 'on' && !last ? <Radio className="w-3.5 h-3.5" /> : null}<span className="tabular">{campWhen(camp, now)}</span></span>;
 };
 
 export const CampDays: React.FC<{ camp: Camp }> = ({ camp }) => {
