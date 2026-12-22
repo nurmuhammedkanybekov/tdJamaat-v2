@@ -14,6 +14,14 @@ export const KIND_NAME: Record<CampKind, () => string> = {
     salawat: () => t('Салават'),
     qada: () => t('Каза намаздар')
 };
+export const KIND_SHORT: Record<CampKind, () => string> = {
+    quran: () => t('Куран'),
+    quran_ru: () => t('Котормо'),
+    cevsen: () => t('Жевшен'),
+    book: () => t('Китеп'),
+    salawat: () => t('Салават'),
+    qada: () => t('Каза')
+};
 export const KIND_UNIT: Record<CampKind, (n: number) => string> = {
     quran: n => t('{0} бет', n),
     quran_ru: n => t('{0} бет', n),

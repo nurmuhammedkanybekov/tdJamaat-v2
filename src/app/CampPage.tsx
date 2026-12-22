@@ -14,7 +14,7 @@ import { CountUp } from '../components/motion';
 import { Corners, Medallion } from '../components/Ornament';
 import { CAMP_EVENT, addEntry, decide, editEntry, fetchBoard, fetchDays, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, loadOneCamp, waitingCamp, type DayRow, type MyStatus, type Request } from '../services/campService';
 import { ASK_FROM, buildHistory, byDay, type HistoryEntry, type LogEntry } from '../utils/campLog';
-import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_UNIT, campTotals, dayOf, endsAt, houseStandings, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
+import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_SHORT, KIND_UNIT, campTotals, dayOf, endsAt, houseStandings, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
 import { go } from './route';
 import { CampClock, CampDays } from './CampCard';
 import { campRange, dm, hm as hhmm, resultSeen, sawResult, toDate } from './campWhen';
@@ -265,13 +265,13 @@ const Podium: React.FC<{ top: Ranked[]; soon: boolean; final?: boolean; points?:
     if (!top.length || top[0].score <= 0) return <p className="camp-empty">{final ? t('Бул мелдеште упай жазылган жок.') : soon ? t('Мелдеш башталганда, алдыңкылар ушул жерде болот.') : t('Азырынча эч ким упай ала элек. Биринчи болуңуз!')}</p>;
     const three = top.filter(r => r.score > 0);
     const order = [three[1], three[0], three[2]];
-    const bestOf = (r: Ranked) => (points ? CAMP_KINDS.filter(k => (r.totals[k] ?? 0) > 0).sort((a, b) => pointsOf(b, r.totals[b] ?? 0, points) - pointsOf(a, r.totals[a] ?? 0, points))[0] : undefined);
+    const madeOf = (r: Ranked) => (points ? CAMP_KINDS.filter(k => (r.totals[k] ?? 0) > 0).sort((a, b) => pointsOf(b, r.totals[b] ?? 0, points) - pointsOf(a, r.totals[a] ?? 0, points)).slice(0, 3) : []);
     const steps = (
         <section className="camp-podium" data-final={final || undefined} aria-label={t('Алдыңкы үчөө')}>
             {order.map((r, i) => {
                 const n = i === 1 ? 0 : i === 0 ? 1 : 2;
                 if (!r) return <div key={n} className="cp-step is-empty" data-medal={MEDAL[n]} />;
-                const best = final ? bestOf(r) : undefined;
+                const made = final ? madeOf(r) : [];
                 return (
                     <div key={r.userId} className="cp-step" data-medal={MEDAL[n]}>
                         {n === 0 && <span className="cp-rays" aria-hidden="true" />}
@@ -284,7 +284,7 @@ const Podium: React.FC<{ top: Ranked[]; soon: boolean; final?: boolean; points?:
                         {final && <span className="cp-house">{r.guest ? t('конок') : r.house ?? ''}</span>}
                         <span className="cp-score font-display tabular">{bare ? fmt(r.score) : <CountUp value={r.score} decimals={0} />}</span>
                         <small>{t('упай')}</small>
-                        <div className="cp-plinth"><Corners inset={3} size={12} />{best && <span className="cp-best"><Glyph k={best} className="w-4 h-4" /><i className="tabular">{KIND_UNIT[best](r.totals[best] ?? 0)}</i></span>}</div>
+                        <div className="cp-plinth"><Corners inset={3} size={12} />{made.length > 0 && <dl className="cp-made">{made.map(k => <div key={k}><dt>{KIND_SHORT[k]()}</dt><dd className="tabular">{fmt(r.totals[k] ?? 0)}</dd></div>)}</dl>}</div>
                     </div>
                 );
             })}

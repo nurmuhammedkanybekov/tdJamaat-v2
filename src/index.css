@@ -6685,9 +6685,14 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .camp-podium[data-final] .cp-plinth { height: 6.2rem; display: flex; align-items: center; justify-content: center; }
 .camp-podium[data-final] .cp-step[data-medal="gold"] .cp-plinth { height: 9rem; }
 .camp-podium[data-final] .cp-step[data-medal="bronze"] .cp-plinth { height: 4.8rem; }
-.cp-best { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .78rem; color: var(--text-secondary); }
-.cp-best svg { color: var(--m); width: 1.35rem; height: 1.35rem; }
-.cp-best i { font-style: normal; }
+.cp-made { width: 100%; margin: 0; padding: 0 .8rem; display: grid; }
+.cp-made div { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; padding: .16rem 0; font-size: .74rem; line-height: 1.3; }
+.cp-made div + div { border-top: 1px solid color-mix(in srgb, var(--m) 26%, transparent); }
+.cp-made dt { color: var(--text-secondary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-made dd { margin: 0; color: var(--text-primary); }
+.cp-step[data-medal="gold"] .cp-made div { padding: .3rem 0; font-size: .8rem; }
+@media (max-width: 380px) { .cp-made { padding: 0 .55rem; } .cp-made div { font-size: .68rem; } .cp-step[data-medal="gold"] .cp-made div { font-size: .72rem; } }
+@media (max-height: 760px) { .cv-stage .cp-made div, .cv-stage .cp-step[data-medal="gold"] .cp-made div { padding: .05rem 0; font-size: .68rem; } }
 .cp-dust { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .cp-dust i { position: absolute; top: -6px; width: 5px; height: 5px; background: var(--gold); opacity: 0; transform: rotate(45deg); animation: cp-fall 8s linear infinite; }
 @keyframes cp-fall { 0% { opacity: 0; transform: translateY(0) rotate(45deg) scale(.6); } 12% { opacity: .55; } 80% { opacity: .25; } 100% { opacity: 0; transform: translateY(32rem) rotate(225deg) scale(1); } }
@@ -6798,7 +6803,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .lc-add { width: 100%; max-width: 24rem; margin-top: 1.3rem; }
 .lc-all { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.9rem; padding: 0 1rem; font-size: .92rem; color: var(--text-secondary); }
 .lc-all:hover { color: var(--gold); }
-@media (max-height: 760px) { .cv-in { padding-top: 3rem; padding-bottom: 1rem; } .cv-stage .camp-podium[data-final] { margin-top: 3.4rem; } .cv-stage .camp-podium[data-final] .cp-step[data-medal="gold"] .cp-plinth { height: 4.6rem; } .cv-stage .camp-podium[data-final] .cp-step[data-medal="silver"] .cp-plinth { height: 3.9rem; } .cv-stage .camp-podium[data-final] .cp-step[data-medal="bronze"] .cp-plinth { height: 3.5rem; } .cv-stage .cp-best svg { display: none; } }
+@media (max-height: 760px) { .cv-in { padding-top: 3rem; padding-bottom: 1rem; } .cv-stage .camp-podium[data-final] { margin-top: 3.4rem; } .cv-stage .camp-podium[data-final] .cp-step[data-medal="gold"] .cp-plinth { height: 4.6rem; } .cv-stage .camp-podium[data-final] .cp-step[data-medal="silver"] .cp-plinth { height: 3.9rem; } .cv-stage .camp-podium[data-final] .cp-step[data-medal="bronze"] .cp-plinth { height: 3.5rem; } }
 .cv-on #root { visibility: hidden; }
 .cv-on #root *, .cv-on #root *::before, .cv-on #root *::after { animation-play-state: paused !important; }
 .cv-on body { background: var(--page-plane); }

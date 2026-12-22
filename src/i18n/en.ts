@@ -2896,4 +2896,6 @@ export const EN: Record<string, string> = {
     "Сиз": "You",
     "Акыркы күн. Бешим менен аср арасында бүтөт.": "The last day. It ends between Dhuhr and Asr.",
     "Бүгүн акыркы күн": "Today is the last day",
+    "Котормо": "Translation",
+    "Китеп": "Books",
 };
