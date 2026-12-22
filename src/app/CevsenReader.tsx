@@ -6,18 +6,22 @@ import type { CevsenStore } from '../utils/cevsen';
 import { CEVSEN_PARTS, CLOSING, nextPart, planState, readCount, readOn, readToday, searchKey, sectionsLabel, shareOf, shareState, timesRead } from '../utils/cevsen';
 import type { Share } from '../utils/cevsen';
 import { dayKey } from '../utils/zikr';
-import type { CevsenView } from './cevsenView';
-import { CEVSEN_SIZES as SIZES, useCevsenView } from './cevsenView';
+import type { CevsenScript, CevsenView } from './cevsenView';
+import { CEVSEN_SIZES as SIZES, loadCevsenView, scriptOf, useCevsenView } from './cevsenView';
 import { go } from './route';
 
-export interface CevsenSection { n: number; ar: string[]; tr: string[]; meal: string[] }
+export interface CevsenSection { n: number; ar: string[]; tr: string[]; meal: string[]; cyr?: string[] }
 let cache: CevsenSection[] | null = null;
 const loadCevsen = async (): Promise<CevsenSection[]> => {
     if (cache) return cache;
-    const res = await fetch('/cevsen/cevsen.json');
+    const [res, letters] = await Promise.all([fetch('/cevsen/cevsen.json'), fetch('/cevsen/cevsen-cyr.json').then(r => (r.ok ? r.json() as Promise<string[][]> : null)).catch(() => null)]);
     if (!res.ok) throw new Error(String(res.status));
-    return (cache = await res.json() as CevsenSection[]);
+    const all = await res.json() as CevsenSection[];
+    const whole = letters?.length === all.length ? all.map((s, i) => (letters[i].length === s.tr.length ? { ...s, cyr: letters[i] } : s)) : all;
+    if (letters) cache = whole;
+    return whole;
 };
+const readingOf = (s: CevsenSection, script: CevsenScript) => (script === 'cyr' && s.cyr ? { lines: s.cyr, lang: 'ar-Cyrl' } : { lines: s.tr, lang: 'tr' });
 const useCevsenText = () => {
     const [all, setAll] = useState<CevsenSection[] | null>(cache);
     const [failed, setFailed] = useState(false);
@@ -213,6 +217,7 @@ const timesWord = (n: number) => t('{0} жолу', n).replace(String(n), '').tri
 
 const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share: Share | null, fillTo: string | null) => void; onRead: (n: number, k: string) => void; onDay: (k: string, on: boolean) => void }> = ({ store: c, onShare, onRead, onDay }) => {
     const { all } = useCevsenText();
+    const script = scriptOf(loadCevsenView());
     const mine = c.mine ?? [];
     const [edit, setEdit] = useState<false | 'edit' | 'restart'>(false);
     const today = dayKey(new Date());
@@ -287,11 +292,11 @@ const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share
                 <ol className="cvm-list">
                     {mine.map(n => {
                         const on = readOn(c, n, today);
-                        const name = n === CLOSING ? t('Бүтүрүү дубасы') : all?.[n - 1]?.tr[1];
+                        const name = n === CLOSING ? t('Бүтүрүү дубасы') : all?.[n - 1] && readingOf(all[n - 1], script).lines[1];
                         return (
                             <li key={n} data-on={on || undefined}>
                                 <a className="cvm-n font-display tabular" href={`#/zikr/cevsen/${n}-${n}`} aria-label={t('{0}-бөлүмдү окуу', n)}>{n === CLOSING ? '101' : n}</a>
-                                <span className="cvm-name" lang="tr">{name ?? ' '}</span>
+                                <span className="cvm-name" lang={script === 'cyr' ? 'ar-Cyrl' : 'tr'}>{name ?? ' '}</span>
                                 <span className="cvm-total"><b className="font-display tabular">{timesRead(c, n)}</b><small>{timesWord(timesRead(c, n))}</small></span>
                                 <button type="button" className="cvm-tick" aria-pressed={on} onClick={() => onRead(n, today)} aria-label={on ? t('{0}-бөлүм: бүгүн окулду', n) : t('{0}-бөлүм: бүгүн окудум', n)}>
                                     {on && <Check className="w-4 h-4" strokeWidth={2.2} />}
@@ -316,6 +321,7 @@ const MySections: React.FC<{ store: CevsenStore; onShare: (list: number[], share
 export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) => void; onShare?: (list: number[], share: Share | null, fillTo: string | null) => void; onRead?: (n: number, k: string) => void; onDay?: (k: string, on: boolean) => void }> = ({ store: c, onPlan, onShare, onRead, onDay }) => {
     const { all } = useCevsenText();
     const [q, setQ] = useState('');
+    const script = scriptOf(loadCevsenView());
     const ps = planState(c);
     const inPortion = (n: number) => !!ps && !ps.done && n >= ps.portion.from && n <= ps.portion.to;
 
@@ -323,7 +329,7 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
     const found = useMemo(() => {
         if (!all || key.length < 2) return [];
         const out: Array<{ n: number; i: number }> = [];
-        for (const s of all) s.tr.forEach((l, i) => { if (searchKey(l).includes(key)) out.push({ n: s.n, i }); });
+        for (const s of all) s.tr.forEach((l, i) => { if (searchKey(l).includes(key) || (s.cyr && searchKey(s.cyr[i]).includes(key))) out.push({ n: s.n, i }); });
         return out;
     }, [all, key]);
 
@@ -370,7 +376,7 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                 <h2 className="cvh-h font-display">{t('Аттардан издөө')}</h2>
                 <label className="cvh-search">
                     <Search className="w-4 h-4" strokeWidth={1.5} />
-                    <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('мис. Rahîm, Kerîm, Nûr')} aria-label={t('Аттардан издөө')} />
+                    <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={script === 'cyr' ? t('мис. Рахим, Карим, Нур') : t('мис. Rahîm, Kerîm, Nûr')} aria-label={t('Аттардан издөө')} />
                     {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-4 h-4" /></button>}
                 </label>
                 {key.length >= 2 && all && (found.length === 0 ? <p className="cvh-empty">{t('Табылган жок.')}</p> : (
@@ -381,7 +387,7 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
                                 <li key={`${n}-${i}`}>
                                     <a href={`#/zikr/cevsen/${n}-${n}`}>
                                         <span className="cvh-found-n font-display tabular">{n === CLOSING ? '·' : n}</span>
-                                        <span className="cvh-found-l"><span dir="rtl" lang="ar" className="cv-ar">{all[n - 1].ar[i]}</span><small lang="tr">{all[n - 1].tr[i]}</small></span>
+                                        <span className="cvh-found-l"><span dir="rtl" lang="ar" className="cv-ar">{all[n - 1].ar[i]}</span><small>{readingOf(all[n - 1], script).lines[i]}</small></span>
                                     </a>
                                 </li>
                             ))}
@@ -404,10 +410,11 @@ export const CevsenHome: React.FC<{ store: CevsenStore; onPlan: (days: number) =
 };
 
 const SectionLines: React.FC<{ s: CevsenSection; v: CevsenView }> = ({ s, v }) => {
+    const reading = readingOf(s, scriptOf(v));
     const line = (i: number, cls = '') => (
         <li key={i} className={cls}>
             <p dir="rtl" lang="ar" className="cv-ar cvr-ar"><Parted text={s.ar[i]} /></p>
-            {v.tr && <p className="cvr-tr" lang="tr"><Parted text={s.tr[i]} /></p>}
+            {v.tr && <p className="cvr-tr" lang={reading.lang}><Parted text={reading.lines[i]} /></p>}
             {v.meal && <p className="cvr-meal" lang="tr">{s.meal[i]}</p>}
         </li>
     );
@@ -427,6 +434,7 @@ const SectionLines: React.FC<{ s: CevsenSection; v: CevsenView }> = ({ s, v }) =
 export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore; onRead: (n: number) => void; onUndo: (n: number) => void; onMark: (n: number) => void; onReadAll: (from: number, to: number) => void }> = ({ from, to, store: c, onRead, onUndo, onMark, onReadAll }) => {
     const { all, failed } = useCevsenText();
     const [v, setV] = useCevsenView();
+    const script = scriptOf(v);
     const list = useMemo(() => {
         const l: number[] = [];
         for (let n = from; n <= to; n++) l.push(n);
@@ -475,6 +483,15 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                         <div className="cvr-show" role="group" aria-label={t('Көрсөтүү')}>
                             <button type="button" aria-pressed={v.tr} data-on={v.tr || undefined} onClick={() => setV(x => ({ ...x, tr: !x.tr }))}>{t('Окулушу')}</button>
                             <button type="button" aria-pressed={v.meal} data-on={v.meal || undefined} onClick={() => setV(x => ({ ...x, meal: !x.meal }))}>{t('Мааниси (түркчө)')}</button>
+                        </div>
+                    )}
+                    {v.mode === 'lines' && v.tr && (
+                        <div className="cvr-script">
+                            <div role="group" aria-label={t('Окулушунун жазуусу')}>
+                                <button type="button" aria-pressed={script === 'cyr'} data-on={script === 'cyr' || undefined} onClick={() => setV(x => ({ ...x, script: 'cyr' }))}>{t('Кириллица')}</button>
+                                <button type="button" aria-pressed={script === 'lat'} data-on={script === 'lat' || undefined} onClick={() => setV(x => ({ ...x, script: 'lat' }))}>{t('Латынча')}</button>
+                            </div>
+                            {script === 'cyr' && <p>{t('Кош үндүү созуп окулат. ’ белгиси айн тамгасын, ъ болсо кыска токтоону билдирет.')}</p>}
                         </div>
                     )}
                     {v.mode === 'lines' && v.meal && <p className="cvr-note">{t('Жевшендин мааниси азырынча кыргызча жана орусча которула элек. Түркчөсү көрсөтүлдү.')}</p>}

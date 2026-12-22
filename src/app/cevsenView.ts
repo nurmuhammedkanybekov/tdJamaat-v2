@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { PACES } from '../utils/cevsen';
+import { getLang } from '../i18n';
 
 export type CevsenMode = 'lines' | 'flow';
-export interface CevsenView { mode: CevsenMode; size: number; tr: boolean; meal: boolean; days: number }
+export type CevsenScript = 'cyr' | 'lat';
+export interface CevsenView { mode: CevsenMode; size: number; tr: boolean; meal: boolean; days: number; script?: CevsenScript }
+export const scriptOf = (v: CevsenView): CevsenScript => v.script ?? (getLang() === 'en' ? 'lat' : 'cyr');
 const KEY = 'tdjamaat-cevsen-view';
 const DEFAULT: CevsenView = { mode: 'lines', size: 2.1, tr: true, meal: false, days: 10 };
 export const CEVSEN_SIZES = { min: 1.5, max: 3.6, step: 0.25 };

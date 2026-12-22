@@ -261,7 +261,9 @@ export const portionBy = (c: CevsenStore, count: number, now = new Date()): { fr
     return { from, to, read };
 };
 
-export const searchKey = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[’'‘ʿʾ`´-]/g, '').replace(/\s+/g, ' ').trim();
+// Russian and Kyrgyz spellings of the same name meet here: Керим, Карим and кариим are one word.
+const foldCyrillic = (s: string) => (/[а-я]/.test(s) ? s.replace(/[ъь]/g, '').replace(/[эеё]/g, 'а').replace(/[оө]/g, 'у').replace(/ү/g, 'у').replace(/ы/g, 'и').replace(/дж/g, 'ж').replace(/([а-я])\1+/g, '$1') : s);
+export const searchKey = (s: string) => foldCyrillic(s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[’'‘ʿʾ`´-]/g, '').replace(/\s+/g, ' ').trim());
 
 export const toggleMark = (c: CevsenStore, n: number): CevsenStore =>
     Number.isInteger(n) && n >= 1 && n <= CLOSING ? { ...c, marks: c.marks.includes(n) ? c.marks.filter(x => x !== n) : [...c.marks, n].sort((a, b) => a - b) } : c;

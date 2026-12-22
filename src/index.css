@@ -4239,6 +4239,11 @@ html.is-dragging-doc, html.is-dragging-doc * { cursor: grabbing !important; }
 .cvs-hero-dots a:hover { border-color: var(--gold); color: var(--gold); }
 .cvs-hero-dots a[data-on] { background: var(--gold); border-color: var(--gold); color: var(--page-plane); }
 .cvs-hero-dots a[data-mark] { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold-dim); }
+.cvr-script { margin-top: .7rem; text-align: center; }
+.cvr-script div { display: inline-flex; gap: .2rem; padding: .2rem; border: 1px solid var(--border-strong); border-radius: 999px; }
+.cvr-script button { min-height: 2.25rem; padding: 0 1rem; border-radius: 999px; font-size: .82rem; color: var(--text-secondary); transition: background-color .2s, color .2s; }
+.cvr-script button[data-on] { background: color-mix(in oklab, var(--gold) 16%, transparent); color: var(--text-primary); }
+.cvr-script p { max-width: 26rem; margin: .6rem auto 0; font-size: .82rem; line-height: 1.5; color: var(--text-muted); }
 .cvs .cvr-show { margin-top: 1.2rem; }
 
 .cvs-sec { padding-top: 2.4rem; }

@@ -2898,4 +2898,9 @@ export const EN: Record<string, string> = {
     "Бүгүн акыркы күн": "Today is the last day",
     "Котормо": "Translation",
     "Китеп": "Books",
+    "мис. Рахим, Карим, Нур": "e.g. Rahim, Karim, Nur",
+    "Окулушунун жазуусу": "Letters of the reading",
+    "Кириллица": "Cyrillic",
+    "Латынча": "Latin",
+    "Кош үндүү созуп окулат. ’ белгиси айн тамгасын, ъ болсо кыска токтоону билдирет.": "A doubled vowel is held long. The raised comma stands for the letter ayn, the hard sign for a short stop.",
 };

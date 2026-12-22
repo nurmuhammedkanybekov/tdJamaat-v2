@@ -78,7 +78,7 @@ const useWarmPages = () => useEffect(() => {
         () => import('./TodayPage'), () => import('./QuranPage'), () => import('./TasbihatPage'), () => import('./ZikrPage'),
         () => import('./CalendarPage'), () => import('./OrozoPage'), () => import('./ChallengesPage'), () => import('./DuaPage'),
         () => import('./NotesPage'), () => import('./NamazPage'), () => import('./QiblaPage'),
-        () => fetch('/cevsen/cevsen.json'), () => fetch('/quran/index.json'),
+        () => fetch('/cevsen/cevsen.json'), () => fetch('/cevsen/cevsen-cyr.json'), () => fetch('/quran/index.json'),
     );
     const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
     const id = window.setTimeout(() => { if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 4000 }); else go(); }, 3500);
