@@ -217,7 +217,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
     };
     const when = cur.state === 'soon'
         ? (cur.daysLeft <= 1 ? t('эртең башталат') : t('{0} күндөн кийин башталат', cur.daysLeft))
-        : t('{0}-күн · {1} күн калды', cur.day, cur.daysLeft);
+        : t('{0}-күн · {1} күн калды', cur.day, cur.daysLeft + 1);
 
     const lateDays = c ? ownDays(c.progress, span.days) : cur.state === 'now' ? span.days - cur.day + 1 : span.days;
     if (!c || picking) {

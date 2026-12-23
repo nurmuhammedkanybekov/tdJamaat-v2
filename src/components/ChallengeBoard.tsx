@@ -48,7 +48,7 @@ export const ChallengeBoard: React.FC<{ houses: House[]; ownHouse: string | null
         <section className="mcb" aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
             <div className="mcb-h">
                 <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0} чакырыгы', MONTH_NAME[span.month]())} · {t('Жамаат')}</span>
-                <span className="mcb-when tabular">{day ? t('{0}-күн · {1} күн калды', day, cur.daysLeft) : t('{0} күндөн кийин башталат', cur.daysLeft)}</span>
+                <span className="mcb-when tabular">{day ? t('{0}-күн · {1} күн калды', day, cur.daysLeft + 1) : t('{0} күндөн кийин башталат', cur.daysLeft)}</span>
             </div>
             <dl className="mcb-facts">
                 <div><dt>{t('Тандады')}</dt><dd className="font-display tabular">{chosen}<small> / {everyone}</small></dd></div>
@@ -125,7 +125,7 @@ export const TahajjudBoard: React.FC<{ houses: House[]; ownHouse: string | null 
         <section className="mcb" aria-label={t('Тахажжуд · {0} түн', TH_GOAL)}>
             <div className="mcb-h">
                 <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Тахажжуд · {0} түн', TH_GOAL)} · {t('Жамаат')}</span>
-                <span className="mcb-when tabular">{day ? t('{0}-күн · {1} күн калды', day, TH_SPAN - day) : t('{0} күндөн кийин башталат', daysFrom(today, start))}</span>
+                <span className="mcb-when tabular">{day ? t('{0}-күн · {1} күн калды', day, TH_SPAN - day + 1) : t('{0} күндөн кийин башталат', daysFrom(today, start))}</span>
             </div>
             <dl className="mcb-facts">
                 <div><dt>{t('Кошулду')}</dt><dd className="font-display tabular">{joined}<small> / {everyone}</small></dd></div>

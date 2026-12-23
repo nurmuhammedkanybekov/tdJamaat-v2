@@ -6841,3 +6841,29 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .chp-cell > :first-child { min-height: 2rem; }
 @media (min-width: 768px) { .chg-two.chg { grid-template-columns: 1fr 1fr; } .chg-two .chg-name { min-height: 0; } }
 @media (max-width: 460px) { .cl-next { white-space: normal; line-height: 1.35; } }
+
+.seals { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1rem; padding: 1.7rem 0 .8rem; }
+@media (min-width: 768px) { .seals { grid-template-columns: repeat(4, 1fr); gap: 1.4rem; } }
+.seal { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.seal-ring { position: relative; display: block; width: min(100%, 10.5rem); aspect-ratio: 1; }
+.seal-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seal-rim { fill: none; stroke: var(--gold-dim); stroke-width: .8; }
+.seal-seg { fill: none; stroke: var(--border-strong); stroke-width: 11; }
+.seal-tick { stroke: var(--border-strong); stroke-width: 1.5; }
+.seal-seg.is-full, .seal-tick.is-full { stroke: var(--gold); }
+.seal-tick.is-full { stroke-width: 2.4; }
+.seal-seg[data-now], .seal-tick[data-now]:not(.is-full) { stroke: var(--gold-dim); }
+.seal-in { position: absolute; inset: 15%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.seal-ic { width: 1.15rem; height: 1.15rem; margin-bottom: .3rem; color: var(--gold); }
+.seal-in b { font-weight: 400; font-size: 2.25rem; line-height: 1; color: var(--text-primary); }
+.seal-in b small { font-size: .95rem; color: var(--text-muted); }
+.seal-in > small { margin-top: .25rem; font-size: .76rem; color: var(--text-muted); }
+.seal-name { margin-top: .85rem; font-size: 1.22rem; line-height: 1.15; color: var(--text-primary); text-wrap: balance; }
+.seal-line { margin-top: .3rem; font-size: .86rem; line-height: 1.35; color: var(--text-secondary); }
+.seal:not([data-on]) .seal-in b { color: var(--text-muted); }
+.seal:not([data-on]) .seal-line { color: var(--gold); }
+.seal:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+@media (hover: hover) { .seal:hover .seal-name { color: var(--gold); } .seal:hover .seal-rim { stroke: var(--gold); } }
+#chp-won .chp-medals { margin-top: 0; border-top: 0; }
+.seal-in > small { max-width: 88%; text-wrap: balance; line-height: 1.15; }
+@media (max-width: 460px) { .seal-in > small { font-size: .7rem; } .seal-in b { font-size: 2.05rem; } .seal-name { font-size: 1.12rem; } }

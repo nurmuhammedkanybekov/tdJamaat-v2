@@ -8,8 +8,8 @@ import type { CevsenStore } from '../utils/cevsen';
 import { cevsenOf, setPlan } from '../utils/cevsen';
 import { dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import { BookOpen, CalendarCheck, Check, ChevronRight, Flame, MoonStar, Shield } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { go } from './route';
+import { Seal } from './Seal';
+import { juzPages } from './quranPages';
 import { MonthChallenge } from '../components/MonthChallenge';
 import { Together } from '../components/Together';
 import { CHALLENGE_EVENT, PERSONAL, localChallenge } from '../services/challengeService';
@@ -65,7 +65,7 @@ const TahajjudChallenge: React.FC = () => {
                 <span className="th-orn" aria-hidden="true"><Medallion size={320} className="spin-slow" /></span>
                 <MoonStar className="th-moon" strokeWidth={1.2} aria-hidden="true" />
                 <div className="th-fig"><b className="font-display tabular">{rule.goal}</b><small>{t('түн')}</small></div>
-                <p className="th-lead">{rule.goal === GOAL ? t('Ражаб, Шаабан жана Рамазан: {0} күндүн ичинде', rule.span) : t('{0} күндүн ичинде', rule.span)}</p>
+                <p className="th-lead">{rule.goal === GOAL ? t('Ражаб, Шаабан жана Рамазан айларында, {0} күндүн ичинде', rule.span) : t('{0} күндүн ичинде', rule.span)}</p>
                 <p className="th-when">{next === today ? t('Бүгүн башталат: {0}', hijriName(next, offset)) : next < today ? t('Башталды: {0} · {1}', hijriName(next, offset), civil(next)) : t('Башталат: {0} · {1}', hijriName(next, offset), civil(next))}</p>
                 {next < tonight && <p className="th-when">{t('{0} түн калды', rule.span - Math.round((toDate(tonight).getTime() - toDate(next).getTime()) / 864e5))}</p>}
                 {s.rounds.length > 0 && (
@@ -130,13 +130,6 @@ const TahajjudChallenge: React.FC = () => {
     );
 };
 
-const Part: React.FC<{ id: string; k: string; title: string; bare?: boolean; children: React.ReactNode }> = ({ id, k, title, bare, children }) => (
-    <section id={id} className="chp-part">
-        {!bare && <div className="chp-part-h"><span className="eyebrow">{k}</span><h2 className="font-display">{title}</h2></div>}
-        {children}
-    </section>
-);
-
 export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg = null, theme, onToggleTheme }) => {
     const who = useMyMemberId();
     const offset = useMemo(() => loadCalendar().offset, []);
@@ -149,7 +142,6 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     const [th] = useTahajjud();
     const tonight = tonightKey();
     const round = currentRound(th, tonight, offset);
-    const thGoal = round && round.status !== 'over' ? round.goal : GOAL;
     const [, bump] = useState(0);
     useEffect(() => {
         const on = () => bump(n => n + 1);
@@ -176,7 +168,7 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
             : <MonthChallenge memberId={who} />}
         {cur.state === 'now' && <Together month={cur.span.key} />}
     </>);
-    if (arg === 'tahajjud') return frame(t('Тахажжуд · {0} түн', thGoal), t('Түнкү намаз'), <TahajjudChallenge />);
+    if (arg === 'tahajjud') return frame(t('Тахажжуд'), t('Түнкү намаз'), <TahajjudChallenge />);
     if (arg === 'khatm') return frame(t('Хатмдар'), t('Окуу'), (
         <div className="chl-khatm">
             <span className="chl-sub">{t('Куран')}</span>
@@ -189,6 +181,27 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
     const monthLine = !cur ? t('Ражаб, Шаабан жана Рамазанда') : cur.state === 'soon' ? t('{0} күндөн кийин башталат', cur.daysLeft)
         : month ? t('{0} · {1}-күн', LEVEL_NAME[month.level](), cur.day) : t('Деңгээл тандоо');
     const thLine = round?.status === 'on' ? t('{0} түн калды', daysLeft) : round?.status === 'soon' ? t('{0} күндөн кийин башталат', round.until) : round?.status === 'won' ? t('Толду') : t('Ражаб, Шаабан жана Рамазан');
+    const monthName = cur ? t('{0} чакырыгы', MONTH_NAME[cur.span.month]()) : '';
+    const quranName = getLang() === 'ky' ? 'Куран хатмы' : t('Куранды хатм кылуу'), cevsenName = getLang() === 'ky' ? 'Жевшен хатмы' : t('Жевшенди хатм кылуу');
+    const fullSet = new Set(month?.progress.full ?? []);
+    const seals = [
+        cur && <Seal key="m" icon={CalendarCheck} to="#/challenges/month" name={monthName} on={!!month && cur.state === 'now'}
+            line={cur.state === 'soon' ? monthLine : month ? t('{0} күн калды', cur.span.days - cur.day + 1) : t('Деңгээл тандоо')}
+            fig={month && cur.state === 'now' ? <>{monthPct ?? 0}<small>%</small></> : cur.span.days} unit={month && cur.state === 'now' ? LEVEL_NAME[month.level]() : t('күн')}
+            parts={Array.from({ length: cur.span.days }, (_, i) => ({ f: month && fullSet.has(i + 1) ? 1 : 0, now: cur.state === 'now' && i + 1 === cur.day }))} />,
+        <Seal key="t" icon={MoonStar} to="#/challenges/tahajjud" name={t('Тахажжуд')} on={!!round && round.status !== 'over'}
+            line={round && round.status !== 'over' ? thLine : t('Кошулуу')}
+            fig={round && round.status !== 'over' ? <>{round.count}<small>/{round.goal}</small></> : GOAL} unit={t('түн')}
+            parts={round && round.status !== 'over' ? round.grid.map(g => ({ f: g.done ? 1 : 0, now: g.today })) : Array.from({ length: GOAL }, () => ({ f: 0 }))} />,
+        <Seal key="q" icon={BookOpen} to="#/quran" name={quranName} on={quran.round.size > 0}
+            line={quran.round.size ? t('{0} бет калды', MUSHAF_PAGES - quran.round.size) : t('Окуп баштоо')}
+            fig={quran.round.size || MUSHAF_PAGES} unit={quran.round.size ? t('{0} беттен', MUSHAF_PAGES) : t('бет')}
+            parts={Array.from({ length: 30 }, (_, i) => { const [a, b] = juzPages(i + 1); let n = 0; for (let p = a; p <= b; p++) if (quran.round.has(p)) n++; return { f: n / (b - a + 1) }; })} />,
+        <Seal key="c" icon={Shield} to="#/zikr/cevsen" name={cevsenName} on={cevsen.parts.length > 0}
+            line={cevsen.parts.length ? t('{0} бөлүм калды', 100 - cevsen.parts.length) : t('Окуп баштоо')}
+            fig={cevsen.parts.length || 100} unit={cevsen.parts.length ? t('{0} бөлүмдөн', 100) : t('бөлүм')}
+            parts={Array.from({ length: 100 }, (_, i) => ({ f: cevsen.parts.includes(i + 1) ? 1 : 0 }))} />
+    ].filter(Boolean);
     return (
         <AppFrame page="challenges" title={t('Чакырыктар')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="chl chp">
@@ -196,43 +209,21 @@ export const ChallengesPage: React.FC<{ arg?: string | null; theme: Theme; onTog
                 <CampCard />
 
                 <h2 className="chg-h font-display">{t('Менин чакырыктарым')}</h2>
-                <nav className="chg" aria-label={t('Чакырыктар')}>
-                    {cur && (
-                        <Cell icon={CalendarCheck} kind="month" to="#/challenges/month" name={t('{0} чакырыгы', MONTH_NAME[cur.span.month]())} cta={cur.state === 'now' && !month}
-                            line={monthLine} f={monthPct !== null ? monthPct / 100 : 0}
-                            fig={monthPct !== null ? <>{monthPct}<small>%</small></> : cur.state === 'soon' ? <>{cur.daysLeft}<small> {t('күн')}</small></> : <>{cur.span.days - cur.day + 1}<small> {t('күн калды')}</small></>} />
-                    )}
-                    {round && round.status !== 'over'
-                        ? <Cell icon={MoonStar} kind="tahajjud" to="#/challenges/tahajjud" name={t('Тахажжуд')} line={thLine} f={round.count / round.goal} fig={<>{round.count}<small>/{round.goal}</small></>} />
-                        : <Cell icon={MoonStar} kind="tahajjud" to="#/challenges/tahajjud" name={t('Тахажжуд')} line={t('Кошулуу')} cta f={0} fig={<>{GOAL}<small> {t('түн')}</small></>} />}
-                    <Cell icon={BookOpen} kind="quran" to="#/challenges/khatm" name={getLang() === 'ky' ? 'Куран хатмы' : t('Куранды хатм кылуу')} line={quran.round.size ? t('{0} бет калды', MUSHAF_PAGES - quran.round.size) : t('Окуп баштоо')} cta={!quran.round.size}
-                        f={quran.round.size / MUSHAF_PAGES} fig={<>{quran.round.size}<small>/{MUSHAF_PAGES}</small></>} />
-                    <Cell icon={Shield} kind="cevsen" to="#/challenges/khatm" name={getLang() === 'ky' ? 'Жевшен хатмы' : t('Жевшенди хатм кылуу')} line={cevsen.parts.length ? t('{0} бөлүм калды', 100 - cevsen.parts.length) : t('Окуп баштоо')} cta={!cevsen.parts.length}
-                        f={cevsen.parts.length / 100} fig={<>{cevsen.parts.length}<small>/100</small></>} />
-                </nav>
+                <nav className="seals" aria-label={t('Менин чакырыктарым')}>{seals}</nav>
 
                 <PastCamps />
 
                 {(roundsWon + quran.khatms.length + cevsen.khatms.length + fullDays) > 0 && (
-                <Part id="chp-won" k={t('Жетишкендиктер')} title={t('Жеңиштер')}>
+                <section id="chp-won"><h2 className="chg-h font-display">{t('Жеңиштер')}</h2>
                         <ol className="chp-medals">
                             <li data-on={roundsWon > 0 || undefined}><i aria-hidden="true"><MoonStar className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{roundsWon}</b><span>{t('Тахажжуд айлампасы')}</span></li>
                             <li data-on={quran.khatms.length > 0 || undefined}><i aria-hidden="true"><BookOpen className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{quran.khatms.length}</b><span>{t('Куран хатмы')}</span></li>
                             <li data-on={cevsen.khatms.length > 0 || undefined}><i aria-hidden="true"><Shield className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{cevsen.khatms.length}</b><span>{t('Жевшен хатмы')}</span></li>
                             <li data-on={fullDays > 0 || undefined}><i aria-hidden="true"><Flame className="w-5 h-5" strokeWidth={1.3} /></i><b className="font-display tabular">{fullDays}</b><span>{t('толук күн')}</span></li>
                         </ol>
-                    </Part>
+                    </section>
                 )}
             </div>
         </AppFrame>
     );
 };
-
-const Cell: React.FC<{ to: string; name: string; line: string; fig: React.ReactNode; f: number; cta?: boolean; icon: LucideIcon; kind: string }> = ({ to, name, line, fig, f, cta, icon: Icon, kind }) => (
-    <button type="button" className="chg-cell chp-cell" data-ch={kind} data-on={!cta || undefined} onClick={() => go(to)}>
-        <span className="chg-name chp-name"><i className="chp-ic" aria-hidden="true"><Icon className="w-3.5 h-3.5" strokeWidth={1.5} /></i>{name}</span>
-        <span className="chg-fig font-display tabular">{fig}</span>
-        <span className="chg-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(1, f)) * 100}%` }} /></span>
-        <small className="chg-line" data-cta={cta || undefined}>{line}</small>
-    </button>
-);

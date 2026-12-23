@@ -136,7 +136,7 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
             <button type="button" className="mct-head2" onClick={open} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
                 <span className="mct-head2-l">
                     <span className="mct-k eyebrow"><LevelMark level={c.level} size={9} />{t('{0} чакырыгы', MONTH_NAME[span.month]())}</span>
-                    <span className="mct-day"><b className="font-display">{t('{0}-күн', day)}</b><small>{t('{0} күн калды', span.days - day)}</small>
+                    <span className="mct-day"><b className="font-display">{t('{0}-күн', day)}</b><small>{t('{0} күн калды', span.days - day + 1)}</small>
                         {streak > 1 && <span className="mct-streak tabular" title={t('Катары менен {0} толук күн', streak)}><Flame className="w-3.5 h-3.5" strokeWidth={1.6} />{streak}</span>}</span>
                 </span>
                 <span className="mct-pct" data-ahead={pct >= due || undefined}><b className="font-display tabular">{pct}<small>%</small></b><small>{pct >= should ? t('пландан алдыда') : pct >= due ? t('Бүгүнкү максат: {0}%', should) : t('пландан {0}% артта', due - pct)}</small></span>
