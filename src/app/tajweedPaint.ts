@@ -23,6 +23,26 @@ export const sheetOf = (boxes: Box[], w: number, h: number, colour: (g: string) 
     return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${n(w)}" height="${n(h)}" shape-rendering="crispEdges">${paths}</svg>`)}")`;
 };
 
+const MARK = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/;
+const BELOW = /[\u064D\u0650\u0656]/;
+/** A colour that belongs to a mark alone (a merged tanween) must not touch the letter that carries it. */
+export const markOnly = (text: string, from: number, to: number): { base: number; below: boolean } | null => {
+    for (let i = from; i < to; i++) if (!MARK.test(text[i])) return null;
+    let base = from - 1;
+    while (base >= 0 && MARK.test(text[base])) base--;
+    return base < 0 ? null : { base, below: BELOW.test(text[from]) };
+};
+
+let pen: CanvasRenderingContext2D | null | undefined;
+/** How far the letter itself reaches above and below the line, and where the line stands inside its box. */
+const reach = (letter: string, css: CSSStyleDeclaration) => {
+    if (pen === undefined) pen = document.createElement('canvas').getContext('2d');
+    if (!pen) return null;
+    pen.font = `${css.fontSize} ${css.fontFamily}`;
+    const m = pen.measureText(letter);
+    return Number.isFinite(m.fontBoundingBoxAscent) ? { up: m.actualBoundingBoxAscent, down: m.actualBoundingBoxDescent, base: m.fontBoundingBoxAscent, full: m.fontBoundingBoxAscent + m.fontBoundingBoxDescent } : null;
+};
+
 interface Verse { node: HTMLElement; spans: readonly Span[] }
 interface Block { verses: Set<Verse>; frame: number; near: boolean }
 const blocks = new Map<HTMLElement, Block>();
@@ -41,9 +61,21 @@ const paint = (el: HTMLElement, b: Block) => {
     for (const v of b.verses) {
         const text = v.node.firstChild;
         if (!text || text.nodeType !== Node.TEXT_NODE) continue;
-        const max = text.textContent?.length ?? 0;
+        const said = text.textContent ?? '', max = said.length;
         for (const [from, to, g] of v.spans) {
             if (to > max) continue;
+            const only = markOnly(said, from, to);
+            if (only) {
+                range.setStart(text, only.base);
+                range.setEnd(text, only.base + 1);
+                const r = range.getClientRects()[0], m = reach(said[only.base], css);
+                if (!r || !m) continue;
+                const line0 = (r.top - at.top) * ky + (r.height * ky - m.full) / 2 + m.base, tall = line || r.height * ky, mid = ((r.top + r.bottom) / 2 - at.top) * ky;
+                const edge = only.below ? line0 + m.down + 1 : line0 - m.up - 1, over = r.width * kx * 0.12;
+                const y = only.below ? edge : mid - tall / 2, end = only.below ? mid + tall / 2 : edge;
+                if (end > y) boxes.push({ x: (r.left - at.left) * kx - over, y, w: r.width * kx + over * 2, h: end - y, g });
+                continue;
+            }
             range.setStart(text, from);
             range.setEnd(text, to);
             for (const r of range.getClientRects()) {
@@ -91,7 +123,8 @@ export const paintVerse = (node: HTMLElement, spans: readonly Span[]): (() => vo
     watch();
     let b = blocks.get(el);
     if (!b) {
-        b = { verses: new Set(), frame: 0, near: false };
+        const at = el.getBoundingClientRect(), tall = window.innerHeight;
+        b = { verses: new Set(), frame: 0, near: at.top < tall * 2 && at.bottom > -tall };
         blocks.set(el, b);
         el.classList.add('tj-room');
         resize!.observe(el);

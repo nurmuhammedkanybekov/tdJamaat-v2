@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joinBoxes, sheetOf } from './tajweedPaint';
+import { joinBoxes, markOnly, sheetOf } from './tajweedPaint';
 
 const box = (x: number, w: number, g = 'gh', y = 0) => ({ x, y, w, h: 40, g });
 
@@ -18,5 +18,11 @@ describe('tajweed colours laid under the text', () => {
         expect(svg.match(/<path/g)).toHaveLength(2);
         expect(svg).toContain('fill="#5b2fa6" d="M9 0h3v40h-3z"');
         expect(svg).toContain('width="100" height="40"');
+    });
+    it('knows a colour that belongs to the tanween alone', () => {
+        const damm = '\u0631\u065E', kasr = '\u0631\u0656';
+        expect(markOnly(damm, 1, 2)).toEqual({ base: 0, below: false });
+        expect(markOnly(kasr, 1, 2)).toEqual({ base: 0, below: true });
+        expect(markOnly(damm, 0, 2)).toBeNull();
     });
 });
