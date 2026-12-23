@@ -35,6 +35,12 @@ export const currentPrayer = (city: City, now: Date): TasbihatId => {
     return current;
 };
 
+/** Isha read after midnight still belongs to the evening before, so the day turns at Fajr, not at twelve. */
+export const tasbihatDay = (city: City, now = new Date()): Date => {
+    const fajr = prayerTimes(city, now).fajr;
+    return fajr && now < fajr ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12) : now;
+};
+
 export const repeatOf = (direction: string): number | null => {
     const m = /(\d+) жолу/.exec(direction);
     if (!m) return null;

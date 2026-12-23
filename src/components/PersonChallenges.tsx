@@ -1,6 +1,6 @@
 import { campName } from '../utils/personName';
 import React, { useEffect, useMemo, useState } from 'react';
-import { t } from '../i18n';
+import { figure, t } from '../i18n';
 import { fetchBoard, keptCamp, loadCamp } from '../services/campService';
 import { fetchMyChallenges, localChallenge } from '../services/challengeService';
 import { fetchRounds } from '../services/tahajjudService';
@@ -12,7 +12,7 @@ import { loadCalendar } from '../app/fasting';
 import { tonightKey } from '../app/tahajjudStore';
 import { go } from '../app/route';
 
-const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
+const fmt = (n: number) => figure(Math.round(n * 10) / 10);
 
 export const PersonChallenges: React.FC<{ memberId: string; own?: boolean }> = ({ memberId, own }) => {
     const offset = useMemo(() => loadCalendar().offset, []);

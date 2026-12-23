@@ -14,7 +14,7 @@ import { NightSky } from '../components/NightSky';
 import { go } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Block, Line, Part, Tasbihat, TasbihatId } from './tasbihat';
-import { NAARIA, TASBIHAT_ORDER, currentPrayer, isTasbihat, linesOf, loadTasbihat, zikrIdOf } from './tasbihat';
+import { NAARIA, TASBIHAT_ORDER, currentPrayer, isTasbihat, linesOf, loadTasbihat, tasbihatDay, zikrIdOf } from './tasbihat';
 import type { Ayah } from './quranData';
 import { loadSurah, loadTranslation, plainMeaning, translationLang } from './quranData';
 import { loadPractice, markTasbihat, savePractice, tasbihatDone } from './practice';
@@ -73,19 +73,20 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
     const times = prayerTimes(city, now);
     const current = currentPrayer(city, now);
     const practice = loadPractice();
-    const doneNow = tasbihatDone(practice, current, now);
-    const readToday = TASBIHAT_ORDER.filter(id => tasbihatDone(practice, id, now)).length;
+    const day = tasbihatDay(city, now), before = day !== now;
+    const doneNow = tasbihatDone(practice, current, day);
+    const readToday = TASBIHAT_ORDER.filter(id => tasbihatDone(practice, id, day)).length;
     let full = 0;
     for (let i = readToday === TASBIHAT_ORDER.length ? 0 : 1; i < 400; i++) {
-        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const d = new Date(day.getFullYear(), day.getMonth(), day.getDate() - i);
         if (TASBIHAT_ORDER.every(id => (practice.tasbihat[dayKey(d)] ?? []).includes(id))) full++; else break;
     }
     const [, bump] = useState(0);
     const fullDays = Object.entries(practice.tasbihat).filter(([, v]) => TASBIHAT_ORDER.every(id => v.includes(id))).map(([k]) => k).sort();
     let best = 0, run = 0, prevDay = '';
     for (const k of fullDays) { const d = new Date(`${k}T12:00:00`); const p = new Date(d); p.setDate(p.getDate() - 1); run = prevDay === dayKey(p) ? run + 1 : 1; best = Math.max(best, run); prevDay = k; }
-    const back = (now.getDay() - 4 + 7) % 7;
-    const weekCount = Array.from({ length: back + 1 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)).reduce((sum, d) => sum + TASBIHAT_ORDER.filter(id => (practice.tasbihat[dayKey(d)] ?? []).includes(id)).length, 0);
+    const back = (day.getDay() - 4 + 7) % 7;
+    const weekCount = Array.from({ length: back + 1 }, (_, i) => new Date(day.getFullYear(), day.getMonth(), day.getDate() - i)).reduce((sum, d) => sum + TASBIHAT_ORDER.filter(id => (practice.tasbihat[dayKey(d)] ?? []).includes(id)).length, 0);
     return (
         <AppFrame page="tasbihat" title={t('Тасбихат')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto sky-stage">
@@ -109,8 +110,8 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                 <Section eyebrow={t('Беш убак')}>
                     <ol className="pc-day">
                         {TASBIHAT_ORDER.map(id => {
-                            const done = tasbihatDone(practice, id, now);
-                            const past = times[id].getTime() < now.getTime();
+                            const done = tasbihatDone(practice, id, day);
+                            const past = before || times[id].getTime() < now.getTime();
                             const state = done ? 'done' : id === current ? 'now' : past ? 'missed' : 'ahead';
                             return (
                                 <li key={id} data-state={state}>
@@ -119,7 +120,7 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                                         <span className="pc-t font-display tabular">{clock(times[id], city.tz)}</span>
                                         <span className="pc-n">{PRAYER_NAMES[id]}</span>
                                     </button>
-                                    <button type="button" className="pc-tick" onClick={() => { savePractice(markTasbihat(loadPractice(), id, !done, now)); bump(n => n + 1); }} aria-pressed={done} aria-label={done ? t('Белгини алуу') : t('Окулду деп белгилөө')}>
+                                    <button type="button" className="pc-tick" onClick={() => { savePractice(markTasbihat(loadPractice(), id, !done, day)); bump(n => n + 1); }} aria-pressed={done} aria-label={done ? t('Белгини алуу') : t('Окулду деп белгилөө')}>
                                         {done && <Check className="w-3 h-3" strokeWidth={2.8} />}
                                     </button>
                                 </li>
@@ -134,7 +135,7 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                 </Section>
                 {stats && (
                     <Section eyebrow={t('Бул апта')}>
-                        <WeekGrid now={now} />
+                        <WeekGrid now={day} />
                     </Section>
                 )}
                 <p className="text-[0.78rem] italic mt-8" style={{ color: 'var(--text-muted)' }}>{t('Булагы: «Санарип таспихат» (addua.vercel.app). Куран аяттары: Мадина мусхафы.')}{getLang() !== 'ky' ? ` ${t('Дубалардын мааниси булактын кыргызча маанисинен которулду. Куран аяттарынын мааниси сайттагы Куран котормосунан алынды.')}` : ''}</p>
@@ -302,7 +303,9 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
         if (paper === 'page') el.removeAttribute('data-paper'); else el.setAttribute('data-paper', paper);
         return () => el.removeAttribute('data-paper');
     }, [paper]);
-    const [done, setDone] = useState(() => tasbihatDone(loadPractice(), id));
+    const now = useNow(60_000);
+    const [, redraw] = useState(0);
+    const done = tasbihatDone(loadPractice(), id, tasbihatDay(loadCity(), now));
     useWakeLock();
     useEffect(() => {
         let alive = true;
@@ -313,9 +316,10 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
     const resize = (by: number) => setSize(s => { const next = Math.min(1.9, Math.max(0.95, Math.round((s + by) * 100) / 100)); write({ size: next }); return next; });
     const toggleAll = () => setAll(v => { write({ meanings: !v }); return !v; });
     const finish = () => {
-        const next = !done;
-        savePractice(markTasbihat(loadPractice(), id, next));
-        setDone(next);
+        const day = tasbihatDay(loadCity(), new Date());
+        const next = !tasbihatDone(loadPractice(), id, day);
+        savePractice(markTasbihat(loadPractice(), id, next, day));
+        redraw(n => n + 1);
         if (next) buzz([30, 50, 90]);
     };
 

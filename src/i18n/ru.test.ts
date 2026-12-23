@@ -35,3 +35,16 @@ describe('Russian texts', () => {
         expect(t('Бул текст котормосуз')).toBe('Бул текст котормосуз');
     });
 });
+
+describe('thousands', () => {
+    it('are set apart as each language does, and still take the right word', async () => {
+        const { __setLangForTests, figure, t } = await import('./index');
+        __setLangForTests('ru', { x: '{0|очко|очка|очков}' });
+        expect(figure(1506)).toBe('1\u00A0506');
+        expect(figure(12.5)).toBe('12,5');
+        expect([figure(1501), figure(2003), figure(1511), '21'].map(n => t('x', n).split(' ').pop())).toEqual(['очко', 'очка', 'очков', 'очко']);
+        __setLangForTests('en');
+        expect(figure(1506)).toBe('1,506');
+        __setLangForTests('ky');
+    });
+});

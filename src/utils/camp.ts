@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { figure, t } from '../i18n';
 
 export type CampKind = 'quran' | 'quran_ru' | 'cevsen' | 'book' | 'salawat' | 'qada';
 export const CAMP_KINDS: CampKind[] = ['quran', 'quran_ru', 'cevsen', 'book', 'salawat', 'qada'];
@@ -23,12 +23,12 @@ export const KIND_SHORT: Record<CampKind, () => string> = {
     qada: () => t('Каза')
 };
 export const KIND_UNIT: Record<CampKind, (n: number) => string> = {
-    quran: n => t('{0} бет', n),
-    quran_ru: n => t('{0} бет', n),
-    cevsen: n => t('{0} бөлүм', n),
-    book: n => t('{0} бет', n),
-    salawat: n => t('{0} жолу', n),
-    qada: n => t('{0} намаз', n)
+    quran: n => t('{0} бет', figure(n)),
+    quran_ru: n => t('{0} бет', figure(n)),
+    cevsen: n => t('{0} бөлүм', figure(n)),
+    book: n => t('{0} бет', figure(n)),
+    salawat: n => t('{0} жолу', figure(n)),
+    qada: n => t('{0} намаз', figure(n))
 };
 
 export const normalizePoints = (raw: unknown): Points => {

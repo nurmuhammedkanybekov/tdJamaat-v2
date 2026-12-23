@@ -7,7 +7,7 @@ import { dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import type { ZikrStore } from '../utils/zikr';
 import { CountFixer } from './CountFixer';
 import { Check, Copy } from 'lucide-react';
-import { t, getLang } from '../i18n';
+import { figure, t, getLang } from '../i18n';
 import { formatWeekRange } from '../utils/weekDates';
 import type { WeekTotals } from './practice';
 import { weekText } from './useWeekTotals';
@@ -86,8 +86,8 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
                     const max = Math.max(1, ...r.days);
                     return (
                         <button key={r.key} type="button" className="wk7-fig" onClick={() => go(r.to)}>
-                            <b className="font-display tabular" data-zero={r.total === 0 || undefined}>{r.total.toLocaleString()}</b>
-                            <span className="wk7-name">{r.name}{r.plan > 0 && <em className="tabular"> / {r.plan.toLocaleString()}{r.total >= r.plan && ' ✓'}</em>}</span>
+                            <b className="font-display tabular" data-zero={r.total === 0 || undefined}>{figure(r.total)}</b>
+                            <span className="wk7-name">{r.name}{r.plan > 0 && <em className="tabular"> / {figure(r.plan)}{r.total >= r.plan && ' ✓'}</em>}</span>
                             {r.plan > 0 && <span className="wk7-bar" data-met={r.total >= r.plan || undefined} aria-hidden="true"><i style={{ width: `${Math.min(100, (r.total / r.plan) * 100)}%` }} /></span>}
                             <span className="wk7-spark" data-none={r.total === 0 || undefined} aria-hidden="true">{r.days.map((v, i) => <i key={i} data-future={i >= dayNo || undefined} style={{ height: `${v ? 25 + (v / max) * 75 : 0}%` }} />)}</span>
                         </button>

@@ -4,7 +4,7 @@ import { Check, ChevronRight, Hourglass, Plus, Radio } from 'lucide-react';
 import { CAMP_EVENT, fetchBoard, fetchPast, keptCamp, loadCamp } from '../services/campService';
 import { dayOf, phaseOf, rank, type Camp, type Ranked } from '../utils/camp';
 import { dayKey } from '../utils/zikr';
-import { t } from '../i18n';
+import { figure, t } from '../i18n';
 import { ROMAN } from '../utils/roman';
 import { go } from './route';
 import { Corners, Medallion } from '../components/Ornament';
@@ -93,7 +93,7 @@ const Ladder: React.FC<{ rows: Ranked[]; me: Ranked }> = ({ rows, me }) => {
                     <li key={r.userId} data-me={own || undefined}>
                         <span className="ladder-n font-display tabular">{r.place}</span>
                         <span className="ladder-who">{own ? t('Сиз') : r.name}</span>
-                        <span className="ladder-s font-display tabular">{Math.floor(r.score).toLocaleString()}</span>
+                        <span className="ladder-s font-display tabular">{figure(Math.floor(r.score))}</span>
                     </li>
                 );
             })}

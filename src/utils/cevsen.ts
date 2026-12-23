@@ -8,7 +8,7 @@ export interface CevsenStore {
     log: Record<string, number>;
     khatms: string[];
     marks: number[];
-    day?: { k: string; parts: number[] };
+    day?: { k: string; parts: number[]; closed?: { n: number; was: number[] } };
     plan?: CevsenPlan | null;
     planAt?: number;
     reads?: Record<string, number[]>;
@@ -16,6 +16,9 @@ export interface CevsenStore {
     mine?: number[];
     mineAt?: number;
     share?: Share;
+    /** When a section (its number), a whole khatm (k and its count) or a reading of some day (d and the day) was taken back, and when it was read again. */
+    off?: Record<string, number>;
+    on?: Record<string, number>;
 }
 
 export interface Share { from: string; days: number | null }
@@ -41,6 +44,19 @@ export const perDay = (days: number) => Math.ceil(CEVSEN_PARTS / Math.max(1, day
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
+const taken = (c: Pick<CevsenStore, 'off' | 'on'>, key: string, now: Date) => ({ off: { ...c.off, [key]: now.getTime() } });
+const given = (c: Pick<CevsenStore, 'off' | 'on'>, key: string, now: Date) => (c.off?.[key] ? { on: { ...c.on, [key]: now.getTime() } } : {});
+const goneIn = (c: Pick<CevsenStore, 'off' | 'on'>) => (key: string) => !!c.off?.[key] && (c.on?.[key] ?? 0) <= c.off[key];
+const DAYS_KEPT = 60;
+const khatmKeys = (m: Record<string, number> | undefined) => Object.fromEntries(Object.entries(m ?? {}).filter(([k]) => k[0] === 'k' || k[0] === 'd'));
+const dayTaken = (c: Pick<CevsenStore, 'off'>, k: string, now: Date) => {
+    const off = { ...c.off, [`d${k}`]: now.getTime() };
+    for (const old of Object.keys(off).filter(x => x[0] === 'd').sort().slice(0, -DAYS_KEPT)) delete off[old];
+    return { off };
+};
+/** A closed khatm starts a clean round, so only the notes about khatms go on. */
+const fresh = (c: CevsenStore, now: Date) => { const n = { off: khatmKeys(c.off), on: khatmKeys(c.on) }; return { ...n, ...given(n, `k${c.khatms.length + 1}`, now) }; };
+
 export const emptyCevsen = (): CevsenStore => ({ parts: [], log: {}, khatms: [], marks: [] });
 
 const clean = (v: unknown): CevsenStore => {
@@ -50,8 +66,10 @@ const clean = (v: unknown): CevsenStore => {
     if (o.log && typeof o.log === 'object') for (const [k, n] of Object.entries(o.log as Record<string, unknown>)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof n === 'number' && n > 0) log[k] = Math.round(n);
     const khatms = Array.isArray(o.khatms) ? o.khatms.filter((k): k is string => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k)) : [];
     const marks = Array.isArray(o.marks) ? [...new Set(o.marks.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= CLOSING))].sort((a, b) => a - b) : [];
-    const d = (o.day && typeof o.day === 'object' ? o.day : null) as { k?: unknown; parts?: unknown } | null;
-    const day = d && typeof d.k === 'string' && Array.isArray(d.parts) ? { k: d.k, parts: d.parts.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= CEVSEN_PARTS) } : undefined;
+    const d = (o.day && typeof o.day === 'object' ? o.day : null) as { k?: unknown; parts?: unknown; closed?: { n?: unknown; was?: unknown } } | null;
+    const isPart = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= CEVSEN_PARTS;
+    const cl = d?.closed && isPart(d.closed.n) && Array.isArray(d.closed.was) ? { n: d.closed.n, was: d.closed.was.filter(isPart) } : null;
+    const day = d && typeof d.k === 'string' && Array.isArray(d.parts) ? { k: d.k, parts: d.parts.filter(isPart), ...(cl ? { closed: cl } : {}) } : undefined;
     const pl = (o.plan && typeof o.plan === 'object' ? o.plan : null) as Record<string, unknown> | null;
     const plan: CevsenPlan | null = pl && Number.isInteger(pl.days) && (pl.days as number) >= 1 && (pl.days as number) <= 365 && typeof pl.from === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pl.from)
         ? { days: pl.days as number, from: pl.from, start: Number.isInteger(pl.start) ? Math.max(0, Math.min(CEVSEN_PARTS, pl.start as number)) : 0, khatms: Number.isInteger(pl.khatms) ? Math.max(0, pl.khatms as number) : khatms.length }
@@ -68,7 +86,10 @@ const clean = (v: unknown): CevsenStore => {
     const share: Share | undefined = sh && typeof sh.from === 'string' && DAY_KEY.test(sh.from)
         ? { from: sh.from, days: Number.isInteger(sh.days) && (sh.days as number) >= 1 && (sh.days as number) <= 1000 ? sh.days as number : null }
         : undefined;
+    const stamps = (v: unknown) => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v as Record<string, unknown> : {}).filter((e): e is [string, number] => /^(k?\d{1,4}|d\d{4}-\d{2}-\d{2})$/.test(e[0]) && typeof e[1] === 'number' && Number.isFinite(e[1])));
+    const off = stamps(o.off), on = stamps(o.on);
     return {
+        ...(Object.keys(off).length ? { off } : {}), ...(Object.keys(on).length ? { on } : {}),
         parts, log, khatms, marks, ...(day ? { day } : {}), ...(plan ? { plan } : o.plan === null ? { plan: null } : {}), ...(planAt !== undefined ? { planAt } : {}),
         ...(Object.keys(reads).length ? { reads } : {}), ...(Object.keys(readsAt).length ? { readsAt } : {}),
         ...(mine ? { mine } : {}), ...(mineAt !== undefined ? { mineAt } : {}), ...(share ? { share } : {})
@@ -112,7 +133,7 @@ export const timesRead = (c: CevsenStore, n: number) => {
 export const toggleRead = (c: CevsenStore, n: number, k: string, now = new Date()): CevsenStore => {
     if (!Number.isInteger(n) || n < 1 || n > CLOSING || !DAY_KEY.test(k)) return c;
     const had = readCount(c, n, k);
-    return { ...c, ...withRead(c, k, n, !had, now), log: bumpLog(c.log, k, had ? -had : 1) };
+    return { ...c, ...(had ? dayTaken(c, k, now) : {}), ...withRead(c, k, n, !had, now), log: bumpLog(c.log, k, had ? -had : 1) };
 };
 
 export const markRead = (c: CevsenStore, n: number, now = new Date(), round = true): CevsenStore => {
@@ -123,8 +144,8 @@ export const markRead = (c: CevsenStore, n: number, now = new Date(), round = tr
     if (!round || n > CEVSEN_PARTS || c.parts.includes(n)) return next;
     const todays = c.day?.k === k ? c.day.parts : [];
     const parts = [...c.parts, n].sort((a, b) => a - b);
-    if (parts.length >= CEVSEN_PARTS) return { ...next, parts: [], khatms: [...c.khatms, k], day: { k, parts: [] } };
-    return { ...next, parts, day: { k, parts: [...todays, n] } };
+    if (parts.length >= CEVSEN_PARTS) return { ...next, ...fresh(c, now), parts: [], khatms: [...c.khatms, k], day: { k, parts: [], closed: { n, was: todays } } };
+    return { ...next, ...given(c, `${n}`, now), parts, day: { k, parts: [...todays, n] } };
 };
 
 export const unmarkRead = (c: CevsenStore, n: number, now = new Date()): CevsenStore => {
@@ -132,9 +153,14 @@ export const unmarkRead = (c: CevsenStore, n: number, now = new Date()): CevsenS
     const was = c.reads?.[k] ?? [];
     const at = was.lastIndexOf(n);
     if (at < 0) return c;
+    c = { ...c, ...dayTaken(c, k, now) };
     const next: CevsenStore = { ...c, ...withList(c, k, [...was.slice(0, at), ...was.slice(at + 1)], now), log: bumpLog(c.log, k, -1) };
+    // taking back the section that closed a khatm opens the khatm again
+    if (c.day?.k === k && c.day.closed?.n === n && !c.parts.length && c.khatms[c.khatms.length - 1] === k && readCount(next, n, k) === 0) {
+        return { ...next, off: { ...khatmKeys(c.off), [`k${c.khatms.length}`]: now.getTime(), [`${n}`]: now.getTime() }, on: khatmKeys(c.on), parts: Array.from({ length: CEVSEN_PARTS }, (_, i) => i + 1).filter(p => p !== n), khatms: c.khatms.slice(0, -1), day: { k, parts: c.day.closed.was } };
+    }
     if (readCount(next, n, k) > 0 || c.day?.k !== k || !c.day.parts.includes(n) || !c.parts.includes(n)) return next;
-    return { ...next, parts: c.parts.filter(p => p !== n), day: { k, parts: c.day.parts.filter(p => p !== n) } };
+    return { ...next, ...taken(c, `${n}`, now), parts: c.parts.filter(p => p !== n), day: { k, parts: c.day.parts.filter(p => p !== n) } };
 };
 
 export const parseSections = (s: string): number[] => {
@@ -229,17 +255,18 @@ export const toggleCevsen = (c: CevsenStore, part: number, now = new Date()): Ce
     const todays = c.day?.k === k ? c.day.parts : [];
     if (c.parts.includes(part)) {
         const today = c.log[k] ?? 0;
+        c = { ...c, ...dayTaken(c, k, now) };
         const log = { ...c.log };
         if (today > 1) log[k] = today - 1; else delete log[k];
         const rd = (c.reads?.[k] ?? []).includes(part) ? withRead(c, k, part, false, now) : {};
-        return { ...c, ...rd, parts: c.parts.filter(p => p !== part), log, day: { k, parts: todays.filter(p => p !== part) } };
+        return { ...c, ...rd, ...taken(c, `${part}`, now), parts: c.parts.filter(p => p !== part), log, day: { k, parts: todays.filter(p => p !== part) } };
     }
     const parts = [...c.parts, part].sort((a, b) => a - b);
     const had = (c.reads?.[k] ?? []).includes(part);
     const log = had ? c.log : { ...c.log, [k]: (c.log[k] ?? 0) + 1 };
     const rd = had ? {} : withRead(c, k, part, true, now);
-    if (parts.length >= CEVSEN_PARTS) return { ...c, ...rd, parts: [], log, khatms: [...c.khatms, k], day: { k, parts: [] } };
-    return { ...c, ...rd, parts, log, day: { k, parts: [...todays, part] } };
+    if (parts.length >= CEVSEN_PARTS) return { ...c, ...rd, ...fresh(c, now), parts: [], log, khatms: [...c.khatms, k], day: { k, parts: [] } };
+    return { ...c, ...rd, ...given(c, `${part}`, now), parts, log, day: { k, parts: [...todays, part] } };
 };
 
 export const readRange = (c: CevsenStore, from: number, to: number, now = new Date()): CevsenStore => {
@@ -279,26 +306,49 @@ export const khatmsBetween = (c: CevsenStore, from: Date, to: Date): number => {
 
 export const mergeCevsen = (a: unknown, b: unknown): CevsenStore => {
     const x = clean(a), y = clean(b);
-    const log: Record<string, number> = { ...y.log };
-    for (const [k, n] of Object.entries(x.log)) log[k] = Math.max(log[k] ?? 0, n);
-    const khatms = x.khatms.length >= y.khatms.length ? x.khatms : y.khatms;
-    const parts = x.khatms.length !== y.khatms.length ? (x.khatms.length > y.khatms.length ? x.parts : y.parts) : (x.parts.length >= y.parts.length ? x.parts : y.parts);
-    const day = x.day && (!y.day || x.day.k >= y.day.k) ? x.day : y.day;
+    // both sides know of the same undoing (or of none), so what they read that day adds up
+    const agree = (k: string) => (x.off?.[`d${k}`] ?? 0) === (y.off?.[`d${k}`] ?? 0);
+    const log: Record<string, number> = {};
+    for (const k of new Set([...Object.keys(x.log), ...Object.keys(y.log)])) {
+        const tx = x.readsAt?.[k] ?? 0, ty = y.readsAt?.[k] ?? 0;
+        const n = tx === ty || agree(k) ? Math.max(x.log[k] ?? 0, y.log[k] ?? 0) : (tx > ty ? x.log[k] : y.log[k]) ?? 0;
+        if (n) log[k] = n;
+    }
+    const latest = (p?: Record<string, number>, q?: Record<string, number>) => { const m = { ...p }; for (const [k, v] of Object.entries(q ?? {})) m[k] = Math.max(m[k] ?? 0, v); return m; };
+    const both = { off: latest(x.off, y.off), on: latest(x.on, y.on) }, gone = goneIn(both);
+    // a khatm that was taken back does not count for the side that still has it
+    const length = (c: CevsenStore) => { let n = c.khatms.length; while (n && gone(`k${n}`)) n--; return n; };
+    const same = x.khatms.length === y.khatms.length;
+    const lead = same || (length(x) === length(y) ? x.khatms.length < y.khatms.length : length(x) > length(y)) ? x : y;
+    const khatms = lead.khatms;
+    const marksOf = same ? both : { off: { ...lead.off, ...khatmKeys(both.off) }, on: { ...lead.on, ...khatmKeys(both.on) } };
+    const parts = same ? [...new Set([...x.parts, ...y.parts])].filter(n => !gone(`${n}`)).sort((p, q) => p - q) : lead.parts;
+    const days = [x.day, y.day].filter((d): d is NonNullable<CevsenStore['day']> => !!d).sort((p, q) => (p.k < q.k ? 1 : p.k > q.k ? -1 : 0));
+    const top = days[0], other = same && days[1]?.k === top?.k ? days[1] : undefined;
+    const from = same ? top : lead.day ?? top;
+    const day = from && { ...from, parts: [...new Set([...from.parts, ...(other?.parts ?? [])])].filter(n => parts.includes(n)) };
     const pick = (x.planAt ?? 0) >= (y.planAt ?? 0) ? x : y;
     const planBits = pick.plan !== undefined ? { plan: pick.plan, ...(pick.planAt !== undefined ? { planAt: pick.planAt } : {}) } : {};
     const reads: Record<string, number[]> = {}, readsAt: Record<string, number> = {};
     for (const k of new Set([...Object.keys(x.reads ?? {}), ...Object.keys(y.reads ?? {}), ...Object.keys(x.readsAt ?? {}), ...Object.keys(y.readsAt ?? {})])) {
         const tx = x.readsAt?.[k], ty = y.readsAt?.[k];
-        const l = tx !== undefined || ty !== undefined
+        const l = (tx !== undefined || ty !== undefined) && !agree(k)
             ? ((tx ?? 0) >= (ty ?? 0) ? x.reads?.[k] : y.reads?.[k]) ?? []
             : unionReads(x.reads?.[k] ?? [], y.reads?.[k] ?? []);
         if (l.length) reads[k] = l;
+        if (l.length > (log[k] ?? 0)) log[k] = l.length;
         const at = Math.max(tx ?? 0, ty ?? 0);
         if (at) readsAt[k] = at;
     }
     const minePick = (x.mineAt ?? 0) >= (y.mineAt ?? 0) ? x : y;
     const mineBits = minePick.mine ? { mine: minePick.mine, ...(minePick.mineAt !== undefined ? { mineAt: minePick.mineAt } : {}), ...(minePick.share ? { share: minePick.share } : {}) } : {};
+    if (parts.length >= CEVSEN_PARTS && from) {
+        // two devices finished the round together
+        const closed = { ...lead, khatms, off: marksOf.off, on: marksOf.on };
+        return mergeCevsen({ ...closed, ...fresh(closed, new Date(Math.max(0, ...Object.values(readsAt)))), parts: [], khatms: [...khatms, from.k], day: { k: from.k, parts: [] }, log, reads, readsAt, marks: x.marks.length || !y.marks.length ? x.marks : y.marks, plan: pick.plan, planAt: pick.planAt, ...mineBits }, undefined);
+    }
     return {
+        ...(Object.keys(marksOf.off).length ? { off: marksOf.off } : {}), ...(Object.keys(marksOf.on).length ? { on: marksOf.on } : {}),
         parts, log, khatms, marks: x.marks.length || !y.marks.length ? x.marks : y.marks, ...(day ? { day } : {}), ...planBits,
         ...(Object.keys(reads).length ? { reads } : {}), ...(Object.keys(readsAt).length ? { readsAt } : {}), ...mineBits
     };

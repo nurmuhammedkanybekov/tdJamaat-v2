@@ -1,3 +1,4 @@
+import { figure } from '../i18n';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { reduced, useReveal } from '../hooks/useReveal';
 
@@ -29,7 +30,7 @@ export const CountUp: React.FC<{ value: number; decimals?: number; duration?: nu
     }, [value, duration, seen]);
     const factor = Math.pow(10, decimals);
     const rounded = Math.round(shown * factor) / factor;
-    const text = group ? rounded.toLocaleString('ru-RU') : rounded.toString();
+    const text = group ? figure(rounded) : rounded.toString();
     return <span ref={el} className={className} style={style}>{text}</span>;
 };
 

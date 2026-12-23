@@ -24,6 +24,9 @@ export const setLang = (lang: Lang) => {
     if (lang !== current) window.location.reload();
 };
 
+/** 1,506 in English, 1 506 in Russian and Kyrgyz. */
+export const figure = (n: number): string => (current === 'en' ? n.toLocaleString('en-US') : n.toLocaleString('en-US').replace(/,/g, '\u00A0').replace('.', ','));
+
 type Arg = string | number | null | undefined;
 
 export const ordinalSuffix = (n: number): string => {
@@ -39,7 +42,7 @@ const fill = (s: string, args: Arg[]) =>
         if (form === ':ord' && typeof v === 'number') return `${v}${ordinalSuffix(v)}`;
         if (form?.startsWith('|')) {
             const forms = form.split('|').slice(1);
-            const n = Math.abs(Number(v));
+            const n = Math.abs(typeof v === 'number' ? v : Number(String(v ?? '').replace(/[\s\u00A0]/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.')));
             if (forms.length === 3) {
                 const d = n % 10, h = n % 100;
                 return `${v ?? ''} ${d === 1 && h !== 11 ? forms[0] : d >= 2 && d <= 4 && (h < 12 || h > 14) ? forms[1] : forms[2]}`;

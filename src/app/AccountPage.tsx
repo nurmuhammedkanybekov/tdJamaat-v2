@@ -3,7 +3,7 @@ import { GoogleButton } from '../components/GoogleButton';
 import React, { Suspense, lazy, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, Check, CloudOff, KeyRound, Loader2, LogOut, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import type { Theme } from '../theme';
-import { LANGS, getLang, setLang, t } from '../i18n';
+import { figure, LANGS, getLang, setLang, t } from '../i18n';
 import { disableNotify, enableNotify, notifySupported, useNotifyState } from './notify';
 import { withReload } from '../lazyLoad';
 import { AppFrame } from './AppFrame';
@@ -46,7 +46,7 @@ const GuestGate: React.FC = () => {
             <h2 className="font-display">{t('Белгилегениңиз жоголбосун')}</h2>
             <div className="acct-gate-nums" aria-label={t('Ушул түзмөктө')}>
                 <span className="acct-gate-k eyebrow">{t('Ушул түзмөктө')}</span>
-                <div>{nums.map(([k, n]) => <span key={k}><b className="font-display tabular">{n.toLocaleString()}</b><small>{k}</small></span>)}</div>
+                <div>{nums.map(([k, n]) => <span key={k}><b className="font-display tabular">{figure(n)}</b><small>{k}</small></span>)}</div>
             </div>
             <p>{t('Азыр баары ушул телефондо гана.')}</p>
             <span className="acct-gsi"><GoogleButton label={t('Google менен улантуу')} onClick={() => { signInWithGoogle('#/account').catch(() => undefined); }} /></span>
@@ -109,7 +109,7 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
                 : status.state === 'off' ? <><CloudOff className="w-3.5 h-3.5" />{t('Күйгүзүлө элек')}</>
                     : <span>—</span>;
     const kept: Array<[string, string]> = [
-        [t('Зикир'), held.counts ? held.counts.toLocaleString() : ''],
+        [t('Зикир'), held.counts ? figure(held.counts) : ''],
         [t('Тасбихат'), held.tasbihat ? t('{0} намаздан кийин', held.tasbihat) : ''],
         [t('Куран'), held.pages ? t('{0} бет окулду', held.pages) : ''],
         [t('Белгилер'), held.marks ? String(held.marks) : ''],

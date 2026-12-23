@@ -5,7 +5,7 @@ import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Crown, History
 import type { Theme } from '../theme';
 import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
-import { t } from '../i18n';
+import { figure, t } from '../i18n';
 import { Sheet } from '../components/ui';
 import { Avatar } from '../components/Avatar';
 import { SumTerm, Trajectory } from '../components/HouseParts';
@@ -25,7 +25,7 @@ import { useSelf } from './self';
 
 const REFRESH = 120_000, LAST_DAY_REFRESH = 40_000;
 const MINE_KEY = 'tdjamaat-camp-mine';
-const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
+const fmt = (n: number) => figure(Math.round(n * 10) / 10);
 const hm = (iso: string) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const rule = (k: CampKind, p: Points) => { const [pts, per] = p[k]; return t('{0} упай / {1}', fmt(pts), KIND_UNIT[k](per)); };
 
@@ -282,7 +282,7 @@ const Podium: React.FC<{ top: Ranked[]; soon: boolean; final?: boolean; points?:
                         </div>
                         <b className="cp-name font-display">{r.name}</b>
                         {final && <span className="cp-house">{r.guest ? t('конок') : r.house ?? ''}</span>}
-                        <span className="cp-score font-display tabular">{bare ? fmt(r.score) : <CountUp value={r.score} decimals={0} />}</span>
+                        <span className="cp-score font-display tabular">{bare ? fmt(r.score) : <CountUp value={r.score} decimals={0} group />}</span>
                         <small>{t('упай')}</small>
                         <div className="cp-plinth"><Corners inset={3} size={12} />{made.length > 0 && <dl className="cp-made">{made.map(k => <div key={k}><dt>{KIND_SHORT[k]()}</dt><dd className="tabular">{fmt(r.totals[k] ?? 0)}</dd></div>)}</dl>}</div>
                     </div>
@@ -343,7 +343,7 @@ const MyCard: React.FC<{ me: Ranked; total: number; first: number; above: Ranked
             </div>
             <div className="chg-cell">
                 <span className="chg-name">{t('Упай')}</span>
-                <span className="chg-fig font-display tabular"><CountUp value={me.score} decimals={0} /></span>
+                <span className="chg-fig font-display tabular"><CountUp value={me.score} decimals={0} group /></span>
                 <span className="chg-bar" aria-hidden="true"><i style={{ width: `${first > 0 ? Math.min(1, me.score / first) * 100 : 0}%` }} /></span>
                 <small className="chg-line">{me.place === 1 || first <= 0 ? t('{0} түр боюнча', CAMP_KINDS.length) : t('Биринчи орунда {0}', fmt(first))}</small>
             </div>

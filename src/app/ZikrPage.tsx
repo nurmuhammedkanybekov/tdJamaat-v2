@@ -6,7 +6,7 @@ import type { Theme } from '../theme';
 import type { Zikr, ZikrStore } from '../utils/zikr';
 import { AFTER_PRAYER, ZIKRS, addCount, addCustom, allTime, allZikrs, dayKey, isFav, lastDays, loadZikr, planRows, removeCustom, resetCurrent, saveZikr, setPlan, setTarget, streak, targetOf, todayOf, todayTotal, toggleFav, weekCount } from '../utils/zikr';
 import { SALAWAT_IDS } from './practice';
-import { t, isEnglish } from '../i18n';
+import { figure, t, isEnglish } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { go } from './route';
 import { useWakeLock } from './useWakeLock';
@@ -296,7 +296,7 @@ const ZikrPlan: React.FC<{ store: ZikrStore; update: (fn: (s: ZikrStore) => Zikr
                                         {every.find(z => z.id === r.id)?.arabic && <span className={`zp-ar ${every.find(z => z.id === r.id)?.naskh ? 'naskh-text is-long' : 'quran-text'}${r.id === 'salawat' ? ' is-long' : ''}`} lang="ar" dir="rtl">{every.find(z => z.id === r.id)!.arabic}</span>}
                                         <span className="zp-read">{name(r.id)}</span>
                                     </span>
-                                    <span className="zp-n tabular">{r.done.toLocaleString()}<small> / {r.target.toLocaleString()}</small></span>
+                                    <span className="zp-n tabular">{figure(r.done)}<small> / {figure(r.target)}</small></span>
                                     <span className="zp-thread" aria-hidden="true">
                                         <i className="zp-fill" style={{ width: `${fill * 100}%` }} />
                                         {!met && <i className="zp-due" style={{ left: `${due * 100}%` }} />}

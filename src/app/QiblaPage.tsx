@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Coordinates, Qibla } from 'adhan';
 import { Compass, LocateFixed } from 'lucide-react';
 import type { Theme } from '../theme';
-import { t } from '../i18n';
+import { figure, t } from '../i18n';
 import { AppFrame } from './AppFrame';
 import { loadCity } from '../utils/city';
 
@@ -99,7 +99,7 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
 
                 <dl className="acct-held qibla-figs">
                     <div><dt>{t('түндүктөн')}</dt><dd className="tabular" style={{ color: 'var(--gold)' }}>{Math.round(bearing)}°</dd></div>
-                    <div><dt>{t('Меккеге чейин')}</dt><dd className="tabular">{KM_TO_MECCA(place.lat, place.lng).toLocaleString()}<small> {t('км')}</small></dd></div>
+                    <div><dt>{t('Меккеге чейин')}</dt><dd className="tabular">{figure(KM_TO_MECCA(place.lat, place.lng))}<small> {t('км')}</small></dd></div>
                 </dl>
 
                 {compass !== 'on' ? (

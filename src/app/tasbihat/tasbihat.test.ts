@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CITIES } from '../../utils/prayer';
-import { TASBIHAT_ORDER, currentPrayer, linesOf, loadTasbihat, repeatOf } from './index';
+import { TASBIHAT_ORDER, currentPrayer, linesOf, loadTasbihat, repeatOf, tasbihatDay } from './index';
 
 describe('tasbihat', () => {
     it('reads how many times from a direction', () => {
@@ -67,5 +67,15 @@ describe('zikrIdOf', () => {
         expect(zikrIdOf({ parts: [[0, 'Фа‘лам аннаху']], repeat: null })).toBe(null);
         expect(zikrIdOf({ parts: [[0, 'Лаа илаaхa иллаллoox']], repeat: 33 })).toBe('tahlil');
         expect(zikrIdOf({ parts: [[0, '«Лаа илааха иллаллооху вахдахуу лаа шарийка лах»']], repeat: 10 })).toBe(null);
+    });
+});
+
+describe('the day of the tasbihat', () => {
+    const city = CITIES.find(c => c.id === 'budapest')!;
+    const at = (iso: string) => tasbihatDay(city, new Date(iso)).toDateString();
+    it('stays the evening before until Fajr, then turns', () => {
+        expect(at('2026-12-23T01:30:00+01:00')).toBe(new Date('2026-12-22T12:00:00+01:00').toDateString());
+        expect(at('2026-12-23T06:30:00+01:00')).toBe(new Date('2026-12-23T12:00:00+01:00').toDateString());
+        expect(at('2026-12-23T22:30:00+01:00')).toBe(new Date('2026-12-23T12:00:00+01:00').toDateString());
     });
 });

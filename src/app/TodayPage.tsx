@@ -31,7 +31,7 @@ import { AppContext } from './context';
 import { dutyOf } from './duty';
 import { useSelf } from './self';
 import { go } from './route';
-import { TASBIHAT_ORDER, currentPrayer } from './tasbihat';
+import { TASBIHAT_ORDER, currentPrayer, tasbihatDay } from './tasbihat';
 import type { Ayah, Rendering, Surah } from './quranData';
 import { ayahOfDay, loadIndex, loadSurah, loadTranslation, plainMeaning, translationLang } from './quranData';
 import { loadLastRead, loadMarkedAt, loadMode } from './quranStore';
@@ -361,8 +361,9 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const { self } = useSelf();
     const zikrToday = todayTotal(zikr);
     const stats = useStatsShown('day');
-    const readToday = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, now)).length;
-    const doneNow = tasbihatDone(practice, prayer, now);
+    const tasDay = tasbihatDay(city, now);
+    const readToday = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, tasDay)).length;
+    const doneNow = tasbihatDone(practice, prayer, tasDay);
 
     const hero = (
         <div ref={heroRef} className="monument today-hero relative flex flex-col items-center text-center pt-14 sm:pt-10 pb-6 sm:pb-12">
