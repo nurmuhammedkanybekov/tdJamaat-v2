@@ -388,7 +388,7 @@ const CevsenSection: React.FC<{ store: ZikrStore }> = ({ store }) => {
                 <button type="button" className="kp2-edit" onClick={() => go('#/zikr/cevsen')}>{t('Мазмуну')}</button>
             </div>
             <p className="cv2-lead">{t('Жүз бөлүм, кезеги менен. Жүзү окулганда бир хатм болот.')}</p>
-            <div className="chg">
+            <div className="chg chg-two">
                 <button type="button" className="chg-cell" onClick={() => go('#/zikr/cevsen')}>
                     <span className="chg-name">{t('Хатм')}</span>
                     <span className="chg-fig font-display tabular">{c.parts.length}<small>/{CEVSEN_PARTS}</small></span>
@@ -427,6 +427,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     const stats = useStatsShown('zikr');
     const { self } = useSelf();
     const synced = !!self;
+    const { signedIn } = useContext(AppContext);
     const weekMax = Math.max(1, ...week.map(d => d.total));
     const month = useMemo(() => lastDays(store, 30), [store]);
     const monthMax = Math.max(1, ...month.map(d => d.total));
@@ -595,7 +596,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                         <button type="button" className="fix-open" onClick={() => setFixing(true)}>{t('Эсепти оңдоо')}</button>
                         {fixing && <CountFixer store={store} update={update} onClose={() => setFixing(false)} />}
                     </div>}
-                    <p className="text-[0.8rem] italic mt-6" style={{ color: 'var(--text-muted)' }}>{synced ? t('Сандар капитандын формасына түшөт.') : t('Сандар ушул телефондо сакталат. Кирсеңиз, жоголбойт.')}</p>
+                    <p className="text-[0.8rem] italic mt-6" style={{ color: 'var(--text-muted)' }}>{synced ? t('Сандар капитандын формасына түшөт.') : signedIn ? t('Сандар аккаунтуңузда сакталат.') : t('Сандар ушул телефондо сакталат. Кирсеңиз, жоголбойт.')}</p>
                 </div>
             </div>
         </AppFrame>

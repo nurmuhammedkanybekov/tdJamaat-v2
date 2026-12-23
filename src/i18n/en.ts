@@ -2904,4 +2904,5 @@ export const EN: Record<string, string> = {
     "Латынча": "Latin",
     "Кош үндүү созуп окулат. ‘ белгиси айн тамгасын билдирет.": "A doubled vowel is held long. The mark ‘ stands for the letter ayn.",
     "Сакталган": "Saved",
+    "Сандар аккаунтуңузда сакталат.": "Your counts are kept in your account.",
 };
