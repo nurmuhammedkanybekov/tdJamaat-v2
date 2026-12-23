@@ -88,7 +88,7 @@ export const AppFrame: React.FC<{
                             <Mark size={40} solid className="flex-shrink-0" />
                             <span className={`font-display text-[1.45rem] leading-none tracking-[0.02em] ${back === undefined && !TAB_PAGES.has(page) ? 'max-[440px]:hidden' : ''}`}>tdJamaat</span>
                         </button>
-                        {back !== undefined && <h1 className="sm:hidden flex-1 min-w-0 truncate font-display text-[1.12rem] min-[400px]:text-[1.3rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{title}</h1>}
+                        {back !== undefined && <h1 className="page-bar-t sm:hidden flex-1 min-w-0 truncate font-display text-[1.12rem] min-[400px]:text-[1.3rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{title}</h1>}
                         <span className={back !== undefined ? 'hidden sm:block flex-1' : 'flex-1'} />
                         {signedIn ? (
                             <span className="hidden md:inline-flex mr-1">

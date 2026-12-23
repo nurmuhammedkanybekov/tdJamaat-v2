@@ -6822,3 +6822,19 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .cvh-closing, .z-fav, .zp-go, .cvs-to { position: relative; }
 .cvh-closing::after, .z-fav::after, .zp-go::after, .cvs-to::after { content: ''; position: absolute; inset: -.6rem -.3rem; }
 .qr-pop { background: color-mix(in oklab, var(--page-plane) 97%, var(--text-primary)); }
+@media (max-width: 389px) {
+    .qr-dock-in { padding-left: .75rem; gap: .2rem; }
+    .qr-gem { gap: .5rem; padding-right: 0; }
+    .qr-gem-t > b { font-size: .66rem; letter-spacing: .05em; }
+    .qr-dock-r { gap: .3rem; }
+    .qr-turn .qr-ic { width: 2.25rem; }
+}
+@media (max-width: 349px) {
+    .qr-gem-t { display: none; }
+    .qr-gem { min-width: 2.75rem; justify-content: center; }
+    .qr-top-l { gap: 0; }
+    .qr-top-juz { font-size: .74rem; }
+}
+@media (max-width: 460px) { h1.page-bar-t.page-bar-t { font-size: clamp(.9rem, 4.5vw, 1.15rem); line-height: 1.12; white-space: normal; text-overflow: clip; text-wrap: balance; overflow: visible; } }
+@media (max-width: 460px) { .acct-set-v { white-space: normal; overflow: visible; text-align: right; line-height: 1.3; } }
+@media (max-width: 349px) { .qr-top-juz { font-size: .68rem; } }
