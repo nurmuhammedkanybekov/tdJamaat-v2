@@ -6817,3 +6817,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
         .qr-stage.is-fit { padding-top: calc(3.95rem + env(safe-area-inset-top) + var(--qr-air)); }
     }
 }
+@media (max-width: 460px) { .qh-tabs { gap: .95rem; } .qh-tabs > button { font-size: 1.1rem; } .qh-tool { font-size: .64rem; letter-spacing: .1em; } }
+@media (max-width: 374px) { .qh-tabs { gap: .7rem; } .qh-tabs > button { font-size: 1rem; } }
+.cvh-closing, .z-fav, .zp-go, .cvs-to { position: relative; }
+.cvh-closing::after, .z-fav::after, .zp-go::after, .cvs-to::after { content: ''; position: absolute; inset: -.6rem -.3rem; }

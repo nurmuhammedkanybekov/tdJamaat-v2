@@ -100,7 +100,7 @@ const Contents: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme
 
                 <div className="qh">
                     <div className="qh-tabs" role="tablist">
-                        {([['surah', t('Сүрөлөр')], ['juz', t('Паралар')], ['saved', t('Сакталгандар')]] as const).map(([k, label]) => (
+                        {([['surah', t('Сүрөлөр')], ['juz', t('Паралар')], ['saved', t('Сакталган')]] as const).map(([k, label]) => (
                             <button key={k} role="tab" className="font-display" aria-selected={!q && tab === k} data-on={(!q && tab === k) || undefined} onClick={() => { setTab(k); setQ(''); }}>
                                 {label}{k === 'saved' && marks.length > 0 && <small className="tabular">{marks.length}</small>}
                             </button>

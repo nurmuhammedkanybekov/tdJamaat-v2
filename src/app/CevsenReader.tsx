@@ -491,7 +491,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
                                 <button type="button" aria-pressed={script === 'cyr'} data-on={script === 'cyr' || undefined} onClick={() => setV(x => ({ ...x, script: 'cyr' }))}>{t('Кириллица')}</button>
                                 <button type="button" aria-pressed={script === 'lat'} data-on={script === 'lat' || undefined} onClick={() => setV(x => ({ ...x, script: 'lat' }))}>{t('Латынча')}</button>
                             </div>
-                            {script === 'cyr' && <p>{t('Кош үндүү созуп окулат. ’ белгиси айн тамгасын, ъ болсо кыска токтоону билдирет.')}</p>}
+                            {script === 'cyr' && <p>{t('Кош үндүү созуп окулат. ‘ белгиси айн тамгасын билдирет.')}</p>}
                         </div>
                     )}
                     {v.mode === 'lines' && v.meal && <p className="cvr-note">{t('Жевшендин мааниси азырынча кыргызча жана орусча которула элек. Түркчөсү көрсөтүлдү.')}</p>}

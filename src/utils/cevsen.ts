@@ -261,8 +261,8 @@ export const portionBy = (c: CevsenStore, count: number, now = new Date()): { fr
     return { from, to, read };
 };
 
-// Russian and Kyrgyz spellings of the same name meet here: Керим, Карим and кариим are one word.
-const foldCyrillic = (s: string) => (/[а-я]/.test(s) ? s.replace(/[ъь]/g, '').replace(/[эеё]/g, 'а').replace(/[оө]/g, 'у').replace(/ү/g, 'у').replace(/ы/g, 'и').replace(/дж/g, 'ж').replace(/([а-я])\1+/g, '$1') : s);
+// Russian and Kyrgyz spellings of the same name meet here: Рахим, Рохиим and рахиим are one word.
+const foldCyrillic = (s: string) => (/[а-я]/.test(s) ? s.replace(/[ъь]/g, '').replace(/[эеёо]/g, 'а').replace(/[өү]/g, 'у').replace(/ы/g, 'и').replace(/дж/g, 'ж').replace(/([а-я])\1+/g, '$1') : s);
 export const searchKey = (s: string) => foldCyrillic(s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[’'‘ʿʾ`´-]/g, '').replace(/\s+/g, ' ').trim());
 
 export const toggleMark = (c: CevsenStore, n: number): CevsenStore =>
