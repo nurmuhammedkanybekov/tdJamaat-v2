@@ -6821,3 +6821,4 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 @media (max-width: 374px) { .qh-tabs { gap: .7rem; } .qh-tabs > button { font-size: 1rem; } }
 .cvh-closing, .z-fav, .zp-go, .cvs-to { position: relative; }
 .cvh-closing::after, .z-fav::after, .zp-go::after, .cvs-to::after { content: ''; position: absolute; inset: -.6rem -.3rem; }
+.qr-pop { background: color-mix(in oklab, var(--page-plane) 97%, var(--text-primary)); }
