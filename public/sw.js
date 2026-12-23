@@ -43,9 +43,20 @@ self.addEventListener('fetch', event => {
         return;
     }
 
+    // Texts open at once from the phone and are refreshed behind, so a correction reaches everyone.
+    if (/^\/(?:quran|cevsen)\/.*\.json$/.test(url.pathname)) {
+        const fresh = fetch(req).then(res => {
+            if (res.ok) { const copy = res.clone(); return caches.open(CACHE).then(cache => cache.put(req, copy)).then(() => res); }
+            return res;
+        });
+        event.waitUntil(fresh.catch(() => undefined));
+        event.respondWith(caches.match(req).then(hit => hit || fresh));
+        return;
+    }
+
     event.respondWith(
         caches.match(req).then(hit => hit || fetch(req).then(res => {
-            if (res.ok && (url.pathname.startsWith('/assets/') || /\.(svg|png|woff2?|webmanifest)$/.test(url.pathname) || /^\/quran\/(?:(?:ky|en|ru)\/)?(?:index|juz|\d+)\.json$/.test(url.pathname) || url.pathname.startsWith('/cevsen/'))) {
+            if (res.ok && (url.pathname.startsWith('/assets/') || /\.(svg|png|woff2?|webmanifest)$/.test(url.pathname))) {
                 const copy = res.clone();
                 caches.open(CACHE).then(cache => cache.put(req, copy));
             }

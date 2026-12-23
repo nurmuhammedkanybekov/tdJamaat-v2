@@ -25,6 +25,7 @@ const GROUP = {
     qalaqah: 'qq', idgham_wo_ghunnah: 'id', idgham_mutajanisayn: 'id', idgham_mutaqaribayn: 'id',
     ham_wasl: 'sl', slnt: 'sl', laam_shamsiyah: 'sl'
 };
+const TANWEEN = /[\u064B-\u064D\u0656\u0657\u065E]/, VOWEL = /[\u064B-\u0651\u0656\u0657\u065E\u0670\u06E1]/;
 const isMark = c => /[ؐ-ًؚ-ٰٟٲۖ-ۭـ‌‍]/.test(c);
 const isLetter = c => /[ء-غف-يٮٯٱ-ۓە]/.test(c) && c !== 'ٲ';
 const same = (a, b) => a === b || ((a === 'ى' || a === 'ي' || a === 'ی') && (b === 'ى' || b === 'ي' || b === 'ی')) || ((a === 'ا' || a === 'ٱ') && (b === 'ا' || b === 'ٱ'));
@@ -100,10 +101,12 @@ for (const s of index) {
         for (const [ia, ib] of pairs) {
             const g = a[ia].rule;
             if (!g) continue;
-            const from = b[ib].at, to = ib + 1 < b.length ? b[ib + 1].at : qText.length;
+            // the silent alif or ya after a tanween carries nothing, the rule is about the tanween before it
+            const back = (g === 'id' || g === 'gh') && 'اى'.includes(b[ib].c) && ib > 0 && !VOWEL.test(qText[b[ib].at + 1] ?? '') && qText.slice(b[ib - 1].at + 1, b[ib].at).some(c => TANWEEN.test(c)) ? 1 : 0;
+            const from = b[ib - back].at, to = ib - back + 1 < b.length ? b[ib - back + 1].at : qText.length;
             let end = from + 1;
             while (end < to && isMark(qText[end])) end++;
-            const tw = g === 'id' ? qText.slice(from + 1, end).findIndex(c => /[ًٌٍٖٗ]/.test(c)) : -1;
+            const tw = g === 'id' ? qText.slice(from + 1, end).findIndex(c => TANWEEN.test(c)) : -1;
             if (tw >= 0) {
                 const u = k => qText.slice(0, k).join('').length;
                 ranges.push([u(from + 1 + tw), u(from + 2 + tw), g]);

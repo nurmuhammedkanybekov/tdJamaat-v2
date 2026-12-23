@@ -39,4 +39,17 @@ describe('the Quran files as a whole', () => {
             });
         }
     });
+    it('put the colour of a tanween on the tanween, never on the silent alif after it', () => {
+        const tanween = /[\u064B-\u064D\u0656\u0657\u065E]/;
+        for (const n of surahs) {
+            const verses = read<Array<[string]>>(`${n}`);
+            read<Array<Array<[number, number, string]>>>(`tajweed/${n}`).forEach((ranges, i) => {
+                for (const [from, to, g] of ranges) {
+                    const part = verses[i][0].slice(from, to), before = verses[i][0].slice(0, from);
+                    if (g === 'id' && tanween.test(part)) expect(part, `${n}:${i + 1}`).toHaveLength(1);
+                    if (g === 'id' || g === 'gh') expect(/^[اى]/.test(part) && tanween.test(before.slice(-1)), `${n}:${i + 1}`).toBe(false);
+                }
+            });
+        }
+    });
 });
