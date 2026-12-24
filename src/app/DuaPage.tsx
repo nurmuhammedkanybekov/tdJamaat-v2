@@ -47,7 +47,7 @@ const QuranCard: React.FC<{ d: QuranDua; index: Surah[] | null; saved: string[];
     return (
         <article className="dua">
             <header className="dua-head">
-                <h3 className="font-display">{d.title()}</h3>
+                <h2 className="font-display">{d.title()}</h2>
                 <span className="dua-tools">
                     {arabic && <CopyButton text={arabic} />}
                     <SaveButton k={key} saved={saved} onSaved={onSaved} />

@@ -87,7 +87,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
             const code = (err as { code?: string })?.code;
             if (step === 'up' && (code === 'user_already_exists' || /already registered|already been registered|already exists/i.test(message))) {
                 go('in'); setIdent(clean);
-                setNotice(t('Бул email менен аккаунтуңуз мурдатан бар. Сыр сөзүңүз менен кириңиз. Google менен ачкан болсоңуз, Google баскычын басыңыз; сыр сөздү унутсаңыз, жаңысын коюңуз.'));
+                setNotice(t('Бул email менен аккаунтуңуз мурдатан бар. Сыр сөзүңүз менен кириңиз. Google менен ачкан болсоңуз, Google баскычын басыңыз. Сыр сөздү унутсаңыз, жаңысын коюңуз.'));
             } else {
                 setError(failText(err, false));
                 if (/email not confirmed/i.test(message)) setFollow('resend');

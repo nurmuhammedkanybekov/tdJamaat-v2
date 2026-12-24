@@ -77,7 +77,7 @@ const DeedDays: React.FC<{ c: Challenge; l: Line; span: MonthSpan; today: number
                     );
                 })}
             </ol>
-            <p className="mc2-open-note">{l.def.auto ? t('Толук белги — колдонмо эсептеген күн.') : t('Унутуп калган күндү ушул жерден белгилеңиз.')}</p>
+            <p className="mc2-open-note">{l.def.auto ? t('Толук белги колдонмо эсептеген күндү билдирет.') : t('Унутуп калган күндү ушул жерден белгилеңиз.')}</p>
         </div>
     );
 };
@@ -96,7 +96,7 @@ const DeedTotal: React.FC<{ c: Challenge; l: Line; onSet: (total: number) => voi
                 <input type="number" inputMode="numeric" min={0} max={100000} value={v} onChange={e => setV(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
                 <span>{pages ? t('бет') : k === 'cevsen' ? t('бөлүм') : k === 'nafl' ? t('жолу') : t('бет')}</span>
             </label>
-            <p className="mc2-open-note">{pages ? (auto ? t('Куран окугучтан {0} бет кошулду. 20 бет — бир пара.', auto) : t('20 бет — бир пара. Куран окугучта окугандарыңыз кошулат.')) : k === 'cevsen' ? (auto ? t('Жевшен окугучтан {0} бөлүм кошулду. 100 бөлүм — бир хатм.', auto) : t('Зикир бетинде окуган бөлүмдөрүңүз кошулат.')) : t('Ушул айдагы жалпысын жазыңыз.')}</p>
+            <p className="mc2-open-note">{pages ? (auto ? t('Куран окугучтан {0} бет кошулду. 20 бет бир пара болот.', auto) : t('20 бет бир пара болот. Куран окугучта окугандарыңыз кошулат.')) : k === 'cevsen' ? (auto ? t('Жевшен окугучтан {0} бөлүм кошулду. 100 бөлүм бир хатм болот.', auto) : t('Зикир бетинде окуган бөлүмдөрүңүз кошулат.')) : t('Ушул айдагы жалпысын жазыңыз.')}</p>
         </div>
     );
 };
@@ -510,7 +510,7 @@ const DeskPerson: React.FC<{ c: Challenge; span: MonthSpan; lines: Line[]; canAc
                         <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>{t('Сактоо')}</button>
                         <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setEdit(false)}>{t('Жок')}</button>
                     </div>
-                    <p className="mc-foot">{t('Зикирдин саны — бир күнгө.')}</p>
+                    <p className="mc-foot">{t('Зикирдин саны бир күнгө берилген.')}</p>
                 </>
             ) : (
                 <>

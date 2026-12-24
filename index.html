@@ -30,6 +30,9 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="format-detection" content="telephone=no" />
   <title>tdJamaat</title>
+  <!-- The splash in the chosen theme, and the files of the opened page asked for at once.
+       A file, because the site allows no inline scripts. Before the styles, so nothing holds it. -->
+  <script src="/boot.js"></script>
 </head>
 
 <body>
@@ -70,8 +73,6 @@
     @keyframes boot-run { to { left: 100%; } }
     @media (prefers-reduced-motion: reduce) { .boot * { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; } }
   </style>
-  <!-- The splash in the chosen theme (a file: the site allows no inline scripts). -->
-  <script src="/boot.js"></script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

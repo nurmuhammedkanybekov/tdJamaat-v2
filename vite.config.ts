@@ -3,17 +3,45 @@ import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const FIRST_FACES = [/oranienbaum-latin-400-normal/, /prata-cyrillic-400-normal/, /source-serif-4-latin-opsz-normal/, /source-serif-4-cyrillic-opsz-normal/]
-const preloadFaces = (): Plugin => ({
-  name: 'preload-first-faces',
+const FIRST_FACES = [/oranienbaum-latin-400-normal/, /prata-cyrillic-400-normal/, /source-serif-4-latin-wght-normal/, /source-serif-4-cyrillic-wght-normal/]
+const PAGES: Record<string, RegExp> = {
+  today: /app\/TodayPage\.tsx$/, quran: /app\/QuranPage\.tsx$/, tasbihat: /app\/TasbihatPage\.tsx$/, zikr: /app\/ZikrPage\.tsx$/,
+  calendar: /app\/CalendarPage\.tsx$/, challenges: /app\/ChallengesPage\.tsx$/, camp: /app\/CampPage\.tsx$/, house: /app\/HousePage\.tsx$/,
+  account: /app\/AccountPage\.tsx$/, orozo: /app\/OrozoPage\.tsx$/, notes: /app\/NotesPage\.tsx$/, namaz: /app\/NamazPage\.tsx$/, qibla: /app\/QiblaPage\.tsx$/,
+  'lang-en': /i18n\/en\.ts$/, 'lang-ru': /i18n\/ru\.ts$/,
+}
+/** The faces of the first screen are asked for early but let the script go first, and boot.js learns which files the opened page needs. */
+const firstLoad = (): Plugin => ({
+  name: 'first-load',
   apply: 'build',
   transformIndexHtml(_html, ctx) {
-    const files = Object.keys(ctx.bundle ?? {}).filter(f => f.endsWith('.woff2') && FIRST_FACES.some(r => r.test(f)))
-    return files.map(f => ({ tag: 'link', attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' as const }))
+    const bundle = ctx.bundle ?? {}
+    const files = Object.keys(bundle)
+    const chunk = (f: string) => { const c = bundle[f]; return c?.type === 'chunk' ? c : null }
+    const withImports = (f: string, seen = new Set<string>()): Set<string> => {
+      if (!seen.has(f)) { seen.add(f); chunk(f)?.imports.forEach(x => withImports(x, seen)) }
+      return seen
+    }
+    const entry = files.find(f => chunk(f)?.isEntry)
+    const have = entry ? withImports(entry) : new Set<string>()
+    const map: Record<string, string[]> = {}
+    for (const [name, re] of Object.entries(PAGES)) {
+      const f = files.find(x => { const c = chunk(x); return !!c?.facadeModuleId && re.test(c.facadeModuleId) })
+      if (f) map[name] = [...withImports(f)].filter(x => !have.has(x))
+    }
+    return [
+      ...files.filter(f => f.endsWith('.woff2') && FIRST_FACES.some(r => r.test(f))).map(f => ({ tag: 'link', attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '', fetchpriority: 'low' }, injectTo: 'head' as const })),
+      { tag: 'meta', attrs: { name: 'td-files', content: JSON.stringify(map) }, injectTo: 'head-prepend' as const },
+    ]
   },
 })
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadFaces()],
-  build: { target: 'es2022' },
+  plugins: [react(), tailwindcss(), firstLoad()],
+  build: {
+    target: 'es2022',
+    rollupOptions: { output: {
+      manualChunks: id => (id.includes('lucide-react') ? 'icons' : undefined),
+    } },
+  },
 })

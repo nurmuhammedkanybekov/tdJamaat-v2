@@ -94,7 +94,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     const work = canWrite ? [
         { key: 'entry', icon: PenLine, label: t('Маалымат кошуу'), sub: t('Аптанын сандарын киргизүү'), onClick: onDataEntry },
         { key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдүн тазалык баасы'), onClick: onTazalyk },
-        ...(onJattoo ? [{ key: 'jattoo', icon: BookOpenCheck, label: t('Пландар'), sub: t('Ай чакырыгы, жаттоо, окуу; угуп берүү'), onClick: onJattoo }] : []),
+        ...(onJattoo ? [{ key: 'jattoo', icon: BookOpenCheck, label: t('Пландар'), sub: t('Ай чакырыгы, жаттоо, окуу, угуп берүү'), onClick: onJattoo }] : []),
         ...(onAccounts ? [{ key: 'accounts', icon: KeyRound, label: t('Мүчөлөрдүн кирүүсү'), sub: t('Email даректери, ким кирди'), onClick: onAccounts }] : []),
         ...(isAdmin ? [{ key: 'admin', icon: Settings2, label: t('Админ панели'), sub: t('Апталар, сезон, курам, пландар'), onClick: onAdmin }] : []),
         { key: 'history', icon: History, label: t('Өзгөртүүлөр тарыхы'), sub: t('Ким эмнени качан өзгөрттү'), onClick: onHistory }

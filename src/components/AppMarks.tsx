@@ -50,7 +50,7 @@ export const CellMark: React.FC<{ metric: Metric; typed: number; app: AppWeek | 
     const mark = markOf(typed, a);
     if (!mark || a === undefined) return <span className="am-slot" aria-hidden="true" />;
     if (mark === 'same') return <span className="am-slot"><i className="am is-same" title={t('Колдонмодо да {0}', a)}><Check className="w-3 h-3" /></i></span>;
-    if (mark === 'paper-more') return <span className="am-slot"><i className="am is-paper" title={t('Кагазда көбүрөөк; колдонмодо {0}', a)}><PenLine className="w-3 h-3" /><span className="am-sep" aria-hidden="true">›</span><Smartphone className="w-2.5 h-2.5" /><small className="tabular">{a}</small></i></span>;
+    if (mark === 'paper-more') return <span className="am-slot"><i className="am is-paper" title={t('Кагазда көбүрөөк, колдонмодо {0}', a)}><PenLine className="w-3 h-3" /><span className="am-sep" aria-hidden="true">›</span><Smartphone className="w-2.5 h-2.5" /><small className="tabular">{a}</small></i></span>;
     return (
         <span className="am-slot">
             <button type="button" className="am is-app" disabled={locked} onClick={() => onTake(a)} title={t('Колдонмодо {0}: алуу', a)} aria-label={t('{0}: колдонмодогу {1} санын алуу', metricName(metric), a)}>

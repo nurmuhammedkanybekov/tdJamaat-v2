@@ -24,7 +24,7 @@ export const SeasonStandings: React.FC<{ insights: Insights; weekIndex: number; 
             <SectionHeader
                 eyebrow={t('Орточо рейтинг · {0} апта', weekCount)}
                 title={t('Сезондун таблицасы')}
-                sub={t('Орун — сезондогу орточо рейтинг боюнча. Апта сайын: ар бир аптада алган орду.')}
+                sub={t('Орун сезондогу орточо рейтинг боюнча аныкталат. «Апта сайын» ар бир аптада алган ордун көрсөтөт.')}
                 className="mb-4!"
             />
             <div className="chip-row mb-5" role="group" aria-label={t('Шаар')}>

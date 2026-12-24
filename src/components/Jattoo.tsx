@@ -358,7 +358,7 @@ export const JattooProfile: React.FC<{
                             await act(() => updateJattooRecord(id, p));
                         }}
                         onDelete={id => { act(() => deleteJattooRecord(id)).catch(() => undefined); }} />
-                    {!manage.staff && notes.some(r => r.verified !== false) && <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Өз жазууңузду оңдой же өчүрө аласыз; капитан уккан жазуу өзгөрсө, капитан аны кайра угат.')}</p>}
+                    {!manage.staff && notes.some(r => r.verified !== false) && <p className="text-[0.78rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Өз жазууңузду оңдой же өчүрө аласыз. Капитан уккан жазууну өзгөртсөңүз, ал аны кайра угат.')}</p>}
                     {err && <p role="alert" className="text-[0.82rem] mt-2" style={{ color: 'var(--danger)' }}>{err}</p>}
                 </div>
             )}

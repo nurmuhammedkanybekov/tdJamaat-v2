@@ -85,7 +85,7 @@ export const PlanJourney: React.FC<{ data: DataFile; memberId: string; show?: 'h
                     );
                 })}
             </ol>
-            <p className="pj-how">{t('Нур: угулган ар бир аят 3, хадис 15, дуба 10; окулган ар бир бет 1; бүткөн план 50.')}</p>
+            <p className="pj-how">{t('Нур угулган ар бир аят үчүн 3, хадис үчүн 15, дуба үчүн 10, окулган ар бир бет үчүн 1, бүткөн план үчүн 50 кошулат.')}</p>
             </>}
         </section>
     );

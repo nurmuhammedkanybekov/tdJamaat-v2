@@ -5228,7 +5228,7 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 
 .dua { padding: 1.4rem 0 1.3rem; border-bottom: 1px solid var(--border); }
 .dua-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-.dua-head h3 { font-weight: 400; font-size: 1.25rem; line-height: 1.25; color: var(--text-primary); }
+.dua-head h2 { font-weight: 400; font-size: 1.25rem; line-height: 1.25; color: var(--text-primary); }
 .dua-tools { display: inline-flex; gap: .2rem; flex-shrink: 0; }
 .dua-save { width: 2.1rem; height: 2.1rem; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); transition: color .15s; }
 .dua-save:hover, .dua-save[data-on] { color: var(--gold); }
