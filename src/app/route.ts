@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 
-export type AppPage = 'today' | 'quran' | 'tasbihat' | 'zikr' | 'house' | 'news' | 'kiruu' | 'qibla' | 'namaz' | 'jamaat' | 'help' | 'account' | 'calendar' | 'install' | 'notes' | 'orozo' | 'challenges' | 'dua';
+export type AppPage = 'today' | 'quran' | 'tasbihat' | 'zikr' | 'house' | 'news' | 'kiruu' | 'qibla' | 'namaz' | 'jamaat' | 'help' | 'account' | 'calendar' | 'install' | 'notes' | 'orozo' | 'challenges' | 'dua' | 'kaza';
 export interface AppRoute { page: AppPage; arg: string | null; sub?: string | null }
 
-const PAGES: AppPage[] = ['today', 'quran', 'tasbihat', 'zikr', 'house', 'news', 'kiruu', 'qibla', 'namaz', 'jamaat', 'help', 'account', 'calendar', 'install', 'notes', 'orozo', 'challenges', 'dua'];
-const ALIASES: Record<string, AppPage> = { home: 'today', prayer: 'namaz', chat: 'today' };
+const PAGES: AppPage[] = ['today', 'quran', 'tasbihat', 'zikr', 'house', 'news', 'kiruu', 'qibla', 'namaz', 'jamaat', 'help', 'account', 'calendar', 'install', 'notes', 'orozo', 'challenges', 'dua', 'kaza'];
+const ALIASES: Record<string, AppPage> = { home: 'today', prayer: 'namaz', qada: 'kaza', chat: 'today' };
 
 export const parseApp = (hash: string): AppRoute | null => {
     const [page, arg, sub] = hash.replace(/^#\/?/, '').split('?')[0].split('/');

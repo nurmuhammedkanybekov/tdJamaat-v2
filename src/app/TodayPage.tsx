@@ -17,6 +17,7 @@ import { useTahajjud, tonightKey } from './tahajjudStore';
 import { CampInvite } from './CampInvite';
 import { currentRound } from '../utils/tahajjud';
 import { TodayPlans } from './TodayPlans';
+import { TodayKaza } from './TodayKaza';
 import { FirstSteps } from './FirstSteps';
 import { loadZikr, todayTotal } from '../utils/zikr';
 import { calculateHouseRating } from '../utils/scoring';
@@ -429,6 +430,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                             <span className="now3-s">{byMark ? t('{0}-пара · бүгүн {1} бет', juzOf(resume.page), pagesOn(practice)) : last ? t('{0}-аят · бүгүн {1} бет', last.ayah, pagesOn(practice)) : t('Окуп баштоо')}</span>
                         </button>
                     </div>
+                    <TodayKaza now={now} prayer={prayer} />
                 </Section>
 
                 <Section eyebrow={t('Чакырыктар')} action={<button type="button" className="eyebrow hit" style={{ color: 'var(--gold)' }} onClick={() => go('#/challenges')}>{t('Баары')}</button>}>
