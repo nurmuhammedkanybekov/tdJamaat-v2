@@ -12,7 +12,7 @@ import { SumTerm, Trajectory } from '../components/HouseParts';
 import { ROMAN } from '../utils/roman';
 import { CountUp } from '../components/motion';
 import { Corners, Medallion } from '../components/Ornament';
-import { CAMP_EVENT, addEntry, decide, editEntry, fetchBoard, fetchDays, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, loadOneCamp, waitingCamp, type DayRow, type MyStatus, type Request } from '../services/campService';
+import { CAMP_EVENT, addEntry, decide, editEntry, fetchBoard, peekCamp, fetchDays, fetchLog, fetchRequests, joinCamp, keptCamp, leaveCamp, loadCamp, removeFromCamp, updateCamp, loadOneCamp, waitingCamp, type DayRow, type MyStatus, type Request } from '../services/campService';
 import { ASK_FROM, buildHistory, byDay, type HistoryEntry, type LogEntry } from '../utils/campLog';
 import { CAMP_KINDS, DEFAULT_POINTS, KIND_NAME, KIND_SHORT, KIND_UNIT, campTotals, dayOf, endsAt, houseStandings, phaseOf, pointsOf, rank, type BoardRow, type Camp, type CampKind, type Points, type Ranked } from '../utils/camp';
 import { go } from './route';
@@ -23,7 +23,7 @@ import { useBackCloses } from '../hooks/useBackCloses';
 import { useModal } from '../hooks/useModal';
 import { useSelf } from './self';
 
-const REFRESH = 120_000, LAST_DAY_REFRESH = 40_000;
+const REFRESH = 300_000, LAST_DAY_REFRESH = 60_000, BACK_GAP = 60_000;
 const MINE_KEY = 'tdjamaat-camp-mine';
 const fmt = (n: number) => figure(Math.round(n * 10) / 10);
 const hm = (iso: string) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -86,15 +86,37 @@ export const CampPage: React.FC<{ campId?: string | null; add?: boolean; theme: 
         } catch { setLoaded(true); }
     }, [staff, campId]);
 
+    // While the page is open: one small question about the camp, one about the board, and the days only when the board moved.
+    const seen = useRef({ kept, phase, board: '' });
+    useEffect(() => { seen.current = { kept, phase, board: board ? JSON.stringify(board) : '' }; }, [kept, phase, board]);
+    const overRef = useRef(phase === 'over');
+    useEffect(() => { overRef.current = phase === 'over'; }, [phase]);
+    const renew = useCallback(async () => {
+        const was = seen.current;
+        if (!was.kept?.camp || was.kept.status !== 'in' || !was.board) return refresh(true);
+        try {
+            const k = await peekCamp(was.kept);
+            setKept(k);
+            const asked = Date.now(), next = await fetchBoard(k.camp!.id);
+            setBoardAt(asked);
+            if (JSON.stringify(next) === was.board) return;
+            setBoard(next);
+            setDays(await fetchDays(k.camp!.id));
+        } catch {}
+    }, [refresh]);
+
     useEffect(() => {
         void refresh(true);
-        const tick = () => { if (document.visibilityState === 'visible') void refresh(true); };
+        let last = Date.now();
+        const look = () => { last = Date.now(); void renew(); };
+        const tick = () => { if (document.visibilityState === 'visible' && !overRef.current) look(); };
+        const back = () => { if (document.visibilityState === 'visible' && Date.now() - last > (overRef.current ? 30 * BACK_GAP : BACK_GAP)) look(); };
         const id = window.setInterval(tick, lastDay ? LAST_DAY_REFRESH : REFRESH);
         const onCamp = () => { if (!campId) setKept(keptCamp()); };
-        document.addEventListener('visibilitychange', tick);
+        document.addEventListener('visibilitychange', back);
         window.addEventListener(CAMP_EVENT, onCamp);
-        return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); window.removeEventListener(CAMP_EVENT, onCamp); };
-    }, [refresh, campId, lastDay]);
+        return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', back); window.removeEventListener(CAMP_EVENT, onCamp); };
+    }, [refresh, renew, campId, lastDay]);
 
     const [, turn] = useState(0);
     const endAt = camp ? endsAt(camp).getTime() : 0;
@@ -821,8 +843,9 @@ const AdminTools: React.FC<{ camp: Camp; onChanged: () => void }> = ({ camp, onC
     const load = useCallback(() => { fetchRequests(camp.id).then(setReqs).catch(() => undefined); }, [camp.id]);
     useEffect(() => {
         load();
-        const tick = () => { if (document.visibilityState === 'visible') load(); };
-        const id = window.setInterval(tick, 45000);
+        let last = Date.now();
+        const tick = () => { if (document.visibilityState === 'visible' && Date.now() - last > 60000) { last = Date.now(); load(); } };
+        const id = window.setInterval(tick, 180000);
         document.addEventListener('visibilitychange', tick);
         return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); };
     }, [load]);

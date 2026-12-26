@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase';
 import { isMissingSchema } from './dataService';
 import { CLOUD_KEYS, MERGE } from '../utils/cloudMerge';
 import type { CloudKey } from '../utils/cloudMerge';
+import { markOf } from '../utils/sameJson';
 
 const LOCAL: Record<CloudKey, string> = {
     zikr: 'tdjamaat-zikr-v1',
@@ -48,8 +49,8 @@ export const onCloudStatus = (f: () => void) => { listeners.add(f); return () =>
 let running: Promise<void> | null = null;
 const adoptTried = new Set<string>();
 
-const LATER: CloudKey[] = ['prefs', 'ink'];
-const refused = new Set<CloudKey>();
+/** What the database would not take (too big, or a key it does not know). Tried again when it changes. */
+const refused = new Map<CloudKey, string>();
 let again: Promise<void> | null = null;
 
 export const syncCloud = (): Promise<void> => {
@@ -60,13 +61,20 @@ export const syncCloud = (): Promise<void> => {
         if (!user) { setStatus({ state: 'idle', at: null }); return; }
         const state = loadState(user.id);
         setStatus({ state: 'saving', at: state.at });
-        const { data, error } = await supabase.from('user_store').select('key, value, updated_at');
+        // Only the dates first. The data itself is asked for when another device has changed it.
+        const { data, error } = await supabase.from('user_store').select('key, updated_at');
         if (error) {
             if (isMissingSchema(error)) setStatus({ state: 'off', at: null });
             else { console.warn('[tdJamaat] cloud:', error.message); setStatus({ state: 'offline', at: state.at }); }
             return;
         }
-        const saved = new Map((data ?? []).map(r => [r.key as CloudKey, r as { value: unknown; updated_at: string }]));
+        const saved = new Map((data ?? []).map(r => [r.key as CloudKey, { updated_at: r.updated_at as string, value: undefined as unknown }]));
+        const newer = [...saved].filter(([k, r]) => CLOUD_KEYS.includes(k) && (r.updated_at !== state.seen[k] || readLocal(k) == null)).map(([k]) => k);
+        if (newer.length) {
+            const { data: full, error: fullError } = await supabase.from('user_store').select('key, value, updated_at').in('key', newer);
+            if (fullError) { console.warn('[tdJamaat] cloud:', fullError.message); setStatus({ state: 'offline', at: state.at }); return; }
+            for (const r of full ?? []) saved.set(r.key as CloudKey, { value: r.value, updated_at: r.updated_at as string });
+        }
         const rows: Array<{ key: CloudKey; value: unknown }> = [];
         let changedHere = false;
         if (!state.adopted && !adoptTried.has(user.id)) {
@@ -87,35 +95,42 @@ export const syncCloud = (): Promise<void> => {
             const local = readLocal(k);
             const remote = saved.get(k);
             let next = local;
-            if (remote && remote.updated_at !== state.seen[k]) {
-                next = local == null ? remote.value : MERGE[k](local, remote.value);
-                if (local == null) state.sent[k] = JSON.stringify(next);
+            if (remote && remote.value !== undefined && remote.value !== null) {
+                // Nothing changed here since the last time, so where the two differ the other device is the newer one.
+                const quiet = local != null && markOf(local) === state.sent[k];
+                next = local == null ? remote.value : quiet ? MERGE[k](remote.value, local) : MERGE[k](local, remote.value);
+                // what the cloud already holds need not be sent back to it
+                state.sent[k] = markOf(remote.value);
                 if (JSON.stringify(next) !== JSON.stringify(local)) { writeLocal(k, next); changedHere = true; }
                 state.seen[k] = remote.updated_at;
             }
             if (next == null) continue;
-            const text = JSON.stringify(next);
-            if (text !== state.sent[k] || !remote) rows.push({ key: k, value: next });
-            state.sent[k] = text;
+            const mark = markOf(next);
+            if ((mark !== state.sent[k] || !remote) && refused.get(k) !== mark) rows.push({ key: k, value: next });
         }
-        const extra = rows.filter(r => LATER.includes(r.key));
-        rows.splice(0, rows.length, ...rows.filter(r => !LATER.includes(r.key)));
-        for (const one of extra) {
-            if (refused.has(one.key)) { delete state.sent[one.key]; continue; }
-            const { data: b2, error: e2 } = await supabase.from('user_store').upsert([one], { onConflict: 'user_id,key' }).select('key, updated_at');
-            if (e2) { delete state.sent[one.key]; if (e2.code === '23514') refused.add(one.key); }
-            else for (const r of b2 ?? []) state.seen[r.key as CloudKey] = r.updated_at as string;
-        }
+        const send = (part: typeof rows) => supabase.from('user_store').upsert(part, { onConflict: 'user_id,key' }).select('key, updated_at');
+        const took = (part: typeof rows, back: Array<{ key: string; updated_at: string }> | null) => {
+            for (const r of part) state.sent[r.key] = markOf(r.value);
+            for (const r of back ?? []) state.seen[r.key as CloudKey] = r.updated_at;
+        };
         if (rows.length) {
-            const { data: back, error: sendError } = await supabase.from('user_store').upsert(rows, { onConflict: 'user_id,key' }).select('key, updated_at');
-            if (sendError) {
-                for (const r of rows) delete state.sent[r.key];
+            const { data: back, error: sendError } = await send(rows);
+            let bad: { message: string } | null = null;
+            if (!sendError) took(rows, back);
+            else if (sendError.code !== '23514') bad = sendError;
+            // One part the database will not take must not hold back the others.
+            else for (const one of rows) {
+                const { data: b2, error: e2 } = await send([one]);
+                if (!e2) took([one], b2);
+                else if (e2.code === '23514') refused.set(one.key, markOf(one.value));
+                else bad = e2;
+            }
+            if (bad) {
                 saveState(state);
-                console.warn('[tdJamaat] cloud send:', sendError.message);
+                console.warn('[tdJamaat] cloud send:', bad.message);
                 setStatus({ state: 'offline', at: state.at });
                 return;
             }
-            for (const r of back ?? []) state.seen[r.key as CloudKey] = r.updated_at as string;
         }
         state.at = new Date().toISOString();
         saveState(state);

@@ -106,6 +106,7 @@ export interface ZikrStore {
     targets: Record<string, number>;
     favs?: string[];
     custom?: CustomZikr[];
+    customOff?: Record<string, number>;
     weekGoal?: number;
     weekPlan?: Record<string, number>;
     fixed?: Record<string, { n: number; at: number }>;
@@ -139,7 +140,7 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 export const loadZikr = (): ZikrStore => {
     try {
         const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<ZikrStore> | null;
-        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.tally ? { tally: s.tally } : {}), ...(s?.cevsen ? { cevsen: s.cevsen } : {}), ...(s?.tahajjud ? { tahajjud: s.tahajjud } : {}), ...(s?.months ? { months: s.months } : {}) };
+        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], ...(s?.customOff ? { customOff: s.customOff } : {}), weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.tally ? { tally: s.tally } : {}), ...(s?.cevsen ? { cevsen: s.cevsen } : {}), ...(s?.tahajjud ? { tahajjud: s.tahajjud } : {}), ...(s?.months ? { months: s.months } : {}) };
     } catch { return emptyStore(); }
 };
 const SALAWATS = ['salawat', 'salli_sallim'];
@@ -221,7 +222,7 @@ export const addCustom = (s: ZikrStore, c: Omit<CustomZikr, 'id'>): ZikrStore =>
     if (!z.reading || !z.english) return s;
     return { ...s, custom: [...(s.custom ?? []), z], favs: [...(s.favs ?? []), z.id] };
 };
-export const removeCustom = (s: ZikrStore, id: string): ZikrStore => ({ ...s, custom: (s.custom ?? []).filter(c => c.id !== id), favs: (s.favs ?? []).filter(x => x !== id) });
+export const removeCustom = (s: ZikrStore, id: string): ZikrStore => ({ ...s, customOff: { ...s.customOff, [id]: Date.now() }, custom: (s.custom ?? []).filter(c => c.id !== id), favs: (s.favs ?? []).filter(x => x !== id) });
 
 export const allZikrs = (s: ZikrStore, english: boolean): Zikr[] => [...ZIKRS, ...(s.custom ?? []).map(c => asZikr(c, english))];
 

@@ -20,7 +20,9 @@ export const useMember = (): MemberState => {
     useEffect(() => { statusRef.current = state.status; }, [state.status]);
     useEffect(() => {
         let alive = true;
+        let asked = 0, uid: string | null = null;
         const check = async () => {
+            asked = Date.now();
             const g = await googleSession().catch(() => null);
             if (!alive) return;
             if (!g) { setState({ status: 'none' }); return; }
@@ -30,12 +32,16 @@ export const useMember = (): MemberState => {
             if (new URLSearchParams(window.location.search).has('code')) window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
         };
         check();
-        const { data } = supabase.auth.onAuthStateChange(event => { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') check(); });
-        let asked = Date.now();
+        const { data } = supabase.auth.onAuthStateChange((event, session) => {
+            // 'SIGNED_IN' also comes at every return to the app, so only a new person counts as a sign-in
+            const id = session?.user.id ?? null, other = id !== uid;
+            uid = id;
+            if (event === 'SIGNED_OUT' || (event === 'SIGNED_IN' && other)) void check();
+        });
         const onShow = () => {
-            if (document.visibilityState !== 'visible' || Date.now() - asked < 60000) return;
-            if (statusRef.current !== 'unlinked') return;
-            asked = Date.now(); void check();
+            if (document.visibilityState !== 'visible') return;
+            const gap = statusRef.current === 'unlinked' ? 15 * 60000 : statusRef.current === 'linked' ? 6 * 3600000 : Infinity;
+            if (Date.now() - asked > gap) void check();
         };
         document.addEventListener('visibilitychange', onShow);
         return () => { alive = false; data.subscription.unsubscribe(); document.removeEventListener('visibilitychange', onShow); };
@@ -53,10 +59,10 @@ export const useCloudSync = (on: boolean) => {
         if (!on) return;
         let dirty = false, last = 0;
         const now = () => { window.clearTimeout(timer.current); dirty = false; last = Date.now(); syncCloud().catch(() => undefined); };
-        const soon = () => { dirty = true; window.clearTimeout(timer.current); timer.current = window.setTimeout(now, 30000); };
+        const soon = () => { dirty = true; window.clearTimeout(timer.current); timer.current = window.setTimeout(now, 90000); };
         const onShow = () => {
             if (document.visibilityState === 'hidden') { if (dirty) now(); }
-            else if (Date.now() - last > 45000) now();
+            else if (Date.now() - last > 10 * 60000) now();
         };
         now();
         window.addEventListener(LOCAL_EVENT, soon);

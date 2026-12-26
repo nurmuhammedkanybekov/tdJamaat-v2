@@ -12,6 +12,15 @@ describe('cloud merge', () => {
         expect(mergeZikr(b, a).days).toEqual(m.days);
     });
 
+    it('a bookmark or an own dhikr that was removed does not come back', () => {
+        const m = { surah: 2, ayah: 255, name: 'x', at: '2026-12-01T00:00:00Z' };
+        const t = Date.parse('2026-12-02T00:00:00Z');
+        expect(mergeQuran({ marks: [], unmarked: { '2:255': t } }, { marks: [m] }).marks).toEqual([]);
+        expect(mergeQuran({ marks: [m] }, { marks: [], unmarked: { '2:255': t } }).marks).toEqual([]);
+        expect(mergeQuran({ marks: [{ ...m, at: '2026-12-03T00:00:00Z' }] }, { marks: [], unmarked: { '2:255': t } }).marks).toHaveLength(1);
+        expect(mergeZikr({ custom: [], customOff: { own1: 5 } }, { custom: [{ id: 'own1' }] }).custom).toEqual([]);
+    });
+
     it('practice: joins the days', () => {
         const m = mergePractice({ tasbihat: { d1: ['fajr'] }, pages: { d1: [3, 1] } }, { tasbihat: { d1: ['isha', 'fajr'], d2: ['asr'] }, pages: { d1: [2] } });
         expect(m.tasbihat).toEqual({ d1: ['fajr', 'isha'], d2: ['asr'] });

@@ -87,6 +87,8 @@ export const mergeZikr = (local: unknown, saved: unknown) => {
     for (const src of [obj(s.current), obj(l.current)]) for (const [id, n] of Object.entries(src)) current[id] = Math.max(current[id] ?? 0, num(n));
     const custom = new Map<string, Obj>();
     for (const src of [s.custom, l.custom]) if (Array.isArray(src)) for (const c of src) if (isObj(c) && typeof c.id === 'string') custom.set(c.id, c);
+    const customOff = laterTimes(l.customOff, s.customOff);
+    for (const id of Object.keys(customOff)) custom.delete(id);
     const favs = Array.isArray(l.favs) && (l.favs.length || !Array.isArray(s.favs)) ? l.favs : Array.isArray(s.favs) ? s.favs : [];
     const fixed: Record<string, { n: number; at: number }> = {};
     for (const src of [obj(s.fixed), obj(l.fixed)]) {
@@ -100,7 +102,7 @@ export const mergeZikr = (local: unknown, saved: unknown) => {
         const [d, id] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
         (days[d] ??= {})[id] = f.n;
     }
-    return { ...s, ...l, days, fixed, tally: mergeTally(l.tally, s.tally), current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) }, cevsen: mergeCevsen(l.cevsen, s.cevsen), tahajjud: mergeTahajjud(l.tahajjud, s.tahajjud), months: mergeMonths(l.months, s.months) };
+    return { ...s, ...l, ...(Object.keys(customOff).length ? { customOff } : {}), days, fixed, tally: mergeTally(l.tally, s.tally), current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) }, cevsen: mergeCevsen(l.cevsen, s.cevsen), tahajjud: mergeTahajjud(l.tahajjud, s.tahajjud), months: mergeMonths(l.months, s.months) };
 };
 
 const laterTimes = (a: unknown, b: unknown) => {
@@ -142,7 +144,10 @@ export const mergeQuran = (local: unknown, saved: unknown) => {
         if (!Array.isArray(src)) continue;
         for (const m of src) if (isObj(m)) marks.set(`${m.surah}:${m.ayah}`, m);
     }
-    const out: Obj = { ...s, ...l, marks: [...marks.values()] };
+    // a mark that was taken off on one device does not come back from the other
+    const unmarked = laterTimes(l.unmarked, s.unmarked);
+    const kept = [...marks].filter(([k, m]) => !(unmarked[k] >= Date.parse(String(m.at ?? '')))).map(([, m]) => m).sort((a, b) => String(b.at ?? '').localeCompare(String(a.at ?? ''))).slice(0, 50);
+    const out: Obj = { ...s, ...l, marks: kept, ...(Object.keys(unmarked).length ? { unmarked } : {}) };
     if (last) out.last = last; else delete out.last;
     const lm = isObj(l.marked) ? l.marked : null, sm = isObj(s.marked) ? s.marked : null;
     const marked = lm && sm ? (String(sm.at ?? '') > String(lm.at ?? '') ? sm : lm) : lm ?? sm;

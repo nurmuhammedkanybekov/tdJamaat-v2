@@ -5,7 +5,7 @@ export interface Bookmark { surah: number; ayah: number; name: string; at: strin
 export type ReadMode = 'page' | 'surah' | 'mushaf';
 export type PageFlow = 'scroll' | 'page';
 export interface MarkedAt { page: number; at: string }
-interface Store { last?: LastRead; size?: number; mode?: ReadMode | 'translation' | 'pages'; marks?: Bookmark[]; flow?: PageFlow; marked?: MarkedAt }
+interface Store { last?: LastRead; size?: number; mode?: ReadMode | 'translation' | 'pages'; marks?: Bookmark[]; unmarked?: Record<string, number>; flow?: PageFlow; marked?: MarkedAt }
 const read = (): Store => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Store; } catch { return {}; } };
 const write = (s: Store) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} localChanged(); };
 export const loadLastRead = (): LastRead | null => read().last ?? null;
@@ -24,7 +24,9 @@ export const toggleMark = (mark: Omit<Bookmark, 'at'>): boolean => {
     const marks = loadMarks();
     const had = marks.some(m => m.surah === mark.surah && m.ayah === mark.ayah);
     const next = had ? marks.filter(m => !(m.surah === mark.surah && m.ayah === mark.ayah)) : [{ ...mark, at: new Date().toISOString() }, ...marks].slice(0, 50);
-    write({ ...read(), marks: next });
+    const s = read(), unmarked = { ...s.unmarked }, k = `${mark.surah}:${mark.ayah}`;
+    if (had) unmarked[k] = Date.now(); else delete unmarked[k];
+    write({ ...s, marks: next, unmarked });
     return !had;
 };
 export const parseRef = (text: string): { surah: number; ayah: number | null } | null => {

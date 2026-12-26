@@ -29,12 +29,34 @@ const statusIn = async (campId: string, uid: string): Promise<MyStatus | null> =
     return error ? null : (data?.status as MyStatus | undefined) ?? 'out';
 };
 
-export const loadCamp = async (fresh = false): Promise<Kept> => {
+const MIN = 60000;
+/** How long the kept answer is good enough. A finished camp hardly changes, a last day does. */
+const goodFor = (c: Camp | null) => (!c || phaseOf(c) === 'over' ? 6 * 60 * MIN : phaseOf(c) !== 'on' ? 60 * MIN : onLastDay(c) ? 3 * MIN : 10 * MIN);
+
+/** The camp row alone, for a page that is already open: has it ended, has its time moved. */
+export const peekCamp = async (kept: Kept): Promise<Kept> => {
+    if (!kept.camp) return kept;
+    const { data, error } = await supabase.from('camps').select('*').eq('id', kept.camp.id).maybeSingle();
+    if (error || !data) return kept;
+    const next: Kept = { ...kept, at: Date.now(), camp: toCamp(data as CampRow) };
+    if (keptCamp()?.camp?.id === kept.camp.id) { write(CAMP_KEY, next); tell(); }
+    return next;
+};
+
+let loading: Promise<Kept> | null = null;
+/** Several parts of the page ask at the same moment, one question answers them all. */
+export const loadCamp = (fresh = false): Promise<Kept> => {
+    if (loading && !fresh) return loading;
+    const p = loadCampNow(fresh).finally(() => { if (loading === p) loading = null; });
+    loading = p;
+    return p;
+};
+const loadCampNow = async (fresh: boolean): Promise<Kept> => {
     const kept = keptCamp();
     const { data: s } = await supabase.auth.getSession();
     const uid = s.session?.user.id ?? null;
     if (!uid) return { at: Date.now(), camp: null, uid: null, status: 'out' };
-    if (!fresh && kept && kept.uid === uid && Date.now() - kept.at < (onLastDay(kept.camp) ? 90000 : 10 * 60000)) return kept;
+    if (!fresh && kept && kept.uid === uid && Date.now() - kept.at < goodFor(kept.camp)) return kept;
     const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
     const { data, error } = await supabase.from('camps').select('*').gte('last_day', since)
         .order('first_day', { ascending: false }).order('created_at', { ascending: true }).limit(8);

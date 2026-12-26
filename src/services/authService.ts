@@ -18,23 +18,33 @@ export interface AuthUser {
 const CAPTAIN_KEY = 'tdjamaat-captain-v1';
 export const CAPTAIN_EVENT = 'tdjamaat-captain';
 export const LINKED_EVENT = 'tdjamaat-linked';
-type CaptainCache = { uid: string; v: AuthUser | null };
-const cachedCaptain = (uid: string): AuthUser | null | undefined => {
-    try { const c = JSON.parse(sessionStorage.getItem(CAPTAIN_KEY) ?? 'null') as CaptainCache | null; return c && c.uid === uid ? c.v : undefined; } catch { return undefined; }
+type CaptainCache = { uid: string; v: AuthUser | null; at: number };
+/** The answer is good for half an hour. The sign-in library reports a sign-in at every return to the app, and each one used to ask again. */
+const CAPTAIN_FRESH = 30 * 60000;
+const cachedCaptain = (uid: string): CaptainCache | undefined => {
+    try { const c = JSON.parse(sessionStorage.getItem(CAPTAIN_KEY) ?? 'null') as CaptainCache | null; return c && c.uid === uid ? { ...c, at: c.at ?? 0 } : undefined; } catch { return undefined; }
 };
-const askCaptain = async (uid: string, retry = true): Promise<AuthUser | null> => {
+const asking = new Map<string, Promise<AuthUser | null>>();
+const askCaptain = (uid: string, retry = true): Promise<AuthUser | null> => {
+    const now = asking.get(uid);
+    if (now) return now;
+    const p = askCaptainNow(uid, retry).finally(() => { asking.delete(uid); });
+    asking.set(uid, p);
+    return p;
+};
+const askCaptainNow = async (uid: string, retry: boolean): Promise<AuthUser | null> => {
     const { data, error } = await supabase.rpc('my_captain');
     const row = error ? null : (data as { house_id?: string } | null);
     const v: AuthUser | null = row?.house_id ? { role: 'leader', houseId: row.house_id, person: true } : null;
-    try { if (v) sessionStorage.setItem(CAPTAIN_KEY, JSON.stringify({ uid, v } satisfies CaptainCache)); else sessionStorage.removeItem(CAPTAIN_KEY); } catch {}
+    try { if (!error) sessionStorage.setItem(CAPTAIN_KEY, JSON.stringify({ uid, v, at: Date.now() } satisfies CaptainCache)); else sessionStorage.removeItem(CAPTAIN_KEY); } catch {}
     if (error && retry) window.setTimeout(() => { void askCaptain(uid, false).then(w => { if (w) window.dispatchEvent(new Event(CAPTAIN_EVENT)); }).catch(() => undefined); }, 3000);
     return v;
 };
 const personCaptain = async (uid: string): Promise<AuthUser | null> => {
     const known = cachedCaptain(uid);
-    if (known !== undefined) {
-        void askCaptain(uid).then(v => { if (JSON.stringify(v) !== JSON.stringify(known)) window.dispatchEvent(new Event(CAPTAIN_EVENT)); }).catch(() => undefined);
-        return known;
+    if (known) {
+        if (Date.now() - known.at > CAPTAIN_FRESH) void askCaptain(uid).then(v => { if (JSON.stringify(v) !== JSON.stringify(known.v)) window.dispatchEvent(new Event(CAPTAIN_EVENT)); }).catch(() => undefined);
+        return known.v;
     }
     return askCaptain(uid).catch(() => null);
 };
