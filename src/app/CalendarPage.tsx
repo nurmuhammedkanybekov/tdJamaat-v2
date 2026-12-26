@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { Planner } from './Planner';
 import { WeekPlanner } from './WeekPlanner';
-import { Check, ChevronLeft, ChevronRight, Minus, Moon, MoonStar, Plus, Undo2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Moon, MoonStar, Plus, Undo2 } from 'lucide-react';
 import { useTahajjud } from './tahajjudStore';
 import { toggleNight } from '../utils/tahajjud';
 import { dayKey } from '../utils/zikr';
@@ -382,88 +382,9 @@ const Agenda: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) =>
     );
 };
 
-export const FastRecord: React.FC<{ store: CalendarStore; today: Date }> = ({ store, today }) => {
-    const ledger = qazaLedger(store);
-    const year = today.getFullYear();
-    const kept = Object.entries(store.fasts).filter(([d, f]) => f.s === 'kept' && d.startsWith(String(year)));
-    const byKind = (k: FastKind) => kept.filter(([, f]) => f.k === k).length;
-    const pct = ledger.owed ? Math.min(100, Math.round((ledger.madeUp / ledger.owed) * 100)) : 0;
-    return (
-        <div className="mt-12">
-            {kept.length > 0 && <>
-            <div className="eyebrow text-center mb-3" style={{ color: 'var(--gold)' }}>{t('Орозо эсеби')}</div>
-            <dl className="acct-held">
-                <div><dt>{t('{0}-жылы', year)}</dt><dd className="tabular">{kept.length}</dd></div>
-                <div><dt>{t('Сүннөт')}</dt><dd className="tabular">{byKind('sunnah')}</dd></div>
-                <div><dt>{t('Нафил')}</dt><dd className="tabular">{byKind('nafl')}</dd></div>
-                <div><dt>{t('Каза')}</dt><dd className="tabular">{byKind('qaza')}</dd></div>
-            </dl>
-            </>}
-
-            <div className="cal-qaza mt-10">
-                <div className="font-display text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>{t('Каза орозолор')}</div>
-                {ledger.owed > 0 ? <div className="cal-qaza-sum">
-                    <div><b className="font-display tabular">{ledger.left}</b><span>{t('калды')}</span></div>
-                    <div><b className="font-display tabular">{ledger.madeUp}</b><span>{t('өтөлдү')}</span></div>
-                </div>
-                : <p className="text-[0.9rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Каза карызыңыз жок. Мурунку жылдардан калса, төмөндө жазыңыз.')}</p>}
-                {ledger.owed > 0 && <div className="cal-qaza-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>}
-                <div className="cal-qaza-earlier">
-                    <div className="min-w-0 text-left">
-                        <div className="text-[0.95rem]" style={{ color: 'var(--text-primary)' }}>{t('Мурунку жылдардан')}</div>
-                        <div className="text-[0.82rem]" style={{ color: 'var(--text-muted)' }}>{ledger.missed ? t('Календарга чейинки карыз. Мында белгиленген {0} Рамазан күнү да кошулат.', ledger.missed) : t('Календарга чейинки карыз.')}</div>
-                    </div>
-                    <div className="cal-step">
-                        <button onClick={() => save(s => ({ ...s, qazaOwed: Math.max(0, s.qazaOwed - 1) }))} aria-label={t('Азайтуу')}><Minus className="w-4 h-4" /></button>
-                        <input className="font-display tabular" inputMode="numeric" value={ledger.earlier} onChange={e => { const v = Math.max(0, Math.min(9999, Number(e.target.value.replace(/\D/g, '')) || 0)); save(s => ({ ...s, qazaOwed: v })); }} aria-label={t('Мурунку жылдардан калган каза')} />
-                        <button onClick={() => save(s => ({ ...s, qazaOwed: Math.min(9999, s.qazaOwed + 1) }))} aria-label={t('Көбөйтүү')}><Plus className="w-4 h-4" /></button>
-                    </div>
-                </div>
-                <p className="text-[0.85rem] italic mt-4" style={{ color: 'var(--text-muted)' }}>{t('Каза кармаган күнүңүздү календардан ачып, «Каза» → «Кармадым» деп белгилейсиз.')}</p>
-            </div>
-        </div>
-    );
-};
-
-export const FastPlanner: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) => void }> = ({ store, today, onOpen }) => {
-    const off = store.offset;
-    const days = useMemo(() => Array.from({ length: 28 }, (_, i) => shift(today, i + 1)).map(d => ({ d, h: hijriOf(d, off) })).filter(x => x.h?.month !== 9 && !noFast(x.h) && markedSunnah(x.d, x.h)), [today, off]);
-    const planned = days.filter(x => fastOn(store, x.d)).length;
-    return (
-        <div className="mt-6">
-            <div className="cal-plan-head">
-                <div>
-                    <div className="font-display text-[1.5rem]" style={{ color: 'var(--text-primary)' }}>{t('Орозо пландоо')}</div>
-                    <div className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{t('Алдыдагы төрт аптанын сүннөт орозо күндөрү. Белгилеген күнүңүз «Менин күнүмдө» көрүнөт.')}</div>
-                </div>
-                <span className="font-display tabular text-[1.4rem]" style={{ color: 'var(--gold)' }}>{planned}</span>
-            </div>
-            <ul className="cal-plan">
-                {days.map(({ d, h }) => {
-                    const f = fastOn(store, d);
-                    const on = !!f;
-                    return (
-                        <li key={d.toISOString()} data-on={on || undefined}>
-                            <button className="cal-plan-tick" aria-pressed={on} aria-label={on ? t('Пландан алып салуу') : t('Пландоо')}
-                                onClick={() => save(s => (f ? setFast(s, d, f.k, 'off') : setFast(s, d, 'sunnah', 'plan')))}>
-                                <i aria-hidden="true">{on && <Check className="w-3 h-3" strokeWidth={3} />}</i>
-                            </button>
-                            <button className="cal-plan-day" onClick={() => onOpen(d)}>
-                                <span className="font-display">{weekdayName(d)}, {shortDay(d)}</span>
-                                <small>{[markedSunnah(d, h) !== weekdayName(d) ? markedSunnah(d, h) : t('сүннөт орозо күнү'), f && f.s !== 'plan' ? STATE_NAME[f.s as Exclude<FastState, 'off'>]().toLowerCase() : ''].filter(Boolean).join(' · ')}</small>
-                            </button>
-                        </li>
-                    );
-                })}
-            </ul>
-        </div>
-    );
-};
-
 export const RamadanView: React.FC<{ store: CalendarStore; today: Date; onOpen: (d: Date) => void }> = ({ store, today, onOpen }) => {
     const off = store.offset;
     const ramadan = useMemo(() => ramadanDays(today, off), [today, off]);
-    const ledger = qazaLedger(store);
     const count = (st: FastState) => ramadan.filter(d => { const f = fastOn(store, d); return f?.k === 'ramadan' && f.s === st; }).length;
     const ramKept = count('kept');
     if (!ramadan.length) return null;
@@ -474,20 +395,18 @@ export const RamadanView: React.FC<{ store: CalendarStore; today: Date; onOpen: 
                     <div className="cal-ram mt-4">
                         {ramadan.map((d, i) => {
                             const f = fastOn(store, d);
-                            return <button key={i} onClick={() => onOpen(d)} data-state={f?.k === 'ramadan' ? f.s : undefined} data-past={daysBetween(d, today) >= 0 || undefined} aria-label={`${t('{0}-орозо', i + 1)}${f ? ', ' + STATE_NAME[f.s as Exclude<FastState, 'off'>]() : ''}`} className="tabular"><i aria-hidden="true" />{i + 1}</button>;
+                            return <button key={i} onClick={() => onOpen(d)} disabled={daysBetween(d, today) < 0} data-state={f?.k === 'ramadan' ? f.s : undefined} data-past={daysBetween(d, today) >= 0 || undefined} aria-label={`${t('{0}-орозо', i + 1)}${f ? ', ' + STATE_NAME[f.s as Exclude<FastState, 'off'>]() : ''}`} className="tabular"><i aria-hidden="true" />{i + 1}</button>;
                         })}
                     </div>
                     <p className="mt-3 text-center italic text-[0.9rem]" style={{ color: 'var(--text-muted)' }}>
-                        {daysBetween(today, ramadan[0]) > 0 ? t('Рамазанга {0} күн калды.', daysBetween(today, ramadan[0])) : t('{1} күндүн {0} кармалды. Күндү басып белгилеңиз.', ramKept, ramadan.length)}
+                        {daysBetween(today, ramadan[0]) > 0 ? t('Рамазанга {0} күн калды.', daysBetween(today, ramadan[0])) : t('{1} күндүн {0} кармалды. Күндү басып белгилеңиз. Кайра бассаңыз кармалбады, андан кийин себептүү болот.', ramKept, ramadan.length)}
                     </p>
                 </div>
-            {(ramKept + count('excused') + count('broken') + ledger.left) > 0 && <dl className="acct-held mt-8">
+            {(ramKept + count('excused') + count('broken') + count('missed')) > 0 && <dl className="acct-held mt-8">
                 <div><dt>{t('Кармалды')}</dt><dd className="tabular">{ramKept}</dd></div>
                 <div><dt>{t('Себептүү')}</dt><dd className="tabular">{count('excused')}</dd></div>
-                <div><dt>{t('Бузулду')}</dt><dd className="tabular">{count('broken')}</dd></div>
-                <div><dt>{t('Калган каза')}</dt><dd className="tabular">{ledger.left}</dd></div>
+                <div><dt>{t('Калып калды')}</dt><dd className="tabular">{count('broken') + count('missed')}</dd></div>
             </dl>}
-            <p className="text-[0.85rem] italic mt-4 text-center" style={{ color: 'var(--text-muted)' }}>{t('Кармалбаган, себептүү же бузулган Рамазан күндөрү каза орозо болуп эсептелет («Орозо» бөлүмүндө).')}</p>
         </div>
     );
 };

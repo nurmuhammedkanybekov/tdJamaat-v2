@@ -6,9 +6,10 @@ export const HIJRI_MONTHS = [
 
 export interface HijriDate { day: number; month: number; year: number }
 
+let format: Intl.DateTimeFormat | null = null;
 export const toHijri = (date: Date): HijriDate | null => {
     try {
-        const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(date);
+        const parts = (format ??= new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' })).formatToParts(date);
         const get = (it: string) => Number(parts.find(p => p.type === it)?.value);
         const h = { day: get('day'), month: get('month'), year: get('year') };
         return Number.isFinite(h.day) && Number.isFinite(h.month) && Number.isFinite(h.year) && h.month >= 1 && h.month <= 12 ? h : null;

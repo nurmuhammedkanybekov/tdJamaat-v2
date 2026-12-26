@@ -1,4 +1,5 @@
 import { dayKey } from '../utils/zikr';
+import { hijriOf, noFast, shift, sunnahFast } from '../utils/islamicCalendar';
 import { localChanged } from '../utils/localEvent';
 
 import type { CalendarStore, Doc, FastKind, FastState, Repeat, Task, TaskTag, When, Fast } from '../utils/calendarStore';
@@ -37,9 +38,36 @@ export const OWED_STATES: FastState[] = ['missed', 'excused', 'broken'];
 export const qazaLedger = (s: CalendarStore) => {
     const all = Object.values(s.fasts);
     const missed = all.filter(f => f.k === 'ramadan' && OWED_STATES.includes(f.s)).length;
+    // a voluntary fast that was begun and then broken is made up too (Hanafi school)
+    const broken = all.filter(f => (f.k === 'nafl' || f.k === 'sunnah') && f.s === 'broken').length;
     const madeUp = all.filter(f => f.k === 'qaza' && f.s === 'kept').length;
-    const owed = s.qazaOwed + missed;
-    return { earlier: s.qazaOwed, missed, madeUp, owed, left: Math.max(0, owed - madeUp) };
+    const owed = s.qazaOwed + missed + broken;
+    return { earlier: s.qazaOwed, missed, broken, madeUp, owed, left: Math.max(0, owed - madeUp) };
+};
+
+/** The next state of a day when it is tapped. A day that has come is marked as kept, a day ahead as planned. */
+export const tapDay = (s: CalendarStore, day: Date, today: Date, qaza: boolean): CalendarStore => {
+    const h = hijriOf(day, s.offset), f = fastOn(s, day), key = dayKey(day), now = dayKey(today);
+    if (noFast(h)) return f ? setFast(s, day, f.k, 'off') : s;
+    const kind: FastKind = h?.month === 9 ? 'ramadan' : qaza ? 'qaza' : sunnahFast(day, h) ? 'sunnah' : 'nafl';
+    const begin: FastState = key < now ? 'kept' : 'plan';
+    if (!f) return setFast(s, day, kind, begin);
+    if (kind !== 'ramadan' && qaza && f.k !== 'qaza') return setFast(s, day, 'qaza', f.s === 'kept' ? 'kept' : begin);
+    if (key > now) return setFast(s, day, f.k, 'off');
+    if (f.s === 'plan') return setFast(s, day, f.k, 'kept');
+    if (f.k === 'ramadan' && f.s !== 'excused') return setFast(s, day, f.k, f.s === 'kept' ? 'missed' : 'excused');
+    return setFast(s, day, f.k, 'off');
+};
+export const plannedQaza = (s: CalendarStore, today: Date) => { const now = dayKey(today); return Object.entries(s.fasts).filter(([d, f]) => d >= now && f.k === 'qaza' && f.s === 'plan').length; };
+/** Free Mondays and Thursdays ahead, before Ramadan, no more than are owed. */
+export const qazaDays = (s: CalendarStore, today: Date, most = 8): Date[] => {
+    const want = Math.min(most, qazaLedger(s).left - plannedQaza(s, today)), out: Date[] = [];
+    for (let i = 1; i < 120 && out.length < want; i++) {
+        const d = shift(today, i), h = hijriOf(d, s.offset);
+        if (h?.month === 9) break;
+        if ((d.getDay() === 1 || d.getDay() === 4) && !noFast(h) && !fastOn(s, d)) out.push(d);
+    }
+    return out;
 };
 
 export const noteOn = (s: CalendarStore, day: Date) => s.notes[dayKey(day)]?.v ?? '';

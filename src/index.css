@@ -6967,3 +6967,71 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .note-page.is-ink .note-top { position: relative; z-index: 30; }
 @media (max-width: 639px) { .ink-bar { gap: .1rem .7rem; padding-inline: .2rem; } .ink-group { gap: 0; } @media (pointer: coarse) { .ink-zoom { display: none; } } }
 @media (max-width: 639px) { .notes-viewbar .notes-find { display: none; } }
+
+/* Fasting */
+.fm-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.fm-head > button { width: 2.75rem; height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); }
+.fm-head > span { text-align: center; }
+.fm-head b { display: block; font-weight: 400; font-size: 1.3rem; line-height: 1.2; color: var(--text-primary); }
+.fm-head small { font-size: .82rem; color: var(--text-muted); }
+.fm-kind { display: grid; grid-template-columns: 1fr 1fr; margin: .6rem 0 .2rem; border-block: 1px solid var(--border); }
+.fm-kind > button { position: relative; min-height: 2.75rem; font-size: .95rem; color: var(--text-muted); }
+.fm-kind > button + button { border-left: 1px solid var(--border); }
+.fm-kind > button[data-on] { color: var(--gold); }
+.fm-kind > button[data-on]::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: -1px; height: 2px; background: var(--gold); }
+.fm-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem 0; margin-top: .8rem; justify-items: center; }
+.fm-grid > small { padding-bottom: .2rem; font-size: .74rem; color: var(--text-muted); }
+.fm-grid > button { position: relative; width: 2.75rem; height: 2.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid transparent; color: var(--text-secondary); transition: background .15s, border-color .15s, transform .12s; }
+.fm-grid > button:active { transform: scale(.93); }
+.fm-grid > button b { font-weight: 400; font-size: 1.12rem; line-height: 1; }
+.fm-grid > button em { margin-top: .1rem; font-style: normal; font-size: .62rem; line-height: 1; opacity: .75; }
+.fm-grid > button[data-sunnah]:not([data-state]) b, .fm-grid > button[data-ram]:not([data-state]) b { color: var(--gold); }
+.fm-grid > button[data-sunnah]::after { content: ''; position: absolute; bottom: -.28rem; width: .26rem; height: .26rem; transform: rotate(45deg); background: var(--gold); }
+.fm-grid > button[data-state="plan"] { border: 1px dashed var(--gold); color: var(--gold); }
+.fm-grid > button[data-state="kept"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.fm-grid > button[data-state="kept"] em { opacity: .9; }
+.fm-grid > button[data-kind="qaza"][data-state="kept"] { background: var(--success); border-color: var(--success); color: var(--page-plane); }
+.fm-grid > button[data-kind="qaza"][data-state="plan"] { border-color: var(--success); color: var(--success); }
+.fm-grid > button[data-state="missed"], .fm-grid > button[data-state="broken"] { border-color: var(--danger); color: var(--danger); }
+.fm-grid > button[data-state="excused"] { border-color: var(--border-strong); color: var(--text-muted); background: var(--surface-2); }
+.fm-grid > button[aria-current] { box-shadow: 0 0 0 2px var(--page-plane), 0 0 0 3px var(--gold); }
+.fm-grid > button:disabled { opacity: .35; }
+.fm-key { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.1rem; margin-top: 1.1rem; font-size: .82rem; color: var(--text-muted); }
+.fm-key > span { display: inline-flex; align-items: center; gap: .4rem; }
+.fm-key > span::before { content: ''; width: .7rem; height: .7rem; border-radius: 50%; border: 1px solid var(--gold); }
+.fm-key > [data-k="kept"]::before { background: var(--gold); }
+.fm-key > [data-k="plan"]::before { border-style: dashed; }
+.fm-key > [data-k="qaza"]::before { background: var(--success); border-color: var(--success); }
+.fm-key > [data-k="sunnah"]::before { width: .34rem; height: .34rem; border-radius: 0; transform: rotate(45deg); background: var(--gold); }
+.fm-key + .qd-help { margin-top: .6rem; text-align: center; }
+.fq-top { display: flex; align-items: center; gap: 1rem; }
+.fq-top > b { font-weight: 400; font-size: 3.4rem; line-height: 1; color: var(--text-primary); }
+.fq-top > b[data-none] { color: var(--success); }
+.fq-top > span { font-size: 1.05rem; color: var(--text-primary); }
+.fq-top small { display: block; font-size: .85rem; color: var(--text-muted); }
+.qd-bar.is-wide { width: 100%; margin: 1.1rem 0 .9rem; }
+.fq-plan { display: block; width: 100%; margin-top: 1rem; padding: .75rem 1rem; border: 1px solid var(--gold-dim); border-radius: 999px; text-align: center; font-size: .98rem; line-height: 1.3; color: var(--gold); transition: background .15s, border-color .15s; }
+.fq-plan:hover { border-color: var(--gold); background: var(--gold-soft); }
+.fq-plan small { display: block; font-size: .8rem; color: var(--text-muted); }
+.fq-done { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; font-size: .92rem; color: var(--text-secondary); }
+.fq-done > button { flex-shrink: 0; min-height: 2.5rem; color: var(--gold); text-decoration: underline; text-underline-offset: .25em; }
+.fq-earlier { margin-top: 1rem; border-top: 1px solid var(--border); }
+.fs-sum { display: flex; justify-content: space-between; }
+.fs-sum > div { flex: 1; text-align: center; }
+.fs-sum > div + div { border-left: 1px solid var(--border); }
+.fs-sum dd { margin: 0; font-size: 1.9rem; line-height: 1.1; color: var(--gold); }
+.fs-sum dt { font-size: .84rem; color: var(--text-muted); }
+.ft { width: 100%; border-collapse: collapse; font-size: .96rem; font-variant-numeric: tabular-nums; }
+.ft th, .ft td { padding: .5rem 0; text-align: right; font-weight: 400; color: var(--text-secondary); border-bottom: 1px solid var(--border); }
+.ft th:first-child { text-align: left; }
+.ft thead th { font-size: .82rem; color: var(--text-muted); }
+.ft td:nth-child(2), .ft td:nth-child(3) { color: var(--text-primary); }
+.ft td:last-child { font-size: .86rem; color: var(--text-muted); }
+.ft tr[data-now] th, .ft tr[data-now] td { color: var(--gold); }
+.fw { margin-top: 1.4rem; border-left: 2px solid var(--gold); padding-left: 1rem; }
+.fw > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.2rem; padding: .5rem 0; }
+.fw b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; color: var(--text-primary); }
+.fw small { font-size: .88rem; color: var(--text-muted); }
+.oz2-btns button { min-height: 2.5rem; font-size: .95rem; letter-spacing: 0; text-transform: none; }
+.cal-ram > button:disabled { cursor: default; }
+.fq-top, .fs-sum { padding-top: .6rem; }
