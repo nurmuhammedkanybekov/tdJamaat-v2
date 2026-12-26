@@ -1931,7 +1931,6 @@ export const EN: Record<string, string> = {
     "Бул бөлүм ачылат": "This part opens",
     "Ассалому алейкум! Менин tdJamaat дарегим: {0}. Жамаатка кошуп коюңузчу.": "Assalamu alaikum! My tdJamaat address is {0}. Please add me to the jamaat.",
     "iPad жана калем менен": "with an iPad and a pencil",
-    "{0} бет · {1} сызык": "{0|page|pages} · {1|stroke|strokes}",
     "{0} ичинде": "{0} inside",
     "Акыркы жазмалар папкаларда": "Recent, in folders",
     "Аят же хадис": "Ayah or hadith",
@@ -2971,4 +2970,10 @@ export const EN: Record<string, string> = {
     "{0|күндүк|күндүк}": "{0|day|days}",
     "Намаз окулбай калдыбы?": "Missed a prayer?",
     "Аллах кабыл кылсын.": "May Allah accept it.",
+    "{0}-баракты өчүрүү": "Delete page {0}",
+    "Баракты өчүрүү": "Delete page",
+    "Бүт сызык": "Whole line",
+    "Тийген жери": "Only where I touch",
+    "Акыркы жазганыңыз сакталган жок, браузерде орун калбады. Керексиз жазмаларды өчүрүп, себетти тазалаңыз.": "Your last writing was not saved because the browser has no room left. Delete notes you do not need and empty the trash.",
+    "Сүрөт кылып жөнөтүү": "Send as a picture",
 };

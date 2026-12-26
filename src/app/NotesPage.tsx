@@ -13,6 +13,8 @@ import { DOC_COLORS, PAPERS } from '../utils/calendarStore';
 import { dropInk, inkOf } from '../utils/ink';
 import { BlockEditor } from './notes/BlockEditor';
 import { DocMark, MovePicker, NotesTree } from './notes/NotesTree';
+import { InkThumb } from './notes/InkThumb';
+import { shareInk } from '../utils/inkImage';
 import { withReload } from '../lazyLoad';
 import { QuickFind } from './notes/QuickFind';
 import { outlineOf, parseBlocks } from './notes/blocks';
@@ -90,6 +92,8 @@ export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
         if (arg === id || (arg && descendantsOf(s, id).includes(arg))) go(d.parent && alive(s.docs[d.parent]) ? `#/notes/${d.parent}` : '#/notes');
     }, [arg]);
     const title = arg === 'trash' ? t('Себет') : doc ? (doc.title || (doc.kind === 'folder' ? t('Папка') : t('Жазма'))) : t('Жазмалар');
+    const [noRoom, setNoRoom] = useState(false);
+    useEffect(() => { const on = () => setNoRoom(true); window.addEventListener('tdjamaat-no-room', on); return () => window.removeEventListener('tdjamaat-no-room', on); }, []);
     const shell = useRef<HTMLDivElement>(null);
     useDocDrag(shell, dropDoc);
     const [finding, setFinding] = useState(false);
@@ -104,6 +108,7 @@ export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
         <AppFrame page="notes" title={title} back={doc ? (doc.parent ? `#/notes/${doc.parent}` : '#/notes') : arg === 'trash' ? '#/notes' : undefined} theme={theme} onToggleTheme={onToggleTheme} ownBar={!!doc}>
             <TrashCtx.Provider value={trash}>
             <FindCtx.Provider value={() => setFinding(true)}>
+            {noRoom && <p className="ink-full" role="alert">{t('Акыркы жазганыңыз сакталган жок, браузерде орун калбады. Керексиз жазмаларды өчүрүп, себетти тазалаңыз.')}</p>}
             <div className="notes-shell" ref={shell}>
                 <aside className="notes-side">
                     <NotesTree store={store} current={doc?.id ?? null} onAdd={parent => create({ parent })} />
@@ -184,7 +189,8 @@ const DocCard: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag
                 <span className="note-card-t"><DocMark doc={d} className="w-4 h-4 inline -mt-0.5 mr-1.5 opacity-60" /><span data-doc-label>{d.title || t('Аталышы жок')}</span></span>
                 {path && <span className="note-card-path">{path}</span>}
                 {preview && <span className="note-card-b">{preview}</span>}
-                {ink && <span className="note-card-ink">{t('{0} бет · {1} сызык', ink.pages, ink.strokes.length)}</span>}
+                {ink && ink.strokes.length > 0 && <InkThumb doc={ink} />}
+                {ink && <span className="note-card-ink">{t('{0} бет', ink.pages)}</span>}
                 <span className="note-card-f">
                     {c.all > 0 && <span className="note-card-c"><span className="note-card-track"><i style={{ width: `${(c.done / c.all) * 100}%` }} /></span><b className="tabular">{c.done}/{c.all}</b></span>}
                     {inside > 0 && <em>{t('{0} ичинде', inside)}</em>}
@@ -365,7 +371,7 @@ const DocMenu: React.FC<{ doc: Doc; onMove: () => void; extra?: React.ReactNode 
         <div className="note-menu is-top" ref={ref}>
             <button type="button" className="note-menu-b" onClick={() => setOpen(o => !o)} aria-label={t('Аракеттер')} aria-expanded={open}><MoreHorizontal className="w-[1.1rem] h-[1.1rem]" /></button>
             {open && (
-                <div className="note-menu-list pop-in" role="menu">
+                <div className="note-menu-list pop-in" role="menu" onClick={e => { if (doc.kind === 'ink' && (e.target as Element).closest('button')) setOpen(false); }}>
                     <button role="menuitem" onClick={() => act(onMove)}><FolderInput className="w-4 h-4" />{t('Папкага жылдыруу')}</button>
                     <button role="menuitem" onClick={() => act(() => save(s => editDoc(s, doc.id, { pinned: !doc.pinned })))}>{doc.pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}{doc.pinned ? t('Бекитүүнү алуу') : t('Бекитүү')}</button>
                     {doc.kind !== 'ink' && <button role="menuitem" onClick={() => act(() => { const { store, id } = newDoc(loadCalendar(), { title: doc.title ? `${doc.title} (${t('көчүрмө')})` : '', body: doc.body, color: doc.color, tags: doc.tags, ...(doc.parent ? { parent: doc.parent } : {}) }); saveCalendar(store); go(`#/notes/${id}`); })}><Copy className="w-4 h-4" />{t('Көчүрмөсүн жасоо')}</button>}
@@ -531,7 +537,7 @@ const InkView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) =
             <div className="note-top">
                 <button type="button" className="note-back" onClick={() => go(doc.parent ? `#/notes/${doc.parent}` : '#/notes')}><ArrowLeft className="w-4 h-4" /></button>
                 <Crumbs store={store} doc={doc} />
-                <DocMenu doc={doc} onMove={() => setMoving(true)} />
+                <DocMenu doc={doc} onMove={() => setMoving(true)} extra={<button role="menuitem" onClick={() => { void shareInk(inkOf(doc.id), paper, doc.title); }}><Share2 className="w-4 h-4" />{t('Сүрөт кылып жөнөтүү')}</button>} />
             </div>
             <div className="ink-head">
                 <IconPick doc={doc} />

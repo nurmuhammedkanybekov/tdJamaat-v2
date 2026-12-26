@@ -1,3 +1,7 @@
+import { localChanged } from './localEvent';
+import type { Pt } from './inkShape';
+import { lighten, pack, steady, unpack } from './inkShape';
+
 export const PAGE_W = 1000;
 export const PAGE_H = 1414;
 export type InkTool = 'pen' | 'marker';
@@ -7,19 +11,10 @@ export type InkStore = Record<string, InkDoc>;
 
 const KEY = 'tdjamaat-ink-v1';
 export const INK_EVENT = 'tdjamaat-ink';
-export const MAX_POINTS_TEXT = 400_000;
-
-export const encodePoints = (pts: Array<[number, number, number]>): string => {
-    let px = 0, py = 0, pp = 0;
-    return '~' + pts.map(([x, y, p], i) => {
-        const X = Math.round(x * 10), Y = Math.round(y * 10), P = Math.max(0, Math.min(255, Math.round(p * 255)));
-        const out = i === 0 ? `${X},${Y},${P}` : `${X - px},${Y - py},${P - pp}`;
-        px = X; py = Y; pp = P;
-        return out;
-    }).join(' ');
-};
-export const decodePoints = (s: string): Array<[number, number, number]> => {
-    const out: Array<[number, number, number]> = [];
+/** '!' is written now. '~' (tenths) and plain numbers (whole units) are older pages, saved as the hand moved, so they are steadied on reading. */
+export const decodePoints = (s: string): Pt[] => {
+    if (s.startsWith('!')) return unpack(s);
+    const out: Pt[] = [];
     const fine = s.startsWith('~');
     const k = fine ? 10 : 1;
     let x = 0, y = 0, p = 0;
@@ -29,7 +24,7 @@ export const decodePoints = (s: string): Array<[number, number, number]> => {
         if (out.length === 0) { x = a; y = b; p = c; } else { x += a; y += b; p += c; }
         out.push([x / k, y / k, p / 255]);
     }
-    return out;
+    return steady(out);
 };
 
 const COLOR = /^#[0-9a-f]{6}$/i;
@@ -40,12 +35,9 @@ export const normalizeInk = (raw: unknown): InkStore => {
     if (!isObj(raw)) return out;
     for (const [id, v] of Object.entries(raw)) {
         if (!isObj(v) || !Array.isArray(v.strokes)) continue;
-        let size = 0;
         const strokes: Stroke[] = [];
         for (const s of v.strokes) {
             if (!isObj(s) || typeof s.p !== 'string') continue;
-            size += s.p.length;
-            if (size > MAX_POINTS_TEXT) break;
             strokes.push({
                 t: s.t === 'marker' ? 'marker' : 'pen',
                 c: typeof s.c === 'string' && COLOR.test(s.c) ? s.c : '#1d1b18',
@@ -78,17 +70,26 @@ export const loadInk = (): InkStore => {
     return s;
 };
 export const inkOf = (id: string): InkDoc => loadInk()[id] ?? { pages: 1, strokes: [], at: 0 };
-export const saveInkDoc = (id: string, doc: InkDoc) => {
-    const all = { ...loadInk(), [id]: { ...doc, at: Date.now() } };
-    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {}
-    window.dispatchEvent(new Event(INK_EVENT));
-    try { window.dispatchEvent(new Event('tdjamaat-local')); } catch {}
+/** Older pages take five to ten times more room than they need. */
+export const compact = (d: InkDoc): InkDoc => (d.strokes.every(s => s.p.startsWith('!')) ? d : { ...d, strokes: d.strokes.map(s => (s.p.startsWith('!') ? s : { ...s, p: pack(lighten(decodePoints(s.p))) })) });
+
+const keep = (all: InkStore): boolean => {
+    const raw = JSON.stringify(all);
+    try { localStorage.setItem(KEY, raw); } catch { return false; }
+    // what was just written need not be read and taken apart again
+    cached = { raw, s: all };
+    localChanged();
+    return true;
+};
+/** False when the phone has no room left, so the page can say so. */
+export const saveInkDoc = (id: string, doc: InkDoc): boolean => {
+    const now = { ...doc, at: Date.now() }, all = { ...loadInk(), [id]: now };
+    if (keep(all)) return true;
+    return keep(Object.fromEntries(Object.entries(all).map(([k, d]) => [k, compact(d)])));
 };
 export const dropInk = (ids: string[]) => {
     const all = { ...loadInk() };
     let changed = false;
     for (const id of ids) if (all[id] && all[id].strokes.length) { all[id] = { pages: 1, strokes: [], at: Date.now() }; changed = true; }
-    if (!changed) return;
-    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {}
-    window.dispatchEvent(new Event('tdjamaat-local'));
+    if (changed) keep(all);
 };

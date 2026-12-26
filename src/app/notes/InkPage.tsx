@@ -1,104 +1,83 @@
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Eraser, Hand, Highlighter, Minus, PenLine, Plus, Redo2, Undo2 } from 'lucide-react';
+import { createPortal, flushSync } from 'react-dom';
+import { Eraser, Hand, Highlighter, Minus, PenLine, Plus, Redo2, Trash2, Undo2 } from 'lucide-react';
 import { t } from '../../i18n';
 import type { InkDoc, InkTool, Stroke } from '../../utils/ink';
-import { INK_EVENT, PAGE_H, PAGE_W, decodePoints, encodePoints, inkOf, saveInkDoc } from '../../utils/ink';
+import { INK_EVENT, PAGE_H, PAGE_W, compact, inkOf, saveInkDoc } from '../../utils/ink';
+import type { Box, Pt } from '../../utils/inkShape';
+import { boxOf, fromSpeed, lighten, near as touches, pack, rub, steady, unpack } from '../../utils/inkShape';
+import { MARKER, drawPoints, drawStroke, inkColor, remember, shapeOf } from '../../utils/inkDraw';
 import type { Paper } from '../fasting';
 
 const INKS = ['#1d1b18', '#9a7a2e', '#2b4c7e', '#a33b2b', '#3d6b4f'];
 const INK_NAME = [() => t('Кара'), () => t('Алтын'), () => t('Көк'), () => t('Кызыл'), () => t('Жашыл')];
 const WIDTHS = [2.2, 3.6, 6];
-const ZOOM = { min: 0.6, max: 3, step: 0.25 };
-const MAX_PIXELS = 12_000_000;
+const ZOOM = { min: 0.6, max: 4, step: 0.25 };
+const ROW = 640, MAX_PIXELS = 8_000_000;
 type Tool = InkTool | 'eraser';
-type Pt = [number, number, number];
 
-const PEN_KEY = 'tdjamaat-ink-pen';
+const PEN_KEY = 'tdjamaat-ink-pen', TOOL_KEY = 'tdjamaat-ink-tool';
 const penSeen = () => { try { return localStorage.getItem(PEN_KEY) === '1'; } catch { return false; } };
 const rememberPen = () => { try { localStorage.setItem(PEN_KEY, '1'); } catch {} };
-
+const lastTool = (): { color: string; width: number; spot: boolean } => {
+    try { const v = JSON.parse(localStorage.getItem(TOOL_KEY) ?? '{}') as { color?: string; width?: number; spot?: boolean }; return { color: INKS.includes(v.color ?? '') ? v.color! : INKS[0], width: v.width === 0 || v.width === 2 ? v.width : 1, spot: v.spot === true }; } catch { return { color: INKS[0], width: 1, spot: false }; }
+};
 const dark = () => document.documentElement.classList.contains('dark');
-const shown = (c: string) => (dark() && c === '#1d1b18' ? '#ece6da' : c);
+const sharpness = (w: number, h: number) => Math.min(3, window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / Math.max(1, w * h)));
 
-const ptsCache = new WeakMap<Stroke, Pt[]>();
-const ptsOf = (s: Stroke): Pt[] => { let p = ptsCache.get(s); if (!p) { p = decodePoints(s.p); ptsCache.set(s, p); } return p; };
-
-const drawStroke = (ctx: CanvasRenderingContext2D, s: Pick<Stroke, 't' | 'c' | 'w'>, scale: number, pts: Pt[]) => {
-    if (!pts.length) return;
-    ctx.save();
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = shown(s.c); ctx.fillStyle = shown(s.c);
-    if (s.t === 'marker') { ctx.globalAlpha = dark() ? 0.32 : 0.28; ctx.globalCompositeOperation = dark() ? 'screen' : 'multiply'; }
-    const width = (p: number) => (s.t === 'marker' ? s.w * 4.2 : s.w * (0.45 + p * 0.95)) * scale;
-    if (pts.length === 1) {
-        ctx.beginPath(); ctx.arc(pts[0][0] * scale, pts[0][1] * scale, width(pts[0][2]) / 2, 0, Math.PI * 2); ctx.fill();
-    } else if (s.t === 'marker') {
-        ctx.lineWidth = width(0.5);
-        ctx.beginPath(); ctx.moveTo(pts[0][0] * scale, pts[0][1] * scale);
-        for (let i = 1; i < pts.length - 1; i++) {
-            const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-            ctx.quadraticCurveTo(pts[i][0] * scale, pts[i][1] * scale, mx * scale, my * scale);
-        }
-        const l = pts[pts.length - 1]; ctx.lineTo(l[0] * scale, l[1] * scale); ctx.stroke();
-    } else {
-        let px = pts[0][0], py = pts[0][1];
-        for (let i = 1; i < pts.length; i++) {
-            const [x, y, p] = pts[i];
-            const mx = i < pts.length - 1 ? (x + pts[i + 1][0]) / 2 : x, my = i < pts.length - 1 ? (y + pts[i + 1][1]) / 2 : y;
-            ctx.lineWidth = width(p);
-            ctx.beginPath(); ctx.moveTo(px * scale, py * scale); ctx.quadraticCurveTo(x * scale, y * scale, mx * scale, my * scale); ctx.stroke();
-            px = mx; py = my;
-        }
-    }
-    ctx.restore();
-};
-
-const touches = (s: Stroke, x: number, y: number, r: number) => ptsOf(s).some(([a, b]) => (a - x) ** 2 + (b - y) ** 2 <= r * r);
-
-const backing = (w: number, h: number) => {
-    const dpr = Math.min(3, window.devicePixelRatio || 1);
-    return Math.min(dpr, Math.sqrt(MAX_PIXELS / Math.max(1, w * h)));
-};
-
-const PageCanvas = memo<{ index: number; strokes: Stroke[]; paper: Paper; width: number; near: boolean; theme: string; onDown: (e: React.PointerEvent<HTMLDivElement>, page: number, scale: number) => void }>(({ index, strokes, paper, width, near, theme, onDown }) => {
+/** A page is drawn in strips, so a page enlarged four times is still sharp and only the strips near the screen take memory. */
+const Strip = memo<{ id: string; strokes: Stroke[]; width: number; top: number; height: number; near: boolean; theme: string }>(({ id, strokes, width, top, height, near, theme }) => {
     const ref = useRef<HTMLCanvasElement>(null);
-    const drawn = useRef<{ list: Stroke[]; width: number; theme: string } | null>(null);
-    const scale = width / PAGE_W;
-    const height = PAGE_H * scale;
+    const drawn = useRef<{ list: Stroke[]; key: string } | null>(null);
+    useEffect(() => { const c = ref.current; return () => { if (c) { c.width = 0; c.height = 0; } }; }, [near]);
     useLayoutEffect(() => {
         const c = ref.current; if (!c || !near) { drawn.current = null; return; }
         const ctx = c.getContext('2d'); if (!ctx) return;
-        const prev = drawn.current;
-        if (prev && prev.width === width && prev.theme === theme && strokes.length === prev.list.length + 1 && prev.list.every((s, i) => s === strokes[i])) {
-            const s = strokes[strokes.length - 1];
-            drawStroke(ctx, s, scale, ptsOf(s));
-        } else {
-            const r = backing(width, height);
-            c.width = Math.round(width * r); c.height = Math.round(height * r);
-            ctx.setTransform(r, 0, 0, r, 0, 0);
-            ctx.clearRect(0, 0, width, height);
-            for (const s of strokes) drawStroke(ctx, s, scale, ptsOf(s));
+        const scale = width / PAGE_W, y0 = top / scale, y1 = (top + height) / scale, r = sharpness(width, height);
+        const list = strokes.filter(s => { const b = shapeOf(s).box; return b[3] >= y0 && b[1] <= y1; });
+        const key = `${width}|${height}|${theme}`, was = drawn.current?.key === key ? drawn.current.list : null;
+        const same = was ? was.every((s, i) => s === list[i]) : false;
+        if (was && same && was.length === list.length) return;
+        if (!(was && same && was.length < list.length)) {
+            const W = Math.round(width * r), H = Math.round(height * r);
+            if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+            else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); }
         }
-        drawn.current = { list: strokes, width, theme };
-    }, [strokes, width, height, scale, near, theme]);
+        ctx.setTransform(r * scale, 0, 0, r * scale, 0, -top * r);
+        for (const s of was && same ? list.slice(was.length) : list) drawStroke(ctx, s);
+        drawn.current = { list, key };
+    }, [strokes, width, top, height, near, theme]);
+    return <div className="ink-strip" data-strip={id} style={{ top, height }}>{near && <canvas ref={ref} style={{ width, height }} />}</div>;
+});
+Strip.displayName = 'Strip';
+
+const Page = memo<{ index: number; strokes: Stroke[]; paper: Paper; width: number; near: Set<string>; theme: string; onDown: (e: React.PointerEvent<HTMLDivElement>, page: number, scale: number) => void; onDrop?: (page: number) => void }>(({ index, strokes, paper, width, near, theme, onDown, onDrop }) => {
+    const scale = width / PAGE_W, height = Math.round(PAGE_H * scale);
     return (
         <div className={`ink-sheet paper-${paper}`} data-page={index} style={{ width, height, ['--rule' as string]: `${32 * scale}px` }} onPointerDown={e => onDown(e, index, scale)}>
-            {near && <canvas ref={ref} style={{ width, height }} />}
-            <span className="ink-page-n tabular" aria-hidden="true">{index + 1}</span>
+            {Array.from({ length: Math.ceil(height / ROW) }, (_, i) => <Strip key={i} id={`${index}:${i}`} strokes={strokes} width={width} top={i * ROW} height={Math.min(ROW, height - i * ROW)} near={near.has(`${index}:${i}`)} theme={theme} />)}
+            <span className="ink-page-n tabular">{index + 1}{onDrop && <button type="button" onPointerDown={e => e.stopPropagation()} onClick={() => onDrop(index)} aria-label={t('{0}-баракты өчүрүү', index + 1)} title={t('Баракты өчүрүү')}><Trash2 className="w-3.5 h-3.5" /></button>}</span>
         </div>
     );
 });
-PageCanvas.displayName = 'PageCanvas';
+Page.displayName = 'Page';
+
+interface Snap { strokes: Stroke[]; pages: number }
 
 export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) => {
-    const [doc, setDoc] = useState<InkDoc>(() => inkOf(id));
+    const [doc, setDoc] = useState<InkDoc>(() => compact(inkOf(id)));
     const docRef = useRef(doc); docRef.current = doc;
     const [tool, setTool] = useState<Tool>('pen');
-    const [color, setColor] = useState(INKS[0]);
-    const [wIdx, setWIdx] = useState(1);
+    const [first] = useState(lastTool);
+    const [color, setColor] = useState(first.color);
+    const [wIdx, setWIdx] = useState(first.width);
+    const [spot, setSpot] = useState(first.spot);
+    useEffect(() => { try { localStorage.setItem(TOOL_KEY, JSON.stringify({ color, width: wIdx, spot })); } catch {} }, [color, wIdx, spot]);
     const [fingers, setFingers] = useState(() => !penSeen());
-    const undo = useRef<Stroke[][]>([]);
-    const redo = useRef<Stroke[][]>([]);
+    const [full, setFull] = useState(false);
+    const undo = useRef<Snap[]>([]);
+    const redo = useRef<Snap[]>([]);
+    const [steps, setSteps] = useState({ back: false, fwd: false });
     const box = useRef<HTMLDivElement>(null);
     const pagesRef = useRef<HTMLDivElement>(null);
     const overlay = useRef<HTMLCanvasElement>(null);
@@ -107,7 +86,7 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
     const width = Math.round(fit * zoom);
     const saveT = useRef(0);
     const [theme, setTheme] = useState(() => (dark() ? 'dark' : 'light'));
-    const [near, setNear] = useState<Set<number>>(() => new Set([0, 1]));
+    const [near, setNear] = useState<Set<string>>(() => new Set(['0:0', '0:1']));
 
     useEffect(() => {
         const measure = () => { const w = box.current?.clientWidth ?? 720; setFit(Math.max(280, Math.min(900, w))); };
@@ -122,32 +101,40 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         const io = new IntersectionObserver(entries => {
             setNear(prev => {
                 const next = new Set(prev);
-                for (const en of entries) { const i = Number((en.target as HTMLElement).dataset.page); if (en.isIntersecting) next.add(i); else next.delete(i); }
+                for (const en of entries) { const k = (en.target as HTMLElement).dataset.strip!; if (en.isIntersecting) next.add(k); else next.delete(k); }
                 return next.size === prev.size && [...next].every(i => prev.has(i)) ? prev : next;
             });
-        }, { rootMargin: '120% 0px' });
-        root.querySelectorAll('.ink-sheet').forEach(el => io.observe(el));
+        }, { rootMargin: '60% 0px' });
+        root.querySelectorAll('.ink-strip').forEach(el => io.observe(el));
         return () => io.disconnect();
     }, [doc.pages, width]);
+
+    const flush = useCallback(() => {
+        if (!saveT.current) return;
+        window.clearTimeout(saveT.current); saveT.current = 0;
+        setFull(!saveInkDoc(id, docRef.current));
+    }, [id]);
+    const persist = useCallback(() => { window.clearTimeout(saveT.current); saveT.current = window.setTimeout(flush, 900); }, [flush]);
     useEffect(() => {
-        const on = () => { if (!drawing.current) setDoc(inkOf(id)); };
+        // the tablet may close the page at any moment after it is hidden
+        const hide = () => { if (document.visibilityState === 'hidden') flush(); };
+        document.addEventListener('visibilitychange', hide); window.addEventListener('pagehide', flush);
+        return () => { document.removeEventListener('visibilitychange', hide); window.removeEventListener('pagehide', flush); flush(); };
+    }, [flush]);
+    useEffect(() => {
+        const on = () => { if (!live.current && !saveT.current) setDoc(compact(inkOf(id))); };
         window.addEventListener(INK_EVENT, on);
         return () => window.removeEventListener(INK_EVENT, on);
     }, [id]);
 
-    const persist = useCallback((next: InkDoc) => {
-        window.clearTimeout(saveT.current);
-        saveT.current = window.setTimeout(() => saveInkDoc(id, next), 500);
-    }, [id]);
-    useEffect(() => () => { if (saveT.current) { window.clearTimeout(saveT.current); saveInkDoc(id, docRef.current); } }, [id]);
-
-    const change = (strokes: Stroke[], pages = docRef.current.pages) => {
+    const show = useCallback((next: InkDoc) => { docRef.current = next; setDoc(next); persist(); }, [persist]);
+    const said = () => setSteps({ back: undo.current.length > 0, fwd: redo.current.length > 0 });
+    const mark = useCallback((was: Snap) => { undo.current.push({ strokes: was.strokes, pages: was.pages }); if (undo.current.length > 80) undo.current.shift(); redo.current = []; said(); }, []);
+    const change = useCallback((strokes: Stroke[], pages = docRef.current.pages) => { mark(docRef.current); show({ ...docRef.current, strokes, pages }); }, [mark, show]);
+    const dropPage = useCallback((n: number) => {
         const d = docRef.current;
-        undo.current.push(d.strokes); if (undo.current.length > 80) undo.current.shift();
-        redo.current = [];
-        const next = { ...d, strokes, pages };
-        docRef.current = next; setDoc(next); persist(next);
-    };
+        change(d.strokes.filter(s => s.pg !== n).map(s => (s.pg > n ? { ...s, pg: s.pg - 1 } : s)), Math.max(1, d.pages - 1));
+    }, [change]);
 
     const byPage = useRef<Map<number, Stroke[]>>(new Map());
     const pageLists = useMemo(() => {
@@ -162,110 +149,143 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         return out;
     }, [doc.strokes, doc.pages]);
 
-    const drawing = useRef(false);
-    const live = useRef<{ cancel: () => void } | null>(null);
+    const live = useRef<{ touch: boolean; cancel: () => void } | null>(null);
+    const penAt = useRef(0);
     const onDown = useCallback((e: React.PointerEvent<HTMLDivElement>, page: number, scale: number) => {
-        if (e.pointerType === 'pen') { if (fingers) setFingers(false); rememberPen(); }
-        if (e.pointerType === 'touch' && !fingers) return;
+        const pen = e.pointerType === 'pen', touch = e.pointerType === 'touch';
+        if (pen) { setFingers(false); rememberPen(); penAt.current = Date.now(); }
+        if (touch && (!fingers || Date.now() - penAt.current < 1000)) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (live.current) return;
+        // A palm that lands first must not keep the pencil waiting
+        if (live.current) { if (pen && live.current.touch) live.current.cancel(); else return; }
         e.preventDefault();
-        const sheet = e.currentTarget;
-        try { sheet.setPointerCapture(e.pointerId); } catch {}
+        const sheet = e.currentTarget, pid = e.pointerId;
+        try { sheet.setPointerCapture(pid); } catch {}
         const rect = sheet.getBoundingClientRect();
-        const toPage = (ev: { clientX: number; clientY: number; pressure: number; pointerType: string }): Pt =>
-            [(ev.clientX - rect.left) / scale, (ev.clientY - rect.top) / scale, ev.pointerType === 'pen' ? (ev.pressure || 0.5) : 0.5];
-        const erasing = tool === 'eraser' || (e.pointerType === 'pen' && (e.buttons & 32) !== 0);
+        const erasing = tool === 'eraser' || (pen && (e.buttons & 32) !== 0);
         const off: Array<() => void> = [];
-        const listen = (type: string, fn: (ev: PointerEvent) => void) => { sheet.addEventListener(type, fn as EventListener); off.push(() => sheet.removeEventListener(type, fn as EventListener)); };
-        const stop = () => { off.forEach(f => f()); live.current = null; drawing.current = false; };
+        const listen = (type: string, fn: (ev: PointerEvent) => void) => { const f = (ev: Event) => { if ((ev as PointerEvent).pointerId === pid) fn(ev as PointerEvent); }; sheet.addEventListener(type, f); off.push(() => sheet.removeEventListener(type, f)); };
+
+        // One canvas the size of the screen, made once. The stroke being drawn lives on it until it is finished.
+        const ov = overlay.current, octx = ov?.getContext('2d', { desynchronized: true }) as CanvasRenderingContext2D | null ?? null;
+        const r = Math.min(3, window.devicePixelRatio || 1);
+        if (ov) { const W = Math.round(window.innerWidth * r), H = Math.round(window.innerHeight * r); if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; } ov.style.width = `${window.innerWidth}px`; ov.style.height = `${window.innerHeight}px`; }
+        const bar = box.current?.querySelector('.ink-bar')?.getBoundingClientRect().bottom ?? 0;
+        let dirty: Box | null = null, frame = 0;
+        const wipe = () => {
+            if (!octx || !dirty) return;
+            octx.setTransform(1, 0, 0, 1, 0, 0);
+            const [a, b, c, d] = dirty.map((v, i) => (i % 2 ? rect.top + v * scale : rect.left + v * scale) * r);
+            octx.clearRect(Math.floor(a) - 3, Math.floor(b) - 3, Math.ceil(c - a) + 6, Math.ceil(d - b) + 6);
+            dirty = null;
+        };
+        const onSheet = (draw: (ctx: CanvasRenderingContext2D) => void, area: Box) => {
+            wipe();
+            if (!octx) return;
+            const clipTop = Math.max(rect.top, bar <= window.innerHeight / 2 ? bar : 0);
+            octx.save();
+            octx.setTransform(r, 0, 0, r, 0, 0);
+            octx.beginPath(); octx.rect(rect.left, clipTop, rect.width, rect.bottom - clipTop); octx.clip();
+            octx.setTransform(r * scale, 0, 0, r * scale, rect.left * r, rect.top * r);
+            draw(octx);
+            octx.restore();
+            dirty = area;
+        };
+        const stop = () => { off.forEach(f => f()); if (frame) cancelAnimationFrame(frame); frame = 0; live.current = null; if (pen) penAt.current = Date.now(); };
+        const place = (ev: { clientX: number; clientY: number }): [number, number] => [(ev.clientX - rect.left) / scale, (ev.clientY - rect.top) / scale];
 
         if (erasing) {
-            const before = docRef.current.strokes;
-            let strokes = before;
-            const erase = (ev: PointerEvent | React.PointerEvent) => {
-                const [x, y] = toPage(ev);
-                const keep = strokes.filter(s => !(s.pg === page && touches(s, x, y, 14 / Math.max(0.6, zoom))));
-                if (keep.length !== strokes.length) { strokes = keep; const next = { ...docRef.current, strokes: keep }; docRef.current = next; setDoc(next); }
+            const before = docRef.current, size = 11 / scale;
+            let from = place(e), path: Array<[number, number]> = [from];
+            const pass = () => {
+                frame = 0;
+                const todo = path; path = [];
+                const area = boxOf(todo.map(([x, y]): Pt => [x, y, 0]), size);
+                let hit = false;
+                const next: Stroke[] = [];
+                for (const s of docRef.current.strokes) {
+                    const shape = shapeOf(s), b = shape.box;
+                    if (s.pg !== page || b[0] > area[2] || b[2] < area[0] || b[1] > area[3] || b[3] < area[1]) { next.push(s); continue; }
+                    const reach = size + (s.t === 'marker' ? s.w * MARKER : s.w) / 2;
+                    if (!spot || s.t === 'marker') { if (todo.some(([x, y]) => touches(shape.pts, x, y, reach))) hit = true; else next.push(s); continue; }
+                    let bits: Pt[][] = [shape.pts], cut = false;
+                    for (const [x, y] of todo) bits = bits.flatMap(p => { const left = rub(p, x, y, reach); if (left) { cut = true; return left; } return [p]; });
+                    if (!cut) next.push(s); else { hit = true; for (const p of bits) { const packed = pack(p); next.push(remember({ ...s, p: packed }, unpack(packed))); } }
+                }
+                if (hit) { const d = { ...docRef.current, strokes: next }; docRef.current = d; setDoc(d); }
+                const [x, y] = from;
+                onSheet(ctx => { ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.lineWidth = 1.2 / scale; ctx.strokeStyle = dark() ? 'rgba(236,230,218,.75)' : 'rgba(29,27,24,.55)'; ctx.stroke(); }, [x - size - 2, y - size - 2, x + size + 2, y + size + 2]);
             };
-            erase(e);
-            live.current = { cancel: stop };
-            listen('pointermove', ev => { if (ev.pointerId === e.pointerId) erase(ev); });
-            const up = (ev: PointerEvent) => {
-                if (ev.pointerId !== e.pointerId) return;
-                stop();
-                if (strokes !== before) { undo.current.push(before); redo.current = []; persist(docRef.current); }
+            const go = (ev: PointerEvent) => {
+                const to = place(ev), n = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / (size * 0.7));
+                for (let i = 1; i <= n; i++) path.push([from[0] + ((to[0] - from[0]) * i) / n, from[1] + ((to[1] - from[1]) * i) / n]);
+                from = to;
+                if (!frame) frame = requestAnimationFrame(pass);
             };
-            listen('pointerup', up); listen('pointercancel', up);
+            const end = () => { if (frame) cancelAnimationFrame(frame); if (path.length) pass(); stop(); wipe(); if (docRef.current.strokes !== before.strokes) { mark(before); persist(); } };
+            live.current = { touch, cancel: end };
+            pass();
+            listen('pointermove', ev => { const l = ev.getCoalescedEvents?.() ?? []; for (const c of l.length ? l : [ev]) go(c); });
+            listen('pointerup', end); listen('pointercancel', end);
             return;
         }
 
-        drawing.current = true;
-        const ov = overlay.current;
-        const octx = ov?.getContext('2d') ?? null;
-        if (ov && octx) {
-            const r = backing(rect.width, rect.height);
-            ov.style.left = `${sheet.offsetLeft}px`; ov.style.top = `${sheet.offsetTop}px`;
-            ov.style.width = `${rect.width}px`; ov.style.height = `${rect.height}px`;
-            ov.width = Math.round(rect.width * r); ov.height = Math.round(rect.height * r);
-            octx.setTransform(r, 0, 0, r, 0, 0);
-            ov.hidden = false;
-        }
-        const pts: Pt[] = [toPage(e)];
         const style = { t: tool as InkTool, c: color, w: WIDTHS[wIdx] };
-        let frame = 0;
-        const paint = () => { frame = 0; if (!octx) return; octx.clearRect(0, 0, rect.width, rect.height); drawStroke(octx, style, scale, pts); };
-        const ask = () => { if (!frame) frame = requestAnimationFrame(paint); };
-        const clear = () => { if (frame) cancelAnimationFrame(frame); if (ov && octx) { octx.clearRect(0, 0, ov.width, ov.height); ov.hidden = true; } };
-        paint();
-        live.current = { cancel: () => { stop(); clear(); } };
+        const raw: Pt[] = [], timed: Pt[] = [];
+        const take = (ev: { clientX: number; clientY: number; pressure: number; timeStamp: number }) => { const [x, y] = place(ev); if (pen) raw.push([x, y, ev.pressure]); else timed.push([x, y, ev.timeStamp]); };
+        let ahead: Pt[] = [];
+        const points = (more: Pt[] = []) => steady([...(pen ? raw : fromSpeed(timed)), ...more]);
+        const paint = () => { frame = 0; const pts = points(ahead); onSheet(ctx => { drawPoints(ctx, style, pts); }, boxOf(pts, style.t === 'marker' ? style.w * MARKER : style.w * 1.5)); };
+        take(e.nativeEvent); paint();
+        live.current = { touch, cancel: () => { stop(); wipe(); } };
         listen('pointermove', ev => {
-            if (ev.pointerId !== e.pointerId) return;
-            const list = typeof ev.getCoalescedEvents === 'function' ? ev.getCoalescedEvents() : [];
-            for (const c of list.length ? list : [ev]) pts.push(toPage(c));
-            ask();
+            const l = ev.getCoalescedEvents?.() ?? [];
+            for (const c of l.length ? l : [ev]) take(c);
+            // where the browser guesses the next points, the line keeps up with the tip. The guess is never saved.
+            ahead = pen ? (ev.getPredictedEvents?.() ?? []).slice(0, 2).map((c): Pt => [...place(c), ev.pressure]) : [];
+            if (!frame) frame = requestAnimationFrame(paint);
         });
         const up = (ev: PointerEvent) => {
-            if (ev.pointerId !== e.pointerId) return;
-            stop(); clear();
-            if (ev.type === 'pointercancel' && pts.length < 3) return;
-            const thin = pts.filter((p, i) => i === 0 || i === pts.length - 1 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.8);
-            change([...docRef.current.strokes, { ...style, pg: page, p: encodePoints(thin) }]);
+            const lost = ev.type === 'pointercancel';
+            stop();
+            const n = pen ? raw.length : timed.length;
+            if (lost && (touch || n < 3)) { wipe(); return; }
+            const p = pack(lighten(points()));
+            const s = remember({ ...style, pg: page, p }, unpack(p));
+            flushSync(() => change([...docRef.current.strokes, s]));
+            wipe();
         };
         listen('pointerup', up); listen('pointercancel', up);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tool, color, wIdx, fingers, zoom, persist]);
+    }, [tool, color, wIdx, spot, fingers, change, mark, persist]);
 
-    const zoomTo = useCallback((z: number, at?: { x: number; y: number }) => {
+    /** What was under the point `at` is under the point `to` afterwards. */
+    const zoomTo = useCallback((z: number, at?: { x: number; y: number }, to = at) => {
         const nz = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, z)) * 100) / 100;
         const root = pagesRef.current;
-        if (!root) { setZoom(nz); return; }
-        const r = root.getBoundingClientRect();
-        const px = at ? at.x : window.innerWidth / 2, py = at ? at.y : window.innerHeight / 2;
-        const fx = (px - r.left + root.scrollLeft) / Math.max(1, root.scrollWidth), fy = (py - r.top) / Math.max(1, r.height);
-        setZoom(old => {
-            if (old === nz) return old;
-            requestAnimationFrame(() => {
-                const r2 = root.getBoundingClientRect();
-                root.scrollLeft = fx * root.scrollWidth - (px - r2.left);
-                window.scrollBy(0, (r2.top + fy * r2.height) - py);
-            });
-            return nz;
-        });
+        const px = at?.x ?? window.innerWidth / 2, py = at?.y ?? window.innerHeight / 2, qx = to?.x ?? px, qy = to?.y ?? py;
+        const sheets = [...(root?.querySelectorAll<HTMLElement>('.ink-sheet') ?? [])];
+        const sheet = sheets.find(el => el.getBoundingClientRect().bottom >= py) ?? sheets[sheets.length - 1];
+        const b = sheet?.getBoundingClientRect();
+        flushSync(() => setZoom(nz));
+        if (!root || !sheet || !b) return;
+        const c = sheet.getBoundingClientRect();
+        root.scrollLeft += c.left + ((px - b.left) / b.width) * c.width - qx;
+        window.scrollBy({ top: c.top + ((py - b.top) / b.height) * c.height - qy, behavior: 'instant' });
     }, []);
     useEffect(() => {
         const root = pagesRef.current; if (!root) return;
-        let pinch: { d: number; z: number; x: number; y: number; sl: number; sy: number } | null = null;
+        let pinch: { d: number; z: number; x: number; y: number; s: number; tx: number; ty: number } | null = null;
         const dist = (a: Touch, b: Touch) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
         const mid = (a: Touch, b: Touch) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
-        const stylus = (ev: TouchEvent) => Array.from(ev.touches).some(tc => (tc as Touch & { touchType?: string }).touchType === 'stylus');
+        // while the pencil writes, and a moment after, the hand that rests on the glass does not move the page
+        const stylus = (ev: TouchEvent) => Array.from(ev.touches).some(tc => (tc as Touch & { touchType?: string }).touchType === 'stylus') || (!!live.current && !live.current.touch) || Date.now() - penAt.current < 350;
         const start = (ev: TouchEvent) => {
-            if (stylus(ev)) { ev.preventDefault(); return; }
+            if (stylus(ev)) { if (!(ev.target as Element).closest?.('button')) ev.preventDefault(); return; }
             if (ev.touches.length === 2) {
                 live.current?.cancel();
                 const [a, b] = [ev.touches[0], ev.touches[1]];
                 const m = mid(a, b);
-                pinch = { d: dist(a, b), z: zoom, x: m.x, y: m.y, sl: root.scrollLeft, sy: window.scrollY };
+                pinch = { d: dist(a, b), z: zoom, x: m.x, y: m.y, s: 1, tx: m.x, ty: m.y };
                 ev.preventDefault();
             }
         };
@@ -277,28 +297,33 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
             const k = dist(a, b) / Math.max(1, pinch.d);
             const m = mid(a, b);
             const s = Math.min(ZOOM.max, Math.max(ZOOM.min, pinch.z * k)) / pinch.z;
+            pinch.s = s; pinch.tx = m.x; pinch.ty = m.y;
             root.style.transformOrigin = `${pinch.x - root.getBoundingClientRect().left + root.scrollLeft}px ${pinch.y - root.getBoundingClientRect().top}px`;
             root.style.transform = `translate(${m.x - pinch.x}px, ${m.y - pinch.y}px) scale(${s})`;
         };
         const end = (ev: TouchEvent) => {
             if (!pinch || ev.touches.length >= 2) return;
-            const tr = root.style.transform.match(/scale\(([\d.]+)\)/);
-            const s = tr ? Number(tr[1]) : 1;
             const p = pinch; pinch = null;
             root.style.transform = ''; root.style.transformOrigin = '';
-            zoomTo(p.z * s, { x: p.x, y: p.y });
+            zoomTo(p.z * p.s, { x: p.x, y: p.y }, { x: p.tx, y: p.ty });
         };
+        const wheel = (ev: WheelEvent) => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); zoomTo(zoom * Math.exp(-ev.deltaY / 220), { x: ev.clientX, y: ev.clientY }); };
+        root.addEventListener('wheel', wheel, { passive: false });
         root.addEventListener('touchstart', start, { passive: false });
         root.addEventListener('touchmove', move, { passive: false });
         root.addEventListener('touchend', end); root.addEventListener('touchcancel', end);
-        return () => { root.removeEventListener('touchstart', start); root.removeEventListener('touchmove', move); root.removeEventListener('touchend', end); root.removeEventListener('touchcancel', end); };
+        return () => { root.removeEventListener('wheel', wheel); root.removeEventListener('touchstart', start); root.removeEventListener('touchmove', move); root.removeEventListener('touchend', end); root.removeEventListener('touchcancel', end); };
     }, [zoom, zoomTo]);
 
-    const back = () => { const prev = undo.current.pop(); if (!prev) return; redo.current.push(docRef.current.strokes); const next = { ...docRef.current, strokes: prev }; docRef.current = next; setDoc(next); persist(next); };
-    const fwd = () => { const n = redo.current.pop(); if (!n) return; undo.current.push(docRef.current.strokes); const next = { ...docRef.current, strokes: n }; docRef.current = next; setDoc(next); persist(next); };
+    const step = (from: React.RefObject<Snap[]>, to: React.RefObject<Snap[]>) => {
+        const n = from.current.pop(); if (!n) return;
+        to.current.push({ strokes: docRef.current.strokes, pages: docRef.current.pages });
+        show({ ...docRef.current, strokes: n.strokes, pages: n.pages }); said();
+    };
+    const back = () => step(undo, redo), fwd = () => step(redo, undo);
     useEffect(() => {
         const key = (e: KeyboardEvent) => {
-            if (!(e.metaKey || e.ctrlKey)) return;
+            if (!(e.metaKey || e.ctrlKey) || /^(INPUT|TEXTAREA)$/.test((e.target as HTMLElement | null)?.tagName ?? '')) return;
             const k = e.key.toLowerCase();
             if (k === 'z') { e.preventDefault(); if (e.shiftKey) fwd(); else back(); }
             else if (k === '=' || k === '+') { e.preventDefault(); zoomTo(zoom + ZOOM.step); }
@@ -316,15 +341,18 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
                     <button type="button" data-on={tool === 'marker' || undefined} onClick={() => setTool('marker')} aria-label={t('Маркер')} title={t('Маркер')}><Highlighter className="w-[1.1rem] h-[1.1rem]" /></button>
                     <button type="button" data-on={tool === 'eraser' || undefined} onClick={() => setTool('eraser')} aria-label={t('Өчүргүч')} title={t('Өчүргүч')}><Eraser className="w-[1.1rem] h-[1.1rem]" /></button>
                 </span>
-                <span className="ink-group">
-                    {INKS.map((c, i) => <button key={c} type="button" className="ink-color" data-on={color === c || undefined} style={{ ['--ink' as string]: shown(c) }} onClick={() => { setColor(c); if (tool === 'eraser') setTool('pen'); }} aria-label={INK_NAME[i]()} title={INK_NAME[i]()} />)}
+                {tool === 'eraser' ? <span className="ink-group ink-erase" role="radiogroup" aria-label={t('Өчүргүч')}>
+                    <button type="button" role="radio" aria-checked={!spot} data-on={!spot || undefined} onClick={() => setSpot(false)}>{t('Бүт сызык')}</button>
+                    <button type="button" role="radio" aria-checked={spot} data-on={spot || undefined} onClick={() => setSpot(true)}>{t('Тийген жери')}</button>
+                </span> : <><span className="ink-group">
+                    {INKS.map((c, i) => <button key={c} type="button" className="ink-color" data-on={color === c || undefined} style={{ ['--ink' as string]: inkColor(c) }} onClick={() => setColor(c)} aria-label={INK_NAME[i]()} title={INK_NAME[i]()} />)}
                 </span>
                 <span className="ink-group">
                     {WIDTHS.map((w, i) => <button key={w} type="button" className="ink-width" data-on={wIdx === i || undefined} onClick={() => setWIdx(i)} aria-label={t('Калыңдыгы {0}', i + 1)}><i style={{ width: `${3 + i * 3}px`, height: `${3 + i * 3}px` }} /></button>)}
-                </span>
+                </span></>}
                 <span className="ink-group">
-                    <button type="button" onClick={back} aria-label={t('Артка кайтаруу')} title={t('Артка кайтаруу')}><Undo2 className="w-[1.1rem] h-[1.1rem]" /></button>
-                    <button type="button" onClick={fwd} aria-label={t('Кайра жасоо')} title={t('Кайра жасоо')}><Redo2 className="w-[1.1rem] h-[1.1rem]" /></button>
+                    <button type="button" onClick={back} disabled={!steps.back} aria-label={t('Артка кайтаруу')} title={t('Артка кайтаруу')}><Undo2 className="w-[1.1rem] h-[1.1rem]" /></button>
+                    <button type="button" onClick={fwd} disabled={!steps.fwd} aria-label={t('Кайра жасоо')} title={t('Кайра жасоо')}><Redo2 className="w-[1.1rem] h-[1.1rem]" /></button>
                     <button type="button" data-on={fingers || undefined} onClick={() => setFingers(f => !f)} aria-pressed={fingers} aria-label={t('Манжа менен жазуу')} title={fingers ? t('Манжа да жазат') : t('Манжа барактайт, калем жазат')}><Hand className="w-[1.1rem] h-[1.1rem]" /></button>
                 </span>
                 <span className="ink-group ink-zoom" role="group" aria-label={t('Масштаб')}>
@@ -333,13 +361,14 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
                     <button type="button" onClick={() => zoomTo(zoom + ZOOM.step)} disabled={zoom >= ZOOM.max} aria-label={t('Чоңураак')}><Plus className="w-4 h-4" /></button>
                 </span>
             </div>
+            {full && <p className="ink-full" role="alert">{t('Акыркы жазганыңыз сакталган жок, браузерде орун калбады. Керексиз жазмаларды өчүрүп, себетти тазалаңыз.')}</p>}
             <div className="ink-pages" ref={pagesRef} data-fingers={fingers || undefined} data-wide={zoom > 1 || undefined}>
                 {Array.from({ length: doc.pages }, (_, i) => (
-                    <PageCanvas key={i} index={i} strokes={pageLists.get(i) ?? []} paper={paper} width={width} near={near.has(i)} theme={theme} onDown={onDown} />
+                    <Page key={i} index={i} strokes={pageLists.get(i) ?? []} paper={paper} width={width} near={near} theme={theme} onDown={onDown} onDrop={doc.pages > 1 ? dropPage : undefined} />
                 ))}
-                <canvas ref={overlay} className="ink-live" hidden aria-hidden="true" />
             </div>
             <button type="button" className="ink-add" onClick={() => change(docRef.current.strokes, docRef.current.pages + 1)}><Plus className="w-4 h-4" />{t('Дагы бир барак')}</button>
+            {createPortal(<canvas ref={overlay} className="ink-live" aria-hidden="true" />, document.body)}
         </div>
     );
 };
