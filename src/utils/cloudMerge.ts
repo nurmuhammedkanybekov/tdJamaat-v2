@@ -5,6 +5,7 @@ import { mergeCalendarStores } from './calendarStore';
 import { mergeCevsen } from './cevsen';
 import { mergeTahajjud } from './tahajjud';
 import { mergeQada } from './qada';
+import { mergeSalah } from './salah';
 import { normalizeProgress } from './challenges';
 
 const mergeMonths = (a: unknown, b: unknown): Record<string, unknown> => {
@@ -103,7 +104,7 @@ export const mergeZikr = (local: unknown, saved: unknown) => {
         const [d, id] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
         (days[d] ??= {})[id] = f.n;
     }
-    return { ...s, ...l, ...(Object.keys(customOff).length ? { customOff } : {}), days, fixed, tally: mergeTally(l.tally, s.tally), current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) }, cevsen: mergeCevsen(l.cevsen, s.cevsen), tahajjud: mergeTahajjud(l.tahajjud, s.tahajjud), months: mergeMonths(l.months, s.months), ...(l.qada || s.qada ? { qada: mergeQada(l.qada, s.qada) } : {}) };
+    return { ...s, ...l, ...(Object.keys(customOff).length ? { customOff } : {}), days, fixed, tally: mergeTally(l.tally, s.tally), current, targets: { ...obj(s.targets), ...obj(l.targets) }, custom: [...custom.values()], favs, weekGoal: num(l.weekGoal) || num(s.weekGoal), weekPlan: { ...obj(s.weekPlan), ...obj(l.weekPlan) }, cevsen: mergeCevsen(l.cevsen, s.cevsen), tahajjud: mergeTahajjud(l.tahajjud, s.tahajjud), months: mergeMonths(l.months, s.months), ...(l.qada || s.qada ? { qada: mergeQada(l.qada, s.qada) } : {}), ...(l.salah || s.salah ? { salah: mergeSalah(l.salah, s.salah) } : {}) };
 };
 
 const laterTimes = (a: unknown, b: unknown) => {

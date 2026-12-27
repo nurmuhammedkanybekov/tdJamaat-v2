@@ -7,7 +7,7 @@ const FIRST_FACES = [/oranienbaum-latin-400-normal/, /prata-cyrillic-400-normal/
 const PAGES: Record<string, RegExp> = {
   today: /app\/TodayPage\.tsx$/, quran: /app\/QuranPage\.tsx$/, tasbihat: /app\/TasbihatPage\.tsx$/, zikr: /app\/ZikrPage\.tsx$/,
   calendar: /app\/CalendarPage\.tsx$/, challenges: /app\/ChallengesPage\.tsx$/, camp: /app\/CampPage\.tsx$/, house: /app\/HousePage\.tsx$/,
-  account: /app\/AccountPage\.tsx$/, orozo: /app\/OrozoPage\.tsx$/, kaza: /app\/KazaPage\.tsx$/, notes: /app\/NotesPage\.tsx$/, namaz: /app\/NamazPage\.tsx$/, qibla: /app\/QiblaPage\.tsx$/,
+  account: /app\/AccountPage\.tsx$/, orozo: /app\/OrozoPage\.tsx$/, kaza: /app\/KazaPage\.tsx$/, salah: /app\/SalahPage\.tsx$/, notes: /app\/NotesPage\.tsx$/, namaz: /app\/NamazPage\.tsx$/, qibla: /app\/QiblaPage\.tsx$/,
   'lang-en': /i18n\/en\.ts$/, 'lang-ru': /i18n\/ru\.ts$/,
 }
 /** The faces of the first screen are asked for early but let the script go first, and boot.js learns which files the opened page needs. */

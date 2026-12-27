@@ -218,7 +218,8 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
 
                     <Section eyebrow={t('Намаз окулбай калдыбы?')}>
                         <div className="qd-miss">{v.rows.map(r => <button key={r.p} type="button" onClick={() => act(t('{0} казага кошулду', qadaName(r.p)), s => missedOne(s, r.p, 1, on), s => missedOne(s, r.p, -1, on))}><Plus className="w-3.5 h-3.5" />{qadaName(r.p)}</button>)}</div>
-                        <button type="button" className="qd-edit" onClick={() => setEditing(true)}>{t('Калган санды өзгөртүү')}<ChevronRight className="w-4 h-4" /></button>
+                        <button type="button" className="qd-edit" onClick={() => go('#/salah')}><span>{t('Намаз күндөлүгү')}<small className="sp-sub">{t('Күндөлүктө окулбай калган деп белгиленген намаз бул жерге өзү кошулат')}</small></span><ChevronRight className="w-4 h-4" /></button>
+                        <button type="button" className="qd-edit is-next" onClick={() => setEditing(true)}>{t('Калган санды өзгөртүү')}<ChevronRight className="w-4 h-4" /></button>
                     </Section>
                 </>)}
                 <Rules now={now} />

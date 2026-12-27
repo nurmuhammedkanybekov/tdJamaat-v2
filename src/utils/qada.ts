@@ -18,6 +18,8 @@ export interface QadaStore {
     missed: Book;
     witr?: { on: boolean; at: number };
     plan?: { days: number; at: number };
+    /** Missed in the prayer journal. Counted from it each time and never saved here, so a changed mark changes the debt too. */
+    auto?: Counts;
 }
 export const MAX_OWED = 99999;
 
@@ -73,6 +75,7 @@ export const mergeQada = (a: unknown, b: unknown): QadaStore => {
     return { ...(base ? { base } : {}), done: joinBooks(x.done, y.done), missed: joinBooks(x.missed, y.missed), ...(witr ? { witr } : {}), ...(plan ? { plan } : {}) };
 };
 
+const missedOf = (s: QadaStore) => { const out = sum(s.missed); for (const p of QADA_PRAYERS) out[p] += s.auto?.[p] ?? 0; return out; };
 const sum = (b: Book, day?: string): Record<QadaPrayer, number> => {
     const out = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 };
     for (const days of Object.values(b)) for (const [d, row] of Object.entries(days)) {
@@ -86,7 +89,7 @@ export const shownPrayers = (s: QadaStore) => (withWitr(s) ? QADA_PRAYERS : FARD
 
 export interface QadaView { rows: Array<{ p: QadaPrayer; left: number; done: number; today: number }>; left: number; done: number; today: number; total: number; pct: number; most: number; fardLeft: number; started: boolean }
 export const qadaView = (s: QadaStore, now = new Date()): QadaView => {
-    const done = sum(s.done), missed = sum(s.missed), today = sum(s.done, dayKey(now));
+    const done = sum(s.done), missed = missedOf(s), today = sum(s.done, dayKey(now));
     const rows = shownPrayers(s).map(p => ({ p, done: Math.max(0, done[p]), today: Math.max(0, today[p]), left: Math.max(0, (s.base?.n[p] ?? 0) + missed[p] - done[p]) }));
     const add = (f: (r: typeof rows[number]) => number) => rows.reduce((n, r) => n + f(r), 0);
     const left = add(r => r.left), all = add(r => r.done);
@@ -116,7 +119,7 @@ export const missedOne = (s: QadaStore, p: QadaPrayer, by = 1, now = new Date())
 };
 /** The person says how many are left now. What is already in the books stays there, the start is counted back from it. */
 export const setLeft = (s: QadaStore, left: Counts, now = Date.now()): QadaStore => {
-    const done = sum(s.done), missed = sum(s.missed), n: Counts = {};
+    const done = sum(s.done), missed = missedOf(s), n: Counts = {};
     for (const p of QADA_PRAYERS) {
         const v = p in left ? whole(left[p]) : Math.max(0, (s.base?.n[p] ?? 0) + missed[p] - done[p]);
         n[p] = v + done[p] - missed[p];

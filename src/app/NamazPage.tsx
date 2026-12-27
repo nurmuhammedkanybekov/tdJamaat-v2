@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Compass, History, MoonStar, Sun, Sunrise } from 'lucide-react';
+import { CheckCheck, Compass, History, MoonStar, Sun, Sunrise } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -77,7 +77,14 @@ export const NamazPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
         <div className="max-w-[38rem] mx-auto pt-6">
             <PrayerTimetable arc />
             <Voluntary />
-            <button onClick={() => go('#/kaza')} className="row-link w-full mt-10 py-4 flex items-center gap-4 text-left" style={{ borderTop: '1px solid var(--gold-dim)' }}>
+            <button onClick={() => go('#/salah')} className="row-link w-full mt-10 py-4 flex items-center gap-4 text-left" style={{ borderTop: '1px solid var(--gold-dim)' }}>
+                <CheckCheck className="w-6 h-6 flex-shrink-0" strokeWidth={1.3} style={{ color: 'var(--gold)' }} />
+                <span className="flex-1">
+                    <span className="block font-display text-[1.3rem]" style={{ color: 'var(--text-primary)' }}>{t('Намаз күндөлүгү')}</span>
+                    <span className="block text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{t('Беш намазды белгилөө жана айдын көрүнүшү')}</span>
+                </span>
+            </button>
+            <button onClick={() => go('#/kaza')} className="row-link w-full py-4 flex items-center gap-4 text-left" style={{ borderTop: '1px solid var(--border)' }}>
                 <History className="w-6 h-6 flex-shrink-0" strokeWidth={1.3} style={{ color: 'var(--gold)' }} />
                 <span className="flex-1">
                     <span className="block font-display text-[1.3rem]" style={{ color: 'var(--text-primary)' }}>{t('Каза намаздар')}</span>

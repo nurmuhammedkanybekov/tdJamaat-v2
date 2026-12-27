@@ -115,6 +115,7 @@ export interface ZikrStore {
     tahajjud?: unknown;
     months?: unknown;
     qada?: unknown;
+    salah?: unknown;
 }
 
 export interface CustomZikr { id: string; reading: string; english: string; meaning?: string; arabic?: string; target: number }
@@ -141,7 +142,7 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 export const loadZikr = (): ZikrStore => {
     try {
         const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<ZikrStore> | null;
-        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], ...(s?.customOff ? { customOff: s.customOff } : {}), weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.tally ? { tally: s.tally } : {}), ...(s?.cevsen ? { cevsen: s.cevsen } : {}), ...(s?.tahajjud ? { tahajjud: s.tahajjud } : {}), ...(s?.months ? { months: s.months } : {}), ...(s?.qada ? { qada: s.qada } : {}) };
+        return { days: s?.days ?? {}, current: s?.current ?? {}, targets: s?.targets ?? {}, favs: s?.favs ?? [], custom: s?.custom ?? [], ...(s?.customOff ? { customOff: s.customOff } : {}), weekGoal: s?.weekGoal ?? 0, weekPlan: s?.weekPlan ?? {}, fixed: s?.fixed ?? {}, ...(s?.tally ? { tally: s.tally } : {}), ...(s?.cevsen ? { cevsen: s.cevsen } : {}), ...(s?.tahajjud ? { tahajjud: s.tahajjud } : {}), ...(s?.months ? { months: s.months } : {}), ...(s?.qada ? { qada: s.qada } : {}), ...(s?.salah ? { salah: s.salah } : {}) };
     } catch { return emptyStore(); }
 };
 const SALAWATS = ['salawat', 'salli_sallim'];

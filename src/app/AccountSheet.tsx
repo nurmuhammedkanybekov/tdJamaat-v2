@@ -3,7 +3,7 @@ import { cevsenOf } from '../utils/cevsen';
 import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HandHeart, History, Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
+import { CheckCheck, HandHeart, History, Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
@@ -71,6 +71,7 @@ const KEYWORDS: Record<string, string> = {
     qibla: 'qibla kibla kible qiblah kaaba kaba compass кыбла кибла кибле кааба компас', quran: 'quran koran kuran qur an куран коран сүрө сура surah sura mushaf мусхаф',
     tasbihat: 'tasbihat тасбихат тесбихат after prayer', zikr: 'dhikr zikr зикр зикир salawat салават counter санагыч счетчик',
     cevsen: 'jawshan cevsen жевшен джавшан', dua: 'dua duas дуба дубалар дуа молитва мольба hisn hisnul muslim хиснул azkar азкар', challenges: 'challenge чакырык вызов tahajjud тахажжуд тахаджуд rajab ражаб khatm хатм goals',
+    salah: 'prayer journal tracker five daily намаз күндөлүк белгилөө дневник намаза отметить five беш',
     kaza: 'qada kaza missed prayers каза намаз пропущенные намазы восполнение qaza',
     calendar: 'calendar календарь plan план tasks иш задачи holidays майрам', orozo: 'fasting fast oroza orozo sawm орозо пост ramadan ramazan рамазан рамадан сухур ифтар iftar suhur qaza каза',
     notes: 'notes жазма заметки ink pen калем', me: 'my page profile менин барагым профиль results', jattoo: 'memorize hifz жаттоо заучивание plans пландар',
@@ -155,6 +156,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         },
         {
             title: t('Ибадат'), items: [
+                { key: 'salah', icon: CheckCheck, label: t('Намаз күндөлүгү'), sub: t('Беш намазды белгилөө жана айдын көрүнүшү'), to: '#/salah' },
                 { key: 'kaza', icon: History, label: t('Каза намаздар'), sub: t('Калган намаздардын эсеби жана күндүк максат'), to: '#/kaza' },
                 { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' },
                 { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
