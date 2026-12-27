@@ -16,7 +16,7 @@ export const TodaySalah: React.FC<{ now: Date; city: City }> = ({ now, city }) =
     return (
         <Section eyebrow={t('Намаздарым')} action={<button type="button" className="eyebrow hit" style={{ color: 'var(--gold)' }} onClick={() => go('#/salah')}>{t('Күндөлүк')}</button>}>
             <SalahDay key={dayKey(day)} day={day} now={now} city={city} />
-            {left > 0 && <button type="button" className="sd-gap" onClick={() => go(`#/salah/${dayKey(open[0].d)}`)}>{t('Акыркы күндөрдөн {0} намаз белгиленген жок', left)}<ChevronRight className="w-4 h-4" /></button>}
+            {left > 0 && <button type="button" className="sd-gap" onClick={() => go(`#/salah/${dayKey(open[0].d)}`)}>{t('{0} намаз белгиленген жок', left)}<ChevronRight className="w-4 h-4" /></button>}
             <TodayKaza now={now} prayer={currentSalah(city, now)} />
         </Section>
     );

@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRightLeft, CheckCircle2, History, KeyRound, Loader2, Plus, Save, Search, UserMinus, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, CheckCircle2, History, KeyRound, Loader2, Plus, Save, Search, Undo2, UserMinus, UserPlus, X } from 'lucide-react';
 import type { DataFile, House, Member, Role } from '../types';
 import { rosterHistory } from '../utils/rosterHistory';
-import { addHouse, addMember, applyRosterChangeFrom, fetchHouses, fetchMembers, fetchSeasonSettings, renameSeason, startNewSeason, updateHouse, updateMember } from '../services/dataService';
+import { addHouse, addMember, applyRosterChangeFrom, fetchHouses, fetchMembers, fetchSeasonSettings, announceSeason, deleteWeek, hideSeason, renameSeason, startNewSeason, undoNewSeason, updateHouse, updateMember } from '../services/dataService';
 import type { SeasonSettings } from '../services/dataService';
-import { runningSeason } from '../utils/seasons';
+import { runningSeason, seasonView } from '../utils/seasons';
+import { checkSeason, seasonNo, starsOf } from '../utils/seasonStars';
+import { SeasonStars } from './SeasonStars';
 import { ROLE_LABEL } from '../utils/insights';
 import { t } from '../i18n';
 import { handOverHouse } from '../services/authService';
@@ -30,6 +32,11 @@ export const SeasonTab: React.FC<{ data: DataFile; busy: string | null; run: Run
     const [step, setStep] = useState<'idle' | 'confirm' | 'done'>('idle');
     const [newName, setNewName] = useState(() => nextSeasonName(running?.name ?? '2026–27'));
     const [lock, setLock] = useState(true);
+    const [dropEmpty, setDropEmpty] = useState(true);
+    const [tell, setTell] = useState(true);
+    const [closed, setClosed] = useState<string | null>(null);
+    const check = useMemo(() => (running && step === 'confirm' ? checkSeason(data, running, { lock, dropEmpty }) : null), [data, running, step, lock, dropEmpty]);
+    const last = [...data.seasons].filter(x => x.lastWeek !== null).sort((a, b) => b.firstWeek - a.firstWeek)[0];
     const weeksIn = (id: number) => data.weeks.filter(w => w.seasonId === id).length;
     const legacy = data.seasons.length === 1 && data.seasons[0].id === 0;
 
@@ -61,62 +68,67 @@ export const SeasonTab: React.FC<{ data: DataFile; busy: string | null; run: Run
                                     <Save className="w-3.5 h-3.5" />  {t('Сактоо')}
                                 </button>
                             )}
+                            {!legacy && s.lastWeek !== null && weeksIn(s.id) > 0 && (s.result
+                                ? <button className="btn btn-ghost" disabled={busy === `hide${s.id}`} onClick={() => run(`hide${s.id}`, async () => { await hideSeason(s.id); onChanged(); return t('Жылдыздар жамааттан жашырылды.'); })}>{t('Жылдыздарды жашыруу')}</button>
+                                : <button className="btn btn-ghost" disabled={busy === `tell${s.id}`} onClick={() => run(`tell${s.id}`, async () => { await announceSeason(s.id, starsOf(seasonView(data, s.id), s, seasonNo(data, s.id))); onChanged(); return t('«{0}» сезонунун жылдыздары жарыяланды.', s.name); })}>{t('Жылдыздарды жарыялоо')}</button>)}
                         </li>
                     ))}
                 </ol>
             </section>
 
-            {running && !legacy && (
-                <section>
-                    <div className="eyebrow mb-3">{t('Сезонду аяктоо')}</div>
-                    {step === 'idle' && (
-                        <>
-                            <p className="text-[0.92rem] mb-4" style={{ color: 'var(--text-secondary)' }}>{t('«{0}» сезону {1} аптадан турат. Аяктаганда анын бардык жыйынтыктары, сыйлыктары жана үйлөрү архивде түбөлүк сакталат, жаңы сезон 1-аптадан башталат.', running.name, weeksIn(running.id))}</p>
-                            <button className="btn btn-ghost" onClick={() => setStep('confirm')}>{t('Сезонду аяктоо…')}</button>
-                        </>
+            {running && !legacy && weeksIn(running.id) === 0 && last && step !== 'confirm' && (
+                <section className="se">
+                    <h3 className="font-display">{closed ? t('«{0}» сезону аяктады', closed) : t('«{0}» сезону күтүп турат', running.name)}</h3>
+                    <ol className="se-next">
+                        <li>{t('«Курам» бөлүмүндө адамдарды жаңы үйлөрүнө которуңуз, ролдорун текшериңиз.')}</li>
+                        <li>{t('«Пландар» бөлүмүндө пландарды текшериңиз.')}</li>
+                        <li>{t('«Апталар» бөлүмүндө жаңы сезондун 1-аптасын ачыңыз.')}</li>
+                    </ol>
+                    <button type="button" className="se-undo" disabled={busy === 'undo'} onClick={() => { if (!window.confirm(t('«{0}» сезону кайра ачылсынбы? Жаңы сезон өчүп, ушул убакта кулпуланган апталар ачылат.', last.name))) return; void run('undo', async () => { await undoNewSeason(); setClosed(null); setStep('idle'); onChanged(); return t('«{0}» сезону кайра ачылды.', last.name); }); }}>
+                        {busy === 'undo' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Undo2 className="w-4 h-4" />}{t('«{0}» сезонун кайра ачуу', last.name)}
+                    </button>
+                </section>
+            )}
+            {running && !legacy && weeksIn(running.id) > 0 && step !== 'confirm' && (
+                <section className="se">
+                    <h3 className="font-display">{t('«{0}» сезонун аяктоо', running.name)}</h3>
+                    <p>{t('{0} апта өттү. Адегенде жыйынтыкты көрөсүз, андан кийин гана ырастайсыз.', weeksIn(running.id))}</p>
+                    <button className="btn btn-primary" onClick={() => { setNewName(nextSeasonName(running.name)); setStep('confirm'); }}>{t('Жыйынтыкты көрүү')}</button>
+                </section>
+            )}
+            {check && running && (
+                <section className="se">
+                    <button type="button" className="se-back" onClick={() => setStep('idle')}><ArrowLeft className="w-4 h-4" />{t('Артка')}</button>
+                    {check.emptyTail.length > 0 && (
+                        <label className="se-opt"><input type="checkbox" checked={dropEmpty} onChange={e => setDropEmpty(e.target.checked)} />
+                            <span><b>{t('Бош аптаны өчүрүү ({0})', check.emptyTail.map(w => t('{0}-апта', w.seasonWeek)).join(', '))}</b><small>{t('Аны эч ким толтурган эмес. Калса, баарына нөл болуп кошулат.')}</small></span></label>
                     )}
-                    {step === 'confirm' && (
-                        <div className="card card-pad space-y-4">
-                            <label className="block">
-                                <span className="eyebrow block mb-2">{t('Жаңы сезондун аты')}</span>
-                                <input value={newName} onChange={e => setNewName(e.target.value)} className="w-full px-3 py-2 text-[1rem]" style={input} />
-                            </label>
-                            <label className="flex items-start gap-3 cursor-pointer text-[0.9rem]" style={{ color: 'var(--text-secondary)' }}>
-                                <input type="checkbox" checked={lock} onChange={e => setLock(e.target.checked)} className="mt-1 accent-[var(--gold)]" />
-                                <span>{t('«{0}» сезонунун апталарын кулпулоо. Капитандар эски жыйынтыктарды өзгөртө албай калышат, админ гана өзгөртө алат.', running.name)}</span>
-                            </label>
-                            <p className="text-[0.85rem] italic" style={{ color: 'var(--text-muted)' }}>
-                                
-                                {t('Эскертүү: учурдагы сезон акыркы ачылган аптада бүтөт. Аны кайра ачууга болбойт, ошондуктан бардык маалымат киргизилгенин текшериңиз.')}
-                            </p>
-                            <div className="flex flex-wrap gap-2">
-                                <button className="btn btn-ghost" onClick={() => setStep('idle')}>{t('Жокко чыгаруу')}</button>
-                                <button
-                                    className="btn btn-primary"
-                                    disabled={busy === 'season' || !newName.trim()}
-                                    onClick={() => run('season', async () => {
-                                        await startNewSeason(newName.trim(), lock);
-                                        setStep('done');
-                                        onChanged();
-                                        return t('«{0}» аяктады. «{1}» сезону башталды.', running.name, newName.trim());
-                                    })}
-                                >
-                                    {busy === 'season' ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                                    {t('Ырастоо: сезонду аяктоо')}
-                                </button>
-                            </div>
+                    <label className="se-opt"><input type="checkbox" checked={lock} onChange={e => setLock(e.target.checked)} />
+                        <span><b>{t('Апталарды кулпулоо')}</b><small>{t('Капитандар эски сандарды өзгөртө албай калат.')}</small></span></label>
+                    <label className="se-opt"><input type="checkbox" checked={tell} onChange={e => setTell(e.target.checked)} />
+                        <span><b>{t('Жылдыздарды жамаатка көрсөтүү')}</b><small>{t('Мүчөлөр алдыңкы үчөөнүн аттарын жана өз ордун көрөт.')}</small></span></label>
+                    {check.holes.length > 0 && (
+                        <div className="se-holes" role="alert">
+                            <b>{lock ? t('Толтурулбаган үйлөр нөл алат') : t('Толтурулбаган апталар бар')}</b>
+                            <ul>{check.holes.map(h => <li key={h.week.globalWeek}><span className="tabular">{t('{0}-апта', h.week.seasonWeek)}</span>{h.houses.join(', ')}</li>)}</ul>
+                            {check.changes && <small>{t('Бул жеңүүчүлөрдү өзгөртөт. Мүмкүн болсо, адегенде толтуртуп алыңыз.')}</small>}
                         </div>
                     )}
-                    {step === 'done' && (
-                        <div className="card card-pad">
-                            <div className="font-display text-[1.4rem] mb-3" style={{ color: 'var(--text-primary)' }}>{t('Жаңы сезонго даярдык')}</div>
-                            <ol className="space-y-2 text-[0.92rem]" style={{ color: 'var(--text-secondary)' }}>
-                                <li><span style={{ color: 'var(--gold)' }}>1.</span>  {t('«Курам» бөлүмүндө адамдарды жаңы үйлөрүнө которуңуз, ролдорун текшериңиз.')}</li>
-                                <li><span style={{ color: 'var(--gold)' }}>2.</span>  {t('«Пландар» бөлүмүндө пландарды текшериңиз.')}</li>
-                                <li><span style={{ color: 'var(--gold)' }}>3.</span>  {t('«Апталар» бөлүмүндө жаңы сезондун 1-аптасын ачыңыз.')}</li>
-                            </ol>
-                        </div>
-                    )}
+                    <SeasonStars r={check.result} final />
+                    {!check.result.stars.length && <p>{t('Бул сезондо эсептелген упай жок.')}</p>}
+                    <label className="se-name"><span>{t('Жаңы сезондун аты')}</span><input className="font-display" value={newName} onChange={e => setNewName(e.target.value)} /></label>
+                    <button className="btn btn-primary se-go" disabled={busy === 'season' || !newName.trim()} onClick={() => run('season', async () => {
+                        const name = running.name, id = running.id, result = check.result;
+                        // the newest first, so a break in the middle never leaves a gap between the weeks
+                        if (dropEmpty) for (const w of [...check.emptyTail].reverse()) await deleteWeek(w.globalWeek);
+                        await startNewSeason(newName.trim(), lock);
+                        setClosed(name); setStep('done');
+                        const told = tell && result.stars.length > 0 ? await announceSeason(id, result).then(() => '', e => ` ${e instanceof Error ? e.message : ''}`) : '';
+                        onChanged();
+                        return `${t('«{0}» аяктады. «{1}» сезону башталды.', name, newName.trim())}${told}`;
+                    })}>
+                        {busy === 'season' ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}{t('Сезонду аяктоо')}
+                    </button>
                 </section>
             )}
         </div>

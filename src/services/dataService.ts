@@ -11,6 +11,8 @@ import type { TazalykScores } from '../utils/tazalyk';
 import type { JattooCategory, JattooGoal, JattooRecord, PlanStatus, PlanTrack } from '../utils/jattoo';
 import type { PlanEvent, StudyEntry } from '../utils/plans';
 import { shrinkImage } from './shrinkImage';
+import type { SeasonResult } from '../utils/seasonStars';
+import { readResult } from '../utils/seasonStars';
 
 const ZERO_METRICS: MetricValues = {
     'К-К': 0, 'СВТ': 0, 'КТП': 0, 'ТХЖ': 0, 'ДТА': 0, 'ИСТГ': 0, 'НФ': 0, 'ТСП': 0
@@ -193,9 +195,11 @@ export const fetchSeasons = async (): Promise<Season[]> => {
         if (!isMissingSchema(error)) console.warn('[tdJamaat] seasons unavailable:', error.message);
         return [];
     }
-    return ((data ?? []) as Array<{ id: number; name: string; first_week: number; last_week: number | null }>).map(r => ({
-        id: r.id, name: r.name, firstWeek: r.first_week, lastWeek: r.last_week
-    }));
+    const rows = (data ?? []) as Array<{ id: number; name: string; first_week: number; last_week: number | null }>;
+    // only a closed season can have announced winners
+    const told = rows.some(r => r.last_week !== null) ? await supabase.from('season_results').select('season_id, result') : null;
+    const results = new Map(((told?.data ?? []) as Array<{ season_id: number; result: unknown }>).map(r => [r.season_id, readResult(r.result)]));
+    return rows.map(r => ({ id: r.id, name: r.name, firstWeek: r.first_week, lastWeek: r.last_week, ...(results.get(r.id) ? { result: results.get(r.id) } : {}) }));
 };
 
 export const fetchResultsVersion = async (): Promise<string | null> => {
@@ -516,6 +520,20 @@ export const startNewSeason = async (name: string, lockFinished: boolean) => {
         if (isMissingSchema(error) || error.code === 'PGRST202') throw new Error(t('Сезондор үчүн базаны жаңыртуу керек: supabase/seasons-2026-10.sql файлын Supabase SQL Editor аркылуу бир жолу иштетиңиз.'));
         fail(error);
     }
+};
+
+const NEEDS_SEASON_END = () => t('Бул үчүн базаны жаңыртуу керек. supabase/season-end-2026-12.sql файлын Supabase SQL Editor аркылуу бир жолу иштетиңиз.');
+export const announceSeason = async (seasonId: number, result: SeasonResult) => {
+    const { error } = await supabase.from('season_results').upsert({ season_id: seasonId, result, published_at: new Date().toISOString() }, { onConflict: 'season_id' });
+    if (error) { if (isMissingSchema(error)) throw new Error(NEEDS_SEASON_END()); fail(error); }
+};
+export const hideSeason = async (seasonId: number) => {
+    const { error } = await supabase.from('season_results').delete().eq('season_id', seasonId);
+    if (error) fail(error);
+};
+export const undoNewSeason = async () => {
+    const { error } = await supabase.rpc('undo_new_season');
+    if (error) { if (isMissingSchema(error) || error.code === 'PGRST202') throw new Error(NEEDS_SEASON_END()); fail(error); }
 };
 
 export const renameSeason = async (id: number, name: string) => {

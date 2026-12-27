@@ -70,18 +70,18 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                 </Section>
 
                 {(sum.marked > 0 || row > 0) && (
-                    <Section eyebrow={t('Кандай баратам')}>
+                    <Section eyebrow={t('Ушул айда')}>
                         <dl className="sp-sums">
                             <div><dd className="font-display tabular">{row}</dd><dt>{t('күн катары беш намаз тең')}</dt></div>
                             <div><dd className="font-display tabular">{sum.marked ? Math.round((sum.kept / sum.marked) * 100) : 0}<small>%</small></dd><dt>{t('убагында окулду')}</dt></div>
                             <div><dd className="font-display tabular">{sum.jamaat}</dd><dt>{t('жамаат менен')}</dt></div>
                         </dl>
-                        {sum.weak && <p className="qd-line">{t('Бул айда көбүнчө {0} калып жатат. Ошол намазга ойготкуч же эскертүү коюп көрүңүз.', PRAYER_NAMES[sum.weak as 'fajr'])}</p>}
+                        {sum.weak && <p className="qd-line">{t('Көбүнчө {0} калат', PRAYER_NAMES[sum.weak as 'fajr'])}</p>}
                     </Section>
                 )}
 
-                <button type="button" className="qd-edit" onClick={() => go('#/kaza')}><span>{t('Каза намаздар')}<small className="sp-sub">{owed ? t('Ушул күндөлүктөн {0} намаз кошулду', figure(owed)) : t('Окулбай калган намаз ошол жакка өзү кошулат')}</small></span><ChevronRight className="w-4 h-4" /></button>
-                <p className="sp-lock"><Lock className="w-3.5 h-3.5" />{t('Колдонмодо бул күндөлүктү сизден башка эч ким көрбөйт. Капитан да, админ да.')}</p>
+                <button type="button" className="qd-edit" onClick={() => go('#/kaza')}><span>{t('Каза намаздар')}{owed > 0 && <small className="sp-sub">{t('Күндөлүктөн {0} намаз кошулду', figure(owed))}</small>}</span><ChevronRight className="w-4 h-4" /></button>
+                <p className="sp-lock"><Lock className="w-3.5 h-3.5" />{t('Муну сиз гана көрөсүз')}</p>
             </div>
         </AppFrame>
     );

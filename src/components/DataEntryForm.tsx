@@ -4,7 +4,7 @@ import { useModal } from '../hooks/useModal';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Save, AlertCircle, CheckCircle, X, Camera, Loader2, Lock, Plus, Download, Check } from 'lucide-react';
 import type { DataFile, House, Member, MetricValues, MiniCard } from '../types';
-import { seasonStartFor, weekLabel } from '../utils/seasons';
+import { runningSeason, seasonStartFor, weekLabel } from '../utils/seasons';
 import {
     fetchHouses,
     fetchMembers,
@@ -128,6 +128,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
     const [askTypos, setAskTypos] = useState(false);
 
     const latestWeek = weekNumbers.length ? Math.max(...weekNumbers) : 0;
+    const nextWeek = Math.max(latestWeek + 1, data ? runningSeason(data.seasons)?.firstWeek ?? 1 : 1);
     const label = (n: number) => (data ? weekLabel(data, n) : t('{0}-апта', n));
     const weekLocked = lockedWeeks.includes(weekNumber);
     const lockedForMe = weekLocked && !isAdmin;
@@ -310,7 +311,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
 
     const handleOpenWeek = async () => {
         if (!confirmOpenWeek) { setConfirmOpenWeek(true); return; }
-        const next = latestWeek + 1;
+        const next = nextWeek;
         setOpeningWeek(true);
         setError(null);
         try {
@@ -493,7 +494,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                                     : { border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', color: 'var(--text-secondary)' }}
                                             >
                                                 <Plus className="w-4 h-4" />
-                                                {openingWeek ? t('Ачылууда…') : confirmOpenWeek ? t('{0}: ачууну ырастаңыз', label(latestWeek + 1)) : t('Жаңы апта')}
+                                                {openingWeek ? t('Ачылууда…') : confirmOpenWeek ? t('{0}: ачууну ырастаңыз', label(nextWeek)) : t('Жаңы апта')}
                                             </button>
                                         )}
                                     </div>

@@ -7,6 +7,7 @@ import { METRICS, weekOf } from '../utils/insights';
 import { seasonTotals, weekOverWeek } from '../utils/community';
 import { metricName } from '../utils/metrics';
 import { TEAM_COLORS } from '../utils/scoring';
+import { METRIC_UNIT as UNIT } from '../utils/metricUnit';
 import { t } from '../i18n';
 import { StarField } from './motion';
 
@@ -15,10 +16,6 @@ const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 const MUSHAF_PAGES = 604;
 
 type Key = keyof MetricValues;
-const UNIT: Partial<Record<Key, () => string>> = {
-    'К-К': () => t('бет Куран'), 'СВТ': () => t('салават'), 'КТП': () => t('бет китеп'), 'ТХЖ': () => t('тахажжуд'),
-    'ДТА': () => t('күн орозо'), 'ИСТГ': () => t('истигфар, зикир'), 'НФ': () => t('нафил намаз'), 'ТСП': () => t('тасбихат')
-};
 
 export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonName: string; ownHouseId?: string | null; onShareSeason?: () => void; onShareWeek?: () => void }> = ({ data, insights, seasonName, ownHouseId, onShareSeason, onShareWeek }) => {
     const totals = useMemo(() => seasonTotals(data, insights), [data, insights]);

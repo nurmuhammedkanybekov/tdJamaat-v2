@@ -6,11 +6,11 @@ import React, { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState
 import { Camera, ChevronDown, ChevronLeft, ChevronRight, Loader2, Share2 } from 'lucide-react';
 import type { Theme } from '../theme';
 import { Medallion } from '../components/Ornament';
-import { t } from '../i18n';
+import { figure, t } from '../i18n';
 import type { Self } from './self';
 import { AppFrame, Section, Waiting } from './AppFrame';
 import { useMemberData } from './memberData';
-import { SELF_CONTAINED, houseOnly, myAwards, nextGoals, STRONG_METRICS } from './myResults';
+import { SELF_CONTAINED, myAwards, nextGoals, STRONG_METRICS } from './myResults';
 import { JattooProfile } from '../components/Jattoo';
 import { PlanList } from '../components/Plans';
 import { PlanJourney } from '../components/PlanJourney';
@@ -23,6 +23,9 @@ import { BADGES, computeAwards, metricsAtPlan, strongWeek } from '../utils/badge
 import type { MemberSeries, MemberWeek } from '../utils/insights';
 import { PLAN_SCORE, ROLE_LABEL, buildInsights, longestStreak, roleAt, seasonSummary } from '../utils/insights';
 import { defaultSeasonId, seasonView } from '../utils/seasons';
+import { ownSeason, ownTotals } from '../utils/seasonStars';
+import type { SeasonResult } from '../utils/seasonStars';
+import { METRIC_UNIT } from '../utils/metricUnit';
 import { formatWeekRange } from '../utils/weekDates';
 import { roman } from '../utils/roman';
 import { go } from './route';
@@ -65,16 +68,18 @@ const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${fmt(Math.a
 
 export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () => void }> = ({ link, theme, onToggleTheme }) => {
     const { data, failed, reload } = useMemberData();
+    const [seasonId, setSeasonId] = useState<number | null>(null);
     const view = useMemo(() => {
         if (!data) return null;
-        const sid = defaultSeasonId(data);
+        const sid = seasonId !== null && data.seasons.some(s => s.id === seasonId) ? seasonId : defaultSeasonId(data);
         const season = data.seasons.find(s => s.id === sid);
-        const d = houseOnly(sid !== null ? seasonView(data, sid) : data, link.houseId);
+        const d = ownSeason(sid !== null ? seasonView(data, sid) : data, link.memberId, link.houseId);
         const ins = buildInsights(d);
         const series = ins.members.get(link.memberId) ?? null;
         const awards = computeAwards(d, ins, { seasonClosed: !!season && season.lastWeek !== null, seasonName: season?.name });
-        return { d, ins, series, awards, seasonName: season?.name ?? '' };
-    }, [data, link.houseId, link.memberId]);
+        return { d, ins, series, awards, season, seasonName: season?.name ?? '', closed: !!season && season.lastWeek !== null };
+    }, [data, link.houseId, link.memberId, seasonId]);
+    const mySeasons = useMemo(() => (data ? data.seasons.filter(s => data.weeks.some(w => w.seasonId === s.id && w.teams.some(x => x.members.some(m => m.id === link.memberId)))) : []), [data, link.memberId]);
     const [picked, setPicked] = useState<number | null>(null);
     const [share, setShare] = useState<'week' | 'season' | null>(null);
     const [tab, setTabState] = useState<MineTab>(() => {
@@ -140,6 +145,8 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                 <AgainstPlan w={cur} />
             </>}
             {tab === 'season' && <>
+                {mySeasons.length > 1 && <div className="mine-seasons" role="radiogroup" aria-label={t('Сезондор')}>{mySeasons.map(s => <button key={s.id} type="button" role="radio" aria-checked={s.id === view.season?.id} data-on={s.id === view.season?.id || undefined} onClick={() => { setSeasonId(s.id); setPicked(null); }}>{s.name}</button>)}</div>}
+                <SeasonWay series={series} closed={view.closed} result={view.season?.result ?? null} />
                 <SeasonThread weeks={weeks} cur={cur} name={view.seasonName} onPick={i => { pick(i); setTab('week'); }} />
                 {weeks.length > 1 && <Path series={series} houseWeeks={view.ins.houses.get(link.houseId)?.weeks ?? []} cur={cur} onPick={i => { pick(i); setTab('week'); }} />}
                 <SeasonNumbers series={series} ins={view.ins} total={view.d.weeks.length} onPick={i => { pick(i); setTab('week'); }} />
@@ -156,7 +163,7 @@ export const MyResults: React.FC<{ link: Self; theme: Theme; onToggleTheme: () =
                 <Suspense fallback={null}>
                     <ShareSheet data={view.d} weekIndex={cur.weekIndex} insights={view.ins} awards={view.awards.filter(a => SELF_CONTAINED.has(a.def.id))}
                         target={{ type: 'person', memberId: link.memberId, card: share }} siteTheme={theme === 'dark' ? 'dark' : 'light'}
-                        seasonName={view.seasonName} seasonFinished={false} onClose={() => setShare(null)} />
+                        seasonName={view.seasonName} seasonFinished={view.closed} onClose={() => setShare(null)} />
                 </Suspense>
             )}
         </div>
@@ -331,6 +338,20 @@ const SeasonThread: React.FC<{ weeks: MemberWeek[]; cur: MemberWeek; name: strin
     );
 };
 
+/** The whole season in what was really done, not in points. */
+const SeasonWay: React.FC<{ series: MemberSeries; closed: boolean; result: SeasonResult | null }> = ({ series, closed, result }) => {
+    const sum = ownTotals(series), place = result?.places[series.id], counted = series.weeks.filter(w => w.submitted).length;
+    const keys = (Object.keys(METRIC_UNIT) as Array<keyof typeof sum>).filter(k => sum[k] > 0);
+    if (!counted) return null;
+    const star = result?.lights.filter(l => l.id === series.id) ?? [];
+    return (
+        <Section eyebrow={closed ? t('Сезондо эмне кылдым') : t('Сезон башталгандан бери')} action={<span className="qd-goal tabular">{t('{0} апта', counted)}</span>}>
+            {place && <p className="sw-place"><b className="font-display tabular">{place}<small>/{result!.of}</small></b><span>{place <= 3 ? t('Сиз сезондун жылдызысыз. Аллах кабыл кылсын.') : t('жамааттагы ордуңуз')}{star.length > 0 && <small>{t('Сезондун жылдызы')} · {star.map(l => METRIC_UNIT[l.k as 'К-К']?.() ?? (l.k === 'growth' ? t('өсүш') : t('туруктуулук'))).join(', ')}</small>}</span></p>}
+            <ul className="sw">{keys.map(k => <li key={k}><b className="font-display tabular">{figure(Math.round(sum[k]))}</b><span>{METRIC_UNIT[k]!()}</span></li>)}</ul>
+        </Section>
+    );
+};
+
 const SeasonNumbers: React.FC<{ series: MemberSeries; ins: ReturnType<typeof buildInsights>; total: number; onPick: (w: MemberWeek) => void }> = ({ series, ins, total, onPick }) => {
     const s = seasonSummary(series, ins, total);
     const counted = series.weeks.filter(w => w.submitted).length;
@@ -340,7 +361,7 @@ const SeasonNumbers: React.FC<{ series: MemberSeries; ins: ReturnType<typeof bui
         <Section eyebrow={t('Сандар менен')}>
             <dl className="mine-stats">
                 <div><dt className="eyebrow">{t('Орточо упай')}</dt><dd>{counted ? fmt(s.average) : '—'}</dd></div>
-                <div><dt className="eyebrow">{t('Үйдөгү орун')}</dt><dd>{s.rank ? <>{roman(s.rank)}<small> / {s.of}</small></> : '—'}</dd><p>{t('орточо упай боюнча')}</p></div>
+                {new Set(series.weeks.map(w => w.houseId)).size === 1 && <div><dt className="eyebrow">{t('Үйдөгү орун')}</dt><dd>{s.rank ? <>{roman(s.rank)}<small> / {s.of}</small></> : '—'}</dd><p>{t('орточо упай боюнча')}</p></div>}
                 <div>
                     <dt className="eyebrow">{t('Эң мыкты апта')}</dt>
                     <dd>{s.best ? fmt(s.best.score) : '—'}</dd>

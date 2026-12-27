@@ -72,6 +72,8 @@ export interface Season {
     name: string;
     firstWeek: number;
     lastWeek: number | null;
+    /** The announced winners, once the admin has announced them. */
+    result?: import('../utils/seasonStars').SeasonResult | null;
 }
 
 export interface WeekData {

@@ -12,6 +12,7 @@ import { METRICS, ROLE_LABEL } from '../utils/insights';
 import { NumberInput } from './NumberInput';
 import { Sheet } from './ui';
 import { RosterTab, SeasonTab } from './AdminSeason';
+import { runningSeason } from '../utils/seasons';
 import { weekLabel } from '../utils/seasons';
 import { t } from '../i18n';
 import { cardLabel, cardName, metricLabel, metricName } from '../utils/metrics';
@@ -45,6 +46,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ data, onClose, onChanged
     const [cardTargets, setCardTargets] = useState<Record<keyof MiniCard, number>>(() => Object.fromEntries(Object.entries(DEFAULT_MINICARD).map(([k, v]) => [k, v.target])) as Record<keyof MiniCard, number>);
     const [applyExisting, setApplyExisting] = useState(false);
     const latestWeek = data.weeks.length ? Math.max(...data.weeks.map(w => w.globalWeek)) : 0;
+    // the next week always belongs to the running season, also when the last week of the closed one was deleted
+    const running = runningSeason(data.seasons), nextWeek = Math.max(latestWeek + 1, running?.firstWeek ?? 1), latestIsOpen = !running || latestWeek >= running.firstWeek;
     const label = (n: number) => weekLabel(data, n);
     const [applyFrom, setApplyFrom] = useState(latestWeek);
     const seasonFirst = [...data.seasons].sort((a, b) => b.firstWeek - a.firstWeek)[0]?.firstWeek ?? (data.weeks[0]?.globalWeek ?? 1);
@@ -94,21 +97,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ data, onClose, onChanged
                     <div className="card card-pad mb-5 flex flex-col sm:flex-row sm:items-center gap-3">
                         <div className="flex-1">
                             <div className="font-bold" style={{ color: 'var(--text-primary)' }}>{t('Жаңы апта ачуу')}</div>
-                            <p className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('Ачылгандан кийин капитандар {0} үчүн маалымат киргизе алышат.', label(latestWeek + 1))}</p>
+                            <p className="text-[0.8rem]" style={{ color: 'var(--text-muted)' }}>{t('Ачылгандан кийин капитандар {0} үчүн маалымат киргизе алышат.', label(nextWeek))}</p>
                         </div>
                         <button
                             className={`btn ${confirmOpen ? 'btn-gold' : 'btn-primary'}`}
                             disabled={busy === 'open'}
                             onClick={() => {
                                 if (!confirmOpen) { setConfirmOpen(true); return; }
-                                run('open', async () => { await openWeek(latestWeek + 1); setConfirmOpen(false); onChanged(); return t('{0} ачылды.', label(latestWeek + 1)); });
+                                run('open', async () => { await openWeek(nextWeek); setConfirmOpen(false); onChanged(); return t('{0} ачылды.', label(nextWeek)); });
                             }}
                         >
                             {busy === 'open' ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarPlus className="w-4 h-4" />}
-                            {confirmOpen ? t('{0}: ачууну ырастаңыз', label(latestWeek + 1)) : t('Ачуу: {0}', label(latestWeek + 1))}
+                            {confirmOpen ? t('{0}: ачууну ырастаңыз', label(nextWeek)) : t('Ачуу: {0}', label(nextWeek))}
                         </button>
                     </div>
-                    {latestWeek > 0 && (
+                    {latestWeek > 0 && latestIsOpen && (
                         <button type="button" className="admin-del-week" disabled={busy === 'del'}
                             onClick={() => {
                                 if (!window.confirm(t('{0} өчүрүлсүнбү? Ага киргизилген сандар да өчөт. Кайтарып болбойт.', label(latestWeek)))) return;
