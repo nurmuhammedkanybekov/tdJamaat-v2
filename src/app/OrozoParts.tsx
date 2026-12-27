@@ -80,7 +80,8 @@ export const FastQaza = memo<{ store: CalendarStore; today: Date }>(({ store, to
                     <b className="font-display tabular" data-none={!l.left || undefined}>{l.left}</b>
                     <span>{l.left ? t('калды') : t('Каза калган жок')}<small>{[l.madeUp > 0 && t('{0} өтөлдү', l.madeUp), planned > 0 && t('{0} пландалган', planned)].filter(Boolean).join(' · ')}</small></span>
                 </div>
-                <div className="qd-bar is-wide" aria-hidden="true"><i style={{ width: `${pct}%` }} /><b style={{ left: `${pct}%` }} /></div>
+                {l.owed <= 60 ? <div className="fq-beads" aria-hidden="true">{Array.from({ length: l.owed }, (_, i) => <i key={i} data-s={i < l.madeUp ? 'done' : i < l.madeUp + planned ? 'plan' : undefined} />)}</div>
+                    : <div className="qd-bar is-wide" aria-hidden="true"><i style={{ width: `${pct}%` }} /><b style={{ left: `${pct}%` }} /></div>}
                 {l.left > 0 && perWeek > 0 && perWeek <= 6 && <p className="qd-line">{t('Рамазанга чейин {0} күн бар. Аптасына {1} күн кармасаңыз үлгүрөсүз.', until, perWeek)}</p>}
                 {undo.length > 0 ? (
                     <p className="fq-done"><span>{t('Пландалды')} {undo.map(shortDay).join(', ')}</span><button type="button" onClick={() => { save(s => undo.reduce((x, d) => setFast(x, d, 'qaza', 'off'), s)); setLast([]); }}>{t('Кайтаруу')}</button></p>

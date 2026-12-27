@@ -6936,13 +6936,6 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .qd-paces > button[data-on] b { color: var(--gold); }
 .qd-paces > button[data-on]::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: -1px; height: 2px; background: var(--gold); }
 .qd-help { margin-top: .3rem; font-size: .88rem; line-height: 1.5; color: var(--text-muted); }
-.qd-strip { display: grid; grid-template-columns: repeat(14, 1fr); gap: .25rem; }
-.qd-strip > li { display: grid; grid-template-rows: 1rem 4.2rem 1.2rem; justify-items: center; align-items: end; }
-.qd-strip em { font-style: normal; font-size: .68rem; color: var(--gold); }
-.qd-strip i { width: 60%; max-width: .8rem; background: var(--gold); opacity: .75; }
-.qd-strip li > i[style*="height: 0%"] { height: 1px !important; background: var(--border-strong); opacity: 1; }
-.qd-strip small { align-self: center; font-size: .7rem; color: var(--text-muted); }
-.qd-strip li[data-now] small { color: var(--gold); }
 .qd-miss { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
 .qd-miss > button { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.6rem; padding: 0 .95rem 0 .75rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .9rem; color: var(--text-secondary); }
 .qd-miss > button:hover { border-color: var(--gold); color: var(--gold); }
@@ -7035,3 +7028,85 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .oz2-btns button { min-height: 2.5rem; font-size: .95rem; letter-spacing: 0; text-transform: none; }
 .cal-ram > button:disabled { cursor: default; }
 .fq-top, .fs-sum { padding-top: .6rem; }
+
+/* Handwriting: whole screen, picked strokes */
+@media (min-width: 768px) { .ink-bar { top: 3.5rem; } }
+body[data-ink-full] .ins-page > header, body[data-ink-full] .app-deskbar, body[data-ink-full] .notes-side, body[data-ink-full] .is-ink > .note-top, body[data-ink-full] .is-ink > .ink-head { display: none; }
+body[data-ink-full] .notes-shell { display: block; max-width: none; padding-top: 0; }
+body[data-ink-full] .notes-shell .note-page { max-width: none !important; }
+body[data-ink-full] main.page-gutter { padding-inline: .4rem; }
+body[data-ink-full] main > .app-container { max-width: none; }
+body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(env(safe-area-inset-top, 0px) + .4rem); }
+.ink-sel { position: absolute; z-index: 3; pointer-events: none; border: 1.5px dashed var(--gold); background: color-mix(in oklab, var(--gold) 6%, transparent); border-radius: 4px; }
+.ink-sel > span { position: absolute; left: 0; bottom: calc(100% + .5rem); display: inline-flex; pointer-events: auto; white-space: nowrap; border-radius: 999px; padding: 0 .3rem; background: var(--text-primary); color: var(--page-plane); box-shadow: var(--shadow-lift); }
+.ink-sel > span[data-right] { left: auto; right: 0; }
+.ink-sel > span[data-low] { bottom: auto; top: calc(100% + .5rem); }
+.ink-sel button { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.6rem; padding: 0 .8rem; font-size: .9rem; }
+.note-head .note-icon-wrap { margin-top: -.05rem; }
+
+/* Missed prayers: the day, the week, the road */
+.qd-round { position: relative; width: min(15.5rem, 68vw); }
+.qd-wheel { display: block; width: 100%; }
+.qd-w-in { fill: none; stroke: var(--border); stroke-width: .7; }
+.qd-w-bed, .qd-w-fill { fill: none; stroke-width: 5; stroke-linecap: round; }
+.qd-w-bed { stroke: var(--border-strong); opacity: .55; }
+.qd-w-fill { stroke: var(--gold); }
+.qd-w-gem { fill: var(--gold); }
+.qd-round > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.qd-round b { font-weight: 400; font-size: 4.2rem; line-height: 1; color: var(--text-primary); }
+.qd-round b small { font-size: 1.5rem; color: var(--text-muted); }
+.qd-round-s { margin-top: .2rem; font-size: .92rem; color: var(--text-muted); }
+.qd-sums { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 1.6rem 0 0; }
+.qd-sums > div { padding: .1rem .5rem; }
+.qd-sums > div + div { border-left: 1px solid var(--border); }
+.qd-sums dt { font-size: .86rem; color: var(--text-muted); }
+.qd-sums dd { margin: 0; font-size: 2.1rem; line-height: 1.15; color: var(--text-primary); }
+.qd-sums small { display: block; font-size: .82rem; color: var(--text-muted); }
+.qd-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 1.4rem; border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--border); }
+.qd-week > button { position: relative; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .6rem 0 .65rem; color: var(--text-muted); }
+.qd-week small { font-size: .76rem; }
+.qd-week b { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; line-height: 1.1; color: var(--text-secondary); }
+.qd-week i { display: inline-flex; align-items: center; justify-content: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .25rem; border-radius: 999px; border: 1px solid var(--border-strong); font-style: normal; font-size: .76rem; }
+.qd-week > button[data-some] i { border-color: var(--gold); color: var(--gold); }
+.qd-week > button[data-full] i { background: var(--gold); color: var(--gold-ink); }
+.qd-week > button[data-on] b, .qd-week > button[data-on] small { color: var(--gold); }
+.qd-week > button[data-on]::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -1px; height: 2px; background: var(--gold); }
+.qd-past { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem 1rem; padding: .5rem 0 0; font-size: .92rem; color: var(--gold); }
+.qd-past > button { min-height: 2.5rem; text-decoration: underline; text-underline-offset: .25em; }
+.qd-rows { margin-top: .4rem; border-top: 0; }
+.qd-beads { display: flex; align-items: center; gap: .32rem; margin-top: .35rem; min-height: .6rem; }
+.qd-beads > i { width: .5rem; height: .5rem; transform: rotate(45deg); border: 1px solid var(--gold-dim); }
+.qd-beads > i[data-on] { background: var(--gold); border-color: var(--gold); }
+.qd-beads > em { margin-left: .3rem; font-style: normal; font-size: .8rem; color: var(--gold); }
+.qd-rows > li[data-now] .qd-name b { color: var(--gold); }
+.qd-rows > li[data-now] .qd-did { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.qd-rows > li[data-now] .qd-did:hover:not(:disabled) { background: var(--gold-bright); }
+.qd-day { background: none; border: 1px solid var(--gold); color: var(--gold); }
+.qd-day:hover { background: var(--gold-soft); }
+.qd-road { display: flex; flex-wrap: wrap; gap: .38rem; margin-bottom: .9rem; }
+.qd-road > i { width: 1.15rem; height: 1.5rem; border: 1px solid var(--border-strong); border-radius: 50% 50% 2px 2px / 42% 42% 2px 2px; }
+.qd-road > i[data-full] { background: var(--gold); border-color: var(--gold); }
+.qd-road > i[data-next] { border-color: var(--gold); background: linear-gradient(to top, var(--gold) var(--k), transparent var(--k)); }
+.qd-road[data-many] { gap: .22rem; }
+.qd-road[data-many] > i { width: .62rem; height: .85rem; }
+/* Fasting */
+.oz2-mid { width: min(66%, 17.5rem); }
+.fm-grid > button[data-sunnah][data-state]::after { display: none; }
+.fq-beads { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.1rem 0 .9rem; }
+.fq-beads > i { width: .8rem; height: .8rem; border-radius: 50%; border: 1px solid var(--border-strong); }
+.fq-beads > i[data-s="done"] { background: var(--success); border-color: var(--success); }
+.fq-beads > i[data-s="plan"] { border: 1px dashed var(--success); }
+@media (max-width: 1099px) and (pointer: coarse) { .ink-zoom { display: none; } }
+
+.qd-road, .fm-head { padding-top: .5rem; }
+@media (max-width: 639px) {
+    .qd-hero[data-left] { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: .9rem; padding-top: .9rem; }
+    .qd-hero[data-left] .qd-round { width: 100%; max-width: 13rem; }
+    .qd-hero[data-left] .qd-round b { font-size: 3.3rem; }
+    .qd-hero[data-left] .qd-round b small { font-size: 1.2rem; }
+    .qd-hero[data-left] .qd-sums { grid-template-columns: 1fr; margin: 0; text-align: left; }
+    .qd-hero[data-left] .qd-sums > div { padding: .7rem 0; }
+    .qd-hero[data-left] .qd-sums > div + div { border-left: 0; border-top: 1px solid var(--border); }
+    .qd-hero[data-left] .qd-sums dd { font-size: 1.9rem; }
+    .qd-week { margin-top: 1rem; }
+}

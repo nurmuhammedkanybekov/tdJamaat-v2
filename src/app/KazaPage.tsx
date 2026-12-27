@@ -9,8 +9,11 @@ import { Sheet } from '../components/ui';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
 import { PRAYER_NAMES, clock } from '../utils/prayer';
+import { currentPrayer } from './tasbihat';
+import { dayKey } from '../utils/zikr';
 import type { Counts, QadaPrayer, QadaStore } from '../utils/qada';
-import { FARD, MAX_OWED, QADA_PRAYERS, closedNow, closedTimes, daysDone, daysToFinish, estimate, missedOne, prayed, prayedDay, qadaView, setLeft, withWitr } from '../utils/qada';
+import type { QadaView, Road } from '../utils/qada';
+import { FARD, MAX_OWED, QADA_PRAYERS, closedNow, closedTimes, daysDone, daysToFinish, estimate, missedOne, prayed, prayedDay, qadaView, realPace, roadOf, setLeft, withWitr } from '../utils/qada';
 import { useQada } from './qadaStore';
 
 const KY_IN = ['январында', 'февралында', 'мартында', 'апрелинде', 'майында', 'июнунда', 'июлунда', 'августунда', 'сентябрында', 'октябрында', 'ноябрында', 'декабрында'];
@@ -66,6 +69,38 @@ const Setup: React.FC<{ store: QadaStore; onSave: (left: Counts, witr: boolean) 
     );
 };
 
+/** The day as a wheel: one arc for each prayer, filled as it is prayed. */
+const Wheel: React.FC<{ v: QadaView; pace: number; now: QadaPrayer | null }> = ({ v, pace, now }) => {
+    const n = v.rows.length, R = 92, gap = 5, span = 360 / n;
+    const at = (a: number, r = R) => { const x = ((a - 90) * Math.PI) / 180; return `${(100 + r * Math.cos(x)).toFixed(2)} ${(100 + r * Math.sin(x)).toFixed(2)}`; };
+    const arc = (a: number, b: number) => `M${at(a)} A${R} ${R} 0 ${b - a > 180 ? 1 : 0} 1 ${at(b)}`;
+    return (
+        <svg viewBox="0 0 200 200" className="qd-wheel" aria-hidden="true">
+            <circle cx="100" cy="100" r="80" className="qd-w-in" />
+            {v.rows.map((r, i) => {
+                const a = i * span + gap / 2, b = (i + 1) * span - gap / 2, goal = Math.min(pace, r.left + r.today), k = goal ? Math.min(1, r.today / goal) : 1;
+                const [x, y] = at((a + b) / 2, 80).split(' ').map(Number);
+                return (
+                    <g key={r.p} data-now={r.p === now || undefined}>
+                        <path d={arc(a, b)} className="qd-w-bed" />
+                        {k > 0 && <path d={arc(a, a + (b - a) * k)} className="qd-w-fill" />}
+                        {r.p === now && <rect x={x - 2.6} y={y - 2.6} width="5.2" height="5.2" transform={`rotate(45 ${x} ${y})`} className="qd-w-gem" />}
+                    </g>
+                );
+            })}
+        </svg>
+    );
+};
+
+const RoadMap: React.FC<{ road: Road }> = ({ road }) => (
+    <Section eyebrow={t('Жол')} action={<span className="qd-goal tabular">{road.unit === 'month' ? t('{0} айдын {1} бүттү', road.all, road.full) : t('{0} күндүн {1} бүттү', road.all, road.full)}</span>}>
+        <div className="qd-road" data-many={road.all > 72 || undefined} role="img" aria-label={road.unit === 'month' ? t('{0} айдын {1} бүттү', road.all, road.full) : t('{0} күндүн {1} бүттү', road.all, road.full)}>
+            {Array.from({ length: Math.min(road.all, 720) }, (_, i) => <i key={i} data-full={i < road.full || undefined} data-next={i === road.full || undefined} style={i === road.full ? { ['--k' as string]: `${Math.round(road.part * 100)}%` } : undefined} />)}
+        </div>
+        {road.toNext > 0 && <p className="qd-line">{road.unit === 'month' ? t('Ар бир арка бир айлык намаз. Кийинкиси толгонго {0} намаз калды.', figure(road.toNext)) : t('Ар бир арка бир күндүк намаз. Кийинкиси толгонго {0} намаз калды.', figure(road.toNext))}</p>}
+    </Section>
+);
+
 const CLOSED: Record<string, () => string> = { sunrise: () => t('Күн чыгып жатканда'), zenith: () => t('Күн төбөгө келгенде'), sunset: () => t('Күн батып жатканда') };
 
 const Rules: React.FC<{ now: Date }> = ({ now }) => {
@@ -91,7 +126,11 @@ const Rules: React.FC<{ now: Date }> = ({ now }) => {
 export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const [store, update] = useQada();
     const now = useNow(30_000);
-    const v = qadaView(store, now);
+    const [dayAt, setDayAt] = useState(0);
+    const WD = [t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')];
+    const week = daysDone(store, 7, now), picked = week[6 - dayAt].d, today = dayAt === 0;
+    const on = today ? now : picked;
+    const v = qadaView(store, on);
     const [editing, setEditing] = useState(false);
     const [last, setLast] = useState<{ text: string; back: (s: QadaStore) => QadaStore } | null>(null);
     const timer = useRef(0);
@@ -105,7 +144,10 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     const pace = store.plan?.days ?? 1;
     const goal = Math.min(v.today + v.left, pace * v.rows.length);
     const finish = new Date(now.getTime() + Math.max(0, daysToFinish(v, pace) - 1) * 86400000);
-    const strip = daysDone(store, 14, now), top = Math.max(1, ...strip.map(x => x.n));
+    const road = roadOf(v), real = realPace(store, now);
+    const prayer = currentPrayer(city, now) as QadaPrayer;
+    const nowRow = today && !closed ? v.rows.find(r => r.p === prayer && r.left > 0)?.p ?? null : null;
+    const daysLeft = Math.ceil(v.left / v.rows.length), span = daysLeft >= 60 ? t('болжол менен {0} айлык', figure(Math.round(daysLeft / 30))) : daysLeft > 0 ? t('{0} күндүк', daysLeft) : '';
     const canDay = v.rows.filter(r => r.left > 0);
     const save = (left: Counts, witr: boolean) => { update(s => ({ ...setLeft(s, left), witr: { on: witr, at: Date.now() } })); setEditing(false); window.scrollTo(0, 0); };
 
@@ -119,32 +161,45 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                     </header>
                     <Setup store={store} onSave={save} />
                 </>) : (<>
-                    <section className="qd-hero" aria-live="polite">
-                        {v.left > 0 ? (<>
-                            <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Калган каза')}</div>
-                            <div className="qd-n font-display tabular">{figure(v.left)}</div>
-                        </>) : (<>
+                    <section className="qd-hero" data-left={v.left > 0 || undefined} aria-live="polite">
+                        {v.left > 0 ? (
+                            <div className="qd-round">
+                                <Wheel v={v} pace={pace} now={nowRow} />
+                                <div>
+                                    <span className="eyebrow" style={{ color: 'var(--gold)' }}>{today ? t('Бүгүн') : `${WD[picked.getDay()]}, ${picked.getDate()}`}</span>
+                                    <b className="font-display tabular">{v.today}<small>/{goal}</small></b>
+                                    <span className="qd-round-s">{v.today >= goal ? t('максат аткарылды') : t('{0} калды', goal - v.today)}</span>
+                                </div>
+                            </div>
+                        ) : (<>
                             <Horn size={40} strokeWidth={3} />
                             <div className="qd-n is-done font-display">{t('Каза калган жок')}</div>
                             <p className="qd-line">{t('Аллах кабыл кылсын.')}</p>
                         </>)}
-                        <div className="qd-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v.pct)} aria-label={t('Окулган каза')}><i style={{ width: `${v.pct}%` }} /><b style={{ left: `${v.pct}%` }} /></div>
-                        <p className="qd-line tabular">{v.done ? t('{0} окулду', figure(v.done)) : t('Биринчисин окуганда ушул жерден көрүнөт')}{v.today > 0 && <> · <em>{t('бүгүн {0}', v.today)}</em></>}</p>
+                        <dl className="qd-sums">
+                            <div><dt>{t('Калганы')}</dt><dd className="font-display tabular">{figure(v.left)}</dd>{span && <small>{span}</small>}</div>
+                            <div><dt>{t('Окулганы')}</dt><dd className="font-display tabular">{figure(v.done)}</dd>{v.done > 0 && <small>{v.pct >= 1 ? `${Math.floor(v.pct)}%` : t('жол башталды')}</small>}</div>
+                        </dl>
                     </section>
 
-                    {closed && v.left > 0 && <p className="qd-closed" role="status"><b>{t('Азыр каза окулбайт')}</b><span>{t('{0}. Саат {1} кийин окусаңыз болот.', CLOSED[closed.k](), clock(closed.to, city.tz))}</span></p>}
+                    <div className="qd-week" role="radiogroup" aria-label={t('Күн')}>
+                        {week.map((x, i) => <button key={dayKey(x.d)} type="button" role="radio" aria-checked={6 - i === dayAt} data-on={6 - i === dayAt || undefined} data-full={x.n >= pace * v.rows.length || undefined} data-some={x.n > 0 || undefined} onClick={() => setDayAt(6 - i)} aria-label={t('{0}-күнү {1} каза', x.d.getDate(), x.n)}><small>{WD[x.d.getDay()]}</small><b className="tabular">{x.d.getDate()}</b><i className="tabular">{x.n || ''}</i></button>)}
+                    </div>
+                    {!today && <p className="qd-past"><span>{t('Өткөн күндү белгилеп жатасыз.')}</span><button type="button" onClick={() => setDayAt(0)}>{t('Бүгүнгө кайтуу')}</button></p>}
+
+                    {closed && today && v.left > 0 && <p className="qd-closed" role="status"><b>{t('Азыр каза окулбайт')}</b><span>{t('{0}. Саат {1} кийин окусаңыз болот.', CLOSED[closed.k](), clock(closed.to, city.tz))}</span></p>}
 
                     <ul className="qd-rows">
                         {v.rows.map(r => (
-                            <li key={r.p} data-none={!r.left || undefined}>
-                                <span className="qd-name"><b className="font-display">{qadaName(r.p)}</b><small>{r.today ? t('бүгүн {0} окулду', r.today) : r.done ? t('{0} окулду', figure(r.done)) : ' '}</small></span>
+                            <li key={r.p} data-none={!r.left || undefined} data-now={r.p === nowRow || undefined}>
+                                <span className="qd-name"><b className="font-display">{qadaName(r.p)}</b><span className="qd-beads" aria-label={t('{0} окулду', r.today)}>{Array.from({ length: Math.max(1, Math.min(pace, r.left + r.today), Math.min(8, r.today)) }, (_, i) => <i key={i} data-on={i < r.today || undefined} />)}{r.today > 8 && <em className="tabular">{r.today}</em>}</span></span>
                                 <span className="qd-left font-display tabular">{figure(r.left)}</span>
-                                <button type="button" className="qd-less" disabled={!r.today} onClick={() => update(s => prayed(s, r.p, -1))} aria-label={t('{0}, бүгүнкүнү бирге азайтуу', qadaName(r.p))}><Minus className="w-4 h-4" /></button>
-                                <button type="button" className="qd-did" disabled={!r.left} onClick={() => act(t('{0} казасы окулду', qadaName(r.p)), s => prayed(s, r.p), s => prayed(s, r.p, -1))} aria-label={t('{0} казасын окудум', qadaName(r.p))}><Plus className="w-4 h-4" /><span>{t('Окуп койдум')}</span></button>
+                                <button type="button" className="qd-less" disabled={!r.today} onClick={() => update(s => prayed(s, r.p, -1, on))} aria-label={t('{0}, бүгүнкүнү бирге азайтуу', qadaName(r.p))}><Minus className="w-4 h-4" /></button>
+                                <button type="button" className="qd-did" disabled={!r.left} onClick={() => act(t('{0} казасы окулду', qadaName(r.p)), s => prayed(s, r.p, 1, on), s => prayed(s, r.p, -1, on))} aria-label={t('{0} казасын окудум', qadaName(r.p))}><Plus className="w-4 h-4" /><span>{t('Окуп койдум')}</span></button>
                             </li>
                         ))}
                     </ul>
-                    {canDay.length > 1 && <button type="button" className="qd-day" onClick={() => act(t('Бир күндүк каза окулду'), s => prayedDay(s), s => canDay.reduce((x, r) => prayed(x, r.p, -1), s))}>{t('Бир күндүк каза окудум')}<small>{t('ар биринен бирден')}</small></button>}
+                    {canDay.length > 1 && <button type="button" className="qd-day" onClick={() => act(t('Бир күндүк каза окулду'), s => prayedDay(s, on), s => canDay.reduce((x, r) => prayed(x, r.p, -1, on), s))}>{t('Бир күндүк каза окудум')}<small>{t('ар биринен бирден')}</small></button>}
 
                     {v.fardLeft > 0 && v.fardLeft < 6 && <p className="qd-tip">{t('Казаңыз алты парздан аз. Аларды ирети менен, кезектеги намаздан мурун окуңуз.')}</p>}
 
@@ -154,18 +209,15 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                                 {PACES.map(n => <button key={n} type="button" role="radio" aria-checked={pace === n} data-on={pace === n || undefined} onClick={() => update(s => ({ ...s, plan: { days: n, at: Date.now() } }))}><b className="font-display tabular">{t('{0|күндүк|күндүк}', n)}</b></button>)}
                             </div>
                             <p className="qd-line">{t('Ушундай окусаңыз {0} бүтөт.', longDate(finish))}</p>
+                            {real > 0 && Math.abs(real - pace * v.rows.length) >= 1 && <p className="qd-line">{t('Акыркы күндөрү күнүнө орточо {0} каза окудуңуз. Ушул темп менен {1} бүтөт.', Math.round(real), longDate(new Date(now.getTime() + (v.left / real) * 86400000)))}</p>}
                             <p className="qd-help">{pace === 1 ? t('Ар бир намаздан кийин ошол эле намаздын бир казасын окусаңыз, бир күндүк каза чыгат.') : t('Ар бир намаздан кийин ошол эле намаздын {0} казасын окуңуз.', pace)}</p>
                         </Section>
                     )}
 
-                    {v.done > 0 && (
-                        <Section eyebrow={t('Акыркы эки апта')}>
-                            <ol className="qd-strip">{strip.map(x => <li key={x.d.toISOString()} data-now={x.d.toDateString() === now.toDateString() || undefined} aria-label={t('{0}-күнү {1} каза', x.d.getDate(), x.n)}><em className="tabular">{x.n || ''}</em><i style={{ height: `${x.n ? 8 + (x.n / top) * 92 : 0}%` }} /><small className="tabular">{x.d.getDate()}</small></li>)}</ol>
-                        </Section>
-                    )}
+                    <RoadMap road={road} />
 
                     <Section eyebrow={t('Намаз окулбай калдыбы?')}>
-                        <div className="qd-miss">{v.rows.map(r => <button key={r.p} type="button" onClick={() => act(t('{0} казага кошулду', qadaName(r.p)), s => missedOne(s, r.p), s => missedOne(s, r.p, -1))}><Plus className="w-3.5 h-3.5" />{qadaName(r.p)}</button>)}</div>
+                        <div className="qd-miss">{v.rows.map(r => <button key={r.p} type="button" onClick={() => act(t('{0} казага кошулду', qadaName(r.p)), s => missedOne(s, r.p, 1, on), s => missedOne(s, r.p, -1, on))}><Plus className="w-3.5 h-3.5" />{qadaName(r.p)}</button>)}</div>
                         <button type="button" className="qd-edit" onClick={() => setEditing(true)}>{t('Калган санды өзгөртүү')}<ChevronRight className="w-4 h-4" /></button>
                     </Section>
                 </>)}
@@ -175,7 +227,7 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
             {last && (
                 <div className="notes-undo pop-in" role="status">
                     <span>{last.text}</span>
-                    <button type="button" onClick={() => { update(last.back); setLast(null); }}><Undo2 className="w-4 h-4" />{t('Кайтаруу')}</button>
+                    <button type="button" onClick={() => { update(last.back); setLast(null); }}><Undo2 className="w-4 h-4" />{t('Кайтарып алуу')}</button>
                 </div>
             )}
             {editing && <Sheet title={t('Калган каза')} onClose={() => setEditing(false)} width="32rem"><div className="px-5 sm:px-7 py-4"><Setup store={store} onSave={save} /></div></Sheet>}

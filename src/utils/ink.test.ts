@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Pt } from './inkShape';
-import { dense, fromSpeed, lighten, near, pack, rub, steady, unpack } from './inkShape';
+import { caught, dense, fromSpeed, moved, straight, lighten, near, pack, rub, steady, unpack } from './inkShape';
 
 const box = new Map<string, string>();
 let full = Infinity;
@@ -50,6 +50,18 @@ describe('ink', () => {
         expect(left[1][0][0]).toBeGreaterThanOrEqual(110);
         expect(rub([[0, 0, .5], [300, 0, .5]], 150, 0, 6)).toHaveLength(2);
         expect(rub([[5, 5, .5]], 5, 5, 3)).toEqual([]);
+    });
+    it('a loop takes the word it goes around and leaves its neighbour', () => {
+        const loop: Array<[number, number]> = [[0, 0], [100, 0], [100, 100], [0, 100]];
+        expect(caught([[10, 50, .5], [90, 50, .5]], loop)).toBe(true);
+        expect(caught([[10, 50, .5], [110, 50, .5]], loop)).toBe(true);
+        expect(caught([[80, 50, .5], [300, 50, .5]], loop)).toBe(false);
+        expect(moved([[1, 2, .5]], 10, -1)).toEqual([[11, 1, .5]]);
+    });
+    it('a held line becomes straight, a letter does not', () => {
+        expect(straight([[0, 0, .4], [50, 3, .4], [100, 2, .4]])).toEqual([[0, 0, .4], [100, 0, .4]].map(p => [p[0], p[1], expect.closeTo(.4)]));
+        expect(straight(hand(200))).toBeNull();
+        expect(straight([[0, 0, .4], [50, 40, .4], [100, 0, .4]])).toBeNull();
     });
     it('still read the strokes saved before', () => {
         expect(decodePoints('10,20,128 2,3,0')).toEqual([[10, 20, 128 / 255], [12, 23, 128 / 255]]);

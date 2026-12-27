@@ -1,11 +1,11 @@
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { Eraser, Hand, Highlighter, Minus, PenLine, Plus, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { Copy, Eraser, Hand, Highlighter, LassoSelect, Maximize2, Minimize2, Minus, PenLine, Plus, Redo2, Trash2, Undo2, X } from 'lucide-react';
 import { t } from '../../i18n';
 import type { InkDoc, InkTool, Stroke } from '../../utils/ink';
 import { INK_EVENT, PAGE_H, PAGE_W, compact, inkOf, saveInkDoc } from '../../utils/ink';
 import type { Box, Pt } from '../../utils/inkShape';
-import { boxOf, fromSpeed, lighten, near as touches, pack, rub, steady, unpack } from '../../utils/inkShape';
+import { boxOf, caught, fromSpeed, moved, straight, lighten, near as touches, pack, rub, steady, unpack } from '../../utils/inkShape';
 import { MARKER, drawPoints, drawStroke, inkColor, remember, shapeOf } from '../../utils/inkDraw';
 import type { Paper } from '../fasting';
 
@@ -14,7 +14,10 @@ const INK_NAME = [() => t('Кара'), () => t('Алтын'), () => t('Көк'),
 const WIDTHS = [2.2, 3.6, 6];
 const ZOOM = { min: 0.6, max: 4, step: 0.25 };
 const ROW = 640, MAX_PIXELS = 8_000_000;
-type Tool = InkTool | 'eraser';
+type Tool = InkTool | 'eraser' | 'lasso';
+interface Picked { page: number; list: Stroke[]; box: Box }
+const around = (list: Stroke[]): Box => list.reduce<Box>((a, s) => { const b = shapeOf(s).box; return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; }, [Infinity, Infinity, -Infinity, -Infinity]);
+const FULL_KEY = 'tdjamaat-ink-full';
 
 const PEN_KEY = 'tdjamaat-ink-pen', TOOL_KEY = 'tdjamaat-ink-tool';
 const penSeen = () => { try { return localStorage.getItem(PEN_KEY) === '1'; } catch { return false; } };
@@ -51,11 +54,12 @@ const Strip = memo<{ id: string; strokes: Stroke[]; width: number; top: number; 
 });
 Strip.displayName = 'Strip';
 
-const Page = memo<{ index: number; strokes: Stroke[]; paper: Paper; width: number; near: Set<string>; theme: string; onDown: (e: React.PointerEvent<HTMLDivElement>, page: number, scale: number) => void; onDrop?: (page: number) => void }>(({ index, strokes, paper, width, near, theme, onDown, onDrop }) => {
+const Page = memo<{ index: number; strokes: Stroke[]; paper: Paper; width: number; near: Set<string>; theme: string; onDown: (e: React.PointerEvent<HTMLDivElement>, page: number, scale: number) => void; onDrop?: (page: number) => void; children?: React.ReactNode }>(({ index, strokes, paper, width, near, theme, onDown, onDrop, children }) => {
     const scale = width / PAGE_W, height = Math.round(PAGE_H * scale);
     return (
         <div className={`ink-sheet paper-${paper}`} data-page={index} style={{ width, height, ['--rule' as string]: `${32 * scale}px` }} onPointerDown={e => onDown(e, index, scale)}>
             {Array.from({ length: Math.ceil(height / ROW) }, (_, i) => <Strip key={i} id={`${index}:${i}`} strokes={strokes} width={width} top={i * ROW} height={Math.min(ROW, height - i * ROW)} near={near.has(`${index}:${i}`)} theme={theme} />)}
+            {children}
             <span className="ink-page-n tabular">{index + 1}{onDrop && <button type="button" onPointerDown={e => e.stopPropagation()} onClick={() => onDrop(index)} aria-label={t('{0}-баракты өчүрүү', index + 1)} title={t('Баракты өчүрүү')}><Trash2 className="w-3.5 h-3.5" /></button>}</span>
         </div>
     );
@@ -75,6 +79,15 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
     useEffect(() => { try { localStorage.setItem(TOOL_KEY, JSON.stringify({ color, width: wIdx, spot })); } catch {} }, [color, wIdx, spot]);
     const [fingers, setFingers] = useState(() => !penSeen());
     const [full, setFull] = useState(false);
+    const [big, setBig] = useState(() => { try { return localStorage.getItem(FULL_KEY) === '1'; } catch { return false; } });
+    useEffect(() => {
+        if (big) document.body.dataset.inkFull = '1'; else delete document.body.dataset.inkFull;
+        try { localStorage.setItem(FULL_KEY, big ? '1' : '0'); } catch {}
+        return () => { delete document.body.dataset.inkFull; };
+    }, [big]);
+    const [sel, setSel] = useState<Picked | null>(null);
+    const selRef = useRef(sel); selRef.current = sel;
+    const [held, setHeld] = useState(false);
     const undo = useRef<Snap[]>([]);
     const redo = useRef<Snap[]>([]);
     const [steps, setSteps] = useState({ back: false, fwd: false });
@@ -89,7 +102,7 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
     const [near, setNear] = useState<Set<string>>(() => new Set(['0:0', '0:1']));
 
     useEffect(() => {
-        const measure = () => { const w = box.current?.clientWidth ?? 720; setFit(Math.max(280, Math.min(900, w))); };
+        const measure = () => { const w = box.current?.clientWidth ?? 720; setFit(Math.max(280, Math.min(1100, w))); };
         measure();
         const ro = new ResizeObserver(measure); if (box.current) ro.observe(box.current);
         const mo = new MutationObserver(() => setTheme(dark() ? 'dark' : 'light'));
@@ -143,11 +156,24 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         const out = new Map<number, Stroke[]>();
         for (let i = 0; i < doc.pages; i++) {
             const now = fresh.get(i) ?? [], old = byPage.current.get(i);
+            if (held && sel?.page === i) { out.set(i, now.filter(s => !sel.list.includes(s))); continue; }
             out.set(i, old && old.length === now.length && old.every((s, k) => s === now[k]) ? old : now);
         }
         byPage.current = out;
         return out;
-    }, [doc.strokes, doc.pages]);
+    }, [doc.strokes, doc.pages, held, sel]);
+
+    /** Puts new strokes in the place of the picked ones and keeps them picked. */
+    const swap = useCallback((make: (s: Stroke) => Stroke) => {
+        const p = selRef.current; if (!p) return;
+        const now = new Map(p.list.map(s => [s, make(s)])), list = [...now.values()];
+        change(docRef.current.strokes.map(s => now.get(s) ?? s));
+        setSel({ page: p.page, list, box: around(list) });
+    }, [change]);
+    const shifted = (s: Stroke, dx: number, dy: number, pg = s.pg) => { const p = pack(moved(shapeOf(s).pts, dx, dy)); return remember({ ...s, pg, p }, unpack(p)); };
+    // what is no longer on the page (undo, another device) cannot stay picked
+    useEffect(() => { if (sel && !sel.list.every(s => doc.strokes.includes(s))) setSel(null); }, [doc.strokes, sel]);
+    useEffect(() => { if (tool !== 'lasso') setSel(null); }, [tool]);
 
     const live = useRef<{ touch: boolean; cancel: () => void } | null>(null);
     const penAt = useRef(0);
@@ -230,12 +256,39 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
             return;
         }
 
+        if (tool === 'lasso') {
+            const [sx, sy] = place(e), p = selRef.current;
+            if (p && p.page === page && sx > p.box[0] - 8 && sx < p.box[2] + 8 && sy > p.box[1] - 8 && sy < p.box[3] + 8) {
+                let dx = 0, dy = 0;
+                const drag = () => { frame = 0; onSheet(ctx => { ctx.translate(dx, dy); for (const s of p.list) drawStroke(ctx, s); }, [p.box[0] + dx, p.box[1] + dy, p.box[2] + dx, p.box[3] + dy]); };
+                flushSync(() => setHeld(true)); drag();
+                const put = (ok: boolean) => { stop(); flushSync(() => { setHeld(false); if (ok && Math.hypot(dx, dy) > 1) swap(s => shifted(s, dx, dy)); }); wipe(); };
+                live.current = { touch, cancel: () => put(false) };
+                listen('pointermove', ev => { const [x, y] = place(ev); dx = Math.max(-p.box[0], Math.min(PAGE_W - p.box[2], x - sx)); dy = Math.max(-p.box[1], Math.min(PAGE_H - p.box[3], y - sy)); if (!frame) frame = requestAnimationFrame(drag); });
+                listen('pointerup', () => put(true)); listen('pointercancel', () => put(false));
+                return;
+            }
+            setSel(null);
+            const loop: Array<[number, number]> = [[sx, sy]];
+            const rope = () => { frame = 0; onSheet(ctx => { ctx.beginPath(); loop.forEach(([x, y], i) => { if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.setLineDash([6 / scale, 5 / scale]); ctx.lineWidth = 1.6 / scale; ctx.strokeStyle = dark() ? '#d9ad52' : '#9a7a2e'; ctx.stroke(); }, boxOf(loop.map(([x, y]): Pt => [x, y, 0]), 3)); };
+            live.current = { touch, cancel: () => { stop(); wipe(); } };
+            listen('pointermove', ev => { loop.push(place(ev)); if (!frame) frame = requestAnimationFrame(rope); });
+            const done = () => { stop(); wipe(); const list = docRef.current.strokes.filter(s => s.pg === page && caught(shapeOf(s).pts, loop)); if (list.length) setSel({ page, list, box: around(list) }); };
+            listen('pointerup', done); listen('pointercancel', done);
+            return;
+        }
+
         const style = { t: tool as InkTool, c: color, w: WIDTHS[wIdx] };
         const raw: Pt[] = [], timed: Pt[] = [];
         const take = (ev: { clientX: number; clientY: number; pressure: number; timeStamp: number }) => { const [x, y] = place(ev); if (pen) raw.push([x, y, ev.pressure]); else timed.push([x, y, ev.timeStamp]); };
         let ahead: Pt[] = [];
         const points = (more: Pt[] = []) => steady([...(pen ? raw : fromSpeed(timed)), ...more]);
-        const paint = () => { frame = 0; const pts = points(ahead); onSheet(ctx => { drawPoints(ctx, style, pts); }, boxOf(pts, style.t === 'marker' ? style.w * MARKER : style.w * 1.5)); };
+        // held still at the end, the line straightens and then follows the hand as a ruler would
+        let ruler = false, rest = 0, anchor = place(e);
+        const hold = () => { if (straight(points())) { ruler = true; ahead = []; paint(); } };
+        off.push(() => window.clearTimeout(rest));
+        const shape = (more: Pt[] = []) => { const pts = points(more); return ruler ? straight([pts[0], pts[pts.length - 1]]) ?? pts : pts; };
+        const paint = () => { frame = 0; const pts = shape(ahead); onSheet(ctx => { drawPoints(ctx, style, pts); }, boxOf(pts, style.t === 'marker' ? style.w * MARKER : style.w * 1.5)); };
         take(e.nativeEvent); paint();
         live.current = { touch, cancel: () => { stop(); wipe(); } };
         listen('pointermove', ev => {
@@ -243,6 +296,8 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
             for (const c of l.length ? l : [ev]) take(c);
             // where the browser guesses the next points, the line keeps up with the tip. The guess is never saved.
             ahead = pen ? (ev.getPredictedEvents?.() ?? []).slice(0, 2).map((c): Pt => [...place(c), ev.pressure]) : [];
+            const at = place(ev);
+            if (!ruler && Math.hypot(at[0] - anchor[0], at[1] - anchor[1]) > 3 / scale) { anchor = at; window.clearTimeout(rest); rest = window.setTimeout(hold, 550); }
             if (!frame) frame = requestAnimationFrame(paint);
         });
         const up = (ev: PointerEvent) => {
@@ -250,15 +305,16 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
             stop();
             const n = pen ? raw.length : timed.length;
             if (lost && (touch || n < 3)) { wipe(); return; }
-            const p = pack(lighten(points()));
+            const p = pack(lighten(shape()));
             const s = remember({ ...style, pg: page, p }, unpack(p));
             flushSync(() => change([...docRef.current.strokes, s]));
             wipe();
         };
         listen('pointerup', up); listen('pointercancel', up);
-    }, [tool, color, wIdx, spot, fingers, change, mark, persist]);
+    }, [tool, color, wIdx, spot, fingers, change, mark, persist, swap]);
 
     /** What was under the point `at` is under the point `to` afterwards. */
+    const backRef = useRef<() => void>(() => undefined);
     const zoomTo = useCallback((z: number, at?: { x: number; y: number }, to = at) => {
         const nz = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, z)) * 100) / 100;
         const root = pagesRef.current;
@@ -275,6 +331,7 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
     useEffect(() => {
         const root = pagesRef.current; if (!root) return;
         let pinch: { d: number; z: number; x: number; y: number; s: number; tx: number; ty: number } | null = null;
+        let tapAt = 0;
         const dist = (a: Touch, b: Touch) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
         const mid = (a: Touch, b: Touch) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
         // while the pencil writes, and a moment after, the hand that rests on the glass does not move the page
@@ -286,6 +343,7 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
                 const [a, b] = [ev.touches[0], ev.touches[1]];
                 const m = mid(a, b);
                 pinch = { d: dist(a, b), z: zoom, x: m.x, y: m.y, s: 1, tx: m.x, ty: m.y };
+                tapAt = Date.now();
                 ev.preventDefault();
             }
         };
@@ -305,6 +363,8 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
             if (!pinch || ev.touches.length >= 2) return;
             const p = pinch; pinch = null;
             root.style.transform = ''; root.style.transformOrigin = '';
+            // a quick tap with two fingers takes the last line back
+            if (Date.now() - tapAt < 260 && Math.abs(p.s - 1) < 0.04 && Math.hypot(p.tx - p.x, p.ty - p.y) < 10) { if (ev.type === 'touchend') backRef.current(); return; }
             zoomTo(p.z * p.s, { x: p.x, y: p.y }, { x: p.tx, y: p.ty });
         };
         const wheel = (ev: WheelEvent) => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); zoomTo(zoom * Math.exp(-ev.deltaY / 220), { x: ev.clientX, y: ev.clientY }); };
@@ -321,6 +381,7 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
         show({ ...docRef.current, strokes: n.strokes, pages: n.pages }); said();
     };
     const back = () => step(undo, redo), fwd = () => step(redo, undo);
+    backRef.current = back;
     useEffect(() => {
         const key = (e: KeyboardEvent) => {
             if (!(e.metaKey || e.ctrlKey) || /^(INPUT|TEXTAREA)$/.test((e.target as HTMLElement | null)?.tagName ?? '')) return;
@@ -340,12 +401,13 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
                     <button type="button" data-on={tool === 'pen' || undefined} onClick={() => setTool('pen')} aria-label={t('Калем')} title={t('Калем')}><PenLine className="w-[1.1rem] h-[1.1rem]" /></button>
                     <button type="button" data-on={tool === 'marker' || undefined} onClick={() => setTool('marker')} aria-label={t('Маркер')} title={t('Маркер')}><Highlighter className="w-[1.1rem] h-[1.1rem]" /></button>
                     <button type="button" data-on={tool === 'eraser' || undefined} onClick={() => setTool('eraser')} aria-label={t('Өчүргүч')} title={t('Өчүргүч')}><Eraser className="w-[1.1rem] h-[1.1rem]" /></button>
+                    <button type="button" data-on={tool === 'lasso' || undefined} onClick={() => setTool('lasso')} aria-label={t('Тандоо')} title={t('Тандап жылдыруу')}><LassoSelect className="w-[1.1rem] h-[1.1rem]" /></button>
                 </span>
                 {tool === 'eraser' ? <span className="ink-group ink-erase" role="radiogroup" aria-label={t('Өчүргүч')}>
                     <button type="button" role="radio" aria-checked={!spot} data-on={!spot || undefined} onClick={() => setSpot(false)}>{t('Бүт сызык')}</button>
                     <button type="button" role="radio" aria-checked={spot} data-on={spot || undefined} onClick={() => setSpot(true)}>{t('Тийген жери')}</button>
                 </span> : <><span className="ink-group">
-                    {INKS.map((c, i) => <button key={c} type="button" className="ink-color" data-on={color === c || undefined} style={{ ['--ink' as string]: inkColor(c) }} onClick={() => setColor(c)} aria-label={INK_NAME[i]()} title={INK_NAME[i]()} />)}
+                    {INKS.map((c, i) => <button key={c} type="button" className="ink-color" data-on={color === c || undefined} style={{ ['--ink' as string]: inkColor(c) }} onClick={() => { setColor(c); if (tool === 'lasso' && sel) swap(s => remember({ ...s, c }, shapeOf(s).pts)); }} aria-label={INK_NAME[i]()} title={INK_NAME[i]()} />)}
                 </span>
                 <span className="ink-group">
                     {WIDTHS.map((w, i) => <button key={w} type="button" className="ink-width" data-on={wIdx === i || undefined} onClick={() => setWIdx(i)} aria-label={t('Калыңдыгы {0}', i + 1)}><i style={{ width: `${3 + i * 3}px`, height: `${3 + i * 3}px` }} /></button>)}
@@ -355,6 +417,7 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
                     <button type="button" onClick={fwd} disabled={!steps.fwd} aria-label={t('Кайра жасоо')} title={t('Кайра жасоо')}><Redo2 className="w-[1.1rem] h-[1.1rem]" /></button>
                     <button type="button" data-on={fingers || undefined} onClick={() => setFingers(f => !f)} aria-pressed={fingers} aria-label={t('Манжа менен жазуу')} title={fingers ? t('Манжа да жазат') : t('Манжа барактайт, калем жазат')}><Hand className="w-[1.1rem] h-[1.1rem]" /></button>
                 </span>
+                <span className="ink-group"><button type="button" data-on={big || undefined} aria-pressed={big} onClick={() => setBig(b => !b)} aria-label={big ? t('Кадимки көрүнүш') : t('Толук экран')} title={big ? t('Кадимки көрүнүш') : t('Толук экран')}>{big ? <Minimize2 className="w-[1.1rem] h-[1.1rem]" /> : <Maximize2 className="w-[1.1rem] h-[1.1rem]" />}</button></span>
                 <span className="ink-group ink-zoom" role="group" aria-label={t('Масштаб')}>
                     <button type="button" onClick={() => zoomTo(zoom - ZOOM.step)} disabled={zoom <= ZOOM.min} aria-label={t('Кичирээк')}><Minus className="w-4 h-4" /></button>
                     <button type="button" className="ink-zoom-n tabular" onClick={() => zoomTo(1)} title={t('Баштапкы өлчөм')}>{Math.round(zoom * 100)}%</button>
@@ -364,7 +427,15 @@ export const InkPage: React.FC<{ id: string; paper: Paper }> = ({ id, paper }) =
             {full && <p className="ink-full" role="alert">{t('Акыркы жазганыңыз сакталган жок, браузерде орун калбады. Керексиз жазмаларды өчүрүп, себетти тазалаңыз.')}</p>}
             <div className="ink-pages" ref={pagesRef} data-fingers={fingers || undefined} data-wide={zoom > 1 || undefined}>
                 {Array.from({ length: doc.pages }, (_, i) => (
-                    <Page key={i} index={i} strokes={pageLists.get(i) ?? []} paper={paper} width={width} near={near} theme={theme} onDown={onDown} onDrop={doc.pages > 1 ? dropPage : undefined} />
+                    <Page key={i} index={i} strokes={pageLists.get(i) ?? []} paper={paper} width={width} near={near} theme={theme} onDown={onDown} onDrop={doc.pages > 1 ? dropPage : undefined}>
+                        {sel?.page === i && !held && <div className="ink-sel" style={{ left: sel.box[0] * width / PAGE_W, top: sel.box[1] * width / PAGE_W, width: (sel.box[2] - sel.box[0]) * width / PAGE_W, height: (sel.box[3] - sel.box[1]) * width / PAGE_W }}>
+                            <span data-low={sel.box[1] * width / PAGE_W < 56 || undefined} data-right={sel.box[0] > PAGE_W * 0.6 || undefined} onPointerDown={e => e.stopPropagation()}>
+                                <button type="button" onClick={() => { const add = sel.list.map(s => shifted(s, sel.box[2] < PAGE_W - 30 ? 24 : 0, sel.box[3] < PAGE_H - 30 ? 24 : 0)); change([...docRef.current.strokes, ...add]); setSel({ page: i, list: add, box: around(add) }); }}><Copy className="w-4 h-4" />{t('Көчүрмө')}</button>
+                                <button type="button" onClick={() => { change(docRef.current.strokes.filter(s => !sel.list.includes(s))); setSel(null); }}><Trash2 className="w-4 h-4" />{t('Өчүрүү')}</button>
+                                <button type="button" onClick={() => setSel(null)} aria-label={t('Жабуу')}><X className="w-4 h-4" /></button>
+                            </span>
+                        </div>}
+                    </Page>
                 ))}
             </div>
             <button type="button" className="ink-add" onClick={() => change(docRef.current.strokes, docRef.current.pages + 1)}><Plus className="w-4 h-4" />{t('Дагы бир барак')}</button>

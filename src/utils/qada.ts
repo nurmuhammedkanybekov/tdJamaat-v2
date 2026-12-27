@@ -151,3 +151,19 @@ export const closedTimes = (city: City, now: Date): Array<{ k: Closed; from: Dat
     ];
 };
 export const closedNow = (city: City, now: Date) => closedTimes(city, now).find(c => now >= c.from && now < c.to) ?? null;
+
+export interface Road { unit: 'day' | 'month'; size: number; all: number; full: number; part: number; toNext: number }
+/** The whole debt cut into pieces a person can finish: days when it is short, months when it is long. */
+export const roadOf = (v: QadaView): Road => {
+    const day = Math.max(1, v.rows.length), unit = v.total <= 45 * day ? 'day' as const : 'month' as const;
+    const size = unit === 'day' ? day : day * 30, all = Math.ceil(v.total / size), full = Math.floor(v.done / size);
+    const end = Math.min(v.total, (full + 1) * size), part = v.left ? (v.done - full * size) / Math.max(1, end - full * size) : 0;
+    return { unit, size, all, full: v.left ? full : all, part, toNext: v.left ? end - v.done : 0 };
+};
+/** Prayers a day over the last two weeks, counted from the first day that has any. Too few days say nothing. */
+export const realPace = (s: QadaStore, now = new Date()): number => {
+    const days = daysDone(s, 14, now), from = days.findIndex(d => d.n > 0);
+    if (from < 0 || days.length - from < 5) return 0;
+    const list = days.slice(from, days[days.length - 1].n ? undefined : -1);
+    return list.reduce((n, d) => n + d.n, 0) / list.length;
+};

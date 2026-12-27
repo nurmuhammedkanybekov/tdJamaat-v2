@@ -162,3 +162,27 @@ export const boxOf = (pts: Pt[], pad: number): Box => {
     for (const [x, y] of pts) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; }
     return [a - pad, b - pad, c + pad, d + pad];
 };
+
+const inside = (loop: Array<[number, number]>, x: number, y: number) => {
+    let odd = false;
+    for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+        const [ax, ay] = loop[i], [bx, by] = loop[j];
+        if ((ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd;
+    }
+    return odd;
+};
+/** A stroke is picked when most of it lies in the loop, so a loop drawn carelessly still takes the whole word. */
+export const caught = (pts: Pt[], loop: Array<[number, number]>) => {
+    if (loop.length < 3) return false;
+    const line = dense(pts, 4);
+    return line.filter(([x, y]) => inside(loop, x, y)).length > line.length * 0.6;
+};
+export const moved = (pts: Pt[], dx: number, dy: number): Pt[] => pts.map(([x, y, p]) => [x + dx, y + dy, p]);
+/** For a line held still at its end: straight if it was meant to be straight. A nearly level or upright one is made exactly so. */
+export const straight = (pts: Pt[]): Pt[] | null => {
+    if (pts.length < 2) return null;
+    const a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    if (len < 40 || pts.some(([x, y]) => Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / len > len * 0.09)) return null;
+    const p = pts.reduce((n, q) => n + q[2], 0) / pts.length;
+    return [[a[0], a[1], p], [Math.abs(dx) < len * 0.035 ? a[0] : b[0], Math.abs(dy) < len * 0.035 ? a[1] : b[1], p]];
+};

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanQada, closedNow, closedTimes, daysToFinish, estimate, mergeQada, missedOne, prayed, prayedDay, qadaView, setLeft } from './qada';
+import { cleanQada, closedNow, closedTimes, daysToFinish, estimate, mergeQada, missedOne, prayed, prayedDay, qadaView, realPace, roadOf, setLeft } from './qada';
 import { mergeZikr } from './cloudMerge';
 import { CITIES } from './prayer';
 
@@ -53,6 +53,23 @@ describe('missed prayers', () => {
         expect(closedNow(city, new Date(noon.to.getTime() - 60000))?.k).toBe('zenith');
         expect(closedNow(city, new Date(set.to.getTime() - 60000))?.k).toBe('sunset');
         expect(closedNow(city, set.to)).toBeNull();
+    });
+    it('the road is cut into days when it is short and months when it is long', () => {
+        expect(roadOf(qadaView(prayed(start(), 'fajr', 8, now), now))).toEqual({ unit: 'day', size: 6, all: 10, full: 1, part: 2 / 6, toNext: 4 });
+        const long = setLeft(cleanQada(null), { fajr: 400, dhuhr: 400, asr: 400, maghrib: 400, isha: 400, witr: 400 }, 1);
+        expect(roadOf(qadaView(prayed(long, 'asr', 200, now), now))).toMatchObject({ unit: 'month', all: 14, full: 1, toNext: 160 });
+        let all = start(); for (let i = 0; i < 10; i++) all = prayedDay(all, now);
+        expect(roadOf(qadaView(all, now))).toMatchObject({ all: 10, full: 10, toNext: 0 });
+    });
+    it('yesterday can be marked today', () => {
+        const y = new Date(2026, 11, 25, 12), s = prayed(start(), 'isha', 2, y);
+        expect([qadaView(s, now).today, qadaView(s, y).today, qadaView(s, now).left]).toEqual([0, 2, 58]);
+    });
+    it('the real pace needs a few days and does not punish a day that has just begun', () => {
+        let s = start();
+        for (let i = 1; i <= 6; i++) s = prayed(s, 'fajr', 1, new Date(2026, 11, 26 - i, 12));
+        expect(realPace(s, now)).toBe(1);
+        expect(realPace(prayed(start(), 'fajr', 5, now), now)).toBe(0);
     });
     it('broken data does not break the page', () => {
         expect(qadaView(cleanQada({ base: { n: { fajr: 'x', asr: -4 } }, done: [1], missed: { d: { bad: { fajr: [1, 0] } } } })).left).toBe(0);
