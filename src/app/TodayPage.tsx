@@ -2,31 +2,33 @@ import { useStanding } from './useStanding';
 import { Skyline } from '../components/Skyline';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronRight, Compass, MapPin, PenLine, Sunrise } from 'lucide-react';
+import { Check, ChevronRight, Clock3, Compass, MapPin, PenLine } from 'lucide-react';
 import { Crown, Horn, Mark, Medallion } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
-import type { City, PrayerKey } from '../utils/prayer';
-import { PRAYER_NAMES, PRAYER_ORDER, clock, nextPrayer, prayerNow, prayerTimes, tahajjudFor } from '../utils/prayer';
+import type { City } from '../utils/prayer';
+import { PRAYER_NAMES, clock, nextPrayer, prayerNow, prayerTimes, tahajjudFor } from '../utils/prayer';
 import { formatHijri, isRamadan } from '../utils/hijri';
 import { hijriOf, holyDaysOf, shift, sunnahFast } from '../utils/islamicCalendar';
 import { loadCalendar } from './fasting';
 import { CampInvite } from './CampInvite';
 import { TodayPlans } from './TodayPlans';
-import { JournalTool, TodaySalah } from './TodaySalah';
+import { DayClock } from './DayClock';
+import { DayRow, MiniDial } from './DayRow';
 import { TodayKaza } from './TodayKaza';
 import { useMemberData } from './memberData';
-import { currentSalah } from '../utils/salah';
+import { FIVE, currentSalah, gaps, markOn, salahDay } from '../utils/salah';
+import { useSalah } from './salahStore';
 import { roman } from '../utils/roman';
 import { FirstSteps } from './FirstSteps';
-import { loadZikr, todayTotal } from '../utils/zikr';
+import { dayKey, loadZikr, todayTotal } from '../utils/zikr';
 import { calculateMemberScore } from '../utils/scoring';
 import { formatWeekRange } from '../utils/weekDates';
 import { DayChallenges } from './DayChallenges';
 import { useMyMemberId } from './myPerson';
 import { withReload } from '../lazyLoad';
-import { figure, t, dateLocale } from '../i18n';
+import { t, dateLocale } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { AppContext } from './context';
 import { dutyOf } from './duty';
@@ -118,67 +120,12 @@ const DutyLine: React.FC = () => {
     );
 };
 
-const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; nextAt: Date; night: { from: Date; to: Date; midnight: Date; running: boolean }; nightLabel: string }> = ({ times, now, span, focus, night, nightLabel }) => {
-    const R = 94;
-    const mins = (d: Date) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
-    const noon = mins(times.dhuhr);
-    const ang = (d: Date) => ((((mins(d) - noon) / 1440) * 360) % 360 + 360) % 360;
-    const pt = (a: number, r = R) => { const rad = (a - 90) * Math.PI / 180; return [100 + r * Math.cos(rad), 100 + r * Math.sin(rad)]; };
-    const arc = (from: Date, to: Date, r = R) => {
-        const a0 = ang(from); let a1 = ang(to); if (a1 <= a0) a1 += 360;
-        const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
-        return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
-    };
-    const day = mins(now) >= mins(times.sunrise) && mins(now) < mins(times.maghrib);
-    const [sx, sy] = pt(ang(now));
-    const bands: Array<[Date, Date, string]> = [
-        [times.isha, times.fajr, 'is-night'], [times.fajr, times.sunrise, 'is-twilight'], [times.sunrise, times.maghrib, 'is-day'], [times.maghrib, times.isha, 'is-twilight']
-    ];
-    const rays = Array.from({ length: 8 }, (_, i) => i * 45);
-    const RN = 86;
-    const n0 = ang(night.from); let n1 = ang(night.to); if (n1 <= n0) n1 += 360;
-    const nStars = Math.max(2, Math.round((n1 - n0) / 7)) + 1;
-    const stars = Array.from({ length: nStars }, (_, i) => n0 + ((n1 - n0) * i) / (nStars - 1));
-    const star = (a: number, r: number, s: number) => { const [x, y] = pt(a, r); return `M${x},${y - s} L${x + s * .28},${y - s * .28} L${x + s},${y} L${x + s * .28},${y + s * .28} L${x},${y + s} L${x - s * .28},${y + s * .28} L${x - s},${y} L${x - s * .28},${y - s * .28} Z`; };
-    const [mx, my] = pt(ang(night.midnight), RN);
-    const mid = ((n0 + n1) / 2) % 360, low = mid > 90 && mid < 270, rt = RN - 4.2;
-    const [tx0, ty0] = pt(low ? n1 : n0, low ? rt + 2.4 : rt), [tx1, ty1] = pt(low ? n0 : n1, low ? rt + 2.4 : rt);
-    const namePath = `M${tx0.toFixed(2)},${ty0.toFixed(2)} A${low ? rt + 2.4 : rt},${low ? rt + 2.4 : rt} 0 ${n1 - n0 > 180 ? 1 : 0} ${low ? 0 : 1} ${tx1.toFixed(2)},${ty1.toFixed(2)}`;
-    return (
-        <svg viewBox="0 0 200 200" className="dial-ring day-dial" aria-hidden="true">
-            <circle cx="100" cy="100" r={R + 5.5} className="dd-frame" />
-            {bands.map(([f, to, c], i) => <path key={i} d={arc(f, to)} className={`dd-band ${c}`} />)}
-            {Array.from({ length: 24 }, (_, h) => h % 6 === 0 ? null : <line key={h} x1="100" x2="100" y1={100 - R - 5.5} y2={100 - R - 3.6} transform={`rotate(${h * 15 - noon / 4} 100 100)`} className="dd-tick" />)}
-            <g className={`dd-night ${night.running ? 'is-running' : ''}`}>
-                <path id="dd-night-arc" d={arc(night.from, night.to, RN)} className="dd-night-line" />
-                <path id="dd-night-text" d={namePath} fill="none" stroke="none" />
-                <text className="dd-night-name"><textPath href="#dd-night-text" startOffset="50%" textAnchor="middle">{nightLabel}</textPath></text>
-                {stars.map((a, i) => <path key={i} d={star(a, RN, i === 0 ? 2.1 : 1.1)} className={`dd-star ${i === 0 ? 'is-first' : ''}`} style={{ animationDelay: `${i * 0.35}s` }} />)}
-                <g transform={`rotate(45 ${mx} ${my})`}><rect x={mx - 1.3} y={my - 1.3} width="2.6" height="2.6" className="dd-midnight" /></g>
-            </g>
-            <path d={arc(day ? times.sunrise : times.maghrib, now, R)} className={`dd-trail ${day ? 'is-sun' : 'is-moon'}`} />
-            {span && span[1].getTime() > now.getTime() && <>
-                <path d={arc(span[0], span[1], R)} className="dd-win" />
-                {now.getTime() > span[0].getTime() && <path d={arc(span[0], now, R)} className="dd-win-done" />}
-            </>}
-            {PRAYER_ORDER.map(k => {
-                const [x, y] = pt(ang(times[k])); const big = k === focus; const s2 = big ? 4.2 : 2.5;
-                if (k === 'sunrise' && !big) return <g key={k} className={`dd-rise ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`}><circle cx={x} cy={y} r="1.9" />{[0, 60, 120, 180, 240, 300].map(r => <line key={r} x1={x} y1={y - 2.9} x2={x} y2={y - 3.9} transform={`rotate(${r} ${x} ${y})`} />)}</g>;
-                return (
-                    <g key={k} transform={`rotate(45 ${x} ${y})`} className={`dd-gem ${big ? 'is-focus' : ''} ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`}>
-                        {big && <rect x={x - s2 - 2.2} y={y - s2 - 2.2} width={(s2 + 2.2) * 2} height={(s2 + 2.2) * 2} className="dd-gem-ring" />}
-                        <rect x={x - s2} y={y - s2} width={s2 * 2} height={s2 * 2} />
-                    </g>
-                );
-            })}
-            <g className={`dd-body ${day ? 'is-sun' : 'is-moon'}`} transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`}>
-                {day ? <>
-                    {rays.map(r => <line key={r} x1="0" y1="-5.4" x2="0" y2="-7.6" transform={`rotate(${r})`} className="dd-ray" />)}
-                    <circle r="3.6" className="dd-sun" />
-                </> : <path d="M1.8,-4.6 A4.9,4.9 0 1 0 1.8,4.6 A3.7,3.7 0 1 1 1.8,-4.6 Z" className="dd-moon" />}
-            </g>
-        </svg>
-    );
+/** How many of today's prayers are marked, and the way to the journal. A gap in the last days opens its own day. */
+const JournalRow: React.FC<{ now: Date; city: City }> = ({ now, city }) => {
+    const [store] = useSalah();
+    const day = salahDay(city, now), open = gaps(store, day), n = FIVE.filter(p => ['j', 'a'].includes(markOn(store, day, p))).length;
+    return <DayRow dial={<MiniDial n={n} of={5}>{n === 5 ? <Check /> : n}</MiniDial>} title={t('Намаз күндөлүгү')} sub={open.length ? t('{0} намаз белгиленген жок', open.length) : n === 5 ? t('беш намаз тең окулду') : t('бүгүн {0} / {1}', n, 5)}
+        onClick={() => go(open.length ? `#/salah/${dayKey(open[0].d)}` : '#/salah')} />;
 };
 
 const fmt1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
@@ -203,27 +150,9 @@ const JamaatBlock: React.FC<{ name: string | null; houseName: string | null }> =
     return (
         <Section eyebrow={t('Жамаат')}>
             <NewsTeaser />
-            <nav className="jb" aria-label={t('Жамаат')}>
-                {(link || name) && (
-                    <button type="button" onClick={() => go('#/house/me')}>
-                        <b className="jb-n font-display tabular">{mine ? fmt1(mine.score) : initial || '·'}</b>
-                        <span className="font-display">{t('Барагым')}</span>
-                        <small>{mine ? t('{0}-аптадагы упайым', mine.week) : houseName ?? name}</small>
-                    </button>
-                )}
-                <button type="button" onClick={() => go('#/jamaat')}>
-                    {place ? <b className="jb-n font-display tabular">{roman(place.place)}</b> : <b className="jb-n"><Mark size={30} /></b>}
-                    <span className="font-display">{place && houseName ? houseName : t('Жамаат')}</span>
-                    <small>{place ? t('{0} үйдүн ичинен', place.of) : t('үйлөрдүн жарышы')}</small>
-                </button>
-                {week && (
-                    <button type="button" onClick={() => go('#/overview')}>
-                        <b className="jb-n font-display tabular">{filled}<i>/{week.teams.length}</i></b>
-                        <span className="font-display">{t('Жыйынтыктар')}</span>
-                        <small>{t('{0}-апта', week.weekNumber)}</small>
-                    </button>
-                )}
-            </nav>
+            {(link || name) && <DayRow dial={<span className="md is-plain"><b className="font-display">{initial || '·'}</b></span>} title={t('Менин барагым')} sub={mine ? t('{0}-аптада {1} упай', mine.week, fmt1(mine.score)) : houseName ?? name} onClick={() => go('#/house/me')} />}
+            <DayRow dial={<span className="md is-plain"><b className="font-display">{place ? roman(place.place) : <Mark size={24} />}</b></span>} title={place && houseName ? houseName : t('Жамаат')} sub={place ? t('{0} үйдүн ичинен {1}-орун', place.of, place.place) : t('үйлөрдүн жарышы')} onClick={() => go('#/jamaat')} />
+            {week && <DayRow dial={<MiniDial n={filled} of={week.teams.length}>{filled}</MiniDial>} title={t('Жыйынтыктар')} sub={t('{0}-апта, {1} үйдүн {2} киргизди', week.weekNumber, week.teams.length, filled)} onClick={() => go('#/overview')} />}
         </Section>
     );
 };
@@ -321,30 +250,14 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 {!ramadan && (holy || tonight || sunnah || sunnahNext) && <button onClick={() => go('#/calendar')} className="hijri-link hijri-sep" style={{ color: 'var(--gold)' }}>{tonight && (!holy || now.getHours() >= 12) ? t('бүгүн кечинде: {0}', tonight.name()) : holy ? holy.name() : sunnah ? t('сүннөт орозо күнү') : t('эртең сүннөт орозо')}</button>}
             </div>
             </div>
-            <div className="dial mt-5" role="timer" data-sky-cover>
-                <span className="dial-medallion" aria-hidden="true"><Medallion size={430} className="spin-slow" /></span>
-                <span className="hero-glow" aria-hidden="true" />
-                <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} nextAt={next.at} night={tahajjud} nightLabel={`${t('Тахажжуд')} ${clock(tahajjud.from, city.tz)}`} />
-                <div className="dial-in">
-                    <div className="eyebrow" style={{ color: 'var(--gold)' }}>{shown ? t('Азыр') : t('Кийинки намаз')}</div>
-                    <h1 key={focus.key} className="font-display leading-[1] text-[3.2rem] sm:text-[4.4rem] dial-name">{PRAYER_NAMES[focus.key]}</h1>
-                    <div className="dial-below">
-                    <div className="font-display tabular text-[1.2rem] sm:text-[1.45rem]" style={{ color: 'var(--text-primary)' }}>
-                        {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
-                    </div>
-                    {left > 0 && <div className="mt-2 text-[0.88rem] sm:text-[0.95rem] dial-left is-one" data-soon={soon || undefined}>{!shown ? t('{0} калды', dur(left)) : goal.key === 'sunrise' ? t('Күн чыкканга {0} калды', dur(left)) : ramadan && goal.key === 'maghrib' ? t('Ифтарга {0} калды', dur(left)) : t('{0} намазына {1}', PRAYER_NAMES[goal.key], dur(left))}</div>}
-                    </div>
-                </div>
-            </div>
-            <div className="hero-act">
-                <TodaySalah now={now} city={city} />
-                <nav className="hero-tools" aria-label={t('Намаз')}>
-                    <button type="button" onClick={() => go('#/namaz')} aria-label={`${t('Намаз убактылары')}, ${t('Күн чыгыш')} ${clock(times.sunrise, city.tz)}`}><Sunrise strokeWidth={1.4} /><span className="tabular">{clock(times.sunrise, city.tz)}</span></button>
-                    <button type="button" onClick={() => go('#/qibla')}><Compass strokeWidth={1.4} /><span>{t('Кыбла')}</span></button>
-                    <button type="button" onClick={() => setSheet(true)} title={t('шаарды алмаштыруу')}><MapPin strokeWidth={1.4} /><span>{city.name}</span></button>
-                    <JournalTool now={now} city={city} />
-                </nav>
-            </div>
+            <DayClock times={times} now={now} city={city} focus={focus.key} soon={soon} hijriDay={hijri?.day ?? null} night={tahajjud}
+                range={shown ? `${clock(shown.at, city.tz)} – ${clock(shown.endsAt, city.tz)}` : clock(next.at, city.tz)}
+                label={left <= 0 ? '' : !shown ? t('{0} калды', dur(left)) : goal.key === 'sunrise' ? t('Күн чыкканга {0} калды', dur(left)) : ramadan && goal.key === 'maghrib' ? t('Ифтарга {0} калды', dur(left)) : t('{0} намазына {1}', PRAYER_NAMES[goal.key], dur(left))} />
+            <nav className="almanac" aria-label={t('Намаз')}>
+                <button onClick={() => go('#/namaz')}><Clock3 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Намаз убактылары')}</span></button>
+                <button onClick={() => go('#/qibla')}><Compass className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Кыбла')}</span></button>
+                <button onClick={() => setSheet(true)} title={t('шаарды алмаштыруу')}><MapPin className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{city.name}</span></button>
+            </nav>
             <Skyline />
         </div>
     );
@@ -365,23 +278,11 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
             <div className="day-cols">
                 <div>
                     <Section eyebrow={t('Бүгүн')} action={<button type="button" className="eyebrow hit" style={{ color: 'var(--gold)' }} onClick={() => go('#/calendar')}>{t('Күндүн планы')}</button>}>
-                    <div className="now3">
-                        <button onClick={() => go(`#/tasbihat/${prayer}`)} className="now3-col">
-                            <span className={`now3-gem ${doneNow ? 'is-done' : ''}`} aria-hidden="true">{doneNow && <Check className="w-4 h-4" strokeWidth={2} />}</span>
-                            <span className="now3-t font-display">{t('Тасбихат')}</span>
-                            <span className="now3-s">{doneNow ? t('Окулду · {0} / 5', readToday) : t('Бүгүн {0} / 5', readToday)}</span>
-                        </button>
-                        <button onClick={() => go('#/zikr/namaz')} className="now3-col">
-                            <span className="now3-n font-display tabular" aria-hidden="true">33</span>
-                            <span className="now3-t font-display">{t('Тасбих')}</span>
-                            <span className="now3-s tabular">{zikrToday > 0 ? t('Бүгүн {0} зикир', figure(zikrToday)) : '33 · 33 · 34'}</span>
-                        </button>
-                        <button onClick={() => go(byMark ? `#/quran/p/${resume.page}` : last ? (last.page && loadMode() !== 'surah' ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran')} className="now3-col">
-                            <span className="now3-ar quran-text" aria-hidden="true">ق</span>
-                            <span className="now3-t font-display">{byMark ? t('{0}-бет', resume.page) : last ? last.name : t('Куран')}</span>
-                            <span className="now3-s">{byMark ? t('{0}-пара · бүгүн {1} бет', juzOf(resume.page), pagesOn(practice)) : last ? t('{0}-аят · бүгүн {1} бет', last.ayah, pagesOn(practice)) : t('Окуп баштоо')}</span>
-                        </button>
-                    </div>
+                        <JournalRow now={now} city={city} />
+                        <DayRow dial={<MiniDial n={readToday} of={5}>{doneNow ? <Check /> : readToday}</MiniDial>} title={t('Тасбихат')} sub={doneNow ? t('{0} тасбихаты окулду', PRAYER_NAMES[prayer]) : t('{0} намазынан кийин', PRAYER_NAMES[prayer])} onClick={() => go(`#/tasbihat/${prayer}`)} />
+                        <DayRow dial={<MiniDial n={0} of={1}>{pagesOn(practice)}</MiniDial>} title={t('Куран')} sub={byMark ? t('{0}-пара, {1}-бет', juzOf(resume.page), resume.page) : last ? t('{0}, {1}-аят', last.name, last.ayah) : t('Окуп баштоо')}
+                            onClick={() => go(byMark ? `#/quran/p/${resume.page}` : last ? (last.page && loadMode() !== 'surah' ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran')} />
+                        <DayRow dial={<MiniDial n={0} of={1}>{zikrToday > 999 ? `${Math.floor(zikrToday / 1000)}k` : zikrToday}</MiniDial>} title={t('Зикир')} sub={t('Намаздан кийинки 33')} onClick={() => go(zikrToday ? '#/zikr' : '#/zikr/namaz')} />
                         <TodayKaza now={now} prayer={currentSalah(city, now)} />
                         <TodayPlans now={now} />
                     </Section>
