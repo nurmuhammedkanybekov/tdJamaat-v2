@@ -60,6 +60,7 @@ export const CopyWeek: React.FC<{ totals: WeekTotals }> = ({ totals }) => {
 
 export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday: number }> = ({ totals, synced, zikrToday }) => {
     const [fixing, setFixing] = useState(false);
+    const staff = useContext(AppContext).signedIn;
     const [, bump] = useState(0);
     const zikr = loadZikr(), practice = loadPractice();
     const days = useMemo(() => { const [y, m, d] = totals.start.split('-').map(Number); return Array.from({ length: 7 }, (_, i) => new Date(y, m - 1, d + i, 12)); }, [totals.start]);
@@ -95,7 +96,7 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
                 })}
             </div>
             <div className="wk7-foot">
-                <span>{synced ? <em>{t('Бул сандарды капитаныңыз да көрөт.')}</em> : t('Бүгүн {0} зикир', zikrToday)}</span>
+                <span>{synced && !staff ? <em>{t('Бул сандарды капитаныңыз да көрөт.')}</em> : t('Бүгүн {0} зикир', zikrToday)}</span>
                 <span className="wk7-acts">
                     <button type="button" onClick={() => setFixing(true)}>{t('Оңдоо')}</button>
                     {!synced && <CopyWeek totals={totals} />}

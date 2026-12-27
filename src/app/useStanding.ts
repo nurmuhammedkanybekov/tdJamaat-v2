@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { DataFile } from '../types';
 import { calculateHouseRating } from '../utils/scoring';
+import { lastFilled } from '../utils/lastFilled';
 import { fetchJamaatFile } from '../services/dataService';
 
 export interface Standing { place: number; of: number; above: { id: string; name: string; v: number } | null; gap: number; lead: number }
@@ -8,7 +9,7 @@ export interface Standing { place: number; of: number; above: { id: string; name
 type Rank = { id: string; name: string; v: number };
 
 const ranksOf = (data: DataFile | null | undefined): Rank[] | null => {
-    const week = data?.weeks[data.weeks.length - 1];
+    const week = data?.weeks[lastFilled(data)];
     if (!week) return null;
     return week.teams.filter(x => x.submitted).map(x => ({ id: x.id, name: x.name, v: calculateHouseRating(x) })).sort((a, b) => b.v - a.v);
 };
@@ -44,7 +45,7 @@ const standingIn = (r: Rank[] | null, houseId: string | null | undefined): Stand
 };
 
 export const useStanding = (data: DataFile | null | undefined, houseId: string | null | undefined): Standing | null => {
-    const week = data?.weeks[data.weeks.length - 1];
+    const week = data?.weeks[lastFilled(data)];
     const whole = !!week && week.teams.filter(x => x.submitted && x.members.length > 0).length > 1;
     const [ranks, setRanks] = useState<Rank[] | null>(null);
     useEffect(() => {

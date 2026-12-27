@@ -9,7 +9,7 @@ import { TEAM_COLORS } from '../../utils/scoring';
 import { Avatar } from '../Avatar';
 import { ChartTooltip, SectionHeader } from '../ui';
 import { axisTick, scoreDomain } from '../../utils/style';
-import { lastFilled } from '../../utils/community';
+import { lastFilled } from '../../utils/lastFilled';
 import { t } from '../../i18n';
 
 interface ProgressViewProps {

@@ -4,10 +4,11 @@ import { Crown, Share2, TrendingDown, TrendingUp } from 'lucide-react';
 import type { DataFile, MetricValues } from '../types';
 import type { Insights } from '../utils/insights';
 import { METRICS, weekOf } from '../utils/insights';
-import { lastFilled, seasonTotals, weekOverWeek } from '../utils/community';
+import { seasonTotals, weekOverWeek } from '../utils/community';
 import { metricName } from '../utils/metrics';
 import { TEAM_COLORS } from '../utils/scoring';
 import { METRIC_UNIT as UNIT } from '../utils/metricUnit';
+import { lastFilled } from '../utils/lastFilled';
 import { t } from '../i18n';
 import { StarField } from './motion';
 

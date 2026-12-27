@@ -85,7 +85,7 @@ export const AppFrame: React.FC<{
                         )}
                         <button onClick={() => go('#/today')} aria-label="tdJamaat" className={`${back !== undefined ? 'hidden sm:flex' : 'flex'} items-center gap-2.5 min-w-0`} style={{ color: 'var(--gold)' }}>
                             <Mark size={40} solid className="flex-shrink-0" />
-                            <span className={`font-display text-[1.45rem] leading-none tracking-[0.02em] ${back === undefined && !TAB_PAGES.has(page) ? 'max-[440px]:hidden' : ''}`}>tdJamaat</span>
+                            <span className={`font-display text-[1.45rem] leading-none tracking-[0.02em] ${back === undefined && !TAB_PAGES.has(page) ? 'max-[440px]:hidden' : 'max-[345px]:hidden'}`}>tdJamaat</span>
                         </button>
                         {back !== undefined && <h1 className="page-bar-t sm:hidden flex-1 min-w-0 truncate font-display text-[1.12rem] min-[400px]:text-[1.3rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{title}</h1>}
                         <span className={back !== undefined ? 'hidden sm:block flex-1' : 'flex-1'} />

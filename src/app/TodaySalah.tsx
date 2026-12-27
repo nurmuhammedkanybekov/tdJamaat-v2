@@ -1,22 +1,26 @@
 import React from 'react';
+import { NotebookPen } from 'lucide-react';
 import { t } from '../i18n';
-import { Section } from './AppFrame';
 import { go } from './route';
 import { SalahDay } from './SalahDay';
-import { TodayKaza } from './TodayKaza';
 import { useSalah } from './salahStore';
 import type { City } from '../utils/prayer';
-import { currentSalah, gaps, salahDay } from '../utils/salah';
+import { gaps, salahDay } from '../utils/salah';
 import { dayKey } from '../utils/zikr';
 
-export const TodaySalah: React.FC<{ now: Date; city: City; children?: React.ReactNode }> = ({ now, city, children }) => {
+/** The prayers of today, in the first screen: when they are and whether they are done. */
+export const TodaySalah: React.FC<{ now: Date; city: City }> = ({ now, city }) => {
+    const day = salahDay(city, now);
+    return <SalahDay key={dayKey(day)} day={day} now={now} city={city} />;
+};
+
+/** The way to the prayer journal. The number is how many past prayers are still without a mark. */
+export const JournalTool: React.FC<{ now: Date; city: City }> = ({ now, city }) => {
     const [store] = useSalah();
-    const day = salahDay(city, now), open = gaps(store, day), left = open.length;
+    const open = gaps(store, salahDay(city, now)), left = open.length;
     return (
-        <Section eyebrow={t('Намаздарым')} action={<button type="button" className="eyebrow hit sd-book" style={{ color: 'var(--gold)' }} onClick={() => go(left ? `#/salah/${dayKey(open[0].d)}` : '#/salah')} aria-label={left ? `${t('Күндөлүк')}, ${t('{0} намаз белгиленген жок', left)}` : undefined}>{t('Күндөлүк')}{left > 0 && <i className="tabular">{left}</i>}</button>}>
-            <SalahDay key={dayKey(day)} day={day} now={now} city={city} />
-            {children}
-            <TodayKaza now={now} prayer={currentSalah(city, now)} />
-        </Section>
+        <button type="button" onClick={() => go(left ? `#/salah/${dayKey(open[0].d)}` : '#/salah')} aria-label={left ? `${t('Күндөлүк')}, ${t('{0} намаз белгиленген жок', left)}` : undefined}>
+            <NotebookPen strokeWidth={1.4} /><span>{t('Күндөлүк')}</span>{left > 0 && <i className="tabular">{left}</i>}
+        </button>
     );
 };

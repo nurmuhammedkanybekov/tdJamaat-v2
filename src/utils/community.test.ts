@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildInsights } from './insights';
 import { computeAwards } from './badges';
-import { hallOfFame, seasonRecords, lastFilled, seasonTotals, totalsFor, weekOverWeek } from './community';
+import { lastFilled } from './lastFilled';
+import { hallOfFame, seasonRecords, seasonTotals, totalsFor, weekOverWeek } from './community';
 import { card, dataFile, house, person, week, TARGETS } from '../test/factory';
 
 const df = dataFile(

@@ -2,9 +2,8 @@ import { useStanding } from './useStanding';
 import { Skyline } from '../components/Skyline';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar, PenLine } from 'lucide-react';
-import { Crown, Horn, Mark, Medallion, OrnamentDivider } from '../components/Ornament';
-import { Arch } from '../components/Arch';
+import { Check, ChevronRight, Compass, MapPin, PenLine, Sunrise } from 'lucide-react';
+import { Crown, Horn, Mark, Medallion } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
@@ -13,20 +12,21 @@ import { PRAYER_NAMES, PRAYER_ORDER, clock, nextPrayer, prayerNow, prayerTimes, 
 import { formatHijri, isRamadan } from '../utils/hijri';
 import { hijriOf, holyDaysOf, shift, sunnahFast } from '../utils/islamicCalendar';
 import { loadCalendar } from './fasting';
-import { useTahajjud, tonightKey } from './tahajjudStore';
 import { CampInvite } from './CampInvite';
-import { currentRound } from '../utils/tahajjud';
 import { TodayPlans } from './TodayPlans';
-import { TodaySalah } from './TodaySalah';
+import { JournalTool, TodaySalah } from './TodaySalah';
+import { TodayKaza } from './TodayKaza';
+import { useMemberData } from './memberData';
+import { currentSalah } from '../utils/salah';
+import { roman } from '../utils/roman';
 import { FirstSteps } from './FirstSteps';
 import { loadZikr, todayTotal } from '../utils/zikr';
-import { calculateHouseRating } from '../utils/scoring';
-import { weekComplete } from '../utils/insights';
+import { calculateMemberScore } from '../utils/scoring';
 import { formatWeekRange } from '../utils/weekDates';
 import { DayChallenges } from './DayChallenges';
 import { useMyMemberId } from './myPerson';
 import { withReload } from '../lazyLoad';
-import { t, dateLocale } from '../i18n';
+import { figure, t, dateLocale } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { AppContext } from './context';
 import { dutyOf } from './duty';
@@ -41,7 +41,6 @@ import { khatmOf } from '../utils/quranKhatm';
 import { juzOf } from './quranPages';
 import { loadPractice, pagesOn, tasbihatDone } from './practice';
 import { WeekCard } from './MyWeek';
-import { MemberSummary } from './MemberResults';
 import { takeAuthError } from '../services/memberService';
 import { useWeekTotals } from './useWeekTotals';
 import { NewsTeaser } from './Community';
@@ -54,7 +53,7 @@ const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель',
 const weekday = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { weekday: 'long' }) : KY_DAYS[d.getDay()]);
 const dayMonth = (d: Date) => (dateLocale() ? d.toLocaleDateString(dateLocale()!, { day: 'numeric', month: 'long' }) : `${d.getDate()}-${KY_MONTHS[d.getMonth()]}`);
 
-const dur = (ms: number) => { const m = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return `${h > 0 ? `${h} ${t('саат')} ` : ''}${m % 60} ${t('мүн')}`; };
+const dur = (ms: number) => { const m = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return `${h > 0 ? `${h} ${t('саат')} ` : ''}${m % 60} ${t('мүн')}`.replace(/ /g, '\u00a0'); };
 
 const RowLink: React.FC<{ onClick: () => void; eyebrow?: string; title: React.ReactNode; sub?: React.ReactNode; mark?: React.ReactNode }> = ({ onClick, eyebrow, title, sub, mark }) => (
     <button onClick={onClick} className="row-link w-full text-left py-4 px-1 flex items-center gap-4" style={{ borderBottom: '1px solid var(--border)' }}>
@@ -115,54 +114,6 @@ const DutyLine: React.FC = () => {
             <button type="button" className={todo ? 'bar-act duty-go' : 'duty-link'} onClick={() => go(to)}>
                 {todo && d.kind === 'captain' && <PenLine className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />}{act}{!todo && <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />}
             </button>
-        </div>
-    );
-};
-
-const Jamaat: React.FC = () => {
-    const { signedIn, data, houseId, houseName, role, member } = useContext(AppContext);
-    const week = data?.weeks[data.weeks.length - 1];
-    const ranking = useMemo(() => {
-        if (!week) return [];
-        return week.teams.filter(tm => tm.submitted).map(tm => ({ id: tm.id, name: tm.name, rating: calculateHouseRating(tm) })).sort((a, b) => b.rating - a.rating);
-    }, [week]);
-    if (!signedIn) {
-        if (member?.status === 'linked') {
-            return (
-                <div>
-                    <div className="pt-4 flex items-baseline justify-between gap-3">
-                        <span className="font-display text-[1.4rem]" style={{ color: 'var(--text-primary)' }}>{member.link.name} <span className="text-[1rem]" style={{ color: 'var(--text-muted)' }}>· {member.link.houseName}</span></span>
-                    </div>
-                    <MemberSummary link={member.link} />
-                </div>
-            );
-        }
-        if (member?.status === 'unlinked') {
-            return (
-                <RowLink onClick={() => go('#/account')} title={member.name} sub={t('Жеке аккаунт. Жамааттын мүчөсү болсоңуз, капитаныңызга {0} дарегин айтыңыз.', member.email)} />
-            );
-        }
-        return null;
-    }
-    if (!week) return <RowLink onClick={() => go('#/overview')} title={t('Жыйынтыктар')} />;
-    const mine = houseId ? ranking.findIndex(r => r.id === houseId) : -1;
-    const filled = week.teams.filter(tm => tm.submitted).length;
-    const dates = formatWeekRange(week.startDate ?? null, week.endDate ?? null);
-    return (
-        <div>
-            <RowLink
-                onClick={() => go('#/overview')}
-                eyebrow={`${t('{0}-апта', week.weekNumber)}${dates ? ` · ${dates}` : ''}`}
-                title={ranking[0] ? t('Алдыда: {0}', ranking[0].name) : t('Жыйынтыктар')}
-                sub={weekComplete(week) ? t('Апта жабылды') : t('{0} / {1} үй толтурду', filled, week.teams.length)}
-            />
-            {role === 'leader' && houseName && (
-                <RowLink
-                    onClick={() => go('#/overview')}
-                    title={mine >= 0 ? t('{0}: {1}-орун', houseName, mine + 1) : t('{0}: толтура элек', houseName)}
-                    sub={mine >= 0 ? t('{0} упай', ranking[mine].rating.toFixed(1)) : t('Ушул аптанын маалыматын киргизиңиз')}
-                />
-            )}
         </div>
     );
 };
@@ -230,74 +181,64 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
     );
 };
 
-const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string; next: PrayerKey }> = ({ times, now, tz, next }) => {
-    const keys = PRAYER_ORDER;
-    const t0 = now.getTime();
-    let pos = 0;
-    for (let i = 0; i < keys.length - 1; i++) {
-        const a = times[keys[i]].getTime(), b = times[keys[i + 1]].getTime();
-        if (t0 >= b) pos = i + 1;
-        else if (t0 >= a) { pos = i + (t0 - a) / (b - a); break; }
-    }
-    const between = t0 > times[keys[0]].getTime() && t0 < times[keys[keys.length - 1]].getTime();
-    const pct = (pos / (keys.length - 1)) * 100;
+const fmt1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
+
+/** Everything about the jamaat in one place: the newest message, my own page, the house. Numbers come from the last week that was filled in. */
+const JamaatBlock: React.FC<{ name: string | null; houseName: string | null }> = ({ name, houseName }) => {
+    const { data, houseId, member, signedIn } = useContext(AppContext);
+    const link = member?.status === 'linked' ? member.link : null;
+    const { data: own } = useMemberData(!!link);
+    const place = useStanding(data, houseId ?? link?.houseId ?? null);
+    const mine = useMemo(() => {
+        if (!link || !own) return null;
+        for (let i = own.weeks.length - 1; i >= 0; i--) {
+            const team = own.weeks[i].teams.find(x => x.id === link.houseId), me = team?.members.find(m => m.id === link.memberId);
+            if (team?.submitted && me && !me.excused) return { week: own.weeks[i].weekNumber, score: calculateMemberScore(me) };
+        }
+        return null;
+    }, [own, link]);
+    const week = signedIn ? data?.weeks[data.weeks.length - 1] : undefined;
+    const filled = week?.teams.filter(x => x.submitted).length ?? 0;
+    const initial = (name ?? '').trim().charAt(0).toUpperCase();
     return (
-        <div className="dp2" aria-label={t('Бүгүнкү намаз убактылары')}>
-            <div className="dp2-track" aria-hidden="true">
-                <span className="dp2-line"><i style={{ width: `${pct}%` }} /></span>
-                {between && <span className="dp2-now" style={{ left: `${pct}%` }} />}
-            </div>
-            <ol className="dp2-stations">
-                {keys.map(k => {
-                    const past = times[k].getTime() <= t0;
-                    const isNext = k === next;
-                    return (
-                        <li key={k} data-past={past || undefined} data-next={isNext || undefined} data-rise={k === 'sunrise' || undefined}>
-                            <i className="dp2-gem" aria-hidden="true" />
-                            <span className="dp2-name">{PRAYER_NAMES[k]}</span>
-                            <span className="dp2-time font-display tabular">{clock(times[k], tz)}</span>
-                        </li>
-                    );
-                })}
-            </ol>
-        </div>
+        <Section eyebrow={t('Жамаат')}>
+            <NewsTeaser />
+            <nav className="jb" aria-label={t('Жамаат')}>
+                {(link || name) && (
+                    <button type="button" onClick={() => go('#/house/me')}>
+                        <b className="jb-n font-display tabular">{mine ? fmt1(mine.score) : initial || '·'}</b>
+                        <span className="font-display">{t('Барагым')}</span>
+                        <small>{mine ? t('{0}-аптадагы упайым', mine.week) : houseName ?? name}</small>
+                    </button>
+                )}
+                <button type="button" onClick={() => go('#/jamaat')}>
+                    {place ? <b className="jb-n font-display tabular">{roman(place.place)}</b> : <b className="jb-n"><Mark size={30} /></b>}
+                    <span className="font-display">{place && houseName ? houseName : t('Жамаат')}</span>
+                    <small>{place ? t('{0} үйдүн ичинен', place.of) : t('үйлөрдүн жарышы')}</small>
+                </button>
+                {week && (
+                    <button type="button" onClick={() => go('#/overview')}>
+                        <b className="jb-n font-display tabular">{filled}<i>/{week.teams.length}</i></b>
+                        <span className="font-display">{t('Жыйынтыктар')}</span>
+                        <small>{t('{0}-апта', week.weekNumber)}</small>
+                    </button>
+                )}
+            </nav>
+        </Section>
     );
 };
 
-const DayGates: React.FC<{ name: string | null; houseName: string | null; mine: boolean; foot: string }> = ({ name, houseName, mine, foot }) => {
-    const { data, houseId, member } = useContext(AppContext);
-    const [th] = useTahajjud();
-    const round = currentRound(th, tonightKey(), loadCalendar().offset);
-    const live = round && round.status !== 'over' ? round : null;
-    const place = useStanding(data, houseId ?? (member?.status === 'linked' ? member.link.houseId : null))?.place ?? 0;
-    const initial = (name ?? '').trim().charAt(0).toUpperCase();
+/** My own numbers, one view at a time. */
+const MyProgress: React.FC<{ now: Date; synced: boolean; zikrToday: number }> = ({ now, synced, zikrToday }) => {
+    const totals = useWeekTotals();
+    const [view, setView] = useState<'week' | 'month'>('week');
     return (
-        <nav className="dg" aria-label={t('Бөлүмдөр')}>
-            <span className="dg-crown" aria-hidden="true"><i /><Horn size={26} strokeWidth={3.2} /><i /></span>
-            <div className="dg-row">
-                {(mine || name) && (
-                    <button type="button" className="dg-gate" onClick={() => go('#/house/me')}>
-                        <Arch />
-                        <span className="dg-med"><b className="font-display">{initial || '·'}</b></span>
-                        <b className="dg-name font-display"><span className="db-long">{t('Менин барагым')}</span><span className="db-short">{t('Барагым')}</span></b>
-                        <small>{houseName ?? name}</small>
-                    </button>
-                )}
-                <button type="button" className="dg-gate" onClick={() => go('#/jamaat')}>
-                    <Arch />
-                    <span className="dg-med"><Mark size={22} /></span>
-                    <b className="dg-name font-display">{t('Жамаат')}</b>
-                    <small className="tabular">{place ? t('{0}-орун', place) : t('үйлөрдүн жарышы')}</small>
-                </button>
-                <button type="button" className="dg-gate" onClick={() => go('#/challenges')}>
-                    <Arch />
-                    <span className="dg-med">{live ? <b className="font-display tabular">{live.count}</b> : <MoonStar className="w-4 h-4" strokeWidth={1.4} />}</span>
-                    <b className="dg-name font-display">{t('Чакырыктар')}</b>
-                    <small className="tabular">{live ? t('Тахажжуд · {0}/{1}', live.count, live.goal) : t('Тахажжуд, ай чакырыгы')}</small>
-                </button>
+        <Section eyebrow={t('Менин жолум')} action={view === 'week' ? <span className="qd-goal">{formatWeekRange(totals.start, totals.end)}</span> : undefined}>
+            <div className="fm-kind mp-tabs" role="tablist" aria-label={t('Менин жолум')}>
+                {([['week', t('Ушул апта')], ['month', t('Төрт апта')]] as const).map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={view === k} data-on={view === k || undefined} onClick={() => setView(k)}>{label}</button>)}
             </div>
-            <p className="dg-foot"><i />{foot}<i /></p>
-        </nav>
+            <div key={view} className="mp-pane" role="tabpanel">{view === 'week' ? <WeekCard totals={totals} synced={synced} zikrToday={zikrToday} /> : <DayCalendar now={now} />}</div>
+        </Section>
     );
 };
 
@@ -355,24 +296,30 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const last = loadLastRead();
     const resume = resumeOf({ opened: last, marked: loadMarkedAt(), read: khatmOf(practice.pages).round });
     const byMark = resume.from === 'marked';
-    const totals = useWeekTotals();
     const { member, signedIn } = useContext(AppContext);
     const linked = member?.status === 'linked' ? member.link : null;
     const myMember = useMyMemberId();
     const { self } = useSelf();
     const zikrToday = todayTotal(zikr);
     const stats = useStatsShown('day');
+    // four zeros tell a newcomer nothing, so the numbers wait for the first mark
+    const began = zikrToday > 0 || [zikr.days, practice.tasbihat, practice.pages].some(x => Object.keys(x ?? {}).length > 0);
     const tasDay = tasbihatDay(city, now);
     const readToday = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, tasDay)).length;
     const doneNow = tasbihatDone(practice, prayer, tasDay);
 
+    const account = member?.status === 'linked' || member?.status === 'unlinked';
+    // with an account the steps wait for the saved data, so they stand last there and push nothing down when they come
+    const steps = <FirstSteps onCity={() => setSheet(true)} hasAccount={account} />;
     const hero = (
         <div ref={heroRef} className="monument today-hero relative flex flex-col items-center text-center pt-14 sm:pt-10 pb-6 sm:pb-12">
-            <Crown className="draw-in h-auto w-[min(12rem,52%)]" style={{ color: 'var(--gold)' }} />
+            <div className="hero-hi">
+            <Crown className="draw-in hero-crown h-auto w-[min(12rem,52%)]" style={{ color: 'var(--gold)' }} />
             <div className="eyebrow mt-4 inline-flex items-center gap-2.5" style={{ color: 'var(--gold)' }}><span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span>{linked ? t('Ассалому алейкум, {0}', linked.name) : `${weekday(now)} · ${dayMonth(now)}`}<span className="greet-horn" aria-hidden="true"><Horn size={18} strokeWidth={4} /></span></div>
             <div className="text-[0.85rem] italic mt-1.5" style={{ color: 'var(--text-muted)' }}>
                 {linked && `${weekday(now)}, ${dayMonth(now)} · `}<button onClick={() => go('#/calendar')} className="hijri-link">{hijri ? formatHijri(hijri) : t('Календарь')}</button>{ramadan && <span style={{ color: 'var(--gold)' }}> · {t('Рамазан мубарак')}</span>}
                 {!ramadan && (holy || tonight || sunnah || sunnahNext) && <button onClick={() => go('#/calendar')} className="hijri-link hijri-sep" style={{ color: 'var(--gold)' }}>{tonight && (!holy || now.getHours() >= 12) ? t('бүгүн кечинде: {0}', tonight.name()) : holy ? holy.name() : sunnah ? t('сүннөт орозо күнү') : t('эртең сүннөт орозо')}</button>}
+            </div>
             </div>
             <div className="dial mt-5" role="timer" data-sky-cover>
                 <span className="dial-medallion" aria-hidden="true"><Medallion size={430} className="spin-slow" /></span>
@@ -389,19 +336,22 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </div>
                 </div>
             </div>
-            <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />
-            <nav className="almanac mt-7" aria-label={t('Намаз')}>
-                <button onClick={() => go('#/namaz')}><Clock3 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Намаз убактылары')}</span></button>
-                <button onClick={() => go('#/qibla')}><Compass className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Кыбла')}</span></button>
-                <button onClick={() => setSheet(true)} title={t('шаарды алмаштыруу')}><MapPin className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{city.name}</span></button>
-            </nav>
+            <div className="hero-act">
+                <TodaySalah now={now} city={city} />
+                <nav className="hero-tools" aria-label={t('Намаз')}>
+                    <button type="button" onClick={() => go('#/namaz')} aria-label={`${t('Намаз убактылары')}, ${t('Күн чыгыш')} ${clock(times.sunrise, city.tz)}`}><Sunrise strokeWidth={1.4} /><span className="tabular">{clock(times.sunrise, city.tz)}</span></button>
+                    <button type="button" onClick={() => go('#/qibla')}><Compass strokeWidth={1.4} /><span>{t('Кыбла')}</span></button>
+                    <button type="button" onClick={() => setSheet(true)} title={t('шаарды алмаштыруу')}><MapPin strokeWidth={1.4} /><span>{city.name}</span></button>
+                    <JournalTool now={now} city={city} />
+                </nav>
+            </div>
             <Skyline />
         </div>
     );
 
     return (
         <AppFrame page="today" title={t('Менин күнүм')} hero={hero} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[46rem] mx-auto">
+            <div className="day-top">
                 <DutyLine />
                 <CampInvite />
                 {authError && (
@@ -411,8 +361,10 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         <button onClick={() => go('#/kiruu')} className="text-[0.72rem] tracking-[0.16em] uppercase mt-2" style={{ color: 'var(--gold)' }}>{t('Кирүүнү текшерүү')} →</button>
                     </div>
                 )}
-
-                <TodaySalah now={now} city={city}>
+            </div>
+            <div className="day-cols">
+                <div>
+                    <Section eyebrow={t('Бүгүн')} action={<button type="button" className="eyebrow hit" style={{ color: 'var(--gold)' }} onClick={() => go('#/calendar')}>{t('Күндүн планы')}</button>}>
                     <div className="now3">
                         <button onClick={() => go(`#/tasbihat/${prayer}`)} className="now3-col">
                             <span className={`now3-gem ${doneNow ? 'is-done' : ''}`} aria-hidden="true">{doneNow && <Check className="w-4 h-4" strokeWidth={2} />}</span>
@@ -422,7 +374,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         <button onClick={() => go('#/zikr/namaz')} className="now3-col">
                             <span className="now3-n font-display tabular" aria-hidden="true">33</span>
                             <span className="now3-t font-display">{t('Тасбих')}</span>
-                            <span className="now3-s tabular">33 · 33 · 34</span>
+                            <span className="now3-s tabular">{zikrToday > 0 ? t('Бүгүн {0} зикир', figure(zikrToday)) : '33 · 33 · 34'}</span>
                         </button>
                         <button onClick={() => go(byMark ? `#/quran/p/${resume.page}` : last ? (last.page && loadMode() !== 'surah' ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran')} className="now3-col">
                             <span className="now3-ar quran-text" aria-hidden="true">ق</span>
@@ -430,49 +382,27 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                             <span className="now3-s">{byMark ? t('{0}-пара · бүгүн {1} бет', juzOf(resume.page), pagesOn(practice)) : last ? t('{0}-аят · бүгүн {1} бет', last.ayah, pagesOn(practice)) : t('Окуп баштоо')}</span>
                         </button>
                     </div>
-                </TodaySalah>
-
-                <Section eyebrow={t('Чакырыктар')} action={<button type="button" className="eyebrow hit" style={{ color: 'var(--gold)' }} onClick={() => go('#/challenges')}>{t('Баары')}</button>}>
-                    <DayChallenges memberId={myMember} tahajjudFrom={clock(tahajjud.from, city.tz)} tahajjudRunning={tahajjud.running} />
-                </Section>
-
-                {!signedIn && <FirstSteps onCity={() => setSheet(true)} hasAccount={member?.status === 'linked' || member?.status === 'unlinked'} />}
-
-                <Section eyebrow={t('Бүгүнкү пландар')}>
-                    <TodayPlans now={now} />
-                </Section>
-
-                {(linked || signedIn) && (
-                    <Section eyebrow={t('Жамааттан кабар')}>
-                        <NewsTeaser />
+                        <TodayKaza now={now} prayer={currentSalah(city, now)} />
+                        <TodayPlans now={now} />
                     </Section>
-                )}
-
-                <OrnamentDivider className="mt-12 mb-2" />
-                <Section eyebrow={t('Күндүн аяты')}>
-                    <DailyAyah now={now} />
-                </Section>
-
-                {stats && <>
-                <Section eyebrow={t('Менин аптам')} action={<span className="text-[0.72rem]" style={{ color: 'var(--text-muted)' }}>{formatWeekRange(totals.start, totals.end)}</span>}>
-                    <WeekCard totals={totals} synced={!!self} zikrToday={zikrToday} />
-                </Section>
-
-                <Section eyebrow={t('Акыркы төрт аптам')}>
-                    <DayCalendar now={now} />
-                </Section>
-                </>}
-
-                {(linked || signedIn || member?.status === 'unlinked') && (
-                    <Section eyebrow={linked ? t('Менин үйүм') : member?.status === 'unlinked' ? t('Аккаунт') : t('Жамаат')}>
-                        <Jamaat />
+                    {!signedIn && !account && steps}
+                    <Section eyebrow={t('Чакырыктар')} action={<button type="button" className="eyebrow hit" style={{ color: 'var(--gold)' }} onClick={() => go('#/challenges')}>{t('Баары')}</button>}>
+                        <DayChallenges memberId={myMember} tahajjudFrom={clock(tahajjud.from, city.tz)} tahajjudRunning={tahajjud.running} />
                     </Section>
-                )}
-
-                
-                {(linked || signedIn) && (
-                    <DayGates name={linked?.name ?? self?.name ?? null} houseName={linked?.houseName ?? self?.houseName ?? null} mine={!!linked} foot={`${hijri ? formatHijri(hijri) : ''}${hijri ? ' · ' : ''}${city.name}`} />
-                )}
+                    {!signedIn && account && steps}
+                </div>
+                <div>
+                    <Section eyebrow={t('Күндүн аяты')}>
+                        <DailyAyah now={now} />
+                    </Section>
+                    {stats && began && <MyProgress now={now} synced={!!self} zikrToday={zikrToday} />}
+                    {linked || signedIn ? <JamaatBlock name={linked?.name ?? self?.name ?? null} houseName={linked?.houseName ?? self?.houseName ?? null} />
+                        : member?.status === 'unlinked' && (
+                            <Section eyebrow={t('Аккаунт')}>
+                                <RowLink onClick={() => go('#/account')} title={member.name} sub={t('Жеке аккаунт. Жамааттын мүчөсү болсоңуз, капитаныңызга {0} дарегин айтыңыз.', member.email)} />
+                            </Section>
+                        )}
+                </div>
             </div>
             {sheet && <Suspense fallback={null}><CitySheet onClose={() => setSheet(false)} onCityChange={c => setCity(c)} onTimetable={() => { setSheet(false); go('#/namaz'); }} /></Suspense>}
         </AppFrame>
