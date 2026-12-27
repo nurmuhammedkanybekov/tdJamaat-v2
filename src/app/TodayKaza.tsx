@@ -1,8 +1,7 @@
 import React from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 import { figure, t } from '../i18n';
 import { go } from './route';
-import { DayRow, MiniDial } from './DayRow';
 import type { QadaPrayer } from '../utils/qada';
 import { closedNow, prayed, qadaView } from '../utils/qada';
 import { PRAYER_NAMES } from '../utils/prayer';
@@ -19,8 +18,12 @@ export const TodayKaza: React.FC<{ now: Date; prayer: QadaPrayer }> = ({ now, pr
     const name = next.p === 'witr' ? t('Витир') : PRAYER_NAMES[next.p];
     const closed = !!closedNow(loadCity(), now);
     return (
-        <DayRow dial={<MiniDial n={v.today} of={goal}>{v.today}</MiniDial>} title={t('Каза намаздар')} onClick={() => go('#/kaza')}
-            sub={`${v.today >= goal ? t('Бүгүнкү максат аткарылды') : t('бүгүн {0} / {1}', v.today, goal)} · ${t('калганы {0}', figure(v.left))}`}
-            end={closed ? undefined : <button type="button" className="qd-did" onClick={() => update(s => prayed(s, next.p))} aria-label={t('{0} казасын окудум', name)}><Plus className="w-4 h-4" /><span>{name}</span></button>} />
+        <div className="tk">
+            <button type="button" className="tk-main" onClick={() => go('#/kaza')}>
+                <span><b className="font-display">{t('Каза намаздар')}</b><small className="tabular">{v.today >= goal ? t('Бүгүнкү максат аткарылды') : t('бүгүн {0} / {1}', v.today, goal)} · {t('калганы {0}', figure(v.left))}</small></span>
+                <ChevronRight className="w-4 h-4" />
+            </button>
+            {!closed && <button type="button" className="qd-did" onClick={() => update(s => prayed(s, next.p))} aria-label={t('{0} казасын окудум', name)}><Plus className="w-4 h-4" /><span>{name}</span></button>}
+        </div>
     );
 };

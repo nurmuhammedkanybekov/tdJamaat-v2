@@ -141,6 +141,10 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                     <button type="button" onClick={() => save(s => left.reduce((acc, x) => moveTask(acc, x.id, day), s))}>{t('Бүгүнгө көчүрүү')}</button>
                 </div>
             )}
+            <button className="today-plans-more" onClick={() => go('#/calendar')}>
+                <span>{t('Күндүн толук планы')}</span>
+                <ChevronRight className="w-4 h-4" />
+            </button>
         </div>
     );
 };

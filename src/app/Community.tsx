@@ -3,7 +3,7 @@ import { Bell, BellOff, Check, Pencil, Pin, Trash2, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import { Mark } from '../components/Ornament';
 import { t, dateLocale } from '../i18n';
-import { AppFrame, Waiting } from './AppFrame';
+import { AppFrame, Section, Waiting } from './AppFrame';
 import { AppContext } from './context';
 import { go } from './route';
 import type { Announcement, HouseGoal } from '../services/communityService';
@@ -40,13 +40,13 @@ const useAnnouncements = () => {
     return { list, load };
 };
 
-export const NewsTeaser: React.FC = () => {
+export const NewsTeaser: React.FC<{ section?: boolean }> = ({ section }) => {
     const { list } = useAnnouncements();
     if (!list || list.length === 0) return null;
     const first = list[0];
     const seen = newsSeenAt();
     const fresh = list.filter(a => !seen || a.createdAt > seen).length;
-    return (
+    const letter = (
         <button onClick={() => go('#/news')} className="news-letter">
             <span className="news-seal" aria-hidden="true"><Mark size={22} /></span>
             <div className="flex items-baseline gap-3">
@@ -58,6 +58,7 @@ export const NewsTeaser: React.FC = () => {
             <span className="inline-block mt-2 text-[0.72rem] tracking-[0.16em] uppercase" style={{ color: 'var(--gold)' }}>{list.length > 1 ? t('Бардык кабарлар · {0}', list.length) : t('Толук окуу')}</span>
         </button>
     );
+    return section ? <Section eyebrow={t('Жамааттан кабар')}>{letter}</Section> : letter;
 };
 
 const Composer: React.FC<{ onPosted: () => void }> = ({ onPosted }) => {
