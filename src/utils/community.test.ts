@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildInsights } from './insights';
 import { computeAwards } from './badges';
-import { hallOfFame, seasonRecords, seasonTotals, totalsFor, weekOverWeek } from './community';
+import { hallOfFame, seasonRecords, lastFilled, seasonTotals, totalsFor, weekOverWeek } from './community';
 import { card, dataFile, house, person, week, TARGETS } from '../test/factory';
 
 const df = dataFile(
@@ -65,5 +65,21 @@ describe('this week vs last week', () => {
         const w = weekOverWeek(d, i, 1);
         expect(w.houses).toBe(1);
         expect(w.thisWeek.metrics['К-К']).toBe(w.lastWeek.metrics['К-К']);
+    });
+    it('a locked week that a house never filled in is not compared either', () => {
+        const d = dataFile(
+            week(1, [house('A', [person('a', 'member', 1)]), house('B', [person('b', 'member', 1)])]),
+            week(2, [house('A', [person('a', 'member', 1)]), house('B', [person('b', 'member', 0)], { submitted: false })])
+        );
+        d.weeks[1].locked = true;
+        const w = weekOverWeek(d, buildInsights(d), 1);
+        expect(w.houses).toBe(1);
+        expect(w.thisWeek.metrics['К-К']).toBe(w.lastWeek.metrics['К-К']);
+    });
+    it('a week that was only opened is passed over', () => {
+        const full = week(1, [house('A', [person('a', 'member', 1)])]), empty = week(2, [house('A', [person('a', 'member', 0)], { submitted: false })]);
+        expect(lastFilled(dataFile(full, empty))).toBe(0);
+        expect(lastFilled(dataFile(empty))).toBe(0);
+        expect(lastFilled(dataFile())).toBe(-1);
     });
 });

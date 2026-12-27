@@ -56,7 +56,7 @@ export const FastMonth = memo<{ store: CalendarStore; today: Date }>(({ store, t
                 })}
             </div>
             <p className="fm-key"><span data-k="kept">{t('кармалды')}</span><span data-k="plan">{t('пландалган')}</span><span data-k="qaza">{t('каза')}</span><span data-k="sunnah">{t('сүннөт күн')}</span></p>
-            <p className="qd-help">{t('Өткөн күндү бассаңыз кармалды деп, алдыдагысын бассаңыз пландалган деп белгиленет.')}</p>
+            {!Object.keys(store.fasts).length && <p className="qd-help">{t('Өткөн күндү бассаңыз кармалды деп, алдыдагысын бассаңыз пландалган деп белгиленет.')}</p>}
         </Section>
     );
 });
@@ -80,7 +80,7 @@ export const FastQaza = memo<{ store: CalendarStore; today: Date }>(({ store, to
                     <b className="font-display tabular" data-none={!l.left || undefined}>{l.left}</b>
                     <span>{l.left ? t('калды') : t('Каза калган жок')}<small>{[l.madeUp > 0 && t('{0} өтөлдү', l.madeUp), planned > 0 && t('{0} пландалган', planned)].filter(Boolean).join(' · ')}</small></span>
                 </div>
-                {l.owed <= 60 ? <div className="fq-beads" aria-hidden="true">{Array.from({ length: l.owed }, (_, i) => <i key={i} data-s={i < l.madeUp ? 'done' : i < l.madeUp + planned ? 'plan' : undefined} />)}</div>
+                {l.owed <= 60 ? <div className="fq-beads" aria-hidden="true">{Array.from({ length: l.owed }, (_, i) => <svg key={i} viewBox="0 0 20 20" data-s={i < l.madeUp ? 'done' : i < l.madeUp + planned ? 'plan' : undefined}><path d="M13.5 2.2A8.3 8.3 0 1 0 13.5 17.8A9.6 9.6 0 0 1 13.5 2.2Z" /></svg>)}</div>
                     : <div className="qd-bar is-wide" aria-hidden="true"><i style={{ width: `${pct}%` }} /><b style={{ left: `${pct}%` }} /></div>}
                 {l.left > 0 && perWeek > 0 && perWeek <= 6 && <p className="qd-line">{t('Рамазанга чейин {0} күн бар. Аптасына {1} күн кармасаңыз үлгүрөсүз.', until, perWeek)}</p>}
                 {undo.length > 0 ? (
@@ -102,6 +102,38 @@ export const FastQaza = memo<{ store: CalendarStore; today: Date }>(({ store, to
 });
 FastQaza.displayName = 'FastQaza';
 
+/** The fasts of the year as twelve bays, each as full as its month was. */
+export const FastYear = memo<{ store: CalendarStore; today: Date }>(({ store, today }) => {
+    const year = today.getFullYear();
+    const { kinds, months } = useMemo(() => {
+        const kinds: Record<string, number> = {}, months = Array.from({ length: 12 }, () => 0);
+        for (const [d, f] of Object.entries(store.fasts)) if (f.s === 'kept' && d.startsWith(`${year}-`)) { kinds[f.k] = (kinds[f.k] ?? 0) + 1; months[Number(d.slice(5, 7)) - 1]++; }
+        return { kinds, months };
+    }, [store.fasts, year]);
+    const all = months.reduce((a, b) => a + b, 0), most = Math.max(8, ...months);
+    if (!all) return null;
+    const named = ([[t('Рамазан'), kinds.ramadan], [t('сүннөт'), kinds.sunnah], [t('нафил'), kinds.nafl], [t('каза'), kinds.qaza]] as Array<[string, number | undefined]>).filter(([, n]) => n);
+    return (
+        <Section eyebrow={t('{0}-жылы кармалды', year)} action={<b className="fy-all font-display tabular">{all}</b>}>
+            <div className="fy" role="img" aria-label={months.map((n, i) => (n ? `${monthName(new Date(year, i, 1, 12))} ${n}` : '')).filter(Boolean).join(', ')}>
+                {months.map((n, i) => (
+                    <span key={i} data-now={i === today.getMonth() || undefined} data-later={i > today.getMonth() || undefined}>
+                        <svg viewBox="0 0 24 64" aria-hidden="true">
+                            <clipPath id={`fy${i}`}><path d="M2 62V17C2 10 7 6 12 2C17 6 22 10 22 17V62Z" /></clipPath>
+                            <rect x="0" y={62 - (60 * n) / most} width="24" height={(60 * n) / most} clipPath={`url(#fy${i})`} />
+                            <path d="M2 62V17C2 10 7 6 12 2C17 6 22 10 22 17V62Z" />
+                        </svg>
+                        <b className="font-display tabular">{n || ''}</b>
+                        <small>{monthName(new Date(year, i, 1, 12)).charAt(0)}</small>
+                    </span>
+                ))}
+            </div>
+            <p className="fy-kinds">{named.map(([l, n]) => <span key={l}><b className="font-display tabular">{n}</b> {l}</span>)}</p>
+        </Section>
+    );
+});
+FastYear.displayName = 'FastYear';
+
 export const FastTimes = memo<{ today: Date; city: City }>(({ today, city }) => {
     const rows = useMemo(() => Array.from({ length: 7 }, (_, i) => { const d = shift(today, i), x = prayerTimes(city, d); return { d, a: x.fajr, b: x.maghrib, m: Math.round((x.maghrib.getTime() - x.fajr.getTime()) / 60000) }; }), [today, city]);
     return (
@@ -116,14 +148,14 @@ export const FastTimes = memo<{ today: Date; city: City }>(({ today, city }) => 
 FastTimes.displayName = 'FastTimes';
 
 export const FastRules: React.FC = () => (
-    <Section eyebrow={t('Билип алыңыз')}>
-        <dl className="qd-rules">
-            <div><dt>{t('Каза орозонун ниети')}</dt><dd>{t('Багымдат киргенге чейин, түндөн кылынат. Эртең менен ниет кылып баштаса каза болуп эсептелбейт.')}</dd></div>
-            <div><dt>{t('Нафил орозонун ниети')}</dt><dd>{t('Багымдаттан бери эч нерсе жебесеңиз, таң менен ифтардын ортосуна чейин ниет кылсаңыз болот.')}</dd></div>
-            <div><dt>{t('Бузулган нафил')}</dt><dd>{t('Ниет кылып баштаган нафил орозо бузулса, ордуна бир күн каза кармалат. Каффарат жок.')}</dd></div>
-            <div><dt>{t('Орозо кармалбаган күндөр')}</dt><dd>{t('Орозо айттын биринчи күнү жана Курман айттын төрт күнү.')}</dd></div>
-            <div><dt>{t('Каза күндөрү')}</dt><dd>{t('Катары менен кармоо милдет эмес, жыл ичине бөлүп кармаса болот. Рамазанда атайылап бузулган орозонун каффараты тууралуу устаздан сураңыз.')}</dd></div>
-        </dl>
+    <details className="qd-more mt-10">
+        <summary>{t('Орозонун эрежелери')}<ChevronRight className="w-4 h-4" /></summary>
+        <p>{t('Каза орозого багымдатка чейин, түндөн ниет кылынат.')}</p>
+        <p>{t('Нафил орозого таң менен ифтардын ортосуна чейин ниет кылса болот, эгер багымдаттан бери эч нерсе жебесе.')}</p>
+        <p>{t('Бузулган нафилдин ордуна бир күн каза кармалат, каффарат жок.')}</p>
+        <p>{t('Орозо айттын биринчи күнү жана Курман айттын төрт күнү орозо кармалбайт.')}</p>
+        <p>{t('Каза орозону бөлүп кармаса болот.')}</p>
+        <p>{t('Рамазанда атайылап бузулган орозонун каффаратын устаздан сураңыз.')}</p>
         <p className="qd-src">{t('Ханафи мазхабы боюнча.')} <a href="https://islamqa.org/hanafi/daruliftaa-birmingham/170438/can-you-make-intention-for-qadha-fast-before-dahwatul-kubra/" target="_blank" rel="noreferrer">Darul Iftaa Birmingham</a>, <a href="https://seekersguidance.org/answers/hanafi-fiqh/does-one-have-to-make-up-qada-for-an-optional-fast-nafl-after-breaking-it/" target="_blank" rel="noreferrer">SeekersGuidance</a>.</p>
-    </Section>
+    </details>
 );

@@ -25,3 +25,9 @@ export const useAppRoute = (): AppRoute | null => {
 };
 
 export const go = (hash: string) => { if (window.location.hash !== hash) window.location.hash = hash; window.scrollTo(0, 0); };
+
+/** Back inside the app. A page opened from a link in a chat has nothing of ours behind it, so it leads to `home` and not out of the app. */
+export const goBack = (home = '#/today') => {
+    const inside = (window as { navigation?: { canGoBack?: boolean } }).navigation?.canGoBack ?? window.history.length > 1;
+    if (inside) window.history.back(); else go(home);
+};

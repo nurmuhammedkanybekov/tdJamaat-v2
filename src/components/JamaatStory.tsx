@@ -4,7 +4,7 @@ import { Crown, Share2, TrendingDown, TrendingUp } from 'lucide-react';
 import type { DataFile, MetricValues } from '../types';
 import type { Insights } from '../utils/insights';
 import { METRICS, weekOf } from '../utils/insights';
-import { seasonTotals, weekOverWeek } from '../utils/community';
+import { lastFilled, seasonTotals, weekOverWeek } from '../utils/community';
 import { metricName } from '../utils/metrics';
 import { TEAM_COLORS } from '../utils/scoring';
 import { METRIC_UNIT as UNIT } from '../utils/metricUnit';
@@ -19,7 +19,7 @@ type Key = keyof MetricValues;
 
 export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonName: string; ownHouseId?: string | null; onShareSeason?: () => void; onShareWeek?: () => void }> = ({ data, insights, seasonName, ownHouseId, onShareSeason, onShareWeek }) => {
     const totals = useMemo(() => seasonTotals(data, insights), [data, insights]);
-    const last = data.weeks.length - 1;
+    const last = lastFilled(data);
     const wow = useMemo(() => (last > 0 ? weekOverWeek(data, insights, last) : null), [data, insights, last]);
     const people = useMemo(() => new Set([...insights.members.values()].filter(s => s.weeks.some(w => w.submitted)).map(s => s.id)).size, [insights]);
 
@@ -36,7 +36,7 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
     const houses = useMemo(() => {
         const totalPoints = [...insights.members.values()].reduce((s, p) => s + p.weeks.filter(w => w.submitted).reduce((a, w) => a + w.score, 0), 0);
         return [...insights.houses.values()].map(h => {
-            const now = weekOf(h.weeks, last);
+            const now = data.weeks[last]?.teams.find(x => x.id === h.id)?.submitted ? weekOf(h.weeks, last) : undefined;
             const counted = h.weeks.filter(w => w.submitted);
             const points = [...insights.members.values()].reduce((s, p) => s + p.weeks.filter(w => w.submitted && w.houseId === h.id).reduce((a, w) => a + w.score, 0), 0);
             return {
@@ -46,7 +46,7 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                 share: totalPoints > 0 ? points / totalPoints : 0
             };
         }).sort((a, b) => (b.now ?? -1) - (a.now ?? -1) || (b.avg ?? -1) - (a.avg ?? -1));
-    }, [insights, last]);
+    }, [data, insights, last]);
     const topNow = Math.max(1, ...houses.map(h => h.now ?? 0));
     const quran = totals.metrics['К-К' as Key] ?? 0;
     const readings = quran / MUSHAF_PAGES;
@@ -91,7 +91,7 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                                 </span>
                                 <span className="js-race-track"><span style={{ width: `${h.now === null ? 0 : (h.now / topNow) * 100}%`, backgroundColor: h.color }} /></span>
                                 <span className="js-race-note text-[0.75rem] tabular" style={{ color: 'var(--text-muted)' }}>
-                                    {h.now === null && <span>{t('бул аптанын маалыматы али киргизиле элек')}</span>}
+                                    {h.now === null && <span>{t('бул апта толтурулган эмес')}</span>}
                                     {h.avg !== null && <span>{t('сезондун орточосу {0}', fmt(h.avg))}</span>}
                                 </span>
                             </span>
@@ -154,7 +154,7 @@ const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: st
     const phone = useIsPhone();
     const n = data.weeks.length;
     const houses = [...insights.houses.values()];
-    const series = houses.map(h => ({ id: h.id, name: h.name, color: TEAM_COLORS[h.colorIndex % TEAM_COLORS.length], pts: Array.from({ length: n }, (_, i) => { const w = weekOf(h.weeks, i); return w?.submitted ? w.avg : null; }) }));
+    const series = houses.map(h => ({ id: h.id, name: h.name, color: TEAM_COLORS[h.colorIndex % TEAM_COLORS.length], pts: Array.from({ length: n }, (_, i) => { const w = weekOf(h.weeks, i); return w?.submitted && data.weeks[i].teams.find(x => x.id === h.id)?.submitted ? w.avg : null; }) }));
     const all = series.flatMap(s => s.pts).filter((v): v is number => v !== null);
     if (all.length < 2) return null;
     const avg = Array.from({ length: n }, (_, i) => { const v = series.map(s => s.pts[i]).filter((x): x is number => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });

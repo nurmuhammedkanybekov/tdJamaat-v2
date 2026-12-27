@@ -11,7 +11,7 @@ import MEANINGS from './tasbihat/meanings.json';
 import { AppFrame, Problem, Section, Waiting } from './AppFrame';
 import { Medallion } from '../components/Ornament';
 import { NightSky } from '../components/NightSky';
-import { go } from './route';
+import { go, goBack } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Block, Line, Part, Tasbihat, TasbihatId } from './tasbihat';
 import { NAARIA, TASBIHAT_ORDER, currentPrayer, isTasbihat, linesOf, loadTasbihat, tasbihatDay, zikrIdOf } from './tasbihat';
@@ -433,7 +433,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
             )}
             <nav className="t-bar" aria-label={t('Окуу')}>
                 <div className="t-bar-row">
-                <button onClick={() => (window.history.length > 1 ? window.history.back() : go('#/tasbihat'))}><ArrowLeft strokeWidth={1.5} /><span>{t('Артка')}</span></button>
+                <button onClick={() => goBack('#/tasbihat')}><ArrowLeft strokeWidth={1.5} /><span>{t('Артка')}</span></button>
                 <button onClick={() => chooseScript(script === 'cyr' ? 'lat' : 'cyr')} aria-label={t('Жазуу')}><b className="t-bar-glyph">{script === 'cyr' ? 'Кк' : 'Aa'}</b><span>{script === 'cyr' ? t('Кирилл') : t('Латын')}</span></button>
                 <button onClick={toggleAll} aria-pressed={all} data-on={all || undefined}><BookText strokeWidth={1.5} /><span>{t('Мааниси')}</span></button>
                 <button onClick={() => setSizing(v => !v)} aria-expanded={sizing} data-on={sizing || undefined}><Type strokeWidth={1.5} /><span>{t('Тамга')}</span></button>

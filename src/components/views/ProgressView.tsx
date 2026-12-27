@@ -9,6 +9,7 @@ import { TEAM_COLORS } from '../../utils/scoring';
 import { Avatar } from '../Avatar';
 import { ChartTooltip, SectionHeader } from '../ui';
 import { axisTick, scoreDomain } from '../../utils/style';
+import { lastFilled } from '../../utils/community';
 import { t } from '../../i18n';
 
 interface ProgressViewProps {
@@ -126,7 +127,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ data, insights, onCo
 };
 
 export const Risers: React.FC<{ data: DataFile; insights: Insights; onOpenProfile: (memberId: string) => void }> = ({ data, insights, onOpenProfile }) => {
-    const lastIndex = data.weeks.length - 1;
+    const lastIndex = lastFilled(data);
     const risers = [...insights.members.values()]
         .map(s => {
             const now = weekOf(s.weeks, lastIndex), prev = weekOf(s.weeks, lastIndex - 1);

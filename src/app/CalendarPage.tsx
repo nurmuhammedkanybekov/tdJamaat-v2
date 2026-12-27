@@ -8,6 +8,7 @@ import { toggleNight } from '../utils/tahajjud';
 import { dayKey } from '../utils/zikr';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
+import { MoonDay } from './MoonDay';
 import { AppFrame } from './AppFrame';
 import { Horn, OrnamentDivider } from '../components/Ornament';
 import { HIJRI_MONTHS, formatHijri } from '../utils/hijri';
@@ -395,7 +396,7 @@ export const RamadanView: React.FC<{ store: CalendarStore; today: Date; onOpen: 
                     <div className="cal-ram mt-4">
                         {ramadan.map((d, i) => {
                             const f = fastOn(store, d);
-                            return <button key={i} onClick={() => onOpen(d)} disabled={daysBetween(d, today) < 0} data-state={f?.k === 'ramadan' ? f.s : undefined} data-past={daysBetween(d, today) >= 0 || undefined} aria-label={`${t('{0}-орозо', i + 1)}${f ? ', ' + STATE_NAME[f.s as Exclude<FastState, 'off'>]() : ''}`} className="tabular"><i aria-hidden="true" />{i + 1}</button>;
+                            return <button key={i} onClick={() => onOpen(d)} disabled={daysBetween(d, today) < 0} data-state={f?.k === 'ramadan' ? f.s : undefined} data-past={daysBetween(d, today) >= 0 || undefined} aria-label={`${t('{0}-орозо', i + 1)}${f ? ', ' + STATE_NAME[f.s as Exclude<FastState, 'off'>]() : ''}`} className="tabular"><MoonDay day={i + 1} />{i + 1}</button>;
                         })}
                     </div>
                     <p className="mt-3 text-center italic text-[0.9rem]" style={{ color: 'var(--text-muted)' }}>

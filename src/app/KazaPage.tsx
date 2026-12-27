@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Minus, Pencil, Plus, Undo2 } from 'lucide-react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { CalendarCheck2, ChevronRight, Minus, MoonStar, Pencil, Plus, Undo2 } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, figure, t } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { go } from './route';
+import { Lamp } from './Lamp';
 import { Horn } from '../components/Ornament';
 import { Sheet } from '../components/ui';
 import { useNow } from '../hooks/useNow';
@@ -45,8 +46,10 @@ const Setup: React.FC<{ store: QadaStore; onSave: (left: Counts, witr: boolean) 
     const days = estimate(years, months, off);
     const total = how === 'guess' ? days * list.length : list.reduce((s, p) => s + (n[p] ?? 0), 0);
     const ready = how === 'know' ? view.started || total > 0 : days > 0;
+    const crown: QadaView = { ...view, rows: list.map(p => ({ p, left: how === 'guess' ? days : n[p] ?? 0, done: 0, today: 0 })), left: total, today: 0 };
     return (
         <div className="qd-setup">
+            {!view.started && <Wheel v={crown} pace={1} now={null} sel={null} goal={0} label="" still />}
             <div className="qd-how" role="radiogroup" aria-label={t('Кантип эсептейбиз')}>
                 <button type="button" role="radio" aria-checked={how === 'guess'} data-on={how === 'guess' || undefined} onClick={() => setHow('guess')}><b>{t('Болжолдоп')}</b></button>
                 <button type="button" role="radio" aria-checked={how === 'know'} data-on={how === 'know' || undefined} onClick={() => setHow('know')}><b>{t('Санын билем')}</b></button>
@@ -68,46 +71,74 @@ const Setup: React.FC<{ store: QadaStore; onSave: (left: Counts, witr: boolean) 
     );
 };
 
+// the poles of the yurt that meet the crown from outside
+const POLES = Array.from({ length: 72 }, (_, i) => { const x = (i * 5 * Math.PI) / 180, c = Math.cos(x), n = Math.sin(x), far = i % 3 ? 191 : 197; return `M${(200 + 183 * c).toFixed(1)} ${(200 + 183 * n).toFixed(1)}L${(200 + far * c).toFixed(1)} ${(200 + far * n).toFixed(1)}`; }).join('');
+
 /** The crown of a yurt with a sector for each prayer. A tap on a sector is one prayer made up, and a piece of its rim lights up. */
-const Wheel: React.FC<{ v: QadaView; pace: number; now: QadaPrayer | null; sel: QadaPrayer; goal: number; label: string; onTap: (p: QadaPrayer) => void }> = ({ v, pace, now, sel, goal, label, onTap }) => {
-    const n = v.rows.length, span = 360 / n;
+const Wheel: React.FC<{ v: QadaView; pace: number; now: QadaPrayer | null; sel: QadaPrayer | null; goal: number; label: string; still?: boolean; onTap?: (p: QadaPrayer) => void }> = ({ v, pace, now, sel, goal, label, still, onTap }) => {
+    const n = v.rows.length, span = 360 / n, id = useId();
     const at = (r: number, deg: number) => { const x = ((deg - 90) * Math.PI) / 180; return [200 + r * Math.cos(x), 200 + r * Math.sin(x)] as const; };
     const P = (r: number, deg: number) => at(r, deg).map(k => k.toFixed(2)).join(' ');
     const arc = (r: number, a: number, b: number) => `M${P(r, a)}A${r} ${r} 0 0 1 ${P(r, b)}`;
     return (
-        <svg viewBox="0 0 400 400" className="wh" role="group" aria-label={t('Каза намаздар')}>
-            <circle cx="200" cy="200" r="197" className="wh-rim" />
-            <circle cx="200" cy="200" r="171" className="wh-rim" />
+        <svg viewBox="0 0 400 400" className={`wh ${still ? 'is-still' : ''}`} role={still ? undefined : 'group'} aria-hidden={still || undefined} aria-label={still ? undefined : t('Каза намаздар')}>
+            <defs>
+                <radialGradient id={`${id}l`}><stop offset=".3" stopColor="var(--gold)" stopOpacity=".5" /><stop offset="1" stopColor="var(--gold)" stopOpacity="0" /></radialGradient>
+            </defs>
+            <path d={POLES} className="wh-poles" />
+            <circle cx="200" cy="200" r="180" className="wh-hoop" />
+            <circle cx="200" cy="200" r="153" className="wh-hoop is-thin" />
+            <circle cx="200" cy="200" r="152" fill={`url(#${id}l)`} className="wh-light" style={{ opacity: still ? 0.35 : 0.22 + 0.78 * Math.min(1, goal ? v.today / goal : 0) }} />
             {v.rows.map((r, i) => {
-                const a = i * span, b = a + span, mid = a + span / 2, pieces = Math.max(1, Math.min(pace, r.left + r.today)), step = (span - 3) / pieces, [x, y] = at(121, mid);
-                const tap = () => { if (r.left) onTap(r.p); };
+                const a = i * span, b = a + span, mid = a + span / 2, pieces = Math.max(1, Math.min(pace, r.left + r.today)), step = (span - 7) / pieces, [x, y] = at(114, mid);
+                const tap = () => { if (r.left) onTap?.(r.p); };
                 return (
-                    <g key={r.p} className="wh-sector" role="button" tabIndex={r.left ? 0 : -1} aria-disabled={!r.left || undefined} aria-label={t('{0} казасын окудум', qadaName(r.p))} data-now={r.p === now || undefined} data-sel={r.p === sel || undefined} data-none={!r.left || undefined}
+                    <g key={r.p} className="wh-sector" role={still ? undefined : 'button'} tabIndex={r.left && !still ? 0 : -1} aria-disabled={!r.left || undefined} aria-label={t('{0} казасын окудум', qadaName(r.p))} data-now={r.p === now || undefined} data-sel={r.p === sel || undefined} data-none={!r.left || undefined}
                         onClick={tap} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } }}>
-                        <path d={`M${P(76, a)}L${P(171, a)}A171 171 0 0 1 ${P(171, b)}L${P(76, b)}A76 76 0 0 0 ${P(76, a)}Z`} className="wh-field" />
-                        {Array.from({ length: pieces }, (_, k) => <path key={k} d={arc(184, a + 1.5 + k * step + (k ? 0.7 : 0), a + 1.5 + (k + 1) * step - (k < pieces - 1 ? 0.7 : 0))} className="wh-piece" data-full={k < r.today || undefined} />)}
+                        <path d={`M${P(66, a)}L${P(180, a)}A180 180 0 0 1 ${P(180, b)}L${P(66, b)}A66 66 0 0 0 ${P(66, a)}Z`} className="wh-field" />
+                        {Array.from({ length: pieces }, (_, k) => <path key={k} d={arc(166.5, a + 3.5 + k * step + (k ? 1.8 : 0), a + 3.5 + (k + 1) * step - (k < pieces - 1 ? 1.8 : 0))} className="wh-piece" data-full={k < r.today || undefined} />)}
                         <text x={x} y={y - 8} className="wh-name">{qadaName(r.p)}</text>
                         <text x={x} y={y + 24} className="wh-n">{figure(r.left)}</text>
                     </g>
                 );
             })}
-            {v.rows.map((r, i) => { const d = i * span; return <g key={r.p} className="wh-rib"><path d={`M${P(80, d - 2.6)}Q${P(125, d - 0.4)} ${P(171, d - 1.5)}M${P(80, d + 2.6)}Q${P(125, d + 0.4)} ${P(171, d + 1.5)}`} /></g>; })}
-            <circle cx="200" cy="200" r="76" className="wh-heart" />
-            <circle cx="200" cy="200" r="69" className="wh-rim" />
-            <text x="200" y="169" className="wh-day">{label}</text>
-            <text x="200" y="222" className="wh-today">{v.today}</text>
-            <text x="200" y="248" className="wh-goal">{v.today >= goal ? t('максат толду') : t('{0} ичинен', goal)}</text>
+            {v.rows.map((r, i) => <g key={r.p} className="wh-rib" transform={`rotate(${i * span} 200 200)`}><path d="M196.5 135C197.5 105 195 75 191 47M203.5 135C202.5 105 205 75 209 47" /><path className="is-horn" d="M200 72V56C200 49.5 190 48.5 188.5 55C187.6 59.5 193.5 61 194 57M200 56C200 49.5 210 48.5 211.5 55C212.4 59.5 206.5 61 206 57" /></g>)}
+            <circle cx="200" cy="200" r="66" className="wh-heart" />
+            <circle cx="200" cy="200" r="60.5" className="wh-hoop is-thin" />
+            {still ? <><text x="200" y="212" className="wh-all">{figure(v.left)}</text><text x="200" y="238" className="wh-goal">{t('намаз калды')}</text></> : <>
+                <text x="200" y="172" className="wh-day">{label}</text>
+                <text x="200" y="219" className="wh-today">{v.today}</text>
+                <text x="200" y="242" className="wh-goal">{v.today >= goal ? t('максат толду') : t('{0} ичинен', goal)}</text>
+            </>}
         </svg>
     );
 };
 
-const RoadMap: React.FC<{ road: Road }> = ({ road }) => (
-    <Section eyebrow={t('Жол')} action={<span className="qd-goal tabular">{road.unit === 'month' ? t('{0} айдын {1} бүттү', road.all, road.full) : t('{0} күндүн {1} бүттү', road.all, road.full)}</span>}>
-        <div className="qd-road" data-many={road.all > 72 || undefined} role="img" aria-label={road.unit === 'month' ? t('{0} айдын {1} бүттү', road.all, road.full) : t('{0} күндүн {1} бүттү', road.all, road.full)}>
-            {Array.from({ length: Math.min(road.all, 720) }, (_, i) => { const k = i < road.full ? 1 : i === road.full ? road.part : 0; return <svg key={i} viewBox="0 0 20 28" data-next={i === road.full || undefined} data-full={k === 1 || undefined}><path d="M1 27V12C1 7 5.5 3.6 10 1C14.5 3.6 19 7 19 12V27Z" />{k > 0 && k < 1 && <rect x="2.2" width="15.6" y={26 - 20 * k} height={20 * k} />}</svg>; })}
-        </div>
-    </Section>
-);
+const ARCH = 'M0 28V12C0 7 5 3.6 10 0.8C15 3.6 20 7 20 12V28';
+/** Every arch is a month of missed prayers, and a finished one has its lamp lit. The last arch carries the crescent. */
+const RoadMap: React.FC<{ road: Road; end: string | null; children?: React.ReactNode }> = ({ road, end, children }) => {
+    const many = road.all > 72, shown = Math.min(road.all, 720), done = road.unit === 'month' ? t('{0} айдын {1} бүттү', road.all, road.full) : t('{0} күндүн {1} бүттү', road.all, road.full);
+    return (
+        <Section eyebrow={t('Жол')}>
+            <div className="qd-road" data-many={many || undefined} role="img" aria-label={done}>
+                {Array.from({ length: shown }, (_, i) => {
+                    const k = i < road.full ? 1 : i === road.full ? road.part : 0;
+                    return (
+                        <svg key={i} viewBox="0 0 20 28" data-next={i === road.full || undefined} data-full={k === 1 || undefined}>
+                            <path className="rd-in" d={`${ARCH}Z`} />
+                            {k > 0 && k < 1 && <rect x="1" width="18" y={27 - 19 * k} height={19 * k} />}
+                            {k === 1 && !many && <Lamp x={10} y={14} size={0.36} chain={9} lit />}
+                            <path d={`${ARCH}M0 27.5H20`} />
+                            {i === shown - 1 && <path className="rd-moon" d="M11.6 -6.6A3 3 0 1 0 11.6 -1.4A3.5 3.5 0 0 1 11.6 -6.6Z" />}
+                        </svg>
+                    );
+                })}
+            </div>
+            <p className="qd-ends"><span>{done}</span>{end && <span>{t('{0} бүтөт', end)}</span>}</p>
+            {children}
+        </Section>
+    );
+};
 
 const CLOSED: Record<string, () => string> = { sunrise: () => t('Күн чыгып жатканда'), zenith: () => t('Күн төбөгө келгенде'), sunset: () => t('Күн батып жатканда') };
 
@@ -161,13 +192,7 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     return (
         <AppFrame page="kaza" title={t('Каза намаздар')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[40rem] mx-auto pt-4 qd">
-                {!v.started ? (<>
-                    <header className="qd-intro">
-                        <Horn size={34} strokeWidth={3} />
-                        <p>{t('Канча намаз калганын бир жолу жазасыз. Андан ары ар бир окуганыңыз кемип турат.')}</p>
-                    </header>
-                    <Setup store={store} onSave={save} />
-                </>) : (<>
+                {!v.started ? <Setup store={store} onSave={save} /> : (<>
                     {v.left > 0 ? (<>
                         <p className="qd-total"><b className="font-display tabular">{figure(v.left)}</b><span>{t('намаз калды')}</span></p>
                         {closed && today && <p className="qd-shut" role="status">{t('{0}. {1} кийин окулат', CLOSED[closed.k](), clock(closed.to, city.tz))}</p>}
@@ -188,20 +213,21 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                     </div>
                     {canDay.length > 1 && <button type="button" className="qd-all" onClick={() => act(t('Бир күндүк каза окулду'), s => prayedDay(s, on), s => canDay.reduce((x, r) => prayed(x, r.p, -1, on), s))}><Plus className="w-4 h-4" />{t('Бир күндүк каза')}</button>}
 
-                    <RoadMap road={road} />
-                    {v.left > 0 && (
-                        <Section eyebrow={t('Күнүнө')}>
-                            <div className="qd-paces" role="radiogroup" aria-label={t('Күндүк максат')}>
-                                {PACES.map(n => <button key={n} type="button" role="radio" aria-checked={pace === n} data-on={pace === n || undefined} onClick={() => update(s => ({ ...s, plan: { days: n, at: Date.now() } }))}><b className="font-display tabular">{t('{0|күндүк|күндүк}', n)}</b></button>)}
+                    <RoadMap road={road} end={v.left > 0 ? longDate(end) : null}>
+                        {v.left > 0 && (
+                            <div className="qd-pace">
+                                <span>{t('Күнүнө')}</span>
+                                <div className="sd-seg" role="radiogroup" aria-label={t('Күндүк максат')}>
+                                    {PACES.map(n => <button key={n} type="button" role="radio" aria-checked={pace === n} onClick={() => update(s => ({ ...s, plan: { days: n, at: Date.now() } }))}>{t('{0|күндүк|күндүк}', n)}</button>)}
+                                </div>
                             </div>
-                            <p className="qd-line">{t('Ушул темп менен {0} бүтөт.', longDate(end))}</p>
-                        </Section>
-                    )}
-                    <div className="qd-links">
-                        <button type="button" className="qd-edit" onClick={() => go('#/salah')}><span>{t('Намаз күндөлүгү')}</span><ChevronRight className="w-4 h-4" /></button>
-                        <button type="button" className="qd-edit" onClick={() => setEditing(true)}><span>{t('Калган санды өзгөртүү')}</span><Pencil className="w-4 h-4" /></button>
-                        <button type="button" className="qd-edit" onClick={() => go('#/orozo')}><span>{t('Каза орозолор')}</span><ChevronRight className="w-4 h-4" /></button>
-                    </div>
+                        )}
+                    </RoadMap>
+                    <nav className="qd-doors">
+                        <button type="button" onClick={() => go('#/salah')}><CalendarCheck2 strokeWidth={1.3} /><span>{t('Намаз күндөлүгү')}</span></button>
+                        <button type="button" onClick={() => go('#/orozo')}><MoonStar strokeWidth={1.3} /><span>{t('Каза орозолор')}</span></button>
+                        <button type="button" onClick={() => setEditing(true)}><Pencil strokeWidth={1.3} /><span>{t('Санды оңдоо')}</span></button>
+                    </nav>
                 </>)}
                 <Rules now={now} />
             </div>

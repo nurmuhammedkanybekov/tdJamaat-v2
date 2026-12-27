@@ -412,9 +412,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </div>
                 )}
 
-                <TodaySalah now={now} city={city} />
-
-                <Section eyebrow={t('Азыр · {0}', PRAYER_NAMES[prayer])}>
+                <TodaySalah now={now} city={city}>
                     <div className="now3">
                         <button onClick={() => go(`#/tasbihat/${prayer}`)} className="now3-col">
                             <span className={`now3-gem ${doneNow ? 'is-done' : ''}`} aria-hidden="true">{doneNow && <Check className="w-4 h-4" strokeWidth={2} />}</span>
@@ -432,7 +430,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                             <span className="now3-s">{byMark ? t('{0}-пара · бүгүн {1} бет', juzOf(resume.page), pagesOn(practice)) : last ? t('{0}-аят · бүгүн {1} бет', last.ayah, pagesOn(practice)) : t('Окуп баштоо')}</span>
                         </button>
                     </div>
-                </Section>
+                </TodaySalah>
 
                 <Section eyebrow={t('Чакырыктар')} action={<button type="button" className="eyebrow hit" style={{ color: 'var(--gold)' }} onClick={() => go('#/challenges')}>{t('Баары')}</button>}>
                     <DayChallenges memberId={myMember} tahajjudFrom={clock(tahajjud.from, city.tz)} tahajjudRunning={tahajjud.running} />

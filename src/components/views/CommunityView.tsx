@@ -4,7 +4,7 @@ import type { Insights } from '../../utils/insights';
 import { buildInsights } from '../../utils/insights';
 import type { Award } from '../../utils/badges';
 import { computeAwards } from '../../utils/badges';
-import { hallOfFame, seasonRecords, seasonTotals } from '../../utils/community';
+import { hallOfFame, seasonRecords, seasonTotals, lastFilled } from '../../utils/community';
 import { cardLabel, cardName } from '../../utils/metrics';
 import { seasonView } from '../../utils/seasons';
 import { Medallion, OrnamentDivider } from '../Ornament';
@@ -30,7 +30,7 @@ const big = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g
 
 export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, allData, insights, awards, seasonName, onOpenProfile, onShareWeek, onShareSeason }) => {
     const totals = useMemo(() => seasonTotals(data, insights), [data, insights]);
-    const last = data.weeks.length - 1;
+    const last = lastFilled(data);
     const records = useMemo(() => seasonRecords(insights, awards), [insights, awards]);
 
     const halls = useMemo(() => [...allData.seasons]

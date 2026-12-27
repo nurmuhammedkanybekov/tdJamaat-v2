@@ -46,7 +46,7 @@ export const SalahDay: React.FC<{ day: Date; now: Date; city: City; journal?: bo
     const fill = (m: Mark) => { update(s => empty.reduce((a, x) => setMark(a, day, x, m), s)); setChosen(null); };
     // the time of the current prayer has not run out, so it cannot be missed yet
     const canMiss = p !== cur && !(p === 'witr' && cur === 'isha');
-    const next = isToday && (mark === 'j' || mark === 'a') && p !== 'witr' && !tasbihatDone(loadPractice(), p, day);
+    const next = journal && isToday && (mark === 'j' || mark === 'a') && p !== 'witr' && !tasbihatDone(loadPractice(), p, day);
     const choices: Array<[Mark, string]> = [...(p === 'witr' ? [] : [['j', t('Жамаат менен')] as [Mark, string]]), ['a', p === 'witr' ? t('Окудум') : t('Өзүм')], ...(canMiss ? [['q', t('Каза болду')] as [Mark, string]] : [])];
     return (
         <div className="sd">

@@ -47,10 +47,15 @@ export const totalsFor = (data: DataFile, insights: Insights, weekIndexes: numbe
 
 export const seasonTotals = (data: DataFile, insights: Insights) => totalsFor(data, insights, data.weeks.map((_, i) => i));
 
+/** The newest week somebody has filled in. A week that has only just been opened says nothing yet. */
+export const lastFilled = (data: Pick<DataFile, 'weeks'>): number => {
+    for (let i = data.weeks.length - 1; i >= 0; i--) if (data.weeks[i].teams.some(x => x.submitted)) return i;
+    return data.weeks.length - 1;
+};
+
 export const weekOverWeek = (data: DataFile, insights: Insights, weekIndex: number) => {
-    const counts = (i: number) => new Set(
-        [...insights.houses.values()].filter(h => weekOf(h.weeks, i)?.submitted).map(h => h.id)
-    );
+    // a locked week counts for a house that never filled it in, but it is not a week that can be compared
+    const counts = (i: number) => new Set((data.weeks[i]?.teams ?? []).filter(x => x.submitted).map(x => x.id));
     const now = counts(weekIndex);
     const before = weekIndex > 0 ? counts(weekIndex - 1) : new Set<string>();
     const both = new Set([...now].filter(id => before.has(id)));

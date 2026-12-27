@@ -43,7 +43,7 @@ export const SeasonStars: React.FC<{ r: SeasonResult; final: boolean; me?: strin
             {final ? <WinnersFinal title={seasonTitle(r)} onReplay={show ? () => setEvening(true) : undefined}>{steps}</WinnersFinal>
                 : <><h2 className="chg-h font-display">{t('Сезондо азыр алдыда')}<small className="tabular">{t('{0} апта', r.weeks)}</small></h2>{steps}</>}
             {place && place > 3 && <p className="ss-me">{t('Сиз {1} кишинин ичинен {0}-орундасыз.', place, r.of)}</p>}
-            {r.houses.length > 0 && (
+            {final && r.houses.length > 0 && (
                 <ol className="ss-houses" aria-label={t('Үйлөр')}>
                     {r.houses.map(h => <li key={h.id}><span className="font-display">{ROMAN[h.place - 1] ?? h.place}</span><b className="font-display">{h.name}</b><em className="font-display tabular">{h.avg.toFixed(1)}</em></li>)}
                 </ol>

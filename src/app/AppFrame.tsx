@@ -11,7 +11,7 @@ import { t } from '../i18n';
 import { LangSwitch } from '../components/LangSwitch';
 import type { Theme } from '../theme';
 import type { AppPage } from './route';
-import { go } from './route';
+import { go, goBack } from './route';
 import { AppContext } from './context';
 import { AccountMark, AccountSheet } from './AccountSheet';
 
@@ -58,7 +58,6 @@ export const AppFrame: React.FC<{
     const wideExtra = signedIn ? { page: 'results' as const, label: () => t('Жыйынтык'), icon: Trophy }
         : linked ? { page: 'house' as const, label: () => t('Үйүм'), icon: HomeIcon } : null;
     const wideSections = wideExtra ? [...SECTIONS, wideExtra] : SECTIONS;
-    const goBack = () => { if (window.history.length > 1) window.history.back(); else go('#/today'); };
     void someone;
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
     const open = (p: AppPage | 'results') => go(p === 'results' ? '#/overview' : `#/${p}`);
@@ -75,7 +74,7 @@ export const AppFrame: React.FC<{
                 <div className="app-container">
                     <div className="flex items-center gap-2 h-16">
                         {back === undefined && !TAB_PAGES.has(page) && (
-                            <button onClick={goBack} aria-label={t('Артка')} className={`md:hidden w-10 h-10 -ml-2 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
+                            <button onClick={() => goBack()} aria-label={t('Артка')} className={`md:hidden w-10 h-10 -ml-2 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
                                 <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
                             </button>
                         )}
