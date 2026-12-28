@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, CalendarCheck, Check, CheckCheck, CircleDot, Clock3, History, ListTodo, Moon, MoonStar, Pencil, Plus, ScrollText, SunMedium, UserRound, Users } from 'lucide-react';
-import { Door, Part, Ring, Row } from './DayParts';
+import { DayPart, Door, Ring, Row } from './DayParts';
 import { loadLastRead, loadMarkedAt, loadMode } from './quranStore';
 import { resumeOf } from '../utils/quranResume';
 import { khatmOf } from '../utils/quranKhatm';
@@ -127,7 +127,7 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
     const goal = Math.min(v.today + v.left, (qada.plan?.days ?? 1) * v.rows.length), showWitr = cur === 'isha' && withWitr(qada);
     const owedName = owed ? (owed.p === 'witr' ? t('Витир') : PRAYER_NAMES[owed.p]) : '';
     return (
-        <Part icon={CalendarCheck} title={t('Бүгүн')} more={t('Күндүн планы')} onMore={() => go('#/calendar')}>
+        <DayPart icon={CalendarCheck} title={t('Бүгүн')} more={t('Күндүн планы')} onMore={() => go('#/calendar')}>
             <ul className="rws">
                 {showWitr && <Row ring={<Ring icon={MoonStar} />} name={t('Витир намазы')} line={t('куптандан кийин')} done={witr} end={<Tick label={t('Витир намазы')} on={witr} onClick={() => updateSalah(s => setMark(s, sDay, 'witr', witr ? '' : 'a'))} />} />}
                 {v.left > 0 && <Row ring={<Ring icon={History} n={v.today} of={goal} />} name={t('Каза намаздар')} line={t('бүгүн {0} / {1}, баары {2}', v.today, goal, figure(v.left))} onClick={() => go('#/kaza')}
@@ -140,7 +140,7 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
                 {tasks.map(x => <Row key={x.id} ring={<Ring icon={x.when ? Clock3 : ListTodo} />} name={x.text} line={!x.when ? undefined : x.when.includes(':') ? x.when : AFTER[x.when]?.().toLowerCase()} done={isDone(x, day)} end={<Tick label={x.text} on={isDone(x, day)} onClick={() => save(s => toggleTask(s, x.id, day))} />} />)}
             </ul>
             {invite && (
-                <p className="dl-ask"><span>{evening ? t('Эртең сүннөт орозо күнү') : t('Бүгүн сүннөт орозо күнү')}</span>
+                <p className="dl-ask is-two"><span>{evening ? t('Эртең сүннөт орозо күнү') : t('Бүгүн сүннөт орозо күнү')}</span>
                     <button type="button" onClick={() => save(s => setFast(s, askDay, 'sunnah', 'plan'))}>{evening ? t('Ниет кылам') : t('Кармап жатам')}</button>
                     <button type="button" className="is-no" onClick={() => { try { localStorage.setItem(SKIP, dayKey(askDay)); } catch {} bump(n => n + 1); }}>{t('Жок')}</button></p>
             )}
@@ -151,7 +151,7 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
                 {parsed.text && <button type="submit">{t('Кошуу')}</button>}
             </form>
             {parsed.text && (parsed.when || parsed.repeat !== 'none') && <p className="dl-read">{[!parsed.when ? '' : parsed.when.includes(':') ? parsed.when : AFTER[parsed.when]?.().toLowerCase(), parsed.repeat === 'daily' ? t('күн сайын') : parsed.repeat === 'weekly' ? t('апта сайын') : ''].filter(Boolean).join(', ')}</p>}
-        </Part>
+        </DayPart>
     );
 };
 
@@ -161,27 +161,28 @@ const NowPart: React.FC<{ now: Date; city: City }> = ({ now, city }) => {
     const read = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, tDay)).length, said = tasbihatDone(practice, cur, tDay), dhikr = todayTotal(loadZikr());
     const last = loadLastRead(), resume = resumeOf({ opened: last, marked: loadMarkedAt(), read: khatmOf(practice.pages).round }), marked = resume.from === 'marked', page = marked ? resume.page : last?.page;
     return (
-        <Part icon={SunMedium} title={t('{0} намазынан кийин', PRAYER_NAMES[cur])}>
+        <DayPart icon={SunMedium} title={t('{0} намазынан кийин', PRAYER_NAMES[cur])}>
             <div className="dos">
-                <Door ring={<Ring icon={ScrollText} n={read} of={5} on={said} />} name={t('Тасбихат')} line={said ? t('окулду') : t('бүгүн {0} / {1}', read, 5)} onClick={() => go(`#/tasbihat/${cur}`)} />
-                <Door ring={<Ring icon={CircleDot} />} name={t('Зикир')} line={dhikr ? t('бүгүн {0}', figure(dhikr)) : '33 · 33 · 34'} onClick={() => go('#/zikr/namaz')} />
+                <Door ring={<Ring icon={ScrollText} n={read} of={5} on={said} />} name={t('Тасбихат')} line={said ? t('окулду') : read ? t('бүгүн {0} / {1}', read, 5) : t('намаздан кийинки окуу')} onClick={() => go(`#/tasbihat/${cur}`)} />
+                <Door ring={<Ring icon={CircleDot} />} name={t('Зикир')} line={dhikr ? t('бүгүн {0}', figure(dhikr)) : t('санагыч')} onClick={() => go('#/zikr/namaz')} />
                 <Door ring={<Ring icon={BookOpen} n={page ?? 0} of={604} />} name={t('Куран')} line={page ? t('{0}-беттен улантуу', page) : last ? last.name : t('окуп баштоо')}
                     onClick={() => go(marked ? `#/quran/p/${resume.page}` : last ? (last.page && loadMode() !== 'surah' ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran')} />
             </div>
-        </Part>
+        </DayPart>
     );
 };
 
-export const DayToday: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ now, city, tahajjudFrom }) => {
+/** A newcomer meets the prayers and a short list of what is here. The rest of the day comes once something is marked. */
+export const DayToday: React.FC<{ now: Date; city: City; tahajjudFrom: Date; fresh: boolean }> = ({ now, city, tahajjudFrom, fresh }) => {
     const [store] = useSalah();
     const open = gaps(store, salahDay(city, now));
     return (
         <>
-            <Part icon={CheckCheck} title={t('Намаздарым')} more={open.length ? t('{0} намаз белгиленген жок', open.length) : t('Күндөлүк')} onMore={() => go(open.length ? `#/salah/${dayKey(open[0].d)}` : '#/salah')}>
+            <DayPart icon={CheckCheck} title={t('Намаздарым')} hint={fresh ? t('Намаз окуган сайын белгилеп туруңуз. Калганын колдонмо эсинде сактайт.') : undefined} more={fresh ? undefined : open.length ? t('{0} намаз белгиленген жок', open.length) : t('Күндөлүк')} onMore={() => go(open.length ? `#/salah/${dayKey(open[0].d)}` : '#/salah')}>
                 <Prayers key={dayKey(salahDay(city, now))} now={now} city={city} />
-            </Part>
-            <NowPart now={now} city={city} />
-            <Programme now={now} city={city} tahajjudFrom={tahajjudFrom} />
+            </DayPart>
+            {!fresh && <NowPart now={now} city={city} />}
+            {!fresh && <Programme now={now} city={city} tahajjudFrom={tahajjudFrom} />}
         </>
     );
 };

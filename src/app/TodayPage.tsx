@@ -1,7 +1,7 @@
 import { Skyline } from '../components/Skyline';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, ChartNoAxesColumn, Check, ChevronRight, Clock3, Compass, Home as HomeIcon, MapPin, MoonStar, PenLine, Trophy, Users } from 'lucide-react';
+import { BookOpen, CalendarDays, ChartNoAxesColumn, Check, ChevronRight, CircleDot, Clock3, Compass, Home as HomeIcon, LayoutGrid, MapPin, MoonStar, PenLine, ScrollText, Trophy, UserRound, Users } from 'lucide-react';
 import { Crown, Horn, Medallion } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
@@ -13,7 +13,7 @@ import { hijriOf, holyDaysOf, shift, sunnahFast } from '../utils/islamicCalendar
 import { loadCalendar } from './fasting';
 import { CampInvite } from './CampInvite';
 import { DayToday } from './DayToday';
-import { Door, Part, Ring } from './DayParts';
+import { DayPart, Door, Ring, Row } from './DayParts';
 import { useStanding } from './useStanding';
 import { useMemberData } from './memberData';
 import { FirstSteps } from './FirstSteps';
@@ -28,10 +28,12 @@ import { AppFrame } from './AppFrame';
 import { AppContext } from './context';
 import { dutyOf } from './duty';
 import { useSelf } from './self';
-import { go } from './route';
+import { go, toAccount } from './route';
 import type { Ayah, Rendering, Surah } from './quranData';
 import { ayahOfDay, loadIndex, loadSurah, loadTranslation, plainMeaning, translationLang } from './quranData';
 import { loadPractice } from './practice';
+import { loadLastRead } from './quranStore';
+import { useSalah } from './salahStore';
 import { WeekCard } from './MyWeek';
 import { takeAuthError } from '../services/memberService';
 import { useWeekTotals } from './useWeekTotals';
@@ -235,17 +237,27 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
     );
 };
 
+/** What a newcomer can find here, in plain words. */
+const Here: React.FC = () => (
+    <DayPart icon={LayoutGrid} title={t('Бул жерде эмне бар')}>
+        <ul className="rws">
+            <Row ring={<Ring icon={BookOpen} />} name={t('Куран')} line={t('окуу, котормо жана тажвид')} onClick={() => go('#/quran')} />
+            <Row ring={<Ring icon={ScrollText} />} name={t('Тасбихат')} line={t('намаздан кийинки зикир жана дуа')} onClick={() => go('#/tasbihat')} />
+            <Row ring={<Ring icon={CircleDot} />} name={t('Зикир')} line={t('санагыч жана апталык план')} onClick={() => go('#/zikr')} />
+            <Row ring={<Ring icon={CalendarDays} />} name={t('Календарь')} line={t('орозо жана күндүн планы')} onClick={() => go('#/calendar')} />
+            <Row ring={<Ring icon={MoonStar} />} name={t('Чакырыктар')} line={t('бир айга өзүңүзгө максат коюңуз')} onClick={() => go('#/challenges')} />
+        </ul>
+    </DayPart>
+);
+
 /** My own numbers, one view at a time. */
 const MyProgress: React.FC<{ now: Date; synced: boolean; zikrToday: number }> = ({ now, synced, zikrToday }) => {
     const totals = useWeekTotals();
     const [view, setView] = useState<'week' | 'month'>('week');
     return (
-        <Part icon={ChartNoAxesColumn} title={t('Менин аптам')} note={view === 'week' ? formatWeekRange(totals.start, totals.end) : undefined}>
-            <div className="fm-kind mp-tabs" role="tablist" aria-label={t('Менин жолум')}>
-                {([['week', t('Ушул апта')], ['month', t('Төрт апта')]] as const).map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={view === k} data-on={view === k || undefined} onClick={() => setView(k)}>{label}</button>)}
-            </div>
-            <div className="mp-pane" role="tabpanel">{view === 'week' ? <WeekCard totals={totals} synced={synced} zikrToday={zikrToday} /> : <DayCalendar now={now} />}</div>
-        </Part>
+        <DayPart icon={ChartNoAxesColumn} title={view === 'week' ? t('Менин аптам') : t('Төрт апта')} hint={view === 'week' ? formatWeekRange(totals.start, totals.end) : undefined} more={view === 'week' ? t('Төрт апта') : t('Ушул апта')} onMore={() => setView(v => (v === 'week' ? 'month' : 'week'))}>
+            {view === 'week' ? <WeekCard totals={totals} synced={synced} zikrToday={zikrToday} /> : <DayCalendar now={now} />}
+        </DayPart>
     );
 };
 
@@ -305,9 +317,13 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const { self } = useSelf();
     const zikrToday = todayTotal(zikr);
     const stats = useStatsShown('day');
+    const [salah] = useSalah();
     // four zeros tell a newcomer nothing, so the numbers wait for the first mark
     const began = zikrToday > 0 || [zikr.days, practice.tasbihat, practice.pages].some(x => Object.keys(x ?? {}).length > 0);
 
+    const calendar = loadCalendar();
+    // someone who has not marked anything yet sees the short page
+    const fresh = !signedIn && !linked && !began && !loadLastRead() && !Object.keys(salah).length && !Object.keys(calendar.tasks).length && !Object.keys(calendar.fasts).length;
     const account = member?.status === 'linked' || member?.status === 'unlinked';
     const steps = <FirstSteps onCity={() => setSheet(true)} hasAccount={account} />;
     const hero = (
@@ -356,25 +372,33 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </div>
                 )}
 
-                <DayToday now={now} city={city} tahajjudFrom={tahajjud.from} />
+                <DayToday now={now} city={city} tahajjudFrom={tahajjud.from} fresh={fresh} />
 
-                {!signedIn && !account && steps}
+                {fresh && <Here />}
 
-                <Part icon={MoonStar} title={t('Чакырыктар')} more={t('Баары')} onMore={() => go('#/challenges')}>
-                    <DayChallenges memberId={myMember} />
-                </Part>
-
-                <Part icon={BookOpen} title={t('Күндүн аяты')}>
+                <DayPart icon={BookOpen} title={t('Күндүн аяты')}>
                     <DailyAyah now={now} />
-                </Part>
+                </DayPart>
+
+                {!signedIn && !account && (fresh ? (
+                    <DayPart icon={UserRound} title={t('Белгилериңиз сакталсын')} hint={t('Аккаунт ачсаңыз, белгилегениңиз телефон алмашса да жоголбойт.')}>
+                        <button type="button" className="dy-go" onClick={toAccount}>{t('Аккаунт ачуу')}</button>
+                    </DayPart>
+                ) : steps)}
+
+                {!fresh && (
+                    <DayPart icon={MoonStar} title={t('Чакырыктар')} more={t('Бардык чакырыктар')} onMore={() => go('#/challenges')}>
+                        <DayChallenges memberId={myMember} />
+                    </DayPart>
+                )}
 
                 {stats && began && <MyProgress now={now} synced={!!self} zikrToday={zikrToday} />}
 
                 {(linked || signedIn || member?.status === 'unlinked') && (
-                    <Part icon={Users} title={member?.status === 'unlinked' ? t('Аккаунт') : t('Жамаат')}>
+                    <DayPart icon={Users} title={member?.status === 'unlinked' ? t('Аккаунт') : t('Жамаат')}>
                         {(linked || signedIn) && <NewsTeaser />}
                         <Jamaat />
-                    </Part>
+                    </DayPart>
                 )}
                 {!signedIn && account && steps}
                 <footer className="day-end"><Horn size={30} strokeWidth={2.8} /><p>{hijri ? formatHijri(hijri) : `${weekday(now)}, ${dayMonth(now)}`}<br />{city.name}</p></footer>

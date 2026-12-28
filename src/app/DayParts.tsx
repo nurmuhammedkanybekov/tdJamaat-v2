@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Check, ChevronRight } from 'lucide-react';
 
 const at = (x: number, r: number) => { const a = (x - 0.25) * 2 * Math.PI; return `${(40 + r * Math.cos(a)).toFixed(2)} ${(40 + r * Math.sin(a)).toFixed(2)}`; };
-const arc = (x: number, y: number, r = 37) => `M${at(x, r)}A${r} ${r} 0 ${y - x > 0.5 ? 1 : 0} 1 ${at(y, r)}`;
+const arc = (x: number, y: number, r = 34) => `M${at(x, r)}A${r} ${r} 0 ${y - x > 0.5 ? 1 : 0} 1 ${at(y, r)}`;
 
 /** A ring with the sign of the thing inside. The ring is how far it has come: parts when they can be counted, one line when not. */
 export const Ring: React.FC<{ icon?: LucideIcon; n?: number; of?: number; on?: boolean; children?: React.ReactNode }> = ({ icon: Icon, n = 0, of = 0, on, children }) => {
@@ -11,11 +11,11 @@ export const Ring: React.FC<{ icon?: LucideIcon; n?: number; of?: number; on?: b
     return (
         <span className="rg" data-on={on || undefined} aria-hidden="true">
             <svg viewBox="0 0 80 80">
-                {parts ? Array.from({ length: parts }, (_, i) => <path key={i} d={arc((i + 0.09) / parts, (i + 0.91) / parts)} data-full={i < n || undefined} />)
-                    : <><circle cx="40" cy="40" r="37" />{share > 0.004 && <path d={arc(0, share)} data-full="" />}</>}
+                <circle cx="40" cy="40" r="39" className="rg-rim" /><circle cx="40" cy="40" r="34" className="rg-beads" pathLength={36} />
+                {parts ? Array.from({ length: Math.min(n, parts) }, (_, i) => <path key={i} d={arc((i + 0.07) / parts, (i + 0.93) / parts)} />) : share > 0.004 && <path d={arc(0, share)} />}
                 <circle cx="40" cy="40" r="29" className="rg-in" />
             </svg>
-            {on ? <Check strokeWidth={2} /> : Icon ? <Icon strokeWidth={1.4} /> : children}
+            {on ? <Check strokeWidth={2} /> : Icon ? <Icon strokeWidth={1.25} /> : children}
         </span>
     );
 };
@@ -28,6 +28,15 @@ export const Part: React.FC<{ icon: LucideIcon; title: string; more?: string; on
             {more ? <button type="button" onClick={onMore}>{more}<ChevronRight aria-hidden="true" /></button> : note && <span>{note}</span>}
         </header>
         {children}
+    </section>
+);
+
+/** A part of My Day. Everything stands on the same middle line as the clock: the sign, the name, a word for newcomers, and the way further at the end. */
+export const DayPart: React.FC<{ icon: LucideIcon; title: string; hint?: string; more?: string; onMore?: () => void; children: React.ReactNode }> = ({ icon: Icon, title, hint, more, onMore, children }) => (
+    <section className="dy">
+        <header className="dy-h"><Icon strokeWidth={1.2} aria-hidden="true" /><h2 className="font-display">{title}</h2>{hint && <p>{hint}</p>}</header>
+        {children}
+        {more && <button type="button" className="dy-more" onClick={onMore}>{more}<ChevronRight aria-hidden="true" /></button>}
     </section>
 );
 

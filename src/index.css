@@ -7351,7 +7351,7 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .ps[data-whole] .ps-rim { stroke: var(--gold); }
 
 /* My Day under the clock: every part has its sign, every thing says what it is, every action looks like one */
-.day-low { padding-bottom: 1rem; }
+.day-low { position: relative; padding-bottom: 1rem; }
 .pa { padding-top: 2.9rem; }
 .pa-h { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; padding-bottom: .45rem; position: relative; }
 .pa-h::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--gold), var(--border) 45%); }
@@ -7377,13 +7377,23 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .rg > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rg > svg:last-child { position: relative; width: 38%; height: 38%; }
 .rg :is(path, circle) { fill: none; }
-.rg > svg:first-child :is(path, circle) { stroke: var(--border-strong); stroke-width: 2; }
-.rg > svg:first-child path[data-full] { stroke: var(--gold); stroke-width: 3.4; stroke-linecap: round; }
-.rg > svg:first-child .rg-in { stroke: var(--gold-dim); stroke-width: 1.1; transition: fill .3s; }
-.rg[data-on] > svg:first-child .rg-in { fill: var(--gold); stroke: var(--gold); }
+.rg > svg:first-child path { stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
+.rg-rim, .rg-in { stroke: var(--gold-dim); stroke-width: 1; }
+.rg-beads { stroke: var(--gold-dim); stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 0 1; }
+.rg-in { transition: fill .3s; }
+.rg[data-on] .rg-in { fill: var(--gold); stroke: var(--gold); }
 .rg[data-on] > svg:last-child { color: var(--gold-ink); }
-.dos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; padding-top: 1.5rem; }
-.do { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: .2rem .1rem .5rem; text-align: center; }
+/* one enamel for every medal on the page: dark in the middle, lit towards its edge */
+.day-low { --enamel: color-mix(in oklab, var(--gold) 5%, transparent) 0, color-mix(in oklab, var(--gold) 19%, transparent); }
+.day-low .rg > svg:first-child { background: radial-gradient(circle closest-side, var(--enamel) 72%, transparent 72.5%); }
+.day-low .ps-row > button:not(:disabled) svg { border-radius: 50%; background: radial-gradient(circle closest-side, var(--enamel) 61%, transparent 61.5%); }
+.day-low .seal-ring > svg { background: radial-gradient(circle closest-side, var(--enamel) 70%, transparent 70.5%); }
+.day-low .seal:not([data-on]) .seal-in b { color: var(--text-primary); }
+.day-low .seal-seg { stroke: color-mix(in oklab, var(--gold) 20%, transparent); } .day-low .seal-tick { stroke: color-mix(in oklab, var(--gold) 45%, transparent); }
+.day-low .seal-seg.is-full, .day-low .seal-tick.is-full { stroke: var(--gold); } .day-low .seal-seg[data-now] { stroke: var(--gold-dim); }
+.dark .day-low::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: -12rem; left: 50%; width: 100vw; transform: translateX(-50%); background: linear-gradient(transparent, var(--page-plane) 14rem); opacity: .68; pointer-events: none; }
+.dos { display: flex; justify-content: center; gap: .4rem; padding-top: 1.5rem; }
+.do { flex: 0 1 calc((100% - .8rem) / 3); display: flex; flex-direction: column; align-items: center; min-width: 0; padding: .2rem .1rem .5rem; text-align: center; }
 .do b { margin-top: .75rem; max-width: 100%; font-weight: 400; font-size: clamp(1.08rem, 4.6vw, 1.32rem); line-height: 1.15; color: var(--text-primary); overflow-wrap: anywhere; }
 .do small { margin-top: .25rem; font-size: .88rem; line-height: 1.3; color: var(--text-muted); text-wrap: balance; }
 .do:active .rg { transform: scale(.95); } .do .rg { transition: transform .15s; }
@@ -7392,7 +7402,7 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .rw { display: flex; align-items: center; gap: .6rem; min-height: 4.5rem; border-bottom: 1px solid var(--border); }
 .rw-m { flex: 1; min-width: 0; display: flex; align-items: center; gap: .95rem; min-height: 4.4rem; text-align: left; }
 .rw .rg { width: 2.9rem; height: 2.9rem; }
-.rw .rg > svg:first-child :is(path, circle) { stroke-width: 2.6; } .rw .rg > svg:first-child path[data-full] { stroke-width: 5; } .rw .rg > svg:first-child .rg-in { stroke-width: 0; }
+.rw .rg-beads, .rw .rg-in { display: none; } .rw .rg-rim { stroke-width: 1.7; } .rw .rg > svg:first-child path { stroke-width: 4; } .day-low .rw .rg > svg:first-child { background: radial-gradient(circle closest-side, var(--enamel) 97%, transparent 97.5%); }
 .rw .rg > svg:last-child { width: 42%; height: 42%; }
 .rw-t { flex: 1; min-width: 0; }
 .rw-t b { display: block; font-weight: 400; font-size: 1.14rem; line-height: 1.3; color: var(--text-primary); }
@@ -7429,11 +7439,44 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .ps-row[data-six] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ps-row[data-six] span { font-size: clamp(.76rem, 3.1vw, 1.08rem); } .ps-row[data-six] svg { width: min(82%, 4rem); }
 .pq-b[data-one] { grid-template-columns: minmax(0, 13rem); justify-content: center; }
-.dos.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .15rem; padding-top: .4rem; }
-.dos.is-four .rg { width: min(100%, 4.7rem); height: auto; aspect-ratio: 1; }
-.dos.is-four .do b.font-display { font-size: clamp(.98rem, 4.1vw, 1.25rem); }
-.rg > b { position: relative; margin: 0 !important; font-weight: 400; font-size: 1.45rem !important; line-height: 1; color: var(--text-primary); }
-.rg > b[data-long] { font-size: 1.05rem !important; }
 .day-low .wk7-foot { margin-top: .6rem; border: 0; }
 .day-low .wk7-days { margin-bottom: .6rem; }
-@media (min-width: 640px) { .dos.is-four .rg { width: 5.6rem; } }
+/* My Day in one light hand. The display letters above have no Cyrillic, so Kyrgyz and Russian names came out heavy here. */
+@font-face { font-family: 'Day Serif'; font-weight: 200 900; font-display: swap; src: url('../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-cyrillic-opsz-normal.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491; }
+@font-face { font-family: 'Day Serif'; font-weight: 200 900; font-display: swap; src: url('../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-cyrillic-ext-opsz-normal.woff2') format('woff2'); unicode-range: U+0460-048F, U+0492-052F; }
+.day-low { --font-display: 'Day Serif', 'Source Serif 4 Variable', Georgia, serif; }
+.day-low .font-display { font-weight: 300 !important; font-optical-sizing: auto; }
+.dy { padding-top: 3.8rem; text-align: center; }
+.dy-h { display: flex; flex-direction: column; align-items: center; padding-bottom: 1.5rem; }
+.dy-h > svg { width: 1.5rem; height: 1.5rem; color: var(--gold); }
+.dy-h h2 { margin-top: .7rem; font-size: clamp(1.75rem, 7.6vw, 2.2rem); line-height: 1.15; letter-spacing: -.005em; color: var(--text-primary); text-wrap: balance; }
+.dy-h p { max-width: 24rem; margin-top: .5rem; font-size: 1rem; line-height: 1.5; color: var(--text-muted); text-wrap: balance; }
+.dy-more { display: inline-flex; align-items: center; gap: .3rem; min-height: 2.75rem; margin-top: .9rem; font-size: 1rem; color: var(--gold); }
+.dy-more svg { width: .95rem; height: .95rem; }
+.dy .ps, .dy .dos { padding-top: 0; }
+.dy .rws { border-top: 1px solid var(--border); }
+.dy .pq > p { font-size: 1.5rem; }
+.dy .ayah-page { margin-top: 0; }
+/* a challenge that waits is a line, a running one is a seal */
+.day-seals { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; padding: 0; }
+.day-seals .seal[data-on] { flex: 0 1 calc(50% - .5rem); padding: .3rem 0 1.4rem; }
+.day-seals .seal:not([data-on]) { flex: 1 0 100%; order: 1; flex-direction: row; gap: .95rem; min-height: 4.5rem; border-top: 1px solid var(--border); text-align: left; }
+.day-seals .seal:not([data-on]):last-child { border-bottom: 1px solid var(--border); }
+.day-seals .seal:not([data-on]) .seal-ring { width: 2.9rem; flex-shrink: 0; border: 1px solid var(--gold-dim); border-radius: 50%; background: radial-gradient(circle closest-side, var(--enamel)); }
+.day-seals .seal:not([data-on]) .seal-ring > svg, .day-seals .seal:not([data-on]) .seal-in > :not(.seal-ic) { display: none; }
+.day-seals .seal:not([data-on]) .seal-in { inset: 0; } .day-seals .seal:not([data-on]) .seal-ic { width: 1.2rem; height: 1.2rem; margin: 0; }
+.day-seals .seal:not([data-on]) .seal-name { flex: 1; margin: 0; font-family: inherit; font-weight: 400 !important; font-size: 1.14rem; }
+.day-seals .seal:not([data-on]) .seal-line { margin: 0; font-size: 1rem; }
+.day-low .wk7-fig { padding: 1.3rem .3rem; }
+.day-low .wk7-figs { border-top-color: var(--border); }
+.day-low .duty { border-top-color: var(--border); }
+.day-low .duty-go { height: 2.75rem; border: 1px solid var(--gold); border-radius: 999px; background: none; box-shadow: none; font-family: inherit; font-weight: 400; font-size: 1rem; color: var(--text-primary); }
+.day-low .duty-go:active { background: var(--gold); color: var(--gold-ink); }
+.day-low .fs, .day-low .fs-small { margin-top: 3.4rem; }
+.day-low .wk7-foot { flex-direction: column; justify-content: center; gap: .2rem; text-align: center; font-size: 1rem; }
+.day-low .wk7-acts button { min-height: 2.75rem; }
+.dl-ask.is-two { justify-content: center; padding: 1.2rem 0 1.3rem; } .dl-ask.is-two > span { flex: 1 0 100%; margin-bottom: .9rem; font-size: 1.14rem; }
+.dl-ask.is-two > button { flex: 1 1 0; max-width: 12.8rem; min-height: 3rem; font-size: 1rem; color: var(--text-primary); } .dl-ask.is-two > .is-no { border-color: var(--border-strong); color: var(--text-secondary); }
+.dy-go { min-height: 3.2rem; padding: 0 2.2rem; border: 1px solid var(--gold); border-radius: 999px; font-size: 1.08rem; color: var(--text-primary); transition: background .15s, color .15s; }
+.dy-go:active { background: var(--gold); color: var(--gold-ink); } @media (hover: hover) { .dy-go:hover { background: var(--gold-soft); } }
+@media (max-width: 345px) { .pq-b svg { display: none; } }

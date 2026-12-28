@@ -31,3 +31,5 @@ export const goBack = (home = '#/today') => {
     const inside = (window as { navigation?: { canGoBack?: boolean } }).navigation?.canGoBack ?? window.history.length > 1;
     if (inside) window.history.back(); else go(home);
 };
+
+export const toAccount = () => { try { localStorage.setItem('tdjamaat-login-mode', 'member'); } catch {} go('#/overview'); };

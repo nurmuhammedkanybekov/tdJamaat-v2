@@ -2,7 +2,6 @@ import React, { useContext, useMemo, useState } from 'react';
 import { AppContext } from './context';
 import { createPortal } from 'react-dom';
 import { go } from './route';
-import { Door, Ring } from './DayParts';
 import { loadPractice, pagesCount, SALAWAT_IDS } from './practice';
 import { dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import type { ZikrStore } from '../utils/zikr';
@@ -75,7 +74,7 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
         { key: 'svt', code: 'СВТ', name: t('Салават'), total: totals.salawat, plan: salawatPlan, days: per(k => sumOf(k, id => SALAWAT_IDS.has(id))), to: '#/zikr/salawat' },
         { key: 'istg', code: 'ИСТГ', name: t('Зикир'), total: totals.zikr, plan: zikrPlan, days: per(k => sumOf(k, id => !SALAWAT_IDS.has(id))), to: '#/zikr' },
         { key: 'tsp', code: 'ТСП', name: t('Тасбихат'), total: totals.tasbihat, plan: 35, days: per(k => (practice.tasbihat[k] ?? []).length), to: '#/tasbihat' },
-        { key: 'kk', code: 'К-К', name: t('Куран'), total: totals.pages, plan: 0, days: per(k => pagesCount(practice, k)), to: '#/quran' }
+        { key: 'kk', code: 'К-К', name: t('Куран, бет'), total: totals.pages, plan: 0, days: per(k => pagesCount(practice, k)), to: '#/quran' }
     ];
     const dayNo = Math.min(7, days.findIndex(d => dayKey(d) === todayKey) + 1 || 7);
     return (
@@ -83,12 +82,17 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
             <ol className="wk7-days" aria-label={t('{0}-күн / 7', dayNo)}>
                 {days.map((d, i) => <li key={i} data-past={(i < dayNo && rows.some(r => r.days[i] > 0)) || undefined} data-empty={(i < dayNo - 1 && !rows.some(r => r.days[i] > 0)) || undefined} data-today={i === dayNo - 1 || undefined}><i /><small>{[t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')][d.getDay()]}</small></li>)}
             </ol>
-            <div className="dos is-four">
-                {rows.map(r => <Door key={r.key} onClick={() => go(r.to)} name={r.name} line={r.plan > 0 ? (r.total >= r.plan ? t('план толду') : t('{0} ичинен', figure(r.plan))) : r.key === 'kk' ? t('бет') : undefined}
-                    ring={<Ring n={Math.min(r.total, r.plan)} of={r.plan}><b className="font-display tabular" data-long={figure(r.total).length > 4 || undefined}>{figure(r.total)}</b></Ring>} />)}
+            <div className="wk7-figs">
+                {rows.map(r => (
+                        <button key={r.key} type="button" className="wk7-fig" onClick={() => go(r.to)}>
+                            <b className="font-display tabular" data-zero={r.total === 0 || undefined}>{figure(r.total)}</b>
+                            <span className="wk7-name">{r.name}{r.plan > 0 && <em className="tabular"> / {figure(r.plan)}{r.total >= r.plan && ' ✓'}</em>}</span>
+                            {r.plan > 0 && <span className="wk7-bar" data-met={r.total >= r.plan || undefined} aria-hidden="true"><i style={{ width: `${Math.min(100, (r.total / r.plan) * 100)}%` }} /></span>}
+                        </button>
+                ))}
             </div>
             <div className="wk7-foot">
-                <span>{synced && !staff ? <em>{t('Бул сандарды капитаныңыз да көрөт.')}</em> : t('Бүгүн {0} зикир', zikrToday)}</span>
+                <span>{synced && !staff ? t('Бул сандарды капитаныңыз да көрөт.') : t('Бүгүн {0} зикир', zikrToday)}</span>
                 <span className="wk7-acts">
                     <button type="button" onClick={() => setFixing(true)}>{t('Оңдоо')}</button>
                     {!synced && <CopyWeek totals={totals} />}
