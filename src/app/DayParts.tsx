@@ -40,6 +40,9 @@ export const DayPart: React.FC<{ icon: LucideIcon; title: string; hint?: string;
     </section>
 );
 
+/** A quiet name inside a part, for things that belong to the same thought. */
+export const DaySub: React.FC<{ children: React.ReactNode }> = ({ children }) => <h3 className="dy-sub"><span>{children}</span></h3>;
+
 /** A door to a page: sign, name, and one line that says what is behind it. */
 export const Door: React.FC<{ ring: React.ReactNode; name: string; line?: React.ReactNode; onClick: () => void }> = ({ ring, name, line, onClick }) => (
     <button type="button" className="do" onClick={onClick}>{ring}<b className="font-display">{name}</b>{line && <small className="tabular">{line}</small>}</button>

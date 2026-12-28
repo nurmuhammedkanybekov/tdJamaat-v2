@@ -13,7 +13,7 @@ import { hijriOf, holyDaysOf, shift, sunnahFast } from '../utils/islamicCalendar
 import { loadCalendar } from './fasting';
 import { CampInvite } from './CampInvite';
 import { DayToday } from './DayToday';
-import { DayPart, Door, Ring, Row } from './DayParts';
+import { DayPart, DaySub, Door, Ring, Row } from './DayParts';
 import { useStanding } from './useStanding';
 import { useMemberData } from './memberData';
 import { FirstSteps } from './FirstSteps';
@@ -250,13 +250,19 @@ const Here: React.FC = () => (
     </DayPart>
 );
 
-/** My own numbers, one view at a time. */
-const MyProgress: React.FC<{ now: Date; synced: boolean; zikrToday: number }> = ({ now, synced, zikrToday }) => {
+/** What a person is building over time: the challenges and the week. */
+const MyPath: React.FC<{ now: Date; synced: boolean; zikrToday: number; memberId: string; numbers: boolean }> = ({ now, synced, zikrToday, memberId, numbers }) => {
     const totals = useWeekTotals();
     const [view, setView] = useState<'week' | 'month'>('week');
     return (
-        <DayPart icon={ChartNoAxesColumn} title={view === 'week' ? t('Менин аптам') : t('Төрт апта')} hint={view === 'week' ? formatWeekRange(totals.start, totals.end) : undefined} more={view === 'week' ? t('Төрт апта') : t('Ушул апта')} onMore={() => setView(v => (v === 'week' ? 'month' : 'week'))}>
-            {view === 'week' ? <WeekCard totals={totals} synced={synced} zikrToday={zikrToday} /> : <DayCalendar now={now} />}
+        <DayPart icon={MoonStar} title={t('Менин жолум')}>
+            <DayChallenges memberId={memberId} />
+            <button type="button" className="dy-more" onClick={() => go('#/challenges')}>{t('Бардык чакырыктар')}<ChevronRight aria-hidden="true" /></button>
+            {numbers && <>
+                <DaySub>{view === 'week' ? t('Ушул апта, {0}', formatWeekRange(totals.start, totals.end)) : t('Төрт апта')}</DaySub>
+                {view === 'week' ? <WeekCard totals={totals} synced={synced} zikrToday={zikrToday} /> : <DayCalendar now={now} />}
+                <button type="button" className="dy-more" onClick={() => setView(v => (v === 'week' ? 'month' : 'week'))}>{view === 'week' ? t('Төрт апта') : t('Ушул апта')}<ChevronRight aria-hidden="true" /></button>
+            </>}
         </DayPart>
     );
 };
@@ -386,13 +392,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </DayPart>
                 ) : steps)}
 
-                {!fresh && (
-                    <DayPart icon={MoonStar} title={t('Чакырыктар')} more={t('Бардык чакырыктар')} onMore={() => go('#/challenges')}>
-                        <DayChallenges memberId={myMember} />
-                    </DayPart>
-                )}
-
-                {stats && began && <MyProgress now={now} synced={!!self} zikrToday={zikrToday} />}
+                {!fresh && <MyPath now={now} synced={!!self} zikrToday={zikrToday} memberId={myMember} numbers={stats && began} />}
 
                 {(linked || signedIn || member?.status === 'unlinked') && (
                     <DayPart icon={Users} title={member?.status === 'unlinked' ? t('Аккаунт') : t('Жамаат')}>

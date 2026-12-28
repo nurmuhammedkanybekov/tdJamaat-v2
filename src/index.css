@@ -7491,3 +7491,13 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .qr-top-title { min-width: 0; }
 .cvs-bar .cvs-to { min-width: max-content; }
 @media (max-width: 349px) { .qr-top-in { gap: .2rem; } .qr-top-title { padding-inline: .3rem; } .cvs-bar .cvs-modes .chip { padding-inline: .5rem; } .cvs-bar > div { gap: .3rem; } }
+/* parts of My Day hold what belongs together, a quiet name parts them inside */
+.dy-sub { display: flex; align-items: center; gap: 1rem; margin: 2.2rem 0 1.5rem; font-weight: 400; font-size: 1rem; color: var(--text-secondary); }
+.dy-sub::before, .dy-sub::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); }
+.dy-sub::after { transform: scaleX(-1); }
+@media (min-width: 360px) and (max-width: 480px) {
+    .day-low .wk7-figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .day-low .wk7-fig:nth-child(n+3) { border-top: 0; } .day-low .wk7-fig:nth-child(3)::before { display: block; }
+    .day-low .wk7-fig b { font-size: 1.65rem; } .day-low .wk7-fig { padding-inline: .15rem; } .day-low .wk7-name { font-size: .8rem; line-height: 1.3; }
+    .day-low .wk7-name em { display: block; }
+}

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CalendarCheck, Check, CheckCheck, CircleDot, Clock3, History, ListTodo, Moon, MoonStar, Pencil, Plus, ScrollText, SunMedium, UserRound, Users } from 'lucide-react';
-import { DayPart, Door, Ring, Row } from './DayParts';
+import { BookOpen, CalendarCheck, Check, CheckCheck, CircleDot, Clock3, History, ListTodo, Moon, MoonStar, Pencil, Plus, ScrollText, UserRound, Users } from 'lucide-react';
+import { DayPart, DaySub, Door, Ring, Row } from './DayParts';
 import { loadLastRead, loadMarkedAt, loadMode } from './quranStore';
 import { resumeOf } from '../utils/quranResume';
 import { khatmOf } from '../utils/quranKhatm';
@@ -161,14 +161,15 @@ const NowPart: React.FC<{ now: Date; city: City }> = ({ now, city }) => {
     const read = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, tDay)).length, said = tasbihatDone(practice, cur, tDay), dhikr = todayTotal(loadZikr());
     const last = loadLastRead(), resume = resumeOf({ opened: last, marked: loadMarkedAt(), read: khatmOf(practice.pages).round }), marked = resume.from === 'marked', page = marked ? resume.page : last?.page;
     return (
-        <DayPart icon={SunMedium} title={t('{0} намазынан кийин', PRAYER_NAMES[cur])}>
+        <>
+            <DaySub>{t('{0} намазынан кийин', PRAYER_NAMES[cur])}</DaySub>
             <div className="dos">
                 <Door ring={<Ring icon={ScrollText} n={read} of={5} on={said} />} name={t('Тасбихат')} line={said ? t('окулду') : read ? t('бүгүн {0} / {1}', read, 5) : t('намаздан кийинки окуу')} onClick={() => go(`#/tasbihat/${cur}`)} />
                 <Door ring={<Ring icon={CircleDot} />} name={t('Зикир')} line={dhikr ? t('бүгүн {0}', figure(dhikr)) : t('санагыч')} onClick={() => go('#/zikr/namaz')} />
                 <Door ring={<Ring icon={BookOpen} n={page ?? 0} of={604} />} name={t('Куран')} line={page ? t('{0}-беттен улантуу', page) : last ? last.name : t('окуп баштоо')}
                     onClick={() => go(marked ? `#/quran/p/${resume.page}` : last ? (last.page && loadMode() !== 'surah' ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran')} />
             </div>
-        </DayPart>
+        </>
     );
 };
 
@@ -180,8 +181,8 @@ export const DayToday: React.FC<{ now: Date; city: City; tahajjudFrom: Date; fre
         <>
             <DayPart icon={CheckCheck} title={t('Намаздарым')} hint={fresh ? t('Намаз окуган сайын белгилеп туруңуз. Калганын колдонмо эсинде сактайт.') : undefined} more={fresh ? undefined : open.length ? t('{0} намаз белгиленген жок', open.length) : t('Күндөлүк')} onMore={() => go(open.length ? `#/salah/${dayKey(open[0].d)}` : '#/salah')}>
                 <Prayers key={dayKey(salahDay(city, now))} now={now} city={city} />
+                {!fresh && <NowPart now={now} city={city} />}
             </DayPart>
-            {!fresh && <NowPart now={now} city={city} />}
             {!fresh && <Programme now={now} city={city} tahajjudFrom={tahajjudFrom} />}
         </>
     );

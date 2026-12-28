@@ -3036,4 +3036,6 @@ export const EN: Record<string, string> = {
     "Белгилериңиз сакталсын": "Keep what you mark",
     "Аккаунт ачсаңыз, белгилегениңиз телефон алмашса да жоголбойт.": "With an account your marks stay, even on a new phone.",
     "Жаңы план, мисалы Куран 20 бет": "New plan, like Quran 20 pages",
+    "Менин жолум": "My path",
+    "Ушул апта, {0}": "This week, {0}",
 };
