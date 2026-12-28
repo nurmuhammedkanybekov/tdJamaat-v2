@@ -3026,4 +3026,5 @@ export const EN: Record<string, string> = {
     "үйлөрдүн жарышы": "the race between houses",
     "Күндүн аяты": "Ayah of the day",
     "Барагым": "My page",
+    "план толду": "plan done",
 };

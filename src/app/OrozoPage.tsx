@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pencil, Sunrise, Sunset, X } from 'lucide-react';
+import { MoonStar, Pencil, Sunrise, Sunset, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
-import { AppFrame, Section } from './AppFrame';
+import { AppFrame } from './AppFrame';
+import { Part } from './DayParts';
 import type { CalendarStore } from './fasting';
 import { fastOn, loadCalendar, qazaLedger, setFast, saveCalendar, tapDay, unconfirmedFasts } from './fasting';
 import { FastMonth, FastQaza, FastRules, FastTimes, FastYear } from './OrozoParts';
@@ -59,9 +60,9 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const over = now.getTime() > magT, yes = over ? 'kept' as const : 'plan' as const;
 
     const ramadanView = (
-        <Section eyebrow={t('Рамазан')}>
+        <Part icon={MoonStar} title={t('Рамазан')}>
             <RamadanView store={store} today={today} onOpen={d => saveCalendar(tapDay(loadCalendar(), d, today, false))} />
-        </Section>
+        </Part>
     );
 
     return (

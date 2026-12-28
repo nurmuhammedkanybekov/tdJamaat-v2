@@ -1,8 +1,9 @@
 import React, { memo, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Lock } from 'lucide-react';
+import { CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, figure, t } from '../i18n';
-import { AppFrame, Section } from './AppFrame';
+import { AppFrame } from './AppFrame';
+import { Part } from './DayParts';
 import { go } from './route';
 import { Prayers } from './DayToday';
 import { useSalah } from './salahStore';
@@ -56,7 +57,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                     <Prayers key={key} on={day} now={now} city={city} journal />
                 </section>
 
-                <Section eyebrow={t('Ай')}>
+                <Part icon={CalendarDays} title={t('Ай')}>
                     <div className="fm-head">
                         <button type="button" onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1, 12))} aria-label={t('Мурунку ай')}><ChevronLeft className="w-5 h-5" /></button>
                         <span aria-live="polite"><b className="font-display">{monthName(month)}</b></span>
@@ -67,17 +68,17 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                         {days.map((d, i) => { const k = dayKey(d), m = marksOf(store, d), n = [...m].filter(x => x === 'j' || x === 'a').length; return <button key={k} type="button" disabled={k > todayK} data-on={k === key || undefined} data-full={n === 5 || undefined} style={i ? undefined : { gridColumnStart: ((d.getDay() + 6) % 7) + 1 }} onClick={() => pick(d)} aria-label={t('{0}, 5 намаздан {1} окулду', dayName(d), n)} aria-pressed={k === key}><Ring marks={m} n={d.getDate()} /></button>; })}
                     </div>
                     <p className="sp-key"><span data-m="j">{t('жамаат менен')}</span><span data-m="a">{t('өзүм')}</span><span data-m="q">{t('каза болду')}</span></p>
-                </Section>
+                </Part>
 
                 {(sum.marked > 0 || row > 0) && (
-                    <Section eyebrow={t('Ушул айда')}>
+                    <Part icon={ChartNoAxesColumn} title={t('Ушул айда')}>
                         <dl className="sp-sums">
                             <div><dd className="font-display tabular">{row}</dd><dt>{t('күн катары беш намаз тең')}</dt></div>
                             <div><dd className="font-display tabular">{sum.marked ? Math.round((sum.kept / sum.marked) * 100) : 0}<small>%</small></dd><dt>{t('убагында окулду')}</dt></div>
                             <div><dd className="font-display tabular">{sum.jamaat}</dd><dt>{t('жамаат менен')}</dt></div>
                         </dl>
                         {sum.weak && <p className="qd-line">{t('Көбүнчө {0} калат', PRAYER_NAMES[sum.weak as 'fajr'])}</p>}
-                    </Section>
+                    </Part>
                 )}
 
                 <button type="button" className="qd-edit" onClick={() => go('#/kaza')}><span>{t('Каза намаздар')}{owed > 0 && <small className="sp-sub">{t('Күндөлүктөн {0} намаз кошулду', figure(owed))}</small>}</span><ChevronRight className="w-4 h-4" /></button>

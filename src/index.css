@@ -7429,3 +7429,11 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .ps-row[data-six] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ps-row[data-six] span { font-size: clamp(.76rem, 3.1vw, 1.08rem); } .ps-row[data-six] svg { width: min(82%, 4rem); }
 .pq-b[data-one] { grid-template-columns: minmax(0, 13rem); justify-content: center; }
+.dos.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .15rem; padding-top: .4rem; }
+.dos.is-four .rg { width: min(100%, 4.7rem); height: auto; aspect-ratio: 1; }
+.dos.is-four .do b.font-display { font-size: clamp(.98rem, 4.1vw, 1.25rem); }
+.rg > b { position: relative; margin: 0 !important; font-weight: 400; font-size: 1.45rem !important; line-height: 1; color: var(--text-primary); }
+.rg > b[data-long] { font-size: 1.05rem !important; }
+.day-low .wk7-foot { margin-top: .6rem; border: 0; }
+.day-low .wk7-days { margin-bottom: .6rem; }
+@media (min-width: 640px) { .dos.is-four .rg { width: 5.6rem; } }

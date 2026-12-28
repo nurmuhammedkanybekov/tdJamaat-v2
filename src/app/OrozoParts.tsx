@@ -1,7 +1,7 @@
 import React, { memo, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
+import { CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight, Clock3, History, Minus, Plus } from 'lucide-react';
 import { dateLocale, t } from '../i18n';
-import { Section } from './AppFrame';
+import { Part } from './DayParts';
 import type { CalendarStore, FastState } from './fasting';
 import { fastOn, loadCalendar, plannedQaza, qazaDays, qazaLedger, saveCalendar, setFast, tapDay } from './fasting';
 import { daysBetween, hijriOf, noFast, ramadanDays, shift, sunnahFast } from '../utils/islamicCalendar';
@@ -30,7 +30,7 @@ export const FastMonth = memo<{ store: CalendarStore; today: Date }>(({ store, t
     const go = (n: number) => setMonth(m => new Date(m.getFullYear(), m.getMonth() + n, 1, 12));
     const now = dayKey(today), asQaza = qaza && (left > 0 || plannedQaza(store, today) > 0);
     return (
-        <Section eyebrow={t('Орозо күндөрү')}>
+        <Part icon={CalendarDays} title={t('Орозо күндөрү')}>
             <div className="fm-head">
                 <button type="button" onClick={() => go(-1)} aria-label={t('Мурунку ай')}><ChevronLeft className="w-5 h-5" /></button>
                 <span aria-live="polite"><b className="font-display">{monthName(month)}</b><small>{spans}</small></span>
@@ -57,7 +57,7 @@ export const FastMonth = memo<{ store: CalendarStore; today: Date }>(({ store, t
             </div>
             <p className="fm-key"><span data-k="kept">{t('кармалды')}</span><span data-k="plan">{t('пландалган')}</span><span data-k="qaza">{t('каза')}</span><span data-k="sunnah">{t('сүннөт күн')}</span></p>
             {!Object.keys(store.fasts).length && <p className="qd-help">{t('Өткөн күндү бассаңыз кармалды деп, алдыдагысын бассаңыз пландалган деп белгиленет.')}</p>}
-        </Section>
+        </Part>
     );
 });
 FastMonth.displayName = 'FastMonth';
@@ -74,7 +74,7 @@ export const FastQaza = memo<{ store: CalendarStore; today: Date }>(({ store, to
     const from = [l.missed > 0 && t('Рамазандан {0}', l.missed), l.broken > 0 && t('бузулган нафилден {0}', l.broken)].filter(Boolean).join(', ');
     const put = (n: number) => save(s => ({ ...s, qazaOwed: Math.max(0, Math.min(9999, n)) }));
     return (
-        <Section eyebrow={t('Каза орозолор')}>
+        <Part icon={History} title={t('Каза орозолор')}>
             {l.owed > 0 ? (<>
                 <div className="fq-top">
                     <b className="font-display tabular" data-none={!l.left || undefined}>{l.left}</b>
@@ -97,7 +97,7 @@ export const FastQaza = memo<{ store: CalendarStore; today: Date }>(({ store, to
                     <button type="button" onClick={() => put(l.earlier + 1)} aria-label={t('Көбөйтүү')}><Plus className="w-4 h-4" /></button>
                 </span>
             </div>
-        </Section>
+        </Part>
     );
 });
 FastQaza.displayName = 'FastQaza';
@@ -114,7 +114,7 @@ export const FastYear = memo<{ store: CalendarStore; today: Date }>(({ store, to
     if (!all) return null;
     const named = ([[t('Рамазан'), kinds.ramadan], [t('сүннөт'), kinds.sunnah], [t('нафил'), kinds.nafl], [t('каза'), kinds.qaza]] as Array<[string, number | undefined]>).filter(([, n]) => n);
     return (
-        <Section eyebrow={t('{0}-жылы кармалды', year)} action={<b className="fy-all font-display tabular">{all}</b>}>
+        <Part icon={ChartNoAxesColumn} title={t('{0}-жылы кармалды', year)} note={<b className="fy-all font-display tabular">{all}</b>}>
             <div className="fy" role="img" aria-label={months.map((n, i) => (n ? `${monthName(new Date(year, i, 1, 12))} ${n}` : '')).filter(Boolean).join(', ')}>
                 {months.map((n, i) => (
                     <span key={i} data-now={i === today.getMonth() || undefined} data-later={i > today.getMonth() || undefined}>
@@ -129,7 +129,7 @@ export const FastYear = memo<{ store: CalendarStore; today: Date }>(({ store, to
                 ))}
             </div>
             <p className="fy-kinds">{named.map(([l, n]) => <span key={l}><b className="font-display tabular">{n}</b> {l}</span>)}</p>
-        </Section>
+        </Part>
     );
 });
 FastYear.displayName = 'FastYear';
@@ -137,12 +137,12 @@ FastYear.displayName = 'FastYear';
 export const FastTimes = memo<{ today: Date; city: City }>(({ today, city }) => {
     const rows = useMemo(() => Array.from({ length: 7 }, (_, i) => { const d = shift(today, i), x = prayerTimes(city, d); return { d, a: x.fajr, b: x.maghrib, m: Math.round((x.maghrib.getTime() - x.fajr.getTime()) / 60000) }; }), [today, city]);
     return (
-        <Section eyebrow={t('Сухур жана ифтар')} action={<span className="qd-goal">{city.name}</span>}>
+        <Part icon={Clock3} title={t('Сухур жана ифтар')} note={<span className="qd-goal">{city.name}</span>}>
             <table className="ft">
                 <thead><tr><th scope="col">{t('Күн')}</th><th scope="col">{t('Сухур')}</th><th scope="col">{t('Ифтар')}</th><th scope="col">{t('Узактыгы')}</th></tr></thead>
                 <tbody>{rows.map((r, i) => <tr key={dayKey(r.d)} data-now={!i || undefined}><th scope="row">{WEEK()[(r.d.getDay() + 6) % 7]}, {shortDay(r.d)}</th><td>{clock(r.a, city.tz)}</td><td>{clock(r.b, city.tz)}</td><td>{t('{0} с {1} м', Math.floor(r.m / 60), r.m % 60)}</td></tr>)}</tbody>
             </table>
-        </Section>
+        </Part>
     );
 });
 FastTimes.displayName = 'FastTimes';
