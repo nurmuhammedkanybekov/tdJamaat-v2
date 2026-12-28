@@ -5,7 +5,7 @@ import type { Challenge, ItemKey, TodayStep } from '../utils/challenges';
 import { ITEMS, MONTH_NAME, currentChallenge, handOn, setHand, fromOf, fullStreak, linesOf, overall, paceOf, setFullDay, toggleDay, todayPlan } from '../utils/challenges';
 import { toggleNight } from '../utils/tahajjud';
 import { useTahajjud } from '../app/tahajjudStore';
-import { Check, ChevronRight, Flame, Minus, Plus } from 'lucide-react';
+import { CalendarCheck, Check, ChevronRight, Flame, Minus, Plus } from 'lucide-react';
 import { ChallengesMissing, fetchMyChallenge, localChallenge, saveChallenge } from '../services/challengeService';
 import { autoProgress } from '../app/challengeAuto';
 import { loadCalendar } from '../app/fasting';
@@ -13,6 +13,7 @@ import { loadPractice } from '../app/practice';
 import { dayKey, loadZikr } from '../utils/zikr';
 import { cevsenOf, readToday } from '../utils/cevsen';
 import { go } from '../app/route';
+import { Seal } from '../app/Seal';
 import { ChallengeLink, LevelMark } from './MonthChallenge';
 
 type Group = 'mark' | 'share' | 'dhikr';
@@ -94,13 +95,12 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
 
     if (off || !cur || !span) return null;
     const open = () => go('#/challenges/month');
-    if (compact && (cur.state !== 'now' || !c)) return (
-        <button type="button" className="now3-col" onClick={open}>
-            <span className="now3-n font-display tabular" aria-hidden="true">{cur.state === 'now' ? cur.day : cur.daysLeft}</span>
-            <span className="now3-t font-display">{MONTH_NAME[span.month]()}</span>
-            <span className="now3-s">{cur.state === 'now' ? t('Деңгээлиңизди тандаңыз') : t('{0} күндөн кийин башталат', cur.daysLeft)}</span>
-        </button>
-    );
+    const seal = (rest: { on: boolean; line: string; fig: React.ReactNode; unit: string }) => {
+        const full = new Set(c?.progress.full ?? []);
+        return <Seal icon={CalendarCheck} to="#/challenges/month" name={t('{0} чакырыгы', MONTH_NAME[span.month]())} {...rest}
+            parts={Array.from({ length: span.days }, (_, i) => ({ f: full.has(i + 1) ? 1 : 0, now: cur.state === 'now' && i + 1 === cur.day }))} />;
+    };
+    if (compact && (cur.state !== 'now' || !c)) return seal({ on: false, fig: span.days, unit: t('күн'), line: cur.state === 'now' ? t('Деңгээл тандоо') : t('{0} күндөн кийин башталат', cur.daysLeft) });
     if (cur.state !== 'now' || !c) return <ChallengeLink memberId={memberId} onOpen={open} />;
 
     const lines = linesOf(c, span, day);
@@ -124,13 +124,7 @@ export const ChallengeToday: React.FC<{ memberId: string; compact?: boolean }> =
     const unitN = (key: ItemKey, n: number) => (key === 'quran' || key === 'risale' || key === 'pirlanta' ? t('{0} бет', n) : key === 'cevsen' ? t('{0} бөлүм', n) : key === 'nafl' ? t('{0} жолу', n) : '');
     const unit = (key: ItemKey, n: number) => unitN(key, n).replace(/^\d+\s*/, '');
     const opened = editing ? steps.find(st => st.key === editing) ?? null : null;
-    if (compact) return (
-        <button type="button" className="now3-col" onClick={open}>
-            <span className="now3-n font-display tabular" aria-hidden="true">{pct}<small>%</small></span>
-            <span className="now3-t font-display">{MONTH_NAME[span.month]()}</span>
-            <span className="now3-s tabular">{allDone ? t('Бүгүнкү үлүш толду') : t('бүгүн {0} / {1}', done, steps.length)}</span>
-        </button>
-    );
+    if (compact) return seal({ on: true, fig: <>{pct}<small>%</small></>, unit: t('{0}-күн', day), line: allDone ? t('Бүгүнкү үлүш толду') : t('бүгүн {0} / {1}', done, steps.length) });
     return (
         <section className="mct" data-level={c.level} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>
             <button type="button" className="mct-head2" onClick={open} aria-label={t('{0} чакырыгы', MONTH_NAME[span.month]())}>

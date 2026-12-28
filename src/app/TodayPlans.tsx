@@ -14,7 +14,7 @@ const AFTER: Record<string, () => string> = { fajr: () => t('Багымдатт�
 const SKIP_KEY = 'tdjamaat-sunnah-skip';
 const skipped = (key: string) => { try { return localStorage.getItem(SKIP_KEY) === key; } catch { return false; } };
 
-export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
+export const TodayPlans: React.FC<{ now: Date; loose?: boolean }> = ({ now, loose }) => {
     const [store, setStore] = useState(loadCalendar);
     const [, bump] = useState(0);
     useEffect(() => {
@@ -32,7 +32,8 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
         const d = times[x.when as keyof typeof times];
         return d ? d.getHours() * 60 + d.getMinutes() : 24 * 60;
     };
-    const tasks = tasksOn(store, day).sort((a, b) => Number(isDone(a, day)) - Number(isDone(b, day)) || (b.prio ?? 0) - (a.prio ?? 0) || at(a) - at(b));
+    // with the road above, only what has no hour stands here
+    const tasks = tasksOn(store, day).filter(x => !loose || !x.when).sort((a, b) => Number(isDone(a, day)) - Number(isDone(b, day)) || (b.prio ?? 0) - (a.prio ?? 0) || at(a) - at(b));
     const nowMin = now.getHours() * 60 + now.getMinutes();
     const nextId = tasks.find(x => !isDone(x, day) && at(x) >= nowMin - 30)?.id ?? tasks.find(x => !isDone(x, day))?.id;
     const fast = fastOn(store, day);
@@ -56,7 +57,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
     const whenLabel = (x: Task) => !x.when ? '' : x.when.includes(':') ? x.when : AFTER[x.when]?.() ?? '';
 
     return (
-        <div className="today-plans tp">
+        <div className={`today-plans tp${loose ? ' is-loose' : ''}`}>
             {showInvite && (
                 <div className="tp-invite">
                     <Moon className="w-4 h-4" strokeWidth={1.5} />
@@ -99,7 +100,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                 </button>
             )}
 
-            {tasks.length > 0 && (
+            {tasks.length > 0 && !loose && (
                 <div className="tp-head">
                     <span className="tp-bar"><i style={{ width: `${(done / tasks.length) * 100}%` }} /></span>
                     <span className="tp-count tabular">{done === tasks.length ? t('баары аткарылды') : t('{0} / {1} аткарылды', done, tasks.length)}</span>
@@ -109,7 +110,7 @@ export const TodayPlans: React.FC<{ now: Date }> = ({ now }) => {
                 <ul className="tp-list">
                     {tasks.map(x => {
                         const d = isDone(x, day);
-                        const isNext = x.id === nextId;
+                        const isNext = !loose && x.id === nextId;
                         return (
                             <li key={x.id} className="tp-row" data-done={d || undefined} data-next={isNext || undefined} data-tag={x.tag}>
                                 <button className="cal-check" onClick={() => save(s => toggleTask(s, x.id, day))} aria-pressed={d} aria-label={d ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}>
