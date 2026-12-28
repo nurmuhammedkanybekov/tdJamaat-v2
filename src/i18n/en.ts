@@ -2701,7 +2701,6 @@ export const EN: Record<string, string> = {
     "Жаттоо, Куран жана китеп окуу": "Memorising, reading the Quran and books",
     "Күндүн планы жана ыйык күндөр": "The day's plan and the holy days",
     "Чакырыктарым": "My challenges",
-    "Бардык чакырыктар": "All challenges",
     "Азырынча эч бир чакырыкка катышкан жоксуз. Мелдеш, ай чакырыгы жана Тахажжуд «Чакырыктар» барагында.": "You are not in any challenge yet. The camp, the month's challenge and Tahajjud are on the Challenges page.",
     "Күн чыкканга {0} калды": "Sunrise in {0}",
     "{0} намазына {1}": "{0} in {1}",
@@ -3038,4 +3037,5 @@ export const EN: Record<string, string> = {
     "Жаңы план, мисалы Куран 20 бет": "New plan, like Quran 20 pages",
     "Менин жолум": "My path",
     "Ушул апта, {0}": "This week, {0}",
+    "Бардык чакырыктар": "All challenges",
 };

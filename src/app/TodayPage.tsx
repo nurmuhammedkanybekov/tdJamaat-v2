@@ -134,7 +134,7 @@ const Jamaat: React.FC = () => {
         <div className="dos">
             {(link || role === 'leader') && <Door ring={<Ring icon={ChartNoAxesColumn} />} name={t('Барагым')} line={mine?.me != null ? t('{0}-апта, {1} упай', mine.week, mine.me.toFixed(1)) : link?.houseName ?? houseName ?? undefined} onClick={open('#/house/me')} />}
             {link && <Door ring={<Ring icon={HomeIcon} />} name={link.houseName} line={mine ? t('{0} упай', mine.house.toFixed(1)) : t('Үйүмдүн адамдары')} onClick={open('#/house')} />}
-            {week && <Door ring={<Ring icon={Trophy} n={filled.length} of={week.teams.length} />} name={t('Жыйынтык')} line={t('{0}-апта, {1} / {2} үй', week.weekNumber, filled.length, week.teams.length)} onClick={open('#/overview')} />}
+            {week && <Door ring={<Ring icon={Trophy} n={filled.length} of={week.teams.length} />} name={t('Жыйынтык')} line={t('{0}-апта, {1} / {2} үй', week.weekNumber, filled.length, week.teams.length).replace(' / ', '\u00a0/\u00a0')} onClick={open('#/overview')} />}
             <Door ring={<Ring icon={Users} />} name={t('Жамаат')} line={place ? t('үйүңүз {0}-орунда', place.place) : first ? t('алдыда {0}', first.name) : t('үйлөрдүн жарышы')} onClick={open('#/jamaat')} />
         </div>
     );
@@ -255,13 +255,11 @@ const MyPath: React.FC<{ now: Date; synced: boolean; zikrToday: number; memberId
     const totals = useWeekTotals();
     const [view, setView] = useState<'week' | 'month'>('week');
     return (
-        <DayPart icon={MoonStar} title={t('Менин жолум')}>
+        <DayPart icon={MoonStar} title={t('Менин жолум')} more={t('Баары')} onMore={() => go('#/challenges')}>
             <DayChallenges memberId={memberId} />
-            <button type="button" className="dy-more" onClick={() => go('#/challenges')}>{t('Бардык чакырыктар')}<ChevronRight aria-hidden="true" /></button>
             {numbers && <>
-                <DaySub>{view === 'week' ? t('Ушул апта, {0}', formatWeekRange(totals.start, totals.end)) : t('Төрт апта')}</DaySub>
+                <DaySub more={view === 'week' ? t('Төрт апта') : t('Ушул апта')} onMore={() => setView(v => (v === 'week' ? 'month' : 'week'))}>{view === 'week' ? t('Ушул апта, {0}', formatWeekRange(totals.start, totals.end)) : t('Төрт апта')}</DaySub>
                 {view === 'week' ? <WeekCard totals={totals} synced={synced} zikrToday={zikrToday} /> : <DayCalendar now={now} />}
-                <button type="button" className="dy-more" onClick={() => setView(v => (v === 'week' ? 'month' : 'week'))}>{view === 'week' ? t('Төрт апта') : t('Ушул апта')}<ChevronRight aria-hidden="true" /></button>
             </>}
         </DayPart>
     );

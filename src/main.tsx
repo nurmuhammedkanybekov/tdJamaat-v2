@@ -8,11 +8,12 @@ import App from './App.tsx'
 import { initScreen, initTheme } from './theme'
 import { registerServiceWorker } from './pwa'
 import { finishGoogleReturn } from './lib/authReturn'
+import { watchViewport } from './utils/viewportHeal'
 import { watchDeviceOwner } from './services/deviceOwner'
 
 initTheme();
 initScreen();
-watchDeviceOwner();
+watchViewport(); watchDeviceOwner();
 
 try {
   const q = new URLSearchParams(window.location.search);

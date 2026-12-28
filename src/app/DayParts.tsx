@@ -31,17 +31,18 @@ export const Part: React.FC<{ icon: LucideIcon; title: string; more?: string; on
     </section>
 );
 
-/** A part of My Day. Everything stands on the same middle line as the clock: the sign, the name, a word for newcomers, and the way further at the end. */
+export const More: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => <button type="button" className="dy-more" onClick={onClick}>{children}<ChevronRight aria-hidden="true" /></button>;
+
+/** A part of My Day: its sign, its name and the way further on one line, a word for newcomers under it. */
 export const DayPart: React.FC<{ icon: LucideIcon; title: string; hint?: string; more?: string; onMore?: () => void; children: React.ReactNode }> = ({ icon: Icon, title, hint, more, onMore, children }) => (
     <section className="dy">
-        <header className="dy-h"><Icon strokeWidth={1.2} aria-hidden="true" /><h2 className="font-display">{title}</h2>{hint && <p>{hint}</p>}</header>
+        <header className="dy-h"><Icon strokeWidth={1.3} aria-hidden="true" /><h2 className="font-display">{title}</h2>{more && onMore ? <More onClick={onMore}>{more}</More> : <span />}{hint && <p>{hint}</p>}</header>
         {children}
-        {more && <button type="button" className="dy-more" onClick={onMore}>{more}<ChevronRight aria-hidden="true" /></button>}
     </section>
 );
 
 /** A quiet name inside a part, for things that belong to the same thought. */
-export const DaySub: React.FC<{ children: React.ReactNode }> = ({ children }) => <h3 className="dy-sub"><span>{children}</span></h3>;
+export const DaySub: React.FC<{ children: React.ReactNode; more?: string; onMore?: () => void }> = ({ children, more, onMore }) => <div className="dy-sub"><h3>{children}</h3>{more && onMore && <More onClick={onMore}>{more}</More>}</div>;
 
 /** A door to a page: sign, name, and one line that says what is behind it. */
 export const Door: React.FC<{ ring: React.ReactNode; name: string; line?: React.ReactNode; onClick: () => void }> = ({ ring, name, line, onClick }) => (
