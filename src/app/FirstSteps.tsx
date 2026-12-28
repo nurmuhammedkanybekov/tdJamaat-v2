@@ -29,7 +29,9 @@ export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> =
     }, []);
     const thanked = useRef(false);
     useEffect(() => () => { if (thanked.current) saveSteps({ hidden: true }); }, []);
-    const hidden = st.hidden, small = st.small, later = new Set(st.later);
+    const [wide, setWide] = useState(false);
+    // someone with an account knows the way, so the steps wait folded until they are opened
+    const hidden = st.hidden, small = st.small || (hasAccount && !wide), later = new Set(st.later);
     const put = (patch: Partial<typeof st>) => { saveSteps(patch); setSt(loadSteps()); };
     if (hidden || !ready) return null;
     const cal = loadCalendar();
@@ -46,7 +48,7 @@ export const FirstSteps: React.FC<{ onCity: () => void; hasAccount: boolean }> =
     if (kept.size !== st.done.length) saveSteps({ done: [...kept] });
     const done = steps.filter(s => s.done).length;
     const hide = () => put({ hidden: true });
-    const fold = (v: boolean) => put({ small: v });
+    const fold = (v: boolean) => { setWide(!v); put({ small: v }); };
     const open = steps.filter(s => !s.done);
     const current = steps.find(s => s.key === picked) ?? open.find(s => !later.has(s.key)) ?? open[0];
 
