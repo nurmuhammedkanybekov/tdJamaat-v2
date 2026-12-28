@@ -80,7 +80,7 @@ export const Prayers: React.FC<{ now: Date; city: City; on?: Date; journal?: boo
                     {(over || m) && <div className="pq-s">{over && <button type="button" aria-pressed={m === 'q'} onClick={() => put('q')}>{t('Каза болду')}</button>}{m && <button type="button" onClick={() => put('')}>{t('Белгини алуу')}</button>}</div>}
                 </div>
             ) : (
-                <button type="button" className="pq-d" key={`${p}${m}`} onClick={() => setEdit(true)}><span className="font-display">{whole ? t('Беш намаз тең окулду') : `${name(p)}, ${SAID[m]()}`}</span><Pencil aria-label={t('Оңдоо')} /></button>
+                <button type="button" className="pq-d" key={`${p}${m}`} onClick={() => setEdit(true)}><span className="font-display">{whole ? t('Беш намаз тең окулду') : `${name(p)}, ${p === 'witr' && m === 'a' ? t('окулду') : SAID[m]()}`}</span><Pencil aria-label={t('Оңдоо')} /></button>
             )}
             {journal && !isToday && left.length > 1 && <div className="pq-s"><button type="button" onClick={() => fill('a')}>{t('Калганын да окугам')}</button><button type="button" onClick={() => fill('x')}>{t('Намаз окулбаган күн')}</button></div>}
         </div>
