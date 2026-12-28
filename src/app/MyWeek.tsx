@@ -1,10 +1,9 @@
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { AppContext } from './context';
 import { createPortal } from 'react-dom';
 import { go } from './route';
-import { Door, Ring } from './DayParts';
-import { loadPractice, pagesCount, SALAWAT_IDS } from './practice';
-import { dayKey, loadZikr, saveZikr } from '../utils/zikr';
+import { SALAWAT_IDS } from './practice';
+import { loadZikr, saveZikr } from '../utils/zikr';
 import type { ZikrStore } from '../utils/zikr';
 import { CountFixer } from './CountFixer';
 import { Check, Copy } from 'lucide-react';
@@ -63,32 +62,30 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
     const [fixing, setFixing] = useState(false);
     const staff = useContext(AppContext).signedIn;
     const [, bump] = useState(0);
-    const zikr = loadZikr(), practice = loadPractice();
-    const days = useMemo(() => { const [y, m, d] = totals.start.split('-').map(Number); return Array.from({ length: 7 }, (_, i) => new Date(y, m - 1, d + i, 12)); }, [totals.start]);
-    const todayKey = dayKey(new Date());
-    const per = (fn: (k: string) => number) => days.map(d => fn(dayKey(d)));
-    const sumOf = (k: string, pick: (id: string) => boolean) => Object.entries(zikr.days[k] ?? {}).reduce((n, [id, v]) => n + (pick(id) ? v : 0), 0);
+    const zikr = loadZikr();
     const plan = zikr.weekPlan ?? {};
     const salawatPlan = Object.entries(plan).filter(([id]) => SALAWAT_IDS.has(id)).reduce((n, [, v]) => n + v, 0);
     const zikrPlan = Object.entries(plan).filter(([id]) => !SALAWAT_IDS.has(id)).reduce((n, [, v]) => n + v, 0);
     const rows = [
-        { key: 'svt', code: 'СВТ', name: t('Салават'), total: totals.salawat, plan: salawatPlan, days: per(k => sumOf(k, id => SALAWAT_IDS.has(id))), to: '#/zikr/salawat' },
-        { key: 'istg', code: 'ИСТГ', name: t('Зикир'), total: totals.zikr, plan: zikrPlan, days: per(k => sumOf(k, id => !SALAWAT_IDS.has(id))), to: '#/zikr' },
-        { key: 'tsp', code: 'ТСП', name: t('Тасбихат'), total: totals.tasbihat, plan: 35, days: per(k => (practice.tasbihat[k] ?? []).length), to: '#/tasbihat' },
-        { key: 'kk', code: 'К-К', name: t('Куран'), total: totals.pages, plan: 0, days: per(k => pagesCount(practice, k)), to: '#/quran' }
+        { key: 'svt', name: t('Салават'), total: totals.salawat, plan: salawatPlan, to: '#/zikr/salawat' },
+        { key: 'istg', name: t('Зикир'), total: totals.zikr, plan: zikrPlan, to: '#/zikr' },
+        { key: 'tsp', name: t('Тасбихат'), total: totals.tasbihat, plan: 35, to: '#/tasbihat' },
+        { key: 'kk', name: t('Куран'), total: totals.pages, plan: 0, to: '#/quran' }
     ];
-    const dayNo = Math.min(7, days.findIndex(d => dayKey(d) === todayKey) + 1 || 7);
     return (
         <div className="wk7">
-            <ol className="wk7-days" aria-label={t('{0}-күн / 7', dayNo)}>
-                {days.map((d, i) => <li key={i} data-past={(i < dayNo && rows.some(r => r.days[i] > 0)) || undefined} data-empty={(i < dayNo - 1 && !rows.some(r => r.days[i] > 0)) || undefined} data-today={i === dayNo - 1 || undefined}><i /><small>{[t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')][d.getDay()]}</small></li>)}
-            </ol>
-            <div className="dos is-four">
-                {rows.map(r => <Door key={r.key} onClick={() => go(r.to)} name={r.name} line={r.plan > 0 ? (r.total >= r.plan ? t('план толду') : t('{0} ичинен', figure(r.plan))) : r.key === 'kk' ? t('бет') : undefined}
-                    ring={<Ring n={Math.min(r.total, r.plan)} of={r.plan}><b className="font-display tabular" data-long={figure(r.total).length > 4 || undefined}>{figure(r.total)}</b></Ring>} />)}
+            <div className="wkn">
+                {rows.map(r => (
+                    <button type="button" key={r.key} onClick={() => go(r.to)}>
+                        <b className="font-display tabular" data-zero={!r.total || undefined} data-long={figure(r.total).length > 4 || undefined}>{figure(r.total)}</b>
+                        <span>{r.name}</span>
+                        <small className="tabular">{r.plan > 0 ? (r.total >= r.plan ? t('план толду') : t('{0} ичинен', figure(r.plan))) : r.key === 'kk' ? t('бет') : ' '}</small>
+                        <span className="hl" aria-hidden="true"><i style={{ width: `${r.plan > 0 ? Math.min(100, (r.total / r.plan) * 100) : 0}%` }} /></span>
+                    </button>
+                ))}
             </div>
             <div className="wk7-foot">
-                <span>{synced && !staff ? <em>{t('Бул сандарды капитаныңыз да көрөт.')}</em> : t('Бүгүн {0} зикир', zikrToday)}</span>
+                <span>{synced && !staff ? <em>{t('Бул сандарды капитаныңыз да көрөт.')}</em> : t('{0}, бүгүн {1} зикир', formatWeekRange(totals.start, totals.end), figure(zikrToday))}</span>
                 <span className="wk7-acts">
                     <button type="button" onClick={() => setFixing(true)}>{t('Оңдоо')}</button>
                     {!synced && <CopyWeek totals={totals} />}

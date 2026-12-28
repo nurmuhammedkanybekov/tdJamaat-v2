@@ -1,7 +1,7 @@
 import { Skyline } from '../components/Skyline';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, ChartNoAxesColumn, Check, ChevronRight, Clock3, Compass, Home as HomeIcon, MapPin, MoonStar, PenLine, Trophy, Users } from 'lucide-react';
+import { ChartNoAxesColumn, Check, ChevronRight, Clock3, Compass, Home as HomeIcon, MapPin, MoonStar, PenLine, Trophy, Users } from 'lucide-react';
 import { Crown, Horn, Medallion } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
@@ -13,13 +13,12 @@ import { hijriOf, holyDaysOf, shift, sunnahFast } from '../utils/islamicCalendar
 import { loadCalendar } from './fasting';
 import { CampInvite } from './CampInvite';
 import { DayToday } from './DayToday';
-import { Door, Part, Ring } from './DayParts';
+import { Part, Row } from './DayParts';
 import { useStanding } from './useStanding';
 import { useMemberData } from './memberData';
 import { FirstSteps } from './FirstSteps';
 import { loadZikr, todayTotal } from '../utils/zikr';
 import { calculateHouseRating, calculateMemberScore } from '../utils/scoring';
-import { formatWeekRange } from '../utils/weekDates';
 import { DayChallenges } from './DayChallenges';
 import { useMyMemberId } from './myPerson';
 import { withReload } from '../lazyLoad';
@@ -129,12 +128,12 @@ const Jamaat: React.FC = () => {
     const first = [...filled].map(x => ({ name: x.name, v: calculateHouseRating(x) })).sort((a, b) => b.v - a.v)[0];
     const open = (to: string) => () => go(to);
     return (
-        <div className="dos">
-            {(link || role === 'leader') && <Door ring={<Ring icon={ChartNoAxesColumn} />} name={t('Барагым')} line={mine?.me != null ? t('{0}-апта, {1} упай', mine.week, mine.me.toFixed(1)) : link?.houseName ?? houseName ?? undefined} onClick={open('#/house/me')} />}
-            {link && <Door ring={<Ring icon={HomeIcon} />} name={link.houseName} line={mine ? t('{0} упай', mine.house.toFixed(1)) : t('Үйүмдүн адамдары')} onClick={open('#/house')} />}
-            {week && <Door ring={<Ring icon={Trophy} n={filled.length} of={week.teams.length} />} name={t('Жыйынтык')} line={t('{0}-апта, {1} / {2} үй', week.weekNumber, filled.length, week.teams.length)} onClick={open('#/overview')} />}
-            <Door ring={<Ring icon={Users} />} name={t('Жамаат')} line={place ? t('үйүңүз {0}-орунда', place.place) : first ? t('алдыда {0}', first.name) : t('үйлөрдүн жарышы')} onClick={open('#/jamaat')} />
-        </div>
+        <ul className="rws">
+            {(link || role === 'leader') && <Row icon={ChartNoAxesColumn} name={t('Барагым')} line={mine?.me != null ? t('{0}-апта, {1} упай', mine.week, mine.me.toFixed(1)) : link?.houseName ?? houseName ?? undefined} onClick={open('#/house/me')} />}
+            {link && <Row icon={HomeIcon} name={link.houseName} line={mine ? t('{0} упай', mine.house.toFixed(1)) : t('Үйүмдүн адамдары')} onClick={open('#/house')} />}
+            {week && <Row icon={Trophy} name={t('Жыйынтык')} line={t('{0}-апта, {1} / {2} үй', week.weekNumber, filled.length, week.teams.length)} onClick={open('#/overview')} />}
+            <Row icon={Users} name={t('Жамаат')} line={place ? t('үйүңүз {0}-орунда', place.place) : first ? t('алдыда {0}', first.name) : t('үйлөрдүн жарышы')} onClick={open('#/jamaat')} />
+        </ul>
     );
 };
 
@@ -240,11 +239,8 @@ const MyProgress: React.FC<{ now: Date; synced: boolean; zikrToday: number }> = 
     const totals = useWeekTotals();
     const [view, setView] = useState<'week' | 'month'>('week');
     return (
-        <Part icon={ChartNoAxesColumn} title={t('Менин аптам')} note={view === 'week' ? formatWeekRange(totals.start, totals.end) : undefined}>
-            <div className="fm-kind mp-tabs" role="tablist" aria-label={t('Менин жолум')}>
-                {([['week', t('Ушул апта')], ['month', t('Төрт апта')]] as const).map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={view === k} data-on={view === k || undefined} onClick={() => setView(k)}>{label}</button>)}
-            </div>
-            <div className="mp-pane" role="tabpanel">{view === 'week' ? <WeekCard totals={totals} synced={synced} zikrToday={zikrToday} /> : <DayCalendar now={now} />}</div>
+        <Part icon={ChartNoAxesColumn} title={view === 'week' ? t('Менин аптам') : t('Төрт апта')} more={view === 'week' ? t('Төрт апта') : t('Ушул апта')} onMore={() => setView(v => (v === 'week' ? 'month' : 'week'))}>
+            {view === 'week' ? <WeekCard totals={totals} synced={synced} zikrToday={zikrToday} /> : <div className="mp-pane"><DayCalendar now={now} /></div>}
         </Part>
     );
 };
@@ -364,9 +360,10 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     <DayChallenges memberId={myMember} />
                 </Part>
 
-                <Part icon={BookOpen} title={t('Күндүн аяты')}>
+                <section className="day-ayah" aria-labelledby="day-ayah">
+                    <h2 id="day-ayah" className="font-display">{t('Күндүн аяты')}</h2>
                     <DailyAyah now={now} />
-                </Part>
+                </section>
 
                 {stats && began && <MyProgress now={now} synced={!!self} zikrToday={zikrToday} />}
 
