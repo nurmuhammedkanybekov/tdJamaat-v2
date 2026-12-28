@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, CornerDownLeft, Pencil, Plus } from 'lucide-react';
+import { CornerDownLeft, Pencil, Plus } from 'lucide-react';
 import { figure, t } from '../i18n';
-import { Section } from './AppFrame';
 import { go } from './route';
 import type { City } from '../utils/prayer';
 import { PRAYER_NAMES, clock, prayerTimes } from '../utils/prayer';
@@ -74,9 +73,23 @@ const Prayers: React.FC<{ now: Date; city: City }> = ({ now, city }) => {
     );
 };
 
-const Tick: React.FC<{ on: boolean; label: string; onClick: () => void }> = ({ on, label, onClick }) => (
-    <button type="button" className="dl-tick" aria-pressed={on} aria-label={`${label}, ${on ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}`} onClick={onClick}><i>{on && <Check strokeWidth={2.6} />}</i></button>
-);
+/** The seal at the end of a line. Its rim is how far the thing has come, its heart is whether it is done. */
+const RowSeal: React.FC<{ on?: boolean; f?: number; n?: number; of?: number; label: string; onClick: () => void; press?: boolean; children?: React.ReactNode }> = ({ on, f, n = 0, of = 0, label, onClick, press, children }) => {
+    const at = (x: number) => { const a = (x - 0.25) * 2 * Math.PI; return `${(20 + 18 * Math.cos(a)).toFixed(2)} ${(20 + 18 * Math.sin(a)).toFixed(2)}`; };
+    const arc = (x: number, y: number) => `M${at(x)}A18 18 0 ${y - x > 0.5 ? 1 : 0} 1 ${at(y)}`;
+    const parts = of > 1 && of <= 12 ? of : 0, share = parts ? 0 : Math.min(0.9995, f ?? (of ? n / of : 0));
+    return (
+        <button type="button" className="rs" data-on={on || undefined} aria-pressed={press ? !!on : undefined} aria-label={press ? `${label}, ${on ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}` : label} onClick={onClick}>
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+                {parts ? Array.from({ length: parts }, (_, i) => <path key={i} d={arc((i + 0.12) / parts, (i + 0.88) / parts)} className="rs-rim" data-full={i < n || undefined} />)
+                    : <><circle cx="20" cy="20" r="18" className="rs-rim" />{share > 0.01 && <path d={arc(0, share)} className="rs-rim" data-full="" pathLength={1} />}</>}
+                <circle cx="20" cy="20" r="11.5" className="rs-heart" />
+                {on && <path d="M15.4 20.4L18.7 23.4L24.8 16.8" className="ps-tick" pathLength={1} />}
+            </svg>
+            {!on && children && <span className="font-display tabular">{children}</span>}
+        </button>
+    );
+};
 export const Entry: React.FC<{ label: string; value?: React.ReactNode; done?: boolean; onClick?: () => void; end?: React.ReactNode }> = ({ label, value, done, onClick, end }) => {
     const body = <><span className="dl-l">{label}</span><i className="dl-dots" aria-hidden="true" />{value && <span className="dl-v tabular">{value}</span>}</>;
     return <li className="dl-e" data-done={done || undefined}>{onClick ? <button type="button" className="dl-main" onClick={onClick}>{body}</button> : <span className="dl-main">{body}</span>}<span className="dl-end">{end}</span></li>;
@@ -115,19 +128,27 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
     const tasks = tasksOn(cal, day).sort((a, b) => order(a) - order(b) || (b.prio ?? 0) - (a.prio ?? 0)), late = leftOver(cal, day);
     const parsed = parseQuickTask(text);
     const add = () => { if (!parsed.text) return; save(s => addTask(s, day, parsed.text, parsed.when, parsed.repeat, { ...(parsed.prio ? { prio: 1 } : {}), ...(parsed.tag ? { tag: parsed.tag } : {}) })); setText(''); };
+    const fasting = fast?.s === 'plan' || fast?.s === 'kept', a0 = times.fajr.getTime(), a1 = times.maghrib.getTime();
+    const goal = Math.min(v.today + v.left, (qada.plan?.days ?? 1) * v.rows.length), said = tasbihatDone(practice, cur, tDay), showWitr = cur === 'isha' && withWitr(qada);
+    // what the day holds, and how much of it is behind
+    const all = [read === 5, ...(showWitr ? [witr] : []), ...(v.left > 0 ? [v.today >= goal] : []), ...(fasting ? [fast!.s === 'kept'] : []), ...(joined ? [night] : []), ...tasks.map(x => isDone(x, day))];
+    const done = all.filter(Boolean).length;
     return (
-        <>
-            <ul className="dl">
-                <Entry label={t('Тасбихат')} value={`${read} / 5`} done={read === 5} onClick={() => go(`#/tasbihat/${cur}`)} />
-                {cur === 'isha' && withWitr(qada) && <Entry label={t('Витир')} done={witr} end={<Tick label={t('Витир')} on={witr} onClick={() => updateSalah(s => setMark(s, sDay, 'witr', witr ? '' : 'a'))} />} />}
-                {v.left > 0 && <Entry label={t('Каза намаздар')} value={t('{0} калды', figure(v.left))} onClick={() => go('#/kaza')} end={owed && !closedNow(city, now) && <button type="button" className="dl-tick" aria-label={t('{0} казасын окудум', owed.p === 'witr' ? t('Витир') : PRAYER_NAMES[owed.p])} onClick={() => updateQada(q => prayed(q, owed.p))}><Plus /></button>} />}
+        <section className="dt pt-8">
+            <header className="dt-h" style={{ ['--p' as string]: `${(done / all.length) * 100}%` }}><h2 className="font-display">{t('Бүгүн')}</h2><span className="font-display tabular" data-none={!done || undefined} aria-label={t('{0} / {1} аткарылды', done, all.length)}>{done}<i>/{all.length}</i></span></header>
+            <ul className="dl is-day">
+                <Entry label={t('Тасбихат')} value={said ? undefined : PRAYER_NAMES[cur]} done={read === 5} onClick={() => go(`#/tasbihat/${cur}`)} end={<RowSeal label={t('Тасбихат')} n={read} of={5} on={read === 5} onClick={() => go(`#/tasbihat/${cur}`)}>{read}</RowSeal>} />
+                {showWitr && <Entry label={t('Витир')} done={witr} end={<RowSeal press label={t('Витир')} on={witr} onClick={() => updateSalah(s => setMark(s, sDay, 'witr', witr ? '' : 'a'))} />} />}
+                {v.left > 0 && <Entry label={t('Каза намаздар')} value={t('{0} калды', figure(v.left))} done={v.today >= goal} onClick={() => go('#/kaza')} end={owed && !closedNow(city, now) ? <RowSeal label={t('{0} казасын окудум', owed.p === 'witr' ? t('Витир') : PRAYER_NAMES[owed.p])} n={v.today} of={goal} onClick={() => updateQada(q => prayed(q, owed.p))}><Plus /></RowSeal> : <RowSeal label={t('Каза намаздар')} n={v.today} of={goal} onClick={() => go('#/kaza')}>{v.today}</RowSeal>} />}
                 {fast && fast.s !== 'off' && <Entry label={KIND[fast.k]()} done={fast.s === 'kept'} onClick={() => go('#/orozo')}
-                    value={fast.s === 'plan' || fast.s === 'kept' ? t('ифтар {0}', at(times.maghrib)) : fast.s === 'missed' ? t('кармаган жок') : fast.s === 'broken' ? t('бузулду') : t('себептүү')}
-                    end={(fast.s === 'plan' || fast.s === 'kept') && <Tick label={KIND[fast.k]()} on={fast.s === 'kept'} onClick={() => save(s => setFast(s, day, fast.k, fast.s === 'kept' ? 'plan' : 'kept'))} />} />}
+                    value={fasting ? t('ифтар {0}', at(times.maghrib)) : fast.s === 'missed' ? t('кармаган жок') : fast.s === 'broken' ? t('бузулду') : t('себептүү')}
+                    end={fasting && <RowSeal press label={KIND[fast.k]()} on={fast.s === 'kept'} f={(now.getTime() - a0) / (a1 - a0)} onClick={() => save(s => setFast(s, day, fast.k, fast.s === 'kept' ? 'plan' : 'kept'))} />} />}
                 {nextFast?.s === 'plan' && <Entry label={t('Эртең орозо')} value={t('сухур {0}', at(prayerTimes(city, tomorrow).fajr))} onClick={() => go('#/orozo')} />}
-                {joined && <Entry label={t('Тахажжуд')} value={`${at(tahajjudFrom)}`} done={night} onClick={() => go('#/challenges/tahajjud')} end={<Tick label={t('Тахажжуд')} on={night} onClick={() => updateTh(s => toggleNight(s, tonight))} />} />}
-                {tasks.map(x => <Entry key={x.id} label={x.text} value={!x.when ? undefined : x.when.includes(':') ? x.when : AFTER[x.when]?.().toLowerCase()} done={isDone(x, day)} end={<Tick label={x.text} on={isDone(x, day)} onClick={() => save(s => toggleTask(s, x.id, day))} />} />)}
+                {joined && <Entry label={t('Тахажжуд')} value={at(tahajjudFrom)} done={night} onClick={() => go('#/challenges/tahajjud')} end={<RowSeal press label={t('Тахажжуд')} on={night} n={joined.count} of={joined.goal} onClick={() => updateTh(s => toggleNight(s, tonight))} />} />}
             </ul>
+            {tasks.length > 0 && <ul className="dl is-day is-own">
+                {tasks.map(x => <Entry key={x.id} label={x.text} value={!x.when ? undefined : x.when.includes(':') ? x.when : AFTER[x.when]?.().toLowerCase()} done={isDone(x, day)} end={<RowSeal press label={x.text} on={isDone(x, day)} onClick={() => save(s => toggleTask(s, x.id, day))} />} />)}
+            </ul>}
             {invite && (
                 <p className="dl-ask"><span>{evening ? t('Эртең сүннөт орозо күнү') : t('Бүгүн сүннөт орозо күнү')}</span>
                     <button type="button" onClick={() => save(s => setFast(s, askDay, 'sunnah', 'plan'))}>{evening ? t('Ниет кылам') : t('Кармап жатам')}</button>
@@ -136,10 +157,11 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
             {late.length > 0 && <p className="dl-ask"><span>{t('{0|аткарылбаган иш|аткарылбаган иш}', late.length)}</span><button type="button" onClick={() => save(s => late.reduce((a, x) => moveTask(a, x.id, day), s))}>{t('Бүгүнгө көчүрүү')}</button></p>}
             <form className="dl-add" onSubmit={e => { e.preventDefault(); add(); }}>
                 <input value={text} onChange={e => setText(e.target.value)} maxLength={300} enterKeyHint="done" placeholder={tasks.length ? t('Дагы бир иш') : t('Куран 20 бет бешимден кийин')} aria-label={t('Жаңы иш')} />
-                {parsed.text ? <button type="submit" className="dl-tick" aria-label={t('Кошуу')}><CornerDownLeft /></button> : <span className="dl-tick" aria-hidden="true"><Plus /></span>}
+                {parsed.text ? <button type="submit" className="rs is-new" aria-label={t('Кошуу')}><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" className="rs-rim" /></svg><span><CornerDownLeft /></span></button> : <span className="rs is-new" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" className="rs-rim" /></svg><span><Plus /></span></span>}
             </form>
             {parsed.text && (parsed.when || parsed.repeat !== 'none') && <p className="dl-read">{[!parsed.when ? '' : parsed.when.includes(':') ? parsed.when : AFTER[parsed.when]?.().toLowerCase(), parsed.repeat === 'daily' ? t('күн сайын') : parsed.repeat === 'weekly' ? t('апта сайын') : ''].filter(Boolean).join(', ')}</p>}
-        </>
+            <button type="button" className="ps-book is-plan" onClick={() => go('#/calendar')}>{t('Күндүн планы')}</button>
+        </section>
     );
 };
 
@@ -150,9 +172,7 @@ export const DayToday: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> =
         <>
             <Prayers key={dayKey(salahDay(city, now))} now={now} city={city} />
             <button type="button" className="ps-book" onClick={() => go(open.length ? `#/salah/${dayKey(open[0].d)}` : '#/salah')}>{open.length ? t('{0} намаз белгиленген жок', open.length) : t('Намаз күндөлүгү')}</button>
-            <Section eyebrow={t('Бүгүн')} action={<button type="button" className="eyebrow hit" style={{ color: 'var(--gold)' }} onClick={() => go('#/calendar')}>{t('План')}</button>}>
-                <Programme now={now} city={city} tahajjudFrom={tahajjudFrom} />
-            </Section>
+            <Programme now={now} city={city} tahajjudFrom={tahajjudFrom} />
         </>
     );
 };
