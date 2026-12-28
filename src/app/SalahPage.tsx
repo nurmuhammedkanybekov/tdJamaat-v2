@@ -4,7 +4,7 @@ import type { Theme } from '../theme';
 import { dateLocale, figure, t } from '../i18n';
 import { AppFrame, Section } from './AppFrame';
 import { go } from './route';
-import { SalahDay } from './SalahDay';
+import { Prayers } from './DayToday';
 import { useSalah } from './salahStore';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
@@ -45,7 +45,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
     const last = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth();
     const key = dayKey(day);
     return (
-        <AppFrame page="salah" title={t('Намаз күндөлүгү')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="salah" title={t('Намаз күндөлүгү')} sub={t('Беш намазды белгилөө жана айдын көрүнүшү')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[40rem] mx-auto pt-4">
                 <section ref={top} style={{ scrollMarginTop: '5rem' }}>
                     <div className="fm-head">
@@ -53,7 +53,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                         <span aria-live="polite"><b className="font-display">{key === todayK ? t('Бүгүн') : dayName(day)}</b>{key === todayK ? <small>{dayName(day)}</small> : <button type="button" className="sp-back" onClick={() => { setDay(today); setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12)); }}>{t('Бүгүнгө кайтуу')}</button>}</span>
                         <button type="button" onClick={() => move(1)} disabled={key >= todayK} aria-label={t('Кийинки күн')}><ChevronRight className="w-5 h-5" /></button>
                     </div>
-                    <SalahDay key={key} day={day} now={now} city={city} journal />
+                    <Prayers key={key} on={day} now={now} city={city} journal />
                 </section>
 
                 <Section eyebrow={t('Ай')}>

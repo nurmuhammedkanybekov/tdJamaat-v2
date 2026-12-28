@@ -190,7 +190,7 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
     const save = (left: Counts, witr: boolean) => { update(s => ({ ...setLeft(s, left), witr: { on: witr, at: Date.now() } })); setEditing(false); window.scrollTo(0, 0); };
 
     return (
-        <AppFrame page="kaza" title={t('Каза намаздар')} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="kaza" title={t('Каза намаздар')} sub={t('Калган намаздардын эсеби жана күндүк максат')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[40rem] mx-auto pt-4 qd">
                 {!v.started ? <Setup store={store} onSave={save} /> : (<>
                     {v.left > 0 ? (<>
