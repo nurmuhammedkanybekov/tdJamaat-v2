@@ -7486,3 +7486,8 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 /* light letters need size, so the small ones stay at normal weight */
 .font-display:is([class*="text-[0."], [class*="text-[1rem"], [class*="text-[1.0"], .rounded-full, .cp-name, .mc2-lv-fam, .hr-rank, .zt3-go-n, .desk-name), .qh-tabs > .font-display, .qs-n .font-display, .cp-ring .font-display, .qr-aa .font-display, .ps-row span.font-display { font-weight: 400 !important; }
 .font-display :is(small, i, em), .league-num, .desk-name, .kr-acts button { font-weight: 400; }
+/* the narrowest phones: the place in the book is never cut */
+.qr-top-in { grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
+.qr-top-title { min-width: 0; }
+.cvs-bar .cvs-to { min-width: max-content; }
+@media (max-width: 349px) { .qr-top-in { gap: .2rem; } .qr-top-title { padding-inline: .3rem; } .cvs-bar .cvs-modes .chip { padding-inline: .5rem; } .cvs-bar > div { gap: .3rem; } }

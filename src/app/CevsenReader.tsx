@@ -458,7 +458,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
         <article className="cvs" style={{ ['--cv-size' as string]: `${v.size}rem` }}>
             <div className="sticky top-0 z-30 quran-modebar cvs-bar">
                 <div className="mx-auto max-w-[46rem] flex items-center gap-2 h-12">
-                    <button type="button" className="cvs-to" onClick={() => go('#/zikr/cevsen')}><ChevronLeft className="w-4 h-4 flex-shrink-0" /><span className="truncate">{from >= CLOSING ? t('Бүтүрүү дубасы') : from === to ? from : `${from}–${to}`}</span></button>
+                    <button type="button" className="cvs-to" aria-label={from >= CLOSING ? t('Бүтүрүү дубасы') : undefined} onClick={() => go('#/zikr/cevsen')}><ChevronLeft className="w-4 h-4 flex-shrink-0" /><span className="truncate">{from >= CLOSING ? t('Дуба') : from === to ? from : `${from}–${to}`}</span></button>
                     <div className="cvs-size" role="group" aria-label={t('Тамганын өлчөмү')}>
                         <button type="button" aria-label={t('Кичирээк')} disabled={v.size <= SIZES.min} onClick={() => size(-SIZES.step)}><span className="cvs-aa is-s" aria-hidden="true">ب</span></button>
                         <button type="button" aria-label={t('Чоңураак')} disabled={v.size >= SIZES.max} onClick={() => size(SIZES.step)}><span className="cvs-aa is-l" aria-hidden="true">ب</span></button>
