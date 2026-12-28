@@ -125,7 +125,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 <div className="flex items-center gap-3 h-16">
                     <div className="flex items-center gap-2.5 flex-1 min-w-0" style={{ color: 'var(--gold)' }}>
                         <Mark size={40} solid className="flex-shrink-0" />
-                        <span className="font-display text-[1.45rem] leading-none tracking-[0.02em] max-[400px]:hidden truncate">tdJamaat</span>
+                        <span className="font-mark text-[1.45rem] leading-none tracking-[0.02em] max-[400px]:hidden truncate">tdJamaat</span>
                     </div>
                     <div className="flex items-center">
                         <a href="#/today" className="mr-1 px-2.5 h-10 inline-flex items-center gap-1.5 text-[0.7rem] tracking-[0.2em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>

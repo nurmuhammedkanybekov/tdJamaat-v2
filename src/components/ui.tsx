@@ -138,7 +138,7 @@ export const LoadingScreen: React.FC = () => (
     <div className="min-h-screen flex flex-col items-center justify-center gap-6" style={{ backgroundColor: 'var(--page-plane)' }} aria-busy="true" aria-label={t('Жүктөлүүдө')}>
         <Mark size={72} className="animate-fade-in" style={{ color: 'var(--gold)' }} />
         <Crown className="draw-in w-[min(16rem,64%)] h-auto -mt-2" style={{ color: 'var(--gold-dim)' }} />
-        <div className="font-display text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>tdJamaat</div>
+        <div className="font-mark text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>tdJamaat</div>
         <div className="eyebrow">{t('Жүктөлүүдө')}</div>
     </div>
 );

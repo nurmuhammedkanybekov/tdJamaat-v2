@@ -118,7 +118,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                 <span className="lgn-halo" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span>
                 <span className="hero-glow lgn-glow" aria-hidden="true" />
                 <Mark size={52} className="lgn-mark pop-in" style={{ color: 'var(--gold)' }} />
-                <div className="lgn-name font-display gold-sheen">tdJamaat</div>
+                <div className="lgn-name font-mark gold-sheen">tdJamaat</div>
                 <span className="lgn-rule" aria-hidden="true"><i /><b /><i /></span>
                 <p dir="rtl" lang="ar" className="lgn-basmala quran-text">{basmala || '\u00a0'}</p>
             </header>
