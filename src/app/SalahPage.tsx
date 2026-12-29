@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useRef, useState } from 'react';
-import { CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, figure, t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -57,7 +57,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                     <Prayers key={key} on={day} now={now} city={city} journal />
                 </section>
 
-                <Part icon={CalendarDays} title={t('Ай')}>
+                <Part title={t('Ай')}>
                     <div className="fm-head">
                         <button type="button" onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1, 12))} aria-label={t('Мурунку ай')}><ChevronLeft className="w-5 h-5" /></button>
                         <span aria-live="polite"><b className="font-display">{monthName(month)}</b></span>
@@ -71,7 +71,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                 </Part>
 
                 {(sum.marked > 0 || row > 0) && (
-                    <Part icon={ChartNoAxesColumn} title={t('Ушул айда')}>
+                    <Part title={t('Ушул айда')}>
                         <dl className="sp-sums">
                             <div><dd className="font-display tabular">{row}</dd><dt>{t('күн катары беш намаз тең')}</dt></div>
                             <div><dd className="font-display tabular">{sum.marked ? Math.round((sum.kept / sum.marked) * 100) : 0}<small>%</small></dd><dt>{t('убагында окулду')}</dt></div>

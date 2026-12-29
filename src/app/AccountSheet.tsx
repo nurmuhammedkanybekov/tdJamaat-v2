@@ -1,9 +1,10 @@
+import { PrayerIcon } from '../components/PrayerIcon';
 import { errText } from '../utils/errText';
 import { cevsenOf } from '../utils/cevsen';
 import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCheck, HandHeart, History, Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
+import { HandHeart, History, Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
@@ -129,6 +130,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
             ...plansItem, challengesItem
         ]
     }] : [];
+    const challenges: Item = { key: 'challenges', icon: MoonStar, label: t('Чакырыктар'), sub: t('Мелдеш, ай чакырыгы, Тахажжуд, хатмдар'), to: '#/challenges' };
     const groups: Array<{ title: string; items: Array<Item & { badge?: number }> }> = [
         ...dutyGroup,
         ...(tools?.groups ?? []).filter(g => g.items.length),
@@ -136,17 +138,21 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
             title: t('Мен'), items: [
                 { key: 'me', icon: ChartNoAxesColumn, label: t('Менин барагым'), sub: t('Жыйынтыгым жана аккаунтум'), to: '#/house/me' },
                 { key: 'jattoo', icon: BookOpenCheck, label: t('Жаттоо жана пландар'), sub: t('Жаттоо, Куран жана китеп окуу'), to: '#/house/me?jattoo' },
-                { key: 'house', icon: Home, label: person.houseName, sub: t('Үйүмдүн адамдары'), to: '#/house' }
+                challenges
             ]
-        }] : guest ? [{ title: t('Мен'), items: [{ key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Эмне сакталат, чыгуу, өчүрүү'), to: '#/account' }] }] : []),
+        }] : guest ? [{ title: t('Мен'), items: [{ key: 'account', icon: UserRound, label: t('Менин барагым'), sub: t('Эмне сакталат, чыгуу, өчүрүү'), to: '#/account' }, challenges] }] : [{ title: t('Мен'), items: [challenges] }]),
         ...(ctx.signedIn || linked ? [{
             title: t('Жамаат'), items: [
+                ...(person ? [{ key: 'house', icon: Home, label: person.houseName, sub: t('Үйүмдүн адамдары'), to: '#/house' }] : []),
                 ...(staff && !dutyGroup.length ? [resultsItem] : []),
                 ...(role === 'inspector' ? [{ key: 'tazalyk', icon: Sparkles, label: t('Тазалык'), sub: t('Үйлөрдү баалоо'), to: '#/overview' }] : []),
                 ...(role !== 'inspector' ? [{ key: 'jamaat', icon: Users, label: t('Жамааттын жыйынтыгы'), sub: t('Үйлөрдүн жарышы жана жамааттын жыйынтыгы'), to: '#/jamaat' }] : []),
                 ...(isAdminRole(role) ? [{ key: 'houses', icon: Home, label: t('Бардык үйлөр'), sub: t('Ар бир үйдүн барагы'), to: '#/house' }] : []),
             ]
-        }] : []),
+        }] : [])
+    ];
+    // these live in the bottom bar and its sections, so the menu shows them only to someone who searches
+    const places: typeof groups = [
         {
             title: t('Бүгүн'), items: [
                 { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
@@ -156,18 +162,13 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         },
         {
             title: t('Ибадат'), items: [
-                { key: 'salah', icon: CheckCheck, label: t('Намаз күндөлүгү'), sub: t('Беш намазды белгилөө жана айдын көрүнүшү'), to: '#/salah' },
+                { key: 'salah', icon: PrayerIcon, label: t('Намаз күндөлүгү'), sub: t('Беш намазды белгилөө жана айдын көрүнүшү'), to: '#/salah' },
                 { key: 'kaza', icon: History, label: t('Каза намаздар'), sub: t('Калган намаздардын эсеби жана күндүк максат'), to: '#/kaza' },
                 { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' },
                 { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
                 { key: 'dua', icon: HandHeart, label: t('Дубалар'), sub: t('Курандан жана «Хиснул-муслимден»'), to: '#/dua' },
                 { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
                 { key: 'cevsen', icon: Shield, label: t('Жевшен'), sub: cevsenRead ? t('{0} / 100 бөлүм окулду', cevsenRead) : t('100 бөлүм, араб тилинде окулушу менен'), to: '#/zikr/cevsen' }
-            ]
-        },
-        {
-            title: t('Максаттар'), items: [
-                { key: 'challenges', icon: MoonStar, label: t('Чакырыктар'), sub: t('Мелдеш, ай чакырыгы, Тахажжуд, хатмдар'), to: '#/challenges' }
             ]
         },
         {
@@ -189,7 +190,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const act = (it: Item) => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); };
     const [q, setQ] = useState('');
     const norm = (x: string) => x.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const found = q.trim() ? [...groups.flatMap(g => g.items), ...more].filter(it => norm(`${it.label} ${it.sub} ${KEYWORDS[it.key] ?? ''}`).includes(norm(q.trim()))) : [];
+    const found = q.trim() ? [...[...groups, ...places].flatMap(g => g.items), ...more].filter(it => norm(`${it.label} ${it.sub} ${KEYWORDS[it.key] ?? ''}`).includes(norm(q.trim()))) : [];
 
     const leave = async () => {
         setBusy(true);

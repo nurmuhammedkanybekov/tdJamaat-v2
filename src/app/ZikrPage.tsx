@@ -482,7 +482,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
         const ps = planState(cv);
         const where = parseCevsenSub(sub, loadCevsenView().days, ps ? ps.perDay : 10);
         return (
-            <AppFrame page="zikr" backdrop="lattice" title={t('Жевшен')} back={where ? '#/zikr/cevsen' : '#/zikr'} theme={theme} onToggleTheme={onToggleTheme}>
+            <AppFrame page="zikr" backdrop="lattice" title={t('Жевшен')} place="zikr/cevsen" back={where ? '#/zikr/cevsen' : undefined} theme={theme} onToggleTheme={onToggleTheme}>
                 {where
                     ? <CevsenRead from={where.from} to={where.to} store={cv} onRead={k => set(c => markRead(c, k, new Date(), !c.mine?.includes(k)))} onUndo={k => set(c => unmarkRead(c, k))} onMark={k => set(c => toggleMark(c, k))} onReadAll={(a, b) => set(c => readRange(c, a, b))} />
                     : <CevsenHome store={cv} onPlan={days => set(c => setCevsenPlan(c, days))} onShare={(l, sh, fillTo) => set(c => {

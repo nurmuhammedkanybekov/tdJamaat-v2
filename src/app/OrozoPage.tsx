@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { MoonStar, Pencil, Sunrise, Sunset, X } from 'lucide-react';
+import { Pencil, Sunrise, Sunset, X } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -60,7 +60,7 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const over = now.getTime() > magT, yes = over ? 'kept' as const : 'plan' as const;
 
     const ramadanView = (
-        <Part icon={MoonStar} title={t('Рамазан')}>
+        <Part title={t('Рамазан')}>
             <RamadanView store={store} today={today} onOpen={d => saveCalendar(tapDay(loadCalendar(), d, today, false))} />
         </Part>
     );

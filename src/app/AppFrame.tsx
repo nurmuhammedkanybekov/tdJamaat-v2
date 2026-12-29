@@ -1,7 +1,8 @@
 import React, { useContext, useState } from 'react';
 import { Backdrop } from '../components/Backdrop';
 import type { Sky } from '../components/Backdrop';
-import { ArrowLeft, BookOpen, CircleDot, Moon, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays, NotebookPen } from 'lucide-react';
+import { ArrowLeft, BookOpen, CalendarCheck2, CircleDot, Clock3, Compass, HandHeart, History, Moon, Shield, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays, NotebookPen } from 'lucide-react';
+import { PrayerIcon } from '../components/PrayerIcon';
 import { Crown, Mark, Medallion } from '../components/Ornament';
 import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
 import { useNow } from '../hooks/useNow';
@@ -15,20 +16,36 @@ import { go, goBack } from './route';
 import { AppContext } from './context';
 import { AccountMark, AccountSheet } from './AccountSheet';
 
-const SECTIONS: Array<{ page: AppPage | 'results'; label: () => string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }> = [
+type Icon = React.ComponentType<{ className?: string; strokeWidth?: number }>;
+const SECTIONS: Array<{ page: AppPage | 'results'; to?: string; label: () => string; icon: Icon }> = [
     { page: 'today', label: () => t('Күнүм'), icon: SunMedium },
+    { page: 'namaz', label: () => t('Намаз'), icon: PrayerIcon },
     { page: 'quran', label: () => t('Куран'), icon: BookOpen },
-    { page: 'tasbihat', label: () => t('Тасбихат'), icon: ScrollText },
-    { page: 'zikr', label: () => t('Зикир'), icon: CircleDot },
+    { page: 'zikr', to: '#/tasbihat', label: () => t('Зикир'), icon: CircleDot },
     { page: 'calendar', label: () => t('Календарь'), icon: CalendarDays }
 ];
-const PLANNER: Array<{ page: AppPage; label: () => string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }> = [
-    { page: 'calendar', label: () => t('Календарь'), icon: CalendarDays },
-    { page: 'orozo', label: () => t('Орозо'), icon: Moon },
-    { page: 'notes', label: () => t('Жазмалар'), icon: NotebookPen }
-];
-const inPlanner = (p: AppPage | 'results') => p === 'calendar' || p === 'orozo' || p === 'notes';
-const TAB_PAGES = new Set<AppPage | 'results'>(SECTIONS.map(s => s.page));
+/** What lives under a section. Its pages stand side by side at the top, and the section stays lit on all of them. */
+const FAMILY: Partial<Record<AppPage, Array<{ key: string; label: () => string; icon: Icon }>>> = {
+    namaz: [
+        { key: 'namaz', label: () => t('Убакыттар'), icon: Clock3 },
+        { key: 'salah', label: () => t('Күндөлүк'), icon: CalendarCheck2 },
+        { key: 'kaza', label: () => t('Казалар'), icon: History },
+        { key: 'qibla', label: () => t('Кыбла'), icon: Compass }
+    ],
+    zikr: [
+        { key: 'tasbihat', label: () => t('Тасбихат'), icon: ScrollText },
+        { key: 'zikr', label: () => t('Санагыч'), icon: CircleDot },
+        { key: 'zikr/cevsen', label: () => t('Жевшен'), icon: Shield },
+        { key: 'dua', label: () => t('Дубалар'), icon: HandHeart }
+    ],
+    calendar: [
+        { key: 'calendar', label: () => t('Календарь'), icon: CalendarDays },
+        { key: 'orozo', label: () => t('Орозо'), icon: Moon },
+        { key: 'notes', label: () => t('Жазмалар'), icon: NotebookPen }
+    ]
+};
+const HOME_OF: Record<string, AppPage> = Object.fromEntries(Object.entries(FAMILY).flatMap(([home, list]) => list!.map(x => [x.key, home as AppPage])));
+const TAB_PAGES = new Set<string>([...SECTIONS.map(s => s.page), ...Object.keys(HOME_OF)]);
 
 const quiet = 'transition-colors hover:text-[var(--gold)]';
 
@@ -40,6 +57,8 @@ export const AppFrame: React.FC<{
     kicker?: string;
     sub?: React.ReactNode;
     back?: string;
+    /** The page's place in its family, when it is not simply its own name. */
+    place?: string;
     theme: Theme;
     onToggleTheme: () => void;
     ownBar?: boolean;
@@ -47,17 +66,17 @@ export const AppFrame: React.FC<{
     hero?: React.ReactNode;
     backdrop?: Sky;
     children: React.ReactNode;
-}> = ({ page, title, kicker, sub, back, theme, onToggleTheme, ownBar, bare, hero, backdrop, children }) => {
+}> = ({ page, title, kicker, sub, back, place = page, theme, onToggleTheme, ownBar, bare, hero, backdrop, children }) => {
     const { signedIn, member } = useContext(AppContext);
     const now = useNow(60_000);
     const sky = skyAt(loadCity(), now);
     const [account, setAccount] = useState(false);
     const linked = member?.status === 'linked' ? member.link : null;
     const someone = !!linked || member?.status === 'unlinked';
-    const sections = SECTIONS;
+    const sections = SECTIONS, home = HOME_OF[page] ?? page, family = back === undefined ? FAMILY[home as AppPage] : undefined;
     const wideExtra = signedIn ? { page: 'results' as const, label: () => t('Жыйынтык'), icon: Trophy }
         : linked ? { page: 'house' as const, label: () => t('Үйүм'), icon: HomeIcon } : null;
-    const wideSections = wideExtra ? [...SECTIONS, wideExtra] : SECTIONS;
+    const wideSections: typeof SECTIONS = wideExtra ? [...SECTIONS, wideExtra] : SECTIONS;
     void someone;
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
     const open = (p: AppPage | 'results') => go(p === 'results' ? '#/overview' : `#/${p}`);
@@ -125,9 +144,9 @@ export const AppFrame: React.FC<{
             <nav className="app-deskbar hidden md:block sticky top-0 z-30 page-gutter" aria-label={t('Бөлүмдөр')} style={{ backgroundColor: 'color-mix(in oklab, var(--page-plane) 90%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
                 <div className="app-container flex justify-center gap-2 lg:gap-6">
                     {wideSections.map(s => {
-                        const active = s.page === page || (s.page === 'calendar' && inPlanner(page));
+                        const active = s.page === home;
                         return (
-                            <button key={s.page} data-section={s.page} onClick={() => open(s.page)} aria-current={active ? 'page' : undefined} className="relative whitespace-nowrap px-3 py-4 text-[0.68rem] tracking-[0.26em] uppercase transition-colors hover:text-[var(--text-primary)]" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>
+                            <button key={s.page} data-section={s.page} onClick={() => (s.to ? go(s.to) : open(s.page))} aria-current={active ? 'page' : undefined} className="relative whitespace-nowrap px-3 py-4 text-[0.68rem] tracking-[0.26em] uppercase transition-colors hover:text-[var(--text-primary)]" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>
                                 {s.label()}
                                 {active && <span aria-hidden="true" className="absolute left-3 right-3 bottom-[-1px] h-[2px]" style={{ backgroundColor: 'var(--gold)' }} />}
                             </button>
@@ -137,10 +156,10 @@ export const AppFrame: React.FC<{
             </nav>
 
             </>}
-            {inPlanner(page) && back === undefined && (
-                <nav className="fam-tabs page-gutter" aria-label={t('Пландоо')}>
-                    {PLANNER.map(x => (
-                        <button key={x.page} type="button" onClick={() => go(`#/${x.page}`)} aria-current={x.page === page ? 'page' : undefined} data-on={x.page === page || undefined}>
+            {family && (
+                <nav className="fam-tabs page-gutter" aria-label={sections.find(x => x.page === home)?.label()} data-n={family.length}>
+                    {family.map(x => (
+                        <button key={x.key} type="button" onClick={() => go(`#/${x.key}`)} aria-current={x.key === place ? 'page' : undefined} data-on={x.key === place || undefined}>
                             <x.icon className="w-4 h-4" strokeWidth={1.5} /><span>{x.label()}</span>
                         </button>
                     ))}
@@ -153,10 +172,10 @@ export const AppFrame: React.FC<{
             {!ownBar && !bare && (
                 <nav className="tabbar md:hidden" aria-label={t('Бөлүмдөр')}>
                     <div className="tabbar-row" style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}>
-                        {sections.map(({ page: p, label, icon: Icon }) => {
-                            const active = p === page || (p === 'calendar' && inPlanner(page));
+                        {sections.map(({ page: p, to, label, icon: Icon }) => {
+                            const active = p === home;
                             return (
-                                <button key={p} data-section={p} onClick={() => open(p)} aria-current={active ? 'page' : undefined} className="tabbar-item">
+                                <button key={p} data-section={p} onClick={() => (to ? go(to) : open(p))} aria-current={active ? 'page' : undefined} className="tabbar-item">
                                     <Icon className="tabbar-icon" strokeWidth={active ? 1.75 : 1.4} aria-hidden="true" />
                                     <span className="tabbar-label">{label()}</span>
                                 </button>

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { CalendarCheck2, ChevronRight, Milestone, Minus, MoonStar, Pencil, Plus, Undo2 } from 'lucide-react';
+import { CalendarCheck2, ChevronRight, Minus, MoonStar, Pencil, Plus, Undo2 } from 'lucide-react';
 import type { Theme } from '../theme';
 import { dateLocale, figure, t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -120,7 +120,7 @@ const ARCH = 'M0 28V12C0 7 5 3.6 10 0.8C15 3.6 20 7 20 12V28';
 const RoadMap: React.FC<{ road: Road; end: string | null; children?: React.ReactNode }> = ({ road, end, children }) => {
     const many = road.all > 72, shown = Math.min(road.all, 720), done = road.unit === 'month' ? t('{0} айдын {1} бүттү', road.all, road.full) : t('{0} күндүн {1} бүттү', road.all, road.full);
     return (
-        <Part icon={Milestone} title={t('Жол')}>
+        <Part title={t('Жол')}>
             <div className="qd-road" data-many={many || undefined} role="img" aria-label={done}>
                 {Array.from({ length: shown }, (_, i) => {
                     const k = i < road.full ? 1 : i === road.full ? road.part : 0;

@@ -1,7 +1,7 @@
 import { Skyline } from '../components/Skyline';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CalendarDays, ChartNoAxesColumn, Check, ChevronRight, CircleDot, Clock3, Compass, Home as HomeIcon, LayoutGrid, MapPin, MoonStar, PenLine, ScrollText, Trophy, UserRound, Users } from 'lucide-react';
+import { BookOpen, CalendarDays, Check, ChevronRight, CircleDot, Clock3, Compass, Home as HomeIcon, MapPin, MoonStar, PenLine, UserRound, Users } from 'lucide-react';
 import { Crown, Horn, Medallion } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
@@ -13,7 +13,7 @@ import { hijriOf, holyDaysOf, shift, sunnahFast } from '../utils/islamicCalendar
 import { loadCalendar } from './fasting';
 import { CampInvite } from './CampInvite';
 import { DayToday } from './DayToday';
-import { DayPart, DaySub, Door, Ring, Row } from './DayParts';
+import { Cell, More, Part } from './DayParts';
 import { useStanding } from './useStanding';
 import { useMemberData } from './memberData';
 import { FirstSteps } from './FirstSteps';
@@ -25,6 +25,7 @@ import { useMyMemberId } from './myPerson';
 import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
 import { AppFrame } from './AppFrame';
+import { PrayerIcon } from '../components/PrayerIcon';
 import { AppContext } from './context';
 import { dutyOf } from './duty';
 import { useSelf } from './self';
@@ -131,11 +132,11 @@ const Jamaat: React.FC = () => {
     const first = [...filled].map(x => ({ name: x.name, v: calculateHouseRating(x) })).sort((a, b) => b.v - a.v)[0];
     const open = (to: string) => () => go(to);
     return (
-        <div className="dos">
-            {(link || role === 'leader') && <Door ring={<Ring icon={ChartNoAxesColumn} />} name={t('Барагым')} line={mine?.me != null ? t('{0}-апта, {1} упай', mine.week, mine.me.toFixed(1)) : link?.houseName ?? houseName ?? undefined} onClick={open('#/house/me')} />}
-            {link && <Door ring={<Ring icon={HomeIcon} />} name={link.houseName} line={mine ? t('{0} упай', mine.house.toFixed(1)) : t('Үйүмдүн адамдары')} onClick={open('#/house')} />}
-            {week && <Door ring={<Ring icon={Trophy} n={filled.length} of={week.teams.length} />} name={t('Жыйынтык')} line={t('{0}-апта, {1} / {2} үй', week.weekNumber, filled.length, week.teams.length).replace(' / ', '\u00a0/\u00a0')} onClick={open('#/overview')} />}
-            <Door ring={<Ring icon={Users} />} name={t('Жамаат')} line={place ? t('үйүңүз {0}-орунда', place.place) : first ? t('алдыда {0}', first.name) : t('үйлөрдүн жарышы')} onClick={open('#/jamaat')} />
+        <div className="cells">
+            {(link || role === 'leader') && <Cell fig={mine?.me != null ? mine.me.toFixed(1) : <UserRound strokeWidth={1.2} />} name={t('Барагым')} line={mine?.me != null ? t('{0}-апта', mine.week) : link?.houseName ?? houseName ?? undefined} onClick={open('#/house/me')} />}
+            {link && <Cell fig={mine ? mine.house.toFixed(1) : <HomeIcon strokeWidth={1.2} />} name={link.houseName} line={t('Үйүмдүн адамдары')} onClick={open('#/house')} />}
+            {week && <Cell fig={<>{filled.length}<small>/{week.teams.length}</small></>} dim={!filled.length} name={t('Жыйынтык')} line={t('{0}-апта', week.weekNumber)} onClick={open('#/overview')} />}
+            <Cell fig={place ? place.place : first ? first.v.toFixed(1) : <Users strokeWidth={1.2} />} name={t('Жамаат')} line={place ? t('үйүңүз {0}-орунда', place.place) : first ? t('алдыда {0}', first.name) : t('үйлөрдүн жарышы')} onClick={open('#/jamaat')} />
         </div>
     );
 };
@@ -239,15 +240,15 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
 
 /** What a newcomer can find here, in plain words. */
 const Here: React.FC = () => (
-    <DayPart icon={LayoutGrid} title={t('Бул жерде эмне бар')}>
-        <ul className="rws">
-            <Row ring={<Ring icon={BookOpen} />} name={t('Куран')} line={t('окуу, котормо жана тажвид')} onClick={() => go('#/quran')} />
-            <Row ring={<Ring icon={ScrollText} />} name={t('Тасбихат')} line={t('намаздан кийинки зикир жана дуа')} onClick={() => go('#/tasbihat')} />
-            <Row ring={<Ring icon={CircleDot} />} name={t('Зикир')} line={t('санагыч жана апталык план')} onClick={() => go('#/zikr')} />
-            <Row ring={<Ring icon={CalendarDays} />} name={t('Календарь')} line={t('орозо жана күндүн планы')} onClick={() => go('#/calendar')} />
-            <Row ring={<Ring icon={MoonStar} />} name={t('Чакырыктар')} line={t('бир айга өзүңүзгө максат коюңуз')} onClick={() => go('#/challenges')} />
-        </ul>
-    </DayPart>
+    <Part title={t('Бул жерде эмне бар')}>
+        <div className="here">
+            <RowLink mark={<PrayerIcon strokeWidth={1.3} />} title={t('Намаз')} sub={t('убакыттар, күндөлүк, каза жана кыбла')} onClick={() => go('#/namaz')} />
+            <RowLink mark={<BookOpen strokeWidth={1.3} />} title={t('Куран')} sub={t('окуу, котормо жана тажвид')} onClick={() => go('#/quran')} />
+            <RowLink mark={<CircleDot strokeWidth={1.3} />} title={t('Зикир')} sub={t('тасбихат, санагыч, Жевшен жана дубалар')} onClick={() => go('#/tasbihat')} />
+            <RowLink mark={<CalendarDays strokeWidth={1.3} />} title={t('Календарь')} sub={t('күндүн планы, орозо жана жазмалар')} onClick={() => go('#/calendar')} />
+            <RowLink mark={<MoonStar strokeWidth={1.3} />} title={t('Чакырыктар')} sub={t('бир айга өзүңүзгө максат коюңуз')} onClick={() => go('#/challenges')} />
+        </div>
+    </Part>
 );
 
 /** What a person is building over time: the challenges and the week. */
@@ -255,13 +256,13 @@ const MyPath: React.FC<{ now: Date; synced: boolean; zikrToday: number; memberId
     const totals = useWeekTotals();
     const [view, setView] = useState<'week' | 'month'>('week');
     return (
-        <DayPart icon={MoonStar} title={t('Менин жолум')} more={t('Баары')} onMore={() => go('#/challenges')}>
+        <Part title={t('Менин жолум')} more={t('Баары')} onMore={() => go('#/challenges')}>
             <DayChallenges memberId={memberId} />
             {numbers && <>
-                <DaySub more={view === 'week' ? t('Төрт апта') : t('Ушул апта')} onMore={() => setView(v => (v === 'week' ? 'month' : 'week'))}>{view === 'week' ? t('Ушул апта, {0}', formatWeekRange(totals.start, totals.end)) : t('Төрт апта')}</DaySub>
+                <div className="sec-sub"><span>{view === 'week' ? t('Ушул апта, {0}', formatWeekRange(totals.start, totals.end)) : t('Төрт апта')}</span><More onClick={() => setView(v => (v === 'week' ? 'month' : 'week'))}>{view === 'week' ? t('Төрт апта') : t('Ушул апта')}</More></div>
                 {view === 'week' ? <WeekCard totals={totals} synced={synced} zikrToday={zikrToday} /> : <DayCalendar now={now} />}
             </>}
-        </DayPart>
+        </Part>
     );
 };
 
@@ -376,27 +377,28 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </div>
                 )}
 
+                {fresh && <p className="here-say">{t('Намаз, Куран, зикир жана күндүн планы бир жерде.')}</p>}
                 <DayToday now={now} city={city} tahajjudFrom={tahajjud.from} fresh={fresh} />
 
                 {fresh && <Here />}
 
-                <DayPart icon={BookOpen} title={t('Күндүн аяты')}>
+                <Part title={t('Күндүн аяты')}>
                     <DailyAyah now={now} />
-                </DayPart>
+                </Part>
 
                 {!signedIn && !account && (fresh ? (
-                    <DayPart icon={UserRound} title={t('Белгилериңиз сакталсын')} hint={t('Аккаунт ачсаңыз, белгилегениңиз телефон алмашса да жоголбойт.')}>
-                        <button type="button" className="dy-go" onClick={toAccount}>{t('Аккаунт ачуу')}</button>
-                    </DayPart>
+                    <Part title={t('Белгилериңиз сакталсын')} hint={t('Аккаунт ачсаңыз, белгилегениңиз телефон алмашса да жоголбойт.')}>
+                        <button type="button" className="t-now-go" onClick={toAccount}>{t('Аккаунт ачуу')}</button>
+                    </Part>
                 ) : steps)}
 
                 {!fresh && <MyPath now={now} synced={!!self} zikrToday={zikrToday} memberId={myMember} numbers={stats && began} />}
 
                 {(linked || signedIn || member?.status === 'unlinked') && (
-                    <DayPart icon={Users} title={member?.status === 'unlinked' ? t('Аккаунт') : t('Жамаат')}>
+                    <Part title={member?.status === 'unlinked' ? t('Аккаунт') : t('Жамаат')}>
                         {(linked || signedIn) && <NewsTeaser />}
                         <Jamaat />
-                    </DayPart>
+                    </Part>
                 )}
                 {!signedIn && account && steps}
                 <footer className="day-end"><Horn size={30} strokeWidth={2.8} /><p>{hijri ? formatHijri(hijri) : `${weekday(now)}, ${dayMonth(now)}`}<br />{city.name}</p></footer>
