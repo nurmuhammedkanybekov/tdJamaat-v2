@@ -151,24 +151,28 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
             ]
         }] : [])
     ];
-    // these live in the bottom bar and its sections, so the menu shows them only to someone who searches
+    // the same order as the bottom bar, so a page is found in one place whichever way a person looks
     const places: typeof groups = [
         {
             title: t('Бүгүн'), items: [
                 { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
+                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' }
+            ]
+        },
+        {
+            title: t('Намаз'), items: [
                 { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки намаз {0}, саат {1}', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
+                { key: 'salah', icon: PrayerIcon, label: t('Намаз күндөлүгү'), sub: t('Беш намазды белгилөө жана айдын көрүнүшү'), to: '#/salah' },
+                { key: 'kaza', icon: History, label: t('Каза намаздар'), sub: t('Калган намаздардын эсеби жана күндүк максат'), to: '#/kaza' },
                 { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба {0}° тарапта · {1}', qibla, city.name), to: '#/qibla' }
             ]
         },
         {
-            title: t('Ибадат'), items: [
-                { key: 'salah', icon: PrayerIcon, label: t('Намаз күндөлүгү'), sub: t('Беш намазды белгилөө жана айдын көрүнүшү'), to: '#/salah' },
-                { key: 'kaza', icon: History, label: t('Каза намаздар'), sub: t('Калган намаздардын эсеби жана күндүк максат'), to: '#/kaza' },
-                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' },
+            title: t('Зикир'), items: [
                 { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
-                { key: 'dua', icon: HandHeart, label: t('Дубалар'), sub: t('Курандан жана «Хиснул-муслимден»'), to: '#/dua' },
                 { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
-                { key: 'cevsen', icon: Shield, label: t('Жевшен'), sub: cevsenRead ? t('{0} / 100 бөлүм окулду', cevsenRead) : t('100 бөлүм, араб тилинде окулушу менен'), to: '#/zikr/cevsen' }
+                { key: 'cevsen', icon: Shield, label: t('Жевшен'), sub: cevsenRead ? t('{0} / 100 бөлүм окулду', cevsenRead) : t('100 бөлүм, араб тилинде окулушу менен'), to: '#/zikr/cevsen' },
+                { key: 'dua', icon: HandHeart, label: t('Дубалар'), sub: t('Курандан жана «Хиснул-муслимден»'), to: '#/dua' }
             ]
         },
         {
@@ -180,7 +184,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         }
     ];
     const jamaat = groups.filter(g => g.title === t('Жамаат'));
-    const ordered = [...groups.filter(g => g.title !== t('Жамаат')), ...jamaat];
+    const ordered = [...groups.filter(g => g.title !== t('Жамаат')), ...places, ...jamaat];
     const more: Item[] = [
         ...(tools && !tools.groups ? tools.items : []),
         { key: 'install', icon: Download, label: t('Колдонмону орнотуу'), sub: '', to: '#/install' },
