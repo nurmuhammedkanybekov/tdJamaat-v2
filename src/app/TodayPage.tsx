@@ -1,7 +1,7 @@
 import { Skyline } from '../components/Skyline';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CalendarDays, Check, ChevronRight, CircleDot, Clock3, Compass, Home as HomeIcon, MapPin, MoonStar, PenLine, UserRound, Users } from 'lucide-react';
+import { BookOpen, CalendarDays, Check, ChevronRight, CircleDot, Clock3, Compass, MapPin, MoonStar, PenLine } from 'lucide-react';
 import { Crown, Horn, Medallion } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
@@ -13,7 +13,7 @@ import { hijriOf, holyDaysOf, shift, sunnahFast } from '../utils/islamicCalendar
 import { loadCalendar } from './fasting';
 import { CampInvite } from './CampInvite';
 import { DayToday } from './DayToday';
-import { Cell, More, Part } from './DayParts';
+import { Line, More, Part } from './DayParts';
 import { useStanding } from './useStanding';
 import { useMemberData } from './memberData';
 import { FirstSteps } from './FirstSteps';
@@ -79,6 +79,7 @@ const DailyAyah: React.FC<{ now: Date }> = ({ now }) => {
     return (
         <div className="ayah-page">
             <span className="ayah-medallion" aria-hidden="true"><Medallion size={380} /></span>
+            <h2 className="ayah-day">{t('Күндүн аяты')}</h2>
             <span className="ayah-corner" aria-hidden="true" /><span className="ayah-corner is-r" aria-hidden="true" />
             <p dir="rtl" lang="ar" className="quran-text text-center text-[1.75rem] sm:text-[2.05rem] leading-[2.1]" style={{ color: 'var(--text-primary)' }}>{state.text[0]}</p>
             {state.meaning && <p className="mt-4 text-[1rem] leading-relaxed text-center max-w-[36rem] mx-auto" lang={translationLang()} style={{ color: 'var(--text-secondary)' }}>{plainMeaning(state.meaning[0])}</p>}
@@ -132,12 +133,12 @@ const Jamaat: React.FC = () => {
     const first = [...filled].map(x => ({ name: x.name, v: calculateHouseRating(x) })).sort((a, b) => b.v - a.v)[0];
     const open = (to: string) => () => go(to);
     return (
-        <div className="cells">
-            {(link || role === 'leader') && <Cell fig={mine?.me != null ? mine.me.toFixed(1) : <UserRound strokeWidth={1.2} />} name={t('Барагым')} line={mine?.me != null ? t('{0}-апта', mine.week) : link?.houseName ?? houseName ?? undefined} onClick={open('#/house/me')} />}
-            {link && <Cell fig={mine ? mine.house.toFixed(1) : <HomeIcon strokeWidth={1.2} />} name={link.houseName} line={t('Үйүмдүн адамдары')} onClick={open('#/house')} />}
-            {week && <Cell fig={<>{filled.length}<small>/{week.teams.length}</small></>} dim={!filled.length} name={t('Жыйынтык')} line={t('{0}-апта', week.weekNumber)} onClick={open('#/overview')} />}
-            <Cell fig={place ? place.place : first ? first.v.toFixed(1) : <Users strokeWidth={1.2} />} name={t('Жамаат')} line={place ? t('үйүңүз {0}-орунда', place.place) : first ? t('алдыда {0}', first.name) : t('үйлөрдүн жарышы')} onClick={open('#/jamaat')} />
-        </div>
+        <ul className="als">
+            {(link || role === 'leader') && <Line name={t('Барагым')} note={mine?.me != null ? t('{0}-апта', mine.week) : link?.houseName ?? houseName ?? undefined} fig={mine?.me != null ? mine.me.toFixed(1) : undefined} onClick={open('#/house/me')} />}
+            {link && <Line name={link.houseName} note={t('Үйүмдүн адамдары')} fig={mine ? mine.house.toFixed(1) : undefined} onClick={open('#/house')} />}
+            {week && <Line name={t('Жыйынтык')} note={t('{0}-апта', week.weekNumber)} fig={<>{filled.length}<small>/{week.teams.length}</small></>} dim={!filled.length} onClick={open('#/overview')} />}
+            <Line name={t('Жамаат')} note={place ? t('үйүңүз {0}-орунда', place.place) : first ? t('алдыда {0}', first.name) : t('үйлөрдүн жарышы')} fig={place ? place.place : first ? first.v.toFixed(1) : undefined} onClick={open('#/jamaat')} />
+        </ul>
     );
 };
 
@@ -382,9 +383,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
 
                 {fresh && <Here />}
 
-                <Part title={t('Күндүн аяты')}>
-                    <DailyAyah now={now} />
-                </Part>
+                <DailyAyah now={now} />
 
                 {!signedIn && !account && (fresh ? (
                     <Part title={t('Белгилериңиз сакталсын')} hint={t('Аккаунт ачсаңыз, белгилегениңиз телефон алмашса да жоголбойт.')}>
