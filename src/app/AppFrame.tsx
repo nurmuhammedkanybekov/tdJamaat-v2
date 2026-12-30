@@ -1,8 +1,8 @@
 import React, { useContext, useState } from 'react';
 import { Backdrop } from '../components/Backdrop';
 import type { Sky } from '../components/Backdrop';
-import { ArrowLeft, BookOpen, CalendarCheck2, CircleDot, Clock3, HandHeart, History, Moon, Shield, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays, NotebookPen } from 'lucide-react';
-import { PrayerIcon } from '../components/PrayerIcon';
+import { ArrowLeft, CalendarCheck2, CircleDot, Clock3, HandHeart, History, Moon, Shield, ScrollText, Sun, Trophy, UserRound, Home as HomeIcon, CalendarDays, NotebookPen } from 'lucide-react';
+import { CalendarIcon, DayIcon, DhikrIcon, PrayerIcon, QuranIcon } from '../components/TabIcons';
 import { Crown, Mark, Medallion } from '../components/Ornament';
 import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
 import { useNow } from '../hooks/useNow';
@@ -14,16 +14,18 @@ import type { Theme } from '../theme';
 import type { AppPage } from './route';
 import { go, goBack } from './route';
 import { AppContext } from './context';
+import { TabBar } from './TabBar';
 import { AccountMark, AccountSheet } from './AccountSheet';
 
-type Icon = React.ComponentType<{ className?: string; strokeWidth?: number }>;
+type Icon = React.ComponentType<{ className?: string; strokeWidth?: number; full?: boolean }>;
 const SECTIONS: Array<{ page: AppPage | 'results'; to?: string; label: () => string; icon: Icon }> = [
-    { page: 'today', label: () => t('Күнүм'), icon: SunMedium },
+    { page: 'today', label: () => t('Күнүм'), icon: DayIcon },
     { page: 'salah', label: () => t('Намаз'), icon: PrayerIcon },
-    { page: 'quran', label: () => t('Куран'), icon: BookOpen },
-    { page: 'zikr', to: '#/tasbihat', label: () => t('Зикир'), icon: CircleDot },
-    { page: 'calendar', label: () => t('Календарь'), icon: CalendarDays }
+    { page: 'quran', label: () => t('Куран'), icon: QuranIcon },
+    { page: 'zikr', to: '#/tasbihat', label: () => t('Зикир'), icon: DhikrIcon },
+    { page: 'calendar', label: () => t('Календарь'), icon: CalendarIcon }
 ];
+const TABS = SECTIONS.map(x => ({ ...x, to: x.to ?? `#/${x.page}` }));
 /** What lives under a section. Its pages stand side by side at the top, and the section stays lit on all of them. */
 const FAMILY: Partial<Record<AppPage, Array<{ key: string; label: () => string; icon: Icon }>>> = {
     salah: [
@@ -170,19 +172,7 @@ export const AppFrame: React.FC<{
             </main>
 
             {!ownBar && !bare && (
-                <nav className="tabbar md:hidden" aria-label={t('Бөлүмдөр')}>
-                    <div className="tabbar-row" data-none={!sections.some(x => x.page === home) || undefined} style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))`, '--at': Math.max(0, sections.findIndex(x => x.page === home)) } as React.CSSProperties}>
-                        {sections.map(({ page: p, to, label, icon: Icon }) => {
-                            const active = p === home;
-                            return (
-                                <button key={p} data-section={p} onClick={() => (to ? go(to) : open(p))} aria-current={active ? 'page' : undefined} className="tabbar-item">
-                                    <Icon className="tabbar-icon" strokeWidth={1.35} aria-hidden="true" />
-                                    <span className="tabbar-label">{label()}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </nav>
+                <TabBar key={home} home={home} tabs={TABS} />
             )}
             {account && <AccountSheet onClose={() => setAccount(false)} />}
         </div>

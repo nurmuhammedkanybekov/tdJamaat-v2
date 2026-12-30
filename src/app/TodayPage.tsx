@@ -1,7 +1,7 @@
 import { Skyline } from '../components/Skyline';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CalendarDays, Check, ChevronRight, CircleDot, Clock3, Compass, MapPin, MoonStar, PenLine } from 'lucide-react';
+import { Check, ChevronRight, Clock3, Compass, MapPin, MoonStar, PenLine } from 'lucide-react';
 import { Crown, Horn, Medallion } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
@@ -25,7 +25,7 @@ import { useMyMemberId } from './myPerson';
 import { withReload } from '../lazyLoad';
 import { t, dateLocale } from '../i18n';
 import { AppFrame } from './AppFrame';
-import { PrayerIcon } from '../components/PrayerIcon';
+import { CalendarIcon, DhikrIcon, PrayerIcon, QuranIcon } from '../components/TabIcons';
 import { AppContext } from './context';
 import { dutyOf } from './duty';
 import { useSelf } from './self';
@@ -243,10 +243,10 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
 const Here: React.FC = () => (
     <Part title={t('Бул жерде эмне бар')}>
         <div className="here">
-            <RowLink mark={<PrayerIcon strokeWidth={1.3} />} title={t('Намаз')} sub={t('күндөр, каза, убакыттар жана кыбла')} onClick={() => go('#/salah')} />
-            <RowLink mark={<BookOpen strokeWidth={1.3} />} title={t('Куран')} sub={t('окуу, котормо жана тажвид')} onClick={() => go('#/quran')} />
-            <RowLink mark={<CircleDot strokeWidth={1.3} />} title={t('Зикир')} sub={t('тасбихат, санагыч, Жевшен жана дубалар')} onClick={() => go('#/tasbihat')} />
-            <RowLink mark={<CalendarDays strokeWidth={1.3} />} title={t('Календарь')} sub={t('күндүн планы, орозо жана жазмалар')} onClick={() => go('#/calendar')} />
+            <RowLink mark={<PrayerIcon />} title={t('Намаз')} sub={t('күндөр, каза, убакыттар жана кыбла')} onClick={() => go('#/salah')} />
+            <RowLink mark={<QuranIcon />} title={t('Куран')} sub={t('окуу, котормо жана тажвид')} onClick={() => go('#/quran')} />
+            <RowLink mark={<DhikrIcon />} title={t('Зикир')} sub={t('тасбихат, санагыч, Жевшен жана дубалар')} onClick={() => go('#/tasbihat')} />
+            <RowLink mark={<CalendarIcon />} title={t('Календарь')} sub={t('күндүн планы, орозо жана жазмалар')} onClick={() => go('#/calendar')} />
             <RowLink mark={<MoonStar strokeWidth={1.3} />} title={t('Чакырыктар')} sub={t('бир айга өзүңүзгө максат коюңуз')} onClick={() => go('#/challenges')} />
         </div>
     </Part>

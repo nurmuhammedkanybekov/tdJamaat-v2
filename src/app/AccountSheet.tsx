@@ -1,10 +1,10 @@
-import { PrayerIcon } from '../components/PrayerIcon';
+import { CalendarIcon, DayIcon, DhikrIcon, PrayerIcon, QuranIcon } from '../components/TabIcons';
 import { errText } from '../utils/errText';
 import { cevsenOf } from '../utils/cevsen';
 import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HandHeart, History, Search, Shield, BookOpen, BookOpenCheck, CalendarDays, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleDot, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, SunMedium, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
+import { HandHeart, History, Search, Shield, BookOpenCheck, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
@@ -155,8 +155,8 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const places: typeof groups = [
         {
             title: t('Бүгүн'), items: [
-                { key: 'today', icon: SunMedium, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
-                { key: 'quran', icon: BookOpen, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' }
+                { key: 'today', icon: DayIcon, label: t('Менин күнүм'), sub: t('Кийинки намаз, бүгүнкү тасбихат жана окуу'), to: '#/today' },
+                { key: 'quran', icon: QuranIcon, label: t('Куран'), sub: t('Сүрөлөр, мусхаф жана мааниси'), to: '#/quran' }
             ]
         },
         {
@@ -170,14 +170,14 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         {
             title: t('Зикир'), items: [
                 { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
-                { key: 'zikr', icon: CircleDot, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
+                { key: 'zikr', icon: DhikrIcon, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
                 { key: 'cevsen', icon: Shield, label: t('Жевшен'), sub: cevsenRead ? t('{0} / 100 бөлүм окулду', cevsenRead) : t('100 бөлүм, араб тилинде окулушу менен'), to: '#/zikr/cevsen' },
                 { key: 'dua', icon: HandHeart, label: t('Дубалар'), sub: t('Курандан жана «Хиснул-муслимден»'), to: '#/dua' }
             ]
         },
         {
             title: t('Пландоо'), items: [
-                { key: 'calendar', icon: CalendarDays, label: t('Календарь'), sub: t('Күндүн планы жана ыйык күндөр'), to: '#/calendar' },
+                { key: 'calendar', icon: CalendarIcon, label: t('Календарь'), sub: t('Күндүн планы жана ыйык күндөр'), to: '#/calendar' },
                 { key: 'orozo', icon: Moon, label: t('Орозо'), sub: t('Сухур, ифтар, каза жана сүннөт орозолор'), to: '#/orozo' },
                 { key: 'notes', icon: NotebookPen, label: t('Жазмалар'), sub: t('Ойлор, тизмелер, сабактар'), to: '#/notes' }
             ]

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 
 export type AppPage = 'today' | 'quran' | 'tasbihat' | 'zikr' | 'house' | 'news' | 'kiruu' | 'qibla' | 'namaz' | 'jamaat' | 'help' | 'account' | 'calendar' | 'install' | 'notes' | 'orozo' | 'challenges' | 'dua' | 'kaza' | 'salah';
 export interface AppRoute { page: AppPage; arg: string | null; sub?: string | null }
@@ -16,10 +16,17 @@ export const parseApp = (hash: string): AppRoute | null => {
 export const useAppRoute = (): AppRoute | null => {
     const [route, setRoute] = useState(() => parseApp(window.location.hash));
     useEffect(() => {
-        const on = () => setRoute(parseApp(window.location.hash));
+        let id = 0;
+        // the open page stays until the next one is ready; when that takes too long, the next one shows that it is coming
+        const on = () => {
+            const next = parseApp(window.location.hash);
+            startTransition(() => setRoute(next));
+            window.clearTimeout(id);
+            id = window.setTimeout(() => setRoute(next), 1200);
+        };
         window.addEventListener('hashchange', on);
         window.addEventListener('popstate', on);
-        return () => { window.removeEventListener('hashchange', on); window.removeEventListener('popstate', on); };
+        return () => { window.clearTimeout(id); window.removeEventListener('hashchange', on); window.removeEventListener('popstate', on); };
     }, []);
     return route;
 };

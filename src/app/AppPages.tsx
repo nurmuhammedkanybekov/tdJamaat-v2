@@ -92,7 +92,7 @@ const useWarmPages = () => useEffect(() => {
 /** A page usually comes at once. When it takes long, its frame appears with the bar, so nobody is stuck in front of an empty screen. */
 const Coming: React.FC<{ frame: (body: React.ReactNode) => React.ReactNode }> = ({ frame }) => {
     const [slow, setSlow] = useState(false);
-    useEffect(() => { const id = window.setTimeout(() => setSlow(true), 2500); return () => window.clearTimeout(id); }, []);
+    useEffect(() => { const id = window.setTimeout(() => setSlow(true), 1000); return () => window.clearTimeout(id); }, []);
     return slow ? frame(<div className="guard" aria-busy="true"><div className="skeleton h-1 w-24" /><p>{navigator.onLine === false ? t('Интернет жок') : t('Интернет жай, барак жүктөлүп жатат')}</p></div>) : <Waiting />;
 };
 
