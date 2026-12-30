@@ -3032,4 +3032,5 @@ export const EN: Record<string, string> = {
     "{0} / {1} түн": "{0} / {1} nights",
     "каза намаз калды": "qada prayers left",
     "күндөр, каза, убакыттар жана кыбла": "your days, qada, times and qibla",
+    "Окудуңузбу?": "Have you prayed?",
 };

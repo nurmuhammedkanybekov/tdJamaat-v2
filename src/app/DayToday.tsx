@@ -60,10 +60,10 @@ export const Prayers: React.FC<{ now: Date; city: City; on?: Date; journal?: boo
             </div>
             {ask ? (
                 <div className="pq" key={`${p}ask`}>
-                    <p className="font-display">{t('{0} окудуңузбу?', name(p))}</p>
-                    <div className="pq-b" data-one={p === 'witr' || undefined}>
-                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}><Star together on={m === 'j'} />{t('Жамаат менен')}</button>}
-                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}><Star on={m === 'a'} />{p === 'witr' ? t('Окудум') : t('Өзүм')}</button>
+                    <p>{t('Окудуңузбу?')}</p>
+                    <div className="pq-b font-display" role="group" aria-label={t('{0} окудуңузбу?', name(p))} data-set={!!m || undefined}>
+                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}>{t('Жамаат менен')}</button>}{p !== 'witr' && <i aria-hidden="true" />}
+                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}>{p === 'witr' ? t('Окудум') : t('Өзүм')}</button>
                     </div>
                     {(over || m) && <div className="pq-s">{over && <button type="button" aria-pressed={m === 'q'} onClick={() => put('q')}>{t('Каза болду')}</button>}{m && <button type="button" onClick={() => put('')}>{t('Белгини алуу')}</button>}</div>}
                 </div>

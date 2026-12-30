@@ -7333,18 +7333,17 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .sec-sub .sec-more { margin: 0; }
 
 /* the prayers of a day */
-.pq { padding-top: 1.5rem; text-align: center; animation: fade-in .25s ease both; }
-.pq > p { font-size: 1.6rem; line-height: 1.2; color: var(--text-primary); }
-/* each answer shows the star it leaves */
-.pq-b { display: grid; grid-template-columns: 1fr 1fr; max-width: 25rem; margin: 1.1rem auto 0; } .pq-b[data-one] { grid-template-columns: 1fr; }
-.pq-b > button { position: relative; display: flex; flex-direction: column; align-items: center; gap: .55rem; min-height: 5.4rem; padding: .3rem; font-size: clamp(1rem, 4.4vw, 1.12rem); line-height: 1.2; color: var(--text-primary); }
-.pq-b .st { width: 3rem; transition: transform .2s; } .pq-b .st .st-out { stroke: var(--gold); } .pq-b .st .st-in { fill: color-mix(in oklab, var(--gold) 9%, transparent); }
-.pq-b > button:active .st { transform: scale(.9); } .pq-b > button[aria-pressed="true"] { color: var(--gold); }
-.pq-b > button + button::before { content: ''; position: absolute; left: 0; top: .2rem; bottom: .2rem; width: 1px; background: linear-gradient(transparent, var(--gold-dim) 30%, var(--gold-dim) 70%, transparent); }
-.pq-s { display: flex; justify-content: center; gap: 1.6rem; margin-top: .3rem; }
-.pq-s > button { min-height: 2.75rem; font-size: .92rem; font-style: italic; color: var(--text-secondary); text-decoration: underline; text-decoration-color: var(--gold-dim); text-underline-offset: .3em; }
-.pq-d { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 3.6rem; padding-top: .6rem; font-size: 1.25rem; color: var(--gold); animation: fade-in .25s ease both; }
-.pq-d svg { width: .9rem; height: .9rem; }
+.pq { padding-top: .7rem; text-align: center; animation: fade-in .25s ease both; }
+.pq > p { font-size: 1.02rem; line-height: 1.3; font-style: italic; color: var(--text-muted); }
+/* one quiet question, and the answers as words on one line */
+.pq-b { display: flex; justify-content: center; align-items: center; gap: clamp(.7rem, 4vw, 1.3rem); }
+.pq-b > button { min-height: 48px; padding: 0 .2rem; font-size: clamp(1.12rem, 5.4vw, 1.42rem); line-height: 1.15; white-space: nowrap; color: var(--gold); transition: opacity .2s; }
+.pq-b > button:active { opacity: .55; } .pq-b[data-set] > button:not([aria-pressed="true"]) { color: var(--text-muted); }
+.pq-b > i { width: 5px; height: 5px; flex-shrink: 0; transform: rotate(45deg); background: var(--gold-dim); }
+.pq-s { display: flex; justify-content: center; gap: 1.6rem; margin-top: -.3rem; }
+.pq-s > button { min-height: 44px; font-size: .95rem; font-style: italic; color: var(--text-muted); }
+.pq-d { display: flex; align-items: center; justify-content: center; gap: .55rem; width: 100%; min-height: 48px; margin-top: .3rem; font-size: 1.12rem; color: var(--text-secondary); animation: fade-in .25s ease both; }
+.pq-d svg { width: .8rem; height: .8rem; color: var(--gold); }
 
 /* the eight-pointed star of the surahs, as a thin engraving */
 .st { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; }
