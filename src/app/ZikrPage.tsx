@@ -17,7 +17,7 @@ import { useWeekTotals } from './useWeekTotals';
 import { toLatin } from './tasbihat/lang';
 import type { CevsenStore } from '../utils/cevsen';
 import { useStatsShown } from '../utils/statsPref';
-import { CEVSEN_PARTS, fillShare, setMine, setShareDay, toggleRead, cevsenOf, nextPart, parseCevsenSub, planState, readRange, setPlan as setCevsenPlan, readToday as cevsenToday, markRead, unmarkRead, toggleMark } from '../utils/cevsen';
+import { fillShare, setMine, setShareDay, toggleRead, cevsenOf, parseCevsenSub, planState, readRange, setPlan as setCevsenPlan, markRead, unmarkRead, toggleMark } from '../utils/cevsen';
 import { CevsenHome, CevsenRead } from './CevsenReader';
 import { loadCevsenView } from './cevsenView';
 import { Medallion } from '../components/Ornament';
@@ -375,37 +375,6 @@ const ZikrToday: React.FC<{ store: ZikrStore; every: Zikr[] }> = ({ store, every
     );
 };
 
-const CevsenSection: React.FC<{ store: ZikrStore }> = ({ store }) => {
-    const c = cevsenOf(store);
-    const next = nextPart(c);
-    const ps = planState(c);
-    const portion = ps && !ps.done && ps.portion.read < ps.portion.to - ps.portion.from + 1 ? ps.portion : null;
-    const to = portion ? `#/zikr/cevsen/${portion.from}-${portion.to}` : `#/zikr/cevsen/${next}`;
-    return (
-        <section className="cv2">
-            <div className="kp3-h cv2-h">
-                <h3 className="font-display">{t('Жевшен')}</h3>
-                <button type="button" className="kp2-edit" onClick={() => go('#/zikr/cevsen')}>{t('Мазмуну')}</button>
-            </div>
-            <p className="cv2-lead">{t('Жүз бөлүм, кезеги менен. Жүзү окулганда бир хатм болот.')}</p>
-            <div className="chg chg-two">
-                <button type="button" className="chg-cell" onClick={() => go('#/zikr/cevsen')}>
-                    <span className="chg-name">{t('Хатм')}</span>
-                    <span className="chg-fig font-display tabular">{c.parts.length}<small>/{CEVSEN_PARTS}</small></span>
-                    <span className="chg-bar" aria-hidden="true"><i style={{ width: `${(c.parts.length / CEVSEN_PARTS) * 100}%` }} /></span>
-                    <small className="chg-line">{c.khatms.length ? t('{0} хатм бүттү', c.khatms.length) : t('{0} бөлүм калды', CEVSEN_PARTS - c.parts.length)}</small>
-                </button>
-                <button type="button" className="chg-cell" onClick={() => go(to)}>
-                    <span className="chg-name">{t('Бүгүн')}</span>
-                    <span className="chg-fig font-display tabular">{cevsenToday(c)}<small> {t('бөлүм')}</small></span>
-                    <span className="chg-bar" aria-hidden="true"><i style={{ width: portion ? `${Math.min(1, portion.read / (portion.to - portion.from + 1)) * 100}%` : '0%' }} /></span>
-                    <small className="chg-line cv2-go">{portion ? t('Бүгүнкү үлүш · {0}', portion.from === portion.to ? portion.from : `${portion.from}–${portion.to}`) : t('{0}-бөлүмдөн окуу', next)} <ChevronRight className="w-3.5 h-3.5" /></small>
-                </button>
-            </div>
-        </section>
-    );
-};
-
 export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme: Theme; onToggleTheme: () => void }> = ({ arg, sub = null, theme, onToggleTheme }) => {
     const [store, setStore] = useState<ZikrStore>(loadZikr);
     const ref = useRef(store);
@@ -552,7 +521,6 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
                         <span className="salawat-leaf-l">{t('ушул аптада')}</span>
                         <ChevronRight className="w-4 h-4 salawat-leaf-go" />
                     </button>
-                    <CevsenSection store={store} />
                     {favs.length > 0 && (
                         <Section eyebrow={t('Тандалгандар')}>
                             <ul className="bead-list">{favs.map(z => <BeadRow key={z.id} z={z} store={store} onFav={() => update(s => toggleFav(s, z.id))} />)}</ul>

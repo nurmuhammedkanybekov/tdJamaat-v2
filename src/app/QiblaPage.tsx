@@ -59,7 +59,7 @@ export const QiblaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     useEffect(() => { if (facing) { try { navigator.vibrate?.([30, 60, 30]); } catch {} } }, [facing]);
 
     return (
-        <AppFrame page="qibla" title={t('Кыбла')} kicker={place.label} theme={theme} onToggleTheme={onToggleTheme}>
+        <AppFrame page="qibla" place="namaz" title={t('Кыбла')} kicker={place.label} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="qibla-page">
                 <div className="qibla-left">
                 <div className={`qibla ${facing ? 'is-facing' : ''}`} role="img" aria-label={t('Кыбла: түндүктөн {0}°', Math.round(bearing))}>

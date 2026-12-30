@@ -161,9 +161,9 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         },
         {
             title: t('Намаз'), items: [
-                { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки намаз {0}, саат {1}', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
                 { key: 'salah', icon: PrayerIcon, label: t('Намаз күндөлүгү'), sub: t('Беш намазды белгилөө жана айдын көрүнүшү'), to: '#/salah' },
                 { key: 'kaza', icon: History, label: t('Каза намаздар'), sub: t('Калган намаздардын эсеби жана күндүк максат'), to: '#/kaza' },
+                { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки намаз {0}, саат {1}', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
                 { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба {0}° тарапта · {1}', qibla, city.name), to: '#/qibla' }
             ]
         },

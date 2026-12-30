@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { History, Moon, Pencil, Plus } from 'lucide-react';
-import { Part, Row, Star } from './DayParts';
+import { Pencil, Plus } from 'lucide-react';
+import { Act, Part, Star } from './DayParts';
 import { loadLastRead, loadMarkedAt, loadMode } from './quranStore';
 import { cachedIndex, loadIndex } from './quranData';
 import { surahAt } from './quranPages';
@@ -62,8 +62,8 @@ export const Prayers: React.FC<{ now: Date; city: City; on?: Date; journal?: boo
                 <div className="pq" key={`${p}ask`}>
                     <p className="font-display">{t('{0} окудуңузбу?', name(p))}</p>
                     <div className="pq-b" data-one={p === 'witr' || undefined}>
-                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}>{t('Жамаат менен')}</button>}
-                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}>{p === 'witr' ? t('Окудум') : t('Өзүм')}</button>
+                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}><Star together on={m === 'j'} />{t('Жамаат менен')}</button>}
+                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}><Star on={m === 'a'} />{p === 'witr' ? t('Окудум') : t('Өзүм')}</button>
                     </div>
                     {(over || m) && <div className="pq-s">{over && <button type="button" aria-pressed={m === 'q'} onClick={() => put('q')}>{t('Каза болду')}</button>}{m && <button type="button" onClick={() => put('')}>{t('Белгини алуу')}</button>}</div>}
                 </div>
@@ -106,34 +106,45 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
     const order = (x: Task) => { if (!x.when) return 9999; if (x.when.includes(':')) { const [h, m] = x.when.split(':').map(Number); return h * 60 + m; } const d = times[x.when as Five]; return d ? d.getHours() * 60 + d.getMinutes() : 9998; };
     const tasks = tasksOn(cal, day).sort((a, b) => order(a) - order(b) || (b.prio ?? 0) - (a.prio ?? 0)), late = leftOver(cal, day);
     const parsed = parseQuickTask(text);
-    const add = () => { if (!parsed.text) return; save(s => addTask(s, day, parsed.text, parsed.when, parsed.repeat, { ...(parsed.prio ? { prio: 1 } : {}), ...(parsed.tag ? { tag: parsed.tag } : {}) })); setText(''); };
+    const add = (at?: Five) => { if (!parsed.text) return; save(s => addTask(s, day, parsed.text, at ?? parsed.when, parsed.repeat, { ...(parsed.prio ? { prio: 1 } : {}), ...(parsed.tag ? { tag: parsed.tag } : {}) })); setText(''); };
     const fasting = fast?.s === 'plan' || fast?.s === 'kept';
     const goal = Math.min(v.today + v.left, (qada.plan?.days ?? 1) * v.rows.length), showWitr = cur === 'isha' && withWitr(qada);
     const owedName = owed ? (owed.p === 'witr' ? t('Витир') : PRAYER_NAMES[owed.p]) : '';
+    const mins = (d: Date) => d.getHours() * 60 + d.getMinutes(), late0 = mins(tahajjudFrom);
+    const acts: Array<[number, React.ReactNode]> = tasks.map(x => [order(x), <Act key={x.id} when={!x.when ? undefined : x.when.includes(':') ? x.when : PRAYER_NAMES[x.when as Five]} name={x.text} tick={{ on: isDone(x, day), set: () => save(s => toggleTask(s, x.id, day)) }} />]);
+    if (fast && fast.s !== 'off') acts.push([mins(times.maghrib) - .5, <Act key="fast" when={fasting ? at(times.maghrib) : undefined} name={KIND[fast.k]()} onClick={() => go('#/orozo')} tick={fasting ? { on: fast.s === 'kept', set: () => save(s => setFast(s, day, fast.k, fast.s === 'kept' ? 'plan' : 'kept')) } : undefined}
+        line={fasting ? t('ифтар') : fast.s === 'missed' ? t('кармаган жок') : fast.s === 'broken' ? t('бузулду') : t('себептүү')} />]);
+    if (showWitr) acts.push([mins(times.isha) + .5, <Act key="witr" when={PRAYER_NAMES.isha} name={t('Витир намазы')} tick={{ on: witr, set: () => updateSalah(s => setMark(s, sDay, 'witr', witr ? '' : 'a')) }} />]);
+    // by day the mark is still about the night that has passed, so it stands first
+    const eve = new Date(sDay); eve.setHours(23, 0, 0, 0);
+    if (joined) acts.push([tonight === tonightKey(eve) ? late0 + (late0 < 720 ? 1440 : 0) : -1, <Act key="tahajjud" when={at(tahajjudFrom)} name={t('Тахажжуд')} line={t('{0} / {1} түн', joined.count, joined.goal)} onClick={() => go('#/challenges/tahajjud')} tick={{ on: night, set: () => updateTh(s => toggleNight(s, tonight)) }} />]);
+    if (nextFast?.s === 'plan') acts.push([1700, <Act key="next" when={at(prayerTimes(city, tomorrow).fajr)} name={t('Эртең орозо')} line={t('сухур')} onClick={() => go('#/orozo')} />]);
+    acts.sort((a, b) => a[0] - b[0]);
+    const ahead = FIVE.filter(x => times[x as Five] > now) as Five[];
     return (
         <Part title={t('Бүгүн')} more={t('Күндүн планы')} onMore={() => go('#/calendar')}>
-            <ul className="rws">
-                {showWitr && <Row tick={{ on: witr, set: () => updateSalah(s => setMark(s, sDay, 'witr', witr ? '' : 'a')) }} name={t('Витир намазы')} line={t('куптандан кийин')} />}
-                {joined && <Row tick={{ on: night, set: () => updateTh(s => toggleNight(s, tonight)) }} name={t('Тахажжуд')} line={t('{0} / {1} түн, {2} башталат', joined.count, joined.goal, at(tahajjudFrom))} onClick={() => go('#/challenges/tahajjud')} />}
-                {fast && fast.s !== 'off' && <Row icon={Moon} tick={fasting ? { on: fast.s === 'kept', set: () => save(s => setFast(s, day, fast.k, fast.s === 'kept' ? 'plan' : 'kept')) } : undefined} name={KIND[fast.k]()} onClick={() => go('#/orozo')}
-                    line={fasting ? t('ифтар {0}', at(times.maghrib)) : fast.s === 'missed' ? t('кармаган жок') : fast.s === 'broken' ? t('бузулду') : t('себептүү')} />}
-                {tasks.map(x => <Row key={x.id} tick={{ on: isDone(x, day), set: () => save(s => toggleTask(s, x.id, day)) }} name={x.text} line={!x.when ? undefined : x.when.includes(':') ? x.when : AFTER[x.when]?.().toLowerCase()} />)}
-                {nextFast?.s === 'plan' && <Row icon={Moon} name={t('Эртең орозо')} line={t('сухур {0}', at(prayerTimes(city, tomorrow).fajr))} onClick={() => go('#/orozo')} />}
-                {v.left > 0 && <Row icon={History} name={t('Каза намаздар')} line={t('бүгүн {0} / {1}, баары {2}', v.today, goal, figure(v.left))} onClick={() => go('#/kaza')}
-                    end={owed && !closedNow(city, now) ? <button type="button" className="rw-add" aria-label={t('{0} казасын окудум', owedName)} onClick={() => updateQada(q => prayed(q, owed.p))}><Plus />{owedName}</button> : undefined} />}
-            </ul>
+            {acts.length > 0 && <ul className="acs">{acts.map(x => x[1])}</ul>}
             {invite && (
-                <p className="dl-ask is-two"><span>{evening ? t('Эртең сүннөт орозо күнү') : t('Бүгүн сүннөт орозо күнү')}</span>
+                <p className="dl-ask"><span>{evening ? t('Эртең сүннөт орозо күнү') : t('Бүгүн сүннөт орозо күнү')}</span>
                     <button type="button" onClick={() => save(s => setFast(s, askDay, 'sunnah', 'plan'))}>{evening ? t('Ниет кылам') : t('Кармап жатам')}</button>
                     <button type="button" className="is-no" onClick={() => { try { localStorage.setItem(SKIP, dayKey(askDay)); } catch {} bump(n => n + 1); }}>{t('Жок')}</button></p>
             )}
             {late.length > 0 && <p className="dl-ask"><span>{t('{0|аткарылбаган иш|аткарылбаган иш}', late.length)}</span><button type="button" onClick={() => save(s => late.reduce((a, x) => moveTask(a, x.id, day), s))}>{t('Бүгүнгө көчүрүү')}</button></p>}
             <form className="ad" onSubmit={e => { e.preventDefault(); add(); }}>
+                <Plus aria-hidden="true" />
                 <input value={text} onChange={e => setText(e.target.value)} maxLength={300} enterKeyHint="done" placeholder={t('Жаңы план, мисалы Куран 20 бет')} aria-label={t('Жаңы иш')} />
-                <span className="ad-i" aria-hidden="true"><Plus /></span>
                 {parsed.text && <button type="submit">{t('Кошуу')}</button>}
             </form>
-            {parsed.text && (parsed.when || parsed.repeat !== 'none') && <p className="dl-read">{[!parsed.when ? '' : parsed.when.includes(':') ? parsed.when : AFTER[parsed.when]?.().toLowerCase(), parsed.repeat === 'daily' ? t('күн сайын') : parsed.repeat === 'weekly' ? t('апта сайын') : ''].filter(Boolean).join(', ')}</p>}
+            {parsed.text && (parsed.when || parsed.repeat !== 'none'
+                ? <p className="ad-when"><span>{[!parsed.when ? '' : parsed.when.includes(':') ? parsed.when : AFTER[parsed.when]?.().toLowerCase(), parsed.repeat === 'daily' ? t('күн сайын') : parsed.repeat === 'weekly' ? t('апта сайын') : ''].filter(Boolean).join(', ')}</span></p>
+                : ahead.length > 0 && <p className="ad-when">{ahead.map(x => <button key={x} type="button" onClick={() => add(x)}>{AFTER[x]().toLowerCase()}</button>)}</p>)}
+            {v.left > 0 && (
+                <div className="ow">
+                    <button type="button" className="ow-n" onClick={() => go('#/kaza')}><b className="font-display tabular">{figure(v.left)}</b><span>{t('каза намаз калды')}<small className="tabular">{t('бүгүн {0} / {1}', v.today, goal)}</small></span></button>
+                    {owed && !closedNow(city, now) && <button type="button" className="ow-add" aria-label={t('{0} казасын окудум', owedName)} onClick={() => updateQada(q => prayed(q, owed.p))}><Star><Plus /></Star>{owedName}</button>}
+                    <span className="ow-line" aria-hidden="true">{Array.from({ length: Math.min(goal, 30) }, (_, i) => <i key={i} data-in={i < Math.round((v.today / goal) * Math.min(goal, 30)) || undefined} />)}</span>
+                </div>
+            )}
         </Part>
     );
 };
@@ -189,7 +200,7 @@ export const DayToday: React.FC<{ now: Date; city: City; tahajjudFrom: Date; fre
             <section className="day-pr" aria-label={t('Намаздар')}>
                 {fresh && <p className="sec-hint">{t('Намаз окуган сайын белгилеп туруңуз. Калганын колдонмо эсинде сактайт.')}</p>}
                 <Prayers key={dayKey(salahDay(city, now))} now={now} city={city} />
-                {!fresh && <p className="day-ways"><button type="button" onClick={() => go(open.length ? `#/salah/${dayKey(open[0].d)}` : '#/salah')}>{open.length ? t('Мурунку күндөрдөн {0} намаз белгиленген жок', open.length) : t('Намаз күндөлүгү')}</button></p>}
+                {!fresh && open.length > 0 && <p className="day-ways"><button type="button" onClick={() => go(`#/salah/${dayKey(open[0].d)}`)}>{t('Мурунку күндөрдөн {0} намаз белгиленген жок', open.length)}</button></p>}
             </section>
             {!fresh && <NowPart now={now} city={city} />}
             {!fresh && <Programme now={now} city={city} tahajjudFrom={tahajjudFrom} />}

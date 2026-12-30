@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { MoonStar, Sun, Sunrise } from 'lucide-react';
+import { ChevronRight, MoonStar, Sun, Sunrise } from 'lucide-react';
 import type { Theme } from '../theme';
 import { t } from '../i18n';
+import { Coordinates, Qibla } from 'adhan';
 import { AppFrame } from './AppFrame';
+import { go } from './route';
 import { PrayerTimetable } from '../components/PrayerSheet';
 import { OrnamentDivider } from '../components/Ornament';
 import type { City } from '../utils/prayer';
@@ -69,12 +71,26 @@ const Voluntary: React.FC = () => {
     );
 };
 
+/** The direction stands next to the time: both answer how to stand for the prayer now. */
+const QiblaLine: React.FC = () => {
+    const [city, setCity] = useState<City>(loadCity);
+    useEffect(() => { const on = () => setCity(loadCity()); window.addEventListener('tdjamaat-city', on); return () => window.removeEventListener('tdjamaat-city', on); }, []);
+    const deg = Math.round(Qibla(new Coordinates(city.lat, city.lng)));
+    return (
+        <button type="button" className="qb-line" onClick={() => go('#/qibla')}>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" /><path d="M24 5v4M24 39v4M5 24h4M39 24h4" /><path d="M24 8L28 24L24 28L20 24Z" className="is-on" transform={`rotate(${deg} 24 24)`} /></svg>
+            <span><b className="font-display">{t('Кыбла')}</b><small className="tabular">{t('түндүктөн {0}°', deg)}</small></span><ChevronRight className="w-4 h-4" />
+        </button>
+    );
+};
+
 export const NamazPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     useHashAnchor(['nafil']);
     return (
     <AppFrame page="namaz" title={t('Намаз убактылары')} theme={theme} onToggleTheme={onToggleTheme}>
         <div className="max-w-[38rem] mx-auto pt-6">
             <PrayerTimetable arc />
+            <QiblaLine />
             <Voluntary />
         </div>
     </AppFrame>

@@ -243,7 +243,7 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
 const Here: React.FC = () => (
     <Part title={t('Бул жерде эмне бар')}>
         <div className="here">
-            <RowLink mark={<PrayerIcon strokeWidth={1.3} />} title={t('Намаз')} sub={t('убакыттар, күндөлүк, каза жана кыбла')} onClick={() => go('#/namaz')} />
+            <RowLink mark={<PrayerIcon strokeWidth={1.3} />} title={t('Намаз')} sub={t('күндөр, каза, убакыттар жана кыбла')} onClick={() => go('#/salah')} />
             <RowLink mark={<BookOpen strokeWidth={1.3} />} title={t('Куран')} sub={t('окуу, котормо жана тажвид')} onClick={() => go('#/quran')} />
             <RowLink mark={<CircleDot strokeWidth={1.3} />} title={t('Зикир')} sub={t('тасбихат, санагыч, Жевшен жана дубалар')} onClick={() => go('#/tasbihat')} />
             <RowLink mark={<CalendarDays strokeWidth={1.3} />} title={t('Календарь')} sub={t('күндүн планы, орозо жана жазмалар')} onClick={() => go('#/calendar')} />

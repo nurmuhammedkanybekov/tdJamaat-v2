@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { Backdrop } from '../components/Backdrop';
 import type { Sky } from '../components/Backdrop';
-import { ArrowLeft, BookOpen, CalendarCheck2, CircleDot, Clock3, Compass, HandHeart, History, Moon, Shield, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays, NotebookPen } from 'lucide-react';
+import { ArrowLeft, BookOpen, CalendarCheck2, CircleDot, Clock3, HandHeart, History, Moon, Shield, ScrollText, Sun, SunMedium, Trophy, UserRound, Home as HomeIcon, CalendarDays, NotebookPen } from 'lucide-react';
 import { PrayerIcon } from '../components/PrayerIcon';
 import { Crown, Mark, Medallion } from '../components/Ornament';
 import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
@@ -19,18 +19,17 @@ import { AccountMark, AccountSheet } from './AccountSheet';
 type Icon = React.ComponentType<{ className?: string; strokeWidth?: number }>;
 const SECTIONS: Array<{ page: AppPage | 'results'; to?: string; label: () => string; icon: Icon }> = [
     { page: 'today', label: () => t('Күнүм'), icon: SunMedium },
-    { page: 'namaz', label: () => t('Намаз'), icon: PrayerIcon },
+    { page: 'salah', label: () => t('Намаз'), icon: PrayerIcon },
     { page: 'quran', label: () => t('Куран'), icon: BookOpen },
     { page: 'zikr', to: '#/tasbihat', label: () => t('Зикир'), icon: CircleDot },
     { page: 'calendar', label: () => t('Календарь'), icon: CalendarDays }
 ];
 /** What lives under a section. Its pages stand side by side at the top, and the section stays lit on all of them. */
 const FAMILY: Partial<Record<AppPage, Array<{ key: string; label: () => string; icon: Icon }>>> = {
-    namaz: [
-        { key: 'namaz', label: () => t('Убакыттар'), icon: Clock3 },
-        { key: 'salah', label: () => t('Күндөлүк'), icon: CalendarCheck2 },
+    salah: [
+        { key: 'salah', label: () => t('Күндөр'), icon: CalendarCheck2 },
         { key: 'kaza', label: () => t('Казалар'), icon: History },
-        { key: 'qibla', label: () => t('Кыбла'), icon: Compass }
+        { key: 'namaz', label: () => t('Убакыттар'), icon: Clock3 }
     ],
     zikr: [
         { key: 'tasbihat', label: () => t('Тасбихат'), icon: ScrollText },
@@ -44,7 +43,8 @@ const FAMILY: Partial<Record<AppPage, Array<{ key: string; label: () => string; 
         { key: 'notes', label: () => t('Жазмалар'), icon: NotebookPen }
     ]
 };
-const HOME_OF: Record<string, AppPage> = Object.fromEntries(Object.entries(FAMILY).flatMap(([home, list]) => list!.map(x => [x.key, home as AppPage])));
+/** The Qibla is reached from the times, so it lights the same place. */
+const HOME_OF: Record<string, AppPage> = Object.fromEntries([['qibla', 'salah' as AppPage], ...Object.entries(FAMILY).flatMap(([home, list]) => list!.map(x => [x.key, home as AppPage]))]);
 const TAB_PAGES = new Set<string>([...SECTIONS.map(s => s.page), ...Object.keys(HOME_OF)]);
 
 const quiet = 'transition-colors hover:text-[var(--gold)]';
@@ -171,12 +171,12 @@ export const AppFrame: React.FC<{
 
             {!ownBar && !bare && (
                 <nav className="tabbar md:hidden" aria-label={t('Бөлүмдөр')}>
-                    <div className="tabbar-row" style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}>
+                    <div className="tabbar-row" data-none={!sections.some(x => x.page === home) || undefined} style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))`, '--at': Math.max(0, sections.findIndex(x => x.page === home)) } as React.CSSProperties}>
                         {sections.map(({ page: p, to, label, icon: Icon }) => {
                             const active = p === home;
                             return (
                                 <button key={p} data-section={p} onClick={() => (to ? go(to) : open(p))} aria-current={active ? 'page' : undefined} className="tabbar-item">
-                                    <Icon className="tabbar-icon" strokeWidth={active ? 1.75 : 1.4} aria-hidden="true" />
+                                    <Icon className="tabbar-icon" strokeWidth={1.35} aria-hidden="true" />
                                     <span className="tabbar-label">{label()}</span>
                                 </button>
                             );

@@ -1,5 +1,4 @@
 import React from 'react';
-import type { LucideIcon } from 'lucide-react';
 import { ChevronRight } from 'lucide-react';
 import { t } from '../i18n';
 
@@ -34,15 +33,12 @@ export const Star: React.FC<{ on?: boolean; together?: boolean; miss?: boolean; 
     </span>
 );
 
-/** One line of the day. What can be ticked has its circle first, the rest has its sign there. */
-export const Row: React.FC<{ icon?: LucideIcon; tick?: { on: boolean; set: () => void }; name: string; line?: React.ReactNode; onClick?: () => void; end?: React.ReactNode }> = ({ icon: Icon, tick, name, line, onClick, end }) => {
-    const body = <><span className="rw-t"><b>{name}</b>{line && <small className="tabular">{line}</small>}</span>{onClick && !end && <ChevronRight className="rw-go" aria-hidden="true" />}</>;
-    return (
-        <li className="rw" data-done={tick?.on || undefined}>
-            {tick ? <button type="button" className="rw-tick" aria-pressed={tick.on} aria-label={`${name}, ${tick.on ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}`} onClick={tick.set}><Star on={tick.on} /></button>
-                : Icon && <Icon className="rw-i" strokeWidth={1.4} aria-hidden="true" />}
-            {onClick ? <button type="button" className="rw-m" onClick={onClick}>{body}</button> : <span className="rw-m">{body}</span>}
-            {end}
-        </li>
-    );
-};
+/** One thing of the day, set as a printed programme sets it: the hour first, then what it is, and a star at the end that is lit when it is done.
+    A tap on the words opens the thing or, when there is nothing to open, marks it. */
+export const Act: React.FC<{ when?: string; name: string; line?: React.ReactNode; tick?: { on: boolean; set: () => void }; onClick?: () => void }> = ({ when, name, line, tick, onClick }) => (
+    <li className="ac" data-done={tick?.on || undefined}>
+        <span className="ac-at font-display tabular" data-word={(when && !/\d/.test(when)) || undefined}>{when ?? '–'}</span>
+        {onClick || tick ? <button type="button" className="ac-w" onClick={onClick ?? tick!.set}><b>{name}</b>{line && <small className="tabular">{line}</small>}</button> : <span className="ac-w"><b>{name}</b>{line && <small className="tabular">{line}</small>}</span>}
+        {tick && <button type="button" className="ac-on" aria-pressed={tick.on} aria-label={`${name}, ${tick.on ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}`} onClick={tick.set}><Star on={tick.on} /></button>}
+    </li>
+);
