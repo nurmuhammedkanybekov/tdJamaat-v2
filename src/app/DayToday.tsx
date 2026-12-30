@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { History, Moon, Pencil, Plus, BookOpen, CircleDot, ScrollText, UserRound, Users } from 'lucide-react';
-import { Medal, Part, Row } from './DayParts';
+import { History, Moon, Pencil, Plus } from 'lucide-react';
+import { Part, Row, Star } from './DayParts';
 import { loadLastRead, loadMarkedAt, loadMode } from './quranStore';
+import { cachedIndex, loadIndex } from './quranData';
+import { surahAt } from './quranPages';
 import { resumeOf } from '../utils/quranResume';
 import { khatmOf } from '../utils/quranKhatm';
 import { figure, t } from '../i18n';
@@ -51,7 +53,7 @@ export const Prayers: React.FC<{ now: Date; city: City; on?: Date; journal?: boo
                     return (
                         <button key={k} type="button" role="radio" aria-checked={k === p} disabled={!can(k)} data-on={k === p || undefined} data-m={v || undefined}
                             aria-label={[name(k), k !== 'witr' && clock(times[k], city.tz), v && SAID[v]()].filter(Boolean).join(', ')} onClick={() => { setEdit(k === p && !!v && !edit); setPicked(k); }}>
-                            <Medal full={lit} beads={v === 'j'} miss={v === 'q'}><b className="font-display tabular">{k === 'witr' ? '' : clock(times[k], city.tz)}</b></Medal><span className="pz-n font-display">{name(k)}</span>
+                            <Star on={lit} together={v === 'j'} miss={v === 'q'}><b className="font-display tabular">{k === 'witr' ? '' : clock(times[k], city.tz)}</b></Star><span className="pz-n font-display">{name(k)}</span>
                         </button>
                     );
                 })}
@@ -60,8 +62,8 @@ export const Prayers: React.FC<{ now: Date; city: City; on?: Date; journal?: boo
                 <div className="pq" key={`${p}ask`}>
                     <p className="font-display">{t('{0} окудуңузбу?', name(p))}</p>
                     <div className="pq-b" data-one={p === 'witr' || undefined}>
-                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}><Users strokeWidth={1.4} />{t('Жамаат менен')}</button>}
-                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}><UserRound strokeWidth={1.4} />{p === 'witr' ? t('Окудум') : t('Өзүм')}</button>
+                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}>{t('Жамаат менен')}</button>}
+                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}>{p === 'witr' ? t('Окудум') : t('Өзүм')}</button>
                     </div>
                     {(over || m) && <div className="pq-s">{over && <button type="button" aria-pressed={m === 'q'} onClick={() => put('q')}>{t('Каза болду')}</button>}{m && <button type="button" onClick={() => put('')}>{t('Белгини алуу')}</button>}</div>}
                 </div>
@@ -136,21 +138,44 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
     );
 };
 
-const Door: React.FC<{ medal: React.ReactNode; name: string; line: string; onClick: () => void }> = ({ medal, name, line, onClick }) => <button type="button" className="do" onClick={onClick}>{medal}<b className="font-display">{name}</b><small className="tabular">{line}</small></button>;
+/** The string of beads after the prayer: five large ones for the tasbihat of the five prayers, a hundred small steps of dhikr between them. */
+const Beads: React.FC<{ read: boolean[]; dhikr: number }> = ({ read, dhikr }) => {
+    const N = 44, big = [2, 12, 22, 32, 42], at = (i: number) => { const x = (i / N) * 2 - 1; return [200 + x * 196, 52 - 44 * x * x] as const; };
+    const small = Array.from({ length: N + 1 }, (_, i) => i).filter(i => !big.includes(i)), lit = Math.round(Math.min(1, dhikr / 100) * small.length);
+    return (
+        <svg viewBox="0 0 400 92" className="dstr" aria-hidden="true">
+            <path d="M4,8 Q200,96 396,8" className="dstr-thread" />
+            {small.map((i, k) => { const [x, y] = at(i); return <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.3" data-in={k < lit || undefined} />; })}
+            {big.map((i, k) => { const [x, y] = at(i); return <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r="5.6" className="dstr-big" data-in={read[k] || undefined} />; })}
+            <path d="M200,58V66M200,66C197,72 196,80 195,88M200,66V89M200,66C203,72 204,80 205,88" className="dstr-thread is-on" />
+        </svg>
+    );
+};
 
-/** What belongs to this hour: the reading after the prayer, the dhikr and the Quran. */
+/** What follows the prayer of this hour: the tasbihat and the dhikr on one string, and the Quran at its ribbon. */
 const NowPart: React.FC<{ now: Date; city: City }> = ({ now, city }) => {
     const cur = currentSalah(city, now) as Five, tDay = tasbihatDay(city, now), practice = loadPractice();
-    const read = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, tDay)).length, said = tasbihatDone(practice, cur, tDay), dhikr = todayTotal(loadZikr());
+    const read = TASBIHAT_ORDER.map(p => tasbihatDone(practice, p, tDay)), n = read.filter(Boolean).length, said = tasbihatDone(practice, cur, tDay), dhikr = todayTotal(loadZikr());
     const last = loadLastRead(), resume = resumeOf({ opened: last, marked: loadMarkedAt(), read: khatmOf(practice.pages).round }), marked = resume.from === 'marked', page = marked ? resume.page : last?.page;
+    const [index, setIndex] = useState(cachedIndex());
+    useEffect(() => { if (!index) loadIndex().then(setIndex).catch(() => undefined); }, [index]);
+    const surah = index?.[(marked ? surahAt(resume.page) : last?.surah ?? 1) - 1];
     return (
         <>
-            <div className="dos">
-                <Door medal={<Medal share={read / 5} full={said}><ScrollText strokeWidth={1.3} /></Medal>} name={t('Тасбихат')} line={said ? t('окулду') : t('намаздан кийинки окуу')} onClick={() => go(`#/tasbihat/${cur}`)} />
-                <Door medal={<Medal><CircleDot strokeWidth={1.3} /></Medal>} name={t('Зикир')} line={dhikr ? t('бүгүн {0}', figure(dhikr)) : t('санагыч')} onClick={() => go('#/zikr/namaz')} />
-                <Door medal={<Medal share={(page ?? 0) / 604}><BookOpen strokeWidth={1.3} /></Medal>} name={t('Куран')} line={page ? t('{0}-беттен улантуу', page) : last ? last.name : t('окуп баштоо')}
-                    onClick={() => go(marked ? `#/quran/p/${resume.page}` : last ? (last.page && loadMode() !== 'surah' ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran')} />
+            <div className="dstrs">
+                <Beads read={read} dhikr={dhikr} />
+                <button type="button" onClick={() => go(`#/tasbihat/${cur}`)}><b className="font-display">{t('Тасбихат')}</b><small className="tabular">{said ? t('бүгүн {0} / {1}', n, 5) : t('{0} намазынан кийин', PRAYER_NAMES[cur])}</small></button>
+                <button type="button" onClick={() => go('#/zikr/namaz')}><b className="font-display">{t('Зикир')}</b><small className="tabular">{dhikr ? t('бүгүн {0}', figure(dhikr)) : t('санагыч')}</small></button>
             </div>
+            <section className="q-mark day-quran" aria-label={t('Куран')}>
+                <span className="q-ribbon" aria-hidden="true" />
+                <button type="button" className="q-mark-main" onClick={() => go(marked ? `#/quran/p/${resume.page}` : last ? (last.page && loadMode() !== 'surah' ? `#/quran/p/${last.page}` : `#/quran/${last.surah}:${last.ayah}`) : '#/quran/1')}>
+                    <span className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Куран')}</span>
+                    <span className="dq"><span className="font-display q-mark-name">{surah?.name ?? last?.name ?? ''}</span>{surah && <span dir="rtl" lang="ar" className="quran-text q-mark-ar">{surah.ar}</span>}</span>
+                    <small className="tabular">{page ? t('{0}-беттен улантуу', page) : last ? t('Улантуу') : t('окуп баштоо')}</small>
+                </button>
+                {page && <div className="q-progress" aria-hidden="true"><span className="q-progress-line"><i style={{ width: `${(page / 604) * 100}%` }} /><b style={{ left: `${(page / 604) * 100}%` }} /></span></div>}
+            </section>
         </>
     );
 };
@@ -166,7 +191,7 @@ export const DayToday: React.FC<{ now: Date; city: City; tahajjudFrom: Date; fre
                 <Prayers key={dayKey(salahDay(city, now))} now={now} city={city} />
                 {!fresh && <p className="day-ways"><button type="button" onClick={() => go(open.length ? `#/salah/${dayKey(open[0].d)}` : '#/salah')}>{open.length ? t('Мурунку күндөрдөн {0} намаз белгиленген жок', open.length) : t('Намаз күндөлүгү')}</button></p>}
             </section>
-            {!fresh && <Part title={t('{0} намазынан кийин', PRAYER_NAMES[currentSalah(city, now) as Five])}><NowPart now={now} city={city} /></Part>}
+            {!fresh && <NowPart now={now} city={city} />}
             {!fresh && <Programme now={now} city={city} tahajjudFrom={tahajjudFrom} />}
         </>
     );

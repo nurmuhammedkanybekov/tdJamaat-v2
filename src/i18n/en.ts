@@ -2526,7 +2526,6 @@ export const EN: Record<string, string> = {
     "Мурунку бет": "Previous page",
     "Барактоо үчүн сүрүңүз. Аятты ачуу үчүн басып туруңуз.": "Swipe to turn the page. Press and hold a verse to open it.",
     "Аятты ачуу үчүн басып туруңуз.": "Press and hold a verse to open it.",
-    "бүгүн {0}": "today {0}",
     "Бүгүнкү үлүш окулду. Машаллах!": "Today's share is read. Mashallah!",
     "Жаттоо: ар бир аяттын биринчи сөзү гана көрүнөт. Эсиңизден окуп, текшерүү үчүн аятты басыңыз. Аятты үч жолу угуу үчүн: аяттын номери → «3 жолу».": "Learning by heart: only the first word of each verse is shown. Recite it from memory, then tap the verse to check. To hear a verse three times: its number → “3 times”.",
     "Ушул аятты үч жолу угуу (жаттоо үчүн)": "Hear this verse three times (to learn it by heart)",
@@ -3011,7 +3010,6 @@ export const EN: Record<string, string> = {
     "Күндүн аяты": "Ayah of the day",
     "Барагым": "My page",
     "{0} ичинен": "of {0}",
-    "намаздан кийинки окуу": "read after prayer",
     "санагыч": "counter",
     "Намаз окуган сайын белгилеп туруңуз. Калганын колдонмо эсинде сактайт.": "Mark each prayer after you pray it. The app keeps the rest for you.",
     "Бул жерде эмне бар": "What you can do here",
@@ -3036,4 +3034,5 @@ export const EN: Record<string, string> = {
     "{0} намазынан кийин": "After {0}",
     "куптандан кийин": "after Isha",
     "{0} / {1} түн, {2} башталат": "{0} / {1} nights, from {2}",
+    "бүгүн {0}": "{0} today",
 };

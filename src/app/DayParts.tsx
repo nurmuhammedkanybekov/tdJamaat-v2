@@ -1,6 +1,6 @@
 import React from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { t } from '../i18n';
 
 export const More: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => <button type="button" className="sec-more" onClick={onClick}>{children}<ChevronRight aria-hidden="true" /></button>;
@@ -19,22 +19,18 @@ export const Line: React.FC<{ name: string; note?: React.ReactNode; fig?: React.
     <li><button type="button" className="al" onClick={onClick}><span>{name}{note && <small className="tabular">{note}</small>}</span><i className="leader" aria-hidden="true" />{fig != null ? <b className="font-display tabular" data-dim={dim || undefined}>{fig}</b> : <ChevronRight aria-hidden="true" />}</button></li>
 );
 
-const turn = (i: number, of: number, r: number) => { const a = (i / of) * 2 * Math.PI; return [(50 + r * Math.sin(a)).toFixed(2), (50 - r * Math.cos(a)).toFixed(2)]; };
+const STAR = 'M20,1 L25.54,6.62 L33.44,6.56 L33.38,14.46 L39,20 L33.38,25.54 L33.44,33.44 L25.54,33.38 L20,39 L14.46,33.38 L6.56,33.44 L6.62,25.54 L1,20 L6.62,14.46 L6.56,6.56 L14.46,6.62 Z';
 
-/** A small engraved seal, cut like the ring of the clock: a rim, a scale and a heart. The scale turns gold as far as the thing has come,
-    a full heart means done, and beads in place of the scale mean it was done together. */
-export const Medal: React.FC<{ share?: number; full?: boolean; beads?: boolean; miss?: boolean; children?: React.ReactNode }> = ({ share = 0, full, beads, miss, children }) => (
-    <span className="md" data-full={full || undefined} aria-hidden="true">
-        <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="48.5" className="md-rim" />
-            {beads ? Array.from({ length: 24 }, (_, i) => { const [x, y] = turn(i, 24, 42.6); return <circle key={i} cx={x} cy={y} r="2.1" className="md-bead" style={{ animationDelay: `${i * 24}ms` }} />; })
-                : Array.from({ length: 60 }, (_, i) => { const [x1, y1] = turn(i, 60, i % 5 ? 41.5 : 39.8), [x2, y2] = turn(i, 60, 45.2); return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} data-in={i < share * 60 || undefined} />; })}
-            <circle cx="50" cy="50" r="36.5" className="md-heart" />
-            {full && <circle cx="50" cy="50" r="33.5" className="md-cut" />}
-            {full && <path d="M39.5 51L47 58.4L61.5 42.4" className="md-tick" pathLength={1} />}
-            {miss && <path d="M43 57L57 43" className="md-miss" />}
+/** The eight-pointed star that numbers the surahs. Here it stands for something that is done or still open:
+    an open line, a soft light with a tick, and eight small stars around it when it was done together. */
+export const Star: React.FC<{ on?: boolean; together?: boolean; miss?: boolean; children?: React.ReactNode }> = ({ on, together, miss, children }) => (
+    <span className="st" data-full={on || undefined} aria-hidden="true">
+        <svg viewBox="-3 -3 46 46">
+            <path d={STAR} className="st-out" /><path d={STAR} className="st-in" transform="translate(20 20) scale(.84) translate(-20 -20)" />
+            {together && Array.from({ length: 8 }, (_, i) => <circle key={i} cx="20" cy="-1.6" r="1" className="st-dot" transform={`rotate(${i * 45 + 22.5} 20 20) translate(0 3.4)`} />)}
+            {on && <path d="M15 20.4L18.6 23.9L25.4 16.4" className="st-tick" pathLength={1} />}{miss && <path d="M17 23L23 17" className="st-miss" />}
         </svg>
-        {!full && !miss && <span>{children}</span>}
+        {!on && !miss && children}
     </span>
 );
 
@@ -43,7 +39,7 @@ export const Row: React.FC<{ icon?: LucideIcon; tick?: { on: boolean; set: () =>
     const body = <><span className="rw-t"><b>{name}</b>{line && <small className="tabular">{line}</small>}</span>{onClick && !end && <ChevronRight className="rw-go" aria-hidden="true" />}</>;
     return (
         <li className="rw" data-done={tick?.on || undefined}>
-            {tick ? <button type="button" className="rw-tick" aria-pressed={tick.on} aria-label={`${name}, ${tick.on ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}`} onClick={tick.set}><i>{tick.on && <Check strokeWidth={2.6} />}</i></button>
+            {tick ? <button type="button" className="rw-tick" aria-pressed={tick.on} aria-label={`${name}, ${tick.on ? t('Аткарылды. Белгини алуу') : t('Аткарылды деп белгилөө')}`} onClick={tick.set}><Star on={tick.on} /></button>
                 : Icon && <Icon className="rw-i" strokeWidth={1.4} aria-hidden="true" />}
             {onClick ? <button type="button" className="rw-m" onClick={onClick}>{body}</button> : <span className="rw-m">{body}</span>}
             {end}

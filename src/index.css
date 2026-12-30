@@ -6223,7 +6223,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .tabbar-item > * { position: relative; }
 .tabbar-icon { width: 1.45rem; height: 1.45rem; }
 .tabbar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 .2rem .05rem;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; font-size: .64rem; font-weight: 600; letter-spacing: -.005em; line-height: 1.25; }
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; font-size: .64rem; font-weight: 500; letter-spacing: 0; line-height: 1.25; }
 :root:not(.dark) .tabbar-row { background: linear-gradient(180deg, rgba(255, 255, 255, .58), rgba(250, 246, 238, .72));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 30px -12px rgba(60, 40, 10, .35); }
 :root:not(.dark) .tabbar-item { color: color-mix(in oklab, var(--text-primary) 82%, transparent); }
@@ -6351,7 +6351,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 .t-bar button[data-on]::before, .t-bar button:active::before { opacity: 1; transform: scale(1); }
 .t-bar button[data-on], .t-bar button:hover { color: var(--gold-bright, var(--gold)); }
 :root:not(.dark) .t-bar button[data-on], :root:not(.dark) .t-bar button:hover { color: var(--gold); }
-.t-bar button > span { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; font-size: .64rem; font-weight: 600; letter-spacing: -.005em; text-transform: none; line-height: 1.25; }
+.t-bar button > span { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; font-size: .64rem; font-weight: 500; letter-spacing: 0; text-transform: none; line-height: 1.25; }
 .t-bar button svg { width: 1.4rem; height: 1.4rem; }
 .t-size { bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 999px; padding: .3rem; background: var(--glass-fill); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge), var(--glass-drop); }
 .t-size button { border-radius: 999px; background: var(--lens); box-shadow: var(--lens-edge); }
@@ -7335,43 +7335,45 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 /* the prayers of a day */
 .pq { padding-top: 1.5rem; text-align: center; animation: fade-in .25s ease both; }
 .pq > p { font-size: 1.6rem; line-height: 1.2; color: var(--text-primary); }
-.pq-b { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; max-width: 27rem; margin: 1.1rem auto 0; } .pq-b[data-one] { grid-template-columns: minmax(0, 13rem); justify-content: center; }
-.pq-b > button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3.2rem; padding: .3rem .5rem; border: 1px solid var(--gold); border-radius: 999px; font-size: clamp(.92rem, 3.9vw, 1.08rem); line-height: 1.15; color: var(--text-primary); transition: background .15s, color .15s; }
-.pq-b svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; color: var(--gold); }
-.pq-b > button:is(:active, [aria-pressed="true"]) { background: var(--gold); color: var(--gold-ink); } .pq-b > button:is(:active, [aria-pressed="true"]) svg { color: var(--gold-ink); }
+.pq-b { display: grid; grid-template-columns: 1fr 1fr; max-width: 27rem; margin: 1rem auto 0; border: 1px solid var(--gold-dim); } .pq-b[data-one] { grid-template-columns: minmax(0, 1fr); max-width: 14rem; }
+.pq-b > button { min-height: 3.1rem; padding: .3rem .4rem; font-family: var(--font-display); font-size: clamp(1.02rem, 4.6vw, 1.25rem); line-height: 1.15; color: var(--gold); transition: background .15s; }
+.pq-b > button + button { border-left: 1px solid var(--gold-dim); } .pq-b > button:is(:active, [aria-pressed="true"]) { background: color-mix(in oklab, var(--gold) 18%, transparent); }
 .pq-s { display: flex; justify-content: center; gap: 1.6rem; margin-top: .3rem; }
 .pq-s > button { min-height: 2.75rem; font-size: .92rem; font-style: italic; color: var(--text-secondary); text-decoration: underline; text-decoration-color: var(--gold-dim); text-underline-offset: .3em; }
 .pq-d { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 3.6rem; padding-top: .6rem; font-size: 1.25rem; color: var(--gold); animation: fade-in .25s ease both; }
 .pq-d svg { width: .9rem; height: .9rem; }
 
-/* a small seal, engraved like the ring of the clock */
-.md { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; color: var(--gold); }
-.md > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.md > span { position: relative; display: grid; place-items: center; } .md > span svg { width: 1.7rem; height: 1.7rem; }
-.md-rim, .md-heart { fill: none; stroke: var(--gold-dim); stroke-width: 1; } .md-heart { transition: fill .3s; }
-.md line { stroke: var(--border-strong); stroke-width: 1; } .md line[data-in] { stroke: var(--gold); stroke-width: 1.6; }
-.md-bead { fill: var(--gold); transform-box: fill-box; transform-origin: center; animation: bead-in .35s cubic-bezier(.2, .8, .2, 1) backwards; }
-.md[data-full] .md-heart { fill: var(--gold); stroke: var(--gold); } .md[data-full] line { stroke: var(--gold-dim); }
-.md-cut { fill: none; stroke: var(--gold-ink); stroke-width: .7; opacity: .45; }
-.md-tick { fill: none; stroke: var(--gold-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: tick-in .45s ease-out .1s backwards; }
-.md-miss { stroke: var(--text-muted); stroke-width: 1.5; }
-@keyframes bead-in { from { opacity: 0; transform: scale(.2); } } @keyframes tick-in { from { stroke-dashoffset: 1; } }
+/* the eight-pointed star of the surahs, as a thin engraving */
+.st { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; }
+.st > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.st path { fill: none; stroke: var(--gold-dim); stroke-width: .5; vector-effect: non-scaling-stroke; stroke-width: 1px; } .st > b { position: relative; font-weight: 400; }
+.st .st-in { stroke: none; transition: fill .3s; }
+.st[data-full] .st-out { stroke: var(--gold); } .st[data-full] .st-in { fill: color-mix(in oklab, var(--gold) 17%, transparent); }
+.st .st-tick { stroke: var(--gold); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; animation: fade-in .4s ease both; } .st .st-miss { stroke: var(--text-muted); }
+.st-dot { fill: var(--gold); }
 
-.day-pr { padding-top: 1.8rem; } .day-pr > .sec-hint { padding: 0 1rem 1.5rem; text-align: center; text-wrap: balance; }
-.pz { display: flex; justify-content: center; align-items: center; gap: .35rem; }
-.pz > button { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: .55rem; min-width: 0; }
-.pz > button { transition: flex-grow .35s cubic-bezier(.2, .8, .2, 1); }
-.pz .md { max-width: 6rem; } .pz .md b { font-weight: 400; font-size: clamp(.86rem, 4vw, 1.08rem); line-height: 1; color: var(--text-primary); }
-.pz-n { font-size: clamp(.82rem, 3.7vw, 1.08rem); line-height: 1.2; white-space: nowrap; color: var(--text-secondary); }
-.pz > button:disabled :is(.md-rim, .md-heart) { stroke: var(--border-strong); } .pz > button:disabled :is(.md b, .pz-n) { color: var(--text-muted); }
-.pz > [data-on] :is(.md-rim, .md-heart, .md line) { stroke: var(--gold); } .pz > [data-on] :is(.md:not([data-full]) b, .pz-n) { color: var(--gold); }
-.pz > [data-on]:not([data-m]) .md-heart { fill: color-mix(in oklab, var(--gold) 12%, transparent); }
-/* the prayer of this hour stands larger among the five */
-.ps:not([data-whole]) .pz > [data-on] { flex-grow: 1.75; }
-.ps:not([data-whole]) .pz > [data-on] .md { max-width: 8.4rem; } .ps:not([data-whole]) .pz > [data-on] .md b { font-size: clamp(1.4rem, 6.6vw, 1.8rem); } .ps:not([data-whole]) .pz > [data-on] .pz-n { font-size: clamp(1.15rem, 5.2vw, 1.45rem); }
-.dos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; padding-top: 1.6rem; }
-.do { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; } .do .md { width: min(74%, 5.8rem); }
-.do b { margin-top: .8rem; font-weight: 400; font-size: 1.25rem; line-height: 1.15; color: var(--text-primary); } .do small { margin-top: .25rem; font-size: .88rem; line-height: 1.35; font-style: italic; color: var(--text-muted); text-wrap: balance; }
+/* the five prayers in one row, the one of this hour large and lit */
+.day-pr { position: relative; padding-top: 2.2rem; } .day-pr > .sec-hint { padding: 0 1rem 1.5rem; text-align: center; text-wrap: balance; }
+.pz { display: flex; justify-content: center; align-items: center; gap: .5rem; }
+.pz > button { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: .5rem; min-width: 0; min-height: 44px; transition: flex-grow .35s cubic-bezier(.2, .8, .2, 1); }
+.pz .st { max-width: 6rem; } .pz .st > b { font-size: clamp(.74rem, 3.5vw, .95rem); line-height: 1; color: var(--text-secondary); }
+.pz-n { font-size: clamp(.84rem, 3.7vw, 1.05rem); line-height: 1.2; white-space: nowrap; color: var(--text-secondary); }
+.pz > button:disabled .st-out { stroke: var(--border-strong); } .pz > button:disabled :is(.st > b, .pz-n) { color: var(--text-muted); }
+.ps:not([data-whole]) .pz > [data-on] { flex-grow: 2.1; } .ps:not([data-whole]) .pz > [data-on] .st { max-width: 9.6rem; background: radial-gradient(closest-side, color-mix(in oklab, var(--gold) 20%, transparent), transparent); }
+.pz > [data-on] .st-out { stroke: var(--gold); } .ps:not([data-whole]) .pz > [data-on] .st-in { stroke: color-mix(in oklab, var(--gold) 45%, transparent); } .pz > [data-on] :is(.st > b, .pz-n) { color: var(--gold); }
+.ps:not([data-whole]) .pz > [data-on] .st > b { font-size: clamp(1.35rem, 6.5vw, 1.75rem); } .ps:not([data-whole]) .pz > [data-on] .pz-n { font-size: clamp(1.2rem, 5.4vw, 1.5rem); }
+
+.pz:has(> :nth-child(6)) { gap: .3rem; } .pz:has(> :nth-child(6)) > :not([data-on]) .st > b { font-size: clamp(.64rem, 2.9vw, .85rem); }
+
+/* the string of beads after the prayer */
+.dstrs { display: grid; grid-template-columns: 1fr 1fr; padding-top: 2.2rem; text-align: center; }
+.dstr { grid-column: 1 / -1; display: block; width: 100%; }
+.dstr circle { fill: var(--page-plane); stroke: var(--gold-dim); stroke-width: .8; } .dstr circle[data-in] { fill: var(--gold); stroke: var(--gold); } .dstr .dstr-big { stroke: var(--gold); stroke-width: 1; }
+.dstr-thread { fill: none; stroke: var(--gold-dim); stroke-width: .7; }
+.dstrs > button { min-height: 44px; margin-top: -1.4rem; } .dstrs > button:first-of-type { padding-right: 1.4rem; } .dstrs > button:last-of-type { padding-left: 1.4rem; }
+.dstrs b { display: block; font-weight: 400; font-size: 1.4rem; line-height: 1.2; color: var(--text-primary); } .dstrs small, .day-quran small { display: block; margin-top: .15rem; font-size: .92rem; font-style: italic; color: var(--text-muted); }
+.day-quran { margin-top: 2.6rem; } .dq { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; }
+
 .day-ways { display: flex; justify-content: center; padding-top: .5rem; }
 .day-ways > button { min-height: 44px; font-size: .95rem; font-style: italic; color: var(--gold); text-decoration: underline; text-decoration-color: var(--gold-dim); text-underline-offset: .3em; }
 
@@ -7388,8 +7390,7 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .rws { margin: 0; padding: 0; list-style: none; }
 .rw { display: flex; align-items: center; gap: .5rem; min-height: 3.9rem; border-bottom: 1px solid var(--border); }
 .rw-tick { width: 2.4rem; height: 2.75rem; flex-shrink: 0; display: grid; align-items: center; }
-.rw-tick i { width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold-ink); transition: background .2s; }
-.rw-tick[aria-pressed="true"] i { background: var(--gold); } .rw-tick svg { width: .85rem; height: .85rem; }
+.rw-tick .st { width: 1.75rem; }
 .rw-i { width: 1.35rem; height: 1.35rem; margin-right: 1.05rem; flex-shrink: 0; color: var(--gold); }
 .rw-m { flex: 1; min-width: 0; min-height: 3.9rem; display: flex; align-items: center; gap: .6rem; padding: .55rem 0; text-align: left; }
 .rw-t { flex: 1; min-width: 0; }
@@ -7397,7 +7398,7 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .rw-t small { display: block; margin-top: .1rem; font-size: .85rem; line-height: 1.35; font-style: italic; color: var(--text-muted); }
 .rw[data-done] .rw-t b { color: var(--text-muted); }
 .rw-go { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--gold); }
-.rw-add, .dl-ask > button, .ad > button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--gold-dim); border-radius: 999px; font-size: .98rem; color: var(--gold); white-space: nowrap; }
+.rw-add, .dl-ask > button, .ad > button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--gold-dim); font-size: .98rem; color: var(--gold); white-space: nowrap; }
 .rw-add svg { width: .95rem; height: .95rem; } .rw-add:active, .dl-ask > button:active { background: var(--gold); color: var(--gold-ink); }
 .dl-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; padding: .8rem 0; border-bottom: 1px solid var(--border); font-size: 1.08rem; color: var(--text-primary); }
 .dl-ask > span { flex: 1 1 11rem; } .dl-ask.is-two > span { flex: 1 1 100%; }
@@ -7422,7 +7423,7 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .day-seals:not(:has([data-on])) { padding-top: .5rem; }
 
 .day-low .wk7-foot { border: 0; }
-.day-low .duty-go { height: 2.75rem; padding: 0 1.3rem; border: 1px solid var(--gold); border-radius: 999px; background: none; box-shadow: none; font-family: inherit; font-weight: 400; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.day-low .duty-go { height: 2.75rem; padding: 0 1.3rem; border: 1px solid var(--gold-dim); border-radius: 0; background: none; box-shadow: none; font-family: inherit; font-weight: 400; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
 .day-low .ayah-page { margin-top: 2.6rem; }
 .here { display: block; } .here .row-link > svg:first-child { width: 1.5rem; height: 1.5rem; flex-shrink: 0; color: var(--gold); }
 .here-say { padding: 1.8rem 1rem 0; text-align: center; font-size: 1.1rem; line-height: 1.5; font-style: italic; color: var(--text-secondary); text-wrap: balance; }
@@ -7431,7 +7432,7 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 @media (max-width: 639px) { .hijri-sep { display: block; width: fit-content; margin: .25rem auto 0; } .hijri-sep::before { display: none; } }
 .day-end { display: flex; flex-direction: column; align-items: center; gap: .7rem; padding: 3.2rem 0 1rem; text-align: center; color: var(--gold); }
 .day-end p { font-size: .92rem; line-height: 1.6; font-style: italic; color: var(--text-muted); }
-@media (prefers-reduced-motion: reduce) { .pq, .pq-d, .md-bead, .md-tick { animation: none; } .pz > button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pq, .pq-d, .st-tick { animation: none; } .pz > button { transition: none; } }
 /* four pages of one section side by side */
 .fam-tabs[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 10.5rem)); }
 @media (max-width: 639px) { .fam-tabs[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } .fam-tabs[data-n="4"] > button { font-size: clamp(.5rem, 2.5vw, .62rem); letter-spacing: .08em; } }
@@ -7444,3 +7445,7 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .cvs-bar .cvs-to { min-width: max-content; }
 @media (max-width: 349px) { .qr-top-in { gap: .2rem; } .qr-top-title { padding-inline: .3rem; } .cvs-bar .cvs-modes .chip { padding-inline: .5rem; } .cvs-bar > div { gap: .3rem; } }
 @media (max-width: 349px) { .tabbar-label { font-size: .58rem; letter-spacing: -.01em; padding: 0; } }
+/* My Day is written with a light pen */
+.day-low { font-weight: 350; } .day-low :is(b, small, span, p, button, input) { font-weight: inherit; }
+.day-quran .q-mark-main { grid-column: 1 / -1; gap: .3rem; } .day-quran .q-progress { grid-column: 1 / -1; }
+.day-quran .q-mark-name, .day-quran .q-mark-ar { margin: 0; align-self: auto; }
