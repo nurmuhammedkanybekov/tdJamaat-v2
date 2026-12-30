@@ -6217,7 +6217,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
   background: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .05));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 .5px rgba(255, 255, 255, .08);
   transition: opacity .3s, transform .35s cubic-bezier(.2, .9, .25, 1.15); }
-.tabbar-item[aria-current="page"] { color: var(--gold-bright, var(--gold)); }
+.tabbar-item[data-lit] { color: var(--gold-bright, var(--gold)); }
 .tabbar-item[aria-current="page"]::before { opacity: 1; transform: scale(1); }
 .tabbar-item:active::before { opacity: 1; transform: scale(.94); }
 .tabbar-item > * { position: relative; }
@@ -6227,7 +6227,7 @@ html.screen .recharts-cartesian-grid line { stroke: var(--gridline); }
 :root:not(.dark) .tabbar-row { background: linear-gradient(180deg, rgba(255, 255, 255, .58), rgba(250, 246, 238, .72));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 30px -12px rgba(60, 40, 10, .35); }
 :root:not(.dark) .tabbar-item { color: color-mix(in oklab, var(--text-primary) 82%, transparent); }
-:root:not(.dark) .tabbar-item[aria-current="page"] { color: var(--gold); }
+:root:not(.dark) .tabbar-item[data-lit] { color: var(--gold); }
 :root:not(.dark) .tabbar-item::before { background: rgba(0, 0, 0, .06); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .05); }
 .nav-drawer { top: max(.6rem, env(safe-area-inset-top, 0px)); right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom, 0px)); width: min(22rem, calc(100% - 1.2rem));
   border: 0; border-radius: 30px; overflow: hidden;
@@ -7461,23 +7461,28 @@ body[data-ink-full] .ink-bar { top: 0; margin-bottom: .5rem; padding-top: calc(e
 .tabbar-row, :root:not(.dark) .tabbar-row { -webkit-backdrop-filter: blur(5px) saturate(190%) brightness(1.15); backdrop-filter: blur(5px) saturate(190%) brightness(1.15); }
 .tabbar-row { background: linear-gradient(180deg, rgba(255, 244, 220, .1), rgba(255, 244, 220, .035) 45%, rgba(255, 244, 220, .07)), color-mix(in oklab, var(--page-plane) 46%, transparent);
   box-shadow: inset 0 1px 1px rgba(255, 246, 226, .16), inset 0 -6px 14px -8px rgba(255, 246, 226, .16), 0 16px 36px -12px rgba(0, 0, 0, .8); }
-:root:not(.dark) .tabbar-row { background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .42) 50%, rgba(255, 255, 255, .6));
+:root:not(.dark) .tabbar-row { background: linear-gradient(180deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .26) 50%, rgba(255, 255, 255, .46));
   box-shadow: inset 0 1px 1px #fff, inset 0 -7px 14px -9px rgba(120, 90, 30, .2), 0 14px 32px -14px rgba(70, 50, 15, .38); }
 .tabbar-row::after { background: linear-gradient(165deg, color-mix(in oklab, var(--gold) 75%, white), color-mix(in oklab, var(--gold) 26%, transparent) 28%, rgba(255, 255, 255, .07) 55%, color-mix(in oklab, var(--gold) 55%, transparent)); }
 :root:not(.dark) .tabbar-row::after { background: linear-gradient(165deg, color-mix(in oklab, var(--gold) 55%, white), color-mix(in oklab, var(--gold) 22%, transparent) 30%, rgba(255, 255, 255, .9) 60%, color-mix(in oklab, var(--gold) 45%, transparent)); }
-.tabbar-row::before { content: ''; position: absolute; z-index: 0; top: var(--pad); bottom: var(--pad); left: var(--pad); width: calc((100% - 2 * var(--pad)) / 5); border-radius: 999px; pointer-events: none;
+.tabbar-drop { position: absolute; z-index: 0; top: var(--pad); bottom: var(--pad); left: var(--pad); width: calc((100% - 2 * var(--pad)) / 5); border-radius: 999px; pointer-events: none;
   transform: translateX(calc(var(--at) * 100%)); animation: tab-slide .48s cubic-bezier(.3, 1.2, .4, 1) var(--late, 0ms) backwards;
   background: radial-gradient(70% 90% at 50% 0, color-mix(in oklab, var(--gold) 26%, transparent), transparent 80%), rgba(255, 246, 226, .075);
   box-shadow: inset 0 1px 0 rgba(255, 246, 226, .26), inset 0 0 0 .5px rgba(255, 246, 226, .13), 0 5px 16px -8px rgba(0, 0, 0, .7); }
-:root:not(.dark) .tabbar-row::before { background: radial-gradient(70% 90% at 50% 0, color-mix(in oklab, var(--gold) 20%, transparent), transparent 80%), rgba(90, 65, 15, .07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 0 0 .5px rgba(90, 65, 15, .12); }
-.tabbar-row[data-none]::before { opacity: 0; }
+:root:not(.dark) .tabbar-drop { background: radial-gradient(70% 90% at 50% 0, color-mix(in oklab, var(--gold) 20%, transparent), transparent 80%), rgba(90, 65, 15, .07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 0 0 .5px rgba(90, 65, 15, .12); }
+.tabbar-row[data-none] .tabbar-drop { opacity: 0; }
+/* under a finger the drop grows a little, like a lens, and goes where the finger goes */
+.tabbar-row { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tabbar-row[data-drag] .tabbar-drop { animation: none; transform: translateX(calc(var(--drag) * 100%)) scale(1.07, 1.1); box-shadow: inset 0 1px 0 rgba(255, 246, 226, .4), inset 0 0 0 .5px color-mix(in oklab, var(--gold) 45%, transparent), 0 8px 22px -8px rgba(0, 0, 0, .75); }
+.tabbar-item[data-lit] .tabbar-icon { animation: tab-pop .42s cubic-bezier(.3, 1.6, .4, 1); }
+@keyframes tab-pop { from { transform: scale(.84); } }
 @keyframes tab-slide { from { transform: translateX(calc(var(--from) * 100%)); } }
 .tabbar-item { height: 3.45rem; gap: .22rem; transition: color .3s; } .tabbar-item::before { display: none; }
-.tabbar-item { color: color-mix(in oklab, var(--text-primary) 88%, transparent); } .tabbar-item[aria-current="page"] { color: var(--gold-bright, var(--gold)); }
+.tabbar-item { color: color-mix(in oklab, var(--text-primary) 88%, transparent); } .tabbar-item[data-lit] { color: var(--gold-bright, var(--gold)); }
 .tabbar-icon { width: 1.6rem; height: 1.6rem; transition: transform .35s cubic-bezier(.3, 1.6, .4, 1); } .tabbar-item:active .tabbar-icon { transform: scale(.86); }
 .tabbar-label { font-family: var(--font-sans); font-size: .74rem; font-weight: 400; letter-spacing: .005em; line-height: 1.15; }
 @media (max-width: 349px) { .tabbar { padding-inline: .5rem; } .tabbar-label { font-size: .64rem; } }
-@media (prefers-reduced-motion: reduce) { .tabbar-row::before { animation: none; } .tabbar-icon { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tabbar-drop, .tabbar-item[data-lit] .tabbar-icon { animation: none; } .tabbar-icon { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .tabbar-row, :root:not(.dark) .tabbar-row { background: var(--page-plane); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 .sp-month { padding-top: .4rem; } .sp-day { padding-top: 2.2rem; } .sp-day .ps { padding-top: 1.4rem; }

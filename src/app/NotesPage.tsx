@@ -1,6 +1,7 @@
 import React, { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { shareText } from '../utils/shareText';
 import { ArrowLeft, Check, ClipboardCopy, LayoutGrid, List as ListIcon, AlignLeft, Maximize2, Type as TypeIcon, RotateCcw, Undo2, ChevronRight, Copy, CalendarPlus, FileText, Folder, FolderInput, Feather, ListChecks, MoreHorizontal, Mic, PenLine, Pin, PinOff, Plus, Search, Share2, Tag, Trash2, X, BookOpen } from 'lucide-react';
+import { useFlush } from '../hooks/useFlush';
 import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
@@ -451,15 +452,26 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
     const [details, setDetails] = useState(false);
     const [sent, setSent] = useState(0);
     const fresh = useRef(Date.now() - doc.created < 15000);
+    const latest = useRef({ title, body }), typed = useRef(false);
+    // only what was typed here is written, so an open note never puts its old words over newer ones from another device
+    const keep = useCallback(() => {
+        if (!typed.current) return;
+        typed.current = false;
+        const cur = loadCalendar().docs[doc.id];
+        if (cur && !cur.gone) { save(s => editDoc(s, doc.id, latest.current)); setSavedAt(Date.now()); }
+    }, [doc.id]);
+    const write = (p: { title?: string; body?: string }) => { typed.current = true; latest.current = { ...latest.current, ...p }; setTitle(latest.current.title); setBody(latest.current.body); };
     useEffect(() => {
-        if (title === doc.title && body === doc.body) return;
-        const h = window.setTimeout(() => { save(s => editDoc(s, doc.id, { title, body })); setSavedAt(Date.now()); }, 450);
+        if (!typed.current) return;
+        const h = window.setTimeout(keep, 450);
         return () => window.clearTimeout(h);
-    }, [title, body, doc.id, doc.title, doc.body]);
-    const latest = useRef({ title, body });
-    latest.current = { title, body };
-    useEffect(() => () => { const cur = loadCalendar().docs[doc.id]; if (cur && !cur.gone && (cur.title !== latest.current.title || cur.body !== latest.current.body)) save(s => editDoc(s, doc.id, latest.current)); }, [doc.id]);
-    useEffect(() => { if (doc.at > savedAt && doc.body !== body) { setBody(doc.body); setTitle(doc.title); setSavedAt(doc.at); } }, [doc.at]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [title, body, keep]);
+    useFlush(keep);
+    useEffect(() => {
+        if (typed.current || (doc.title === latest.current.title && doc.body === latest.current.body)) return;
+        latest.current = { title: doc.title, body: doc.body };
+        setTitle(doc.title); setBody(doc.body); setSavedAt(doc.at);
+    }, [doc.title, doc.body, doc.at]);
 
     const st = useNoteStyle(doc.id);
     const find = useContext(FindCtx);
@@ -484,7 +496,7 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
             <article className="note-paper" data-color={doc.color} data-font={st.font} data-small={st.small || undefined}>
                 <div className="note-head">
                     <IconPick doc={doc} />
-                    <textarea className="note-title font-display" rows={1} value={title} onChange={e => { setTitle(e.target.value.replace(/\n/g, '')); e.target.style.height = '0px'; e.target.style.height = `${e.target.scrollHeight}px`; }}
+                    <textarea className="note-title font-display" rows={1} value={title} onChange={e => { write({ title: e.target.value.replace(/\n/g, '') }); e.target.style.height = '0px'; e.target.style.height = `${e.target.scrollHeight}px`; }}
                         ref={el => { if (el) { el.style.height = '0px'; el.style.height = `${el.scrollHeight}px`; } }}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (document.querySelector('.blk .blk-in') as HTMLTextAreaElement | null)?.focus(); } }}
                         placeholder={t('Аталышы')} aria-label={t('Аталышы')} autoFocus={fresh.current && !doc.title} />
@@ -509,7 +521,7 @@ const PageView: React.FC<{ store: CalendarStore; doc: Doc }> = ({ store, doc }) 
                     </span>
                     </>}
                 </div>
-                <BlockEditor body={body} onChange={setBody} autoFocus={fresh.current && !!doc.title && !doc.body} />
+                <BlockEditor body={body} onChange={x => write({ body: x })} autoFocus={fresh.current && !!doc.title && !doc.body} />
             </article>
 
             <section className="note-kids">

@@ -167,7 +167,7 @@ export const AppFrame: React.FC<{
                     ))}
                 </nav>
             )}
-            <main className="page-gutter flex-1 w-full" style={{ paddingBottom: bare ? 0 : ownBar ? '9rem' : 'calc(4.6rem + env(safe-area-inset-bottom))' }}>
+            <main className="page-gutter flex-1 w-full" style={{ paddingBottom: bare ? 0 : ownBar ? '9rem' : 'calc(6.8rem + env(safe-area-inset-bottom))' }}>
                 <div className="app-container">{children}</div>
             </main>
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToday } from '../hooks/useNow';
 import { Planner } from './Planner';
 import { WeekPlanner } from './WeekPlanner';
@@ -6,6 +6,7 @@ import { Check, ChevronLeft, ChevronRight, Moon, MoonStar, Plus, Undo2 } from 'l
 import { useTahajjud } from './tahajjudStore';
 import { toggleNight } from '../utils/tahajjud';
 import { dayKey } from '../utils/zikr';
+import { useFlush } from '../hooks/useFlush';
 import type { Theme } from '../theme';
 import { t, dateLocale } from '../i18n';
 import { MoonDay } from './MoonDay';
@@ -329,19 +330,22 @@ export const FastControl: React.FC<{ store: CalendarStore; day: Date; today: Dat
 const DayNote: React.FC<{ store: CalendarStore; day: Date }> = ({ store, day }) => {
     const [text, setText] = useState(() => noteOn(store, day));
     const [saved, setSaved] = useState<'' | 'saving' | 'saved'>('');
-    const latest = useRef(text);
-    latest.current = text;
+    const latest = useRef(text), typed = useRef(false);
+    // only what was typed here is written, so an open page never puts an old text over a newer one from another device
+    const keep = useCallback(() => { if (!typed.current) return; typed.current = false; save(s => setNote(s, day, latest.current)); }, [day]);
+    const write = (v: string) => { typed.current = true; latest.current = v; setText(v); setSaved('saving'); };
     useEffect(() => {
-        if (text === noteOn(loadCalendar(), day)) return;
-        setSaved('saving');
-        const id = window.setTimeout(() => { save(s => setNote(s, day, text)); setSaved('saved'); }, 600);
+        if (!typed.current) return;
+        const id = window.setTimeout(() => { keep(); setSaved('saved'); }, 600);
         return () => window.clearTimeout(id);
-    }, [text, day]);
-    useEffect(() => () => { save(s => setNote(s, day, latest.current)); }, [day]);
+    }, [text, keep]);
+    useFlush(keep);
+    const outside = noteOn(store, day);
+    useEffect(() => { if (!typed.current && outside !== latest.current) { latest.current = outside; setText(outside); } }, [outside]);
     return (
         <div className="cal-block">
             <label className="cal-block-h" htmlFor="cal-note">{t('Эскертме')}{saved && <span className="cal-block-sub">{saved === 'saving' ? t('Сакталууда…') : t('Сакталды')}</span>}</label>
-            <textarea id="cal-note" value={text} onChange={e => setText(e.target.value)} rows={Math.min(8, Math.max(2, text.split('\n').length + 1))} maxLength={2000}
+            <textarea id="cal-note" value={text} onChange={e => write(e.target.value)} rows={Math.min(8, Math.max(2, text.split('\n').length + 1))} maxLength={2000}
                 placeholder={t('Бул күн тууралуу ой, дуба, эскертүү…')} className="cal-plan" />
         </div>
     );
