@@ -1,4 +1,5 @@
 with need(kind, name, file) as (values
+  ('function', 'wrong_logins', 'safer-login-2026-12.sql'),
   ('function', 'camp_board', 'camp-one-person2-2026-12.sql'),
   ('function', 'camp_me', 'camp-one-person2-2026-12.sql'),
   ('function', 'camp_person_log', 'camp-one-person2-2026-12.sql'),

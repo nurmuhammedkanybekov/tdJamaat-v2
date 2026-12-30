@@ -1441,7 +1441,6 @@ export const EN: Record<string, string> = {
     "Бул email башка аккаунтта колдонулуп жатат": "This email is already used by another account",
     "Жаңы сыр сөз (милдеттүү эмес)": "New password (optional)",
     "кийинки жолу ошол email менен киресиз": "next time you sign in with it",
-    "эң аз 6 белги": "at least 6 characters",
     "Өз email'иңизди байлаңыз": "Link your own email",
     "Жазмалар": "Notes",
     "Ойлор, тизмелер, сабактар": "Thoughts, lists, lessons",
@@ -3037,4 +3036,5 @@ export const EN: Record<string, string> = {
     "күндүн планы, орозо жана жазмалар": "day plan, fasting and notes",
     "Намаз, Куран, зикир жана күндүн планы бир жерде.": "Prayer, Quran, dhikr and your day plan in one place.",
     "Казалар": "Qada",
+    "эң аз 8 белги": "at least 8 characters",
 };

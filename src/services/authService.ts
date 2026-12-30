@@ -143,9 +143,14 @@ export const setDisplayName = async (name: string) => {
     if (error) throw error;
 };
 
+export const MIN_PASSWORD = 8;
+
+/** A new password ends every other sign-in of this account, so an old or stolen session does not live on. */
 export const setNewPassword = async (password: string) => {
+    if (password.length < MIN_PASSWORD) throw new Error(t('Сыр сөз кеминде 8 белги болсун'));
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
+    await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined);
 };
 
 export const usesInternalEmail = (email: string | null | undefined) => !!email && email.endsWith(`@${EMAIL_DOMAIN}`);
@@ -153,8 +158,10 @@ export const usesInternalEmail = (email: string | null | undefined) => !!email &
 export const linkOwnEmail = async (email: string, password?: string) => {
     const clean = email.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) throw new Error('email');
+    if (password && password.length < MIN_PASSWORD) throw new Error(t('Сыр сөз кеминде 8 белги болсун'));
     const { error } = await supabase.auth.updateUser({ email: clean, ...(password ? { password } : {}) }, { emailRedirectTo: `${window.location.origin}/` });
     if (error) throw error;
+    if (password) await supabase.auth.signOut({ scope: 'others' }).catch(() => undefined);
 };
 
 export const requireActiveSession = async () => {

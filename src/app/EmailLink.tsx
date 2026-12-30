@@ -17,7 +17,7 @@ export const EmailLink: React.FC = () => {
     const save = async (e: React.FormEvent) => {
         e.preventDefault();
         setBusy(true); setErr('');
-        try { await linkOwnEmail(value, pass.length >= 6 ? pass : undefined); setState('sent'); }
+        try { await linkOwnEmail(value, pass || undefined); setState('sent'); }
         catch (x) { const m = x instanceof Error ? x.message : String(x); setErr(m === 'email' ? t('Email туура эмес') : /registered|already/i.test(m) ? t('Бул email башка аккаунтта колдонулуп жатат') : m); }
         finally { setBusy(false); }
     };
@@ -34,7 +34,7 @@ export const EmailLink: React.FC = () => {
             ) : (
                 <form onSubmit={save}>
                     <label><span>{t('Email')}</span><input type="email" autoComplete="email" required value={value} onChange={e => setValue(e.target.value)} placeholder="siz@gmail.com" /></label>
-                    <label><span>{t('Жаңы сыр сөз (милдеттүү эмес)')}</span><input type="password" autoComplete="new-password" minLength={6} value={pass} onChange={e => setPass(e.target.value)} placeholder={t('эң аз 6 белги')} /></label>
+                    <label><span>{t('Жаңы сыр сөз (милдеттүү эмес)')}</span><input type="password" autoComplete="new-password" minLength={8} value={pass} onChange={e => setPass(e.target.value)} placeholder={t('эң аз 8 белги')} /></label>
                     {err && <p className="email-link-err" role="alert">{err}</p>}
                     <button type="submit" className="btn btn-primary" disabled={busy || !value}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('Байлоо')}</button>
                 </form>
