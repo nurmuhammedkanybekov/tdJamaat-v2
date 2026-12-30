@@ -3030,9 +3030,10 @@ export const EN: Record<string, string> = {
     "Намаз, Куран, зикир жана күндүн планы бир жерде.": "Prayer, Quran, dhikr and your day plan in one place.",
     "Казалар": "Qada",
     "эң аз 8 белги": "at least 8 characters",
-    "белгиленген жок": "not marked",
     "{0}-беттен улантуу": "continue from page {0}",
-    "{0} / {1} түн": "{0} / {1} nights",
     "Мурунку күндөрдөн {0} намаз белгиленген жок": "{0} {0|prayer|prayers} from earlier days not marked",
     "Жаңы план, мисалы Куран 20 бет": "New plan, like Quran 20 pages",
+    "{0} намазынан кийин": "After {0}",
+    "куптандан кийин": "after Isha",
+    "{0} / {1} түн, {2} башталат": "{0} / {1} nights, from {2}",
 };

@@ -54,7 +54,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                         <span aria-live="polite"><b className="font-display">{key === todayK ? t('Бүгүн') : dayName(day)}</b>{key === todayK ? <small>{dayName(day)}</small> : <button type="button" className="sp-back" onClick={() => { setDay(today); setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12)); }}>{t('Бүгүнгө кайтуу')}</button>}</span>
                         <button type="button" onClick={() => move(1)} disabled={key >= todayK} aria-label={t('Кийинки күн')}><ChevronRight className="w-5 h-5" /></button>
                     </div>
-                    <Prayers key={key} on={day} now={now} city={city} />
+                    <Prayers key={key} on={day} now={now} city={city} journal />
                 </section>
 
                 <Part title={t('Ай')}>
