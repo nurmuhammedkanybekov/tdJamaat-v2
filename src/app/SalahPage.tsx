@@ -10,7 +10,7 @@ import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
 import { PRAYER_NAMES } from '../utils/prayer';
 import type { Mark, SalahStore } from '../utils/salah';
-import { FIVE, fullRow, markOn, missedIn, salahDay, sumOf } from '../utils/salah';
+import { FIVE, dayFromLink, fullRow, markOn, missedIn, salahDay, sumOf } from '../utils/salah';
 import { dayKey } from '../utils/zikr';
 
 const KY_MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -35,7 +35,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
     const [store] = useSalah();
     const now = useNow(30_000), city = loadCity();
     const todayK = dayKey(salahDay(city, now)), today = useMemo(() => new Date(`${todayK}T12:00:00`), [todayK]);
-    const [day, setDay] = useState(() => (arg && /^\d{4}-\d{2}-\d{2}$/.test(arg) && arg < todayK ? new Date(`${arg}T12:00:00`) : today));
+    const [day, setDay] = useState(() => dayFromLink(arg, todayK) ?? today);
     const [month, setMonth] = useState(() => new Date(day.getFullYear(), day.getMonth(), 1, 12));
     const top = useRef<HTMLElement>(null);
     const days = useMemo(() => Array.from({ length: new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate() }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1, 12)), [month]);

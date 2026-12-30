@@ -11,9 +11,10 @@ import { go } from './route';
 import type { City } from '../utils/prayer';
 import { PRAYER_NAMES, clock, prayerTimes } from '../utils/prayer';
 import type { Mark, SalahPrayer } from '../utils/salah';
-import { FIVE, SALAH, begun, currentSalah, gaps, markOn, salahDay, setMark } from '../utils/salah';
-import type { CalendarStore, Task } from './fasting';
+import { FIVE, SALAH, begun, currentSalah, gaps, markOn, nightOrder, salahDay, setMark } from '../utils/salah';
+import type { CalendarStore, Fast, Task } from './fasting';
 import { addTask, fastOn, isDone, leftOver, loadCalendar, moveTask, parseQuickTask, saveCalendar, setFast, tasksOn, toggleTask } from './fasting';
+import { isRamadan } from '../utils/hijri';
 import { hijriOf, sunnahFast } from '../utils/islamicCalendar';
 import { dayKey, loadZikr, todayTotal } from '../utils/zikr';
 import { closedNow, prayed, qadaView, withWitr } from '../utils/qada';
@@ -99,7 +100,9 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
     const tonight = tonightKey(now), round = currentRound(th, tonight, cal.offset), joined = round?.status === 'on' ? round : null;
     const night = !!joined && (th.nights.includes(tonight) || joined.grid.some(g => g.key === tonight && g.done));
 
-    const evening = now >= times.maghrib, fast = fastOn(cal, day), nextFast = evening ? fastOn(cal, tomorrow) : null;
+    // in Ramadan the fast is there without being planned
+    const ramadan = (d: Date): Fast | null => (isRamadan(hijriOf(d, cal.offset)) ? { k: 'ramadan', s: 'plan', at: 0 } : null);
+    const evening = now >= times.maghrib, fast = fastOn(cal, day) ?? ramadan(day), nextFast = evening ? fastOn(cal, tomorrow) ?? ramadan(tomorrow) : null;
     const askDay = evening ? tomorrow : day, sunnah = sunnahFast(askDay, hijriOf(askDay, cal.offset));
     const invite = !!sunnah && !fastOn(cal, askDay) && !skipped(dayKey(askDay));
 
@@ -114,10 +117,10 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
     const acts: Array<[number, React.ReactNode]> = tasks.map(x => [order(x), <Act key={x.id} when={!x.when ? undefined : x.when.includes(':') ? x.when : PRAYER_NAMES[x.when as Five]} name={x.text} tick={{ on: isDone(x, day), set: () => save(s => toggleTask(s, x.id, day)) }} />]);
     if (fast && fast.s !== 'off') acts.push([mins(times.maghrib) - .5, <Act key="fast" when={fasting ? at(times.maghrib) : undefined} name={KIND[fast.k]()} onClick={() => go('#/orozo')} tick={fasting ? { on: fast.s === 'kept', set: () => save(s => setFast(s, day, fast.k, fast.s === 'kept' ? 'plan' : 'kept')) } : undefined}
         line={fasting ? t('ифтар') : fast.s === 'missed' ? t('кармаган жок') : fast.s === 'broken' ? t('бузулду') : t('себептүү')} />]);
-    if (showWitr) acts.push([mins(times.isha) + .5, <Act key="witr" when={PRAYER_NAMES.isha} name={t('Витир намазы')} tick={{ on: witr, set: () => updateSalah(s => setMark(s, sDay, 'witr', witr ? '' : 'a')) }} />]);
-    // by day the mark is still about the night that has passed, so it stands first
     const eve = new Date(sDay); eve.setHours(23, 0, 0, 0);
-    if (joined) acts.push([tonight === tonightKey(eve) ? late0 + (late0 < 720 ? 1440 : 0) : -1, <Act key="tahajjud" when={at(tahajjudFrom)} name={t('Тахажжуд')} line={t('{0} / {1} түн', joined.count, joined.goal)} onClick={() => go('#/challenges/tahajjud')} tick={{ on: night, set: () => updateTh(s => toggleNight(s, tonight)) }} />]);
+    const place = nightOrder({ beforeFajr: dayKey(sDay) !== dayKey(day), ahead: tonight === tonightKey(eve), from: late0, isha: mins(times.isha) });
+    if (showWitr) acts.push([place.witr, <Act key="witr" when={PRAYER_NAMES.isha} name={t('Витир намазы')} tick={{ on: witr, set: () => updateSalah(s => setMark(s, sDay, 'witr', witr ? '' : 'a')) }} />]);
+    if (joined) acts.push([place.tahajjud, <Act key="tahajjud" when={at(tahajjudFrom)} name={t('Тахажжуд')} line={t('{0} / {1} түн', joined.count, joined.goal)} onClick={() => go('#/challenges/tahajjud')} tick={{ on: night, set: () => updateTh(s => toggleNight(s, tonight)) }} />]);
     if (nextFast?.s === 'plan') acts.push([1700, <Act key="next" when={at(prayerTimes(city, tomorrow).fajr)} name={t('Эртең орозо')} line={t('сухур')} onClick={() => go('#/orozo')} />]);
     acts.sort((a, b) => a[0] - b[0]);
     const ahead = FIVE.filter(x => times[x as Five] > now) as Five[];

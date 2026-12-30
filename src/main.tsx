@@ -11,6 +11,8 @@ import { finishGoogleReturn } from './lib/authReturn'
 import { watchViewport } from './utils/viewportHeal'
 import { watchDeviceOwner } from './services/deviceOwner'
 
+(window as { tdStarted?: boolean }).tdStarted = true;
+try { sessionStorage.removeItem('tdjamaat-boot'); } catch {}
 initTheme();
 initScreen();
 watchViewport(); watchDeviceOwner();

@@ -87,3 +87,18 @@ export const gaps = (s: SalahStore, today: Date, days = 3): Array<{ d: Date; p: 
     for (let i = 1; i <= days; i++) { const d = back(today, i); if (dayKey(d) < first) break; for (const p of FIVE) if (!markOn(s, d, p)) out.push({ d, p }); }
     return out;
 };
+
+/** The day a link names, when there is such a day and it is over. Anything else (31 February, a day ahead, odd text) is null. */
+export const dayFromLink = (text: string | null, todayKey: string): Date | null => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text ?? '');
+    if (!m || text! >= todayKey) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3], 12);
+    return +m[1] > 1900 && dayKey(d) === text ? d : null;
+};
+
+/** Where the things of the night stand among the day's plans. Before Fajr the night is still running, so they come first;
+    by day a mark for tahajjud is about the night that is over; in the evening it waits at the end. */
+export const nightOrder = (o: { beforeFajr: boolean; ahead: boolean; from: number; isha: number }) => ({
+    witr: o.beforeFajr ? -3 : o.isha + .5,
+    tahajjud: o.beforeFajr ? -2 : o.ahead ? o.from + (o.from < 720 ? 1440 : 0) : -1
+});

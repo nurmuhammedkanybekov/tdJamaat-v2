@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Mark, SalahStore } from './salah';
-import { FIVE, begun, cleanSalah, currentSalah, fullRow, gaps, markOn, mergeSalah, missedIn, salahDay, setMark, sumOf } from './salah';
+import { FIVE, begun, dayFromLink, nightOrder, cleanSalah, currentSalah, fullRow, gaps, markOn, mergeSalah, missedIn, salahDay, setMark, sumOf } from './salah';
 import { cleanQada, prayed, qadaView, setLeft } from './qada';
 import { mergeZikr } from './cloudMerge';
 import { CITIES, prayerTimes } from './prayer';
@@ -54,3 +54,22 @@ describe('prayer journal', () => {
         expect(s['2025-10-01']).toEqual({ fajr: ['q', 1] });
     });
 });
+
+describe('a day named in a link', () => {
+    it.each([['2026-02-31'], ['2026-13-45'], ['0000-00-00'], ['2030-01-01'], ['2026-12-10'], ['xx'], [null]])('%s is not taken', x => expect(dayFromLink(x, '2026-12-10')).toBeNull());
+    it('a real past day opens', () => expect(dayFromLink('2026-12-01', '2026-12-10')?.getDate()).toBe(1));
+});
+
+describe('the night among the plans of the day', () => {
+    const o = { from: 57, isha: 17 * 60 + 39 }, iftar = 15 * 60 + 53;
+    it('before Fajr tonight comes before the plans of the coming day', () => {
+        const x = nightOrder({ ...o, beforeFajr: true, ahead: true });
+        expect(x.witr).toBeLessThan(x.tahajjud); expect(x.tahajjud).toBeLessThan(iftar);
+    });
+    it('by day it stands first, in the evening last', () => {
+        expect(nightOrder({ ...o, beforeFajr: false, ahead: false }).tahajjud).toBeLessThan(0);
+        const x = nightOrder({ ...o, beforeFajr: false, ahead: true });
+        expect(x.tahajjud).toBeGreaterThan(x.witr); expect(x.witr).toBeGreaterThan(iftar);
+    });
+});
+

@@ -14,3 +14,18 @@ try {
         l.rel = 'preload'; l.as = f[1]; l.crossOrigin = 'anonymous'; l.href = f[0]; document.head.appendChild(l);
     });
 } catch (e) {}
+// The app itself did not arrive (weak internet, or the server refused it for a moment): say so and ask again, three times at most.
+try {
+    addEventListener('error', function (e) {
+        var el = e.target;
+        if (!el || (el.tagName !== 'SCRIPT' && !(el.tagName === 'LINK' && el.rel === 'stylesheet')) || window.tdStarted || window.tdWaits) return;
+        window.tdWaits = true;
+        var n = Number(sessionStorage.getItem('tdjamaat-boot')) || 0, l = localStorage.getItem('tdjamaat-lang');
+        var say = { ky: ['Кайра аракет кылып жатабыз…', 'Ачылган жок. Интернетти текшерип, баракты жаңыртыңыз.'], ru: ['Пробуем ещё раз…', 'Не открылось. Проверьте интернет и обновите страницу.'], en: ['Trying again…', 'It did not open. Check the internet and refresh the page.'] }[l === 'ky' || l === 'ru' ? l : 'en'];
+        var show = function () { var b = document.querySelector('.boot-name'); if (b) { b.textContent = say[n < 3 ? 0 : 1]; b.style.fontSize = '16px'; b.style.padding = '0 24px'; b.style.textAlign = 'center'; } };
+        show(); addEventListener('DOMContentLoaded', show);
+        var again = function () { sessionStorage.setItem('tdjamaat-boot', String(n + 1)); location.reload(); };
+        if (navigator.onLine === false) addEventListener('online', again);
+        else if (n < 3) setTimeout(again, [1500, 8000, 32000][n]);
+    }, true);
+} catch (e) {}

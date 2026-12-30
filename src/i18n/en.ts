@@ -3033,4 +3033,11 @@ export const EN: Record<string, string> = {
     "каза намаз калды": "qada prayers left",
     "күндөр, каза, убакыттар жана кыбла": "your days, qada, times and qibla",
     "Окудуңузбу?": "Have you prayed?",
+    "Интернет жок": "No internet",
+    "Барак ачылган жок": "The page did not open",
+    "Бир ката кетти": "Something went wrong",
+    "Интернет келгенде бул барак өзү ачылат.": "This page opens by itself when the internet is back.",
+    "Бир аздан кийин өзү кайра аракет кылат.": "It will try again by itself in a moment.",
+    "Белгилегендериңиз сакталып турат.": "What you marked is safe.",
+    "Интернет жай, барак жүктөлүп жатат": "The internet is slow, the page is loading",
 };

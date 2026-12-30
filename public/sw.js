@@ -24,8 +24,8 @@ self.addEventListener('fetch', event => {
         event.respondWith(
             fetch(req)
                 .then(res => {
-                    const copy = res.clone();
-                    caches.open(CACHE).then(cache => cache.put('/', copy));
+                    // a refused or broken answer must never become the page people see without internet
+                    if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put('/', copy)); }
                     return res;
                 })
                 .catch(() => caches.match('/'))

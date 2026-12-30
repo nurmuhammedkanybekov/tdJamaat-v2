@@ -1,5 +1,7 @@
+import { AppFrame } from './AppFrame';
+import { Guard } from '../components/Guard';
 import { isAdminRole } from '../services/authService';
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { useState, Suspense, lazy, useEffect } from 'react';
 import type { Theme } from '../theme';
 import { prefetch, withReload } from '../lazyLoad';
 import { useUpdateAvailable } from '../pwa';
@@ -87,6 +89,13 @@ const useWarmPages = () => useEffect(() => {
     return () => window.clearTimeout(id);
 }, []);
 
+/** A page usually comes at once. When it takes long, its frame appears with the bar, so nobody is stuck in front of an empty screen. */
+const Coming: React.FC<{ frame: (body: React.ReactNode) => React.ReactNode }> = ({ frame }) => {
+    const [slow, setSlow] = useState(false);
+    useEffect(() => { const id = window.setTimeout(() => setSlow(true), 2500); return () => window.clearTimeout(id); }, []);
+    return slow ? frame(<div className="guard" aria-busy="true"><div className="skeleton h-1 w-24" /><p>{navigator.onLine === false ? t('Интернет жок') : t('Интернет жай, барак жүктөлүп жатат')}</p></div>) : <Waiting />;
+};
+
 export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: () => void; ctx: AppCtx }> = ({ route, theme, onToggleTheme, ctx }) => {
     const member = useMember();
     useCloudSync(!!ctx.signedIn && member.status === 'none');
@@ -95,13 +104,15 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
     const [updateLater, setUpdateLater] = React.useState(false);
     useEffect(() => { document.title = `${TITLES[route.page]()} · tdJamaat`; }, [route.page]);
     const props = { theme, onToggleTheme };
+    const frame = (body: React.ReactNode) => <AppFrame page={route.page} title={TITLES[route.page]()} {...props}>{body}</AppFrame>;
     return (
         <AppContext.Provider value={{ ...ctx, member }}>
             <StaffSync />
             {ctx.signedIn && ctx.role !== 'admin' && <PersonSync />}
             {ctx.signedIn && isAdminRole(ctx.role) && <AdminIsAdmin />}
             {ctx.signedIn && ctx.role === 'leader' && ctx.houseId && <CaptainIsSelf houseId={ctx.houseId} />}
-            <Suspense fallback={<Waiting />}>
+            <Guard at={`${route.page}/${route.arg ?? ''}/${route.sub ?? ''}`} frame={frame}>
+            <Suspense fallback={<Coming key={route.page} frame={frame} />}>
                 {route.page === 'quran' ? <QuranPage arg={route.arg} sub={route.sub} {...props} />
                     : route.page === 'tasbihat' ? <TasbihatPage arg={route.arg} {...props} />
                         : route.page === 'zikr' ? <ZikrPage arg={route.arg} sub={route.sub ?? null} {...props} />
@@ -124,6 +135,7 @@ export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: 
                                 : route.page === 'dua' ? <DuaPage {...props} />
                             : <TodayPage {...props} />}
             </Suspense>
+            </Guard>
             {update && !updateLater && (
                 <div role="status" className="update-bar fixed left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-2rem)] max-w-md flex items-center gap-3 px-4 py-3 animate-fade-up" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--gold-dim)', borderRadius: 999 }}>
                     <span className="flex-1 text-[0.9rem]" style={{ color: 'var(--text-primary)' }}>{t('Сайттын жаңы версиясы чыкты.')}</span>

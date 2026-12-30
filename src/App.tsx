@@ -1,6 +1,7 @@
 import TeamPerformanceTracker from './TeamPerformanceTracker'
 import { useNotifier } from './app/notify'
 import { useCampFeed } from './app/useCampFeed'
+import { Guard } from './components/Guard'
 import { PasswordReset } from './components/PasswordReset'
 
 function App() {
@@ -9,7 +10,7 @@ function App() {
 
   return (
     <>
-      <TeamPerformanceTracker />
+      <Guard><TeamPerformanceTracker /></Guard>
       <PasswordReset />
     </>
   )
