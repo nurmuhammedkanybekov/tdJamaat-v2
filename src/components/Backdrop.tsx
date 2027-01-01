@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { NightSky } from './NightSky';
 import { Moon } from './motion';
+import { Skyline } from './Skyline';
 
 export type Sky = 'night' | 'cosmos' | 'nur' | 'lattice' | 'moon' | 'dawn' | 'hearth' | 'none';
 
@@ -54,8 +55,9 @@ const MoonSky: React.FC = () => {
 
 const Dawn: React.FC = () => (
     <div className="bd bd-dawn" aria-hidden="true">
-        <span className="bd-dawn-sky" /><span className="bd-dawn-arc" />
+        <span className="bd-dawn-sky" />
         <div className="bd-dawn-stars"><NightSky quiet count={50} glow={false} /></div>
+        <Skyline phase="dawn" mosque={false} />
     </div>
 );
 

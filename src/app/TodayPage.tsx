@@ -1,3 +1,4 @@
+import { skyAt } from '../utils/sky';
 import { Skyline } from '../components/Skyline';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -158,7 +159,8 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
     const bands: Array<[Date, Date, string]> = [
         [times.isha, times.fajr, 'is-night'], [times.fajr, times.sunrise, 'is-twilight'], [times.sunrise, times.maghrib, 'is-day'], [times.maghrib, times.isha, 'is-twilight']
     ];
-    const rays = Array.from({ length: 8 }, (_, i) => i * 45);
+    // 96 quarters of an hour, longer on the hour and longest on every sixth, as on the edge of a watch
+    const marks = (k: number, a: number, b: number) => Array.from({ length: 96 }, (_, q) => q).filter(q => (q % 24 === 0 ? 2 : q % 4 === 0 ? 1 : 0) === k).map(q => { const [x0, y0] = pt(q * 3.75 - noon / 4, a), [x1, y1] = pt(q * 3.75 - noon / 4, b); return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`; }).join('');
     const RN = 86;
     const n0 = ang(night.from); let n1 = ang(night.to); if (n1 <= n0) n1 += 360;
     const nStars = Math.max(2, Math.round((n1 - n0) / 7)) + 1;
@@ -170,9 +172,14 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
     const namePath = `M${tx0.toFixed(2)},${ty0.toFixed(2)} A${low ? rt + 2.4 : rt},${low ? rt + 2.4 : rt} 0 ${n1 - n0 > 180 ? 1 : 0} ${low ? 0 : 1} ${tx1.toFixed(2)},${ty1.toFixed(2)}`;
     return (
         <svg viewBox="0 0 200 200" className="dial-ring day-dial" aria-hidden="true">
-            <circle cx="100" cy="100" r={R + 5.5} className="dd-frame" />
+            <defs>
+                <radialGradient id="dd-orb"><stop className="dd-orb-in" /><stop offset=".55" className="dd-orb-mid" /><stop offset="1" className="dd-orb-out" /></radialGradient>
+                <radialGradient id="dd-halo"><stop className="dd-orb-mid" stopOpacity=".55" /><stop offset="1" className="dd-orb-mid" stopOpacity="0" /></radialGradient>
+            </defs>
+            {bands.map(([f, to, c], i) => <path key={`e${i}`} d={arc(f, to)} className={`dd-enamel ${c} ${i === 3 ? 'is-dusk' : ''}`} />)}
+            <circle cx="100" cy="100" r={R + 4} className="dd-frame" /><circle cx="100" cy="100" r={R - 4} className="dd-frame" />
+            <path d={marks(0, R + 5.6, R + 6.8)} className="dd-tick is-quarter" /><path d={marks(1, R + 5.6, R + 8)} className="dd-tick" /><path d={marks(2, R + 5.6, R + 9.6)} className="dd-tick is-long" />
             {bands.map(([f, to, c], i) => <path key={i} d={arc(f, to)} className={`dd-band ${c}`} />)}
-            {Array.from({ length: 24 }, (_, h) => h % 6 === 0 ? null : <line key={h} x1="100" x2="100" y1={100 - R - 5.5} y2={100 - R - 3.6} transform={`rotate(${h * 15 - noon / 4} 100 100)`} className="dd-tick" />)}
             <g className={`dd-night ${night.running ? 'is-running' : ''}`}>
                 <path id="dd-night-arc" d={arc(night.from, night.to, RN)} className="dd-night-line" />
                 <path id="dd-night-text" d={namePath} fill="none" stroke="none" />
@@ -182,12 +189,12 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
             </g>
             <path d={arc(day ? times.sunrise : times.maghrib, now, R)} className={`dd-trail ${day ? 'is-sun' : 'is-moon'}`} />
             {span && span[1].getTime() > now.getTime() && <>
-                <path d={arc(span[0], span[1], R)} className="dd-win" />
+                <path d={arc(span[0], span[1], R)} className={`dd-win ${focus === 'isha' ? 'is-night' : ''}`} />
                 {now.getTime() > span[0].getTime() && <path d={arc(span[0], now, R)} className="dd-win-done" />}
             </>}
             {PRAYER_ORDER.map(k => {
                 const [x, y] = pt(ang(times[k])); const big = k === focus; const s2 = big ? 4.2 : 2.5;
-                if (k === 'sunrise' && !big) return <g key={k} className={`dd-rise ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`}><circle cx={x} cy={y} r="1.9" />{[0, 60, 120, 180, 240, 300].map(r => <line key={r} x1={x} y1={y - 2.9} x2={x} y2={y - 3.9} transform={`rotate(${r} ${x} ${y})`} />)}</g>;
+                if (k === 'sunrise' && !big) return <g key={k} className={`dd-rise ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`}><circle cx={x} cy={y} r="2" /></g>;
                 return (
                     <g key={k} transform={`rotate(45 ${x} ${y})`} className={`dd-gem ${big ? 'is-focus' : ''} ${times[k].getTime() <= now.getTime() ? 'is-past' : ''}`}>
                         {big && <rect x={x - s2 - 2.2} y={y - s2 - 2.2} width={(s2 + 2.2) * 2} height={(s2 + 2.2) * 2} className="dd-gem-ring" />}
@@ -196,10 +203,7 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
                 );
             })}
             <g className={`dd-body ${day ? 'is-sun' : 'is-moon'}`} transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`}>
-                {day ? <>
-                    {rays.map(r => <line key={r} x1="0" y1="-5.4" x2="0" y2="-7.6" transform={`rotate(${r})`} className="dd-ray" />)}
-                    <circle r="3.6" className="dd-sun" />
-                </> : <path d="M1.8,-4.6 A4.9,4.9 0 1 0 1.8,4.6 A3.7,3.7 0 1 1 1.8,-4.6 Z" className="dd-moon" />}
+                {day ? <><circle r="11" fill="url(#dd-halo)" /><circle r="4.4" className="dd-orb" /></> : <path d="M1.8,-4.6 A4.9,4.9 0 1 0 1.8,4.6 A3.7,3.7 0 1 1 1.8,-4.6 Z" className="dd-moon" />}
             </g>
         </svg>
     );
@@ -360,7 +364,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <button onClick={() => go('#/qibla')}><Compass className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Кыбла')}</span></button>
                 <button onClick={() => setSheet(true)} title={t('шаарды алмаштыруу')}><MapPin className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{city.name}</span></button>
             </nav>
-            <Skyline />
+            <Skyline phase={skyAt(city, now).phase} />
         </div>
     );
 

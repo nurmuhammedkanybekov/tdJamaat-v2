@@ -1,3 +1,4 @@
+import { Skyline } from './Skyline';
 import { errText } from '../utils/errText';
 import React, { useEffect, useState } from 'react';
 import { basmalaOf, loadSurah } from '../app/quranData';
@@ -110,9 +111,8 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         <main className="lgn">
             <div className="lgn-sky hero login-sky" aria-hidden="true">
                 <SkyLayer phase={sky.phase} progress={sky.progress} />
+                <Skyline phase={sky.phase} mosque={false} />
                 <StarField count={110} rich />
-                <span className="lgn-side is-l"><Medallion size={720} className="spin-slow" /></span>
-                <span className="lgn-side is-r"><Medallion size={720} className="spin-slow" /></span>
             </div>
             <header className="lgn-brand animate-fade-up">
                 <span className="lgn-halo" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span>

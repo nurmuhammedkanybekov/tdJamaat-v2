@@ -43,8 +43,11 @@ there only to fill space.
 
 ## The horizon and the cloth
 
-- Under the clock lie three ridges of the Ala-Too in mist and one mosque, dark
-  against the light. Nothing there is outlined, and there are no small houses.
+- Under the clock stand the Ala-Too with snow on them, spruces, a still lake and
+  one mosque, dark against the light. Nothing is outlined, no small houses. The
+  light follows the hour: rose, gold, copper, and blue at night.
+- The clock is a ring of enamel in the same four colours with the marks of a
+  watch around it. Login and the challenges have the mountains without the mosque.
 - **The cloth** (`Weave.tsx`) is a faint pattern behind a page, and it means
   something: star and cross for the Quran, twelve points for the calendar,
   mihrabs for the prayer, beads for the tasbihat, the kerege for the house, the
