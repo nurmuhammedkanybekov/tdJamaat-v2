@@ -203,7 +203,7 @@ export const DayToday: React.FC<{ now: Date; city: City; tahajjudFrom: Date; fre
     return (
         <>
             <section className="day-pr" aria-label={t('Намаздар')}>
-                {fresh && <p className="sec-hint">{t('Намаз окуган сайын белгилеп туруңуз. Калганын колдонмо эсинде сактайт.')}</p>}
+                {fresh && <p className="sec-hint">{t('Намаздан намазга.')}</p>}
                 <Prayers key={dayKey(salahDay(city, now))} now={now} city={city} />
                 {!fresh && open.length > 0 && <button type="button" className="pp-past" onClick={() => go(`#/salah/${dayKey(open[0].d)}`)}><span>{t('Мурунку күндөрдөн {0} намаз белгиленген жок', open.length)}</span><ChevronRight aria-hidden="true" /></button>}
             </section>

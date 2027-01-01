@@ -183,8 +183,8 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
     );
 };
 
-/** The prayers of the day on one line, drawn like the clock: whole behind, dotted ahead. It comes out of the night before Fajr and goes into the night after Isha,
-    so the light of this hour always has a place on it. */
+/** The prayers of the day on the ground the mosque stands on: three to its left, three to its right, and the light of this hour walks along. The line comes out of the night
+    before Fajr and goes into the night after Isha. */
 const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string; next: PrayerKey }> = ({ times, now, tz, next }) => {
     const keys = PRAYER_ORDER, at = keys.map(k => times[k].getTime()), t0 = now.getTime(), DAY = 86400000;
     const stops = [at[5] - DAY, ...at, at[0] + DAY], i = Math.max(0, stops.findIndex((x, n) => n < 7 && t0 >= x && t0 < stops[n + 1]));
@@ -277,7 +277,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const steps = <FirstSteps onCity={() => setSheet(true)} hasAccount={account} />;
     const hero = (
         <div className="today-hero">
-            <Skyline phase={skyAt(city, now).phase} />
             <div className="th-scene">
             <Crown className="draw-in th-crown" style={{ color: 'var(--gold)' }} />
             <div className="th-greet" style={{ color: 'var(--gold)' }}>{linked ? t('Ассалому алейкум, {0}', linked.name) : `${weekday(now)} · ${dayMonth(now)}`}</div>
@@ -300,7 +299,9 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 <p className="dl-low" data-on={tahajjud.running || undefined}>{t('Тахажжуд')} <span className="tabular">{clock(tahajjud.from, city.tz)}</span></p>
             </div>
             </div>
-            <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />
+            <div className="th-ground"><Skyline phase={skyAt(city, now).phase} />
+                <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />
+            </div>
             <nav className="almanac" aria-label={t('Намаз')}>
                 <button onClick={() => go('#/namaz')}><Clock3 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Намаз убактылары')}</span></button>
                 <button onClick={() => go('#/qibla')}><Compass className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Кыбла')}</span></button>
@@ -322,7 +323,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     </div>
                 )}
 
-                {fresh && <p className="here-say">{t('Намаз, Куран, зикир жана күндүн планы бир жерде.')}</p>}
                 <DayToday now={now} city={city} tahajjudFrom={tahajjud.from} fresh={fresh} />
 
                 {fresh && <Here />}

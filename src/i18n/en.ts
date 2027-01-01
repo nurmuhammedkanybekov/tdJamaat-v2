@@ -2996,7 +2996,6 @@ export const EN: Record<string, string> = {
     "Барагым": "My page",
     "{0} ичинен": "of {0}",
     "санагыч": "counter",
-    "Намаз окуган сайын белгилеп туруңуз. Калганын колдонмо эсинде сактайт.": "Mark each prayer after you pray it. The app keeps the rest for you.",
     "Бул жерде эмне бар": "What you can do here",
     "окуу, котормо жана тажвид": "reading, translation and tajweed",
     "бир айга өзүңүзгө максат коюңуз": "set yourself a goal for a month",
@@ -3009,7 +3008,6 @@ export const EN: Record<string, string> = {
     "Санагыч": "Counter",
     "тасбихат, санагыч, Жевшен жана дубалар": "tasbihat, counter, Jawshan and duas",
     "күндүн планы, орозо жана жазмалар": "day plan, fasting and notes",
-    "Намаз, Куран, зикир жана күндүн планы бир жерде.": "Prayer, Quran, dhikr and your day plan in one place.",
     "Казалар": "Qada",
     "эң аз 8 белги": "at least 8 characters",
     "{0}-беттен улантуу": "continue from page {0}",
@@ -3045,4 +3043,5 @@ export const EN: Record<string, string> = {
     "Жевшенди канча күндө бүтүрөсүз?": "How many days to finish the Jawshan?",
     "күнүнө {0} бөлүм": "{0} sections a day",
     "Бүгүн баары окулду": "All five read today",
+    "Намаздан намазга.": "From prayer to prayer.",
 };

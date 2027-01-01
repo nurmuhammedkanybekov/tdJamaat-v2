@@ -45,14 +45,14 @@ there only to fill space.
 
 - **The sky and the clock lead.** Stars, constellations and the moon are what one
   loves here. What stands below them helps and asks for no attention.
-- The land is a background: two massifs with an open valley between them, and one mosque
-  in it. The mountains are sculpted (peaks set by hand, slopes carved by water) and kept
-  as two masks, the body and the light on the high snow; below they sink into mist.
-  They rise beside the words, never behind them, and never brighter than a word.
-- The mosque is one joined building. A minaret grows from a corner of the hall; nothing
-  stands alone like a stick.
-- Everything of the first screen is on one axis: greeting, clock, line of prayers, the
-  small glass bar (prayer times, qibla, city), mosque. The bar is as wide as the clock.
+- Far behind the clock stands the real Kyrgyz Ala-Too with its many peaks, as seen south
+  of Bishkek, rendered from open elevation data (Mapzen terrain tiles, SRTM). Kept as
+  masks: the body, and the light on the snow from the east before noon and from the west
+  after it. The snow is seen, the foot melts into mist, and no peak is brighter than a word.
+- The mosque stands on the line of the prayers: three to its left, three to its right, and
+  the light of the hour walks along. It is one joined building; its minarets grow from it.
+- Prayer times, qibla and the city are one small bar under the times, never wider than the clock.
+- A word to a newcomer is one short line. It never repeats the question under it.
 - One gold line. The clock, the line of the prayers and the horizon are drawn by one hand
   in one tone. Whole is what has passed of the day, dotted is what is to come, on the clock
   and on the line alike. Prayers are small upright diamonds; the one of now wears a second
