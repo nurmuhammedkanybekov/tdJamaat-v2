@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, Pencil, Plus, UserRound, Users } from 'lucide-react';
+import { ChevronRight, Pencil, Plus } from 'lucide-react';
 import { Act, Part } from './DayParts';
 import { PrayerSign } from '../components/TabIcons';
 import { loadLastRead, loadMarkedAt, loadMode } from './quranStore';
@@ -56,7 +56,7 @@ export const Prayers: React.FC<{ now: Date; city: City; on?: Date; journal?: boo
                         <button key={k} type="button" role="radio" aria-checked={k === p} disabled={!can(k)} data-on={k === p || undefined} data-m={v || undefined}
                             aria-label={[name(k), k !== 'witr' && clock(times[k], city.tz), v && SAID[v]()].filter(Boolean).join(', ')} onClick={() => { setEdit(k === p && !!v && !edit); setPicked(k); }}>
                             <PrayerSign name={k} full={lit} /><b>{name(k)}</b><span className="font-display tabular">{k === 'witr' ? '' : clock(times[k], city.tz)}</span>
-                            <i className="pp-mark">{lit && <Check strokeWidth={3} />}</i>
+                            <i className="pp-mark" />
                         </button>
                     );
                 })}
@@ -65,8 +65,8 @@ export const Prayers: React.FC<{ now: Date; city: City; on?: Date; journal?: boo
                 <div className="pq" key={`${p}ask`}>
                     <p>{t('{0} окудуңузбу?', name(p))}</p>
                     <div className="pq-b" role="group" aria-label={t('{0} окудуңузбу?', name(p))}>
-                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}><Users strokeWidth={1.5} /><span>{t('Жамаат менен')}</span></button>}
-                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}>{p === 'witr' ? <Check strokeWidth={1.6} /> : <UserRound strokeWidth={1.5} />}<span>{p === 'witr' ? t('Окудум') : t('Өзүм')}</span></button>
+                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}>{t('Жамаат менен')}</button>}
+                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}>{p === 'witr' ? t('Окудум') : t('Өзүм')}</button>
                     </div>
                     {(over || m) && <div className="pq-s">{over && <button type="button" aria-pressed={m === 'q'} onClick={() => put('q')}>{t('Каза болду')}</button>}{m && <button type="button" onClick={() => put('')}>{t('Белгини алуу')}</button>}</div>}
                 </div>

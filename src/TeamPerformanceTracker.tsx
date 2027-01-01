@@ -312,7 +312,7 @@ const TeamPerformanceTracker: React.FC = () => {
             )}
 
             <main className="page-gutter">
-                <div key={activeView} ref={viewRef} className={`app-container animate-view-in ${activeView === 'overview' ? 'pt-0 md:pt-8' : 'pt-6 sm:pt-8'}`}>
+                <div key={activeView} ref={viewRef} className={`app-container sheets res animate-view-in ${activeView === 'overview' ? 'pt-0 md:pt-8' : 'pt-6 sm:pt-8'}`}>
                     <Suspense fallback={<SectionLoading />}>
                     {activeView === 'overview' && (
                         <OverviewView data={data} weekIndex={weekIndex} insights={insights} onOpenProfile={openProfile} desk={desk || undefined} onChallenges={board ? () => { setActiveView('community'); window.setTimeout(() => document.getElementById('jm-challenges')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); } : undefined} />

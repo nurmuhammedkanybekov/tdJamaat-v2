@@ -8,18 +8,20 @@ export interface Tab { page: string; to: string; label: () => string; icon: Reac
 const SLIDE = 480;
 /** Where the drop of glass comes from and goes to. Every page has a bar of its own, so the way is kept here and the next bar carries it on. */
 type Way = { from: number; to: number; since: number };
-const ways: Record<'foot' | 'top', Way> = { foot: { from: -1, to: -1, since: 0 }, top: { from: -1, to: -1, since: 0 } };
-const head = (at: 'foot' | 'top', to: number, from = ways[at].to, now = performance.now()) => { if (ways[at].to !== to || from !== ways[at].to) ways[at] = { from: from < 0 || to < 0 ? to : from, to, since: now }; return ways[at]; };
+const ways: Record<string, Way> = {};
+const wayOf = (bar: string) => (ways[bar] ??= { from: -1, to: -1, since: 0 });
+const head = (at: string, to: number, from = wayOf(at).to, now = performance.now()) => { if (wayOf(at).to !== to || from !== ways[at].to) ways[at] = { from: from < 0 || to < 0 ? to : from, to, since: now }; return ways[at]; };
 
 /** The bar: at the foot of a phone, at the top of an iPad or a laptop. A tap opens a section. A finger laid on the glass can also slide along it: the drop follows, and the section under it opens when the finger lifts. */
-export const TabBar: React.FC<{ tabs: Tab[]; home: string; at?: 'foot' | 'top' }> = ({ tabs, home, at = 'foot' }) => {
+export const TabBar: React.FC<{ tabs: Tab[]; home: string; at?: 'foot' | 'top'; onOpen?: (page: string) => void }> = ({ tabs, home, at = 'foot', onOpen }) => {
+    const bar = `${at}${onOpen ? '-results' : ''}`;
     const here = tabs.findIndex(x => x.page === home);
-    const [move, setMove] = useState(() => { const w = head(at, here); return { ...w, late: Math.min(SLIDE, performance.now() - w.since) }; });
+    const [move, setMove] = useState(() => { const w = head(bar, here); return { ...w, late: Math.min(SLIDE, performance.now() - w.since) }; });
     const [over, setOver] = useState<number | null>(null);
     const row = useRef<HTMLDivElement>(null), hold = useRef<{ id: number; x: number; at: number | null } | null>(null), slid = useRef(false);
     const open = (i: number, from?: number) => {
-        setMove({ ...head(at, i, from), late: 0 });
-        if (window.location.hash === tabs[i].to) window.scrollTo({ top: 0, behavior: 'smooth' }); else go(tabs[i].to);
+        setMove({ ...head(bar, i, from), late: 0 });
+        if (onOpen) onOpen(tabs[i].page); else if (window.location.hash === tabs[i].to) window.scrollTo({ top: 0, behavior: 'smooth' }); else go(tabs[i].to);
     };
     const drag = (e: React.PointerEvent) => {
         const h = hold.current, el = row.current;

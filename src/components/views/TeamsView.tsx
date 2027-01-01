@@ -17,7 +17,6 @@ import { PointsBreakdown } from '../PointsBreakdown';
 import { cardLabel, cardName, metricLabel, metricName } from '../../utils/metrics';
 import { JattooHouse } from '../Jattoo';
 import { SumTerm, Trajectory } from '../HouseParts';
-import { Corners } from '../Ornament';
 import { ROMAN } from '../../utils/roman';
 
 const TAZ_WHO: Record<string, string> = { inspector: t('Тазалык текшерүүчү'), leader: t('Капитан'), admin: t('Админ') };
@@ -81,7 +80,6 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
             </div>
 
             <section key={team.id} className="house-hero animate-view-in" style={{ '--house': color } as React.CSSProperties}>
-                <Corners inset={8} size={26} />
                 {canEditHouse(team.id) && (
                     <div className="house-hero-edit hidden sm:block">
                         <button onClick={() => onEditHouse(team.id)} className="btn btn-primary"><PenLine className="w-4 h-4" />  {team.submitted ? t('Өзгөртүү') : t('Киргизүү')}</button>

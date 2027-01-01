@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { DayIcon } from './TabIcons';
 import { isAdminRole } from '../services/authService';
-import { BookOpenCheck, KeyRound, ChevronLeft, SunMedium, ChevronRight, Sparkles, Columns2, History, Info, Lock, LogIn, Monitor, Moon, PenLine, Play, Settings2, Share2, Sun
+import { BookOpenCheck, KeyRound, ChevronLeft, ChevronRight, Sparkles, Columns2, History, Info, Lock, LogIn, Monitor, Moon, PenLine, Play, Settings2, Share2, Sun
 } from 'lucide-react';
 import type { AuthUser } from '../services/authService';
 import type { Theme } from '../theme';
@@ -128,8 +129,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                         <span className="font-mark text-[1.45rem] leading-none tracking-[0.02em] max-[400px]:hidden truncate">tdJamaat</span>
                     </div>
                     <div className="flex items-center">
-                        <a href="#/today" className="mr-1 px-2.5 h-10 inline-flex items-center gap-1.5 text-[0.7rem] tracking-[0.2em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
-                            <SunMedium className="w-4 h-4 hidden min-[400px]:inline" strokeWidth={1.5} /><span>{t('Күнүм')}</span>
+                        <a href="#/today" className="mr-1 px-2 h-10 inline-flex items-center gap-1.5 text-[0.95rem] whitespace-nowrap transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
+                            <DayIcon className="w-[1.2rem] h-[1.2rem] max-sm:hidden" /><span>{t('Күнүм')}</span>
                         </a>
                         {authUser && (
                             <span className="hidden sm:inline-flex mr-1">
