@@ -142,18 +142,13 @@ const Jamaat: React.FC = () => {
     );
 };
 
-/** The day as one ring of enamel between two gold edges, noon at the top. Its colour runs through the real light of the day without a seam: gold, copper at sunset,
-    the blue of the night, rose at dawn. Around it goes the track of a watch, inside it a fine engraving. An eight-pointed star stands at each prayer, and the hour itself
-    is a light that leaves its glow behind. */
-const SPIN = Array.from({ length: 90 }, (_, i) => { const a = (i * Math.PI) / 45, x = 100 + 69.5 * Math.cos(a), y = 100 + 69.5 * Math.sin(a); return `M${(x - 11).toFixed(2)} ${y.toFixed(2)}a11 11 0 1 0 22 0a11 11 0 1 0-22 0`; }).join('');
-/** Where a moment stands on the day, in degrees from noon at the top. */
-const turnOf = (times: Record<PrayerKey, Date>, d: Date) => { const m = (x: Date) => x.getHours() * 60 + x.getMinutes() + x.getSeconds() / 60; return ((((m(d) - m(times.dhuhr)) / 4) % 360) + 360) % 360; };
-const star8 = (x: number, y: number, r: number, turn: number) => `M${Array.from({ length: 16 }, (_, i) => { const a = (i * Math.PI) / 8 + turn, k = i % 2 ? r * 0.72 : r; return `${(x + k * Math.cos(a)).toFixed(2)} ${(y + k * Math.sin(a)).toFixed(2)}`; }).join('L')}Z`;
+/** The day as one ring, noon at the top. Its colour runs through the real light of the day without a seam: gold, copper at sunset, the blue of the night, rose at dawn.
+    The prayer of this hour is the bright stretch that grows up to the sun or the moon. */
 const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date, Date] | null; focus: PrayerKey; night: { from: Date; to: Date; running: boolean } }> = ({ times, now, span, focus, night }) => {
-    const R = 88;
+    const R = 92;
     const mins = (d: Date) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
     const noon = mins(times.dhuhr);
-    const ang = (d: Date) => turnOf(times, d);
+    const ang = (d: Date) => ((((mins(d) - noon) / 1440) * 360) % 360 + 360) % 360;
     const pt = (a: number, r = R) => { const rad = (a - 90) * Math.PI / 180; return [100 + r * Math.cos(rad), 100 + r * Math.sin(rad)]; };
     const arc = (a0: number, a1: number, r: number) => {
         const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
@@ -163,29 +158,36 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
     const here = ang(now), [sx, sy] = pt(here);
     const at = (k: PrayerKey) => ang(times[k]), deg = (a: number) => `${a.toFixed(1)}deg`;
     const light = `conic-gradient(var(--dl-day) 0deg, var(--dl-day) ${deg(at('asr') * 0.8)}, var(--dl-dusk) ${deg(at('maghrib'))}, var(--dl-night) ${deg(at('isha') + 8)}, var(--dl-deep) ${deg((at('isha') + at('fajr')) / 2)}, var(--dl-night) ${deg(at('fajr') - 8)}, var(--dl-dawn) ${deg((at('fajr') + at('sunrise')) / 2 + 4)}, var(--dl-day) ${deg(Math.min(354, at('sunrise') + 22))}, var(--dl-day) 360deg)`;
-    const from = span ? ang(span[0]) : 0, gone = span ? ((here - from) % 360 + 360) % 360 : 0;
+    const from = span ? ang(span[0]) : 0, gone = span ? ((here - from) % 360 + 360) % 360 : 0, whole = span ? ((ang(span[1]) - from) % 360 + 360) % 360 : 0;
     const done = span && gone < 359 ? `conic-gradient(from ${deg(from)}, color-mix(in oklab, var(--dl-now) 34%, transparent) 0deg, var(--dl-now) ${deg(Math.max(1, gone))}, transparent ${deg(Math.max(1, gone) + 0.4)}, transparent 360deg)` : undefined;
-    const track = (hour: boolean) => Array.from({ length: 144 }, (_, i) => i).filter(i => (i % 6 === 0) === hour).map(i => ray(i * 2.5 - noon / 4, R + 5, R + (hour ? 8 : 6.400))).join('');
-    const ray = (a: number, r0: number, r1: number) => { const [x0, y0] = pt(a, r0), [x1, y1] = pt(a, r1); return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+    const hours = Array.from({ length: 24 }, (_, h) => (h * 60 - noon) / 4);
+    const marks = (big: boolean) => hours.filter((_, h) => (h % 6 === 0) === big).map(a => { const [x0, y0] = pt(a, R + 5), [x1, y1] = pt(a, R + (big ? 7.4 : 6.4)); return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`; }).join('');
     const n0 = ang(night.from); let n1 = ang(night.to); if (n1 <= n0) n1 += 360;
+    const [nx, ny] = pt(n0, R - 7);
     return (
         <>
             <span className="dl-face" aria-hidden="true" />
             <span className="dl-ring" style={{ background: light }} aria-hidden="true" />
             {done && <><span className="dl-ring is-glow" style={{ background: done }} aria-hidden="true" /><span className="dl-ring is-now" style={{ background: done }} aria-hidden="true" /></>}
-            <span className="dl-ring is-depth" aria-hidden="true" />
             <svg viewBox="0 0 200 200" className="dial-ring day-dial" aria-hidden="true">
                 <defs>
-                    <radialGradient id="dl-pearl" cx=".38" cy=".34" r=".75"><stop className="dl-p-in" /><stop offset="1" className="dl-p-out" /></radialGradient>
-                    <radialGradient id="dl-halo"><stop className="dl-p-in" stopOpacity=".7" /><stop offset=".3" className="dl-p-out" stopOpacity=".26" /><stop offset="1" className="dl-p-out" stopOpacity="0" /></radialGradient>
+                    <radialGradient id="dd-orb"><stop className="dd-orb-in" /><stop offset=".55" className="dd-orb-mid" /><stop offset="1" className="dd-orb-out" /></radialGradient>
+                    <radialGradient id="dd-halo"><stop className="dd-orb-mid" stopOpacity=".6" /><stop offset=".4" className="dd-orb-mid" stopOpacity=".18" /><stop offset="1" className="dd-orb-mid" stopOpacity="0" /></radialGradient>
                 </defs>
-                <path d={SPIN} className="dl-engrave" />
-                {[R - 3, R + 3].map(r => <circle key={r} cx="100" cy="100" r={r} className="dl-edge" />)}
-                <circle cx="100" cy="100" r="98.600" className="dl-edge is-outer" />
-                <path d={track(false)} className="dl-tick" /><path d={track(true)} className="dl-tick is-hour" />
-                <path d={arc(n0, n1, R - 5.400)} className={`dl-night ${night.running ? 'is-running' : ''}`} />
-                {PRAYER_ORDER.map(k => { const [x, y] = pt(at(k)), turn = (at(k) * Math.PI) / 180, big = k === focus; return k === 'sunrise' ? <circle key={k} cx={x} cy={y} r="1.100" className="dl-star" /> : <g key={k}>{big && <path d={star8(x, y, 6.600, turn)} className="dl-star is-halo" />}<path d={star8(x, y, big ? 4.100 : 2.900, turn)} className={`dl-star ${big ? 'is-focus' : ''}`} /></g>; })}
-                <g className="dd-body" data-day={day || undefined} transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`}><circle r="18" fill="url(#dl-halo)" /><circle r="4.300" fill="url(#dl-pearl)" /></g>
+                <path d={marks(false)} className="dl-tick" /><path d={marks(true)} className="dl-tick is-six" />
+                <g className={`dl-night ${night.running ? 'is-running' : ''}`}>
+                    <path d={arc(n0, n1, R - 7)} /><circle cx={nx} cy={ny} r="1.1" />
+                </g>
+                {PRAYER_ORDER.map(k => {
+                    const [x, y] = pt(at(k)), big = k === focus;
+                    if (k === 'sunrise') return <circle key={k} cx={x} cy={y} r="1.3" className="dl-gem" />;
+                    return <rect key={k} x={x - (big ? 3.1 : 2)} y={y - (big ? 3.1 : 2)} width={big ? 6.2 : 4} height={big ? 6.2 : 4} transform={`rotate(45 ${x} ${y})`} className={`dl-gem ${big ? 'is-focus' : ''}`} />;
+                })}
+                {span && gone < whole && (() => { const [x, y] = pt(ang(span[1])); return <circle cx={x} cy={y} r="4.6" className="dl-goal" />; })()}
+                <g className="dd-body" transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`}>
+                    <circle r="15" fill="url(#dd-halo)" />
+                    <circle r={day ? 4.6 : 4} className="dd-orb" />
+                </g>
             </svg>
         </>
     );
@@ -308,13 +310,13 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     <div className="dl-now">{shown ? t('Азыр') : t('Кийинки намаз')}</div>
                     <h1 key={focus.key} className="font-display dial-name" data-long={PRAYER_NAMES[focus.key].length > 7 ? 2 : PRAYER_NAMES[focus.key].length > 5 ? 1 : undefined}>{PRAYER_NAMES[focus.key]}</h1>
                     <div className="dial-below">
+                    <div className="font-display tabular dl-span">
+                        {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
+                    </div>
                     {left > 0 && <div className="dl-left" data-soon={soon || undefined}>{!shown ? t('{0} калды', dur(left)) : goal.key === 'sunrise' ? t('Күн чыкканга {0} калды', dur(left)) : ramadan && goal.key === 'maghrib' ? t('Ифтарга {0} калды', dur(left)) : t('{0} намазына {1}', PRAYER_NAMES[goal.key], dur(left))}</div>}
                     </div>
                 </div>
-                <ol className="dl-times" aria-label={t('Бүгүнкү намаз убактылары')}>
-                    {PRAYER_ORDER.map(k => { const a = turnOf(times, times[k]) * Math.PI / 180; return <li key={k} data-on={k === focus.key || undefined} data-rise={k === 'sunrise' || undefined} style={{ ['--s' as string]: Math.sin(a).toFixed(4), ['--c' as string]: Math.cos(a).toFixed(4) }}><span>{PRAYER_NAMES[k]}</span><b className="font-display tabular">{clock(times[k], city.tz)}</b></li>; })}
-                </ol>
-                <p className="dl-low" data-on={tahajjud.running || undefined}>{t('Тахажжуд')} <b className="tabular">{clock(tahajjud.from, city.tz)}</b></p>
+                <p className="dl-low" data-on={tahajjud.running || undefined}>{t('Тахажжуд')} <span className="tabular">{clock(tahajjud.from, city.tz)}</span></p>
             </div>
             </div>
             <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />

@@ -5,7 +5,7 @@ import { basmalaOf, loadSurah } from '../app/quranData';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
 import { resendConfirmation, sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { Theme } from '../theme';
-import { Corners, Mark, Medallion } from './Ornament';
+import { Mark, Medallion } from './Ornament';
 import { signInWithGoogle } from '../services/memberService';
 import { HornBand, SkyLayer, StarField } from './motion';
 import { skyAt } from '../utils/sky';
@@ -115,9 +115,8 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
                 <StarField count={110} rich />
             </div>
             <header className="lgn-brand animate-fade-up">
-                <span className="lgn-halo" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span>
                 <span className="hero-glow lgn-glow" aria-hidden="true" />
-                <Mark size={52} className="lgn-mark pop-in" style={{ color: 'var(--gold)' }} />
+                <span className="lgn-seal"><span className="lgn-halo" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span><Mark size={52} className="lgn-mark pop-in" style={{ color: 'var(--gold)' }} /></span>
                 <div className="lgn-name font-mark gold-sheen">tdJamaat</div>
                 <span className="lgn-rule" aria-hidden="true"><i /><b /><i /></span>
                 <p dir="rtl" lang="ar" className="lgn-basmala quran-text">{basmala || '\u00a0'}</p>
@@ -132,9 +131,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
 
             <section className="lgn-pane" aria-labelledby="lg-h">
                 <div className="lgn-box">
-                    <Corners inset={6} size={22} />
                     <span className="lgn-hem" aria-hidden="true"><HornBand /></span>
-                    <span className="lgn-water" aria-hidden="true"><Medallion size={420} /></span>
                     <span className="lgn-sweep" aria-hidden="true" />
                     <header className="lgn-head">
                         {step !== 'in' && <button type="button" className="lgn-back" onClick={() => go('in')}><ArrowLeft className="w-4 h-4" />{t('Кирүү')}</button>}

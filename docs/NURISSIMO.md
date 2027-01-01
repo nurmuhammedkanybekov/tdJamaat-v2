@@ -50,14 +50,12 @@ there only to fill space.
   kept, in two masks: from the east before noon, from the west after it. They stay
   faint and misty, never brighter than a word. One mosque, small and
   of the colour of the mist, stands far away with a light in its door. It is whole, and it never competes with the clock.
-- The clock is a fine watch: enamel between two gold edges, running without a seam
-  through gold, copper, the blue of the night and rose; an even track of minutes around
-  it, a faint engraving inside, an eight-pointed star at each prayer. The hour is a
-  light that leaves its glow behind. No numerals, no cartoon sun or moon.
+- The clock is one ring whose colour runs without a seam through gold, copper, the
+  blue of the night and rose. The hour of now is the bright stretch. Everything in the
+  middle stands on one axis and is written straight; no numerals, no cartoon moon.
 - Waiting is counted on thirty-three beads, in index.html and in `Counting.tsx` alike.
-- One thing, one place. On a tablet and a laptop the clock carries the names and times of
-  the prayers around it, so nothing below repeats them; on a phone they stand in a row.
-  In the middle are three things only: now, the prayer, and how long is left.
+- The login card wears the same mushaf frame as the other pages, and the rosette around
+  the emblem is always whole.
 - The first screen fits one screen on a phone, a tablet and a laptop.
 - The login keeps its emblem, the basmala and the framed card.
 - **The cloth** (`Weave.tsx`) is a faint pattern behind a page, and it means
