@@ -35,6 +35,7 @@ there only to fill space.
 - **The frame** (`--frame`) is the border of an old mushaf: cut-in corners, two
   gold lines, the ram's horn. One on a page, for the thing the page is about.
 - **The mihrab** (`--mihrab`) holds the prayer of this hour, and nothing else.
+- A prayed prayer turns gold and filled. One dot is alone, two are with the jamaat.
 - **Glass** is for what is touched: the bar, the menu, tabs, buttons, plans.
 - **Lists lie open on the page**, with hairlines. Do not put every block in a
   rounded box: that is what makes a page look like a template.
