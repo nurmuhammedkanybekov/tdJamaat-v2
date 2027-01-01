@@ -45,14 +45,18 @@ there only to fill space.
 
 - **The sky and the clock lead.** Stars, constellations and the moon are what one
   loves here. What stands below them helps and asks for no attention.
-- Behind the clock lie the real Kyrgyz Ala-Too as seen from Bishkek, rendered from
-  open elevation data (Mapzen Terrain Tiles on AWS: SRTM and others). Only light is
-  kept, in two masks: from the east before noon, from the west after it. They stay
-  faint and misty, never brighter than a word. One mosque, small and
-  of the colour of the mist, stands far away with a light in its door. It is whole, and it never competes with the clock.
-- The clock is one ring whose colour runs without a seam through gold, copper, the
-  blue of the night and rose. The hour of now is the bright stretch. Everything in the
-  middle stands on one axis and is written straight; no numerals, no cartoon moon.
+- The land is a background: two massifs with an open valley between them, and one mosque
+  in it. The mountains are sculpted (peaks set by hand, slopes carved by water) and kept
+  as two masks, the body and the light on the high snow; below they sink into mist.
+  They rise beside the words, never behind them, and never brighter than a word.
+- The mosque is one joined building. A minaret grows from a corner of the hall; nothing
+  stands alone like a stick.
+- Everything of the first screen is on one axis: greeting, clock, line of prayers, the
+  small glass bar (prayer times, qibla, city), mosque. The bar is as wide as the clock.
+- One gold line. The clock, the line of the prayers and the horizon are drawn by one hand
+  in one tone. Whole is what has passed of the day, dotted is what is to come, on the clock
+  and on the line alike. Prayers are small upright diamonds; the one of now wears a second
+  outline; the time of this prayer is a band of light that fills. No colour ring, no numerals.
 - Waiting is counted on thirty-three beads, in index.html and in `Counting.tsx` alike.
 - The login card wears the same mushaf frame as the other pages, and the rosette around
   the emblem is always whole.

@@ -1,42 +1,39 @@
 import React, { useId } from 'react';
 import type { SkyPhase } from '../utils/sky';
 
-/** The horizon under the clock: the real Kyrgyz Ala-Too as it stands south of Bishkek, rendered from open elevation data
-    (Mapzen terrain tiles, SRTM). On the left the peaks of Ala-Archa, on the right Semenov-Tian-Shansky, and the valley between them opens behind the mosque.
-    Two masks of light are kept, from the east and from the west, so the snow is lit from the side where the sun is at that hour.
-    The colours are set by [data-phase] in index.css. */
-const SHORE = 176;
-const dome = (x: number, y: number, r: number) => `M${x - r} ${y}C${x - r * 1.02} ${y - r * 0.56} ${x - r * 0.62} ${y - r * 0.86} ${x - r * 0.2} ${y - r * 0.98}Q${x - r * 0.05} ${y - r * 1.03} ${x} ${y - r * 1.12}Q${x + r * 0.05} ${y - r * 1.03} ${x + r * 0.2} ${y - r * 0.98}C${x + r * 0.62} ${y - r * 0.86} ${x + r * 1.02} ${y - r * 0.56} ${x + r} ${y}Z`;
-const minaret = (x: number, top: number, w: number) => `M${x - w} ${SHORE}V${top + 38}H${x - w - 1.5}V${top + 35.8}H${x - w * 0.9}V${top + 17}H${x - w - 1.1}V${top + 15}H${x - w * 0.8}V${top}L${x} ${top - 18}L${x + w * 0.8} ${top}V${top + 15}H${x + w + 1.1}V${top + 17}H${x + w * 0.9}V${top + 35.8}H${x + w + 1.5}V${top + 38}H${x + w}V${SHORE}Z`;
-const box = (x: number, y: number, w: number) => `M${x} ${y}h${w}V${SHORE}h-${w}Z`;
+/** The land behind the first screen: two massifs, an open valley, and one mosque in it. The mountains are sculpted for this page (peaks set by hand, slopes carved by water)
+    and kept as two masks, the body and the light on the high snow; below they sink into mist. The tone follows the hour by [data-phase] in index.css. */
+const G = 176;
+const dome = (x: number, y: number, r: number) => `M${x - r} ${y}C${x - r * 1.03} ${y - r * 0.6} ${x - r * 0.6} ${y - r * 0.92} ${x} ${y - r * 1.14}C${x + r * 0.6} ${y - r * 0.92} ${x + r * 1.03} ${y - r * 0.6} ${x + r} ${y}Z`;
+const slab = (x0: number, x1: number, y: number) => `M${x0} ${y}H${x1}V${G}H${x0}Z`;
+const both = (f: (d: 1 | -1) => string) => f(-1) + f(1);
+/** A minaret grows out of the corner of the hall: a foot, a shaft that narrows, two balconies and a pointed cap. */
+const minaret = (x: number) => `M${x - 4.6} ${G}V150L${x - 3.3} 145V113H${x - 4.9}V110.4H${x - 2.9}V90H${x - 4.3}V87.6H${x - 2.4}V77.5L${x} 62L${x + 2.4} 77.5V87.6H${x + 4.3}V90H${x + 2.9}V110.4H${x + 4.9}V113H${x + 3.3}V145L${x + 4.6} 150V${G}Z`;
+/** One building: the great dome, the half domes that carry it down, the hall, and a low arcade to each side. */
 const MOSQUE = [
-    minaret(108, 76, 1.9), minaret(292, 76, 1.9), minaret(83, 104, 1.5), minaret(317, 104, 1.5),
-    dome(200, 116, 27), box(171, 115, 58), dome(169, 133, 15), dome(231, 133, 15), dome(200, 137, 19), box(151, 132, 98), dome(142, 147, 9), dome(258, 147, 9), box(131, 146, 138), dome(124, 159, 5.5), dome(276, 159, 5.5), box(118, 158.5, 164)
+    dome(200, 120, 23), slab(176, 224, 119.5), both(d => dome(200 + d * 31, 138, 13)), slab(158, 242, 137.5), both(d => dome(200 + d * 46, 151, 7)), slab(147, 253, 150.5),
+    both(d => minaret(200 + d * 56)), both(d => [0, 1, 2, 3].map(i => dome(200 + d * (66 + i * 10.5), 166, 4.6)).join('')), both(d => slab(Math.min(200 + d * 56, 200 + d * 104), Math.max(200 + d * 56, 200 + d * 104), 165.5))
 ].join('');
-const MOON = 'M197.800 77.200a2.700 2.700 0 1 0 4.400.1 2.050 2.050 0 1 1-4.400-.1Z';
-/** Lamps in the windows: one row under the dome and one along the wall. */
-const win = (x: number, y: number, w: number, h: number) => `M${x - w} ${y}v-${h}q0-${w * 1.2} ${w}-${w * 1.9}q${w} ${w * 0.7} ${w} ${w * 1.9}v${h}z`;
-const LAMPS = [...[-20, -12, -4, 4, 12, 20].map(d => win(200 + d, 128, 1.1, 3.4)), ...[-56, -44, -32, -20, 20, 32, 44, 56].map(d => win(200 + d, 171, 1.5, 5)), win(200, 176, 4.2, 9)].join('');
+const DOOR = `M195.5 ${G}V166.5C195.5 162.5 198 161 200 158.5C202 161 204.5 162.5 204.5 166.5V${G}Z`;
+const MOON = 'M198.3 86.3a2.5 2.5 0 1 0 3.4 0 2 2 0 1 1-3.4 0Z';
 
-const Mosque: React.FC = () => {
+export const Skyline: React.FC<{ phase?: SkyPhase; mosque?: boolean }> = ({ phase, mosque = true }) => {
     const id = useId().replace(/[^a-z0-9]/gi, '');
     return (
-        <svg className="hz-mosque" viewBox="60 54 280 123">
-            <defs>
-                <linearGradient id={`${id}r`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="60" y2="165"><stop className="hz-rim" stopOpacity=".9" /><stop offset="1" className="hz-rim" stopOpacity="0" /></linearGradient>
-                <linearGradient id={`${id}f`} gradientUnits="userSpaceOnUse" x1="72" x2="328" y1="0" y2="0"><stop className="hz-floor" stopOpacity="0" /><stop offset=".25" className="hz-floor" /><stop offset=".75" className="hz-floor" /><stop offset="1" className="hz-floor" stopOpacity="0" /></linearGradient>
-            </defs>
-            <path d={MOSQUE} className="hz-line" stroke={`url(#${id}r)`} /><path d={MOSQUE} className="hz-ink" />
-            <path d={LAMPS} className="hz-lamps" /><path d="M200 86v-4" className="hz-pin" /><path d={MOON} className="hz-crown" />
-            <path d={`M72 ${SHORE - 0.2}H328V${SHORE + 1}H72Z`} fill={`url(#${id}f)`} />
-        </svg>
+        <div className="horizon" data-phase={phase} aria-hidden="true">
+            <span className="hz-range" /><span className="hz-snow" />
+            {mosque && <>
+                <span className="hz-glow" />
+                <svg className="hz-mosque" viewBox="60 56 280 121">
+                    <defs>
+                        <linearGradient id={`${id}m`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="60" y2="172"><stop className="hz-rim" /><stop offset=".5" className="hz-rim" stopOpacity=".5" /><stop offset="1" className="hz-rim" stopOpacity=".12" /></linearGradient>
+                        <linearGradient id={`${id}g`} gradientUnits="userSpaceOnUse" x1="-60" x2="460" y1="0" y2="0"><stop className="hz-rim" stopOpacity="0" /><stop offset=".5" className="hz-rim" stopOpacity=".55" /><stop offset="1" className="hz-rim" stopOpacity="0" /></linearGradient>
+                    </defs>
+                    <path d={MOSQUE} stroke={`url(#${id}m)`} className="hz-edge" /><path d={MOSQUE} className="hz-ink" /><path d={DOOR} className="hz-door" />
+                    <path d="M200 94.5v-4" stroke={`url(#${id}m)`} className="hz-pin" /><path d={MOON} className="hz-moon" />
+                    <path d={`M-60 ${G - 0.1}H460v.5H-60Z`} fill={`url(#${id}g)`} />
+                </svg>
+            </>}
+        </div>
     );
 };
-
-export const Skyline: React.FC<{ phase?: SkyPhase; mosque?: boolean }> = ({ phase, mosque = true }) => (
-    <div className="horizon" data-phase={phase} data-side={phase === 'noon' || phase === 'afternoon' || phase === 'sunset' ? 'west' : 'east'} aria-hidden="true">
-        <span className="hz-sky" /><span className="hz-range" /><span className="hz-snow" /><span className="hz-mist" />
-        <span className="hz-ground" /><span className="hz-glow" />
-        {mosque && <Mosque />}
-    </div>
-);
