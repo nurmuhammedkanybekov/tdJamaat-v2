@@ -7636,3 +7636,4 @@ html.screen .sheets .eyebrow { letter-spacing: .14em; } .sheets .app-sec-h > .ey
 @media (min-width: 1024px) { .sheets > .lg\:grid > :last-child > .sec:first-child { margin-top: .9rem; } }
 .sheets .zt3-go > svg { flex-shrink: 0; } .sheets .sec .pc-day { padding-inline: 0; } @media (max-width: 400px) { .sec .pc-n { font-size: .68rem; } .pc-day > li[data-state="now"] { flex-grow: 1.3; } }
 .sheets :is(.qh-tabs, .fm-kind, .mine-tabs) > button:not([data-on]) { color: var(--text-secondary); }
+.sheets > .sp > *, .sheets .sp-sum > .sec:first-child { margin-top: 0 !important; } .sheets .qd > .gp, .sheets .qd > .sec { margin-top: .9rem; }
