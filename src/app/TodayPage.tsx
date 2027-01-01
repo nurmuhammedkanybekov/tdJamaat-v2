@@ -1,10 +1,11 @@
+import { Coordinates, Qibla } from 'adhan';
 import { Counting } from '../components/Counting';
 import { skyAt } from '../utils/sky';
 import { Skyline } from '../components/Skyline';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
-import { Home as HomeIcon, Trophy, UserRound, Users, Check, ChevronRight, Clock3, Compass, MapPin, MoonStar, PenLine } from 'lucide-react';
-import { Crown, Horn } from '../components/Ornament';
+import { Home as HomeIcon, Trophy, UserRound, Users, Check, ChevronRight, MoonStar, PenLine } from 'lucide-react';
+import { Horn } from '../components/Ornament';
 import type { Theme } from '../theme';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
@@ -193,7 +194,7 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
     const x = (n: number) => (n === 0 ? 0 : n === 7 ? 100 : ((n - 0.5) / 6) * 100);
     const pct = x(i) + (x(i + 1) - x(i)) * part;
     return (
-        <div className="dp2" aria-label={t('Бүгүнкү намаз убактылары')}>
+        <a href="#/namaz" className="dp2" aria-label={t('Намаз убактылары')}>
             <div className="dp2-track" aria-hidden="true"><i className="dp2-gone" style={{ width: `${pct}%` }} /><i className="dp2-ahead" style={{ left: `${pct}%` }} /></div><b className="dp2-now" style={{ left: `${pct}%` }} aria-hidden="true" />
             <ol className="dp2-stations">
                 {keys.map((k, n) => (
@@ -204,7 +205,7 @@ const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string;
                     </li>
                 ))}
             </ol>
-        </div>
+        </a>
     );
 };
 
@@ -275,13 +276,13 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const fresh = !signedIn && !linked && !began && !loadLastRead() && !Object.keys(salah).length && !Object.keys(calendar.tasks).length && !Object.keys(calendar.fasts).length;
     const account = member?.status === 'linked' || member?.status === 'unlinked';
     const steps = <FirstSteps onCity={() => setSheet(true)} hasAccount={account} />;
+    const qibla = Math.round(Qibla(new Coordinates(city.lat, city.lng)));
     const hero = (
         <div className="today-hero">
             <div className="th-scene">
-            <Crown className="draw-in th-crown" style={{ color: 'var(--gold)' }} />
-            <div className="th-greet" style={{ color: 'var(--gold)' }}>{linked ? t('Ассалому алейкум, {0}', linked.name) : `${weekday(now)} · ${dayMonth(now)}`}</div>
+            <div className="th-greet font-display">{linked ? t('Ассалому алейкум, {0}', linked.name) : `${weekday(now)} · ${dayMonth(now)}`}</div>
             <div className="th-date">
-                {linked && `${weekday(now)}, ${dayMonth(now)} · `}<button onClick={() => go('#/calendar')} className="hijri-link">{hijri ? formatHijri(hijri) : t('Календарь')}</button>{ramadan && <span style={{ color: 'var(--gold)' }}> · {t('Рамазан мубарак')}</span>}
+                {linked && `${weekday(now)}, ${dayMonth(now)} · `}<button onClick={() => go('#/calendar')} className="hijri-link">{hijri ? formatHijri(hijri) : t('Календарь')}</button>{' · '}<button onClick={() => setSheet(true)} title={t('шаарды алмаштыруу')} className="hijri-link">{city.name}</button>{ramadan && <span style={{ color: 'var(--gold)' }}> · {t('Рамазан мубарак')}</span>}
                 {!ramadan && (holy || tonight || sunnah || sunnahNext) && <button onClick={() => go('#/calendar')} className="hijri-link hijri-sep" style={{ color: 'var(--gold)' }}>{tonight && (!holy || now.getHours() >= 12) ? t('бүгүн кечинде: {0}', tonight.name()) : holy ? holy.name() : sunnah ? t('сүннөт орозо күнү') : t('эртең сүннөт орозо')}</button>}
             </div>
             <div className="dial" role="timer" data-sky-cover>
@@ -290,23 +291,19 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                     <div className="dl-now">{shown ? t('Азыр') : t('Кийинки намаз')}</div>
                     <h1 key={focus.key} className="font-display dial-name" data-long={PRAYER_NAMES[focus.key].length > 7 ? 2 : PRAYER_NAMES[focus.key].length > 5 ? 1 : undefined}>{PRAYER_NAMES[focus.key]}</h1>
                     <div className="dial-below">
-                    <div className="font-display tabular dl-span">
-                        {shown ? <>{clock(shown.at, city.tz)}<span style={{ color: 'var(--text-muted)' }}> – </span>{clock(shown.endsAt, city.tz)}</> : clock(next.at, city.tz)}
-                    </div>
                     {left > 0 && <div className="dl-left" data-soon={soon || undefined}>{!shown ? t('{0} калды', dur(left)) : goal.key === 'sunrise' ? t('Күн чыкканга {0} калды', dur(left)) : ramadan && goal.key === 'maghrib' ? t('Ифтарга {0} калды', dur(left)) : t('{0} намазына {1}', PRAYER_NAMES[goal.key], dur(left))}</div>}
                     </div>
                 </div>
-                <p className="dl-low" data-on={tahajjud.running || undefined}>{t('Тахажжуд')} <span className="tabular">{clock(tahajjud.from, city.tz)}</span></p>
+                {(tahajjud.running || now >= times.maghrib || now < times.fajr) && <p className="dl-low" data-on={tahajjud.running || undefined}>{t('Тахажжуд')} <span className="tabular">{clock(tahajjud.from, city.tz)}</span></p>}
             </div>
             </div>
             <div className="th-ground"><Skyline phase={skyAt(city, now).phase} />
                 <DayPath times={times} now={now} tz={city.tz} next={shown ? shown.key : next.key} />
             </div>
-            <nav className="almanac" aria-label={t('Намаз')}>
-                <button onClick={() => go('#/namaz')}><Clock3 className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Намаз убактылары')}</span></button>
-                <button onClick={() => go('#/qibla')}><Compass className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{t('Кыбла')}</span></button>
-                <button onClick={() => setSheet(true)} title={t('шаарды алмаштыруу')}><MapPin className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.4} /><span>{city.name}</span></button>
-            </nav>
+            <a href="#/qibla" className="th-qibla" aria-label={t('Кыбла: түндүктөн {0}°', qibla)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" /><g transform={`rotate(${qibla} 12 12)`}><path d="M12 4.5L14.2 12H9.8Z" /><path d="M12 19.5L14.2 12H9.8Z" className="is-tail" /></g></svg>
+                <span>{t('Кыбла')} <b className="tabular">{qibla}°</b></span>
+            </a>
         </div>
     );
 

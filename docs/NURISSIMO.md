@@ -51,7 +51,11 @@ there only to fill space.
   after it. The snow is seen, the foot melts into mist, and no peak is brighter than a word.
 - The mosque stands on the line of the prayers: three to its left, three to its right, and
   the light of the hour walks along. It is one joined building; its minarets grow from it.
-- Prayer times, qibla and the city are one small bar under the times, never wider than the clock.
+- No row of icon, label, icon, label. A thing stands where it belongs: the city in the date,
+  the prayer times open their own page, and the qibla is a real needle under the mosque,
+  turned to the true bearing of the city.
+- The clock says one prayer and how long is left. White is for reading, gold is for now.
+  Tahajjud is written in the clock only from Maghrib to Fajr. One ornament on a screen.
 - A word to a newcomer is one short line. It never repeats the question under it.
 - One gold line. The clock, the line of the prayers and the horizon are drawn by one hand
   in one tone. Whole is what has passed of the day, dotted is what is to come, on the clock

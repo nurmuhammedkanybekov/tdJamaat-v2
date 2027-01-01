@@ -825,7 +825,6 @@ export const EN: Record<string, string> = {
     "Бул аптанын баасы": "This week's rating",
     "Мен": "Me",
     "Азырынча үйүңүздүн жыйынтыгы жок.": "Your house has no results yet.",
-    "Бүгүнкү намаз убактылары": "Today's prayer times",
     "Ассалому алейкум, {0}": "Assalamu alaikum, {0}",
     "Google менен кирүү азырынча жабык: админ Supabase'те «Allow new users to sign up» күйгүзүшү керек.": "Google sign-in is off for now. The admin needs to turn on “Allow new users to sign up” in Supabase.",
     "Google менен кирүү азырынча күйгүзүлө элек (админ үчүн: SETUP.md, 4b).": "Google sign-in is not switched on yet (for the admin: SETUP.md, 4b).",
