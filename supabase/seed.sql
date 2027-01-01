@@ -8,60 +8,60 @@ insert into houses (name, slug, display_order) values
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
-  ('Айбек', 'imam', 1),
-  ('Бектур', 'zam', 2),
-  ('Нурсултан', 'member', 3),
-  ('Эмир', 'member', 4),
-  ('Самат', 'member', 5),
-  ('Улан', 'member', 6)
+  ('Мүчө 1', 'imam', 1),
+  ('Мүчө 2', 'zam', 2),
+  ('Мүчө 3', 'member', 3),
+  ('Мүчө 4', 'member', 4),
+  ('Мүчө 5', 'member', 5),
+  ('Мүчө 6', 'member', 6)
 ) as m(name, role, ord)
 where houses.slug = 'mester';
 
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
-  ('Жоомарт', 'imam', 1),
-  ('Темирлан', 'zam', 2),
-  ('Курманбек', 'member', 3),
-  ('Алмаз', 'member', 4),
-  ('Кутман', 'member', 5),
-  ('Бакай', 'member', 6)
+  ('Мүчө 1', 'imam', 1),
+  ('Мүчө 2', 'zam', 2),
+  ('Мүчө 3', 'member', 3),
+  ('Мүчө 4', 'member', 4),
+  ('Мүчө 5', 'member', 5),
+  ('Мүчө 6', 'member', 6)
 ) as m(name, role, ord)
 where houses.slug = 'damjanich';
 
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
-  ('Нурлан', 'imam', 1),
-  ('Марат', 'zam', 2),
-  ('Азамат', 'member', 3),
-  ('Талант', 'member', 4),
-  ('Эрлан', 'member', 5),
-  ('Бекжан', 'member', 6)
+  ('Мүчө 1', 'imam', 1),
+  ('Мүчө 2', 'zam', 2),
+  ('Мүчө 3', 'member', 3),
+  ('Мүчө 4', 'member', 4),
+  ('Мүчө 5', 'member', 5),
+  ('Мүчө 6', 'member', 6)
 ) as m(name, role, ord)
 where houses.slug = 'pannonia';
 
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
-  ('Мирлан', 'imam', 1),
-  ('Чубак', 'zam', 2),
-  ('Айдар', 'member', 3),
-  ('Эрмек', 'member', 4),
-  ('Санжар', 'member', 5),
-  ('Дастан', 'member', 6)
+  ('Мүчө 1', 'imam', 1),
+  ('Мүчө 2', 'zam', 2),
+  ('Мүчө 3', 'member', 3),
+  ('Мүчө 4', 'member', 4),
+  ('Мүчө 5', 'member', 5),
+  ('Мүчө 6', 'member', 6)
 ) as m(name, role, ord)
 where houses.slug = 'baksai';
 
 insert into members (house_id, name, role, display_order)
 select id, m.name, m.role, m.ord
 from houses, (values
-  ('Руслан', 'imam', 1),
-  ('Бектемир', 'zam', 2),
-  ('Нурбек', 'member', 3),
-  ('Медер', 'member', 4),
-  ('Жыргал', 'member', 5),
-  ('Атай', 'member', 6)
+  ('Мүчө 1', 'imam', 1),
+  ('Мүчө 2', 'zam', 2),
+  ('Мүчө 3', 'member', 3),
+  ('Мүчө 4', 'member', 4),
+  ('Мүчө 5', 'member', 5),
+  ('Мүчө 6', 'member', 6)
 ) as m(name, role, ord)
 where houses.slug = 'dobozy';
 

@@ -36,3 +36,21 @@ export const PrayerIcon: React.FC<P> = p => <TabIcon name="prayer" className={p.
 export const QuranIcon: React.FC<P> = p => <TabIcon name="quran" className={p.className} full={p.full} />;
 export const DhikrIcon: React.FC<P> = p => <TabIcon name="dhikr" className={p.className} full={p.full} />;
 export const CalendarIcon: React.FC<P> = p => <TabIcon name="calendar" className={p.className} full={p.full} />;
+
+const ray = (x: number, y: number, a: number, l = 1.7) => <path key={`${x}${y}`} d={`M${x} ${y - l}l.95 ${l}-.95 ${l}-.95-${l}Z`} transform={`rotate(${a} ${x} ${y})`} fill="currentColor" stroke="none" />;
+const SKY: Record<string, (full: boolean) => React.ReactNode> = {
+    // first light over the edge of the earth, a star still out
+    fajr: f => <><path d="M2.8 18.2h18.400M7.3 18.200a4.7 4.7 0 0 1 9.4 0" fill={f ? 'currentColor' : 'none'} /><path d="M8.5 21.300h7" /><path d="M12 3.200l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.100Z" fill="currentColor" stroke="none" /></>,
+    // the sun at its height
+    dhuhr: f => <><circle cx="12" cy="12" r="4.4" fill={f ? 'currentColor' : 'none'} />{Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return ray(+(12 + 9 * Math.sin(a)).toFixed(2), +(12 - 9 * Math.cos(a)).toFixed(2), i * 45, i % 2 ? 1.3 : 1.9); })}</>,
+    // the sun on its way down, long shadows on the ground
+    asr: f => <><circle cx="12" cy="10" r="3.9" fill={f ? 'currentColor' : 'none'} />{ray(12, 2.7, 0)}{ray(4.7, 10, 90)}{ray(19.3, 10, 90)}{ray(6.9, 4.9, -45, 1.3)}{ray(17.1, 4.9, 45, 1.3)}<path d="M3.5 18h17M7.5 21.200h9" /></>,
+    // half of the sun under the edge
+    maghrib: f => <><path d="M2.8 16.500h18.400M6.7 16.500a5.3 5.3 0 0 1 10.6 0" fill={f ? 'currentColor' : 'none'} />{ray(12, 7.3, 0)}{ray(5.3, 10, -45, 1.4)}{ray(18.7, 10, 45, 1.4)}<path d="M6.5 19.300h11M9.7 22h4.6" /></>,
+    isha: f => <><path d="M19.3 14.600A8 8 0 1 1 10.1 4.300a6.5 6.5 0 0 0 9.2 10.300Z" fill={f ? 'currentColor' : 'none'} /><path d="M17.3 3.600l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9Z" fill="currentColor" stroke="none" /></>,
+    witr: f => <><path d="M18 15.500A6.3 6.3 0 1 1 10.7 7.3 5.1 5.1 0 0 0 18 15.500Z" fill={f ? 'currentColor' : 'none'} />{ray(15.5, 4.5, 0, 1.9)}{ray(20, 9, 0, 1.5)}</>
+};
+/** The sky at the hour of each prayer, in the same hand as the bar. Filled once the prayer is done. */
+export const PrayerSign: React.FC<{ name: string; full?: boolean }> = ({ name, full }) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">{SKY[name]?.(!!full)}</svg>
+);

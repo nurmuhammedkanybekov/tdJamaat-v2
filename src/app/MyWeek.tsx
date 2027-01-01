@@ -84,7 +84,7 @@ export const WeekCard: React.FC<{ totals: WeekTotals; synced: boolean; zikrToday
                 {days.map((d, i) => <li key={i} data-past={(i < dayNo && rows.some(r => r.days[i] > 0)) || undefined} data-empty={(i < dayNo - 1 && !rows.some(r => r.days[i] > 0)) || undefined} data-today={i === dayNo - 1 || undefined}><i /><small>{[t('Жк'), t('Дш'), t('Шш'), t('Шр'), t('Бш'), t('Жм'), t('Иш')][d.getDay()]}</small></li>)}
             </ol>
             <ul className="als">
-                {rows.map(r => <Line key={r.key} name={r.name} dim={!r.total} onClick={() => go(r.to)} fig={r.total || r.plan ? <>{figure(r.total)}{r.plan > 0 && <small> / {figure(r.plan)}</small>}</> : '–'} />)}
+                {rows.map(r => <Line key={r.key} name={r.name} dim={!r.total} share={r.plan > 0 ? r.total / r.plan : undefined} onClick={() => go(r.to)} fig={r.total || r.plan ? <>{figure(r.total)}{r.plan > 0 && <small> / {figure(r.plan)}</small>}</> : '–'} />)}
             </ul>
             <div className="wk7-foot">
                 <span>{synced && !staff ? t('Бул сандарды капитаныңыз да көрөт.') : t('Бүгүн {0} зикир', zikrToday)}</span>

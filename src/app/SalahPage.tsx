@@ -46,8 +46,8 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
     const key = dayKey(day);
     return (
         <AppFrame page="salah" title={t('Намаз')} sub={t('Күнүн басып, намаздарын белгилеңиз')} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[40rem] mx-auto pt-4">
-                <section className="sp-month" aria-label={t('Ай')}>
+            <div className="sheets sp pt-4">
+                <section className="gp sp-month" aria-label={t('Ай')}>
                     <div className="fm-head">
                         <button type="button" onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1, 12))} aria-label={t('Мурунку ай')}><ChevronLeft className="w-5 h-5" /></button>
                         <span aria-live="polite"><b className="font-display">{monthName(month)}</b></span>
@@ -60,7 +60,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                     <p className="sp-key"><span data-m="j">{t('жамаат менен')}</span><span data-m="a">{t('өзүм')}</span><span data-m="q">{t('каза болду')}</span></p>
                 </section>
 
-                <section ref={top} className="sp-day" style={{ scrollMarginTop: '5rem' }}>
+                <section ref={top} className="gp sp-day" style={{ scrollMarginTop: '5rem' }}>
                     <div className="fm-head">
                         <button type="button" onClick={() => move(-1)} aria-label={t('Мурунку күн')}><ChevronLeft className="w-5 h-5" /></button>
                         <span aria-live="polite"><b className="font-display">{key === todayK ? t('Бүгүн') : dayName(day)}</b>{key === todayK ? <small>{dayName(day)}</small> : <button type="button" className="sp-back" onClick={() => { setDay(today); setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12)); }}>{t('Бүгүнгө кайтуу')}</button>}</span>
@@ -69,6 +69,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
                     <Prayers key={key} on={day} now={now} city={city} journal />
                 </section>
 
+                <div className="sp-sum">
                 {(sum.marked > 0 || row > 0) && (
                     <Part title={t('Ушул айда')}>
                         <dl className="sp-sums">
@@ -82,6 +83,7 @@ export const SalahPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
 
                 {owed > 0 && <p className="qd-line">{t('Күндөлүктөн {0} намаз кошулду', figure(owed))}</p>}
                 <p className="sp-lock"><Lock className="w-3.5 h-3.5" />{t('Муну сиз гана көрөсүз')}</p>
+                </div>
             </div>
         </AppFrame>
     );

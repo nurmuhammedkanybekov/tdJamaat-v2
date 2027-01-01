@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pencil, Plus } from 'lucide-react';
-import { Act, Part, Star } from './DayParts';
+import { Check, ChevronRight, Pencil, Plus, UserRound, Users } from 'lucide-react';
+import { Act, Part } from './DayParts';
+import { PrayerSign } from '../components/TabIcons';
 import { loadLastRead, loadMarkedAt, loadMode } from './quranStore';
 import { cachedIndex, loadIndex } from './quranData';
 import { surahAt } from './quranPages';
@@ -47,29 +48,30 @@ export const Prayers: React.FC<{ now: Date; city: City; on?: Date; journal?: boo
     const whole = !picked && !ask && FIVE.every(x => ['j', 'a'].includes(of(x))), left = FIVE.filter(x => can(x) && !of(x));
     const fill = (x: Mark) => { update(s => left.reduce((a, k) => setMark(a, day, k, x), s)); setPicked(null); };
     return (
-        <div className="ps" data-whole={whole || undefined}>
-            <div className="pz" role="radiogroup" aria-label={t('Намаздар')}>
+        <div className="gp pp" data-whole={whole || undefined}>
+            <div className="pp-row" role="radiogroup" aria-label={t('Намаздар')}>
                 {list.map(k => {
                     const v = of(k), lit = v === 'j' || v === 'a';
                     return (
                         <button key={k} type="button" role="radio" aria-checked={k === p} disabled={!can(k)} data-on={k === p || undefined} data-m={v || undefined}
                             aria-label={[name(k), k !== 'witr' && clock(times[k], city.tz), v && SAID[v]()].filter(Boolean).join(', ')} onClick={() => { setEdit(k === p && !!v && !edit); setPicked(k); }}>
-                            <Star on={lit} together={v === 'j'} miss={v === 'q'}><b className="font-display tabular">{k === 'witr' ? '' : clock(times[k], city.tz)}</b></Star><span className="pz-n font-display">{name(k)}</span>
+                            <PrayerSign name={k} full={lit} /><b>{name(k)}</b><span className="font-display tabular">{k === 'witr' ? '' : clock(times[k], city.tz)}</span>
+                            <i className="pp-mark">{lit && <Check strokeWidth={3} />}</i>
                         </button>
                     );
                 })}
             </div>
             {ask ? (
                 <div className="pq" key={`${p}ask`}>
-                    <p>{t('Окудуңузбу?')}</p>
-                    <div className="pq-b font-display" role="group" aria-label={t('{0} окудуңузбу?', name(p))} data-set={!!m || undefined}>
-                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}>{t('Жамаат менен')}</button>}{p !== 'witr' && <i aria-hidden="true" />}
-                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}>{p === 'witr' ? t('Окудум') : t('Өзүм')}</button>
+                    <p>{t('{0} окудуңузбу?', name(p))}</p>
+                    <div className="pq-b" role="group" aria-label={t('{0} окудуңузбу?', name(p))}>
+                        {p !== 'witr' && <button type="button" aria-pressed={m === 'j'} onClick={() => put('j')}><Users strokeWidth={1.5} /><span>{t('Жамаат менен')}</span></button>}
+                        <button type="button" aria-pressed={m === 'a'} onClick={() => put('a')}>{p === 'witr' ? <Check strokeWidth={1.6} /> : <UserRound strokeWidth={1.5} />}<span>{p === 'witr' ? t('Окудум') : t('Өзүм')}</span></button>
                     </div>
                     {(over || m) && <div className="pq-s">{over && <button type="button" aria-pressed={m === 'q'} onClick={() => put('q')}>{t('Каза болду')}</button>}{m && <button type="button" onClick={() => put('')}>{t('Белгини алуу')}</button>}</div>}
                 </div>
             ) : (
-                <button type="button" className="pq-d" key={`${p}${m}`} onClick={() => setEdit(true)}><span className="font-display">{whole ? t('Беш намаз тең окулду') : `${name(p)}, ${p === 'witr' && m === 'a' ? t('окулду') : SAID[m]()}`}</span><Pencil aria-label={t('Оңдоо')} /></button>
+                <button type="button" className="pq-d" key={`${p}${m}`} onClick={() => setEdit(true)}><span>{whole ? t('Беш намаз тең окулду') : `${name(p)}, ${p === 'witr' && m === 'a' ? t('окулду') : SAID[m]()}`}</span><Pencil aria-label={t('Оңдоо')} /></button>
             )}
             {journal && !isToday && left.length > 1 && <div className="pq-s"><button type="button" onClick={() => fill('a')}>{t('Калганын да окугам')}</button><button type="button" onClick={() => fill('x')}>{t('Намаз окулбаган күн')}</button></div>}
         </div>
@@ -144,8 +146,8 @@ const Programme: React.FC<{ now: Date; city: City; tahajjudFrom: Date }> = ({ no
             {v.left > 0 && (
                 <div className="ow">
                     <button type="button" className="ow-n" onClick={() => go('#/kaza')}><b className="font-display tabular">{figure(v.left)}</b><span>{t('каза намаз калды')}<small className="tabular">{t('бүгүн {0} / {1}', v.today, goal)}</small></span></button>
-                    {owed && !closedNow(city, now) && <button type="button" className="ow-add" aria-label={t('{0} казасын окудум', owedName)} onClick={() => updateQada(q => prayed(q, owed.p))}><Star><Plus /></Star>{owedName}</button>}
-                    <span className="ow-line" aria-hidden="true">{Array.from({ length: Math.min(goal, 30) }, (_, i) => <i key={i} data-in={i < Math.round((v.today / goal) * Math.min(goal, 30)) || undefined} />)}</span>
+                    {owed && !closedNow(city, now) && <button type="button" className="ow-add" aria-label={t('{0} казасын окудум', owedName)} onClick={() => updateQada(q => prayed(q, owed.p))}><Plus strokeWidth={1.8} />{owedName}</button>}
+                    <span className="bar" aria-hidden="true"><i style={{ width: `${goal ? Math.min(100, (v.today / goal) * 100) : 0}%` }} /></span>
                 </div>
             )}
         </Part>
@@ -203,10 +205,10 @@ export const DayToday: React.FC<{ now: Date; city: City; tahajjudFrom: Date; fre
             <section className="day-pr" aria-label={t('Намаздар')}>
                 {fresh && <p className="sec-hint">{t('Намаз окуган сайын белгилеп туруңуз. Калганын колдонмо эсинде сактайт.')}</p>}
                 <Prayers key={dayKey(salahDay(city, now))} now={now} city={city} />
-                {!fresh && open.length > 0 && <p className="day-ways"><button type="button" onClick={() => go(`#/salah/${dayKey(open[0].d)}`)}>{t('Мурунку күндөрдөн {0} намаз белгиленген жок', open.length)}</button></p>}
+                {!fresh && open.length > 0 && <button type="button" className="pp-past" onClick={() => go(`#/salah/${dayKey(open[0].d)}`)}><span>{t('Мурунку күндөрдөн {0} намаз белгиленген жок', open.length)}</span><ChevronRight aria-hidden="true" /></button>}
             </section>
-            {!fresh && <NowPart now={now} city={city} />}
-            {!fresh && <Programme now={now} city={city} tahajjudFrom={tahajjudFrom} />}
+            {!fresh && <div className="dg-a"><NowPart now={now} city={city} /></div>}
+            {!fresh && <div className="dg-b"><Programme now={now} city={city} tahajjudFrom={tahajjudFrom} /></div>}
         </>
     );
 };

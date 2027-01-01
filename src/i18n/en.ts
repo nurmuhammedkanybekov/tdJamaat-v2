@@ -3021,7 +3021,6 @@ export const EN: Record<string, string> = {
     "Казалар": "Qada",
     "эң аз 8 белги": "at least 8 characters",
     "{0}-беттен улантуу": "continue from page {0}",
-    "Мурунку күндөрдөн {0} намаз белгиленген жок": "{0} {0|prayer|prayers} from earlier days not marked",
     "Жаңы план, мисалы Куран 20 бет": "New plan, like Quran 20 pages",
     "{0} намазынан кийин": "After {0}",
     "бүгүн {0}": "{0} today",
@@ -3032,7 +3031,6 @@ export const EN: Record<string, string> = {
     "{0} / {1} түн": "{0} / {1} nights",
     "каза намаз калды": "qada prayers left",
     "күндөр, каза, убакыттар жана кыбла": "your days, qada, times and qibla",
-    "Окудуңузбу?": "Have you prayed?",
     "Интернет жок": "No internet",
     "Барак ачылган жок": "The page did not open",
     "Бир ката кетти": "Something went wrong",
@@ -3040,4 +3038,5 @@ export const EN: Record<string, string> = {
     "Бир аздан кийин өзү кайра аракет кылат.": "It will try again by itself in a moment.",
     "Белгилегендериңиз сакталып турат.": "What you marked is safe.",
     "Интернет жай, барак жүктөлүп жатат": "The internet is slow, the page is loading",
+    "Мурунку күндөрдөн {0} намаз белгиленген жок": "{0|prayer|prayers} from earlier days not marked",
 };

@@ -7,17 +7,18 @@ export interface Tab { page: string; to: string; label: () => string; icon: Reac
 
 const SLIDE = 480;
 /** Where the drop of glass comes from and goes to. Every page has a bar of its own, so the way is kept here and the next bar carries it on. */
-let way = { from: -1, to: -1, since: 0 };
-const head = (to: number, from = way.to, now = performance.now()) => { if (way.to !== to || from !== way.to) way = { from: from < 0 || to < 0 ? to : from, to, since: now }; return way; };
+type Way = { from: number; to: number; since: number };
+const ways: Record<'foot' | 'top', Way> = { foot: { from: -1, to: -1, since: 0 }, top: { from: -1, to: -1, since: 0 } };
+const head = (at: 'foot' | 'top', to: number, from = ways[at].to, now = performance.now()) => { if (ways[at].to !== to || from !== ways[at].to) ways[at] = { from: from < 0 || to < 0 ? to : from, to, since: now }; return ways[at]; };
 
-/** The bar at the foot. A tap opens a section. A finger laid on the glass can also slide along it: the drop follows, and the section under it opens when the finger lifts. */
-export const TabBar: React.FC<{ tabs: Tab[]; home: string }> = ({ tabs, home }) => {
+/** The bar: at the foot of a phone, at the top of an iPad or a laptop. A tap opens a section. A finger laid on the glass can also slide along it: the drop follows, and the section under it opens when the finger lifts. */
+export const TabBar: React.FC<{ tabs: Tab[]; home: string; at?: 'foot' | 'top' }> = ({ tabs, home, at = 'foot' }) => {
     const here = tabs.findIndex(x => x.page === home);
-    const [move, setMove] = useState(() => { const w = head(here); return { ...w, late: Math.min(SLIDE, performance.now() - w.since) }; });
+    const [move, setMove] = useState(() => { const w = head(at, here); return { ...w, late: Math.min(SLIDE, performance.now() - w.since) }; });
     const [over, setOver] = useState<number | null>(null);
     const row = useRef<HTMLDivElement>(null), hold = useRef<{ id: number; x: number; at: number | null } | null>(null), slid = useRef(false);
     const open = (i: number, from?: number) => {
-        setMove({ ...head(i, from), late: 0 });
+        setMove({ ...head(at, i, from), late: 0 });
         if (window.location.hash === tabs[i].to) window.scrollTo({ top: 0, behavior: 'smooth' }); else go(tabs[i].to);
     };
     const drag = (e: React.PointerEvent) => {
@@ -38,11 +39,11 @@ export const TabBar: React.FC<{ tabs: Tab[]; home: string }> = ({ tabs, home }) 
     };
     const lit = over ?? move.to;
     return (
-        <nav className="tabbar md:hidden" aria-label={t('Бөлүмдөр')}>
+        <nav className={at === 'top' ? 'tabbar is-top max-md:hidden' : 'tabbar md:hidden'} aria-label={t('Бөлүмдөр')}>
             <div ref={row} className="tabbar-row" data-none={lit < 0 || undefined} data-drag={over !== null || undefined}
                 onPointerDown={e => { if (e.isPrimary && e.button === 0) { slid.current = false; hold.current = { id: e.pointerId, x: e.clientX, at: null }; } }}
                 onPointerMove={drag} onPointerUp={e => lift(e, true)} onPointerCancel={e => lift(e, false)} onLostPointerCapture={e => lift(e, false)}
-                style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`, '--from': Math.max(0, move.from), '--at': Math.max(0, move.to), '--late': `-${Math.round(move.late)}ms` } as React.CSSProperties}>
+                style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`, '--n': tabs.length, '--from': Math.max(0, move.from), '--at': Math.max(0, move.to), '--late': `-${Math.round(move.late)}ms` } as React.CSSProperties}>
                 <span key={`${move.from}-${move.to}`} className="tabbar-drop" aria-hidden="true" />
                 {tabs.map(({ page, to, label, icon: Icon }, i) => (
                     <button key={page} type="button" data-section={page} data-to={to} data-lit={i === lit || undefined} aria-current={i === move.to ? 'page' : undefined} className="tabbar-item"

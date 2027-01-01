@@ -76,9 +76,9 @@ export const AppFrame: React.FC<{
     const linked = member?.status === 'linked' ? member.link : null;
     const someone = !!linked || member?.status === 'unlinked';
     const sections = SECTIONS, home = HOME_OF[page] ?? page, family = back === undefined ? FAMILY[home as AppPage] : undefined;
-    const wideExtra = signedIn ? { page: 'results' as const, label: () => t('Жыйынтык'), icon: Trophy }
-        : linked ? { page: 'house' as const, label: () => t('Үйүм'), icon: HomeIcon } : null;
-    const wideSections: typeof SECTIONS = wideExtra ? [...SECTIONS, wideExtra] : SECTIONS;
+    const wideExtra = signedIn ? { page: 'results', to: '#/overview', label: () => t('Жыйынтык'), icon: Trophy }
+        : linked ? { page: 'house', to: '#/house', label: () => t('Үйүм'), icon: HomeIcon } : null;
+    const wideTabs = wideExtra ? [...TABS, wideExtra] : TABS;
     void someone;
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
     const open = (p: AppPage | 'results') => go(p === 'results' ? '#/overview' : `#/${p}`);
@@ -143,19 +143,7 @@ export const AppFrame: React.FC<{
                 </div>
             </header>
 
-            <nav className="app-deskbar hidden md:block sticky top-0 z-30 page-gutter" aria-label={t('Бөлүмдөр')} style={{ backgroundColor: 'color-mix(in oklab, var(--page-plane) 90%, transparent)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
-                <div className="app-container flex justify-center gap-2 lg:gap-6">
-                    {wideSections.map(s => {
-                        const active = s.page === home;
-                        return (
-                            <button key={s.page} data-section={s.page} onClick={() => (s.to ? go(s.to) : open(s.page))} aria-current={active ? 'page' : undefined} className="relative whitespace-nowrap px-3 py-4 text-[0.68rem] tracking-[0.26em] uppercase transition-colors hover:text-[var(--text-primary)]" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>
-                                {s.label()}
-                                {active && <span aria-hidden="true" className="absolute left-3 right-3 bottom-[-1px] h-[2px]" style={{ backgroundColor: 'var(--gold)' }} />}
-                            </button>
-                        );
-                    })}
-                </div>
-            </nav>
+            <TabBar key={`top${home}`} at="top" home={home} tabs={wideTabs} />
 
             </>}
             {family && (

@@ -146,7 +146,7 @@ const CLOSED: Record<string, () => string> = { sunrise: () => t('Күн чыгы
 const Rules: React.FC<{ now: Date }> = ({ now }) => {
     const city = loadCity();
     return (
-        <details className="qd-more">
+        <details className="gp qd-more">
             <summary>{t('Казанын эрежелери')}<ChevronRight className="w-4 h-4" /></summary>
             <ul className="qd-times">{closedTimes(city, now).map(c => <li key={c.k}><span>{CLOSED[c.k]()}</span><b className="tabular">{clock(c.from, city.tz)}–{clock(c.to, city.tz)}</b></li>)}</ul>
             <p>{t('Ушул үч учурда каза окулбайт, калган убакытта окулат.')}</p>
@@ -192,13 +192,13 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
 
     return (
         <AppFrame page="kaza" title={t('Каза намаздар')} sub={t('Калган намаздардын эсеби жана күндүк максат')} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[40rem] mx-auto pt-4 qd">
+            <div className="max-w-[42rem] mx-auto pt-4 qd sheets">
                 {!v.started ? <Setup store={store} onSave={save} /> : (<>
                     {v.left > 0 ? (<>
                         <p className="qd-total"><b className="font-display tabular">{figure(v.left)}</b><span>{t('намаз калды')}</span></p>
                         {closed && today && <p className="qd-shut" role="status">{t('{0}. {1} кийин окулат', CLOSED[closed.k](), clock(closed.to, city.tz))}</p>}
                         <Wheel v={v} pace={pace} now={nowRow} sel={row.p} goal={goal} label={today ? t('БҮГҮН') : `${WD[picked.getDay()]} ${picked.getDate()}`} onTap={tap} />
-                        <div className="qd-row">
+                        <div className="gp qd-row">
                             <b className="font-display">{qadaName(row.p)}</b>
                             <span className="ch-step">
                                 <button type="button" disabled={!row.today} onClick={() => { setChosen(row.p); update(s => prayed(s, row.p, -1, on)); }} aria-label={t('{0}, бүгүнкүнү бирге азайтуу', qadaName(row.p))}><Minus className="w-4 h-4" /></button>
@@ -209,7 +209,7 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                     </>) : (
                         <section className="qd-hero"><Horn size={40} strokeWidth={3} /><div className="qd-n is-done font-display">{t('Каза калган жок')}</div><p className="qd-line">{t('Аллах кабыл кылсын.')}</p></section>
                     )}
-                    <div className="qd-week" role="radiogroup" aria-label={t('Күн')}>
+                    <div className="gp qd-week" role="radiogroup" aria-label={t('Күн')}>
                         {week.map((x, i) => <button key={dayKey(x.d)} type="button" role="radio" aria-checked={6 - i === dayAt} data-on={6 - i === dayAt || undefined} data-full={x.n >= pace * v.rows.length || undefined} data-some={x.n > 0 || undefined} onClick={() => setDayAt(6 - i)} aria-label={t('{0}-күнү {1} каза', x.d.getDate(), x.n)}><small>{WD[x.d.getDay()]}</small><b className="tabular">{x.d.getDate()}</b><i className="tabular">{x.n || ''}</i></button>)}
                     </div>
                     {canDay.length > 1 && <button type="button" className="qd-all" onClick={() => act(t('Бир күндүк каза окулду'), s => prayedDay(s, on), s => canDay.reduce((x, r) => prayed(x, r.p, -1, on), s))}><Plus className="w-4 h-4" />{t('Бир күндүк каза')}</button>}
@@ -224,7 +224,7 @@ export const KazaPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = (
                             </div>
                         )}
                     </RoadMap>
-                    <nav className="qd-doors">
+                    <nav className="gp qd-doors">
                         <button type="button" onClick={() => go('#/salah')}><CalendarCheck2 strokeWidth={1.3} /><span>{t('Намаз күндөлүгү')}</span></button>
                         <button type="button" onClick={() => go('#/orozo')}><MoonStar strokeWidth={1.3} /><span>{t('Каза орозолор')}</span></button>
                         <button type="button" onClick={() => setEditing(true)}><Pencil strokeWidth={1.3} /><span>{t('Санды оңдоо')}</span></button>

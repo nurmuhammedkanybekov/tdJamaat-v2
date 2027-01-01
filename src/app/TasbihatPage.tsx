@@ -11,6 +11,7 @@ import MEANINGS from './tasbihat/meanings.json';
 import { AppFrame, Problem, Section, Waiting } from './AppFrame';
 import { Medallion } from '../components/Ornament';
 import { NightSky } from '../components/NightSky';
+import { PrayerSign } from '../components/TabIcons';
 import { go, goBack } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Block, Line, Part, Tasbihat, TasbihatId } from './tasbihat';
@@ -108,7 +109,7 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                     <div><b className="font-display tabular">{best}</b><span>{t('эң узун катар')}</span></div>
                 </div>
                 <Section eyebrow={t('Беш убак')}>
-                    <ol className="pc-day">
+                    <ol className="gp pc-day">
                         {TASBIHAT_ORDER.map(id => {
                             const done = tasbihatDone(practice, id, day);
                             const past = before || times[id].getTime() < now.getTime();
@@ -117,8 +118,9 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                                 <li key={id} data-state={state}>
                                     <button type="button" className="pc-open" onClick={() => go(`#/tasbihat/${id}`)} aria-current={id === current ? 'true' : undefined}
                                         aria-label={`${PRAYER_NAMES[id]}, ${clock(times[id], city.tz)}: ${state === 'done' ? t('окулду') : state === 'now' ? t('азыр окуу убактысы') : state === 'missed' ? t('окула элек') : untilText(times[id].getTime() - now.getTime())}`}>
-                                        <span className="pc-t font-display tabular">{clock(times[id], city.tz)}</span>
+                                        <PrayerSign name={id} full={done} />
                                         <span className="pc-n">{PRAYER_NAMES[id]}</span>
+                                        <span className="pc-t font-display tabular">{clock(times[id], city.tz)}</span>
                                     </button>
                                     <button type="button" className="pc-tick" onClick={() => { savePractice(markTasbihat(loadPractice(), id, !done, day)); bump(n => n + 1); }} aria-pressed={done} aria-label={done ? t('Белгини алуу') : t('Окулду деп белгилөө')}>
                                         {done && <Check className="w-3 h-3" strokeWidth={2.8} />}

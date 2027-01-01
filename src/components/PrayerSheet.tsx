@@ -83,14 +83,14 @@ export const PrayerTimetable: React.FC<{ onCityChange?: (c: City) => void; arc?:
                         })}
                     </ol>
                 )}
-                <div className="tahajjud-row">
+                <div className="gp pt-week"><div className="tahajjud-row">
                     <span className="font-display text-[1.35rem]" style={{ color: tahajjud.running ? 'var(--gold)' : 'var(--text-muted)' }}>{t('Тахажжуд')}</span>
                     <span className="leader" />
                     <span className="font-display text-[1.35rem] tabular whitespace-nowrap" style={{ color: tahajjud.running ? 'var(--gold)' : 'var(--text-secondary)' }}>{clock(tahajjud.from, city.tz)} – {clock(tahajjud.to, city.tz)}</span>
                 </div>
 
-                <div className="overflow-x-auto -mx-1">
-                    <table className="data-table w-full" style={{ minWidth: 330 }}>
+                <div className="overflow-x-auto">
+                    <table className="data-table w-full" style={{ minWidth: 290 }}>
                         <thead>
                             <tr>
                                 <th style={{ paddingLeft: "0.3rem" }}><span className="sr-only">{t('Күн')}</span></th>
@@ -106,6 +106,7 @@ export const PrayerTimetable: React.FC<{ onCityChange?: (c: City) => void; arc?:
                             ))}
                         </tbody>
                     </table>
+                </div>
                 </div>
 
                 <p className="text-[0.8rem] italic" style={{ color: 'var(--text-muted)' }}>

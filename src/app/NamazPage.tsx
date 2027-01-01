@@ -77,7 +77,7 @@ const QiblaLine: React.FC = () => {
     useEffect(() => { const on = () => setCity(loadCity()); window.addEventListener('tdjamaat-city', on); return () => window.removeEventListener('tdjamaat-city', on); }, []);
     const deg = Math.round(Qibla(new Coordinates(city.lat, city.lng)));
     return (
-        <button type="button" className="qb-line" onClick={() => go('#/qibla')}>
+        <button type="button" className="gp qb-line" onClick={() => go('#/qibla')}>
             <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" /><path d="M24 5v4M24 39v4M5 24h4M39 24h4" /><path d="M24 8L28 24L24 28L20 24Z" className="is-on" transform={`rotate(${deg} 24 24)`} /></svg>
             <span><b className="font-display">{t('Кыбла')}</b><small className="tabular">{t('түндүктөн {0}°', deg)}</small></span><ChevronRight className="w-4 h-4" />
         </button>
@@ -88,7 +88,7 @@ export const NamazPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     useHashAnchor(['nafil']);
     return (
     <AppFrame page="namaz" title={t('Намаз убактылары')} theme={theme} onToggleTheme={onToggleTheme}>
-        <div className="max-w-[38rem] mx-auto pt-6">
+        <div className="max-w-[42rem] mx-auto pt-6 sheets">
             <PrayerTimetable arc />
             <QiblaLine />
             <Voluntary />

@@ -13,9 +13,10 @@ export const Part: React.FC<{ title: string; more?: string; onMore?: () => void;
     </section>
 );
 
-/** One line of a list as an old almanac sets it: the name, a row of dots, the figure. */
-export const Line: React.FC<{ name: string; note?: React.ReactNode; fig?: React.ReactNode; dim?: boolean; onClick: () => void }> = ({ name, note, fig, dim, onClick }) => (
-    <li><button type="button" className="al" onClick={onClick}><span>{name}{note && <small className="tabular">{note}</small>}</span><i className="leader" aria-hidden="true" />{fig != null ? <b className="font-display tabular" data-dim={dim || undefined}>{fig}</b> : <ChevronRight aria-hidden="true" />}</button></li>
+/** One row of a list, as the side menu has them: a sign, a name with a quiet line, and the figure at the end. With a plan a thin line shows how far it is. */
+export const Line: React.FC<{ icon?: React.ComponentType<{ className?: string; strokeWidth?: number }>; name: string; note?: React.ReactNode; fig?: React.ReactNode; dim?: boolean; share?: number; onClick: () => void }> = ({ icon: Icon, name, note, fig, dim, share, onClick }) => (
+    <li><button type="button" className="al" onClick={onClick}>{Icon && <Icon className="al-i" strokeWidth={1.4} />}<span>{name}{note && <small className="tabular">{note}</small>}</span>{fig != null && <b className="font-display tabular" data-dim={dim || undefined}>{fig}</b>}<ChevronRight className="al-go" aria-hidden="true" />
+        {share != null && <span className="bar" aria-hidden="true"><i style={{ width: `${Math.min(100, share * 100)}%` }} /></span>}</button></li>
 );
 
 const STAR = 'M20,1 L25.54,6.62 L33.44,6.56 L33.38,14.46 L39,20 L33.38,25.54 L33.44,33.44 L25.54,33.38 L20,39 L14.46,33.38 L6.56,33.44 L6.62,25.54 L1,20 L6.62,14.46 L6.56,6.56 L14.46,6.62 Z';
