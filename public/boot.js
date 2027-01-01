@@ -2,6 +2,10 @@ try { if (localStorage.getItem('tdjamaat-theme') === 'light') document.documentE
 // Ask for the opened page and its language at once, without waiting for the main script to find them.
 try {
     var files = JSON.parse(document.querySelector('meta[name="td-files"]').content);
+    // The styles are asked for from here, so the splash is painted without waiting for them. The app waits for tdCss (main.tsx).
+    if (files.css) window.tdCss = Promise.all(files.css.map(function (f) {
+        return new Promise(function (ready) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.crossOrigin = ''; l.href = f; l.onload = ready; document.head.appendChild(l); });
+    }));
     var way = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
     var page = way[0] === 'challenges' && way[1] === 'camp' ? 'camp' : way[0] || 'today';
     var lang = localStorage.getItem('tdjamaat-lang');

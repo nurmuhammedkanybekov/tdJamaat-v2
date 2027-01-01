@@ -1,9 +1,10 @@
+import { Counting } from './Counting';
 import React from 'react';
 import { ArrowDown, ArrowUp, Minus, X } from 'lucide-react';
 import { useModal } from '../hooks/useModal';
 import { useBackCloses } from '../hooks/useBackCloses';
 import { perfBarColor } from '../utils/style';
-import { Crown, Mark } from './Ornament';
+import { Mark } from './Ornament';
 import { t } from '../i18n';
 
 export const Movement: React.FC<{ delta: number | null; size?: 'sm' | 'md'; onDark?: boolean }> = ({ delta, size = 'sm', onDark }) => {
@@ -134,14 +135,7 @@ export const Sheet: React.FC<{
     );
 };
 
-export const LoadingScreen: React.FC = () => (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6" style={{ backgroundColor: 'var(--page-plane)' }} aria-busy="true" aria-label={t('Жүктөлүүдө')}>
-        <Mark size={72} className="animate-fade-in" style={{ color: 'var(--gold)' }} />
-        <Crown className="draw-in w-[min(16rem,64%)] h-auto -mt-2" style={{ color: 'var(--gold-dim)' }} />
-        <div className="font-mark text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>tdJamaat</div>
-        <div className="eyebrow">{t('Жүктөлүүдө')}</div>
-    </div>
-);
+export const LoadingScreen: React.FC = () => <div className="cnt-screen" aria-busy="true"><Counting size={208} mark say={<span className="font-mark">tdJamaat</span>} /></div>;
 
 export const StateCard: React.FC<{ title: string; text: string; action?: React.ReactNode }> = ({ title, text, action }) => (
     <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: 'var(--page-plane)' }}>

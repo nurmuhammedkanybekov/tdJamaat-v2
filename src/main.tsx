@@ -36,7 +36,16 @@ try {
   }
 } catch {}
 
-finishGoogleReturn().finally(() => {
+/** The styles come by boot.js. If an older boot.js is still kept on the phone, they are asked for here. */
+const styles = async (): Promise<unknown> => {
+  const w = window as { tdCss?: Promise<unknown> };
+  if (w.tdCss) return w.tdCss;
+  let list: string[] = [];
+  try { list = (JSON.parse(document.querySelector<HTMLMetaElement>('meta[name="td-files"]')?.content ?? '{}') as { css?: string[] }).css ?? []; } catch {}
+  return Promise.all(list.map(href => new Promise(ready => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = ready; l.onerror = ready; document.head.appendChild(l); })));
+};
+
+Promise.allSettled([finishGoogleReturn(), styles()]).then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

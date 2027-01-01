@@ -4,6 +4,7 @@ import { Backdrop } from '../components/Backdrop';
 import type { Sky } from '../components/Backdrop';
 import { ArrowLeft, CalendarCheck2, CircleDot, Clock3, HandHeart, History, Moon, Shield, ScrollText, Sun, Trophy, UserRound, CalendarDays, NotebookPen } from 'lucide-react';
 import { HousesIcon, CalendarIcon, DayIcon, DhikrIcon, PrayerIcon, QuranIcon } from '../components/TabIcons';
+import { Counting } from '../components/Counting';
 import { Crown, Mark } from '../components/Ornament';
 import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
 import { useNow } from '../hooks/useNow';
@@ -181,4 +182,4 @@ export const Problem: React.FC<{ onRetry: () => void }> = ({ onRetry }) => (
     </div>
 );
 
-export const Waiting: React.FC = () => <div className="py-20 flex justify-center" aria-busy="true"><div className="skeleton h-1 w-24" /></div>;
+export const Waiting: React.FC = () => <div className="py-20" aria-busy="true"><Counting /></div>;

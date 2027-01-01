@@ -1,3 +1,4 @@
+import { Counting } from './Counting';
 import { errText } from '../utils/errText';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, ListChecks, Loader2, Lock, Sparkles } from 'lucide-react';
@@ -145,7 +146,7 @@ export const TazalykPanel: React.FC<{
     useEffect(() => { load(); }, []);
 
     if (error) return <p role="alert" className="px-5 py-8 text-center" style={{ color: 'var(--danger)' }}>{error}</p>;
-    if (!board || week === null) return <div className="py-16 flex justify-center" aria-busy="true"><div className="skeleton h-1 w-24" /></div>;
+    if (!board || week === null) return <div className="py-16 flex justify-center" aria-busy="true"><Counting /></div>;
 
     const latestSeason = [...board.seasons].sort((a, b) => b.firstWeek - a.firstWeek)[0];
     const weeks = board.weeks.filter(w => !latestSeason || w.weekNumber >= latestSeason.firstWeek).slice(-10).reverse();

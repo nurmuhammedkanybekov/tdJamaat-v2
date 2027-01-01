@@ -11,6 +11,8 @@ import { METRIC_UNIT as UNIT } from '../utils/metricUnit';
 import { lastFilled } from '../utils/lastFilled';
 import { t } from '../i18n';
 import { StarField } from './motion';
+/** A metric's name inside a sentence: small letters, but the Quran and the names of Allah's words keep theirs. */
+const inText = (v: string) => v.toLowerCase().replace(/(^|\s)(quran|куран|коран)/gu, (_m, a: string, b: string) => a + b[0].toUpperCase() + b.slice(1));
 
 const big = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
@@ -120,10 +122,10 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта · {1}-аптага караганда', data.weeks[last].weekNumber, data.weeks[last - 1].weekNumber)}</div>
                     <p className="font-display text-[1.6rem] sm:text-[2rem] leading-snug mt-2" style={{ color: 'var(--text-primary)' }}>
                         {pulse.best.pct > 0
-                            ? t('Бул апта жамаат {0} {1}% көбүрөөк аткарды.', metricName(pulse.best.m).toLowerCase(), Math.round(pulse.best.pct))
+                            ? t('Бул апта жамаат {0} {1}% көбүрөөк аткарды.', inText(metricName(pulse.best.m)), Math.round(pulse.best.pct))
                             : t('Бул апта бардык көрсөткүч өткөн аптадан бир аз төмөн. Кийинки аптада көтөрөбүз, иншаллах.')}
                     </p>
-                    {pulse.worst && pulse.worst.pct < -5 && pulse.best.pct > 0 && <p className="text-[0.95rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Эң көп төмөндөгөнү: {0} ({1}%).', metricName(pulse.worst.m).toLowerCase(), Math.round(pulse.worst.pct))}</p>}
+                    {pulse.worst && pulse.worst.pct < -5 && pulse.best.pct > 0 && <p className="text-[0.95rem] italic mt-2" style={{ color: 'var(--text-muted)' }}>{t('Эң көп төмөндөгөнү: {0} ({1}%).', inText(metricName(pulse.worst.m)), Math.round(pulse.worst.pct))}</p>}
                     <ul className="js-pulse mt-6">
                         {pulse.rows.map(r => {
                             const up = r.pct >= 0;

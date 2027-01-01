@@ -86,7 +86,7 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                         {fastToday && fast!.s !== 'kept' ? (<>
                             <div className="eyebrow" style={{ color: 'var(--gold)' }}><target.icon className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />{target.label}</div>
                             <div className="oz2-count font-display tabular">{untilText(target.at.getTime() - now.getTime())}</div>
-                            <div className="oz2-state">{during ? t('Орозо кармап жатасыз. Аллах жеңил кылсын.') : t('Бүгүн орозо кармоону ниет кылдыңыз.')}</div>
+                            <div className="oz2-state">{during ? t('Орозо кармап жатасыз. Аллах жеңил кылсын.') : over ? t('Бүгүн орозо кармадыңызбы?') : t('Бүгүн орозо кармоону ниет кылдыңыз.')}</div>
                         </>) : fast?.s === 'kept' ? (<>
                             <div className="oz2-count font-display">{t('Кармалды')}</div>
                             <div className="oz2-state">{t('Бүгүнкү орозо кармалды. Аллах кабыл кылсын.')}</div>

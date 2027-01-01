@@ -48,6 +48,8 @@ export const StarField: React.FC<{ count?: number; className?: string; rich?: bo
             const y = even ? rand(i + 101) * 100 : Math.pow(rand(i + 101), 1.7) * 100;
             const x = rand(i) * 100;
             const margin = (x < 14 || x > 86) && y > 22 && y < 85;
+            // the greeting and the date are read without a star in a letter
+            if (even && y > 7 && y < 21 && x > 20 && x < 80) return null;
             const kind = rand(i + 7) > 0.89 ? (margin ? 'spark' : 'mid') : rand(i + 9) > 0.7 ? 'mid' : rich && rand(i + 13) > 0.45 ? 'far' : undefined;
             return (
                 <i key={i} className={kind}

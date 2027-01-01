@@ -10,11 +10,14 @@ const PAGES: Record<string, RegExp> = {
   account: /app\/AccountPage\.tsx$/, orozo: /app\/OrozoPage\.tsx$/, kaza: /app\/KazaPage\.tsx$/, salah: /app\/SalahPage\.tsx$/, notes: /app\/NotesPage\.tsx$/, namaz: /app\/NamazPage\.tsx$/, qibla: /app\/QiblaPage\.tsx$/,
   'lang-en': /i18n\/en\.ts$/, 'lang-ru': /i18n\/ru\.ts$/,
 }
-/** The faces of the first screen are asked for early but let the script go first, and boot.js learns which files the opened page needs. */
+/** The faces of the first screen are asked for early but let the script go first, and boot.js learns which files the opened page needs.
+    The styles are taken out of the page and asked for by boot.js: a stylesheet in the page holds back the first paint, and with it the splash. */
 const firstLoad = (): Plugin => ({
   name: 'first-load',
   apply: 'build',
-  transformIndexHtml(_html, ctx) {
+  transformIndexHtml: { order: 'post', handler(page, ctx) {
+    const sheets: string[] = []
+    const html = page.replace(/\s*<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (_all, href: string) => { sheets.push(href); return '' })
     const bundle = ctx.bundle ?? {}
     const files = Object.keys(bundle)
     const chunk = (f: string) => { const c = bundle[f]; return c?.type === 'chunk' ? c : null }
@@ -29,11 +32,12 @@ const firstLoad = (): Plugin => ({
       const f = files.find(x => { const c = chunk(x); return !!c?.facadeModuleId && re.test(c.facadeModuleId) })
       if (f) map[name] = [...withImports(f)].filter(x => !have.has(x))
     }
-    return [
+    map.css = sheets
+    return { html, tags: [
       ...files.filter(f => f.endsWith('.woff2') && FIRST_FACES.some(r => r.test(f))).map(f => ({ tag: 'link', attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '', fetchpriority: 'low' }, injectTo: 'head' as const })),
       { tag: 'meta', attrs: { name: 'td-files', content: JSON.stringify(map) }, injectTo: 'head-prepend' as const },
-    ]
-  },
+    ] }
+  } },
 })
 
 export default defineConfig({

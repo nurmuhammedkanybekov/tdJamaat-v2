@@ -1,3 +1,4 @@
+import { Counting } from '../components/Counting';
 import '@fontsource/scheherazade-new/arabic-400.css';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, X } from 'lucide-react';
@@ -444,7 +445,7 @@ export const CevsenRead: React.FC<{ from: number; to: number; store: CevsenStore
     useLayoutEffect(() => { window.scrollTo(0, 0); }, [from, to]);
 
     if (failed) return <p className="text-center py-16" style={{ color: 'var(--text-secondary)' }}>{t('Жүктөлгөн жок. Интернетти текшериңиз.')}</p>;
-    if (!all) return <div className="py-20 flex justify-center" aria-busy="true"><div className="skeleton h-1 w-24" /></div>;
+    if (!all) return <div className="py-20 flex justify-center" aria-busy="true"><Counting /></div>;
     const counted = list.filter(n => n <= CEVSEN_PARTS);
     const today = dayKey(new Date());
     const isRead = (n: number) => readOn(c, n, today) || (!c.mine?.includes(n) && c.parts.includes(n));

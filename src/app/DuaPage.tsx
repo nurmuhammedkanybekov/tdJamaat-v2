@@ -1,3 +1,4 @@
+import { Counting } from '../components/Counting';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Bookmark, BookmarkCheck, ChevronDown, ChevronRight, Copy, Check, Search, X } from 'lucide-react';
 import type { Theme as AppTheme } from '../theme';
@@ -174,7 +175,7 @@ export const DuaPage: React.FC<{ theme: AppTheme; onToggleTheme: () => void }> =
                         </div>
                     ) : <p className="py-10 text-center italic" style={{ color: 'var(--text-muted)' }}>{t('Дубанын белгисин басып сактасаңыз, ушул жерге чогулат.')}</p>
                 ) : theme_ && (
-                    hisn ? <ol className="dua-chs">{theme_.chapters.map(chapterRow)}</ol> : !failed && <div className="py-10 flex justify-center"><div className="skeleton h-1 w-24" /></div>
+                    hisn ? <ol className="dua-chs">{theme_.chapters.map(chapterRow)}</ol> : !failed && <div className="py-10 flex justify-center"><Counting /></div>
                 )}
 
                 <p className="text-[0.78rem] italic mt-10 leading-relaxed" style={{ color: 'var(--text-muted)' }}>

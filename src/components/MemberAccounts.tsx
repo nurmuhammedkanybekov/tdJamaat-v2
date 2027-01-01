@@ -1,3 +1,4 @@
+import { Counting } from './Counting';
 import React, { useEffect, useMemo, useState } from 'react';
 import { shareText } from '../utils/shareText';
 import { Check, Loader2, Send } from 'lucide-react';
@@ -104,7 +105,7 @@ export const MemberAccountsSheet: React.FC<{ data: DataFile; houseId: string | n
                         </div>
                     );
                 })()}
-                {accounts === undefined && <div className="py-10 flex justify-center"><div className="skeleton h-1 w-24" /></div>}
+                {accounts === undefined && <div className="py-10 flex justify-center"><Counting /></div>}
                 {accounts === null && (
                     <p className="mt-6 px-4 py-3 text-[0.9rem]" style={{ borderLeft: '2px solid var(--gold)', color: 'var(--text-secondary)' }}>
                         {t('Бул үчүн админ supabase/members-2026-11.sql файлын иштетиши керек (SETUP.md).')}

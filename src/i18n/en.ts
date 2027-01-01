@@ -841,7 +841,6 @@ export const EN: Record<string, string> = {
     "Мурунку барак": "Previous page",
     "Курандын акыры. Аллах кабыл кылсын.": "The end of the Quran. May Allah accept it.",
     "Ушул апта: {0} / 35 · аптанын эсебине кошулат (ТСП)": "This week: {0} / 35 · counts towards the week (TSB)",
-    "Азыр · окулду": "Now · read",
     "Баштоо": "Begin",
     "Бул апта": "This week",
     "Кирилл": "Cyrillic",
@@ -3045,4 +3044,5 @@ export const EN: Record<string, string> = {
     "Жазып баштоо": "Start writing",
     "Жевшенди канча күндө бүтүрөсүз?": "How many days to finish the Jawshan?",
     "күнүнө {0} бөлүм": "{0} sections a day",
+    "Бүгүн баары окулду": "All five read today",
 };

@@ -9,8 +9,6 @@ import { getLang, isEnglish, t } from '../i18n';
 import { local, toLatin } from './tasbihat/lang';
 import MEANINGS from './tasbihat/meanings.json';
 import { AppFrame, Problem, Section, Waiting } from './AppFrame';
-import { NightSky } from '../components/NightSky';
-import { PrayerSign } from '../components/TabIcons';
 import { go, goBack } from './route';
 import { useWakeLock } from './useWakeLock';
 import type { Block, Line, Part, Tasbihat, TasbihatId } from './tasbihat';
@@ -21,7 +19,8 @@ import { loadPractice, markTasbihat, savePractice, tasbihatDone } from './practi
 import { addCount, dayKey, loadZikr, saveZikr } from '../utils/zikr';
 import { localChanged } from '../utils/localEvent';
 
-const titleCase = (v: string) => v.toLocaleLowerCase('ky').replace(/(^|«|")(\p{L})/u, (_m, a: string, b: string) => a + b.toLocaleUpperCase('ky'));
+// the source writes its headings in capitals; a translated one already has the right letters
+const titleCase = (v: string) => (v !== v.toLocaleUpperCase('ky') ? v : v.toLocaleLowerCase('ky')).replace(/(^|«|")(\p{L})/u, (_m, a: string, b: string) => a + b.toLocaleUpperCase('ky'));
 
 const KEY = 'tdjamaat-tasbihat-v1';
 interface Store { size?: number; naaria?: number; meanings?: boolean; script?: Script; lh?: 'snug' | 'calm' | 'airy'; paper?: 'page' | 'sepia' | 'dusk'; width?: 'narrow' | 'wide' }
@@ -66,6 +65,18 @@ const WeekGrid: React.FC<{ now: Date }> = ({ now }) => {
     );
 };
 
+/** The string after the prayer, hung from both sides. Its five large beads are the five prayers, and what is read shines. */
+const KNOTS = [0.1, 0.3, 0.5, 0.7, 0.9];
+const hang = (x: number) => 8 + 208 * x * (1 - x);
+const String: React.FC<{ read: boolean[] }> = ({ read }) => (
+    <svg viewBox="0 0 500 72" className="tb-string" aria-hidden="true">
+        <path d="M0 8Q250 112 500 8" />
+        {Array.from({ length: 61 }, (_, i) => i / 60).filter(x => KNOTS.every(k => Math.abs(k - x) > 0.030)).map(x => <circle key={x} cx={(x * 500).toFixed(1)} cy={hang(x).toFixed(1)} r="2.500" data-on={read[Math.min(4, Math.floor(x * 5))] || undefined} />)}
+    </svg>
+);
+const AT = 'tdjamaat-tasbihat-at';
+const startAt = (k: number) => { try { sessionStorage.setItem(AT, `${k}`); } catch {} };
+
 const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
     const stats = useStatsShown('tasbihat');
     const now = useNow();
@@ -75,6 +86,8 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
     const practice = loadPractice();
     const day = tasbihatDay(city, now), before = day !== now;
     const doneNow = tasbihatDone(practice, current, day);
+    const [parts, setParts] = useState<string[]>([]);
+    useEffect(() => { let on = true; loadTasbihat(current).then(d => { if (on) setParts(d.blocks.flatMap(b => (b.t === 'h' && b.v ? [b.v] : []))); }).catch(() => undefined); return () => { on = false; }; }, [current]);
     const readToday = TASBIHAT_ORDER.filter(id => tasbihatDone(practice, id, day)).length;
     let full = 0;
     for (let i = readToday === TASBIHAT_ORDER.length ? 0 : 1; i < 400; i++) {
@@ -88,39 +101,40 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
     return (
         <AppFrame page="tasbihat" title={t('Тасбихат')} theme={theme} onToggleTheme={onToggleTheme}>
             <div className="max-w-[46rem] mx-auto">
-                <section className="t-now">
-                    <p className="t-now-k">{doneNow ? t('Азыр · окулду') : t('Азыр')}</p>
-                    <h2 className="font-display">{PRAYER_NAMES[current]}</h2>
-                    <p className="t-now-say">{t('Бүгүн {0} / 5', readToday)}{full > 1 ? ` · ${t('катары менен {0} күн толук', full)}` : ''}</p>
-                    <button type="button" className="t-now-go" onClick={() => go(`#/tasbihat/${current}`)}>{doneNow ? t('Кайра окуу') : t('Баштоо')}<ChevronRight className="w-4 h-4" /></button>
-                </section>
-                <section className="t-five" aria-label={t('Беш убак')}>
-                    <ol className="pc-day">
-                        {TASBIHAT_ORDER.map(id => {
-                            const done = tasbihatDone(practice, id, day);
-                            const past = before || times[id].getTime() < now.getTime();
+                <section className="tb" aria-label={t('Беш убак')}>
+                    <String read={TASBIHAT_ORDER.map(id => tasbihatDone(practice, id, day))} />
+                    <ol>
+                        {TASBIHAT_ORDER.map((id, i) => {
+                            const done = tasbihatDone(practice, id, day), past = before || times[id].getTime() < now.getTime();
                             const state = done ? 'done' : id === current ? 'now' : past ? 'missed' : 'ahead';
                             return (
-                                <li key={id} data-state={state}>
-                                    <button type="button" className="pc-open" onClick={() => go(`#/tasbihat/${id}`)} aria-current={id === current ? 'true' : undefined}
+                                <li key={id} data-state={state} data-now={id === current || undefined} style={{ ['--y' as string]: hang(KNOTS[i]).toFixed(1) }}>
+                                    <button type="button" className="tb-bead" onClick={() => { savePractice(markTasbihat(loadPractice(), id, !done, day)); bump(n => n + 1); }} aria-pressed={done} aria-label={`${PRAYER_NAMES[id]}: ${done ? t('Белгини алуу') : t('Окулду деп белгилөө')}`}>{done && <Check strokeWidth={2.6} />}</button>
+                                    <button type="button" className="tb-open" onClick={() => go(`#/tasbihat/${id}`)} aria-current={id === current ? 'true' : undefined}
                                         aria-label={`${PRAYER_NAMES[id]}, ${clock(times[id], city.tz)}: ${state === 'done' ? t('окулду') : state === 'now' ? t('азыр окуу убактысы') : state === 'missed' ? t('окула элек') : untilText(times[id].getTime() - now.getTime())}`}>
-                                        <PrayerSign name={id} full={done} />
-                                        <span className="pc-n">{PRAYER_NAMES[id]}</span>
-                                        <span className="pc-t font-display tabular">{clock(times[id], city.tz)}</span>
-                                    </button>
-                                    <button type="button" className="pc-tick" onClick={() => { savePractice(markTasbihat(loadPractice(), id, !done, day)); bump(n => n + 1); }} aria-pressed={done} aria-label={done ? t('Белгини алуу') : t('Окулду деп белгилөө')}>
-                                        {done && <Check className="w-3 h-3" strokeWidth={2.8} />}
+                                        <b>{PRAYER_NAMES[id]}</b><span className="font-display tabular">{clock(times[id], city.tz)}</span>
                                     </button>
                                 </li>
                             );
                         })}
                     </ol>
-                    <button onClick={() => go(`#/tasbihat/${NAARIA}`)} className="t-naaria">
-                        <span className="t-naaria-mark" aria-hidden="true" />
-                        <span className="flex-1 min-w-0"><b className="font-display">{t('Ан-Наария салаваты')}</b><small>{t('Пайгамбарыбызга ﷺ салават, каалаган убакта')}</small></span>
-                        <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
-                    </button>
                 </section>
+                <section className="tb-leaf">
+                    <div className="tb-now">
+                        <p>{t('{0} намазынан кийин', PRAYER_NAMES[current])}</p>
+                        <h2 className="font-display">{doneNow ? t('Окулду') : t('Тасбихат')}</h2>
+                        <p>{readToday === 5 ? t('Бүгүн баары окулду') : t('Бүгүн {0} / 5', readToday)}{full > 1 ? ` · ${t('катары менен {0} күн толук', full)}` : ''}</p>
+                        <button type="button" className="t-now-go" onClick={() => go(`#/tasbihat/${current}`)}>{doneNow ? t('Кайра окуу') : t('Окуп баштоо')}<ChevronRight className="w-4 h-4" /></button>
+                    </div>
+                    {parts.length > 0 && <ol className="tb-parts" aria-label={t('Бөлүмдөр')}>
+                        {parts.map((v, k) => <li key={k}><button type="button" onClick={() => { startAt(k); go(`#/tasbihat/${current}`); }}><i className="font-display tabular">{k + 1}</i><span>{titleCase(local(v))}</span></button></li>)}
+                    </ol>}
+                </section>
+                <button type="button" onClick={() => go(`#/tasbihat/${NAARIA}`)} className="t-naaria tb-naaria">
+                    <span className="t-naaria-mark" aria-hidden="true" />
+                    <span className="flex-1 min-w-0"><b className="font-display">{t('Ан-Наария салаваты')}</b><small>{t('Пайгамбарыбызга ﷺ салават, каалаган убакта')}</small></span>
+                    <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
+                </button>
                 {stats && (
                     <Section eyebrow={t('Бул апта')}>
                         <WeekGrid now={day} />
@@ -331,6 +345,16 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
         return () => window.removeEventListener('scroll', onScroll);
     }, [data]);
 
+    // opened from the list of parts: go to that part once the words are there
+    useEffect(() => {
+        if (!data) return;
+        let k: string | null = null;
+        try { k = sessionStorage.getItem(AT); sessionStorage.removeItem(AT); } catch {}
+        if (k === null) return;
+        const id = window.setTimeout(() => document.querySelector(`.tasbihat-head[data-part="${Number(k) + 1}"]`)?.scrollIntoView({ block: 'start' }), 60);
+        return () => window.clearTimeout(id);
+    }, [data]);
+
     const order = TASBIHAT_ORDER as string[];
     const at = order.indexOf(id);
     const isPrayer = at >= 0;
@@ -343,7 +367,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
         <ScriptCtx.Provider value={script}>
         <AppFrame page="tasbihat" title={title} back="#/tasbihat" theme={theme} onToggleTheme={onToggleTheme} ownBar>
             <div ref={bar} className="tasbihat-progress" aria-hidden="true" />
-            <div className="sky-stage"><NightSky quiet />
+            <div>
             {failed && <Problem onRetry={() => { setFailed(false); setAttempt(n => n + 1); }} />}
             {!data && !failed && <Waiting />}
             {data && (

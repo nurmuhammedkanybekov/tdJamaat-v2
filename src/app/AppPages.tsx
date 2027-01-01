@@ -1,3 +1,4 @@
+import { Counting } from '../components/Counting';
 import { AppFrame } from './AppFrame';
 import { Guard } from '../components/Guard';
 import { isAdminRole } from '../services/authService';
@@ -38,7 +39,7 @@ const ZikrPage = lazy(withReload(() => import('./ZikrPage').then(m => ({ default
 
 const Waiting: React.FC = () => (
     <div className="min-h-[100dvh] flex items-center justify-center" style={{ backgroundColor: 'var(--page-plane)' }} aria-busy="true" aria-label={t('Жүктөлүүдө')}>
-        <div className="skeleton h-1 w-24" />
+        <Counting />
     </div>
 );
 
@@ -93,7 +94,7 @@ const useWarmPages = () => useEffect(() => {
 const Coming: React.FC<{ frame: (body: React.ReactNode) => React.ReactNode }> = ({ frame }) => {
     const [slow, setSlow] = useState(false);
     useEffect(() => { const id = window.setTimeout(() => setSlow(true), 1000); return () => window.clearTimeout(id); }, []);
-    return slow ? frame(<div className="guard" aria-busy="true"><div className="skeleton h-1 w-24" /><p>{navigator.onLine === false ? t('Интернет жок') : t('Интернет жай, барак жүктөлүп жатат')}</p></div>) : <Waiting />;
+    return slow ? frame(<div className="guard" aria-busy="true"><Counting say={navigator.onLine === false ? t('Интернет жок') : t('Интернет жай, барак жүктөлүп жатат')} /></div>) : <Waiting />;
 };
 
 export const AppPages: React.FC<{ route: AppRoute; theme: Theme; onToggleTheme: () => void; ctx: AppCtx }> = ({ route, theme, onToggleTheme, ctx }) => {

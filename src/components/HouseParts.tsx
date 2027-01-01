@@ -34,16 +34,18 @@ export const Trajectory: React.FC<{ weeks: Array<{ weekIndex: number; weekNumber
     return (
         <div className="house-trajectory">
             <div className="eyebrow mb-4">{label ?? t('Апта сайын')}</div>
-            <div className="relative h-[132px]">
+            <div className="relative h-[132px] mb-3">
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
                     {segs.map((pts, i) => <polyline key={i} points={pts} fill="none" stroke={color} strokeWidth={1.6} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />)}
                 </svg>
                 {weeks.map((w, i) => {
                     const now = w.weekIndex === current;
+                    // a number stands on the free side of the line: under a low point, over every other
+                    const near = [weeks[i - 1], weeks[i + 1]].filter(z => z?.submitted), low = near.length > 0 && near.every(z => z.avg >= w.avg) && near.some(z => z.avg > w.avg);
                     return w.submitted ? (
                         <div key={w.weekIndex} className="absolute -translate-x-1/2" style={{ left: `${x(i)}%`, top: `${y(w.avg)}%` }}>
                             <span className="block w-[9px] h-[9px] rounded-full -translate-y-1/2" style={{ backgroundColor: now ? color : 'var(--surface)', border: `1.5px solid ${color}`, boxShadow: now ? `0 0 0 4px color-mix(in oklab, ${color} 18%, transparent)` : undefined }} />
-                            <span className="absolute left-1/2 -translate-x-1/2 bottom-[14px] font-display tabular text-[0.95rem] whitespace-nowrap" style={{ color: now ? 'var(--text-primary)' : 'var(--text-muted)' }}>{fmt(w.avg)}</span>
+                            <span className="absolute left-1/2 -translate-x-1/2 font-display tabular text-[0.95rem] whitespace-nowrap" style={{ [low ? 'top' : 'bottom']: low ? 8 : 14, color: now ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{fmt(w.avg)}</span>
                         </div>
                     ) : null;
                 })}

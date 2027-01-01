@@ -1,3 +1,4 @@
+import { Counting } from './components/Counting';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { signOut, isAdminRole } from './services/authService';
 import { useInstallPrompt, useUpdateAvailable } from './pwa';
@@ -66,9 +67,7 @@ const prefetchLazy = () => prefetch(
 );
 
 const SectionLoading: React.FC = () => (
-    <div className="py-24 flex justify-center" aria-busy="true" aria-label={t('Жүктөлүүдө')}>
-        <div className="skeleton h-1 w-24" />
-    </div>
+    <div className="py-24" aria-busy="true"><Counting /></div>
 );
 
 type Modal = null | 'story' | 'entry' | 'formula' | 'share' | 'admin' | 'history' | 'install' | 'prayer' | 'compare' | 'tazalyk' | 'jattoo' | 'plans' | 'accounts';
