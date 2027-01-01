@@ -41,6 +41,18 @@ there only to fill space.
   rounded box: that is what makes a page look like a template.
 - The horn stands before a section's name.
 
+## The horizon and the cloth
+
+- Under the clock lie three ridges of the Ala-Too in mist and one mosque, dark
+  against the light. Nothing there is outlined, and there are no small houses.
+- **The cloth** (`Weave.tsx`) is a faint pattern behind a page, and it means
+  something: star and cross for the Quran, twelve points for the calendar,
+  mihrabs for the prayer, beads for the tasbihat, the kerege for the house, the
+  shyrdak's horn for the jamaat, tumar for the challenges.
+- Duas, the counter, fasting, notes, the account and everything one reads in
+  full have no cloth. The plain pages are what makes the others special.
+- No six-pointed stars: they are read as another sign.
+
 ## Type
 
 - **Display** (the serif) for names: a page's title, a prayer, a house, a

@@ -5159,25 +5159,10 @@ li[data-done] .mct-n { color: var(--gold) !important; opacity: .75; }
 
 .horizon { position: relative; margin: 2.4rem -1rem 0; pointer-events: none; }
 .horizon svg { position: relative; display: block; width: 100%; max-width: 64rem; height: auto; margin: 0 auto; overflow: visible; }
-.horizon rect, .horizon path { fill: var(--page-plane); stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.horizon .sk-far rect, .horizon .sk-far path, .horizon .sk-far .sk-fin { stroke: color-mix(in oklab, var(--gold) 68%, var(--page-plane)); }
-.horizon .sk-far .sk-moon { fill: color-mix(in oklab, var(--gold) 68%, var(--page-plane)); }
-.horizon .sk-back rect, .horizon .sk-back path, .horizon .sk-back .sk-fin { stroke: color-mix(in oklab, var(--gold) 30%, var(--page-plane)); }
-.horizon .sk-back .sk-moon { fill: color-mix(in oklab, var(--gold) 30%, var(--page-plane)); }
-.horizon .sk-fin { stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.horizon .sk-moon { fill: var(--gold); stroke: none; }
-.horizon .sk-ground { stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .8; }
-.horizon .sk-door { fill: color-mix(in oklab, var(--gold) 30%, var(--page-plane)); }
-.horizon .sk-line { fill: none; stroke: var(--gold-dim); }
-.horizon .sk-far .sk-win { stroke: none; }
 .horizon svg { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 @media (max-width: 639px) { .horizon svg { height: 6.3rem; } }
 @media (min-width: 640px) { .horizon svg { aspect-ratio: 1000 / 144; } }
-.horizon .sk-win { fill: var(--gold-bright); stroke: none; animation: sk-win 7s ease-in-out infinite; }
 @keyframes sk-win { 0%, 100% { opacity: .95; } 50% { opacity: .45; } }
-.horizon-glow { position: absolute; left: 0; right: 0; bottom: 0; height: 3.4rem; background: radial-gradient(50% 50% at 50% 80%, color-mix(in oklab, var(--gold) 13%, transparent), transparent 100%); }
-:root:not(.dark) .horizon .sk-win { fill: var(--gold); opacity: .7; animation: none; }
-@media (prefers-reduced-motion: reduce) { .horizon .sk-win { animation: none; } }
 .horizon { align-self: stretch; width: calc(100% + 2rem); }
 @media (max-width: 400px) {
   .almanac { max-width: 100%; }
@@ -7650,3 +7635,15 @@ html.screen .sheets .eyebrow { letter-spacing: .14em; } .sheets .app-sec-h > .ey
 .res .house-strip { border: 0; gap: .35rem; } .res .house-strip-item { border: 0 !important; border-radius: 1.4rem; padding: .8rem 1.1rem; background: var(--well); } .res .house-strip-item.is-active { background: var(--drop); box-shadow: var(--drop-in); } .res .house-strip-item::after, .res .house-strip-item::before { content: none; }
 .sheets .house-hero::before { content: none; } .res .house-hero { padding: 0; margin-top: 0; } .res .desk-house { border-radius: 1rem; } .sheets .chip-row > .chip[aria-pressed="true"] { background: var(--drop); box-shadow: var(--drop-in); color: var(--gold); } .res .js-all { margin-top: 1.1rem; } .res .desk-edit { border: 0; font-size: .96rem; letter-spacing: 0; text-transform: none; } .res .house-hero + * { margin-top: 2rem; }
 .sheets .t-stats, .sheets .z-after, .sheets .salawat-leaf { background: none !important; box-shadow: none !important; border-radius: 0; } .sheets .z-after { padding: 1.4rem 0 1rem; } .sheets .salawat-leaf { padding: 1rem .3rem; margin-top: 0; border-block: 1px solid var(--border); } .sheets .t-stats > div + div { border-left: 0; }
+/* the horizon under the clock */
+.horizon svg, .today-hero .horizon svg { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(#000 72%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(#000 72%, transparent); mask-composite: intersect; }
+.hz-far { stop-color: #2e2719; } .hz-mid { stop-color: #1b1710; } .hz-near { stop-color: #0a0908; } .hz-light { stop-color: #dcae58; } .hz-rim { stop-color: #e6c682; }
+.horizon .hz-line { fill: none; stroke: url(#hz-rim); stroke-width: .9; vector-effect: non-scaling-stroke; opacity: .55; } .horizon .hz-line.is-far { opacity: .3; } .horizon .hz-line.is-near { opacity: .45; }
+.hz-rims path { fill: none; stroke: url(#hz-edge); stroke-width: 1.7; vector-effect: non-scaling-stroke; } .hz-mosque { fill: #0b0907; } .hz-crown { fill: #e6c682; } .hz-pin { stroke: #e6c682; stroke-width: 1; vector-effect: non-scaling-stroke; }
+:root:not(.dark) .hz-far { stop-color: #e4dccb; } :root:not(.dark) .hz-mid { stop-color: #d3c5a8; } :root:not(.dark) .hz-near { stop-color: #e9e2d3; } :root:not(.dark) .hz-light { stop-color: #f3c76c; } :root:not(.dark) .hz-rim { stop-color: #a88443; } :root:not(.dark) .hz-mosque { fill: #94794a; } :root:not(.dark) .hz-rims path { stroke: none; } :root:not(.dark) .hz-crown { fill: #94794a; } :root:not(.dark) .hz-pin { stroke: #94794a; }
+.today-hero .horizon svg { height: 9.5rem; } @media (min-width: 640px) { .today-hero .horizon svg { height: 13rem; } }
+/* the sun is light, not a drawing, and by day the sky has no sparkles */
+.sun-crown, .glint, .sun-rays { display: none; } .dark .sky-sun { background: radial-gradient(circle, #fff0c4 0%, #f0cd82 34%, rgba(226, 184, 96, .34) 58%, transparent 74%); box-shadow: 0 0 60px 22px rgba(217, 173, 82, .2); } .greet-horn { display: none; }
+/* the cloth behind a page: strongest at the top, gone where the reading begins to be long */
+.weave svg { position: absolute; inset: 0; color: var(--gold); opacity: .145; -webkit-mask-image: linear-gradient(#000, rgba(0, 0, 0, .42)); mask-image: linear-gradient(#000, rgba(0, 0, 0, .42)); } :root:not(.dark) .weave svg { opacity: .2; } .weave[data-cloth="beads"] svg { opacity: .22; }
+.weave ~ .ins-orn { display: none; }

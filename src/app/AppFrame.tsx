@@ -1,8 +1,9 @@
 import React, { useContext, useState } from 'react';
+import { Weave, type WeaveName } from '../components/Weave';
 import { Backdrop } from '../components/Backdrop';
 import type { Sky } from '../components/Backdrop';
-import { ArrowLeft, CalendarCheck2, CircleDot, Clock3, HandHeart, History, Moon, Shield, ScrollText, Sun, Trophy, UserRound, Home as HomeIcon, CalendarDays, NotebookPen } from 'lucide-react';
-import { CalendarIcon, DayIcon, DhikrIcon, PrayerIcon, QuranIcon } from '../components/TabIcons';
+import { ArrowLeft, CalendarCheck2, CircleDot, Clock3, HandHeart, History, Moon, Shield, ScrollText, Sun, Trophy, UserRound, CalendarDays, NotebookPen } from 'lucide-react';
+import { HousesIcon, CalendarIcon, DayIcon, DhikrIcon, PrayerIcon, QuranIcon } from '../components/TabIcons';
 import { Crown, Mark, Medallion } from '../components/Ornament';
 import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
 import { useNow } from '../hooks/useNow';
@@ -53,6 +54,9 @@ const quiet = 'transition-colors hover:text-[var(--gold)]';
 
 const SKY_OF: Partial<Record<AppPage, Sky>> = { quran: 'nur', dua: 'nur', zikr: 'night', calendar: 'moon', orozo: 'moon', kaza: 'night', salah: 'night', challenges: 'dawn', namaz: 'night', qibla: 'night', house: 'hearth', jamaat: 'hearth', news: 'hearth' };
 
+/** What is woven behind the page. Duas, the counter, fasting, qada, qibla, notes and the account stay plain, and so does everything one reads in full. */
+const WEAVE_OF: Partial<Record<AppPage, WeaveName>> = { quran: 'khatam', calendar: 'twelve', salah: 'mihrab', namaz: 'mihrab', tasbihat: 'beads', house: 'kerege', jamaat: 'shyrdak', challenges: 'tumar' };
+
 export const AppFrame: React.FC<{
     page: AppPage;
     title: string;
@@ -77,13 +81,14 @@ export const AppFrame: React.FC<{
     const someone = !!linked || member?.status === 'unlinked';
     const sections = SECTIONS, home = HOME_OF[page] ?? page, family = back === undefined ? FAMILY[home as AppPage] : undefined;
     const wideExtra = signedIn ? { page: 'results', to: '#/overview', label: () => t('Жыйынтык'), icon: Trophy }
-        : linked ? { page: 'house', to: '#/house', label: () => t('Үйүм'), icon: HomeIcon } : null;
+        : linked ? { page: 'house', to: '#/house', label: () => t('Үйүм'), icon: HousesIcon } : null;
     const wideTabs = wideExtra ? [...TABS, wideExtra] : TABS;
     void someone;
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
     return (
         <div className="ins-page min-h-[100dvh] flex flex-col" style={{ backgroundColor: 'var(--page-plane)', color: 'var(--text-primary)' }}>
             <Backdrop sky={backdrop ?? (hero ? (sky.phase === 'night' || sky.phase === 'dawn' || sky.phase === 'sunset' ? 'cosmos' : 'none') : SKY_OF[page] ?? 'none')} reading={ownBar} />
+            {WEAVE_OF[page] && !ownBar && !bare && !backdrop && <Weave name={WEAVE_OF[page]} />}
             <span className="ins-orn is-left" aria-hidden="true"><Medallion size={560} /></span>
             <span className="ins-orn is-right" aria-hidden="true"><Medallion size={560} /></span>
             {!bare && <>

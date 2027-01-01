@@ -1,104 +1,49 @@
 import React from 'react';
 
-const W = 1000, BASE = 118;
-const arch = (x: number, y: number, w: number, h: number) => {
-    const l = x - w / 2, r = x + w / 2, s = y - h, a = s - w * 0.62;
-    return `M${l},${y} V${s} C${l},${s - w * 0.36} ${x - w * 0.12},${a + w * 0.16} ${x},${a} C${x + w * 0.12},${a + w * 0.16} ${r},${s - w * 0.36} ${r},${s} V${y} Z`;
-};
-const Dome: React.FC<{ x: number; r: number; y: number; moon?: boolean }> = ({ x, r, y, moon = true }) => {
-    const top = y - r * 1.05;
-    return (
-        <g>
-            <path d={`M${x - r},${y} C${x - r},${y - r * 0.62} ${x - r * 0.56},${top} ${x},${top} C${x + r * 0.56},${top} ${x + r},${y - r * 0.62} ${x + r},${y} Z`} />
-            <line x1={x} y1={top} x2={x} y2={top - 4 - r * 0.12} className="sk-fin" />
-            {moon && <path d={`M${x - 2.6},${top - 7 - r * 0.12} a3.2,3.2 0 1 0 5.6,-0.6 a2.4,2.4 0 1 1 -5.6,0.6 Z`} className="sk-moon" />}
-        </g>
-    );
-};
-const Minaret: React.FC<{ x: number; h: number; w?: number }> = ({ x, h, w = 6 }) => {
-    const top = BASE - h, cone = w * 3.6;
-    return (
-        <g>
-            <rect x={x - w / 2} y={top} width={w} height={h} />
-            <rect x={x - w / 2 - 2} y={top + h * 0.2} width={w + 4} height={2.4} />
-            <rect x={x - w / 2 - 2} y={top + h * 0.44} width={w + 4} height={2.4} />
-            <path d={`M${x - w / 2 - 0.6},${top} L${x},${top - cone} L${x + w / 2 + 0.6},${top} Z`} />
-            <line x1={x} y1={top - cone} x2={x} y2={top - cone - 5} className="sk-fin" />
-        </g>
-    );
-};
-const Houses: React.FC<{ from: number; to: number; seed: number; lo?: number; hi?: number; lit?: boolean }> = ({ from, to, seed, lo = 10, hi = 26, lit = true }) => {
-    const out: React.ReactNode[] = [];
-    let x = from, i = 0;
-    while (x < to - 6) {
-        const r = Math.abs(Math.sin((x + seed) * 12.9898) * 43758.5453) % 1;
-        const r2 = (r * 7.31) % 1;
-        const w = Math.min(to - x, 16 + r * 20), h = lo + r2 * (hi - lo);
-        out.push(<rect key={`h${i}`} x={x} y={BASE - h} width={w} height={h} />);
-        if (r2 > 0.55 && w > 20) out.push(<rect key={`p${i}`} x={x + 2} y={BASE - h - 3} width={w - 4} height={3} />);
-        else if (r2 < 0.18 && w > 18) out.push(<Dome key={`d${i}`} x={x + w / 2} r={Math.min(7, w / 3)} y={BASE - h} moon={false} />);
-        if (lit && r > 0.55 && h > 13) out.push(<path key={`w${i}`} d={arch(x + w * (0.3 + r2 * 0.4), BASE - h * 0.38, 3.4, 2.6)} className="sk-win" style={{ animationDelay: `${(r * 9).toFixed(1)}s` }} />);
-        else if (r < 0.2 && h > 12) out.push(<path key={`a${i}`} d={arch(x + w / 2, BASE, 5, 4)} className="sk-line" />);
-        x += w; i++;
-    }
-    return <>{out}</>;
-};
-const Arcade: React.FC<{ from: number; to: number }> = ({ from, to }) => {
-    const n = Math.max(2, Math.round((to - from) / 12)), step = (to - from) / n;
-    return (
-        <g>
-            <rect x={from} y={BASE - 16} width={to - from} height={16} />
-            {Array.from({ length: n }, (_, k) => <path key={k} d={arch(from + step * (k + 0.5), BASE, step * 0.62, 6)} className="sk-line" />)}
-        </g>
-    );
-};
-const Masjid: React.FC<{ x: number; r: number; side: 1 | -1 }> = ({ x, r, side }) => (
-    <g>
-        <rect x={x - r - 6} y={BASE - 20} width={r * 2 + 12} height={20} />
-        <Dome x={x} r={r} y={BASE - 20} />
-        <Minaret x={x + side * (r + 14)} h={66} w={5} />
-    </g>
-);
+/** The horizon under the clock: three ridges of the Ala-Too in mist, and one mosque standing dark against the light behind it.
+    Nothing is outlined. The far is pale, the near is dark, as the eye sees mountains at dawn. */
+const L = -500, R = 1500, BASE = 180;
 
-export const Skyline: React.FC = () => {
-    const hall = BASE - 30, drum = hall - 12;
-    return (
-        <div className="horizon" aria-hidden="true">
-            <span className="horizon-glow" />
-            <svg viewBox={`${-W / 2} -24 ${W * 2} ${BASE + 26}`} preserveAspectRatio="xMidYMax slice">
-                <g className="sk-back">
-                    <Houses from={-W / 2} to={W * 1.5} seed={5} lo={22} hi={40} lit={false} />
-                    <Dome x={-250} r={14} y={BASE - 32} />
-                    <Dome x={1260} r={13} y={BASE - 33} />
-                    <Dome x={150} r={16} y={BASE - 34} />
-                    <Dome x={862} r={15} y={BASE - 36} />
-                </g>
-                <g className="sk-far">
-                    <Houses from={-W / 2} to={360} seed={3} lo={10} hi={28} />
-                    <Houses from={640} to={W * 1.5} seed={7} lo={10} hi={28} />
-                    <Dome x={-118} r={11} y={BASE - 18} />
-                    <Minaret x={-330} h={52} w={4} />
-                    <Dome x={1128} r={12} y={BASE - 20} />
-                    <Minaret x={1350} h={50} w={4} />
-                    <Masjid x={262} r={20} side={1} />
-                    <Masjid x={738} r={21} side={-1} />
-                </g>
-                <g className="sk-near">
-                    <Arcade from={346} to={414} />
-                    <Arcade from={586} to={654} />
-                    <rect x={414} y={hall} width={172} height={30} />
-                    <Dome x={446} r={22} y={hall} moon={false} />
-                    <Dome x={554} r={22} y={hall} moon={false} />
-                    <rect x={466} y={drum} width={68} height={12} />
-                    {[478, 492, 508, 522].map(x => <path key={x} d={arch(x, drum + 9, 3.4, 2)} className="sk-line" />)}
-                    <Dome x={500} r={38} y={drum} />
-                    {[438, 462, 538, 562].map(x => <path key={x} d={arch(x, BASE - 8, 9, 6)} className="sk-line" />)}
-                    <path d={arch(500, BASE, 18, 10)} className="sk-door" />
-                    <Minaret x={398} h={108} />
-                    <Minaret x={602} h={108} />
-                </g>
-                <line x1={-W / 2} y1={BASE} x2={W * 1.5} y2={BASE} className="sk-ground" />
-            </svg>
-        </div>
-    );
+/** A ridge by halving: every half takes a smaller step up or down, so it is rough like rock and the same on every visit. */
+const ridge = (seed: number, y: number, rough: number, peaks: Array<[number, number]>) => {
+    let n = seed;
+    const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647 - 0.5; };
+    let p: Array<[number, number]> = [[L, y], ...peaks, [R, y]];
+    for (let k = 0, s = rough; k < 5; k++, s *= 0.52) p = p.flatMap((a, i) => (i === p.length - 1 ? [a] : [a, [(a[0] + p[i + 1][0]) / 2 + rnd() * s, (a[1] + p[i + 1][1]) / 2 + rnd() * s] as [number, number]]));
+    return p;
 };
+const line = (p: Array<[number, number]>) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+const body = (p: Array<[number, number]>) => `${line(p)}L${R} ${BASE}L${L} ${BASE}Z`;
+const FAR = ridge(77, 88, 30, [[-380, 62], [-250, 82], [-120, 38], [10, 78], [130, 30], [235, 66], [330, 22], [430, 62], [545, 34], [660, 70], [770, 26], [880, 72], [1000, 44], [1130, 80], [1260, 36], [1390, 74]]);
+const MID = ridge(4211, 122, 24, [[-410, 100], [-280, 122], [-150, 92], [-20, 120], [95, 84], [215, 118], [320, 104], [690, 108], [800, 80], [920, 118], [1050, 90], [1180, 120], [1320, 94]]);
+const NEAR = ridge(909, 158, 8, [[-360, 148], [-200, 158], [-40, 144], [120, 156], [270, 149], [380, 162], [620, 162], [740, 150], [890, 157], [1040, 146], [1200, 158], [1360, 149]]);
+
+/** A dome that stands a little taller than half a ball and ends in a point, as the eye remembers them. */
+const dome = (x: number, y: number, r: number) => `M${x - r} ${y}C${x - r * 1.02} ${y - r * 0.56} ${x - r * 0.62} ${y - r * 0.86} ${x - r * 0.2} ${y - r * 0.98}Q${x - r * 0.05} ${y - r * 1.03} ${x} ${y - r * 1.12}Q${x + r * 0.05} ${y - r * 1.03} ${x + r * 0.2} ${y - r * 0.98}C${x + r * 0.62} ${y - r * 0.86} ${x + r * 1.02} ${y - r * 0.56} ${x + r} ${y}Z`;
+const minaret = (x: number, top: number, w: number) => `M${x - w} ${BASE}V${top + 36}H${x - w - 1.5}V${top + 33.6}H${x - w * 0.9}V${top + 16}H${x - w - 1.1}V${top + 14}H${x - w * 0.8}V${top}L${x} ${top - 17}L${x + w * 0.8} ${top}V${top + 14}H${x + w + 1.1}V${top + 16}H${x + w * 0.9}V${top + 33.6}H${x + w + 1.5}V${top + 36}H${x + w}V${BASE}Z`;
+const box = (x: number, y: number, w: number) => `M${x} ${y}h${w}V${BASE}h-${w}Z`;
+const MOSQUE = [
+    minaret(404, 72, 2.1), minaret(596, 72, 2.1), minaret(376, 102, 1.7), minaret(624, 102, 1.7),
+    dome(500, 114, 30), box(468, 113, 64), dome(466, 132, 17), dome(534, 132, 17), dome(500, 136, 21), box(446, 131, 108), dome(437, 147, 10), dome(563, 147, 10), box(424, 146, 152)
+];
+const MOON = 'M497.700 71.300a2.900 2.900 0 1 0 4.700.1 2.200 2.200 0 1 1-4.700-.1Z';
+
+export const Skyline: React.FC = () => (
+    <div className="horizon" aria-hidden="true">
+        <svg viewBox={`${L} 0 ${R - L} ${BASE}`} preserveAspectRatio="xMidYMax slice">
+            <defs>
+                {['far', 'mid', 'near'].map(k => <linearGradient key={k} id={`hz-${k}`} x1="0" y1="0" x2="0" y2="1"><stop className={`hz-${k}`} /><stop offset="1" className={`hz-${k}`} stopOpacity={k === 'near' ? 1 : 0.12} /></linearGradient>)}
+                <radialGradient id="hz-light"><stop className="hz-light" stopOpacity=".55" /><stop offset=".45" className="hz-light" stopOpacity=".17" /><stop offset="1" className="hz-light" stopOpacity="0" /></radialGradient>
+                <linearGradient id="hz-rim" gradientUnits="userSpaceOnUse" x1={L} x2={R} y1="0" y2="0"><stop offset=".2" className="hz-rim" stopOpacity="0" /><stop offset=".5" className="hz-rim" /><stop offset=".8" className="hz-rim" stopOpacity="0" /></linearGradient>
+                <linearGradient id="hz-edge" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="56" y2="165"><stop className="hz-rim" stopOpacity=".95" /><stop offset=".6" className="hz-rim" stopOpacity=".12" /></linearGradient>
+            </defs>
+            <path d={body(FAR)} fill="url(#hz-far)" /><path d={line(FAR)} className="hz-line is-far" />
+            <ellipse cx="500" cy="138" rx="330" ry="92" fill="url(#hz-light)" />
+            <path d={body(MID)} fill="url(#hz-mid)" /><path d={line(MID)} className="hz-line" />
+            <ellipse cx="500" cy="150" rx="170" ry="54" fill="url(#hz-light)" />
+            <g className="hz-rims">{MOSQUE.map(d => <path key={d} d={d} />)}</g><g className="hz-mosque">{MOSQUE.map(d => <path key={d} d={d} />)}</g>
+            <path d="M500 81v-4" className="hz-pin" /><path d={MOON} className="hz-crown" />
+            <path d={body(NEAR)} fill="url(#hz-near)" /><path d={line(NEAR)} className="hz-line is-near" />
+        </svg>
+    </div>
+);
