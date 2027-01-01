@@ -30,6 +30,16 @@ there only to fill space.
 - **Paper.** Light mode is warm paper (cream), dark mode is warm night
   (never pure black, never blue-grey).
 
+## Frame, arch and glass
+
+- **The frame** (`--frame`) is the border of an old mushaf: cut-in corners, two
+  gold lines, the ram's horn. One on a page, for the thing the page is about.
+- **The mihrab** (`--mihrab`) holds the prayer of this hour, and nothing else.
+- **Glass** is for what is touched: the bar, the menu, tabs, buttons, plans.
+- **Lists lie open on the page**, with hairlines. Do not put every block in a
+  rounded box: that is what makes a page look like a template.
+- The horn stands before a section's name.
+
 ## Type
 
 - **Display** (the serif) for names: a page's title, a prayer, a house, a

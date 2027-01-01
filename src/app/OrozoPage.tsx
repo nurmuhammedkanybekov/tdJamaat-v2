@@ -67,7 +67,7 @@ export const OrozoPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
 
     return (
         <AppFrame page="orozo" title={t('Орозо')} kicker={inRamadan && h ? t('Рамазан, {0}-күн', h.day) : undefined} sub={t('Сухур, ифтар, каза жана сүннөт орозолор')} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[46rem] mx-auto pt-4">
+            <div className="max-w-[46rem] mx-auto pt-4 oz-all">
                 <section className={`oz2 ${fastToday ? 'is-fasting' : ''}`}>
                     <svg viewBox="0 0 300 160" className="oz2-arc" aria-hidden="true">
                         <line x1="6" x2="294" y1="140" y2="140" className="oz2-horizon" />

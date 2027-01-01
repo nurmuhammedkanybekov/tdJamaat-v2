@@ -46,10 +46,10 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, 
         .filter((h): h is NonNullable<typeof h> => !!h), [allData]);
 
     return (
-        <div className="space-y-16 sm:space-y-20">
+        <div className="js-all">
             <JamaatStory data={data} insights={insights} seasonName={seasonName} onShareSeason={onShareSeason} onShareWeek={onShareWeek ? () => onShareWeek(last) : undefined} />
 
-            <section>
+            <section className="js-part">
                 <h3 className="font-display text-[1.6rem] mb-1" style={{ color: 'var(--text-primary)' }}>{t('Мини-карта: бардык үйлөр бирге')}</h3>
                 <p className="text-[0.85rem] mb-4" style={{ color: 'var(--text-muted)' }}>{t('{0} үй-апта эсептелди.', totals.houseWeeks)}</p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-12">
@@ -65,7 +65,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, 
             </section>
 
             {records.length > 0 && (
-                <section>
+                <section className="js-part">
                     <SectionHeader eyebrow={t('Сезон {0}', seasonName)} title={t('Сезондун рекорддору')} />
                     <ol className="record-book">
                         {records.map(r => {
@@ -91,7 +91,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, 
                 </section>
             )}
 
-            <section>
+            <section className="js-part">
                 <SectionHeader eyebrow={t('Ар бир сезон')} title={t('Даңк залы')} sub={t('Сезондун эң мыктылары. Жеке орун үчүн сезондун жарымына катышуу керек.')} />
                 <div className="space-y-10">
                     {halls.map(h => (
@@ -136,7 +136,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({ challenges, data, 
             </section>
             <JattooCommunity data={allData} />
             {challenges && (
-                <section id="jm-challenges" className="jm-ch">
+                <section id="jm-challenges" className="jm-ch js-part">
                     <SectionHeader eyebrow={t('Админ жана капитандар')} title={t('Чакырыктар')} sub={t('Ай чакырыгы жана Тахажжуд, үйлөр боюнча. Үйдү ачсаңыз, адамдары көрүнөт.')} />
                     {challenges}
                 </section>

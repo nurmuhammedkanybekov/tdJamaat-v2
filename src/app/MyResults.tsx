@@ -51,9 +51,12 @@ const MINE_TABS: MineTab[] = ['week', 'season', 'plans', 'challenges', 'account'
 const TAB_KEY = 'tdjamaat-mine-tab';
 
 const MineTabs: React.FC<{ tab: MineTab; onTab: (t: MineTab) => void; hasAccount: boolean; awards: number }> = ({ tab, onTab, hasAccount, awards }) => {
+    const bar = useRef<HTMLElement>(null);
+    // on a narrow phone the tabs do not all fit, so the open one is brought into the bar's middle
+    useEffect(() => { const b = bar.current, on = b?.querySelector<HTMLElement>('[data-on]'); if (b && on) b.scrollLeft = on.offsetLeft - b.offsetLeft - (b.clientWidth - on.offsetWidth) / 2; }, [tab]);
     const names: Record<MineTab, string> = { week: t('Апта'), season: t('Сезон'), plans: t('Пландарым'), challenges: t('Чакырыктарым'), account: t('Аккаунт') };
     return (
-        <nav className="mine-tabs" role="tablist" aria-label={t('Менин барагым')}>
+        <nav ref={bar} className="mine-tabs" role="tablist" aria-label={t('Менин барагым')}>
             {MINE_TABS.filter(k => k !== 'account' || hasAccount).map(k => (
                 <button key={k} type="button" role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => { onTab(k); document.querySelector('.mine-tabs')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}>
                     {names[k]}{k === 'season' && awards > 0 && <sup className="tabular">{awards}</sup>}

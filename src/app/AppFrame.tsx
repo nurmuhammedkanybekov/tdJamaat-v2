@@ -81,7 +81,6 @@ export const AppFrame: React.FC<{
     const wideTabs = wideExtra ? [...TABS, wideExtra] : TABS;
     void someone;
     const ThemeIcon = theme === 'dark' ? Sun : Moon;
-    const open = (p: AppPage | 'results') => go(p === 'results' ? '#/overview' : `#/${p}`);
     return (
         <div className="ins-page min-h-[100dvh] flex flex-col" style={{ backgroundColor: 'var(--page-plane)', color: 'var(--text-primary)' }}>
             <Backdrop sky={backdrop ?? (hero ? (sky.phase === 'night' || sky.phase === 'dawn' || sky.phase === 'sunset' ? 'cosmos' : 'none') : SKY_OF[page] ?? 'none')} reading={ownBar} />
@@ -110,11 +109,7 @@ export const AppFrame: React.FC<{
                         </button>
                         {back !== undefined && <h1 className="page-bar-t sm:hidden flex-1 min-w-0 truncate font-display text-[1.12rem] min-[400px]:text-[1.3rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{title}</h1>}
                         <span className={back !== undefined ? 'hidden sm:block flex-1' : 'flex-1'} />
-                        {signedIn ? (
-                            <span className="hidden md:inline-flex mr-1">
-                                <button onClick={() => open('results')} className="bar-act"><Trophy className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Жыйынтыктар')}</button>
-                            </span>
-                        ) : !someone && (
+                        {!signedIn && !someone && (
                             <button onClick={() => go('#/overview')} className="signin-pill">
                                 <UserRound className="w-4 h-4" strokeWidth={1.5} /><span>{t('Кирүү')}</span>
                             </button>
@@ -156,7 +151,7 @@ export const AppFrame: React.FC<{
                 </nav>
             )}
             <main className="page-gutter flex-1 w-full" style={{ paddingBottom: bare ? 0 : ownBar ? '9rem' : 'calc(6.8rem + env(safe-area-inset-bottom))' }}>
-                <div className="app-container">{children}</div>
+                <div className="app-container sheets">{children}</div>
             </main>
 
             {!ownBar && !bare && (
@@ -168,7 +163,7 @@ export const AppFrame: React.FC<{
 };
 
 export const Section: React.FC<{ eyebrow: string; action?: React.ReactNode; children: React.ReactNode; className?: string }> = ({ eyebrow, action, children, className = '' }) => (
-    <section className={`pt-8 ${className}`}>
+    <section className={`sec ${className}`}>
         <div className="app-sec-h flex items-baseline justify-between gap-3 pb-3">
             <h2 className="eyebrow" style={{ color: 'var(--gold)' }}>{eyebrow}</h2>
             {action}

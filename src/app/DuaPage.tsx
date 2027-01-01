@@ -130,8 +130,8 @@ export const DuaPage: React.FC<{ theme: AppTheme; onToggleTheme: () => void }> =
 
     return (
         <AppFrame page="dua" title={t('Дубалар')} sub={t('Курандан {0} дуба · «Хиснул-муслимден» {1}', QURAN_DUAS.length, total)} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[46rem] mx-auto">
-                <label className="relative block">
+            <div className="max-w-[46rem] mx-auto dua-all">
+                <label className="dua-search relative">
                     <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--text-muted)' }} />
                     <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Издөө: уктаар алдында, сапар, кайгы…')} aria-label={t('Издөө')} inputMode="search" className="w-full pl-7 pr-8 py-3 text-[1.05rem] bg-transparent outline-none" style={{ borderBottom: '1px solid var(--border-strong)', color: 'var(--text-primary)' }} />
                     {q && <button onClick={() => setQ('')} aria-label={t('Тазалоо')} className="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center" style={{ color: 'var(--text-muted)' }}><X className="w-4 h-4" /></button>}

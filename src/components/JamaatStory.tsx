@@ -53,7 +53,7 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
     const readings = quran / MUSHAF_PAGES;
 
     return (
-        <div className="space-y-16 sm:space-y-20">
+        <div className="js-all">
             <section className="js-together stage">
                 <StarField />
                 <div className="stage-inner relative text-center">
@@ -76,7 +76,7 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
                 </div>
             </section>
 
-            <section>
+            <section className="js-part">
                 <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта', data.weeks[last]?.weekNumber ?? 1)}</div>
                 <h2 className="font-display text-[1.8rem] sm:text-[2.2rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Үйлөрдүн жарышы')}</h2>
                 <ol className="js-race mt-6">
@@ -116,7 +116,7 @@ export const JamaatStory: React.FC<{ data: DataFile; insights: Insights; seasonN
             </section>
 
             {pulse && pulse.best && (
-                <section>
+                <section className="js-part">
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('{0}-апта · {1}-аптага караганда', data.weeks[last].weekNumber, data.weeks[last - 1].weekNumber)}</div>
                     <p className="font-display text-[1.6rem] sm:text-[2rem] leading-snug mt-2" style={{ color: 'var(--text-primary)' }}>
                         {pulse.best.pct > 0
@@ -177,7 +177,7 @@ const SeasonLines: React.FC<{ data: DataFile; insights: Insights; ownHouseId: st
         if (lastNear && ends[k].ly - lastNear.ly < GAP) ends[k].ly = lastNear.ly + GAP;
     }
     return (
-        <section>
+        <section className="js-part">
             <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Сезондун жолу')}</div>
             <h2 className="font-display text-[1.8rem] sm:text-[2.2rem] leading-tight mt-1" style={{ color: 'var(--text-primary)' }}>{t('Үйлөр апта сайын')}</h2>
             <svg viewBox={`0 0 ${W} ${H}`} className="js-lines mt-5" role="img" aria-label={t('Үйлөрдүн рейтинги апта сайын')}>

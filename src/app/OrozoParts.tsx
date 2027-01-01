@@ -148,7 +148,7 @@ export const FastTimes = memo<{ today: Date; city: City }>(({ today, city }) => 
 FastTimes.displayName = 'FastTimes';
 
 export const FastRules: React.FC = () => (
-    <details className="qd-more mt-10">
+    <details className="gp qd-more mt-10">
         <summary>{t('Орозонун эрежелери')}<ChevronRight className="w-4 h-4" /></summary>
         <p>{t('Каза орозого багымдатка чейин, түндөн ниет кылынат.')}</p>
         <p>{t('Нафил орозого таң менен ифтардын ортосуна чейин ниет кылса болот, эгер багымдаттан бери эч нерсе жебесе.')}</p>

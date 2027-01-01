@@ -138,16 +138,16 @@ export const CalendarPage: React.FC<{ theme: Theme; onToggleTheme: () => void }>
                     </section>
                 </div>}
 
-                <OrnamentDivider className="mt-20" />
+                <OrnamentDivider className="mt-10" />
 
-                <div className="max-w-[46rem] mx-auto mt-8">
+                <div className="max-w-[46rem] mx-auto mt-6">
                     <nav className="cal-kinds cal-tabs" role="tablist">
                         {([['week', t('Жума ичинде')], ['year', t('Майрамдар')]] as Array<[Tab, string]>).map(([k, l]) => (
                             <button key={k} role="tab" aria-selected={tab === k} data-on={tab === k || undefined} onClick={() => setTab(k)}>{l}</button>
                         ))}
                     </nav>
-                    {tab === 'week' && <Agenda store={store} today={today} onOpen={open} />}
-                    {tab === 'year' && <YearAhead store={store} today={today} onOpen={open} />}
+                    <div className="cal-ahead">{tab === 'week' && <Agenda store={store} today={today} onOpen={open} />}
+                    {tab === 'year' && <YearAhead store={store} today={today} onOpen={open} />}</div>
                 </div>
             </div>
         </AppFrame>

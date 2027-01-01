@@ -71,7 +71,7 @@ const StatsSwitches: React.FC = () => {
     }, []);
     return (
         <>
-            <h3 className="acct-h"><span>{t('Статистика')}</span><i aria-hidden="true" /></h3>
+            <div className="acct-box"><h3 className="acct-h"><span>{t('Статистика')}</span></h3>
             <p className="acct-lead">{t('Санактарсыз окугуңуз келсе, ушул жерден өчүрүңүз. Белгилегениңиз баары бир сакталат.')}</p>
             {statRows().map(([spot, name, what]) => {
                 const on = !hidden.has(spot);
@@ -83,6 +83,7 @@ const StatsSwitches: React.FC = () => {
                     </div>
                 );
             })}
+            </div>
         </>
     );
 };
@@ -119,15 +120,16 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
     const lang = getLang();
     return (
         <section id="account" className="acct-section acct-ledger">
-            <h3 className="acct-h"><span>{t('Аккаунт')}</span><i aria-hidden="true" /></h3>
+            <div className="acct-box"><h3 className="acct-h"><span>{t('Аккаунт')}</span></h3>
             {email && <div className="acct-set-row"><span className="acct-set-k">{t('Дарек')}</span><span className="acct-set-v">{email}</span></div>}
             <div className="acct-set-row">
                 <span className="acct-set-k">{t('Сактоо')}</span>
                 <span className="acct-set-v acct-status" data-state={status.state}>{statusLine}</span>
                 <button type="button" onClick={() => { syncCloud().catch(() => undefined); }} disabled={status.state === 'saving'} aria-label={t('Азыр сактоо')} title={t('Азыр сактоо')}><RefreshCw className="w-4 h-4" /></button>
             </div>
+            </div>
 
-            <h3 className="acct-h"><span>{t('Ушул түзмөктө')}</span><i aria-hidden="true" /></h3>
+            <div className="acct-box"><h3 className="acct-h"><span>{t('Ушул түзмөктө')}</span></h3>
             <div className="acct-set-row">
                 <span className="acct-set-k">{t('Тил')}</span>
                 <span className="acct-set-v acct-langs" role="radiogroup" aria-label={t('Тил')}>
@@ -147,14 +149,16 @@ export const AccountSection: React.FC<{ linked: boolean; email?: string | null }
                         onClick={async () => { if (notifying) disableNotify(); else { setNotifyAsked(true); await enableNotify(); } }}><i /></button>
                 </div>
             )}
+            </div>
 
             <StatsSwitches />
 
-            <h3 className="acct-h"><span>{t('Сакталгандар')}</span><i aria-hidden="true" /></h3>
+            <div className="acct-box"><h3 className="acct-h"><span>{t('Сакталгандар')}</span></h3>
             {kept.length === 0
                 ? <p className="acct-empty">{t('Азырынча эч нерсе жок.')}</p>
                 : kept.map(([k, v]) => <div key={k} className="acct-set-row is-quiet"><span className="acct-set-k">{k}</span><span className="acct-set-v tabular">{v}</span></div>)}
             {held.last && <div className="acct-set-row is-quiet"><span className="acct-set-k">{t('Акыркы аят')}</span><span className="acct-set-v">{t('{0}, {1}-аят', held.last.name, held.last.ayah)}</span></div>}
+            </div>
             <p className="acct-privacy">
                 {linked ? t('Муну сиз гана көрөсүз. Салават, зикир, тасбихат жана Куран сандарыңыз капитаныңызга да барат.') : t('Мунун баарын сиз гана көрөсүз, капитан да, админ да көрбөйт.')}
             </p>
