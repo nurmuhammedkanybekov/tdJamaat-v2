@@ -21,7 +21,7 @@ export const NotifyToggle: React.FC = () => {
     return (
         <div className="inline-flex flex-col items-center">
             <button onClick={async () => { if (on) disableNotify(); else { const ok = await enableNotify(); if (!ok) setMsg(t('Телефон уруксат берген жок. iPhone\'до: сайтты Safari\'ден «Башкы экранга» кошуп, ошол жерден ачыңыз.')); } }}
-                className="inline-flex items-center gap-2 py-2 text-[0.72rem] tracking-[0.16em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: on ? 'var(--gold)' : 'var(--text-muted)' }} aria-pressed={on}>
+                className="inline-flex items-center gap-2 py-2 text-[0.94rem] transition-colors hover:text-[var(--gold)]" style={{ color: on ? 'var(--gold)' : 'var(--text-muted)' }} aria-pressed={on}>
                 {on ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}{on ? t('Билдирмелер күйүк') : t('Билдирмелерди күйгүзүү')}
             </button>
             {msg && <span className="text-[0.75rem] max-w-[22rem] text-center" style={{ color: 'var(--text-muted)' }}>{msg}</span>}
@@ -51,11 +51,11 @@ export const NewsTeaser: React.FC<{ section?: boolean }> = ({ section }) => {
             <span className="news-seal" aria-hidden="true"><Mark size={22} /></span>
             <div className="flex items-baseline gap-3">
                 <span className="eyebrow" style={{ color: 'var(--gold)' }}>{first.pinned ? t('Бекитилген') : dateOf(first.createdAt)}</span>
-                {fresh > 0 && <span className="text-[0.7rem] px-1.5" style={{ border: '1px solid var(--gold)', color: 'var(--gold)' }}>{t('{0} жаңы', fresh)}</span>}
+                {fresh > 0 && <span className="text-[0.74rem] px-1.5" style={{ border: '1px solid var(--gold)', color: 'var(--gold)' }}>{t('{0} жаңы', fresh)}</span>}
             </div>
             {first.title && <div className="font-display text-[1.6rem] leading-tight mt-2" style={{ color: 'var(--text-primary)' }}>{first.title}</div>}
             <p className="news-clamp text-[1rem] leading-relaxed mt-1.5" style={{ color: 'var(--text-secondary)' }}>{first.body}</p>
-            <span className="inline-block mt-2 text-[0.72rem] tracking-[0.16em] uppercase" style={{ color: 'var(--gold)' }}>{list.length > 1 ? t('Бардык кабарлар · {0}', list.length) : t('Толук окуу')}</span>
+            <span className="inline-block mt-2 text-[0.94rem] " style={{ color: 'var(--gold)' }}>{list.length > 1 ? t('Бардык кабарлар · {0}', list.length) : t('Толук окуу')}</span>
         </button>
     );
     return section ? <Section eyebrow={t('Жамааттан кабар')}>{letter}</Section> : letter;

@@ -70,7 +70,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                         const active = it.id === team.id;
                         return (
                             <button key={it.id} role="tab" aria-selected={active} onClick={() => setHouseId(it.id)} className={`house-strip-item ${active ? 'is-active' : ''}`} style={{ '--house': c } as React.CSSProperties}>
-                                <span className="eyebrow" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)', letterSpacing: '0.24em' }}>{w?.rank ? t('{0}-орун', w.rank) : t('күтүлүүдө')}</span>
+                                <span className="eyebrow" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>{w?.rank ? t('{0}-орун', w.rank) : t('күтүлүүдө')}</span>
                                 <span className="block font-display text-[1.35rem] leading-tight truncate mt-1" style={{ color: 'var(--text-primary)' }}>{it.name}</span>
                                 <span className="block font-display text-[1rem] tabular mt-0.5" style={{ color: active ? 'var(--gold)' : 'var(--text-muted)' }}>{w?.submitted ? fmt(w.avg) : '—'}</span>
                             </button>
@@ -165,7 +165,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ data, weekIndex, insights,
                                     <li key={key} className="ledger-row">
                                         <span className="min-w-0 flex-1">
                                             <span className="block text-[1rem] leading-tight truncate" style={{ color: 'var(--text-primary)' }}>{cardName(key)}</span>
-                                            <span className="block eyebrow mt-1" style={{ letterSpacing: '0.18em', color: done ? 'var(--gold)' : 'var(--text-muted)' }}>{cardLabel(key)}{done && ' · ✓'}</span>
+                                            <span className="block eyebrow mt-1" style={{ color: done ? 'var(--gold)' : 'var(--text-muted)' }}>{cardLabel(key)}{done && ' · ✓'}</span>
                                         </span>
                                         <Beads actual={v.actual} target={v.target} />
                                         <span className="w-[4.6rem] text-right font-display tabular leading-none text-[1.55rem]" style={{ color: done ? 'var(--gold)' : 'var(--text-primary)' }}>

@@ -6,6 +6,7 @@ import type { Theme } from '../theme';
 import { dateLocale, t } from '../i18n';
 import { AppFrame } from './AppFrame';
 import { go } from './route';
+import { AppContext } from './context';
 import type { CalendarStore, Doc, DocColor, Paper } from './fasting';
 import { CHECK, TRASH_DAYS, addTask, alive, childrenOf, descendantsOf, docChecks, docsOf, editDoc, emptyTrash, loadCalendar, moveDoc, newDoc, pathOf, placeDoc, restoreDoc, saveCalendar, trashDoc, trashOf } from './fasting';
 import type { DropAt } from './notes/drag';
@@ -110,7 +111,7 @@ export const NotesPage: React.FC<{ arg: string | null; theme: Theme; onToggleThe
             <TrashCtx.Provider value={trash}>
             <FindCtx.Provider value={() => setFinding(true)}>
             {noRoom && <p className="ink-full" role="alert">{t('Акыркы жазганыңыз сакталган жок, браузерде орун калбады. Керексиз жазмаларды өчүрүп, себетти тазалаңыз.')}</p>}
-            <div className="notes-shell" ref={shell}>
+            <div className="notes-shell" ref={shell} data-empty={!docsOf(store).length || undefined}>
                 <aside className="notes-side">
                     <NotesTree store={store} current={doc?.id ?? null} onAdd={parent => create({ parent })} />
                 </aside>
@@ -179,7 +180,7 @@ const DocCard: React.FC<{ store: CalendarStore; d: Doc; showPath?: boolean; drag
     const c = docChecks(d.body);
     const preview = d.kind === 'ink'
         ? ''
-        : d.body.split('\n').map(l => l.replace(/^(?: {2})+/, '').replace(CHECK, (_m, x: string, rest: string) => `${x.toLowerCase() === 'x' ? '☑' : '☐'} ${rest}`).replace(/^#{1,3}\s/, '').replace(/^💡\s?/u, '💡 ').replace(/^>\s?/, '“').replace(/^-{3,}$/, '').replace(/^[-—]\s/, '· ')).filter(l => l.trim()).slice(0, 6).join('\n');
+        : d.body.split('\n').map(l => l.replace(/^(?: {2})+/, '').replace(CHECK, (_m, x: string, rest: string) => `${x.toLowerCase() === 'x' ? '☑' : '☐'} ${rest}`).replace(/^#{1,3}\s/, '').replace(/^💡\s?/u, '💡 ').replace(/^>\s?/, '“').replace(/^-{3,}$/, '').replace(/^[-—]\s/, '· ')).filter(l => l.replace(/^[·“☐☑💡\s]+/u, '').trim()).slice(0, 6).join('\n');
     const inside = childrenOf(store, d.id).length;
     const ink = d.kind === 'ink' ? inkOf(d.id) : null;
     const path = showPath ? pathOf(store, d.id).map(p => p.title || '…').join(' / ') : '';
@@ -245,11 +246,12 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
     const folders = here.filter(d => d.kind === 'folder');
     const pinned = !folder ? docs.filter(d => d.pinned && d.kind !== 'folder').sort((a, b) => b.at - a.at) : [];
     const pages = here.filter(d => d.kind !== 'folder' && !(pinned.length && d.pinned));
+    const { signedIn, member } = useContext(AppContext);
+    const kept = signedIn || member?.status === 'linked' || member?.status === 'unlinked';
     const inTrash = !folder ? trashOf(store).length : 0;
     const recent = !folder ? docs.filter(d => d.kind !== 'folder' && d.parent && !d.pinned).sort((a, b) => b.at - a.at).slice(0, 4) : [];
     const journal = () => {
-        const title = todayLine();
-        const f = docs.find(d => d.title === title && d.tags.includes(t('дептер')));
+        const f = docs.find(isToday);
         if (f) { go(`#/notes/${f.id}`); return; }
         create(TEMPLATES.find(x => x.key === 'journal')!.make());
     };
@@ -257,9 +259,9 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
         <div className="notes-home">
             <div className="notes-bar">
                 <label className="dm-search flex-1"><Search className="w-[1.1rem] h-[1.1rem] flex-shrink-0" /><input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Жазмалардан издөө')} aria-label={t('Жазмалардан издөө')} />{q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-4 h-4" /></button>}</label>
-                <button type="button" className="notes-journal" onClick={journal} title={t('Бүгүнкү дептер')}><Feather className="w-4 h-4" /><span>{t('Бүгүнкү дептер')}</span></button>
                 <NewMenu parent={folder?.id ?? null} />
             </div>
+            {!folder && !searching && <Desk journal={docs.find(isToday) ?? null} onJournal={journal} />}
             {folder && (
                 <div className="notes-folder-head">
                     <Crumbs store={store} doc={folder} />
@@ -300,21 +302,7 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
                 found.length === 0
                     ? <p className="py-10 text-center italic" style={{ color: 'var(--text-muted)' }}>{t('Эч нерсе табылган жок.')}</p>
                     : <ul className={listCls}>{found.map(d => <Item key={d.id} store={store} d={d} showPath />)}</ul>
-            ) : docs.length === 0 ? (
-                <div className="notes-empty">
-                    <Feather className="w-8 h-8" strokeWidth={1.2} />
-                    <h2 className="font-display">{t('Биринчи жазмаңыз')}</h2>
-                    <p>{t('Ойлор, сабактар, тизмелер жана папкалар.')}</p>
-                    <div className="notes-templates">
-                        <button type="button" onClick={() => create({})}><FileText className="w-5 h-5" strokeWidth={1.5} /><span><b>{t('Текст барагы')}</b><small>{t('текст, тизме, башкы сөздөр')}</small></span></button>
-                        <button type="button" onClick={() => create({ kind: 'ink', paper: 'lined' })}><PenLine className="w-5 h-5" strokeWidth={1.5} /><span><b>{t('Колжазма')}</b><small>{t('iPad жана калем менен')}</small></span></button>
-                        <button type="button" onClick={() => create({ kind: 'folder' })}><Folder className="w-5 h-5" strokeWidth={1.5} /><span><b>{t('Папка')}</b><small>{t('жазмаларды бир жерге')}</small></span></button>
-                        {TEMPLATES.map(tp => (
-                            <button key={tp.key} type="button" onClick={() => create(tp.make())}><tp.icon className="w-5 h-5" strokeWidth={1.5} /><span><b>{tp.label()}</b><small>{tp.sub()}</small></span></button>
-                        ))}
-                    </div>
-                </div>
-            ) : (
+            ) : docs.length === 0 ? null : (
                 <>
                     {pinned.length > 0 && (
                         <section className="notes-group">
@@ -351,7 +339,31 @@ const NotesHome: React.FC<{ store: CalendarStore; folder: Doc | null }> = ({ sto
             {moving && folder && <MovePicker store={store} doc={folder} onClose={() => setMoving(false)} onPick={p => { save(s => moveDoc(s, folder.id, p)); setMoving(false); }} />}
             {inTrash > 0 && !searching && <button type="button" className="notes-trash-link" onClick={() => go('#/notes/trash')}><Trash2 className="w-3.5 h-3.5" />{t('Себет')}<b className="tabular">{inTrash}</b></button>}
             {docs.length > 1 && !searching && <p className="notes-hint">{t('Жазманы сүйрөп жылдырыңыз (телефондо бир аз басып туруп). Папкага таштасаңыз, ичине кирет.')}</p>}
-            <p className="text-[0.78rem] italic text-center mt-10" style={{ color: 'var(--text-muted)' }}>{t('Жазмалар ушул телефондо сакталат. Кирсеңиз, жоголбойт.')}</p>
+            {!kept && <p className="notes-hint">{t('Жазмалар ушул телефондо сакталат. Кирсеңиз, жоголбойт.')}</p>}
+        </div>
+    );
+};
+
+const isToday = (d: Doc) => d.title === todayLine() && d.tags.includes(t('дептер'));
+/** What lies on the desk: the leaf of this day, and a clean sheet of each kind. */
+const Desk: React.FC<{ journal: Doc | null; onJournal: () => void }> = ({ journal, onJournal }) => {
+    const sheets: Array<{ key: string; icon: (typeof TEMPLATES)[number]['icon']; label: string; on: () => void }> = [
+        { key: 'text', icon: FileText, label: t('Текст'), on: () => create({}) },
+        { key: 'ink', icon: PenLine, label: t('Колжазма'), on: () => create({ kind: 'ink', paper: 'lined' }) },
+        ...TEMPLATES.filter(x => x.key !== 'journal').map(x => ({ key: x.key, icon: x.icon, label: x.label(), on: () => create(x.make()) })),
+        { key: 'folder', icon: Folder, label: t('Папка'), on: () => create({ kind: 'folder' }) }
+    ];
+    return (
+        <div className="desk">
+            <button type="button" className="desk-day" onClick={onJournal}>
+                <span className="desk-k">{t('Бүгүнкү дептер')}</span>
+                <span className="desk-date font-display">{todayLine()}</span>
+                <span className="desk-asks">{[t('Бүгүн эмнеге шүгүр кылам'), t('Бүгүн эмнени үйрөндүм'), t('Эртеңки ниетим')].map(x => <i key={x}>{x}</i>)}</span>
+                <span className="desk-go">{journal ? t('Улантуу') : t('Жазып баштоо')}<ChevronRight className="w-4 h-4" /></span>
+            </button>
+            <div className="desk-new">
+                {sheets.map(x => <button key={x.key} type="button" onClick={x.on}><x.icon className="w-6 h-6" strokeWidth={1.25} /><span>{x.label}</span></button>)}
+            </div>
         </div>
     );
 };

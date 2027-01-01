@@ -139,7 +139,7 @@ export const CaptainDesk: React.FC<{
                 </p>
             )}
 
-            <button onClick={onOpenHouse} className="desk-report row-link w-full flex items-center justify-between gap-3 py-3 text-[0.72rem] uppercase tracking-[0.2em]" style={{ borderTop: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
+            <button onClick={onOpenHouse} className="desk-report row-link w-full flex items-center justify-between gap-3 py-3 text-[0.94rem] " style={{ borderTop: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
                 {t('Үйдүн толук отчету')}
                 <ArrowRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
             </button>

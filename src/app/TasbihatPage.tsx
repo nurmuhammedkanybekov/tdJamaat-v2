@@ -9,7 +9,6 @@ import { getLang, isEnglish, t } from '../i18n';
 import { local, toLatin } from './tasbihat/lang';
 import MEANINGS from './tasbihat/meanings.json';
 import { AppFrame, Problem, Section, Waiting } from './AppFrame';
-import { Medallion } from '../components/Ornament';
 import { NightSky } from '../components/NightSky';
 import { PrayerSign } from '../components/TabIcons';
 import { go, goBack } from './route';
@@ -86,30 +85,17 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
     const fullDays = Object.entries(practice.tasbihat).filter(([, v]) => TASBIHAT_ORDER.every(id => v.includes(id))).map(([k]) => k).sort();
     let best = 0, run = 0, prevDay = '';
     for (const k of fullDays) { const d = new Date(`${k}T12:00:00`); const p = new Date(d); p.setDate(p.getDate() - 1); run = prevDay === dayKey(p) ? run + 1 : 1; best = Math.max(best, run); prevDay = k; }
-    const back = (day.getDay() - 4 + 7) % 7;
-    const weekCount = Array.from({ length: back + 1 }, (_, i) => new Date(day.getFullYear(), day.getMonth(), day.getDate() - i)).reduce((sum, d) => sum + TASBIHAT_ORDER.filter(id => (practice.tasbihat[dayKey(d)] ?? []).includes(id)).length, 0);
     return (
         <AppFrame page="tasbihat" title={t('Тасбихат')} theme={theme} onToggleTheme={onToggleTheme}>
-            <div className="max-w-[46rem] mx-auto sky-stage">
-                <NightSky />
-                <button onClick={() => go(`#/tasbihat/${current}`)} className="t-now">
-                    <span className="eyebrow block" style={{ color: 'var(--gold)' }}>{doneNow ? t('Азыр · окулду') : t('Азыр')}</span>
-                    <span className="t-now-medallion" aria-hidden="true"><Medallion size={380} className="spin-slow" /></span>
-                    <span className="block font-display text-[1.9rem] sm:text-[2.2rem] leading-none mt-3" style={{ color: 'var(--gold)' }}>{PRAYER_NAMES[current]}</span>
-                    <span className="block font-display tabular leading-none text-[4.4rem] sm:text-[5.2rem] mt-2 gold-sheen">{clock(times[current], city.tz)}</span>
-                    <span className="block text-[0.85rem] mt-3" style={{ color: 'var(--text-muted)' }}>
-                        {t('Бүгүн {0} / 5', readToday)}{full > 1 ? ` · ${t('катары менен {0} күн толук', full)}` : ''}
-                    </span>
-                    <span className="t-now-go">{doneNow ? t('Кайра окуу') : t('Баштоо')}<ChevronRight className="w-3.5 h-3.5" /></span>
-                </button>
-                <div className="t-stats">
-                    <div><b className="font-display tabular">{readToday}<small>/5</small></b><span>{t('бүгүн')}</span></div>
-                    <div><b className="font-display tabular">{weekCount}<small>/35</small></b><span>{t('ушул апта')}</span></div>
-                    <div><b className="font-display tabular">{full}</b><span>{t('толук күн катары менен')}</span></div>
-                    <div><b className="font-display tabular">{best}</b><span>{t('эң узун катар')}</span></div>
-                </div>
-                <Section eyebrow={t('Беш убак')}>
-                    <ol className="gp pc-day">
+            <div className="max-w-[46rem] mx-auto">
+                <section className="t-now">
+                    <p className="t-now-k">{doneNow ? t('Азыр · окулду') : t('Азыр')}</p>
+                    <h2 className="font-display">{PRAYER_NAMES[current]}</h2>
+                    <p className="t-now-say">{t('Бүгүн {0} / 5', readToday)}{full > 1 ? ` · ${t('катары менен {0} күн толук', full)}` : ''}</p>
+                    <button type="button" className="t-now-go" onClick={() => go(`#/tasbihat/${current}`)}>{doneNow ? t('Кайра окуу') : t('Баштоо')}<ChevronRight className="w-4 h-4" /></button>
+                </section>
+                <section className="t-five" aria-label={t('Беш убак')}>
+                    <ol className="pc-day">
                         {TASBIHAT_ORDER.map(id => {
                             const done = tasbihatDone(practice, id, day);
                             const past = before || times[id].getTime() < now.getTime();
@@ -130,14 +116,18 @@ const List: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, on
                         })}
                     </ol>
                     <button onClick={() => go(`#/tasbihat/${NAARIA}`)} className="t-naaria">
-                        <span className="t-naaria-mark" aria-hidden="true">❃</span>
+                        <span className="t-naaria-mark" aria-hidden="true" />
                         <span className="flex-1 min-w-0"><b className="font-display">{t('Ан-Наария салаваты')}</b><small>{t('Пайгамбарыбызга ﷺ салават, каалаган убакта')}</small></span>
                         <ChevronRight className="w-4 h-4" style={{ color: 'var(--gold)' }} />
                     </button>
-                </Section>
+                </section>
                 {stats && (
                     <Section eyebrow={t('Бул апта')}>
                         <WeekGrid now={day} />
+                        <dl className="t-facts">
+                            <div><dt>{t('толук күн катары менен')}</dt><dd className="font-display tabular">{full}</dd></div>
+                            <div><dt>{t('эң узун катар')}</dt><dd className="font-display tabular">{best}</dd></div>
+                        </dl>
                     </Section>
                 )}
                 <p className="text-[0.78rem] italic mt-8" style={{ color: 'var(--text-muted)' }}>{t('Булагы: «Санарип таспихат» (addua.vercel.app). Куран аяттары: Мадина мусхафы.')}{getLang() !== 'ky' ? ` ${t('Дубалардын мааниси булактын кыргызча маанисинен которулду. Куран аяттарынын мааниси сайттагы Куран котормосунан алынды.')}` : ''}</p>
@@ -211,7 +201,7 @@ const Meaning: React.FC<{ block: Block; all: boolean }> = ({ block, all }) => {
     if (!shown.length && !block.ar?.length) return null;
     return (
         <div className="mt-2">
-            <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} className="inline-flex items-center gap-1.5 py-2.5 text-[0.68rem] tracking-[0.18em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: open ? 'var(--gold)' : 'var(--text-muted)' }}>
+            <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} className="inline-flex items-center gap-1.5 py-2.5 text-[0.88rem] transition-colors hover:text-[var(--gold)]" style={{ color: open ? 'var(--gold)' : 'var(--text-muted)' }}>
                 {t('Мааниси')}<ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
             {open && (
@@ -233,7 +223,7 @@ const Passage: React.FC<{ surah: number; from: number; to: number }> = ({ surah,
     useEffect(() => { if (open && !meaning) loadTranslation(surah).then(r => setMeaning(r.slice(from - 1, to).map(x => plainMeaning(x[0])))).catch(() => undefined); }, [open, meaning, surah, from, to]);
     return (
         <div className="mt-3 text-center">
-            <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} className="inline-flex items-center gap-1.5 py-2.5 text-[0.68rem] tracking-[0.18em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: open ? 'var(--gold)' : 'var(--text-muted)' }}>
+            <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} className="inline-flex items-center gap-1.5 py-2.5 text-[0.88rem] transition-colors hover:text-[var(--gold)]" style={{ color: open ? 'var(--gold)' : 'var(--text-muted)' }}>
                 {t('Арабча (мусхафтан)')}<ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
             {open && (
@@ -241,7 +231,7 @@ const Passage: React.FC<{ surah: number; from: number; to: number }> = ({ surah,
                     {failed && <p className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}>{t('Жүктөлгөн жок. Интернетти текшериңиз.')}</p>}
                     {rows && <p dir="rtl" lang="ar" className="quran-text quran-body text-[1.6rem]" style={{ color: 'var(--text-primary)' }}>{rows.slice(from - 1, to).map(r => r[0]).join(' ')}</p>}
                     {meaning && <p lang={translationLang()} className="mt-4 text-left text-[0.92em] leading-relaxed max-w-[38rem] mx-auto" style={{ color: 'var(--text-secondary)' }}>{meaning.map(m => m.replace(/\[\d+\]/g, '')).join(' ')}</p>}
-                    <button type="button" onClick={() => go(`#/quran/${surah}:${from}`)} className="hit mt-3 text-[0.72rem] tracking-[0.16em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>{t('Куранда ачуу')} · {surah}:{from}–{to}</button>
+                    <button type="button" onClick={() => go(`#/quran/${surah}:${from}`)} className="hit mt-3 text-[0.94rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>{t('Куранда ачуу')} · {surah}:{from}–{to}</button>
                 </div>
             )}
         </div>
@@ -402,7 +392,7 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
                             </div>
                         )}
                         {next && (
-                            <button onClick={() => go(`#/tasbihat/${next}`)} className="mt-8 w-full flex items-center justify-center gap-2 py-3 text-[0.72rem] tracking-[0.2em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
+                            <button onClick={() => go(`#/tasbihat/${next}`)} className="mt-8 w-full flex items-center justify-center gap-2 py-3 text-[0.94rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
                                 {t('Кийинки: {0}', PRAYER_NAMES[next])}<ChevronRight className="w-3.5 h-3.5" />
                             </button>
                         )}

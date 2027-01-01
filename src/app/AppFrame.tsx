@@ -4,7 +4,7 @@ import { Backdrop } from '../components/Backdrop';
 import type { Sky } from '../components/Backdrop';
 import { ArrowLeft, CalendarCheck2, CircleDot, Clock3, HandHeart, History, Moon, Shield, ScrollText, Sun, Trophy, UserRound, CalendarDays, NotebookPen } from 'lucide-react';
 import { HousesIcon, CalendarIcon, DayIcon, DhikrIcon, PrayerIcon, QuranIcon } from '../components/TabIcons';
-import { Crown, Mark, Medallion } from '../components/Ornament';
+import { Crown, Mark } from '../components/Ornament';
 import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
@@ -52,7 +52,7 @@ const TAB_PAGES = new Set<string>([...SECTIONS.map(s => s.page), ...Object.keys(
 
 const quiet = 'transition-colors hover:text-[var(--gold)]';
 
-const SKY_OF: Partial<Record<AppPage, Sky>> = { quran: 'nur', dua: 'nur', zikr: 'night', calendar: 'moon', orozo: 'moon', kaza: 'night', salah: 'night', challenges: 'dawn', namaz: 'night', qibla: 'night', house: 'hearth', jamaat: 'hearth', news: 'hearth' };
+const SKY_OF: Partial<Record<AppPage, Sky>> = { quran: 'nur', dua: 'nur', zikr: 'night', calendar: 'moon', orozo: 'moon', kaza: 'night', salah: 'night', challenges: 'dawn', namaz: 'night', qibla: 'night', tasbihat: 'night', house: 'hearth', jamaat: 'hearth', news: 'hearth' };
 
 /** What is woven behind the page. Duas, the counter, fasting, qada, qibla, notes and the account stay plain, and so does everything one reads in full. */
 const WEAVE_OF: Partial<Record<AppPage, WeaveName>> = { quran: 'khatam', calendar: 'twelve', salah: 'mihrab', namaz: 'mihrab', tasbihat: 'beads', house: 'kerege', jamaat: 'shyrdak', challenges: 'tumar' };
@@ -89,12 +89,10 @@ export const AppFrame: React.FC<{
         <div className="ins-page min-h-[100dvh] flex flex-col" style={{ backgroundColor: 'var(--page-plane)', color: 'var(--text-primary)' }}>
             <Backdrop sky={backdrop ?? (hero ? (sky.phase === 'night' || sky.phase === 'dawn' || sky.phase === 'sunset' ? 'cosmos' : 'none') : SKY_OF[page] ?? 'none')} reading={ownBar} />
             {WEAVE_OF[page] && !ownBar && !bare && !backdrop && <Weave name={WEAVE_OF[page]} />}
-            <span className="ins-orn is-left" aria-hidden="true"><Medallion size={560} /></span>
-            <span className="ins-orn is-right" aria-hidden="true"><Medallion size={560} /></span>
             {!bare && <>
             <header className={`hero page-gutter ${hero ? 'app-hero' : ''}`} style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
                 <SkyLayer phase={sky.phase} body={hero ? sky.body : undefined} progress={sky.progress} />
-                {hero ? (sky.phase === 'night' || sky.phase === 'sunset' || sky.phase === 'dawn') && <StarField count={sky.phase === 'night' ? 240 : 80} rich={sky.phase === 'night'} even /> : <StarField count={60} />}
+                {hero ? (sky.phase === 'night' || sky.phase === 'sunset' || sky.phase === 'dawn') && <StarField count={sky.phase === 'night' ? 300 : 190} rich even /> : <StarField count={60} />}
                 {hero && sky.phase !== 'night' && <DayField />}
                 <div className="app-container">
                     <div className="flex items-center gap-2 h-16">
@@ -132,7 +130,6 @@ export const AppFrame: React.FC<{
                     {back === undefined && hero}
                     {back === undefined && !hero && (
                         <div className="page-title">
-                            <span className="page-medallion hidden sm:block" aria-hidden="true"><Medallion size={360} className="spin-slow" /></span>
                             <Crown className="page-crown draw-in" style={{ color: 'var(--gold)' }} />
                             {kicker && <div className="eyebrow page-kicker" style={{ color: 'var(--gold)' }}>{kicker}</div>}
                             <h1 className="font-display page-h1" style={{ color: 'var(--text-primary)' }}>{title}</h1>

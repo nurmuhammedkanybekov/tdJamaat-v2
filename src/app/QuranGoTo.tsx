@@ -66,7 +66,7 @@ export const QuranGoTo: React.FC<{ index: Surah[]; pagesMode: boolean; page: num
                         <button className="btn btn-primary" disabled={busy} onClick={() => toPage(p)}>{t('Ачуу')}</button>
                     </div>
                     <input type="range" min={1} max={604} value={p} onChange={e => setP(Number(e.target.value))} aria-label={t('Барак')} className="goto-slider mt-5" style={{ '--v': `${((p - 1) / 603) * 100}%` } as React.CSSProperties} />
-                    <div className="flex justify-between text-[0.7rem] tabular mt-1" style={{ color: 'var(--text-muted)' }}><span>1</span><span>{t('Учурдагы: {0}', page || 1)}</span><span>604</span></div>
+                    <div className="flex justify-between text-[0.74rem] tabular mt-1" style={{ color: 'var(--text-muted)' }}><span>1</span><span>{t('Учурдагы: {0}', page || 1)}</span><span>604</span></div>
                 </section>
 
                 <section className="pt-7">

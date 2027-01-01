@@ -159,7 +159,7 @@ export const CompareSheet: React.FC<CompareSheetProps> = ({ data, insights, awar
                             <div className="mt-2 max-w-full">
                                 <Picker value={aId} onChange={v => setSide(0, v)} text={nameA ?? ''} label={t('Биринчиси')} color={COLOR_A} align="right">{kind === 'person' ? personOptions : houseOptions}</Picker>
                             </div>
-                            {kind === 'person' && pa && <div className="eyebrow mt-1 max-w-full" style={{ letterSpacing: '0.16em' }}>{ROLE_LABEL[roleAt(pa, weekIndex)]} · {houseNameAt(pa, weekIndex)}</div>}
+                            {kind === 'person' && pa && <div className="eyebrow mt-1 max-w-full">{ROLE_LABEL[roleAt(pa, weekIndex)]} · {houseNameAt(pa, weekIndex)}</div>}
                         </div>
                         <div className="flex flex-col items-center" aria-hidden>
                             <Medallion className="w-9 h-9" style={{ color: 'var(--gold-dim)' }} />
@@ -170,7 +170,7 @@ export const CompareSheet: React.FC<CompareSheetProps> = ({ data, insights, awar
                             <div className="mt-2 max-w-full">
                                 <Picker value={bId} onChange={v => setSide(1, v)} text={nameB ?? ''} label={t('Экинчиси')} color={COLOR_B} align="left">{kind === 'person' ? personOptions : houseOptions}</Picker>
                             </div>
-                            {kind === 'person' && pb && <div className="eyebrow mt-1 max-w-full" style={{ letterSpacing: '0.16em' }}>{ROLE_LABEL[roleAt(pb, weekIndex)]} · {houseNameAt(pb, weekIndex)}</div>}
+                            {kind === 'person' && pb && <div className="eyebrow mt-1 max-w-full">{ROLE_LABEL[roleAt(pb, weekIndex)]} · {houseNameAt(pb, weekIndex)}</div>}
                         </div>
                     </div>
 

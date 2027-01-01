@@ -140,7 +140,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                             </span>
                         )}
                         {!authUser && (
-                            <button onClick={onLogin} className="hidden sm:inline-flex mr-1 px-3 h-10 items-center text-[0.7rem] tracking-[0.22em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
+                            <button onClick={onLogin} className="hidden sm:inline-flex mr-1 px-3 h-10 items-center text-[0.91rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
                                 
                                 {t('Кирүү')}
                             </button>
@@ -190,7 +190,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                             <button onClick={week.onPrev} disabled={!week.canPrev} aria-label={t('Мурунку апта')} className="w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors disabled:opacity-20 hover:text-[var(--gold)]" style={{ border: '1px solid var(--border-strong)', color: 'var(--text-secondary)' }}>
                                 <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
                             </button>
-                            <div className="relative eyebrow inline-flex items-center gap-2 whitespace-nowrap max-[420px]:tracking-[0.1em] max-[420px]:text-[0.62rem]" style={{ color: 'var(--gold)' }} aria-live="polite">
+                            <div className="relative eyebrow inline-flex items-center gap-2 whitespace-nowrap max-[420px]: max-[420px]:text-[0.74rem]" style={{ color: 'var(--gold)' }} aria-live="polite">
                                 {monument?.kicker ?? t('{0}-апта', week.number)}
                                 {week.locked && <Lock className="w-3 h-3" aria-label={t('кулпуланган')} />}
                                 {week.options && week.onPick && week.options.length > 1 && (
@@ -224,7 +224,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                             <p className="mt-2 text-[0.9rem] tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>{monument.sub}</p>
                             {monument.race && monument.race.length > 1 && <RaceScale race={monument.race} />}
                             {onStory && (
-                                <button onClick={onStory} className="story-cta mt-5 inline-flex items-center gap-2.5 px-5 h-10 rounded-full text-[0.72rem] tracking-[0.2em] uppercase transition-colors">
+                                <button onClick={onStory} className="story-cta mt-5 inline-flex items-center gap-2.5 px-5 h-10 rounded-full text-[0.94rem] transition-colors">
                                     <Play className="w-3 h-3" fill="currentColor" />{t('Аптанын жыйынтыгы')}
                                 </button>
                             )}

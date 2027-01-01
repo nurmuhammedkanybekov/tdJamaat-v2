@@ -94,7 +94,7 @@ export const PrayerTimetable: React.FC<{ onCityChange?: (c: City) => void; arc?:
                         <thead>
                             <tr>
                                 <th style={{ paddingLeft: "0.3rem" }}><span className="sr-only">{t('Күн')}</span></th>
-                                {PRAYER_ORDER.map(k => <th key={k} style={{ ...CELL, letterSpacing: '0.06em' }} title={PRAYER_NAMES[k]} aria-label={PRAYER_NAMES[k]}>{SHORT[k] ?? PRAYER_NAMES[k]}</th>)}
+                                {PRAYER_ORDER.map(k => <th key={k} style={{ ...CELL }} title={PRAYER_NAMES[k]} aria-label={PRAYER_NAMES[k]}>{SHORT[k] ?? PRAYER_NAMES[k]}</th>)}
                             </tr>
                         </thead>
                         <tbody>

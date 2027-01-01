@@ -113,7 +113,7 @@ const PastMonths: React.FC<{ list: Challenge[]; offset: number }> = ({ list, off
                         <div className="flex items-center gap-3 min-w-0">
                             <LevelSeal level={c.level} size={34} />
                             <span className="font-display text-[1.12rem] truncate" style={{ color: 'var(--text-primary)' }}>{MONTH_NAME[m.month]()} <small className="tabular" style={{ color: 'var(--text-muted)' }}>{m.year}</small></span>
-                            <span className="text-[0.66rem] tracking-[0.12em] uppercase flex-shrink-0" style={{ color: METAL[c.level] }}>{LEVEL_NAME[c.level]()}</span>
+                            <span className="text-[0.86rem] flex-shrink-0" style={{ color: METAL[c.level] }}>{LEVEL_NAME[c.level]()}</span>
                             <span className="leader" />
                             <span className="tabular text-[1.1rem] flex-shrink-0" style={{ color: r.pct >= 100 ? 'var(--gold)' : 'var(--text-primary)' }}>{r.pct}%</span>
                         </div>
@@ -368,7 +368,7 @@ export const MonthChallenge: React.FC<{ memberId: string; now?: Date }> = ({ mem
                                     <li key={k} className={met ? 'is-met' : ''}>
                                         <div className="flex items-baseline gap-2 min-w-0">
                                             <button type="button" className="mc2-name font-display text-[1.12rem] truncate" disabled={!live} aria-expanded={open === k} onClick={() => setOpen(open === k ? null : k)}>{l.def.name()}</button>
-                                            <span className="text-[0.66rem] tracking-[0.12em] flex-shrink-0 uppercase" style={{ color: 'var(--text-muted)' }}>{l.def.mode === 'daily' ? l.def.unit(l.target) : k === 'tarawih' ? t('бүт ай') : ''}</span>
+                                            <span className="text-[0.86rem] flex-shrink-0 " style={{ color: 'var(--text-muted)' }}>{l.def.mode === 'daily' ? l.def.unit(l.target) : k === 'tarawih' ? t('бүт ай') : ''}</span>
                                             <span className="leader" />
                                             <span className="tabular text-[1.1rem] flex-shrink-0" style={{ color: met ? 'var(--gold)' : 'var(--text-primary)' }}>{done}<span className="text-[0.85rem]" style={{ color: 'var(--text-muted)' }}> / {goal}{l.def.mode === 'daily' ? ` ${t('күн')}` : ''}</span></span>
                                             {live && dayish && (

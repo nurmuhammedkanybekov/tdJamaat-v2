@@ -207,7 +207,7 @@ const Footnote: React.FC<{ text: string }> = ({ text }) => {
     const [open, setOpen] = useState(false);
     return (
         <div className="mt-1">
-            <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} className="hit text-[0.66rem] tracking-[0.18em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: open ? 'var(--gold)' : 'var(--text-muted)' }}>{t('Түшүндүрмө')}</button>
+            <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} className="hit text-[0.86rem] transition-colors hover:text-[var(--gold)]" style={{ color: open ? 'var(--gold)' : 'var(--text-muted)' }}>{t('Түшүндүрмө')}</button>
             {open && <p className="mt-1.5 pl-3 text-[0.86em] leading-relaxed whitespace-pre-line" style={{ borderLeft: '2px solid var(--gold-dim)', color: 'var(--text-secondary)' }}>{text}</p>}
         </div>
     );
@@ -867,7 +867,7 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
                         <div className="max-w-[46rem] mx-auto pb-10">
                             {firstSheet > 1 && (
                                 <div className="text-center mb-4">
-                                    <button className="text-[0.72rem] tracking-[0.18em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }} onClick={() => add(firstSheet - 1, true)}>{t('Мурунку барак')}</button>
+                                    <button className="text-[0.94rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }} onClick={() => add(firstSheet - 1, true)}>{t('Мурунку барак')}</button>
                                 </div>
                             )}
                             {sheets.map(s => <MushafPage key={s.p} p={s.p} read={readOf(s.p)} lines={s.lines} index={index} basmala={basmala} size={size} onPick={pick} onTap={chrome.toggle} picked={pickedKey} />)}

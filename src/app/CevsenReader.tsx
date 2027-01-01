@@ -49,12 +49,12 @@ export const CevsenPlanBox: React.FC<{ store: CevsenStore; onPlan: (days: number
     if (!ps || open) return (
         <section className="kp2 cvp">
             {!open ? (
-                <div className="cvp-free">
-                    <button type="button" className="kp2-start" onClick={() => setOpen(true)}>
-                        <span className="kp2-gem" aria-hidden="true" />
-                        <span className="min-w-0 text-left"><b className="font-display">{t('Хатм планы')}</b><small>{t('Жевшенди канча күндө бүтүрөсүз? Күн сайын канча бөлүм окуу керек экенин көрөсүз.')}</small></span>
-                    </button>
-                    <button type="button" className="bar-act" onClick={() => setOpen(true)}>{t('План түзүү')}<ChevronRight className="w-3.5 h-3.5" /></button>
+                <div className="kp4">
+                    <span className="kp4-t"><b className="font-display">{t('Хатм планы')}</b><small>{t('Жевшенди канча күндө бүтүрөсүз?')}</small></span>
+                    <span className="kp4-picks">
+                        {[5, 10, 20].map(d => <button key={d} type="button" onClick={() => { setDays(d); setOpen(true); }}><b className="font-display tabular">{d}</b><small>{t('күнүнө {0} бөлүм', Math.ceil(left / d))}</small></button>)}
+                        <button type="button" className="is-other" onClick={() => setOpen(true)}><ChevronRight className="w-5 h-5" strokeWidth={1.5} /><small>{t('Башка')}</small></button>
+                    </span>
                 </div>
             ) : (
                 <div className="kp2-set">

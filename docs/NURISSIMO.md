@@ -43,25 +43,33 @@ there only to fill space.
 
 ## The horizon and the cloth
 
-- Under the clock stand the Ala-Too with snow on them, spruces, a still lake and
-  one mosque, dark against the light. Nothing is outlined, no small houses. The
-  light follows the hour: rose, gold, copper, and blue at night.
-- The clock is a ring of enamel in the same four colours with the marks of a
-  watch around it. Login and the challenges have the mountains without the mosque.
+- **The sky and the clock lead.** Stars, constellations and the moon are what one
+  loves here. What stands below them helps and asks for no attention.
+- Behind the clock lie the real Kyrgyz Ala-Too as seen from Bishkek, rendered from
+  open elevation data (Mapzen Terrain Tiles on AWS: SRTM and others). Only light is
+  kept, in two masks: from the east before noon, from the west after it. They stay
+  faint and misty, never brighter than a word. One mosque stands
+  in a light that fades to every side, without a shore or an edge.
+- The clock is one ring whose colour runs without a seam through gold, copper, the
+  blue of the night and rose. The hour of now is the bright stretch.
+- The first screen fits one screen on a phone, a tablet and a laptop.
+- The login keeps its emblem, the basmala and the framed card.
 - **The cloth** (`Weave.tsx`) is a faint pattern behind a page, and it means
   something: star and cross for the Quran, twelve points for the calendar,
   mihrabs for the prayer, beads for the tasbihat, the kerege for the house, the
   shyrdak's horn for the jamaat, tumar for the challenges.
 - Duas, the counter, fasting, notes, the account and everything one reads in
   full have no cloth. The plain pages are what makes the others special.
+- Nothing behind runs through the words: cloth and stars keep to the sides, and
+  there is no medallion behind a title, an ayah or a number.
 - No six-pointed stars: they are read as another sign.
 
 ## Type
 
 - **Display** (the serif) for names: a page's title, a prayer, a house, a
   number that is the point of the screen.
-- **Text** for reading. Small caps with wide letter-spacing for labels
-  (eyebrows), never for sentences.
+- **Text** for reading and for labels. No capitals with wide spacing: they are hard
+  to read and make a page look like a template. Nothing smaller than .72rem.
 - Numbers are tabular wherever they line up.
 
 ## Motion

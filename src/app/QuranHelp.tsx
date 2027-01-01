@@ -118,12 +118,15 @@ export const KhatmPlan: React.FC = () => {
     const keep = (p: Plan | null) => { savePref('khatm', p); try { localStorage.removeItem(PLAN_KEY); } catch {} setPlan(p); setOpen(false); };
 
     if (!plan || open) return (
-        <section className="kp2">
+        <section className="kp2" data-open={open || undefined}>
             {!open ? (
-                <button type="button" className="kp2-start" onClick={() => setOpen(true)}>
-                    <span className="kp2-gem" aria-hidden="true" />
-                    <span className="min-w-0 text-left"><b className="font-display">{t('Хатм планы')}</b><small>{t('Куранды качан бүтүрөсүз? Күнүнө канча бет керек экенин көрөсүз.')}</small></span>
-                </button>
+                <div className="kp4">
+                    <span className="kp4-t"><b className="font-display">{t('Хатм планы')}</b><small>{t('Куранды канча күндө бүтүрөсүз?')}</small></span>
+                    <span className="kp4-picks">
+                        {[30, 60, 90].map(d => <button key={d} type="button" onClick={() => { setMode('days'); setDays(d); setOpen(true); }}><b className="font-display tabular">{d}</b><small>{t('{0} бет күнүнө', Math.ceil(left0 / d))}</small></button>)}
+                        <button type="button" className="is-other" onClick={() => setOpen(true)} aria-label={t('Башка')}><ChevronRight className="w-5 h-5" strokeWidth={1.5} /><small>{t('Башка')}</small></button>
+                    </span>
+                </div>
             ) : (
                 <div className="kp2-set">
                     <div className="kp2-tabs" role="tablist">

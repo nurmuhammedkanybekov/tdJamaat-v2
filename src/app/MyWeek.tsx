@@ -30,7 +30,7 @@ export const MyWeek: React.FC<{ totals: WeekTotals; synced?: boolean }> = ({ tot
             <ul>
                 {rows.map(([code, name, value]) => (
                     <li key={code} className="flex items-baseline gap-3 py-2.5" style={{ borderBottom: '1px solid var(--border)' }}>
-                        {getLang() === 'ky' && <span className="w-12 text-[0.78rem] font-semibold tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{code}</span>}
+                        {getLang() === 'ky' && <span className="w-12 text-[0.78rem] font-semibold " style={{ color: 'var(--text-muted)' }}>{code}</span>}
                         <span className="text-[0.95rem]" style={{ color: 'var(--text-secondary)' }}>{name}</span>
                         <span className="leader" />
                         <span className="font-display text-[1.45rem] tabular leading-none" style={{ color: value > 0 ? 'var(--text-primary)' : 'var(--text-muted)' }}>{value}</span>
@@ -53,7 +53,7 @@ export const CopyWeek: React.FC<{ totals: WeekTotals }> = ({ totals }) => {
     };
     if (!staff) return null;
     return (
-        <button className="inline-flex items-center gap-1.5 py-2 text-[0.72rem] tracking-[0.16em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: copied ? 'var(--gold)' : 'var(--text-secondary)' }} onClick={share}>
+        <button className="inline-flex items-center gap-1.5 py-2 text-[0.94rem] transition-colors hover:text-[var(--gold)]" style={{ color: copied ? 'var(--gold)' : 'var(--text-secondary)' }} onClick={share}>
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}{copied ? t('Көчүрүлдү') : t('Капитанга көчүрүү')}
         </button>
     );

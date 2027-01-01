@@ -51,7 +51,7 @@ const MyPhoto: React.FC<{ houseId: string; memberId: string; name: string; photo
             <input ref={input} type="file" accept="image/*" className="hidden" onChange={e => pick(e.target.files?.[0])} />
             <div className="min-w-0">
                 <div className="font-display text-[1.6rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{name}</div>
-                <button type="button" onClick={() => input.current?.click()} className="hit text-[0.68rem] tracking-[0.12em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>{t('Сүрөт')}</button>
+                <button type="button" onClick={() => input.current?.click()} className="hit text-[0.88rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>{t('Сүрөт')}</button>
                 {error && <p className="text-[0.82rem] mt-1" style={{ color: 'var(--danger)' }}>{error}</p>}
             </div>
         </div>
@@ -77,7 +77,7 @@ const ChooseSelf: React.FC<{ data: DataFile; onlyHouse: string | null; onChoose:
                         <button onClick={() => onChoose({ memberId: m.id, name: m.name, houseId: team.id, houseName: team.name })} className="row-link w-full text-left py-3 px-1 flex items-center gap-3">
                             <Avatar name={m.name} role={m.role} photoUrl={m.photoUrl} size="sm" />
                             <span className="flex-1 font-display text-[1.25rem]" style={{ color: 'var(--text-primary)' }}>{m.name}</span>
-                            <span className="text-[0.72rem] tracking-[0.16em] uppercase" style={{ color: 'var(--gold)' }}>{t('Мен')}</span>
+                            <span className="text-[0.94rem] " style={{ color: 'var(--gold)' }}>{t('Мен')}</span>
                         </button>
                     </li>
                 ))}
@@ -282,7 +282,7 @@ export const HousePage: React.FC<{ arg?: string | null; sub?: string | null; the
                                     </div>
                                 )}
                             </div>
-                            {link.via === 'staff' && <button onClick={() => choose(null)} className="hit mt-3 text-[0.72rem] tracking-[0.16em] uppercase transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>{t('Башка адамды тандоо')}</button>}
+                            {link.via === 'staff' && <button onClick={() => choose(null)} className="hit mt-3 text-[0.94rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>{t('Башка адамды тандоо')}</button>}
                             <button onClick={() => go('#/house/me')} className="hp-me-link">
                                 <span className="flex-1 min-w-0">
                                     <span className="font-display block text-[1.2rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{t('Менин барагым')}</span>

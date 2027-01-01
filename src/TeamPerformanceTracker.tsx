@@ -341,7 +341,7 @@ const TeamPerformanceTracker: React.FC = () => {
                                 tdJamaat{updatedAt && <> · {t('жаңыртылды {0}', clock(updatedAt))}</>}
                             </p>
                         </div>
-                        <p className="hidden lg:block text-center text-[0.72rem] pb-4 -mt-2" style={{ color: 'var(--text-muted)' }}>
+                        <p className="hidden lg:block text-center text-[0.74rem] pb-4 -mt-2" style={{ color: 'var(--text-muted)' }}>
                             <kbd className="kbd">←</kbd> <kbd className="kbd">→</kbd> {t('апта')} · <kbd className="kbd">1</kbd>–<kbd className="kbd">{TABS.length}</kbd> {t('бөлүмдөр')}
                         </p>
                     </footer>

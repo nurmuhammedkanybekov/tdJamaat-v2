@@ -59,7 +59,7 @@ const ZERO_METRICS: MetricValues = {
 };
 
 const inputStyle: React.CSSProperties = { backgroundColor: 'transparent', border: 0, borderBottom: '1.5px solid var(--border-strong)', borderRadius: 0, color: 'var(--text-primary)', fontFamily: 'var(--font-display)', fontSize: '1.2rem', paddingLeft: 0 };
-const fieldLabel: React.CSSProperties = { fontSize: '0.64rem', textTransform: 'uppercase', letterSpacing: '0.28em', color: 'var(--gold)' };
+const fieldLabel: React.CSSProperties = { fontSize: '0.9rem', color: 'var(--gold)' };
 
 const describeSaveError = (err: unknown): string => {
     const code = (err as { code?: string } | null)?.code;
@@ -454,7 +454,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                         <div className="hidden sm:block text-right flex-shrink-0 pr-4" aria-live="polite">
                             <div className="eyebrow">{t('Болжолдуу рейтинг')}</div>
                             <div className="font-display text-[1.7rem] sm:text-[2.2rem] leading-none tabular mt-1.5" style={{ color: 'var(--gold)' }}>{fmtPoints(preview.rating)}</div>
-                            <div className="text-[0.72rem] italic tabular mt-1" style={{ color: 'var(--text-muted)' }}>{t('орточо {0} + мини-карта {1}', fmtPoints(preview.memberAvg), fmtPoints(preview.card))} · {t('тазалыксыз')}</div>
+                            <div className="text-[0.74rem] italic tabular mt-1" style={{ color: 'var(--text-muted)' }}>{t('орточо {0} + мини-карта {1}', fmtPoints(preview.memberAvg), fmtPoints(preview.card))} · {t('тазалыксыз')}</div>
                         </div>
                     )}
                     <button onClick={onClose} aria-label={t('Жабуу')} className="p-2 -mr-2 flex-shrink-0" style={{ color: 'var(--text-muted)' }}>
@@ -531,7 +531,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                         <div key={key} className="flex items-center gap-3 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
                                             <div className="flex-1 min-w-0">
                                                 <div className="text-[0.98rem] truncate" style={{ color: 'var(--text-primary)' }}>{cardName(key)}</div>
-                                                <div className="eyebrow mt-0.5" style={{ letterSpacing: '0.18em', color: calculatePerformancePercentage(miniCard[key].actual, miniCard[key].target) >= 100 ? 'var(--gold)' : 'var(--text-muted)' }}>{cardLabel(key)}</div>
+                                                <div className="eyebrow mt-0.5" style={{ color: calculatePerformancePercentage(miniCard[key].actual, miniCard[key].target) >= 100 ? 'var(--gold)' : 'var(--text-muted)' }}>{cardLabel(key)}</div>
                                             </div>
                                             <span className="hidden sm:inline-flex"><Beads actual={miniCard[key].actual} target={miniCard[key].target} /></span>
                                             <NumberInput
@@ -676,7 +676,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                                                     <div className="grid grid-cols-4 md:grid-cols-8 gap-x-2.5 gap-y-4" style={draft.excused ? { opacity: 0.4 } : undefined} aria-disabled={draft.excused || undefined}>
                                                         {(Object.keys(ZERO_METRICS) as Array<keyof MetricValues>).map(metric => (
                                                             <div key={metric} className="text-center min-w-0">
-                                                                <div className="eyebrow mb-1.5" style={{ letterSpacing: '0.16em', color: calculatePerformancePercentage(draft.actual[metric], draft.target[metric]) >= 100 ? 'var(--gold)' : 'var(--text-secondary)' }} title={metricName(metric)}>{metricLabel(metric)}</div>
+                                                                <div className="eyebrow mb-1.5" style={{ color: calculatePerformancePercentage(draft.actual[metric], draft.target[metric]) >= 100 ? 'var(--gold)' : 'var(--text-secondary)' }} title={metricName(metric)}>{metricLabel(metric)}</div>
                                                                 <NumberInput
                                                                     value={draft.actual[metric]}
                                                                     readOnly={draft.excused}
@@ -718,7 +718,7 @@ export const DataEntryForm: React.FC<DataEntryFormProps> = ({ authUser, defaultW
                     {preview && !loading && (
                         <div className="sm:hidden flex items-baseline justify-between gap-3 mb-3" aria-live="polite">
                             <span className="eyebrow">{t('Болжолдуу рейтинг')}</span>
-                            <span className="text-[0.7rem] italic flex-1 text-right" style={{ color: 'var(--text-muted)' }}>{t('тазалыксыз')}</span>
+                            <span className="text-[0.74rem] italic flex-1 text-right" style={{ color: 'var(--text-muted)' }}>{t('тазалыксыз')}</span>
                             <span className="font-display text-[1.5rem] leading-none tabular" style={{ color: 'var(--gold)' }}>{fmtPoints(preview.rating)}</span>
                         </div>
                     )}
