@@ -135,7 +135,7 @@ export const Sheet: React.FC<{
     );
 };
 
-export const LoadingScreen: React.FC = () => <div className="cnt-screen" aria-busy="true"><Counting size={208} mark say={<span className="font-mark">tdJamaat</span>} /></div>;
+export const LoadingScreen: React.FC = () => <div className="cnt-screen" aria-busy="true"><Counting size={340} mark say={<span className="font-mark">tdJamaat</span>} /></div>;
 
 export const StateCard: React.FC<{ title: string; text: string; action?: React.ReactNode }> = ({ title, text, action }) => (
     <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: 'var(--page-plane)' }}>

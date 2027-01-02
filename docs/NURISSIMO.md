@@ -49,24 +49,32 @@ there only to fill space.
   of Bishkek, rendered from open elevation data (Mapzen terrain tiles, SRTM). Kept as
   masks: the body, and the light on the snow from the east before noon and from the west
   after it. The snow is seen, the foot melts into mist, and no peak is brighter than a word.
-- The mosque stands on the line of the prayers: three to its left, three to its right, and
-  the light of the hour walks along. It is one joined building; its minarets grow from it.
+- **The mosque is built of the prayers.** Six arches are the six times of the day, and each time
+  is written in its own arch. A lamp hangs in the arch of now; the arches behind it keep a little
+  of its light, the ones ahead wait. The light of the hour walks along the ground. It is wide and
+  low, drawn in one fine line (`DayMosque.tsx`), never a small icon and never a 3D model.
+- The land behind it has one great mountain, a smaller mass across the valley and low ridges
+  between. Peaks of one size in a row look like teeth.
 - No row of icon, label, icon, label. A thing stands where it belongs: the city in the date,
   the prayer times open their own page, and the qibla is a real needle under the mosque,
   turned to the true bearing of the city.
 - The clock says one prayer and how long is left. White is for reading, gold is for now.
-  Tahajjud is written in the clock only from Maghrib to Fajr. One ornament on a screen.
+  Tahajjud has its own fine line inside the ring, and its name and time are written along it.
+  The names of the prayers are in capitals, here and under the arches.
+- Kyrgyz and Russian have display letters of their own, as slim and as tall as the Latin ones
+  (`Nur Display`, and the finer `Nur Large` for the two biggest words). Never let them fall back.
 - A word to a newcomer is one short line. It never repeats the question under it.
 - **An instrument, not a poster.** The clock stands alone in the sky; nothing touches it.
-  Around it goes a fine scale of hours, and the light of this prayer gathers toward the hour.
+  Around the ring goes a scale of hours; on the face the twenty-four hours are joined into one
+  faint star, which leaves the middle open. The light of this prayer gathers toward the hour.
 - The sky is quiet: stars, constellations and the moon. No star trails, no lines around the clock.
-- The mosque has its own place in the middle of the day, between Dhuhr and Asr, in the
-  tone of the land. The mountains are low and far: a third as loud as the clock.
-- One gold line. The clock, the line of the prayers and the horizon are drawn by one hand
+- One gold line. The clock, the mosque and the horizon are drawn by one hand
   in one tone. Whole is what has passed of the day, dotted is what is to come, on the clock
   and on the line alike. Prayers are small upright diamonds; the one of now wears a second
   outline; the time of this prayer is a band of light that fills. No colour ring, no numerals.
-- Waiting is counted on thirty-three beads, in index.html and in `Counting.tsx` alike.
+- Waiting is a light that goes along the line of an arch. At the start the emblem hangs in it
+  like a lamp; inside the app a small mosque lamp does. The picture lives in index.html and in
+  `Counting.tsx` alike, so change both.
 - The login card wears the same mushaf frame as the other pages, and the rosette around
   the emblem is always whole.
 - The first screen fits one screen on a phone, a tablet and a laptop.

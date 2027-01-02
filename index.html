@@ -37,13 +37,18 @@
 
 <body>
   <div id="root">
-    <!-- The first moment, before the app's script arrives: a string of thirty-three
-         beads is counted around the mark, with the name beneath. The name is drawn as
+    <!-- The first moment, before the app's script arrives: one gold line draws
+         an arch, the mark hangs in it like a lamp and is lit, and a light goes along the line. The name is drawn as
          a path, so it looks the same before the letters arrive. In the theme the person
          chose (see boot.js). React goes on with the same picture (Counting.tsx). -->
     <div class="boot" aria-hidden="true">
       <div class="boot-ring">
-        <svg class="boot-beads" viewBox="0 0 200 200"><circle cx="116.9" cy="9.6" r="3" style="animation-delay:-2.72s"/><circle cx="133.2" cy="14.2" r="3" style="animation-delay:-2.64s"/><circle cx="148.4" cy="21.8" r="3" style="animation-delay:-2.56s"/><circle cx="162.0" cy="32.0" r="3" style="animation-delay:-2.48s"/><circle cx="173.4" cy="44.6" r="3" style="animation-delay:-2.40s"/><circle cx="182.4" cy="59.0" r="3" style="animation-delay:-2.32s"/><circle cx="188.5" cy="74.8" r="3" style="animation-delay:-2.24s"/><circle cx="191.6" cy="91.5" r="3" style="animation-delay:-2.16s"/><circle cx="191.6" cy="108.5" r="3" style="animation-delay:-2.08s"/><circle cx="188.5" cy="125.2" r="3" style="animation-delay:-2.00s"/><circle cx="182.4" cy="141.0" r="3" style="animation-delay:-1.92s"/><circle cx="173.4" cy="155.4" r="3" style="animation-delay:-1.84s"/><circle cx="162.0" cy="168.0" r="3" style="animation-delay:-1.76s"/><circle cx="148.4" cy="178.2" r="3" style="animation-delay:-1.68s"/><circle cx="133.2" cy="185.8" r="3" style="animation-delay:-1.60s"/><circle cx="116.9" cy="190.4" r="3" style="animation-delay:-1.52s"/><circle cx="100.0" cy="192.0" r="3" style="animation-delay:-1.44s"/><circle cx="83.1" cy="190.4" r="3" style="animation-delay:-1.36s"/><circle cx="66.8" cy="185.8" r="3" style="animation-delay:-1.28s"/><circle cx="51.6" cy="178.2" r="3" style="animation-delay:-1.20s"/><circle cx="38.0" cy="168.0" r="3" style="animation-delay:-1.12s"/><circle cx="26.6" cy="155.4" r="3" style="animation-delay:-1.04s"/><circle cx="17.6" cy="141.0" r="3" style="animation-delay:-0.96s"/><circle cx="11.5" cy="125.2" r="3" style="animation-delay:-0.88s"/><circle cx="8.4" cy="108.5" r="3" style="animation-delay:-0.80s"/><circle cx="8.4" cy="91.5" r="3" style="animation-delay:-0.72s"/><circle cx="11.5" cy="74.8" r="3" style="animation-delay:-0.64s"/><circle cx="17.6" cy="59.0" r="3" style="animation-delay:-0.56s"/><circle cx="26.6" cy="44.6" r="3" style="animation-delay:-0.48s"/><circle cx="38.0" cy="32.0" r="3" style="animation-delay:-0.40s"/><circle cx="51.6" cy="21.8" r="3" style="animation-delay:-0.32s"/><circle cx="66.8" cy="14.2" r="3" style="animation-delay:-0.24s"/><circle cx="83.1" cy="9.6" r="3" style="animation-delay:-0.16s"/><path d="M100 2V14"/></svg>
+        <svg class="boot-arch" viewBox="0 0 360 300">
+          <defs><radialGradient id="boot-light" gradientUnits="userSpaceOnUse" cx="180" cy="158" r="120"><stop stop-color="#ffcf7a" stop-opacity=".34"/><stop offset=".5" stop-color="#ffcf7a" stop-opacity=".1"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><linearGradient id="boot-ground" gradientUnits="userSpaceOnUse" x1="-130" x2="490" y1="0" y2="0"><stop stop-color="currentColor" stop-opacity="0"/><stop offset=".3" stop-color="currentColor"/><stop offset=".7" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient><radialGradient id="boot-pool"><stop stop-color="#ffcf7a" stop-opacity=".26"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><linearGradient id="boot-walk" gradientUnits="userSpaceOnUse" x1="-130" x2="490" y1="0" y2="0"><stop class="boot-w" stop-opacity="0"/><stop offset=".3" class="boot-w"/><stop offset=".7" class="boot-w"/><stop offset="1" class="boot-w" stop-opacity="0"/></linearGradient></defs>
+          <path class="boot-glow" d="M84 270V132C84 92 142 62 180 18C218 62 276 92 276 132V270Z" fill="url(#boot-light)"/><ellipse class="boot-glow" cx="180" cy="271" rx="118" ry="13" fill="url(#boot-pool)"/>
+          <path class="boot-in-line" d="M95 270V134C95 101 146 74 180 36C214 74 265 101 265 134V270"/><path class="boot-chain" d="M180 36V109"/>
+          <path class="boot-line" pathLength="100" d="M-130 270H84V132C84 92 142 62 180 18C218 62 276 92 276 132V270H490" stroke="url(#boot-ground)"/><path class="boot-run" pathLength="100" d="M-130 270H84V132C84 92 142 62 180 18C218 62 276 92 276 132V270H490" stroke="url(#boot-walk)"/>
+        </svg>
         <svg class="boot-mark" viewBox="0 0 120 120">
           <circle class="boot-o" cx="60" cy="60" r="53" />
           <g transform="translate(17 25) scale(0.86)">
@@ -58,15 +63,18 @@
     </div>
   </div>
   <style>
-    .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; color: #c9a85d; background: radial-gradient(120% 70% at 50% 0, #1b2236, transparent 78%), radial-gradient(60% 34% at 50% 104%, rgba(216, 168, 90, .17), transparent), #0c0c0d; }
-    html.boot-light .boot { color: #8a6a2c; background: radial-gradient(120% 70% at 50% 0, #e6ecf1, transparent 78%), radial-gradient(60% 34% at 50% 104%, rgba(232, 190, 110, .3), transparent), #f4f1ea; }
-    .boot-ring { position: relative; width: 208px; height: 208px; display: grid; place-items: center; animation: boot-in .6s ease both; }
-    .boot-beads { position: absolute; inset: 0; } .boot-beads circle { fill: currentColor; opacity: .2; animation: boot-bead 2.72s linear infinite; } .boot-beads path { stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: .8; }
-    .boot-mark { width: 96px; height: 96px; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .boot-o { stroke-width: 3.4; } .boot-moon { fill: currentColor; stroke: none; }
-    .boot-name { font-family: Georgia, 'Times New Roman', serif; animation: boot-in .8s ease .15s both; } .boot-name svg { display: block; height: 38px; fill: currentColor; }
-    @keyframes boot-bead { 0% { opacity: 1; } 55%, 100% { opacity: .2; } }
+    .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; overflow: hidden; padding-bottom: 4vh; color: #c9a85d; background: radial-gradient(circle at 22% 17%, #fff6df 0 .8px, transparent 1.6px), radial-gradient(circle at 78% 11%, rgba(255, 246, 223, .8) 0 .7px, transparent 1.5px), radial-gradient(circle at 88% 29%, rgba(207, 219, 255, .7) 0 .9px, transparent 1.8px), radial-gradient(circle at 9% 38%, rgba(207, 219, 255, .5) 0 .7px, transparent 1.5px), radial-gradient(circle at 61% 7%, rgba(255, 246, 223, .5) 0 .6px, transparent 1.4px), radial-gradient(circle at 37% 9%, rgba(255, 246, 223, .55) 0 .7px, transparent 1.5px), radial-gradient(120% 70% at 50% 0, #1b2236, transparent 78%), #0c0c0d; }
+    html.boot-light .boot { color: #8a6a2c; background: radial-gradient(120% 70% at 50% 0, #e6ecf1, transparent 78%), radial-gradient(70% 40% at 50% 46%, rgba(255, 226, 164, .34), transparent), #f4f1ea; }
+    .boot-ring { position: relative; width: 340px; height: 283px; }
+    .boot-arch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; } .boot-arch [fill] { stroke: none; }
+    .boot-in-line { stroke-width: .9; opacity: .4; animation: boot-in .8s ease .5s both; } .boot-chain { stroke-width: 1; opacity: .7; animation: boot-in .5s ease .45s both; } .boot-glow { animation: boot-in 1.1s ease .6s both; }
+    .boot-line { stroke-dasharray: 100; animation: boot-draw 1s cubic-bezier(.45, 0, .2, 1) both; } .boot-w { stop-color: #fff0cb; } .boot-run { stroke-width: 2; stroke-dasharray: 9 191; stroke-dashoffset: 9; animation: boot-run 2.6s cubic-bezier(.45, .1, .55, .9) .9s infinite; } html.boot-light .boot-w { stop-color: #d9a441; } html.boot-light .boot-run { stroke-width: 2.4; }
+    .boot-mark { position: absolute; left: 50%; top: 52.6%; width: 104px; height: 104px; margin: -52px; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; animation: boot-in .7s ease .4s both; } .boot-o { stroke-width: 3.4; } .boot-moon { fill: currentColor; stroke: none; }
+    .boot-name { font-family: Georgia, 'Times New Roman', serif; animation: boot-in .8s ease .3s both; } .boot-name svg { display: block; height: 36px; fill: currentColor; }
+    @keyframes boot-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+    @keyframes boot-run { to { stroke-dashoffset: -100; } }
     @keyframes boot-in { from { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .boot, .boot * { animation: none !important; } .boot-beads circle { opacity: .7; } }
+    @media (prefers-reduced-motion: reduce) { .boot, .boot * { animation: none !important; } .boot-run { display: none; } }
   </style>
   <script type="module" src="/src/main.tsx"></script>
 </body>

@@ -111,7 +111,7 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
         <main className="lgn">
             <div className="lgn-sky hero login-sky" aria-hidden="true">
                 <SkyLayer phase={sky.phase} progress={sky.progress} />
-                <Skyline phase={sky.phase} mosque={false} />
+                <Skyline phase={sky.phase} />
                 <StarField count={110} rich />
             </div>
             <header className="lgn-brand animate-fade-up">

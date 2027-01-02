@@ -57,7 +57,7 @@ const Dawn: React.FC = () => (
     <div className="bd bd-dawn" aria-hidden="true">
         <span className="bd-dawn-sky" />
         <div className="bd-dawn-stars"><NightSky quiet count={50} glow={false} /></div>
-        <Skyline phase="dawn" mosque={false} />
+        <Skyline phase="dawn" />
     </div>
 );
 
