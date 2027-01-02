@@ -1,12 +1,16 @@
 import { CalendarIcon, DayIcon, DhikrIcon, PrayerIcon, QuranIcon } from '../components/TabIcons';
 import { errText } from '../utils/errText';
 import { cevsenOf } from '../utils/cevsen';
-import { loadZikr } from '../utils/zikr';
+import { loadZikr, todayTotal } from '../utils/zikr';
+import { loadPractice, tasbihatDone } from './practice';
+import { TASBIHAT_ORDER, tasbihatDay } from './tasbihat';
+import { loadQada } from './qadaStore';
+import { qadaView } from '../utils/qada';
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HandHeart, History, Search, Shield, BookOpenCheck, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, Sun, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
-import { t } from '../i18n';
+import { figure, t } from '../i18n';
 import { Mark } from '../components/Ornament';
 import { getLang, LANGS, setLang } from '../i18n';
 import { getMode, setMode } from '../theme';
@@ -75,7 +79,7 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
 
 type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to?: string; onClick?: () => void; dot?: boolean; short?: string };
 /** What the bar already holds is not said twice; the search still finds it. */
-const IN_BAR = new Set(['today', 'quran', 'salah', 'tasbihat', 'calendar']);
+const IN_BAR = new Set(['today', 'quran', 'salah', 'calendar']);
 const KEYWORDS: Record<string, string> = {
     today: 'my day bugun бүгүн мой день главная home', namaz: 'prayer times намаз убакыт время молитвы fajr isha',
     qibla: 'qibla kibla kible qiblah kaaba kaba compass кыбла кибла кибле кааба компас', quran: 'quran koran kuran qur an куран коран сүрө сура surah sura mushaf мусхаф',
@@ -120,6 +124,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
     const qibla = Math.round(Qibla(new Coordinates(city.lat, city.lng)));
     const myPage = person ? '#/house/me' : guest ? '#/account' : null;
 
+    const practice = loadPractice(), said = TASBIHAT_ORDER.filter(p => tasbihatDone(practice, p, tasbihatDay(city, now))).length, counted = todayTotal(loadZikr()), owed = (q => (q ? qadaView(q).left : 0))(loadQada());
     const cevsenRead = cevsenOf(loadZikr()).parts.length;
     const duty = !tools && ctx.signedIn ? dutyOf(ctx.data, role ?? undefined, ctx.houseId) : null;
     const challengesItem: Item = { key: 'hch', icon: MoonStar, label: t('Үйлөрдүн чакырыктары'), sub: t('Ай чакырыгы жана Тахажжуд, үйлөр боюнча'), to: '#/community?do=challenges' };
@@ -171,15 +176,15 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         {
             title: t('Намаз'), items: [
                 { key: 'salah', icon: PrayerIcon, label: t('Намаз күндөлүгү'), sub: t('Беш намазды белгилөө жана айдын көрүнүшү'), to: '#/salah' },
-                { key: 'kaza', icon: History, label: t('Каза намаздар'), sub: t('Калган намаздардын эсеби жана күндүк максат'), to: '#/kaza' },
+                { key: 'kaza', icon: History, label: t('Каза намаздар'), sub: owed ? t('{0} калды', figure(owed)) : t('Калган намаздардын эсеби жана күндүк максат'), to: '#/kaza' },
                 { key: 'namaz', icon: Clock3, label: t('Намаз убактылары'), sub: t('Кийинки намаз {0}, саат {1}', PRAYER_NAMES[next.key], clock(next.at, city.tz)), to: '#/namaz' },
                 { key: 'qibla', icon: Compass, label: t('Кыбла'), sub: t('Кааба {0}° тарапта · {1}', qibla, city.name), to: '#/qibla' }
             ]
         },
         {
             title: t('Зикир'), items: [
-                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
-                { key: 'zikr', icon: DhikrIcon, label: t('Зикир'), sub: t('Санагыч, салават жана апталык план'), to: '#/zikr' },
+                { key: 'tasbihat', icon: ScrollText, label: t('Тасбихат'), sub: said ? t('бүгүн {0} / {1}', said, 5) : t('Ар бир намаздан кийинки зикирлер'), to: '#/tasbihat' },
+                { key: 'zikr', icon: DhikrIcon, label: t('Зикир'), sub: counted ? t('бүгүн {0}', figure(counted)) : t('Санагыч, салават жана апталык план'), to: '#/zikr' },
                 { key: 'cevsen', icon: Shield, label: t('Жевшен'), sub: cevsenRead ? t('{0} / 100 бөлүм окулду', cevsenRead) : t('100 бөлүм, араб тилинде окулушу менен'), to: '#/zikr/cevsen' },
                 { key: 'dua', icon: HandHeart, label: t('Дубалар'), sub: t('Курандан жана «Хиснул-муслимден»'), to: '#/dua' }
             ]
@@ -246,12 +251,12 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                     {role ? (
                         staffAcct ? (
                             <div className="nav-me">
-                                <PhotoPick>{seal(68)}</PhotoPick>
+                                <PhotoPick>{seal(54)}</PhotoPick>
                                 <div className="min-w-0 flex-1"><OwnName name={ownName} shown={name} /><span className="nav-me-role">{roleLine}</span></div>
                             </div>
                         ) : (
                             <button className="nav-me" onClick={() => myPage && open(myPage)} disabled={!myPage}>
-                                {seal(68)}
+                                {seal(54)}
                                 <span className="min-w-0 flex-1">
                                     <span className="nav-me-name">{name}</span>
                                     <span className="nav-me-role">{guest ? guest.email : roleLine}</span>
@@ -268,9 +273,15 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                             </div>
                         </div>
                     )}
-                    <button onClick={onClose} aria-label={t('Жабуу')} className="mn-x gls"><X className="w-6 h-6" strokeWidth={1.4} /></button>
+                    <button onClick={onClose} aria-label={t('Жабуу')} className="mn-x"><X className="w-5 h-5" strokeWidth={1.5} /></button>
                 </header>
 
+                <label className="nav-find">
+                    <Search className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                    <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Издөө')} aria-label={t('Менюдан издөө')}
+                        onKeyDown={e => { if (e.key === 'Enter' && found[0]) act(found[0]); }} />
+                    {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-3.5 h-3.5" /></button>}
+                </label>
                 {staffAcct && role !== 'leader' && <div className="px-4 pt-1"><EmailLink /></div>}
                 {staffAcct && role === 'leader' && <p className="nav-house-key">{t('Бул {0} үйүнүн логини. Капитан алмашса, админ сыр сөздү жаңы капитанга берет. Өз аккаунтуңуз (Google же email) менен да кирсеңиз болот.', ctx.houseName ?? '')}</p>}
                 <nav className="nav-body">
@@ -296,12 +307,6 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                     <div className="mn-seg gls" role="group" aria-label={t('Тил')}>
                         {LANGS.map(l => <button key={l.id} type="button" lang={l.id} aria-pressed={getLang() === l.id} aria-label={l.name} title={l.name} onClick={() => setLang(l.id)}>{l.id.toUpperCase()}</button>)}
                     </div>
-                <label className="nav-find gls">
-                    <Search className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                    <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Издөө')} aria-label={t('Менюдан издөө')}
-                        onKeyDown={e => { if (e.key === 'Enter' && found[0]) act(found[0]); }} />
-                    {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-3.5 h-3.5" /></button>}
-                </label>
                 </footer>
             </aside>
         </div>,

@@ -1,4 +1,4 @@
-import plasterUrl from '../assets/wall/plaster.webp';
+import paperUrl from '../assets/wall/paper.webp';
 import type { DataFile } from '../types';
 import type { Insights, MemberSeries, SeasonSummary } from './insights';
 import { METRICS, ROLE_LABEL, movement, weekOf } from './insights';
@@ -22,11 +22,11 @@ const TEXT = DISPLAY;
 const ROMAN = ['I', 'II', 'III'];
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 
-let plaster: HTMLImageElement | null = null;
-const loadPlaster = () => new Promise<void>(ready => { if (plaster) return ready(); const i = new Image(); i.onload = () => { plaster = i; ready(); }; i.onerror = () => ready(); i.src = plasterUrl; });
+let paper: HTMLImageElement | null = null;
+const loadPaper = () => new Promise<void>(ready => { if (paper) return ready(); const i = new Image(); i.onload = () => { paper = i; ready(); }; i.onerror = () => ready(); i.src = paperUrl; });
 
 const loadFonts = () => Promise.all([
-    loadPlaster(),
+    loadPaper(),
     document.fonts.load(`500 80px "Ysabeau App"`, `0123456789.tdJamaat${t('Үйлөр Аптанын жылдызы')}`)
 ]).catch(() => undefined);
 
@@ -61,14 +61,14 @@ const drawMark = (ctx: CanvasRenderingContext2D, cx: number, cy: number, size: n
     ctx.restore();
 };
 
-/** The same wall as in the app, with one niche cut into it. */
+/** The same paper as in the app, with one place pressed into it. */
 const frame = (ctx: CanvasRenderingContext2D, p: Palette) => {
     const wall = ctx.createRadialGradient(CARD_W / 2, CARD_H * 0.14, 0, CARD_W / 2, CARD_H * 0.14, CARD_H);
     p.wall.forEach((c, i) => wall.addColorStop([0, 0.52, 1][i], c));
     ctx.fillStyle = wall; ctx.fillRect(0, 0, CARD_W, CARD_H);
-    if (plaster) {
-        ctx.save(); ctx.globalCompositeOperation = 'hard-light'; ctx.globalAlpha = 0.72;
-        for (let y = 0; y < CARD_H; y += CARD_W) ctx.drawImage(plaster, 0, y, CARD_W, CARD_W);
+    if (paper) {
+        ctx.save(); ctx.globalCompositeOperation = 'hard-light'; ctx.globalAlpha = 0.24;
+        for (let y = 0; y < CARD_H; y += 576) for (let x = 0; x < CARD_W; x += 576) ctx.drawImage(paper, x, y, 576, 576);
         ctx.restore();
     }
     const box = new Path2D(), out = new Path2D();

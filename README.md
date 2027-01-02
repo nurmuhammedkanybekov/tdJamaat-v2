@@ -1,76 +1,68 @@
-<p align="center">
-  <img src="public/favicon.svg" width="72" alt="">
-</p>
-
 <h1 align="center">tdJamaat</h1>
 
+<p align="center"><em>A day that turns around its prayers.</em></p>
+
 <p align="center">
-  <em>Rooted in faith, growing through worship, united in remembrance</em><br>
+  <a href="https://tdjamaat.vercel.app"><b>Open the app</b></a> · works without an account, offline, on any phone or laptop
 </p>
 
 <p align="center">
-  <a href="https://tdjamaat.vercel.app">tdjamaat.vercel.app</a>
+  <img src="docs/readme-hours.webp" alt="The first screen at four hours of one day: dawn, noon, sunset and night over Ala-Too and its lake" width="100%">
 </p>
+
+The same screen, four times in one day. The ring turns with the hours and
+carries their colours. Behind it stands Ala-Too, modelled from elevation
+data, in the light of the sun where it really is. At night there are the real
+stars of that evening and the moon as it is tonight. The six times stand on
+the water, and that is also where a prayer is marked.
+
+It began as something small for a circle of friends and grew, one evening at
+a time, into the page we open first in the morning and last at night.
 
 <p align="center">
-  <img src="docs/readme-signin.jpg" alt="The opening page at night: the name under a slowly turning medallion, the Bismillah, and the sign-in card" width="100%">
+  <img src="docs/readme-day.webp" alt="My Day on a phone at sunset" width="19%">
+  <img src="docs/readme-quran.webp" alt="The Quran: where one stopped, and a plan for a khatm" width="19%">
+  <img src="docs/readme-tasbihat.webp" alt="The tasbihat after each prayer" width="19%">
+  <img src="docs/readme-times.webp" alt="Prayer times as the path of the sun" width="19%">
+  <img src="docs/readme-calendar.webp" alt="The Hijri calendar with fasts and plans" width="19%">
 </p>
-
----
-
-This is a personal project. It began as something small for a circle of
-friends and grew, one evening at a time, into the page we open first in
-the morning and last at night. It is shared here as it is.
 
 ## What it holds
 
-- **My Day.** The prayer whose time it is, inside a dial that fills as its
-  time passes, and the day laid out from Fajr to Isha.
-- **Prayer times** for many cities or the phone's own place, worked out on
-  the device, with Tahajjud, Ishraq and Duha.
-- **Quran.** The Madinah mushaf, the meaning in Kyrgyz, Russian or English,
-  recitation, tajweed colours, and a quiet record of where you stopped and
-  how far a khatm has come.
-- **Tasbihat** after each prayer, **dhikr** with a counter, the
-  **Jawshan** read in a hundred parts, and **duas** from the Quran and
-  Hisn al-Muslim.
-- **Calendar and fasting.** Hijri months, the holy nights, sunnah fasts,
-  make-up fasts, and a plan for each day.
-- **Challenges.** Seventy nights of Tahajjud across Rajab, Sha'ban and
-  Ramadan; a challenge for each month, at the level you choose.
-- **Notes.** A notebook of pages, typed or written by hand.
+| | |
+|---|---|
+| **My Day** | the prayer whose time it is, one tap to mark it, and the day laid out around it |
+| **Prayer** | times worked out on the device, a journal, missed prayers counted down to zero, the Qibla |
+| **Quran** | the Madinah mushaf, tajweed colours, recitation, meaning in three languages, a khatm plan that adapts |
+| **Dhikr** | tasbihat after each prayer, a counter, the Jawshan in a hundred parts, 200 duas |
+| **Calendar** | Hijri months, holy nights, fasts, tasks; a notebook for typing and for the pen |
+| **Jamaat** | a private part for a real community: weekly results, houses, seasons, challenges, roles |
 
-Everything above opens without an account and works offline. An account
-only keeps your own counts the same on every device.
+Kyrgyz, Russian and English, each written by hand and not translated word for word.
 
-<p align="center">
-  <img src="docs/readme-day.jpg" alt="My Day by day: the prayer whose time it is, inside the dial" width="24%">
-  <img src="docs/readme-quran.jpg" alt="The Quran page at night: where you stopped, the khatm" width="24%">
-  <img src="docs/readme-prayer.jpg" alt="Prayer times as the sun's path across the day" width="24%">
-  <img src="docs/readme-challenges.jpg" alt="Challenges: Tahajjud and the month of Rajab" width="24%">
-</p>
+## How it is built
 
-## How it looks
+React 19 and TypeScript on Vite, Supabase (Postgres, Auth, Realtime), Vercel.
 
-The look comes from two places: a printed programme (one serif family,
-small capitals, thin gold rules) and the шырдак, the Kyrgyz felt carpet.
-Its ram's horn, кочкор мүйүз, is the mark, the border under every title
-and the medallion that turns slowly behind the name.
+- **A sky that is computed, not drawn.** One canvas paints the scene: 1,300
+  catalogue stars in their own colours, the Milky Way along the plane of the
+  galaxy, the moon's phase, the mountain lit from the side of the sun, and the
+  whole picture once more in moving water. It rests when nobody looks.
+- **The theme is a function of time.** Any real day is laid over one canonical
+  day, so sunset looks like sunset in June and in December. Every text colour
+  is chosen for contrast against the paper of that minute.
+- **Offline first.** Everything personal lives on the device and is merged with
+  the account when there is internet, so two devices never erase each other.
+- **Rights live in the database.** Row level security on every table. A page
+  that asks for too much gets nothing, whatever the code in the browser says.
+- **Tested.** Over 500 tests on the parts where a mistake hurts: prayer times,
+  Hijri dates, fasting, points, merging, and that no text lacks a translation.
+  Types, lint, tests and a build run on every push.
+- **Few dependencies.** The charts aside, the interface is made by hand.
 
-Each page has a form of its own: the prayer times are drawn as the sun's
-path, the dhikr hangs like beads on a thread, the moon on the calendar is
-tonight's moon. Every page is a
-plaster wall in the light of the hour: rose at dawn, sand by day, violet
-at sunset, blue at night. The first screen is a ring cut in stone that
-turns with the day, and under it stands Ala-Too with the sun, the moon and
-the stars where they really are. Light or dark can also be chosen by hand.
-
-## Made with
-
-React and TypeScript on Vite, Tailwind CSS, Supabase for accounts and
-storage, hosted on Vercel. Prayer times come from
-[adhan](https://github.com/batoulapps/adhan-js), on the device. Fonts are
-self-hosted; the Arabic is set in the King Fahd Complex's Uthmanic font.
+How it is designed: [docs/NURISSIMO.md](docs/NURISSIMO.md). How it speaks:
+[docs/WRITING.md](docs/WRITING.md). The ideas that were not chosen are kept in
+[docs/design](docs/design).
 
 ```bash
 npm install
@@ -79,23 +71,20 @@ npm test         # tests
 npm run build    # type check and production build
 ```
 
-Running your own copy needs a Supabase project: see [SETUP.md](SETUP.md).
-
 ## Sources
 
-- Quran text: the Madinah mushaf (Hafs), King Fahd Complex.
+- Quran text: the Madinah mushaf (Hafs), King Fahd Complex. Religious texts are
+  used exactly as received and are never typed or altered by hand.
 - Kyrgyz meaning: Shamsuddin Hakimov, via [QuranEnc](https://quranenc.com).
-- Recitations: [everyayah.com](https://everyayah.com).
-- Tasbihat text: [Санарип тасбихат](https://addua.vercel.app), used unchanged.
-- Duas: the Quran and Hisn al-Muslim.
-
-Religious texts are used exactly as received from these sources and are
-never typed or altered by hand.
+  Recitations: [everyayah.com](https://everyayah.com).
+- Tasbihat: [Санарип тасбихат](https://addua.vercel.app). Duas: the Quran and Hisn al-Muslim.
+- Prayer times: [adhan](https://github.com/batoulapps/adhan-js). Stars: the Hipparcos
+  catalogue via [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD). Letters: Ysabeau (OFL).
 
 ## Thanks
 
 The first tdJamaat, and the idea itself, came from Muslim
-([@Muslim04](https://github.com/Muslim04)). This is a rewrite, with much
-love for the original.
+([@Muslim04](https://github.com/Muslim04)). This is a rewrite, with much love
+for the original.
 
-<p align="center"><sub>Made by Nur Kanybekov.</sub></p>
+<p align="center"><sub>Made by Nur Kanybekov. All rights reserved, see <a href="LICENSE">LICENSE</a>.</sub></p>

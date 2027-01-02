@@ -1,4 +1,4 @@
-import { StoneWatch } from './StoneWatch';
+import { DayWatch } from './DayWatch';
 import { Counting } from '../components/Counting';
 import { useStatsShown } from '../utils/statsPref';
 import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
@@ -210,7 +210,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
     const steps = <FirstSteps onCity={() => setSheet(true)} hasAccount={account} />;
     // the greeting without the name, which stands on its own line
     const hero = (
-        <StoneWatch times={times} now={now} city={city} focus={focus.key}
+        <DayWatch times={times} now={now} city={city} focus={focus.key} night={tahajjud.from}
             say={!shown ? t('{0} калды', dur(left)) : goal.key === 'sunrise' ? t('Күн чыкканга {0} калды', dur(left)) : ramadan && goal.key === 'maghrib' ? t('Ифтарга {0} калды', dur(left)) : t('{0} намазына {1}', PRAYER_NAMES[goal.key], dur(left))}
             note={ramadan ? t('Рамазан мубарак') : (holy || tonight || sunnah || sunnahNext) ? <button onClick={() => go('#/calendar')}>{tonight && (!holy || now.getHours() >= 12) ? t('бүгүн кечинде: {0}', tonight.name()) : holy ? holy.name() : sunnah ? t('сүннөт орозо күнү') : t('эртең сүннөт орозо')}</button>
                 : tahajjud.running ? `${t('Тахажжуд')} ${clock(tahajjud.from, city.tz)}` : undefined}

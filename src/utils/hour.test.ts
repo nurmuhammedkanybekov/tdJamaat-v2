@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, DAY_KEYS, hourOf, lookAt, moonAt, starsAt } from './hour';
+import { contrast, DAY_KEYS, hourOf, lookAt, moonAt, skyPlace } from './hour';
 import { CITIES, prayerTimes } from './prayer';
 import { toHijri } from './hijri';
 
@@ -32,7 +32,8 @@ describe('the light of the hour', () => {
         expect(full).toBeGreaterThan(3); expect(thin).toBeGreaterThan(1);
     });
     it('finds Orion in the south on a winter night', () => {
-        const s = starsAt(Date.UTC(2027, 0, 2, 22), city).filter(x => x.mag < 1.8 && Math.abs(x.az) < 25 && x.alt > 30);
-        expect(s.length).toBeGreaterThan(3);
+        // Betelgeuse stands high in the south late on a winter evening
+        const [alt, az] = skyPlace(Date.UTC(2027, 0, 2, 22), city)(88.79, 7.41);
+        expect(alt).toBeGreaterThan(40); expect(Math.abs(az)).toBeLessThan(25);
     });
 });

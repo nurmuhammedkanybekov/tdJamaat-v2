@@ -4,9 +4,9 @@
 gold, lit from one place, where every ornament means something and nothing is
 there only to fill space.
 
-## The wall
+## The paper
 
-Every page is one plaster wall in the light of the hour. `src/utils/hour.ts` holds the colours of the day (dusk and dawn
+Every page is one sheet of cold pressed paper in the light of the hour. `src/utils/hour.ts` holds the colours of the day (dusk and dawn
 over Ala-Too), `src/theme.ts` paints them once a minute as CSS variables, and `src/wall.css` draws with them. It loads
 after `index.css` and has the last word.
 
@@ -17,26 +17,32 @@ after `index.css` and has the last word.
   use `--text-*`, `--gold` (the accent), `--border*`, `--wall-*`, `--sh` (the shadow).
 - The reading papers (sepia, dusk) are the wall at one fixed hour: `setPaper`.
 
-## Three materials
+## Three things made of it
 
-- **A niche** (`--niche`, `--niche-in`) is cut into the wall. What is read on its own stands in it: the Quran one is
-  reading, the ayah of the day, the tasbihat, the login form. One on a page, two at most.
-- **A slab** (`--sheet`, `--sheet-in`) lies on the wall: lists, months, counts.
-- **Glass** (`--glass`, `--lens`) is for what is touched: the bar, the menu button, switches. The lens shows the choice.
+- **A pressed place** (`--niche`, `--niche-in`) lies deeper than the sheet. What is read on its own stands in it: the
+  Quran one is reading, the ayah of the day, the tasbihat, the login form. One on a page, two at most.
+- **A leaf** (`--sheet`, `--sheet-in`) lies on the sheet: lists, months, counts.
+- **Glass** (`--glass`, `--lens`) is for what is touched: the bar, switches, the answer to a question. The lens shows the
+  choice.
 - The shadow falls away from the sun (`--dx`, `--dy`). No gold frames, no arches round things, no ornament without meaning.
 
-## The stone watch
+## The first screen
 
-The first screen (`src/app/StoneWatch.tsx`) is a ring cut in stone that turns under a ray that stands still. It carries
-the colours of its own hours, and the prayers are dots on its edge. Under it stands Ala-Too, drawn by
-`src/app/windowView.ts` from the real place of the sun, the moon and the stars. The name of the prayer and the time left
-stand in the sky, the six times below in a grid. The sky goes over into the wall without an edge, also when a dark wall
-meets a bright day. `src/app/HourView.tsx` is the same view for other places (the login page).
+One picture (`src/app/DayWatch.tsx`, `src/app/world.ts`). A ring turns under a ray that stands still. Inside it stands
+Ala-Too over its lake, and the six times stand on the water: the mountain and the times are one place.
 
-## The menu
+- **Nothing is named twice.** The times are also where a prayer is marked. The question of the hour stands under them,
+  and the answer leads on to the tasbihat of that prayer.
+- A dot for a prayer on one's own, two for the congregation, an open ring for one that waits.
+- The ring can be turned: the sky, the light and the name go with it and come back to now.
+- The stars are true, in their own colours. The bright ones are alive, one constellation at a time is drawn and named,
+  and now and then a meteor falls. At the edge of the ring a dotted line shows the last third of the night.
+- It stands still for people who ask for less motion, and rests when it is not on the screen.
 
-A page of the same wall. Groups in two columns: icon, name, and one line that says what is there. What the bar already
-has is not repeated. At the foot: the light, the language, the search.
+## The side bar
+
+A leaf that slides over the page and leaves the page in sight. One column: a sign, a name, and under it what one wants to
+know now (478 left, today 1 / 5), or else what is there. The search is at the top, the light and the language at the foot.
 
 ## Type
 
@@ -56,8 +62,8 @@ are written in capitals. Arabic keeps its own faces and is never typed by hand.
 
 ## Checklist for a new screen
 
-- Does it stand on the wall, with no background of its own?
-- Is each surface a niche, a slab or glass, for the right reason?
+- Does it lie on the paper, with no background of its own?
+- Is each surface pressed, a leaf or glass, for the right reason?
 - Is it right at dawn, at noon, at sunset and at night, and in light and dark chosen by hand?
 - Phone 360, 430, tablet 820, laptop 1440; Kyrgyz, Russian, English.
 - Is anything said twice?

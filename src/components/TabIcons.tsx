@@ -36,18 +36,22 @@ const FULL: Record<TabIconName, React.ReactNode> = {
     jamaat: <><circle cx="12" cy="7" r="3.200" /><path d="M6.300 20.800v-2c0-4 2.500-6.300 5.700-6.300s5.700 2.300 5.700 6.300v2Z" /><circle cx="4.600" cy="9.700" r="2.200" /><circle cx="19.400" cy="9.700" r="2.200" /><path d="M5.200 19.200H1V18c0-2.900 1.700-4.600 4.200-4.700.5 0 .9.100 1.200.2-.8 1.400-1.200 3.100-1.200 5.700ZM18.800 19.200H23V18c0-2.900-1.700-4.600-4.200-4.700-.5 0-.9.100-1.200.2.8 1.400 1.200 3.100 1.200 5.700Z" /></>
 };
 
-/** The five of the bar belong to the stone watch: one fine line, and one small thing filled. They keep their form when they are open; the glass shows where one is. */
-const WALL: Partial<Record<TabIconName, React.ReactNode>> = {
-    day: <><circle cx="12" cy="12" r="8.7" /><path d="M4.3 16.1 9 11.3l2.7 2.7 3-3.900 5 6" /><circle cx="8.2" cy="7.9" r="1.5" fill="currentColor" stroke="none" /></>,
-    prayer: <><path d="M4 20.500v-8c0-4.200 5-5.300 8-8.700 3 3.400 8 4.500 8 8.700v8M2.500 20.500h19" /><path d="M9.300 20.500v-4.200a2.700 2.700 0 0 1 5.400 0v4.200z" fill="currentColor" stroke="none" /></>,
-    quran: <><path d="M12 7.200C9.800 5.300 6.500 4.800 3.200 5.200v10.300c3.300-.4 6.600.1 8.800 2 2.200-1.900 5.500-2.400 8.800-2V5.200c-3.300-.4-6.600.1-8.800 2zM12 7.200v10.300" /><path d="M8 18.800 5.800 21M16 18.800l2.200 2.200" /></>,
-    dhikr: <><circle cx="12" cy="9.8" r="6.6" strokeWidth="2.7" strokeDasharray=".1 3.668" /><circle cx="12" cy="17.8" r="1.5" fill="currentColor" stroke="none" /><path d="M12 19.300v2.700" /></>,
-    calendar: <><path d="M4.500 4.500h15v11l-4.500 4.500H4.500z" /><path d="M19.500 15.500H15v4.500M8 9h8" /><circle cx="8.700" cy="13.500" r="1.500" fill="currentColor" stroke="none" /></>
+/** The five of the bar are the world of the first screen: Ala-Too over its lake, a dome, an open book, a string of beads and the moon of the month.
+    Each has a line and a soft body; the body fills when the section is open. */
+const BEAD = Array.from({ length: 11 }, (_, i) => { const a = ((i + 1) / 12) * 2 * Math.PI; return [12 - 6.9 * Math.sin(a), 9.2 + 6.7 * Math.cos(a)] as const; });
+const WORLD: Partial<Record<TabIconName, { body: React.ReactNode; line: React.ReactNode }>> = {
+    day: { body: <><path d="M2.6 17.2 8.9 7.700l3.900 5.500 2.200-2.800 6.400 6.800Z" /></>, line: <><path d="M2.600 17.200 8.900 7.700l3.900 5.500 2.200-2.800 6.400 6.800Z" /><circle cx="17" cy="5.400" r="1.900" fill="currentColor" /><path d="M6.500 20.400h4.500M14 20.400h3.500" /></> },
+    prayer: { body: <path d="M4.800 20.200v-6.600c0-4.500 4.700-5 7.200-8.700 2.500 3.700 7.200 4.200 7.200 8.700v6.600Z" />, line: <><path d="M4.800 20.200v-6.600c0-4.500 4.700-5 7.200-8.700 2.500 3.700 7.200 4.200 7.200 8.700v6.600M2.800 20.200h18.400M12 4.900V2.700" /><path d="M9.700 20.200v-3.400c0-1.500 1.300-2 2.300-3.200 1 1.200 2.300 1.700 2.300 3.200v3.400" /></> },
+    quran: { body: <path d="M12 6.600C9.800 5 6.400 4.500 2.900 4.900v12.800c3.500-.4 6.900.1 9.100 1.800 2.200-1.700 5.600-2.200 9.100-1.800V4.900C17.600 4.500 14.200 5 12 6.600Z" />, line: <><path d="M12 6.600C9.800 5 6.400 4.500 2.900 4.900v12.800c3.500-.4 6.900.1 9.100 1.800 2.200-1.700 5.600-2.200 9.100-1.800V4.900C17.600 4.500 14.200 5 12 6.600ZM12 6.600v12.900" /><path d="M5.800 8.700c1.200 0 2.300.200 3.300.600M5.800 12c1.200 0 2.300.200 3.300.600M18.200 8.700c-1.200 0-2.300.200-3.300.600M18.200 12c-1.200 0-2.300.200-3.300.600" /></> },
+    dhikr: { body: <circle cx="12" cy="9.200" r="6.800" />, line: <>{BEAD.map(([x, y], i) => <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r="1.420" fill="currentColor" stroke="none" />)}<path d="M12 14.300v3.100M12 17.400l-1.700 4.200M12 17.400l1.700 4.200M12 17.400v4.300" /><circle cx="12" cy="15.700" r="1.750" fill="currentColor" stroke="none" /></> },
+    calendar: { body: <rect x="3.600" y="4.700" width="16.800" height="15.700" rx="3.400" />, line: <><rect x="3.600" y="4.700" width="16.800" height="15.700" rx="3.400" /><path d="M8 2.700v3.600M16 2.700v3.600" /><path d="M14.900 15.900a4.100 4.100 0 1 1 0-6.300 3.300 3.300 0 1 0 0 6.300Z" fill="currentColor" stroke="none" /></> }
 };
 
-export const TabIcon: React.FC<{ name: TabIconName; full?: boolean; className?: string }> = ({ name, full, className }) => WALL[name] ? <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.35} strokeLinecap="round" strokeLinejoin="round">{WALL[name]}</svg> : (
+export const TabIcon: React.FC<{ name: TabIconName; full?: boolean; className?: string }> = ({ name, full, className }) => { const w = WORLD[name]; return w ? (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" data-full={full || undefined} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><g fill="currentColor" stroke="none" opacity={full ? 0.26 : 0}>{w.body}</g>{w.line}</svg>
+) : (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" data-full={full || undefined} fill={full ? 'currentColor' : 'none'} stroke={full ? 'none' : 'currentColor'} strokeWidth={1.35} strokeLinecap="round" strokeLinejoin="round">{full ? FULL[name] : LINE[name]}</svg>
-);
+); };
 
 type P = { className?: string; strokeWidth?: number; full?: boolean };
 /** The same signs for the menu and the lists. */

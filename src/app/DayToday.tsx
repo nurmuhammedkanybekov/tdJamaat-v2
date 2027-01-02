@@ -202,11 +202,7 @@ export const DayToday: React.FC<{ now: Date; city: City; tahajjudFrom: Date; fre
     const open = gaps(store, salahDay(city, now));
     return (
         <>
-            <section className="day-pr" aria-label={t('Намаздар')}>
-                {fresh && <p className="sec-hint">{t('Намаздан намазга.')}</p>}
-                <Prayers key={dayKey(salahDay(city, now))} now={now} city={city} />
-                {!fresh && open.length > 0 && <button type="button" className="pp-past" onClick={() => go(`#/salah/${dayKey(open[0].d)}`)}><span>{t('Мурунку күндөрдөн {0} намаз белгиленген жок', open.length)}</span><ChevronRight aria-hidden="true" /></button>}
-            </section>
+            {!fresh && open.length > 0 && <button type="button" className="pp-past" onClick={() => go(`#/salah/${dayKey(open[0].d)}`)}><span>{t('Мурунку күндөрдөн {0} намаз белгиленген жок', open.length)}</span><ChevronRight aria-hidden="true" /></button>}
             {!fresh && <div className="dg-a"><NowPart now={now} city={city} /></div>}
             {!fresh && <div className="dg-b"><Programme now={now} city={city} tahajjudFrom={tahajjudFrom} /></div>}
         </>
