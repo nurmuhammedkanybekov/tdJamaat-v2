@@ -72,9 +72,9 @@ there only to fill space.
   in one tone. Whole is what has passed of the day, dotted is what is to come, on the clock
   and on the line alike. Prayers are small upright diamonds; the one of now wears a second
   outline; the time of this prayer is a band of light that fills. No colour ring, no numerals.
-- Waiting is a light that goes along the line of an arch. At the start the emblem hangs in it
-  like a lamp; inside the app a small mosque lamp does. The picture lives in index.html and in
-  `Counting.tsx` alike, so change both.
+- Waiting is the emblem alone, with a light going round its ring. At the start the horn draws
+  itself and the moon rises over it. No arch here: an arch with a lamp looks like a prayer rug.
+  The picture lives in index.html and in `Counting.tsx` alike, so change both.
 - The login card wears the same mushaf frame as the other pages, and the rosette around
   the emblem is always whole.
 - The first screen fits one screen on a phone, a tablet and a laptop.
