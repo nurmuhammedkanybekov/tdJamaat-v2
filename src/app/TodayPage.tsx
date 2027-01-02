@@ -165,10 +165,10 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
     return (
         <svg viewBox="0 0 200 200" className="day-dial" aria-hidden="true">
             <defs><radialGradient id="dd-halo"><stop className="dd-glow" stopOpacity=".55" /><stop offset=".35" className="dd-glow" stopOpacity=".16" /><stop offset="1" className="dd-glow" stopOpacity="0" /></radialGradient></defs>
-            <circle cx="100" cy="100" r="98" className="dd-frame" />
+            <path d={Array.from({ length: 96 }, (_, i) => { const a = i * 3.75 - noon / 4, [x0, y0] = pt(a, R + 4.5), [x1, y1] = pt(a, R + (i % 24 === 0 ? 8.5 : i % 4 === 0 ? 7 : 5.6)); return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`; }).join('')} className="dd-scale" />
             <path d={dots} className="dd-dots" />
             <path d={arc(start, here)} className="dd-gone" />
-            {span && <><path d={arc(ang(span[0]), ang(span[1]))} className="dd-span" />{gone > 0 && <path d={arc(ang(span[0]), here)} className="dd-now" />}</>}
+            {span && <><path d={arc(ang(span[0]), ang(span[1]))} className="dd-span" />{Array.from({ length: 24 }, (_, i) => { const a0 = ang(span[0]), d = (here - a0 + 360) % 360; return d < 0.5 ? null : <path key={i} d={arc((a0 + (d * i) / 24) % 360, (a0 + (d * (i + 1.04)) / 24) % 360)} className="dd-now" style={{ opacity: 0.12 + 0.88 * ((i + 1) / 24) ** 1.6 }} />; })}</>}
             <g className={`dd-night ${night.running ? 'is-running' : ''}`}><path d={arc(n0, n1, N)} /><path d={`M${nx} ${ny - 2}L${nx + 0.5} ${ny - 0.5}L${nx + 2} ${ny}L${nx + 0.5} ${ny + 0.5}L${nx} ${ny + 2}L${nx - 0.5} ${ny + 0.5}L${nx - 2} ${ny}L${nx - 0.5} ${ny - 0.5}Z`} className="dd-star" /></g>
             {PRAYER_ORDER.map(k => {
                 const a = ang(times[k]), [x, y] = pt(a), big = k === focus;
@@ -184,14 +184,28 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
     );
 };
 
+/** The sky turns around the clock. The trails are what a camera sees when it looks at the stars for an hour and a half: each star draws the same angle, the far ones a longer line.
+    One looks south here, toward the Ala-Too, so the sky goes the way of the clock, once a day, and it stands where the hour is. */
+const TRAILS = Array.from({ length: 120 }, (_, i) => {
+    const n = (k: number) => { const v = Math.sin((i + 1) * k) * 43758.5453; return v - Math.floor(v); };
+    const r = 62 + 440 * Math.pow(n(12.9898), 0.8), a = n(78.233) * Math.PI * 2, b = a + 0.39, p = (t: number) => `${(500 + r * Math.cos(t)).toFixed(1)} ${(500 + r * Math.sin(t)).toFixed(1)}`;
+    return { d: `M${p(a)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${p(b)}`, o: 0.1 + 0.55 * Math.pow(n(37.719), 2.4), warm: n(93.17) > 0.78 };
+});
+const StarTrails: React.FC<{ now: Date; phase: string }> = ({ now, phase }) => (
+    <span className="trails" data-phase={phase} aria-hidden="true">
+        <svg viewBox="0 0 1000 1000" style={{ transform: `rotate(${((now.getHours() * 60 + now.getMinutes()) / 4).toFixed(1)}deg)` }}>{TRAILS.map((x, i) => <path key={i} d={x.d} opacity={x.o.toFixed(2)} className={x.warm ? 'is-warm' : undefined} />)}</svg>
+    </span>
+);
+
 /** The prayers of the day on the ground the mosque stands on: three to its left, three to its right, and the light of this hour walks along. The line comes out of the night
     before Fajr and goes into the night after Isha. */
+const GAP = 0.45;
 const DayPath: React.FC<{ times: Record<PrayerKey, Date>; now: Date; tz: string; next: PrayerKey }> = ({ times, now, tz, next }) => {
     const keys = PRAYER_ORDER, at = keys.map(k => times[k].getTime()), t0 = now.getTime(), DAY = 86400000;
     const stops = [at[5] - DAY, ...at, at[0] + DAY], i = Math.max(0, stops.findIndex((x, n) => n < 7 && t0 >= x && t0 < stops[n + 1]));
     const part = Math.min(1, Math.max(0, (t0 - stops[i]) / (stops[i + 1] - stops[i])));
-    // a stop stands in the middle of its column; the night has half a column on each side
-    const x = (n: number) => (n === 0 ? 0 : n === 7 ? 100 : ((n - 0.5) / 6) * 100);
+    // six columns and a place for the mosque between Dhuhr and Asr; the night has half a column on each side
+    const x = (n: number) => (n === 0 ? 0 : n === 7 ? 100 : ((n - 0.5 + (n > 3 ? GAP : 0)) / (6 + GAP)) * 100);
     const pct = x(i) + (x(i + 1) - x(i)) * part;
     return (
         <a href="#/namaz" className="dp2" aria-label={t('Намаз убактылары')}>
@@ -286,6 +300,7 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 {!ramadan && (holy || tonight || sunnah || sunnahNext) && <button onClick={() => go('#/calendar')} className="hijri-link hijri-sep" style={{ color: 'var(--gold)' }}>{tonight && (!holy || now.getHours() >= 12) ? t('бүгүн кечинде: {0}', tonight.name()) : holy ? holy.name() : sunnah ? t('сүннөт орозо күнү') : t('эртең сүннөт орозо')}</button>}
             </div>
             <div className="dial" role="timer" data-sky-cover>
+                <StarTrails now={now} phase={skyAt(city, now).phase} />
                 <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} night={tahajjud} />
                 <div className="dial-in">
                     <div className="dl-now">{shown ? t('Азыр') : t('Кийинки намаз')}</div>

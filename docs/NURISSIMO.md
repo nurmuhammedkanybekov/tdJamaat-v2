@@ -57,6 +57,12 @@ there only to fill space.
 - The clock says one prayer and how long is left. White is for reading, gold is for now.
   Tahajjud is written in the clock only from Maghrib to Fajr. One ornament on a screen.
 - A word to a newcomer is one short line. It never repeats the question under it.
+- **An instrument, not a poster.** The clock stands alone in the sky; nothing touches it.
+  Around it goes a fine scale of hours, and the light of this prayer gathers toward the hour.
+- The sky turns around the clock. At night the stars leave trails, all of the same angle,
+  as a long exposure shows them, and they stand where the hour is. They never cross a word.
+- The mosque has its own place in the middle of the day, between Dhuhr and Asr, in the
+  tone of the land. The mountains are low and far: a third as loud as the clock.
 - One gold line. The clock, the line of the prayers and the horizon are drawn by one hand
   in one tone. Whole is what has passed of the day, dotted is what is to come, on the clock
   and on the line alike. Prayers are small upright diamonds; the one of now wears a second
