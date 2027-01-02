@@ -1,3 +1,4 @@
+import plasterUrl from '../assets/wall/plaster.webp';
 import type { DataFile } from '../types';
 import type { Insights, MemberSeries, SeasonSummary } from './insights';
 import { METRICS, ROLE_LABEL, movement, weekOf } from './insights';
@@ -11,22 +12,22 @@ export type CardTheme = 'dark' | 'light';
 export const CARD_W = 1080, CARD_H = 1350;
 
 const PALETTES = {
-    dark: { bg: '#0c0c0d', glow: 'rgba(201,169,97,0.07)', gold: '#c9a961', goldDim: '#8c7646', ink: '#ece7db', muted: '#8a857a', line: '#2f2e2b', dots: '#4a4740' },
-    light: { bg: '#f4f2ed', glow: 'rgba(154,120,54,0.06)', gold: '#9a7836', goldDim: '#a8925f', ink: '#141413', muted: '#7d786e', line: '#cdc7ba', dots: '#c9c2b3' }
+    dark: { wall: ['#3d4470', '#2a2f52', '#1b203b'], niche: ['rgba(3,4,20,.46)', 'rgba(3,4,20,.16)'], shade: 'rgba(2,3,16,.8)', edge: 'rgba(214,222,255,.3)', bg: '#2a2f52', gold: '#ffcf97', goldDim: '#c6a98e', ink: '#f6f3f0', muted: '#b9b9cf', line: 'rgba(226,232,255,.2)', dots: 'rgba(226,232,255,.3)' },
+    light: { wall: ['#efe3cd', '#e1d0b4', '#c9b393'], niche: ['rgba(96,70,40,.2)', 'rgba(96,70,40,.05)'], shade: 'rgba(84,58,30,.5)', edge: 'rgba(255,255,255,.8)', bg: '#e1d0b4', gold: '#6d441f', goldDim: '#7d5b38', ink: '#2c211c', muted: '#5f5145', line: 'rgba(44,33,28,.2)', dots: 'rgba(44,33,28,.3)' }
 };
 type Palette = typeof PALETTES.dark;
 
-const DISPLAY = '"Oranienbaum", "Prata", Georgia, serif';
-const TEXT = '"Source Serif 4 Variable", Georgia, serif';
+const DISPLAY = '"Ysabeau App", "Gill Sans", sans-serif';
+const TEXT = DISPLAY;
 const ROMAN = ['I', 'II', 'III'];
-const CORNER = ['M6 54 L6 24 C6 12 14 6 26 6 L54 6', 'M6 30 C6 20 12 16 20 16 C28 16 30 24 25 28 C21 31 16 28 18 24'];
 const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
 
+let plaster: HTMLImageElement | null = null;
+const loadPlaster = () => new Promise<void>(ready => { if (plaster) return ready(); const i = new Image(); i.onload = () => { plaster = i; ready(); }; i.onerror = () => ready(); i.src = plasterUrl; });
+
 const loadFonts = () => Promise.all([
-    document.fonts.load(`400 80px "Oranienbaum"`, '0123456789.tdJamaat'),
-    document.fonts.load(`400 80px "Prata"`, t('Үйлөр Аптанын жылдызы')),
-    document.fonts.load(`400 30px "Source Serif 4 Variable"`),
-    document.fonts.load(`italic 400 30px "Source Serif 4 Variable"`)
+    loadPlaster(),
+    document.fonts.load(`500 80px "Ysabeau App"`, `0123456789.tdJamaat${t('Үйлөр Аптанын жылдызы')}`)
 ]).catch(() => undefined);
 
 const fit = (ctx: CanvasRenderingContext2D, text: string, max: number) => {
@@ -44,20 +45,11 @@ const spaced = (ctx: CanvasRenderingContext2D, text: string, x: number, y: numbe
     chars.forEach(c => { ctx.fillText(c, cx, y); cx += ctx.measureText(c).width + spacing; });
 };
 
-const strokePaths = (ctx: CanvasRenderingContext2D, paths: string[], x: number, y: number, scale: number, rot: number, width: number) => {
-    ctx.save();
-    ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
-    ctx.lineWidth = width / scale; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    paths.forEach(d => ctx.stroke(new Path2D(d)));
-    ctx.restore();
-};
-
 const drawMark = (ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, p: Palette) => {
     const s = size / 120;
     ctx.save();
     ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(s, s);
     ctx.strokeStyle = p.gold; ctx.lineWidth = 3.4;
-    ctx.beginPath(); ctx.arc(60, 60, 53, 0, Math.PI * 2); ctx.stroke();
     const crescent = new Path2D();
     crescent.arc(59, 30, 12.5, 0, Math.PI * 2);
     crescent.moveTo(64.5 + 10.2, 26.5);
@@ -69,30 +61,40 @@ const drawMark = (ctx: CanvasRenderingContext2D, cx: number, cy: number, size: n
     ctx.restore();
 };
 
+/** The same wall as in the app, with one niche cut into it. */
 const frame = (ctx: CanvasRenderingContext2D, p: Palette) => {
-    ctx.fillStyle = p.bg; ctx.fillRect(0, 0, CARD_W, CARD_H);
-    const glow = ctx.createRadialGradient(CARD_W / 2, 260, 0, CARD_W / 2, 260, 700);
-    glow.addColorStop(0, p.glow); glow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, CARD_W, CARD_H);
-    ctx.strokeStyle = p.line; ctx.lineWidth = 1.5;
-    ctx.strokeRect(54, 54, CARD_W - 108, CARD_H - 108);
-    ctx.strokeStyle = p.gold;
-    strokePaths(ctx, CORNER, 40, 40, 1.1, 0, 1.6);
-    strokePaths(ctx, CORNER, CARD_W - 40, 40, 1.1, Math.PI / 2, 1.6);
-    strokePaths(ctx, CORNER, CARD_W - 40, CARD_H - 40, 1.1, Math.PI, 1.6);
-    strokePaths(ctx, CORNER, 40, CARD_H - 40, 1.1, -Math.PI / 2, 1.6);
+    const wall = ctx.createRadialGradient(CARD_W / 2, CARD_H * 0.14, 0, CARD_W / 2, CARD_H * 0.14, CARD_H);
+    p.wall.forEach((c, i) => wall.addColorStop([0, 0.52, 1][i], c));
+    ctx.fillStyle = wall; ctx.fillRect(0, 0, CARD_W, CARD_H);
+    if (plaster) {
+        ctx.save(); ctx.globalCompositeOperation = 'hard-light'; ctx.globalAlpha = 0.72;
+        for (let y = 0; y < CARD_H; y += CARD_W) ctx.drawImage(plaster, 0, y, CARD_W, CARD_W);
+        ctx.restore();
+    }
+    const box = new Path2D(), out = new Path2D();
+    box.roundRect(50, 50, CARD_W - 100, CARD_H - 100, 56);
+    const fill = ctx.createLinearGradient(0, 50, 0, CARD_H - 50);
+    fill.addColorStop(0, p.niche[0]); fill.addColorStop(1, p.niche[1]);
+    ctx.fillStyle = fill; ctx.fill(box);
+    ctx.save(); ctx.clip(box);
+    out.rect(-200, -200, CARD_W + 400, CARD_H + 400); out.addPath(box);
+    ctx.shadowColor = p.shade; ctx.shadowBlur = 34; ctx.shadowOffsetY = 12; ctx.shadowOffsetX = 5; ctx.fillStyle = '#000'; ctx.fill(out, 'evenodd');
+    ctx.restore();
+    const lip = ctx.createLinearGradient(0, CARD_H * 0.6, 0, CARD_H - 50);
+    lip.addColorStop(0, 'rgba(255,255,255,0)'); lip.addColorStop(1, p.edge);
+    ctx.strokeStyle = lip; ctx.lineWidth = 2; ctx.stroke(box);
 };
 
 const header = (ctx: CanvasRenderingContext2D, p: Palette) => {
     drawMark(ctx, CARD_W / 2 - 92, 120, 58, p);
-    ctx.fillStyle = p.gold; ctx.font = `400 38px ${DISPLAY}`; ctx.textAlign = 'left';
+    ctx.fillStyle = p.gold; ctx.font = `500 38px ${DISPLAY}`; ctx.textAlign = 'left';
     ctx.fillText('tdJamaat', CARD_W / 2 - 52, 133);
     ctx.strokeStyle = p.goldDim; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(250, 196); ctx.lineTo(CARD_W - 250, 196); ctx.stroke();
 };
 
 const footer = (ctx: CanvasRenderingContext2D, p: Palette) => {
-    ctx.fillStyle = p.muted; ctx.font = `400 18px ${TEXT}`;
+    ctx.fillStyle = p.muted; ctx.font = `500 18px ${TEXT}`;
     spaced(ctx, (window.location.host || 'tdjamaat.vercel.app').toUpperCase(), CARD_W / 2, CARD_H - 76, 5, 'center');
     ctx.textAlign = 'left';
 };
@@ -101,15 +103,15 @@ const leaderRow = (ctx: CanvasRenderingContext2D, p: Palette, y: number, left: {
     ctx.textAlign = 'left';
     let x = 150;
     if (left.num !== undefined) {
-        ctx.fillStyle = p.goldDim; ctx.font = `400 18px ${TEXT}`;
+        ctx.fillStyle = p.goldDim; ctx.font = `500 18px ${TEXT}`;
         ctx.fillText(left.num, 150, y); x = 196;
     }
-    ctx.fillStyle = left.gold ? p.gold : p.ink; ctx.font = `400 32px ${DISPLAY}`;
+    ctx.fillStyle = left.gold ? p.gold : p.ink; ctx.font = `500 32px ${DISPLAY}`;
     const name = fit(ctx, left.text, 470);
     ctx.fillText(name, x, y);
     const nameEnd = x + ctx.measureText(name).width + 16;
     ctx.textAlign = 'right';
-    ctx.fillStyle = rightGold ? p.gold : p.ink; ctx.font = `400 33px ${DISPLAY}`;
+    ctx.fillStyle = rightGold ? p.gold : p.ink; ctx.font = `500 33px ${DISPLAY}`;
     ctx.fillText(right, CARD_W - 150, y);
     const valStart = CARD_W - 150 - ctx.measureText(right).width - 16;
     ctx.fillStyle = p.dots;
@@ -136,18 +138,18 @@ export async function drawWeekCard(canvas: HTMLCanvasElement, theme: CardTheme, 
         .sort((a, b) => (a.w!.rank ?? 99) - (b.w!.rank ?? 99) || b.w!.avg - a.w!.avg);
     const lead = houses.find(x => x.w!.rank === 1);
 
-    ctx.fillStyle = p.gold; ctx.font = `400 22px ${TEXT}`;
+    ctx.fillStyle = p.gold; ctx.font = `500 22px ${TEXT}`;
     spaced(ctx, t('{0}-АПТА · АПТАНЫН ҮЙҮ', week.weekNumber), CARD_W / 2, 280, 6, 'center');
     ctx.textAlign = 'center';
-    ctx.fillStyle = p.ink; ctx.font = `400 74px ${DISPLAY}`;
+    ctx.fillStyle = p.ink; ctx.font = `500 74px ${DISPLAY}`;
     ctx.fillText(lead ? fit(ctx, lead.h.name, CARD_W - 240) : '—', CARD_W / 2, 370);
-    ctx.fillStyle = p.gold; ctx.font = `400 168px ${DISPLAY}`;
+    ctx.fillStyle = p.gold; ctx.font = `500 168px ${DISPLAY}`;
     ctx.fillText(lead ? fmt(lead.w!.avg) : '—', CARD_W / 2, 525);
     ctx.fillStyle = p.muted; ctx.font = `italic 400 24px ${TEXT}`;
     ctx.fillText(t('үй рейтинги'), CARD_W / 2, 570);
 
     let y = 650;
-    ctx.fillStyle = p.goldDim; ctx.font = `400 18px ${TEXT}`;
+    ctx.fillStyle = p.goldDim; ctx.font = `500 18px ${TEXT}`;
     spaced(ctx, t('ҮЙЛӨР'), CARD_W / 2, y, 8, 'center');
     y += 46;
     const rowH = Math.min(42, 260 / Math.max(1, houses.length));
@@ -164,7 +166,7 @@ export async function drawWeekCard(canvas: HTMLCanvasElement, theme: CardTheme, 
         .slice(0, 3);
     if (top.length) {
         y += 26;
-        ctx.fillStyle = p.goldDim; ctx.font = `400 18px ${TEXT}`;
+        ctx.fillStyle = p.goldDim; ctx.font = `500 18px ${TEXT}`;
         spaced(ctx, t('АПТАНЫН ҮЧ МЫКТЫСЫ'), CARD_W / 2, y, 8, 'center');
         const colW = (CARD_W - 240) / 3;
         top.forEach(({ m, w }, i) => {
@@ -172,13 +174,13 @@ export async function drawWeekCard(canvas: HTMLCanvasElement, theme: CardTheme, 
             ctx.strokeStyle = p.gold; ctx.lineWidth = 1.4;
             ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.stroke();
             ctx.textAlign = 'center';
-            ctx.fillStyle = p.gold; ctx.font = `400 30px ${DISPLAY}`;
+            ctx.fillStyle = p.gold; ctx.font = `500 30px ${DISPLAY}`;
             ctx.fillText(ROMAN[w!.rank! - 1], cx, cy + 10);
-            ctx.fillStyle = p.ink; ctx.font = `400 30px ${DISPLAY}`;
+            ctx.fillStyle = p.ink; ctx.font = `500 30px ${DISPLAY}`;
             ctx.fillText(fit(ctx, m.name.split(' ')[0], colW - 30), cx, cy + 82);
             ctx.fillStyle = p.muted; ctx.font = `italic 400 19px ${TEXT}`;
             ctx.fillText(fit(ctx, w!.houseName, colW - 30), cx, cy + 110);
-            ctx.fillStyle = p.ink; ctx.font = `400 34px ${DISPLAY}`;
+            ctx.fillStyle = p.ink; ctx.font = `500 34px ${DISPLAY}`;
             ctx.fillText(fmt(w!.score), cx, cy + 146);
         });
     }
@@ -189,23 +191,23 @@ export async function drawPersonWeekCard(canvas: HTMLCanvasElement, theme: CardT
     const { ctx, p } = await prepare(canvas, theme);
     const w = weekOf(series.weeks, weekIndex) ?? series.weeks[series.weeks.length - 1];
 
-    ctx.fillStyle = p.gold; ctx.font = `400 22px ${TEXT}`;
+    ctx.fillStyle = p.gold; ctx.font = `500 22px ${TEXT}`;
     spaced(ctx, t('{0}-АПТА · {1}', w.weekNumber, w.houseName.toUpperCase()), CARD_W / 2, 278, 6, 'center');
     ctx.textAlign = 'center';
-    ctx.fillStyle = p.ink; ctx.font = `400 76px ${DISPLAY}`;
+    ctx.fillStyle = p.ink; ctx.font = `500 76px ${DISPLAY}`;
     ctx.fillText(fit(ctx, series.name, CARD_W - 220), CARD_W / 2, 368);
     ctx.fillStyle = p.muted; ctx.font = `italic 400 24px ${TEXT}`;
     ctx.fillText(ROLE_LABEL[w.member.role].toLowerCase(), CARD_W / 2, 408);
-    ctx.fillStyle = p.gold; ctx.font = `400 150px ${DISPLAY}`;
+    ctx.fillStyle = p.gold; ctx.font = `500 150px ${DISPLAY}`;
     ctx.fillText(w.submitted ? fmt(w.score) : '—', CARD_W / 2, 556);
     const mv = movement(series.weeks, w.weekIndex);
     const place = w.excused ? t('себептүү (ооруп / сапарда)') : w.rank ? t('{0}-орун · {1} адамдын ичинен', w.rank, peopleCount) : t('маалымат жок');
     const arrow = mv === null || mv === 0 ? '' : mv > 0 ? `   ▲ ${mv}` : `   ▼ ${-mv}`;
-    ctx.fillStyle = p.muted; ctx.font = `400 26px ${TEXT}`;
+    ctx.fillStyle = p.muted; ctx.font = `500 26px ${TEXT}`;
     ctx.fillText(place + arrow, CARD_W / 2, 602);
 
     let y = 690;
-    ctx.fillStyle = p.goldDim; ctx.font = `400 18px ${TEXT}`;
+    ctx.fillStyle = p.goldDim; ctx.font = `500 18px ${TEXT}`;
     spaced(ctx, t('ПЛАНГА КАРАТА'), CARD_W / 2, y, 8, 'center');
     y += 48;
     METRICS.forEach(m => {
@@ -226,24 +228,24 @@ export async function drawPersonWeekCard(canvas: HTMLCanvasElement, theme: CardT
 
 export async function drawSeasonCard(canvas: HTMLCanvasElement, theme: CardTheme, series: MemberSeries, summary: SeasonSummary, awards: Award[], seasonName: string, finished: boolean) {
     const { ctx, p } = await prepare(canvas, theme);
-    ctx.fillStyle = p.gold; ctx.font = `400 22px ${TEXT}`;
+    ctx.fillStyle = p.gold; ctx.font = `500 22px ${TEXT}`;
     spaced(ctx, t('СЕЗОН {0} · {1}', seasonName, finished ? t('ЖЫЙЫНТЫК') : t('АЗЫРЫНЧА')), CARD_W / 2, 278, 6, 'center');
     ctx.textAlign = 'center';
-    ctx.fillStyle = p.ink; ctx.font = `400 78px ${DISPLAY}`;
+    ctx.fillStyle = p.ink; ctx.font = `500 78px ${DISPLAY}`;
     ctx.fillText(fit(ctx, series.name, CARD_W - 220), CARD_W / 2, 370);
     ctx.fillStyle = p.muted; ctx.font = `italic 400 24px ${TEXT}`;
     ctx.fillText(`${series.houseName} · ${ROLE_LABEL[series.role].toLowerCase()}`, CARD_W / 2, 410);
 
     const num = summary.rank ? String(summary.rank) : '—';
-    ctx.font = `400 160px ${DISPLAY}`;
+    ctx.font = `500 160px ${DISPLAY}`;
     const numW = ctx.measureText(num).width;
-    ctx.font = `400 64px ${DISPLAY}`;
+    ctx.font = `500 64px ${DISPLAY}`;
     const sufW = summary.rank ? ctx.measureText(placeSuffix(summary.rank)).width : 0;
     const startX = CARD_W / 2 - (numW + sufW) / 2;
     ctx.textAlign = 'left';
-    ctx.fillStyle = p.gold; ctx.font = `400 160px ${DISPLAY}`;
+    ctx.fillStyle = p.gold; ctx.font = `500 160px ${DISPLAY}`;
     ctx.fillText(num, startX, 570);
-    if (summary.rank) { ctx.fillStyle = p.muted; ctx.font = `400 64px ${DISPLAY}`; ctx.fillText(placeSuffix(summary.rank), startX + numW, 570); }
+    if (summary.rank) { ctx.fillStyle = p.muted; ctx.font = `500 64px ${DISPLAY}`; ctx.fillText(placeSuffix(summary.rank), startX + numW, 570); }
     ctx.textAlign = 'center';
     ctx.fillStyle = p.muted; ctx.font = `italic 400 25px ${TEXT}`;
     ctx.fillText(summary.rank ? t('{0} адамдын ичинен · сезондогу орточо упай боюнча', summary.of) : t('сезондо маалымат жок'), CARD_W / 2, 616);
@@ -264,10 +266,10 @@ export async function drawSeasonCard(canvas: HTMLCanvasElement, theme: CardTheme
         if (col === 1) { ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + ch - 10); ctx.stroke(); }
         if (row > 0) { ctx.beginPath(); ctx.moveTo(x + 20, y); ctx.lineTo(x + cw - 20, y); ctx.stroke(); }
         ctx.textAlign = 'center';
-        ctx.fillStyle = p.goldDim; ctx.font = `400 18px ${TEXT}`;
+        ctx.fillStyle = p.goldDim; ctx.font = `500 18px ${TEXT}`;
         spaced(ctx, label.toUpperCase(), x + cw / 2, y + 44, 5, 'center');
         ctx.textAlign = 'center';
-        ctx.fillStyle = i === 0 ? p.gold : p.ink; ctx.font = `400 52px ${DISPLAY}`;
+        ctx.fillStyle = i === 0 ? p.gold : p.ink; ctx.font = `500 52px ${DISPLAY}`;
         ctx.fillText(value, x + cw / 2, y + 104);
     });
 
@@ -295,12 +297,12 @@ export async function drawJamaatCard(canvas: HTMLCanvasElement, theme: CardTheme
     const people = [...insights.members.values()].filter(m => m.weeks.some(inScope)).length;
     const houses = [...insights.houses.values()].filter(h => h.weeks.some(inScope)).length;
 
-    ctx.fillStyle = p.gold; ctx.font = `400 22px ${TEXT}`;
+    ctx.fillStyle = p.gold; ctx.font = `500 22px ${TEXT}`;
     spaced(ctx, scope.kind === 'week'
         ? t('{0}-АПТА · БҮТ ЖАМААТ', data.weeks[scope.weekIndex].weekNumber)
         : t('«{0}» СЕЗОНУ · {1} АПТА', scope.seasonName, data.weeks.length), CARD_W / 2, 280, 6, 'center');
     ctx.textAlign = 'center';
-    ctx.fillStyle = p.ink; ctx.font = `400 74px ${DISPLAY}`;
+    ctx.fillStyle = p.ink; ctx.font = `500 74px ${DISPLAY}`;
     ctx.fillText(scope.kind === 'week' ? t('Жамааттын жыйынтыгы') : t('Жамааттын сезону'), CARD_W / 2, 368, CARD_W - 240);
     ctx.fillStyle = p.muted; ctx.font = `italic 400 25px ${TEXT}`;
     ctx.fillText(totals.personWeeks ? t('{0} адам · {1} үй', people, houses) : t('Бул апта үчүн маалымат азырынча киргизиле элек.'), CARD_W / 2, 414, CARD_W - 240);
@@ -309,9 +311,9 @@ export async function drawJamaatCard(canvas: HTMLCanvasElement, theme: CardTheme
     METRICS.forEach((m, i) => {
         const cx = 150 + colW * (i % 2) + colW / 2 + (i % 2 ? 30 : -30), y = top + rowH * Math.floor(i / 2);
         ctx.textAlign = 'center';
-        ctx.fillStyle = i === 0 ? p.gold : p.ink; ctx.font = `400 62px ${DISPLAY}`;
+        ctx.fillStyle = i === 0 ? p.gold : p.ink; ctx.font = `500 62px ${DISPLAY}`;
         ctx.fillText(totals.personWeeks ? totals.metrics[m].toLocaleString('en-US').replace(/,/g, ' ') : '—', cx, y + 52);
-        ctx.fillStyle = p.muted; ctx.font = `400 23px ${TEXT}`;
+        ctx.fillStyle = p.muted; ctx.font = `500 23px ${TEXT}`;
         ctx.fillText(fit(ctx, metricName(m), colW - 20), cx, y + 86);
     });
 
@@ -320,7 +322,7 @@ export async function drawJamaatCard(canvas: HTMLCanvasElement, theme: CardTheme
         let y = top + rowH * 4 + 36;
         ctx.strokeStyle = p.line; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(150, y - 30); ctx.lineTo(CARD_W - 150, y - 30); ctx.stroke();
-        ctx.fillStyle = p.goldDim; ctx.font = `400 18px ${TEXT}`;
+        ctx.fillStyle = p.goldDim; ctx.font = `500 18px ${TEXT}`;
         spaced(ctx, t('МИНИ-КАРТА · БАРДЫК ҮЙЛӨР'), CARD_W / 2, y, 8, 'center');
         y += 24;
         [keys.slice(0, 4), keys.slice(4)].forEach((row, r) => {
@@ -328,9 +330,9 @@ export async function drawJamaatCard(canvas: HTMLCanvasElement, theme: CardTheme
             row.forEach((k, i) => {
                 const cx = 150 + w * i + w / 2, cy = y + r * 96;
                 ctx.textAlign = 'center';
-                ctx.fillStyle = p.ink; ctx.font = `400 44px ${DISPLAY}`;
+                ctx.fillStyle = p.ink; ctx.font = `500 44px ${DISPLAY}`;
                 ctx.fillText(String(totals.card[k]), cx, cy + 46);
-                ctx.fillStyle = p.muted; ctx.font = `400 19px ${TEXT}`;
+                ctx.fillStyle = p.muted; ctx.font = `500 19px ${TEXT}`;
                 ctx.fillText(fit(ctx, cardName(k), w - 14), cx, cy + 74);
             });
         });

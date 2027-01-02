@@ -1,4 +1,9 @@
-try { if (localStorage.getItem('tdjamaat-theme') === 'light') document.documentElement.classList.add('boot-light'); } catch (e) { }
+// The wall as it was painted last (theme.ts). Whoever opens the app for the first time gets sand by day and blue by night.
+try {
+    var day = new Date().getHours(), wall = localStorage.getItem('tdjamaat-wall') || (day > 7 && day < 17 ? 'rgb(238,225,203)|rgb(225,208,180)|rgb(200,178,146)|rgb(44,33,28)' : 'rgb(61,68,112)|rgb(42,47,82)|rgb(27,32,59)|rgb(244,241,238)');
+    wall.split('|').forEach(function (c, i) { document.documentElement.style.setProperty('--boot-' + i, c); });
+    document.querySelector('meta[name="theme-color"]').content = wall.split('|')[0];
+} catch (e) { }
 // Ask for the opened page and its language at once, without waiting for the main script to find them.
 try {
     var files = JSON.parse(document.querySelector('meta[name="td-files"]').content);

@@ -164,7 +164,7 @@ const TeamPerformanceTracker: React.FC = () => {
     if (!authUser && authChecked && (bare || cachedLink())) return <AppPages route={{ page: 'today', arg: null }} theme={theme} onToggleTheme={toggleTheme} ctx={{ signedIn: false }} />;
     if (!authChecked) return <LoadingScreen />;
     if (!authUser) return <LoginScreen theme={theme} onToggleTheme={toggleTheme} />;
-    if (authUser.role === 'inspector') return <Suspense fallback={<LoadingScreen />}><InspectorScreen theme={theme} onToggleTheme={toggleTheme} /></Suspense>;
+    if (authUser.role === 'inspector') return <Suspense fallback={<LoadingScreen />}><InspectorScreen /></Suspense>;
     if (loading) return <LoadingScreen />;
     if (error || !allData || !data || !insights || allData.weeks.length === 0) {
         return (
@@ -184,7 +184,7 @@ const TeamPerformanceTracker: React.FC = () => {
     if (data.weeks.length === 0) {
         const previous = [...allData.seasons].reverse().find(x => allData.weeks.some(w => w.seasonId === x.id));
         return (
-            <div className="min-h-screen" style={{ backgroundColor: 'var(--page-plane)' }}>
+            <div className="min-h-screen">
                 <StateCard
                     title={t('Сезон {0}', season.name)}
                     text={t('Жаңы сезон. Админ биринчи аптаны ачканда жыйынтыктар ушул жерде чыгат.')}
@@ -268,12 +268,10 @@ const TeamPerformanceTracker: React.FC = () => {
         : null;
 
     return (
-        <div className="min-h-screen bottom-nav-space" style={{ backgroundColor: 'var(--page-plane)' }}>
+        <div className="min-h-screen bottom-nav-space">
             <AppHeader
                 authUser={authUser}
                 houseName={authHouseName}
-                theme={theme}
-                onToggleTheme={toggleTheme}
                 screen={screen}
                 onToggleScreen={toggleScreen}
                 onLogin={() => undefined}

@@ -1,17 +1,9 @@
 import React, { useContext, useState } from 'react';
-import { Weave, type WeaveName } from '../components/Weave';
-import { Backdrop } from '../components/Backdrop';
-import type { Sky } from '../components/Backdrop';
-import { ArrowLeft, CalendarCheck2, CircleDot, Clock3, HandHeart, History, Moon, Shield, ScrollText, Sun, Trophy, UserRound, CalendarDays, NotebookPen } from 'lucide-react';
+import { ArrowLeft, CalendarCheck2, CircleDot, Clock3, HandHeart, History, Moon, Shield, ScrollText, Trophy, CalendarDays, NotebookPen } from 'lucide-react';
 import { HousesIcon, CalendarIcon, DayIcon, DhikrIcon, PrayerIcon, QuranIcon } from '../components/TabIcons';
 import { Counting } from '../components/Counting';
-import { Crown, Mark } from '../components/Ornament';
-import { DayField, HornBand, SkyLayer, StarField } from '../components/motion';
-import { useNow } from '../hooks/useNow';
-import { loadCity } from '../utils/city';
-import { skyAt } from '../utils/sky';
+import { Mark } from '../components/Ornament';
 import { t } from '../i18n';
-import { LangSwitch } from '../components/LangSwitch';
 import type { Theme } from '../theme';
 import type { AppPage } from './route';
 import { go, goBack } from './route';
@@ -51,12 +43,6 @@ const FAMILY: Partial<Record<AppPage, Array<{ key: string; label: () => string; 
 const HOME_OF: Record<string, AppPage> = Object.fromEntries([['qibla', 'salah' as AppPage], ...Object.entries(FAMILY).flatMap(([home, list]) => list!.map(x => [x.key, home as AppPage]))]);
 const TAB_PAGES = new Set<string>([...SECTIONS.map(s => s.page), ...Object.keys(HOME_OF)]);
 
-const quiet = 'transition-colors hover:text-[var(--gold)]';
-
-const SKY_OF: Partial<Record<AppPage, Sky>> = { quran: 'nur', dua: 'nur', zikr: 'night', calendar: 'moon', orozo: 'moon', kaza: 'night', salah: 'night', challenges: 'dawn', namaz: 'night', qibla: 'night', tasbihat: 'night', house: 'hearth', jamaat: 'hearth', news: 'hearth' };
-
-/** What is woven behind the page. Duas, the counter, fasting, qada, qibla, notes and the account stay plain, and so does everything one reads in full. */
-const WEAVE_OF: Partial<Record<AppPage, WeaveName>> = { quran: 'khatam', calendar: 'twelve', salah: 'mihrab', namaz: 'mihrab', tasbihat: 'beads', house: 'kerege', jamaat: 'shyrdak', challenges: 'tumar' };
 
 export const AppFrame: React.FC<{
     page: AppPage;
@@ -71,75 +57,39 @@ export const AppFrame: React.FC<{
     ownBar?: boolean;
     bare?: boolean;
     hero?: React.ReactNode;
-    backdrop?: Sky;
+    date?: React.ReactNode;
     children: React.ReactNode;
-}> = ({ page, title, kicker, sub, back, place = page, theme, onToggleTheme, ownBar, bare, hero, backdrop, children }) => {
+}> = ({ page, title, kicker, sub, back, place = page, ownBar, bare, hero, date, children }) => {
     const { signedIn, member } = useContext(AppContext);
-    const now = useNow(60_000);
-    const sky = skyAt(loadCity(), now);
     const [account, setAccount] = useState(false);
     const linked = member?.status === 'linked' ? member.link : null;
-    const someone = !!linked || member?.status === 'unlinked';
     const sections = SECTIONS, home = HOME_OF[page] ?? page, family = back === undefined ? FAMILY[home as AppPage] : undefined;
     const wideExtra = signedIn ? { page: 'results', to: '#/overview', label: () => t('Жыйынтык'), icon: Trophy }
         : linked ? { page: 'house', to: '#/house', label: () => t('Үйүм'), icon: HousesIcon } : null;
     const wideTabs = wideExtra ? [...TABS, wideExtra] : TABS;
-    void someone;
-    const ThemeIcon = theme === 'dark' ? Sun : Moon;
     return (
-        <div className="ins-page min-h-[100dvh] flex flex-col" style={{ backgroundColor: 'var(--page-plane)', color: 'var(--text-primary)' }}>
-            <Backdrop sky={backdrop ?? (hero ? (sky.phase === 'night' || sky.phase === 'dawn' || sky.phase === 'sunset' ? 'cosmos' : 'none') : SKY_OF[page] ?? 'none')} reading={ownBar} />
-            {WEAVE_OF[page] && !ownBar && !bare && !backdrop && <Weave name={WEAVE_OF[page]} />}
+        <div className="ins-page min-h-[100dvh] flex flex-col" data-page={page}>
             {!bare && <>
-            <header className={`hero page-gutter ${hero ? 'app-hero' : ''}`} style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-                <SkyLayer phase={sky.phase} body={hero ? sky.body : undefined} progress={sky.progress} />
-                {hero ? (sky.phase === 'night' || sky.phase === 'sunset' || sky.phase === 'dawn') && <StarField count={sky.phase === 'night' ? 300 : 190} rich even /> : <StarField count={60} />}
-                {hero && sky.phase !== 'night' && <DayField />}
-                <div className="app-container">
-                    <div className="flex items-center gap-2 h-16">
-                        {back === undefined && !TAB_PAGES.has(page) && (
-                            <button onClick={() => goBack()} aria-label={t('Артка')} className={`md:hidden w-10 h-10 -ml-2 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
-                                <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
-                            </button>
-                        )}
-                        {back !== undefined && (
-                            <button onClick={() => go(back)} aria-label={t('Артка')} className={`w-10 h-10 -ml-2 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
-                                <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
-                            </button>
-                        )}
-                        <button onClick={() => go('#/today')} aria-label="tdJamaat" className={`${back !== undefined ? 'hidden sm:flex' : 'flex'} items-center gap-2.5 min-w-0`} style={{ color: 'var(--gold)' }}>
-                            <Mark size={40} solid className="flex-shrink-0" />
-                            <span className={`font-mark text-[1.45rem] leading-none tracking-[0.02em] ${back === undefined && !TAB_PAGES.has(page) ? 'max-[440px]:hidden' : 'max-[345px]:hidden'}`}>tdJamaat</span>
+            <header className={`wb page-gutter ${hero ? 'is-hero' : ''}`}>
+                <div className="app-container wb-row">
+                    {(back !== undefined || !TAB_PAGES.has(page)) && (
+                        <button onClick={() => (back !== undefined ? go(back) : goBack())} aria-label={t('Артка')} className={`wb-back ${back === undefined ? 'md:hidden' : ''}`}>
+                            <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
                         </button>
-                        {back !== undefined && <h1 className="page-bar-t sm:hidden flex-1 min-w-0 truncate font-display text-[1.12rem] min-[400px]:text-[1.3rem] leading-tight" style={{ color: 'var(--text-primary)' }}>{title}</h1>}
-                        <span className={back !== undefined ? 'hidden sm:block flex-1' : 'flex-1'} />
-                        {!signedIn && !someone && (
-                            <button onClick={() => go('#/overview')} className="signin-pill">
-                                <UserRound className="w-4 h-4" strokeWidth={1.5} /><span>{t('Кирүү')}</span>
-                            </button>
-                        )}
-                        <span className="bar-tools">
-                            <LangSwitch className={`h-10 w-10 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }} />
-                            <i aria-hidden="true" />
-                            <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} title={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className={`w-10 h-10 inline-flex items-center justify-center ${quiet}`} style={{ color: 'var(--text-secondary)' }}>
-                                <ThemeIcon className="w-4 h-4" strokeWidth={1.5} />
-                            </button>
-                            <i aria-hidden="true" />
-                        </span>
-                        <AccountMark onClick={() => setAccount(true)} />
-                    </div>
-                    {back === undefined && hero}
-                    {back === undefined && !hero && (
-                        <div className="page-title">
-                            <Crown className="page-crown draw-in" style={{ color: 'var(--gold)' }} />
-                            {kicker && <div className="eyebrow page-kicker" style={{ color: 'var(--gold)' }}>{kicker}</div>}
-                            <h1 className="font-display page-h1" style={{ color: 'var(--text-primary)' }}>{title}</h1>
-                            {sub && <div className="page-sub" style={{ color: 'var(--text-muted)' }}>{sub}</div>}
-                        </div>
                     )}
-                    {back === undefined && <HornBand className="mb-1" />}
+                    <button onClick={() => go('#/today')} aria-label="tdJamaat" className={`wb-mark ${back !== undefined ? 'max-sm:hidden' : ''}`}><Mark size={44} solid /></button>
+                    {hero ? <p className="wb-date md:hidden">{date}</p> : back !== undefined ? <h1 className="wb-title sm:hidden">{title}</h1> : null}
+                    <AccountMark onClick={() => setAccount(true)} />
                 </div>
+                {back === undefined && !hero && (
+                    <div className="app-container page-title">
+                        {kicker && <div className="page-kicker">{kicker}</div>}
+                        <h1 className="page-h1">{title}</h1>
+                        {sub && <div className="page-sub">{sub}</div>}
+                    </div>
+                )}
             </header>
+            {hero}
 
             <TabBar key={`top${home}`} at="top" home={home} tabs={wideTabs} />
 

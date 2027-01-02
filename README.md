@@ -59,10 +59,11 @@ and the medallion that turns slowly behind the name.
 
 Each page has a form of its own: the prayer times are drawn as the sun's
 path, the dhikr hangs like beads on a thread, the moon on the calendar is
-tonight's moon. There are two themes, made separately rather than
-inverted: warm porcelain by day, black and gold at night, with the sky
-tinted by the hour where you are, and at night the stars, Үркөр and
-Жетиген among them.
+tonight's moon. Every page is a
+plaster wall in the light of the hour: rose at dawn, sand by day, violet
+at sunset, blue at night. The first screen is a ring cut in stone that
+turns with the day, and under it stands Ala-Too with the sun, the moon and
+the stars where they really are. Light or dark can also be chosen by hand.
 
 ## Made with
 

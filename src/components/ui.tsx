@@ -138,7 +138,7 @@ export const Sheet: React.FC<{
 export const LoadingScreen: React.FC = () => <div className="cnt-screen" aria-busy="true"><Counting size={168} /></div>;
 
 export const StateCard: React.FC<{ title: string; text: string; action?: React.ReactNode }> = ({ title, text, action }) => (
-    <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: 'var(--page-plane)' }}>
+    <div className="min-h-screen flex items-center justify-center p-6">
         <div className="max-w-md text-center flex flex-col items-center">
             <Mark size={64} style={{ color: 'var(--gold)' }} />
             <h2 className="font-display text-[2.2rem] mt-4 mb-2" style={{ color: 'var(--text-primary)' }}>{title}</h2>

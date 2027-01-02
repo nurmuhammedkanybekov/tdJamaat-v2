@@ -1,15 +1,12 @@
-import { Skyline } from './Skyline';
+import { HourView } from '../app/HourView';
 import { errText } from '../utils/errText';
 import React, { useEffect, useState } from 'react';
 import { basmalaOf, loadSurah } from '../app/quranData';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
 import { resendConfirmation, sendPasswordReset, signInStaff, signInWithEmail, signUpWithEmail } from '../services/authService';
 import type { Theme } from '../theme';
-import { Mark, Medallion } from './Ornament';
+import { Mark } from './Ornament';
 import { signInWithGoogle } from '../services/memberService';
-import { HornBand, SkyLayer, StarField } from './motion';
-import { skyAt } from '../utils/sky';
-import { loadCity } from '../utils/city';
 import { t } from '../i18n';
 import { checkEmail, cleanEmail } from '../utils/email';
 import { inAppBrowser, isIos } from '../utils/inApp';
@@ -22,7 +19,6 @@ const remember = (v: string) => { try { localStorage.setItem(LAST_LOGIN, v); loc
 type Step = 'in' | 'up' | 'forgot';
 
 export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> = ({ theme, onToggleTheme }) => {
-    const sky = skyAt(loadCity(), new Date());
     const [basmala, setBasmala] = useState('');
     useEffect(() => { loadSurah(1).then(f => setBasmala(basmalaOf(f))).catch(() => undefined); }, []);
     const [step, setStep] = useState<Step>('in');
@@ -109,20 +105,14 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
 
     return (
         <main className="lgn">
-            <div className="lgn-sky hero login-sky" aria-hidden="true">
-                <SkyLayer phase={sky.phase} progress={sky.progress} />
-                <Skyline phase={sky.phase} />
-                <StarField count={110} rich />
-            </div>
+            <HourView className="lgn-view" />
             <header className="lgn-brand animate-fade-up">
-                <span className="hero-glow lgn-glow" aria-hidden="true" />
-                <span className="lgn-seal"><span className="lgn-halo" aria-hidden="true"><Medallion size={420} className="spin-slow" /></span><Mark size={52} className="lgn-mark pop-in" style={{ color: 'var(--gold)' }} /></span>
-                <div className="lgn-name font-mark gold-sheen">tdJamaat</div>
-                <span className="lgn-rule" aria-hidden="true"><i /><b /><i /></span>
+                <Mark size={74} solid className="lgn-mark" />
+                <div className="lgn-name">tdJamaat</div>
                 <p dir="rtl" lang="ar" className="lgn-basmala quran-text">{basmala || '\u00a0'}</p>
             </header>
 
-            <div className="lgn-bar">
+            <div className="lgn-bar gls">
                 <LangSwitch className="lgn-icon lgn-lang" />
                 <button onClick={onToggleTheme} aria-label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} className="lgn-icon">
                     {theme === 'dark' ? <Sun className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.5} /> : <Moon className="w-[1.05rem] h-[1.05rem]" strokeWidth={1.5} />}
@@ -131,8 +121,6 @@ export const LoginScreen: React.FC<{ theme: Theme; onToggleTheme: () => void }> 
 
             <section className="lgn-pane" aria-labelledby="lg-h">
                 <div className="lgn-box">
-                    <span className="lgn-hem" aria-hidden="true"><HornBand /></span>
-                    <span className="lgn-sweep" aria-hidden="true" />
                     <header className="lgn-head">
                         {step !== 'in' && <button type="button" className="lgn-back" onClick={() => go('in')}><ArrowLeft className="w-4 h-4" />{t('Кирүү')}</button>}
                         <h1 id="lg-h" className="font-display">{heading}</h1>

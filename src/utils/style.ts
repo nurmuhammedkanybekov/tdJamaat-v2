@@ -4,7 +4,7 @@ export const perfColor = (pct: number) =>
 export const perfBarColor = (pct: number) =>
     pct >= 100 ? 'var(--gold)' : pct >= 75 ? 'var(--text-secondary)' : pct >= 50 ? 'var(--text-muted)' : 'var(--danger)';
 
-export const axisTick = { fill: 'var(--text-muted)', fontSize: 11, fontFamily: '"Source Serif 4 Variable", Georgia, serif' };
+export const axisTick = { fill: 'var(--text-muted)', fontSize: 11, fontFamily: '"Ysabeau App", sans-serif' };
 
 export const scoreDomain: [(min: number) => number, (max: number) => number] = [
     min => Math.max(0, Math.floor((min * 0.93) / 10) * 10),

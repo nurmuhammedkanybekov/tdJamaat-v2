@@ -4,13 +4,15 @@ import { cevsenOf } from '../utils/cevsen';
 import { loadZikr } from '../utils/zikr';
 import React, { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HandHeart, History, Search, Shield, BookOpenCheck, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
+import { HandHeart, History, Search, Shield, BookOpenCheck, Camera, Loader2, ChartNoAxesColumn, ChevronRight, CircleHelp, Clock3, Compass, Download, Home, LogIn, LogOut, Moon, NotebookPen, Pencil, PenLine, ScrollText, Settings2, Sparkles, Sun, Trophy, UserRound, Users, X, MoonStar } from 'lucide-react';
 import { Coordinates, Qibla } from 'adhan';
 import { t } from '../i18n';
 import { Mark } from '../components/Ornament';
-import { LangSwitch } from '../components/LangSwitch';
+import { getLang, LANGS, setLang } from '../i18n';
+import { getMode, setMode } from '../theme';
+import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
-import { PRAYER_NAMES, clock, nextPrayer } from '../utils/prayer';
+import { PRAYER_NAMES, clock, nextPrayer, prayerNow } from '../utils/prayer';
 import { useModal } from '../hooks/useModal';
 import { useBackCloses } from '../hooks/useBackCloses';
 import { AppContext } from './context';
@@ -53,20 +55,27 @@ export const AccountMark: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     const d = ctx.signedIn ? dutyOf(ctx.data, ctx.role, ctx.houseId) : null;
     const todo = d?.kind === 'captain' && !d.entered && !d.locked;
     const said = [t('Меню'), todo && d ? t('{0}-апта киргизиле элек', d.week) : ''].filter(Boolean).join(' · ');
+    const now = useNow(60_000), hour = prayerNow(loadCity(), now).active;
+    const gone = hour ? Math.max(0.02, Math.min(1, (now.getTime() - hour.at.getTime()) / (hour.endsAt.getTime() - hour.at.getTime()))) : 0;
     return (
-        <button onClick={onClick} aria-label={said} title={t('Меню')} className="menu-pill mr-1 relative">
+        <button onClick={onClick} aria-label={said} title={t('Меню')} className="wb-menu gls">
             {todo && <i className="menu-dot" aria-hidden="true" />}
-            <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
-            {staffUrl ? <Face name={name} url={staffUrl} size={28} />
-                : (role === 'admin' || role === 'admin2') ? <span className="chat-admin-seal" style={{ width: 28, height: 28 }}><Mark size={15} /></span>
-                : role === 'inspector' && !self ? <span className="chat-cl-seal" style={{ width: 28, height: 28, fontSize: '0.5rem' }}>icl</span>
-                    : role ? <Face name={name} url={photo} size={28} />
-                        : null}
+            <span className="wb-lines" aria-hidden="true"><i /><i /><i /></span>
+            <span className="wb-face">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.6" /><circle cx="24" cy="24" r="21.6" pathLength="100" strokeDasharray={`${(gone * 100).toFixed(1)} 100`} className="is-gone" transform="rotate(-90 24 24)" /></svg>
+                {staffUrl ? <Face name={name} url={staffUrl} size={36} />
+                    : (role === 'admin' || role === 'admin2') ? <span className="wb-seal"><Mark size={22} /></span>
+                    : role === 'inspector' && !self ? <span className="wb-seal">icl</span>
+                        : role ? <Face name={name} url={photo} size={36} />
+                            : <span className="wb-seal"><UserRound className="w-[1.15rem] h-[1.15rem]" strokeWidth={1.5} /></span>}
+            </span>
         </button>
     );
 };
 
 type Item = { key: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; sub: string; to?: string; onClick?: () => void; dot?: boolean; short?: string };
+/** What the bar already holds is not said twice; the search still finds it. */
+const IN_BAR = new Set(['today', 'quran', 'salah', 'tasbihat', 'calendar']);
 const KEYWORDS: Record<string, string> = {
     today: 'my day bugun бүгүн мой день главная home', namaz: 'prayer times намаз убакыт время молитвы fajr isha',
     qibla: 'qibla kibla kible qiblah kaaba kaba compass кыбла кибла кибле кааба компас', quran: 'quran koran kuran qur an куран коран сүрө сура surah sura mushaf мусхаф',
@@ -192,6 +201,7 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         ...(isAdminRole(role) ? [{ key: 'check', icon: Settings2, label: t('Кирүүнү текшерүү'), sub: '', to: '#/kiruu' }] : [])
     ];
     const act = (it: Item) => { if (it.onClick) runAfterClose(it.onClick, onClose); else if (it.to) open(it.to); };
+    const [mode, setModeNow] = useState(getMode);
     const [q, setQ] = useState('');
     const norm = (x: string) => x.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const found = q.trim() ? [...[...groups, ...places].flatMap(g => g.items), ...more].filter(it => norm(`${it.label} ${it.sub} ${KEYWORDS[it.key] ?? ''}`).includes(norm(q.trim()))) : [];
@@ -229,20 +239,19 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
         </li>
     );
     return createPortal(
-        <div className="fixed inset-0 z-[70] animate-fade-in" role="dialog" aria-modal="true" aria-label={t('Меню')}
-            style={{ backgroundColor: 'color-mix(in oklab, #000 45%, transparent)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)' }}
+        <div className="mn-over" role="dialog" aria-modal="true" aria-label={t('Меню')}
             onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-            <aside className="nav-drawer">
-                <header className="nav-head" style={{ paddingTop: 'max(.75rem, env(safe-area-inset-top))' }}>
+            <aside className="nav-drawer mn">
+                <header className="nav-head">
                     {role ? (
                         staffAcct ? (
                             <div className="nav-me">
-                                <PhotoPick>{seal(46)}</PhotoPick>
+                                <PhotoPick>{seal(68)}</PhotoPick>
                                 <div className="min-w-0 flex-1"><OwnName name={ownName} shown={name} /><span className="nav-me-role">{roleLine}</span></div>
                             </div>
                         ) : (
                             <button className="nav-me" onClick={() => myPage && open(myPage)} disabled={!myPage}>
-                                {seal(42)}
+                                {seal(68)}
                                 <span className="min-w-0 flex-1">
                                     <span className="nav-me-name">{name}</span>
                                     <span className="nav-me-role">{guest ? guest.email : roleLine}</span>
@@ -259,19 +268,13 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                             </div>
                         </div>
                     )}
-                    <button onClick={onClose} aria-label={t('Жабуу')} className="nav-x self-start mt-1"><X className="w-5 h-5" strokeWidth={1.4} /></button>
+                    <button onClick={onClose} aria-label={t('Жабуу')} className="mn-x gls"><X className="w-6 h-6" strokeWidth={1.4} /></button>
                 </header>
 
                 {staffAcct && role !== 'leader' && <div className="px-4 pt-1"><EmailLink /></div>}
                 {staffAcct && role === 'leader' && <p className="nav-house-key">{t('Бул {0} үйүнүн логини. Капитан алмашса, админ сыр сөздү жаңы капитанга берет. Өз аккаунтуңуз (Google же email) менен да кирсеңиз болот.', ctx.houseName ?? '')}</p>}
-                <label className="nav-find">
-                    <Search className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                    <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Издөө: Куран, кыбла, орозо…')} aria-label={t('Менюдан издөө')}
-                        onKeyDown={e => { if (e.key === 'Enter' && found[0]) act(found[0]); }} />
-                    {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-3.5 h-3.5" /></button>}
-                </label>
                 <nav className="nav-body">
-                    {q.trim() ? (found.length ? <ul className="nav-found">{found.map(it => row(it))}</ul> : <p className="nav-none">{t('Табылган жок.')}</p>) : ordered.map(g => (
+                    {q.trim() ? (found.length ? <ul className="nav-found">{found.map(it => row(it))}</ul> : <p className="nav-none">{t('Табылган жок.')}</p>) : ordered.map(g => ({ ...g, items: g.items.filter(it => !IN_BAR.has(it.key)) })).filter(g => g.items.length).map(g => (
                         <section key={g.title}>
                             <h3 className="nav-group">{g.title}</h3>
                             <ul>{g.items.map(it => row(it))}</ul>
@@ -279,13 +282,26 @@ export const AccountSheet: React.FC<{ onClose: () => void; tools?: MenuTools }> 
                     ))}
                     {!q.trim() && more.length > 0 && <>
                         <h3 className="nav-group">{t('Дагы')}</h3>
-                        <ul>{more.map(it => row(it, true))}</ul>
+                        <ul>{more.map(it => row(it, true))}
+                            {role && <li><button onClick={leave} disabled={busy} className="nav-row is-small"><LogOut className="w-4 h-4" strokeWidth={1.5} /><span className="nav-row-l">{t('Чыгуу')}</span></button></li>}</ul>
                     </>}
                 </nav>
 
-                <footer className="nav-foot" style={{ paddingBottom: 'max(.6rem, env(safe-area-inset-bottom))' }}>
-                    <LangSwitch className="nav-foot-lang" />
-                    {role && <button onClick={leave} disabled={busy} className="nav-foot-out"><LogOut className="w-4 h-4" strokeWidth={1.5} />{t('Чыгуу')}</button>}
+                <footer className="mn-foot">
+                    <div className="mn-seg gls" role="group" aria-label={t('Жарык')}>
+                        {([['hour', t('Саатка жараша'), <svg key="h" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" /></svg>], ['light', t('Жарык тема'), <Sun key="l" strokeWidth={1.5} />], ['dark', t('Караңгы тема'), <Moon key="d" strokeWidth={1.5} />]] as const).map(([m, name_, icon]) => (
+                            <button key={m} type="button" aria-pressed={mode === m} aria-label={name_} title={name_} onClick={() => { setMode(m); setModeNow(m); }}>{icon}</button>
+                        ))}
+                    </div>
+                    <div className="mn-seg gls" role="group" aria-label={t('Тил')}>
+                        {LANGS.map(l => <button key={l.id} type="button" lang={l.id} aria-pressed={getLang() === l.id} aria-label={l.name} title={l.name} onClick={() => setLang(l.id)}>{l.id.toUpperCase()}</button>)}
+                    </div>
+                <label className="nav-find gls">
+                    <Search className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                    <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('Издөө')} aria-label={t('Менюдан издөө')}
+                        onKeyDown={e => { if (e.key === 'Enter' && found[0]) act(found[0]); }} />
+                    {q && <button type="button" onClick={() => setQ('')} aria-label={t('Тазалоо')}><X className="w-3.5 h-3.5" /></button>}
+                </label>
                 </footer>
             </aside>
         </div>,

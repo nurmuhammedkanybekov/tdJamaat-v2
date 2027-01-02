@@ -38,7 +38,7 @@ const CampPage = lazy(withReload(() => import('./CampPage').then(m => ({ default
 const ZikrPage = lazy(withReload(() => import('./ZikrPage').then(m => ({ default: m.ZikrPage }))));
 
 const Waiting: React.FC = () => (
-    <div className="min-h-[100dvh] flex items-center justify-center" style={{ backgroundColor: 'var(--page-plane)' }} aria-busy="true" aria-label={t('Жүктөлүүдө')}>
+    <div className="min-h-[100dvh] flex items-center justify-center" aria-busy="true" aria-label={t('Жүктөлүүдө')}>
         <Counting />
     </div>
 );

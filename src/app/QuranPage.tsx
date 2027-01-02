@@ -472,7 +472,7 @@ const Reader: React.FC<{ n: number; at: number | null; theme: Theme; onToggleThe
     const progress = surah ? Math.round((where.ayah / surah.ayahs) * 100) : 0;
 
     return (
-        <AppFrame page="quran" title={surah?.name ?? t('Куран')} back="#/quran" theme={theme} onToggleTheme={onToggleTheme} ownBar bare backdrop="none">
+        <AppFrame page="quran" title={surah?.name ?? t('Куран')} back="#/quran" theme={theme} onToggleTheme={onToggleTheme} ownBar bare>
             <h1 className="sr-only">{surah ? `${surah.n}. ${surah.name}` : t('Куран')}</h1>
             {goto && index && <QuranGoTo index={index} pagesMode={false} page={where.page} onClose={() => setGoto(false)} />}
             {settings && <ReaderSettings mode="surah" onMode={switchMode} size={size} onResize={by => setSize(s => resized(s, by))} theme={theme} onToggleTheme={onToggleTheme} onClose={() => setSettings(false)} />}
@@ -819,7 +819,7 @@ const PagesReader: React.FC<{ start: number; initial: 'page' | 'mushaf'; theme: 
     const pickedKey = picked ? `${picked.surah}:${picked.ayah}` : undefined;
 
     return (
-        <AppFrame page="quran" title={t('{0}-бет', shownP)} back="#/quran" theme={theme} onToggleTheme={onToggleTheme} ownBar bare backdrop="none">
+        <AppFrame page="quran" title={t('{0}-бет', shownP)} back="#/quran" theme={theme} onToggleTheme={onToggleTheme} ownBar bare>
             <h1 className="sr-only">{t('{0}-бет', shownP)}</h1>
             {goto && index && <QuranGoTo index={index} pagesMode page={shownP} onClose={() => setGoto(false)} />}
             {settings && <ReaderSettings mode={mode} onMode={switchMode} size={size} onResize={by => setSize(s => resized(s, by))} flow={mushaf ? flow : undefined} onFlow={setFlow} theme={theme} onToggleTheme={onToggleTheme} onClose={() => setSettings(false)} />}

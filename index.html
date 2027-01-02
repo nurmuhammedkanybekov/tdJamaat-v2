@@ -26,7 +26,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <!-- Colors the mobile browser's address/status bar to match the page
        (Safari, Chrome Android); follows the OS light/dark setting. -->
-  <meta name="theme-color" content="#0c0c0d" />
+  <meta name="theme-color" content="#3d4470" />
   <meta name="color-scheme" content="light dark" />
   <meta name="format-detection" content="telephone=no" />
   <title>tdJamaat</title>
@@ -38,8 +38,8 @@
 <body>
   <div id="root">
     <!-- The first moment, before the app's script arrives: the horn of the emblem is drawn in two
-         strokes, the moon rises over it, and a light goes round the ring while one waits. In the theme
-         the person chose (see boot.js). React goes on with the same picture (Counting.tsx). -->
+         strokes, the moon rises over it, and a light goes round the ring while one waits. In the colours
+         the wall had last (see boot.js). React goes on with the same picture (Counting.tsx). -->
     <div class="boot" aria-hidden="true">
       <svg class="boot-mark" viewBox="0 0 120 120">
         <circle class="boot-o" cx="60" cy="60" r="54" /><circle class="boot-run" cx="60" cy="60" r="54" pathLength="100" />
@@ -50,8 +50,7 @@
     </div>
   </div>
   <style>
-    .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding-bottom: 3vh; color: #cfae68; background: radial-gradient(60vmax 60vmax at 50% 47%, #171b28, transparent), #0c0c0d; }
-    html.boot-light .boot { color: #80622a; background: radial-gradient(60vmax 60vmax at 50% 47%, #fffdf8, transparent), #f4f1ea; }
+    .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding-bottom: 3vh; color: var(--boot-3, #f4f1ee); background: radial-gradient(95vw 85vh at 50% 14%, var(--boot-0, #3d4470), var(--boot-1, #2a2f52) 52%, var(--boot-2, #1b203b)); }
     .boot-mark { width: 168px; height: 168px; fill: none; stroke: currentColor; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
     .boot-mark g path { stroke-dasharray: 1; animation: boot-draw .9s cubic-bezier(.5, 0, .2, 1) both; }
     .boot-moon { fill: currentColor; stroke: none; animation: boot-rise .7s cubic-bezier(.2, .7, .2, 1) .45s both; }

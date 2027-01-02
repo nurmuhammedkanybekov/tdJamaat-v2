@@ -10,8 +10,8 @@ import { metricName } from '../utils/metrics';
 import { TEAM_COLORS } from '../utils/scoring';
 import { useModal } from '../hooks/useModal';
 import { reduced } from '../hooks/useReveal';
-import { CountUp, StarField } from './motion';
-import { Crown, Mark } from './Ornament';
+import { CountUp } from './motion';
+import { Mark } from './Ornament';
 import { t } from '../i18n';
 
 const SLIDE_MS = 6500;
@@ -59,8 +59,7 @@ export const WeekStory: React.FC<{
         {
             key: 'intro', node: (
                 <div className="flex flex-col items-center text-center">
-                    <Mark size={72} className="story-in" style={{ color: 'var(--gold)' }} />
-                    <Crown className="draw-in w-[min(18rem,70%)] h-auto mt-6" style={{ color: 'var(--gold)' }} />
+                    <Mark size={84} solid className="story-in" style={{ color: 'var(--gold)' }} />
                     <div className="font-display text-[4.5rem] sm:text-[6rem] leading-none mt-6 story-in gold-sheen" style={{ animationDelay: '200ms' }}>{t('{0}-апта', week.weekNumber)}</div>
                     <div className="font-display text-[1.8rem] mt-3 story-in" style={{ color: 'var(--text-primary)', animationDelay: '400ms' }}>{t('Аптанын жыйынтыгы')}</div>
                     <div className="text-[0.95rem] mt-4 story-in" style={{ color: 'var(--text-muted)', animationDelay: '600ms' }}>
@@ -159,7 +158,7 @@ export const WeekStory: React.FC<{
         {
             key: 'end', node: (
                 <div className="flex flex-col items-center text-center">
-                    <Mark size={64} className="story-in" style={{ color: 'var(--gold)' }} />
+                    <Mark size={76} solid className="story-in" style={{ color: 'var(--gold)' }} />
                     <div className="font-display text-[2.4rem] mt-6 story-in" style={{ color: 'var(--text-primary)', animationDelay: '200ms' }}>{t('Келерки аптада жолугабыз')}</div>
                     <div className="flex gap-3 mt-8 story-in" style={{ animationDelay: '400ms' }}>
                         <button onClick={e => { e.stopPropagation(); onShare(); }} className="btn btn-primary"><Share2 className="w-4 h-4" />{t('Бөлүшүү')}</button>
@@ -191,7 +190,6 @@ export const WeekStory: React.FC<{
     return (
         <div role="dialog" aria-modal="true" aria-label={t('Аптанын жыйынтыгы')} className="story fixed inset-0 z-[80] select-none"
             onClick={e => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); go(e.clientX - r.left < r.width / 3 ? i - 1 : i + 1); }}>
-            <StarField count={80} />
             <span className="hero-glow" aria-hidden="true" />
             <div className="absolute top-0 left-0 right-0 flex gap-1.5 px-4 pt-[max(0.9rem,env(safe-area-inset-top))]">
                 {slides.map((s, n) => (

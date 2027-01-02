@@ -3,7 +3,7 @@ import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const FIRST_FACES = [/oranienbaum-latin-400-normal/, /prata-cyrillic-400-normal/, /source-serif-4-latin-wght-normal/, /source-serif-4-cyrillic-wght-normal/]
+const FIRST_FACES = [/ysabeau-latin-wght-normal/, /ysabeau-cyrillic-wght-normal/]
 const PAGES: Record<string, RegExp> = {
   today: /app\/TodayPage\.tsx$/, quran: /app\/QuranPage\.tsx$/, tasbihat: /app\/TasbihatPage\.tsx$/, zikr: /app\/ZikrPage\.tsx$/,
   calendar: /app\/CalendarPage\.tsx$/, challenges: /app\/ChallengesPage\.tsx$/, camp: /app\/CampPage\.tsx$/, house: /app\/HousePage\.tsx$/,

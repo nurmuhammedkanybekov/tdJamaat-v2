@@ -439,7 +439,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
         }
         const z = ZIKRS.find(x => x.id === AFTER_PRAYER[step].id)!;
         return (
-            <AppFrame page="zikr" backdrop="none" title={t('Намаздан кийинки тасбих')} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
+            <AppFrame page="zikr" title={t('Намаздан кийинки тасбих')} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
                 <Counter key={z.id + step} zikr={z} store={store} update={update} sequence={{ index: step, onDone: () => setStep(n => n + 1), onPick: setStep }} />
             </AppFrame>
         );
@@ -451,7 +451,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
         const ps = planState(cv);
         const where = parseCevsenSub(sub, loadCevsenView().days, ps ? ps.perDay : 10);
         return (
-            <AppFrame page="zikr" backdrop="lattice" title={t('Жевшен')} place="zikr/cevsen" back={where ? '#/zikr/cevsen' : undefined} theme={theme} onToggleTheme={onToggleTheme}>
+            <AppFrame page="zikr" title={t('Жевшен')} place="zikr/cevsen" back={where ? '#/zikr/cevsen' : undefined} theme={theme} onToggleTheme={onToggleTheme}>
                 {where
                     ? <CevsenRead from={where.from} to={where.to} store={cv} onRead={k => set(c => markRead(c, k, new Date(), !c.mine?.includes(k)))} onUndo={k => set(c => unmarkRead(c, k))} onMark={k => set(c => toggleMark(c, k))} onReadAll={(a, b) => set(c => readRange(c, a, b))} />
                     : <CevsenHome store={cv} onPlan={days => set(c => setCevsenPlan(c, days))} onShare={(l, sh, fillTo) => set(c => {
@@ -466,7 +466,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     if (zikr?.id === 'salawat') {
         const week = salawatWeek(store), plan = store.weekPlan?.salawat ?? jamaatPlan?.salawat ?? 0;
         return (
-            <AppFrame page="zikr" backdrop="none" title={t('Салават')} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
+            <AppFrame page="zikr" title={t('Салават')} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
                 <section className="salawat-head">
                     <div className="eyebrow" style={{ color: 'var(--gold)' }}>{t('Пайгамбарыбызга (с.а.в.) салават')}</div>
                     <div className="salawat-figs">
@@ -487,7 +487,7 @@ export const ZikrPage: React.FC<{ arg: string | null; sub?: string | null; theme
     }
     if (zikr) {
         return (
-            <AppFrame page="zikr" backdrop="none" title={zikr.reading} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
+            <AppFrame page="zikr" title={zikr.reading} back="#/zikr" theme={theme} onToggleTheme={onToggleTheme} ownBar>
                 <Counter key={zikr.id} zikr={zikr} store={store} update={update} />
             </AppFrame>
         );

@@ -283,53 +283,6 @@ const Constellation: React.FC<{ name: keyof typeof CONSTELLATIONS }> = ({ name }
     );
 };
 
-export const SkyLayer: React.FC<{ phase: string; body?: 'sun' | 'moon'; progress?: number }> = ({ phase, body, progress = 0.5 }) => (
-    <div className={`sky sky-${phase}`} aria-hidden="true" style={body ? { ['--p' as string]: progress.toFixed(3) } as React.CSSProperties : undefined}>
-        {body && (
-            <span className={`sky-body sky-${body}`} style={{ ['--p' as string]: progress.toFixed(3), ['--arc' as string]: Math.sin(progress * Math.PI).toFixed(3) } as React.CSSProperties}>
-                {body === 'sun' && <i className="sun-shafts" />}
-                {body === 'sun' && <i className="sun-shafts is-b" />}
-                {body === 'sun' && <i className="sun-rays" />}
-                {body === 'sun' && (
-                    <svg className="sun-crown" viewBox="-50 -50 100 100" aria-hidden="true">
-                        <circle r="27" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.7" />
-                        <circle r="35" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="1 3.2" opacity="0.55" />
-                        {Array.from({ length: 8 }, (_, k) => (
-                            <path key={k} transform={`rotate(${k * 45})`} d={k % 2 ? 'M0 -41 L2 -37.5 L0 -34 L-2 -37.5 Z' : 'M0 -46 L2.6 -41 L0 -36 L-2.6 -41 Z'} fill="currentColor" opacity={k % 2 ? 0.6 : 0.9} />
-                        ))}
-                    </svg>
-                )}
-                {body === 'moon' && <Moon />}
-            </span>
-        )}
-    </div>
-);
-
-export const DayField: React.FC<{ count?: number }> = ({ count = 30 }) => (
-    <div className="dayfield" aria-hidden="true">
-        <span className="day-haze" />
-        <span className="cloud c1" /><span className="cloud c2" /><span className="cloud c3" />
-        {Array.from({ length: 16 }, (_, i) => (
-            <b key={`g${i}`} className="glint" style={{
-                left: `${(rand(i + 501) < 0.5 ? 2 + rand(i + 517) * 12 : 86 + rand(i + 517) * 12).toFixed(2)}%`,
-                top: `${(10 + rand(i + 533) * 26).toFixed(2)}%`,
-                ['--d' as string]: `${(4 + rand(i + 557) * 5).toFixed(2)}s`,
-                ['--delay' as string]: `${(rand(i + 589) * 7).toFixed(2)}s`,
-                ['--s' as string]: (0.55 + rand(i + 613) * 0.9).toFixed(2)
-            }} />
-        ))}
-        {Array.from({ length: count }, (_, i) => (
-            <i key={i} style={{
-                left: `${(rand(i + 3) * 100).toFixed(2)}%`,
-                top: `${(30 + rand(i + 211) * 65).toFixed(2)}%`,
-                ['--d' as string]: `${(9 + rand(i + 43) * 9).toFixed(2)}s`,
-                ['--delay' as string]: `${(rand(i + 65) * 9).toFixed(2)}s`,
-                ['--s' as string]: (0.6 + rand(i + 87) * 1.1).toFixed(2)
-            }} />
-        ))}
-    </div>
-);
-
 export const HornBand: React.FC<{ className?: string }> = ({ className = '' }) => (
     <svg className={`horn-band ${className}`} width="100%" height="16" aria-hidden="true">
         <defs>

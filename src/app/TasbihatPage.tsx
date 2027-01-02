@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, BookText, Check, ChevronDown, ChevronRight, Minus, Plus, RotateCcw, Type } from 'lucide-react';
-import type { Theme } from '../theme';
+import { setPaper as setPaperTone, type Theme } from '../theme';
 import { useStatsShown } from '../utils/statsPref';
 import { useNow } from '../hooks/useNow';
 import { loadCity } from '../utils/city';
@@ -305,9 +305,8 @@ const Reader: React.FC<{ id: string; theme: Theme; onToggleTheme: () => void }> 
     const [paper, setPaper] = useState(() => read().paper ?? 'page');
     const [width, setWidth] = useState(() => read().width ?? 'narrow');
     useEffect(() => {
-        const el = document.documentElement;
-        if (paper === 'page') el.removeAttribute('data-paper'); else el.setAttribute('data-paper', paper);
-        return () => el.removeAttribute('data-paper');
+        setPaperTone(paper === 'sepia' || paper === 'dusk' ? paper : null);
+        return () => setPaperTone(null);
     }, [paper]);
     const now = useNow(60_000);
     const [, redraw] = useState(0);

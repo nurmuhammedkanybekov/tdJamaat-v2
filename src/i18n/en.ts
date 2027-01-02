@@ -825,7 +825,6 @@ export const EN: Record<string, string> = {
     "Бул аптанын баасы": "This week's rating",
     "Мен": "Me",
     "Азырынча үйүңүздүн жыйынтыгы жок.": "Your house has no results yet.",
-    "Ассалому алейкум, {0}": "Assalamu alaikum, {0}",
     "Google менен кирүү азырынча жабык: админ Supabase'те «Allow new users to sign up» күйгүзүшү керек.": "Google sign-in is off for now. The admin needs to turn on “Allow new users to sign up” in Supabase.",
     "Google менен кирүү азырынча күйгүзүлө элек (админ үчүн: SETUP.md, 4b).": "Google sign-in is not switched on yet (for the admin: SETUP.md, 4b).",
     "Google менен кирүү ишке ашкан жок.": "Signing in with Google did not work.",
@@ -2177,7 +2176,6 @@ export const EN: Record<string, string> = {
     "күнү…": "a date…",
     "Мөөнөтү": "Deadline",
     "{0} аяттан": "of {0|ayah|ayahs}",
-    "Издөө: Куран, кыбла, орозо…": "Search: Quran, qibla, fasting…",
     "Менюдан издөө": "Search the menu",
     "Жевшен хатмы": "Jawshan khatms",
     "Жеңиштер": "What you've won",
@@ -3043,4 +3041,5 @@ export const EN: Record<string, string> = {
     "күнүнө {0} бөлүм": "{0} sections a day",
     "Бүгүн баары окулду": "All five read today",
     "Намаздан намазга.": "From prayer to prayer.",
+    "Саатка жараша": "By the hour",
 };

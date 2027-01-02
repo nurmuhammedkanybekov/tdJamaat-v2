@@ -1,3 +1,4 @@
+import { setPaper } from '../theme';
 import { useEffect, useState } from 'react';
 import { loadPractice, pagesOfDay, pagesOn } from './practice';
 import { khatmOf, planState, type KhatmPlanShape } from '../utils/quranKhatm';
@@ -66,9 +67,8 @@ export const useImmersive = (on: boolean) => {
 
 export const usePaperTone = (paper: boolean) => {
     useEffect(() => {
-        const el = document.documentElement;
-        el.classList.toggle('q-paper', paper);
-        return () => el.classList.remove('q-paper');
+        setPaper(paper ? 'sepia' : null);
+        return () => setPaper(null);
     }, [paper]);
 };
 

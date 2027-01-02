@@ -1,28 +1,22 @@
 import React, { useState } from 'react';
-import { DayIcon } from './TabIcons';
 import { isAdminRole } from '../services/authService';
-import { BookOpenCheck, KeyRound, ChevronLeft, ChevronRight, Sparkles, Columns2, History, Info, Lock, LogIn, Monitor, Moon, PenLine, Play, Settings2, Share2, Sun
+import { BookOpenCheck, KeyRound, ChevronLeft, ChevronRight, Sparkles, Columns2, History, Info, Lock, LogIn, Monitor, PenLine, Play, Settings2, Share2
 } from 'lucide-react';
 import type { AuthUser } from '../services/authService';
-import type { Theme } from '../theme';
 import type { InstallMode } from '../pwa';
-import { Crown, Mark, Medallion } from './Ornament';
+import { Mark } from './Ornament';
 import { loadCity } from '../utils/city';
 import { useNow } from '../hooks/useNow';
 import { formatHijri, isRamadan, toHijri } from '../utils/hijri';
 import { PRAYER_NAMES, clock, nextPrayer, prayerTimes } from '../utils/prayer';
-import { CountUp, HornBand, SkyLayer, Sparks, StarField } from './motion';
-import { skyAt } from '../utils/sky';
+import { CountUp, Sparks } from './motion';
 import { t } from '../i18n';
-import { LangSwitch } from './LangSwitch';
 import { AppContext } from '../app/context';
 import { AccountMark, AccountSheet, type MenuTools } from '../app/AccountSheet';
 
 interface AppHeaderProps {
     authUser: AuthUser | null;
     houseName: string | null;
-    theme: Theme;
-    onToggleTheme: () => void;
     screen: boolean;
     onToggleScreen: () => void;
     onLogin: () => void;
@@ -48,12 +42,6 @@ interface AppHeaderProps {
     season?: { options: Array<{ id: number; name: string }>; selectedId: number; onChange: (id: number) => void };
 }
 
-const IconButton: React.FC<{ label: string; onClick: () => void; children: React.ReactNode; expanded?: boolean }> = ({ label, onClick, children, expanded }) => (
-    <button onClick={onClick} aria-label={label} title={label} aria-expanded={expanded} className="w-10 h-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
-        {children}
-    </button>
-);
-
 const RaceScale: React.FC<{ race: Array<{ name: string; avg: number; own: boolean; lead: boolean }> }> = ({ race }) => {
     const lo = Math.min(...race.map(r => r.avg)), hi = Math.max(...race.map(r => r.avg));
     const span = Math.max(1, hi - lo);
@@ -76,19 +64,17 @@ const RaceScale: React.FC<{ race: Array<{ name: string; avg: number; own: boolea
 const fmtScale = (v: number) => (Math.round(v * 10) / 10).toString();
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
-    authUser, houseName, theme, onToggleTheme, screen, onToggleScreen, onLogin, onLogout, onDataEntry, onFormula, onAdmin, onHistory, onTazalyk, onJattoo, onAccounts, onShare, onPrayer, onCompare,
+    authUser, houseName, screen, onToggleScreen, onLogin, onLogout, onDataEntry, onFormula, onAdmin, onHistory, onTazalyk, onJattoo, onAccounts, onShare, onPrayer, onCompare,
     installMode, onInstall, week, monument, onStory, seasonLabel, kicker, seasonName, season
 }) => {
     const isAdmin = isAdminRole(authUser?.role);
     const canWrite = !!authUser;
     const who = isAdmin ? t('Админ') : houseName ? t('{0} үйүнүн капитаны', houseName) : t('Капитан');
-    const ThemeIcon = theme === 'dark' ? Sun : Moon;
     const now = useNow();
     const city = loadCity();
     const hijri = toHijri(now);
     const ramadan = isRamadan(hijri);
     const next = nextPrayer(city, now);
-    const sky = skyAt(city, now);
     const todayTimes = prayerTimes(city, now);
 
     const [menu, setMenu] = useState(false);
@@ -119,54 +105,26 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     void onLogout; void onInstall; void installMode; void onPrayer; void who;
 
     return (
-        <header className="hero page-gutter" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-            <SkyLayer phase={sky.phase} body={monument ? sky.body : undefined} progress={sky.progress} />
-            {monument && <StarField />}
+        <header className="wb page-gutter">
             <div className="app-container">
-                <div className="flex items-center gap-3 h-16">
-                    <div className="flex items-center gap-2.5 flex-1 min-w-0" style={{ color: 'var(--gold)' }}>
-                        <Mark size={40} solid className="flex-shrink-0" />
-                        <span className="font-mark text-[1.45rem] leading-none tracking-[0.02em] max-[400px]:hidden truncate">tdJamaat</span>
-                    </div>
-                    <div className="flex items-center">
-                        <a href="#/today" className="mr-1 px-2 h-10 inline-flex items-center gap-1.5 text-[0.95rem] whitespace-nowrap transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
-                            <DayIcon className="w-[1.2rem] h-[1.2rem] max-sm:hidden" /><span>{t('Күнүм')}</span>
-                        </a>
-                        {authUser && (
-                            <span className="hidden sm:inline-flex mr-1">
-                                <button onClick={onDataEntry} className="bar-act">
-                                    <PenLine className="w-3.5 h-3.5" strokeWidth={1.5} />{t('Маалымат кошуу')}
-                                </button>
-                            </span>
-                        )}
-                        {!authUser && (
-                            <button onClick={onLogin} className="hidden sm:inline-flex mr-1 px-3 h-10 items-center text-[0.91rem] transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }}>
-                                
-                                {t('Кирүү')}
-                            </button>
-                        )}
-                        <span className="bar-tools">
-                            <LangSwitch className="h-10 w-10 inline-flex items-center justify-center transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-secondary)' }} />
-                            <i aria-hidden="true" />
-                            <IconButton label={theme === 'dark' ? t('Жарык тема') : t('Караңгы тема')} onClick={onToggleTheme}><ThemeIcon className="w-4 h-4" strokeWidth={1.5} /></IconButton>
-                            <i aria-hidden="true" />
-                        </span>
-                        <AppContext.Provider value={{ signedIn: !!authUser, role: authUser?.role, houseId: authUser?.houseId ?? null, houseName: houseName ?? null }}>
-                            <AccountMark onClick={() => setMenu(true)} />
-                            {menu && <AccountSheet onClose={() => setMenu(false)} tools={tools} />}
-                        </AppContext.Provider>
-                    </div>
+                <div className="wb-row">
+                    <a href="#/today" aria-label="tdJamaat" className="wb-mark"><Mark size={44} solid /></a>
+                    <a href="#/today" className="wb-go">{t('Күнүм')}</a>
+                    {authUser ? <button onClick={onDataEntry} className="wb-go max-sm:hidden">{t('Маалымат кошуу')}</button>
+                        : <button onClick={onLogin} className="wb-go max-sm:hidden">{t('Кирүү')}</button>}
+                    <AppContext.Provider value={{ signedIn: !!authUser, role: authUser?.role, houseId: authUser?.houseId ?? null, houseName: houseName ?? null }}>
+                        <AccountMark onClick={() => setMenu(true)} />
+                        {menu && <AccountSheet onClose={() => setMenu(false)} tools={tools} />}
+                    </AppContext.Provider>
                 </div>
 
                 <div className={`monument relative flex flex-col items-center text-center ${monument ? 'pt-6 sm:pt-10 pb-10 sm:pb-14' : 'is-compact pt-1 sm:pt-4 pb-6 sm:pb-9'}`}>
-                    <span className="page-medallion" aria-hidden="true"><Medallion size={monument ? 560 : 420} className="spin-slow" /></span>
                     {ramadan && (
                         <div className="flex flex-col items-center mb-2 animate-fade-in" aria-label={t('Рамазан')}>
                             <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="ramadan-m"><rect width="40" height="40" fill="#fff" /><circle cx="25" cy="16" r="12" fill="#000" /></mask></defs><circle cx="20" cy="20" r="14" fill="var(--gold)" mask="url(#ramadan-m)" /></svg>
                             <div className="eyebrow mt-1" style={{ color: 'var(--gold)' }}>{t('Рамазан мубарак')}</div>
                         </div>
                     )}
-                    <Crown className={`draw-in h-auto ${monument ? 'w-[min(19rem,78%)]' : 'w-[min(10rem,46%)] sm:w-[min(13rem,50%)]'}`} style={{ color: 'var(--gold)' }} />
 
                     {season && (
                         <label className="relative mt-3 inline-flex items-center gap-2 eyebrow cursor-pointer" style={{ color: 'var(--text-muted)' }}>
@@ -241,7 +199,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                         <span>{ramadan ? t('Ифтар') : PRAYER_NAMES[next.key]} <span className="tabular" style={{ color: 'var(--gold)' }}>{clock(ramadan ? todayTimes.maghrib : next.at, city.tz)}</span></span>
                     </button>
                 </div>
-                <HornBand className={monument ? '-mt-4 mb-1' : 'mb-1'} />
             </div>
         </header>
     );
