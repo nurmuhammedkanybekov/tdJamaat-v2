@@ -184,19 +184,6 @@ const DayDial: React.FC<{ times: Record<PrayerKey, Date>; now: Date; span: [Date
     );
 };
 
-/** The sky turns around the clock. The trails are what a camera sees when it looks at the stars for an hour and a half: each star draws the same angle, the far ones a longer line.
-    One looks south here, toward the Ala-Too, so the sky goes the way of the clock, once a day, and it stands where the hour is. */
-const TRAILS = Array.from({ length: 120 }, (_, i) => {
-    const n = (k: number) => { const v = Math.sin((i + 1) * k) * 43758.5453; return v - Math.floor(v); };
-    const r = 62 + 440 * Math.pow(n(12.9898), 0.8), a = n(78.233) * Math.PI * 2, b = a + 0.39, p = (t: number) => `${(500 + r * Math.cos(t)).toFixed(1)} ${(500 + r * Math.sin(t)).toFixed(1)}`;
-    return { d: `M${p(a)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${p(b)}`, o: 0.1 + 0.55 * Math.pow(n(37.719), 2.4), warm: n(93.17) > 0.78 };
-});
-const StarTrails: React.FC<{ now: Date; phase: string }> = ({ now, phase }) => (
-    <span className="trails" data-phase={phase} aria-hidden="true">
-        <svg viewBox="0 0 1000 1000" style={{ transform: `rotate(${((now.getHours() * 60 + now.getMinutes()) / 4).toFixed(1)}deg)` }}>{TRAILS.map((x, i) => <path key={i} d={x.d} opacity={x.o.toFixed(2)} className={x.warm ? 'is-warm' : undefined} />)}</svg>
-    </span>
-);
-
 /** The prayers of the day on the ground the mosque stands on: three to its left, three to its right, and the light of this hour walks along. The line comes out of the night
     before Fajr and goes into the night after Isha. */
 const GAP = 0.45;
@@ -300,7 +287,6 @@ export const TodayPage: React.FC<{ theme: Theme; onToggleTheme: () => void }> = 
                 {!ramadan && (holy || tonight || sunnah || sunnahNext) && <button onClick={() => go('#/calendar')} className="hijri-link hijri-sep" style={{ color: 'var(--gold)' }}>{tonight && (!holy || now.getHours() >= 12) ? t('бүгүн кечинде: {0}', tonight.name()) : holy ? holy.name() : sunnah ? t('сүннөт орозо күнү') : t('эртең сүннөт орозо')}</button>}
             </div>
             <div className="dial" role="timer" data-sky-cover>
-                <StarTrails now={now} phase={skyAt(city, now).phase} />
                 <DayDial times={times} now={now} span={shown ? [shown.at, shown.endsAt] : null} focus={focus.key} night={tahajjud} />
                 <div className="dial-in">
                     <div className="dl-now">{shown ? t('Азыр') : t('Кийинки намаз')}</div>

@@ -7722,10 +7722,10 @@ a.dp2 { display: block; color: inherit; text-decoration: none; border-radius: .5
 @media (max-width: 639px) and (max-height: 720px) { .dl-left { font-size: .9rem; max-width: 78cqi; } } @media (max-width: 400px) { .th-greet.font-display { font-size: 1.4rem; } }
 @media (max-width: 639px) and (max-height: 720px) { .app-hero .starfield .cons-jetigen { display: none; } } @media (max-width: 400px) { .app-hero .starfield .cons-urkor { top: calc(env(safe-area-inset-top, 0px) + 196px); } }
 
-/* ── An instrument, not a poster ── the clock stands alone in the sky, the sky turns around it; the land is low and far; the mosque has its own place in the middle of the day ── */
+/* ── An instrument, not a poster ── the clock stands alone in the sky; the land is low and far; the mosque has its own place in the middle of the day ── */
 .today-hero { --mt: clamp(8rem, 11.4vw, 15rem); --mq: clamp(4.6rem, 10svh, 7.2rem); --dl: clamp(15.5rem, 100svh - 19.6rem - var(--mt), 26rem); }
-.trails { position: absolute; z-index: -1; left: 50%; top: calc(50% - max(50vw, 34rem)); width: 100vw; height: calc(max(50vw, 34rem) + var(--dl) * .5 + var(--mt) * .95); transform: translateX(-50%); overflow: hidden; pointer-events: none; opacity: 0; -webkit-mask-image: linear-gradient(transparent 8%, #000 34%, #000 82%, transparent); mask-image: linear-gradient(transparent 8%, #000 34%, #000 82%, transparent); } .trails > svg { position: absolute; left: 50%; top: 0; width: max(100vw, 68rem); height: max(100vw, 68rem); margin-left: calc(max(100vw, 68rem) / -2); -webkit-mask-image: radial-gradient(closest-side, transparent 15%, #000 30%, #000 60%, transparent); mask-image: radial-gradient(closest-side, transparent 15%, #000 30%, #000 60%, transparent); }
-.trails path { fill: none; stroke: #b9c6ea; stroke-width: 1; stroke-linecap: round; vector-effect: non-scaling-stroke; } .trails .is-warm { stroke: #ecc98a; } .trails[data-phase="night"] { opacity: .62; } .trails:is([data-phase="dawn"], [data-phase="dusk"], [data-phase="sunset"]) { opacity: .34; } :root:not(.dark) .trails path { stroke: #8b7a52; } :root:not(.dark) .trails { opacity: 0; } :root:not(.dark) .trails[data-phase="night"] { opacity: .4; }
+
+
 .dial::before { inset: 4%; background: radial-gradient(closest-side, color-mix(in oklab, var(--page-plane) 72%, transparent) 50%, color-mix(in oklab, var(--page-plane) 34%, transparent) 88%, transparent); }
 .dd-scale { fill: none; stroke: var(--gold); stroke-width: .32; opacity: .36; } .dd-gone { stroke-width: .6; opacity: .62; } .dd-dots { stroke-width: .75; opacity: .4; } .dd-now { stroke: color-mix(in oklab, var(--gold) 70%, #fff3d0); stroke-width: 1.7; stroke-linecap: butt !important; filter: none; } .dd-span { stroke-width: 2.6; opacity: .1; } .dd-gem { stroke-width: .55; }
 .dd-night > path:first-child { stroke-width: .3; opacity: .32; } .dd-night.is-running > path:first-child { stroke-width: .6; }
@@ -7737,8 +7737,9 @@ a.dp2 { display: block; color: inherit; text-decoration: none; border-radius: .5
 .dp2-stations .dp2-name { margin-top: .95rem; } .app-hero .horn-band { opacity: .5; }
 @media (max-width: 639px) { .today-hero { --mt: clamp(6rem, 15svh, 8.5rem); --mq: clamp(4rem, 9.4svh, 5.8rem); --dl: min(74vw, 100svh - 24.4rem - var(--mt)); } .th-ground { margin-top: calc(var(--mt) + .8rem); } .today-hero .dial { margin-top: 1.5rem; } .dp2-stations .dp2-name { margin-top: .7rem; } .tabbar-row::after { opacity: .5; } }
 @media (max-width: 639px) and (max-height: 720px) { .today-hero .dial { margin-top: .8rem; } }
-.today-hero { --dl: clamp(15.5rem, 100svh - 21rem - var(--mt), 26rem); --tr: max(50vw, 34rem); }
-.trails { --gy: calc(var(--tr) - var(--dl) * .5 - 4.3rem); -webkit-mask-image: linear-gradient(transparent 6%, #000 32%, #000 82%, transparent), radial-gradient(ellipse 17rem 4.6rem at 50% var(--gy), transparent 58%, #000); mask-image: linear-gradient(transparent 6%, #000 32%, #000 82%, transparent), radial-gradient(ellipse 17rem 4.6rem at 50% var(--gy), transparent 58%, #000); -webkit-mask-composite: source-in; mask-composite: intersect; } .trails > svg { -webkit-mask-image: radial-gradient(circle, transparent calc(var(--dl) * .52), #000 calc(var(--dl) * .66), #000 calc(var(--tr) * .62), transparent var(--tr)); mask-image: radial-gradient(circle, transparent calc(var(--dl) * .52), #000 calc(var(--dl) * .66), #000 calc(var(--tr) * .62), transparent var(--tr)); } .trails[data-phase="night"] { opacity: .54; }
+.today-hero { --dl: clamp(15.5rem, 100svh - 21rem - var(--mt), 26rem); }
+
 @media (max-width: 639px) { .today-hero { --mq: clamp(3.8rem, 8.6svh, 5.2rem); --dl: min(74vw, 100svh - 24.8rem - var(--mt)); } .dp2-stations .dp2-name { letter-spacing: -.02em; } }
 @media (max-width: 370px) { .dp2-stations .dp2-name { letter-spacing: -.05em; } }
 @media (max-width: 370px) { .th-ground { width: calc(100% + 2rem); margin-inline: -1rem; } }
+.dial::before { background: radial-gradient(closest-side, color-mix(in oklab, var(--page-plane) 97%, transparent) 62%, color-mix(in oklab, var(--page-plane) 78%, transparent) 90%, transparent); }

@@ -59,8 +59,7 @@ there only to fill space.
 - A word to a newcomer is one short line. It never repeats the question under it.
 - **An instrument, not a poster.** The clock stands alone in the sky; nothing touches it.
   Around it goes a fine scale of hours, and the light of this prayer gathers toward the hour.
-- The sky turns around the clock. At night the stars leave trails, all of the same angle,
-  as a long exposure shows them, and they stand where the hour is. They never cross a word.
+- The sky is quiet: stars, constellations and the moon. No star trails, no lines around the clock.
 - The mosque has its own place in the middle of the day, between Dhuhr and Asr, in the
   tone of the land. The mountains are low and far: a third as loud as the clock.
 - One gold line. The clock, the line of the prayers and the horizon are drawn by one hand
